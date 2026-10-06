@@ -1198,7 +1198,7 @@ Design stays identical to production, except for design choices that are decided
 
 ## 12. Quality gates (CI on every PR)
 
-`npm run verify` runs the static gates, the same in CI (`.github/workflows/verify.yml`, on every push and pull request). CI stays red until sdk-shopify 0.10.0 and react-native-performant-image 0.2.0 are published: the app is typed against them.
+`npm run verify` runs the static gates, the same in CI (`.github/workflows/verify.yml`, on every push and pull request). The app is typed against sdk-shopify 0.10.0 and react-native-performant-image 0.2.0, both published on 2026-10-06, so a fresh install type-checks.
 
 | Gate | What it checks | Status |
 |---|---|---|

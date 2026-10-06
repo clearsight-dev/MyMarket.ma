@@ -32,7 +32,7 @@
     "@segment/sovran-react-native": "^1.1.5",
     "@sentry/react-native": "~7.2.0",
     "@shopify/flash-list": "2.0.2",
-    "@tiledev/react-native-performant-image": "0.1.0",
+    "@tiledev/react-native-performant-image": "0.2.0",
     "@tiledev/sdk-analytics-apptile": "0.5.0",
     "@tiledev/sdk-analytics-core": "0.3.0",
     "@tiledev/sdk-app-monitoring": "0.1.0",
