@@ -1,0 +1,30 @@
+{
+  "name": "LiveFinalCountdown01",
+  "description": "An auction round's last seconds counted large over the video, a digit in a ring that empties each second.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "countdown": {
+      "label": "Final Countdown",
+      "settings": [
+        {
+          "prop": "seconds",
+          "label": "Count the Last Seconds",
+          "type": "slider",
+          "min": 1,
+          "max": 10,
+          "help": "1–10"
+        }
+      ],
+      "style": [
+        {
+          "prop": "color",
+          "label": "Digit & Ring Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

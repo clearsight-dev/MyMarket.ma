@@ -1,0 +1,319 @@
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
+import { THEME } from "@/core/providers";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { blouse, fixtures } from "./fixtures";
+import LiveGiveawayButton01, { type LiveGiveawayButton01Props } from "./index";
+
+const root = () => drawnByTile()[0] as HostElement;
+const pill = (name = "GIVEAWAY, 12 entries") => screen.getByRole("button", { name });
+const enterButton = (name = "Enter Giveaway") => screen.getByRole("button", { name });
+function allOfType(type: string): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === type) found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+/** The sheet's own layer: only there while the sheet is open. */
+const sheetModal = () => allOfType("Modal")[0];
+/** The sheet itself: the panel the title row sits in. */
+const sheetPanel = (title = "Giveaway") => screen.getByRole("header", { name: title }).parent?.parent as HostElement;
+/** Where the pill is across the screen: its slide in from the left edge. */
+const pillOffset = () => (StyleSheet.flatten(pill().parent?.props.style) as { transform?: { translateX: number }[] }).transform?.[0]?.translateX;
+
+/** The tile with the screen's callbacks, which the test watches. */
+async function renderGiveaway(props: LiveGiveawayButton01Props) {
+  const callbacks = {
+    onOpenSheet: jest.fn(),
+    onCloseSheet: jest.fn(),
+    onEnter: jest.fn<(name?: string) => void>(),
+    onSignInToEnter: jest.fn(),
+  };
+  await renderTile(<LiveGiveawayButton01 {...callbacks} {...props} />);
+  return callbacks;
+}
+
+describe("LiveGiveawayButton01", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test("a pill with the entries so far, which opens the sheet; nothing opens by itself", async () => {
+    const user = userEvent.setup();
+    const { onOpenSheet } = await renderGiveaway(fixtures.open);
+    expect(within(pill()).getByText("GIVEAWAY")).toBeOnTheScreen();
+    expect(within(pill()).getByText("12")).toBeOnTheScreen();
+    expect(within(pill()).getByText("Entries")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:gift-outline")).toBeOnTheScreen();
+    expect(sheetModal()).toBeUndefined();
+    await user.press(pill());
+    expect(onOpenSheet).toHaveBeenCalledTimes(1);
+  });
+
+  test("no entries yet is a real count; a count that arrives as words still shows", async () => {
+    await renderGiveaway(fixtures.noEntriesYet);
+    expect(pill("GIVEAWAY, 0 entries")).toBeOnTheScreen();
+    await renderGiveaway(fixtures.countAsWords);
+    expect(within(pill()).getByText("12")).toBeOnTheScreen();
+  });
+
+  test("old Amore's pill: the brand colour, square against the left edge and rounded on the right", async () => {
+    await renderGiveaway(fixtures.open);
+    expect(root()).toHaveStyle({ alignSelf: "flex-start", marginTop: 10 });
+    expect(pill()).toHaveStyle({
+      backgroundColor: THEME.colors.primary.light,
+      borderTopRightRadius: 12,
+      borderBottomRightRadius: 12,
+      paddingVertical: 10,
+      paddingLeft: 16,
+      paddingRight: 10,
+      gap: 8,
+    });
+    expect(within(pill()).getByText("GIVEAWAY")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 12, fontWeight: "700" });
+    expect(within(pill()).getByText("12")).toHaveStyle({ fontSize: 12, fontWeight: "700" });
+    expect(within(pill()).getByText("Entries")).toHaveStyle({ fontSize: 10, fontWeight: "600" });
+    expect(screen.getByTestId("icon:gift-outline")).toHaveProp("size", 22);
+  });
+
+  test("the pill slides in from beyond the left edge, once a giveaway; with reduce motion on it doesn't move", async () => {
+    const spring = jest.spyOn(Animated, "spring");
+    const view = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    expect(pillOffset()).toBe(-390);
+    expect(spring).toHaveBeenCalledTimes(1);
+    expect(spring.mock.calls[0][1]).toMatchObject({ toValue: 0, friction: 8, tension: 60 });
+    // A new count doesn't slide it again; the next giveaway does.
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} entryCount={13} />);
+    expect(spring).toHaveBeenCalledTimes(1);
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await view.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    expect(spring).toHaveBeenCalledTimes(2);
+
+    spring.mockClear();
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    const still = await renderTile(<LiveGiveawayButton01 {...fixtures.open} visible={false} />);
+    await still.rerender(<LiveGiveawayButton01 {...fixtures.open} />);
+    expect(spring).not.toHaveBeenCalled();
+    expect(pillOffset()).toBe(0);
+  });
+
+  test("the sheet: old Amore's prize card, the variant, the price struck through beside FREE, the description, the entries", async () => {
+    await renderGiveaway(fixtures.sheetOpen);
+    expect(sheetModal()).toHaveProp("visible", true);
+    expect(screen.getByRole("header", { name: "Giveaway" })).toHaveStyle({ fontSize: 16, fontWeight: "700", letterSpacing: 0.5 });
+    expect(screen.getAllByTestId("icon:gift")).toHaveLength(2);
+    for (const gift of screen.getAllByTestId("icon:gift")) expect(gift).toHaveProp("color", THEME.colors.primary.light);
+    expect(screen.getByText("Join now for your chance to win big!")).toHaveStyle({ fontSize: 13 });
+    const photo = allOfType("Image")[0];
+    expect(photo).toHaveProp("source", { uri: blouse.imageUrl });
+    expect(photo.parent).toHaveStyle({ width: 108, height: 135, borderRadius: 10 });
+    expect(screen.getByText("LOT #226 - Flutter Sleeve Tie-Front Blouse")).toHaveStyle({ fontSize: 16, lineHeight: 21, fontWeight: "700" });
+    expect(screen.getByText("Winning:")).toBeOnTheScreen();
+    expect(screen.getByText("Navy / XL")).toHaveStyle({ fontSize: 14, fontWeight: "600" });
+    expect(screen.getByText("Price:")).toBeOnTheScreen();
+    expect(screen.getByText("$22.00")).toHaveStyle({ textDecorationLine: "line-through", fontSize: 13 });
+    expect(screen.getByText("FREE")).toHaveStyle({ fontSize: 15, fontWeight: "700" });
+    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: THEME.colors.surface.light, borderRadius: 8 });
+    expect(screen.getByRole("header", { name: "About this prize" })).toBeOnTheScreen();
+    expect(screen.getByText(/A breezy blouse/)).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:people-outline")).toBeOnTheScreen();
+    expect(screen.getAllByText("Entries")).toHaveLength(2);
+    expect(sheetPanel()).toHaveStyle({ borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingTop: 18, maxHeight: "82%", backgroundColor: THEME.colors.background.light });
+    expect(enterButton()).toHaveStyle({ height: 48, borderRadius: 9999, backgroundColor: THEME.colors.primary.light });
+    expect(within(enterButton()).getByText("Enter Giveaway")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 15, fontWeight: "600" });
+  });
+
+  test("before the catalogue answers: the record's photo and name, no price to strike, no description", async () => {
+    await renderGiveaway(fixtures.recordOnly);
+    expect(screen.getByText("LOT #226 - Flutter Sleeve Tie-Front Blouse")).toBeOnTheScreen();
+    expect(screen.getByText("FREE")).toBeOnTheScreen();
+    expect(screen.queryByText("$22.00")).not.toBeOnTheScreen();
+    expect(screen.queryByText("About this prize")).not.toBeOnTheScreen();
+    await renderGiveaway(fixtures.noPrizeYet);
+    expect(screen.queryByText("FREE")).not.toBeOnTheScreen();
+    expect(enterButton()).toBeEnabled();
+  });
+
+  test("Enter, signed in, enters", async () => {
+    const user = userEvent.setup();
+    const { onEnter, onSignInToEnter } = await renderGiveaway(fixtures.sheetOpen);
+    await user.press(enterButton());
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onEnter).toHaveBeenCalledWith(undefined);
+    expect(onSignInToEnter).not.toHaveBeenCalled();
+  });
+
+  test("Enter, signed out, closes the sheet and asks for a sign-in only once the sheet has gone", async () => {
+    const user = userEvent.setup();
+    const { onEnter, onCloseSheet, onSignInToEnter } = await renderGiveaway(fixtures.signedOut);
+    const sheet = sheetModal();
+    await user.press(enterButton());
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
+    expect(onSignInToEnter).not.toHaveBeenCalled();
+    await act(async () => {
+      sheet.props.onDismiss?.();
+    });
+    expect(onSignInToEnter).toHaveBeenCalledTimes(1);
+    expect(onEnter).not.toHaveBeenCalled();
+  });
+
+  test("if the sheet never says it has gone, the sign-in is asked for half a second later anyway, once", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const { onSignInToEnter } = await renderGiveaway(fixtures.signedOut);
+    const sheet = sheetModal();
+    await user.press(enterButton());
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(onSignInToEnter).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      sheet.props.onDismiss?.();
+    });
+    expect(onSignInToEnter).toHaveBeenCalledTimes(1);
+  });
+
+  test("while a signed-in shopper's name loads, Enter waits", async () => {
+    const user = userEvent.setup();
+    const { onEnter } = await renderGiveaway(fixtures.waitingForName);
+    expect(enterButton()).toBeDisabled();
+    await user.press(enterButton());
+    expect(onEnter).not.toHaveBeenCalled();
+  });
+
+  test("no name in the room: \"Entering As:\" asks for one above Enter, and Enter carries it", async () => {
+    const user = userEvent.setup();
+    const { onEnter } = await renderGiveaway(fixtures.askForName);
+    expect(screen.getByText("Entering As:")).toBeOnTheScreen();
+    const field = screen.getByLabelText("Enter your name");
+    expect(field).toHaveProp("maxLength", 24);
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(field, "  Jane  ");
+    expect(enterButton()).toBeEnabled();
+    await user.press(enterButton());
+    expect(onEnter).toHaveBeenLastCalledWith("Jane");
+    await fireEvent(field, "submitEditing");
+    expect(onEnter).toHaveBeenCalledTimes(2);
+  });
+
+  test("while the entry is on its way, a labelled spinner takes the button's place", async () => {
+    await renderGiveaway(fixtures.entering);
+    expect(spinners()).toHaveLength(1);
+    expect(screen.getByLabelText("Entering the giveaway")).toHaveProp("accessibilityRole", "progressbar");
+    expect(screen.queryByRole("button", { name: "Enter Giveaway" })).not.toBeOnTheScreen();
+  });
+
+  test("entered: old Amore's message in the button's place", async () => {
+    await renderGiveaway(fixtures.entered);
+    expect(screen.getByText("You're officially part of the giveaway, good luck!")).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 14, fontWeight: "600" });
+    expect(screen.queryByRole("button", { name: "Enter Giveaway" })).not.toBeOnTheScreen();
+    expect(within(pill("GIVEAWAY, 13 entries")).getByText("13")).toBeOnTheScreen();
+  });
+
+  test("an entry that didn't go through says so, read out, and Enter can be tried again", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    await renderGiveaway(fixtures.failed);
+    const message = screen.getByText("Couldn't enter the giveaway. Try again.");
+    expect(message).toHaveProp("accessibilityRole", "alert");
+    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(announce).toHaveBeenCalledWith("Couldn't enter the giveaway. Try again.");
+    expect(enterButton()).toBeEnabled();
+  });
+
+  test("the description can be turned off", async () => {
+    await renderGiveaway(fixtures.descriptionOff);
+    expect(screen.queryByText("About this prize")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/A breezy blouse/)).not.toBeOnTheScreen();
+  });
+
+  test("the close button, the backdrop and Android's back close the sheet", async () => {
+    const user = userEvent.setup();
+    const { onCloseSheet } = await renderGiveaway(fixtures.sheetOpen);
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    await user.press(backdrop("Close"));
+    await act(async () => {
+      sheetModal().props.onRequestClose?.();
+    });
+    expect(onCloseSheet).toHaveBeenCalledTimes(3);
+  });
+
+  test("no control sits inside another", async () => {
+    await renderGiveaway(fixtures.askForName);
+    for (const button of screen.getAllByRole("button")) expect(insideAnotherControl(button)).toBe(false);
+  });
+
+  test("hidden by the screen (no giveaway open, drawn, or the show isn't on air): nothing renders", async () => {
+    await renderGiveaway(fixtures.hidden);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("with reduce motion on, the sheet appears without sliding", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderGiveaway(fixtures.sheetOpen);
+    expect(sheetModal()).toHaveProp("animationType", "none");
+  });
+
+  test("takes its words from the Live Layer", async () => {
+    await renderGiveaway(fixtures.relabelled);
+    expect(pill("WIN IT giveaway with 12 in")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Win this" })).toBeOnTheScreen();
+    for (const words of ["Free to enter", "Size:", "Worth:", "ON US", "Your name:"]) expect(screen.getByText(words)).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Details" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Name")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Count me in" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    await renderGiveaway(fixtures.relabelledEntered);
+    expect(screen.getByText("You're in!")).toBeOnTheScreen();
+    await renderGiveaway(fixtures.relabelledFailed);
+    expect(screen.getByText("Try that again")).toBeOnTheScreen();
+    await renderGiveaway(fixtures.relabelledEntering);
+    expect(screen.getByLabelText("One moment")).toBeOnTheScreen();
+  });
+
+  test("every cleared word falls back to its default, so every control keeps a name", async () => {
+    await renderGiveaway(fixtures.wordsCleared);
+    expect(pill()).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Giveaway" })).toBeOnTheScreen();
+    for (const words of ["Join now for your chance to win big!", "Winning:", "Price:", "FREE", "Entering As:"]) expect(screen.getByText(words)).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "About this prize" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Enter your name")).toBeOnTheScreen();
+    expect(enterButton()).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+    await renderGiveaway({ ...fixtures.wordsCleared, entered: true });
+    expect(screen.getByText("You're officially part of the giveaway, good luck!")).toBeOnTheScreen();
+    await renderGiveaway({ ...fixtures.wordsCleared, entryFailed: true });
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toBeOnTheScreen();
+    await renderGiveaway({ ...fixtures.wordsCleared, entering: true });
+    expect(screen.getByLabelText("Entering the giveaway")).toBeOnTheScreen();
+  });
+
+  test("takes its look from the Live Layer, theme tokens included", async () => {
+    await renderGiveaway(fixtures.restyled);
+    expect(pill()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(within(pill()).getByText("GIVEAWAY")).toHaveStyle({ color: "#FFF8E1" });
+    expect(root()).toHaveStyle({ marginTop: 4, marginLeft: 8 });
+    expect(sheetPanel()).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(screen.getByText("Navy / XL")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(enterButton()).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(within(enterButton()).getByText("Enter Giveaway")).toHaveStyle({ color: "#FFF8E1" });
+    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: THEME.colors.brandSoft.light });
+  });
+
+  test("a bad publish still renders, with the defaults where the values were bad", async () => {
+    await renderGiveaway(fixtures.badLiveLayerValues);
+    expect(pill()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(root()).toHaveStyle({ marginTop: 10 });
+    expect(root()).not.toHaveStyle({ marginLeft: -1 });
+    expect(enterButton()).toBeOnTheScreen();
+    expect(screen.getByText("Navy / XL")).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByRole("header", { name: "About this prize" })).toBeOnTheScreen();
+  });
+});

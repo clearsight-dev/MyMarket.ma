@@ -1,0 +1,262 @@
+{
+  "name": "CartLineList01",
+  "description": "The cart's lines, each with its photo, size, price, pre-order and reservation notes, a quantity stepper and remove.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "lines": {
+      "label": "Cart Lines",
+      "basic": [
+        {
+          "prop": "sizeLabel",
+          "label": "Size ({size} = the size)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "freeLabel",
+          "label": "Giveaway Price (once free)",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "prizePriceLabel",
+          "label": "Before a Giveaway Prize's Price",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showRemoveButton",
+          "label": "Show Remove Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageSize",
+          "label": "Photo Size",
+          "type": "slider",
+          "min": 64,
+          "max": 120,
+          "help": "64–120"
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 48,
+          "help": "0–48"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "sizeColor",
+          "label": "Size & Note Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "stepperBorderColor",
+          "label": "Quantity Button Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "stepperIconColor",
+          "label": "Quantity Color",
+          "type": "color"
+        },
+        {
+          "prop": "removeIconColor",
+          "label": "Remove Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Row Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "preOrder": {
+      "label": "Pre-order",
+      "basic": [
+        {
+          "prop": "preOrderLabel",
+          "label": "Pill ({amount} = charged at checkout, e.g. $0.00)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "preOrderNote",
+          "label": "Note Under the Pill ({amount} = charged when it ships)",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "preOrderLabelWithoutAmount",
+          "label": "Pill When the Amounts Aren't Known",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "preOrderColor",
+          "label": "Pill Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "preOrderBackgroundColor",
+          "label": "Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "prizeCardColor",
+          "label": "Giveaway Prize Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "prizeCardBorderColor",
+          "label": "Giveaway Prize Card Border",
+          "type": "color"
+        },
+        {
+          "prop": "prizeIconColor",
+          "label": "Giveaway Prize Gift Color",
+          "type": "color"
+        },
+        {
+          "prop": "prizeFullPriceColor",
+          "label": "Giveaway Prize Struck Price Color",
+          "type": "color"
+        }
+      ]
+    },
+    "reservation": {
+      "label": "Reservation (Cart Hold)",
+      "basic": [
+        {
+          "prop": "reservedLabel",
+          "label": "Reserved ({time} = when it ends)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "reservationExpiredLabel",
+          "label": "Reservation Ended",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "reservationColor",
+          "label": "Reserved Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "increaseLabel",
+          "label": "+ Button ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "decreaseLabel",
+          "label": "− Button ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "removeLabel",
+          "label": "Remove Button ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "quantityLabel",
+          "label": "Quantity ({count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "updatingLabel",
+          "label": "Line Updating Spinner ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Cart Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "prizeLabel",
+          "label": "What a Giveaway Prize Is Called",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "fullPriceLabel",
+          "label": "Giveaway's Struck Price ({price} = the price)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

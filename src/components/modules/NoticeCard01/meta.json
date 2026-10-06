@@ -1,0 +1,102 @@
+{
+  "name": "NoticeCard01",
+  "description": "A notice on a soft panel: an icon, a title, a line of explanation and a link to act on it.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "notice": {
+      "label": "Notice",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "message",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "actionLabel",
+          "label": "Link Text (empty hides it)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showActionArrow",
+          "label": "Arrow After the Link",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Panel Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "actionColor",
+          "label": "Link Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionTypography",
+          "label": "Link Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Corner Radius",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "name": "LiveCommentBox01",
+  "description": "A live show's comment box and Send, at most 200 characters, asking a shopper without a name for one on their first comment.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "box": {
+      "label": "Comment Box",
+      "basic": [
+        {
+          "prop": "placeholder",
+          "label": "Placeholder",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "fieldColor",
+          "label": "Box Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text & Send Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "placeholderColor",
+          "label": "Placeholder Color (empty: the text color at 65%)",
+          "type": "color"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Text Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "nameSheet": {
+      "label": "Commenting As (name sheet)",
+      "basic": [
+        {
+          "prop": "nameTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "namePlaceholder",
+          "label": "Name Placeholder",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "saveNameLabel",
+          "label": "Save Button",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "saveButtonColor",
+          "label": "Save Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "saveButtonTextColor",
+          "label": "Save Button Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "fieldLabel",
+          "label": "Comment Box",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "sendLabel",
+          "label": "Send Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "charactersLeftLabel",
+          "label": "Characters Left ({count} is the number)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Name Sheet: Close",
+          "type": "text",
+          "maxLength": 24,
+          "advanced": true
+        },
+        {
+          "prop": "savingLabel",
+          "label": "Name Sheet: Saving",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

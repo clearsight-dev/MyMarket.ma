@@ -1,0 +1,775 @@
+import { Ionicons } from "@expo/vector-icons";
+import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { Image } from "@tiledev/react-native-performant-image";
+import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** One line of the cart, ready to draw: the screen formats the money and works out what each line allows. */
+export interface CartLineListItem {
+  /** The line's id: the row's key, and what every callback names. */
+  id: string;
+  /** The product's title. */
+  title: string;
+  /** The size, e.g. "S". Left out when empty, or when it is Shopify's placeholder, "Default Title". */
+  variantTitle?: string | null;
+  imageUrl?: string | null;
+  /**
+   * One unit's price, already formatted: "$29.00". For a giveaway prize, what one unit costs now: the
+   * store reprices a prize, usually to nothing (`costsNothing`).
+   */
+  price: string;
+  quantity: number;
+  /** Another unit can be added (false once the cart holds every unit in stock): `+` is off otherwise. */
+  canIncrease: boolean;
+  /** Bought as a pre-order: the pill and its note under the price. */
+  preOrder?: boolean;
+  /**
+   * A pre-order: what checkout takes for the line now, already formatted ("$0.00"); it fills the pill's
+   * `{amount}`. Left out when the cart didn't say: the pill then has its words without an amount.
+   */
+  preOrderDueNow?: string | null;
+  /**
+   * A pre-order: what is charged for the whole line later, when it ships, already formatted ("$58.00");
+   * it fills the note's `{amount}`. Left out when the cart didn't say: the note is then left out too.
+   */
+  preOrderDueLater?: string | null;
+  /**
+   * When this line's reservation ends (Cart Hold), as an ISO 8601 date: "Reserved till 9:30 PM", then
+   * "Reservation expired" from that moment. Left out for a line with no reservation.
+   */
+  reservedUntil?: string | null;
+  /**
+   * A prize won in a giveaway, drawn as its own card: the photo, the title, the size, "Price:" with its
+   * price, and a gift. No `−`, `+` or bin (won, not bought: old Amore's), and no reservation line. Its
+   * quantity shows only when it is more than one.
+   */
+  giveaway?: boolean;
+  /** A prize the store has repriced to nothing: its price reads as the free word. */
+  costsNothing?: boolean;
+  /**
+   * A prize's price before the store repriced it, already formatted ("$9.00"), struck through beside its
+   * price. Left out when the two are the same.
+   */
+  fullPrice?: string | null;
+  /** A change to this line is in flight: its controls are off, with a small spinner for the quantity. */
+  busy?: boolean;
+}
+
+export interface CartLineList01Props {
+  llPath?: string;
+  /** The screen is showing something else (the empty cart). Nothing renders, children included. */
+  hidden?: boolean;
+  items?: TList<CartLineListItem>;
+  /** The cart's first load: a spinner in the middle until there are lines. */
+  loading?: boolean;
+  /** `+` on a line. */
+  onIncrease?: (id: string) => void;
+  /** `−` on a line. At quantity 1 this means taking it out of the cart: the screen decides. */
+  onDecrease?: (id: string) => void;
+  /** The bin on a line. */
+  onRemove?: (id: string) => void;
+  /** A line's photo or words: open its product. */
+  onPressItem?: (id: string) => void;
+  /** Room the list leaves under its last row: the screen's bottom inset, when nothing is pinned below. */
+  bottomInset?: number;
+  /**
+   * Tiles that scroll under the last line (the order note). The list is the cart's scroller, so what
+   * scrolls with it has to be inside it: the documented exception to "no tile inside a tile". Passed as
+   * JSX children, which the dashboard's Layers tree reads.
+   */
+  children?: ReactNode;
+
+  /** Under the title. `{size}` becomes the line's size. */
+  sizeLabel?: TText;
+  /** The pill on a pre-ordered line. `{amount}` becomes what checkout takes for it now ("$0.00"). */
+  preOrderLabel?: TText;
+  /** Under the pill. `{amount}` becomes what is charged for the line when it ships. */
+  preOrderNote?: TText;
+  /** The pill when the cart doesn't say the amounts (a cart read before the app asked for them). */
+  preOrderLabelWithoutAmount?: TText;
+  /** A reserved line (Cart Hold). `{time}` becomes when the reservation ends, e.g. "9:30 PM". */
+  reservedLabel?: TText;
+  /** In place of the reservation once it has ended. */
+  reservationExpiredLabel?: TText;
+  /** A giveaway prize's price, once the store has made it free. */
+  freeLabel?: TText;
+  /** Before a giveaway prize's price. */
+  prizePriceLabel?: TText;
+  /** For screen readers: `+`. `{title}` becomes the product. */
+  increaseLabel?: TText;
+  /** For screen readers: `−`. `{title}` becomes the product. */
+  decreaseLabel?: TText;
+  /** For screen readers: the bin. `{title}` becomes the product. */
+  removeLabel?: TText;
+  /** For screen readers: the number between `−` and `+`. `{count}` becomes how many. */
+  quantityLabel?: TText;
+  /** For screen readers: the spinner while a line changes. `{title}` becomes the product. */
+  updatingLabel?: TText;
+  /** For screen readers: the spinner while the cart first loads. */
+  loadingLabel?: TText;
+  /** For screen readers: what a giveaway prize is, read with its line. */
+  prizeLabel?: TText;
+  /** For screen readers: a prize's struck-through price. `{price}` becomes it. */
+  fullPriceLabel?: TText;
+
+  /** The bin on each line (a giveaway never has one). */
+  showRemoveButton?: TBoolean;
+  /** The line under each row. */
+  showDividers?: TBoolean;
+  /** The photo's width and height, 64–120. */
+  imageSize?: TNumber;
+  /** The photo's corner radius, 0–48. */
+  imageRadius?: TNumber;
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+  /** The size line, the pre-order note and an ended reservation. */
+  sizeColor?: TColor;
+  priceColor?: TColor;
+  priceTypography?: TTypography;
+  /** "Reserved till …". */
+  reservationColor?: TColor;
+  /** The pre-order pill's words and icon, and its fill. */
+  preOrderColor?: TColor;
+  preOrderBackgroundColor?: TColor;
+  /** A giveaway prize's card: its fill and its border. */
+  prizeCardColor?: TColor;
+  prizeCardBorderColor?: TColor;
+  /** A giveaway prize's gift. */
+  prizeIconColor?: TColor;
+  /** A giveaway prize's struck-through full price. */
+  prizeFullPriceColor?: TColor;
+  /** The ring of `−` and `+`. */
+  stepperBorderColor?: TColor;
+  /** The `−` and `+` icons and the quantity. */
+  stepperIconColor?: TColor;
+  removeIconColor?: TColor;
+  dividerColor?: TColor;
+  /** The spinners. */
+  accentColor?: TColor;
+  /** Padding and margin of each row. Default: 16 inside, all round; the divider runs along the row's foot. */
+  spacing?: TSpacing;
+}
+
+/**
+ * Production's words (CartLineRow01), except the pre-order's pill and note (what checkout takes now
+ * and what is charged when it ships) and the giveaway prize's card (both decided 2026-10-05, Head of
+ * Engineering).
+ */
+const DEFAULTS = {
+  sizeLabel: "Size {size}",
+  preOrderLabel: "Pre-Authorized at {amount}",
+  preOrderNote: "Pay {amount} when it ships",
+  preOrderLabelWithoutAmount: "Pre-order",
+  reservedLabel: "Reserved till {time}",
+  reservationExpiredLabel: "Reservation expired",
+  freeLabel: "FREE",
+  prizePriceLabel: "Price:",
+  increaseLabel: "Increase quantity of {title}",
+  decreaseLabel: "Decrease quantity of {title}",
+  removeLabel: "Remove {title}",
+  quantityLabel: "Quantity {count}",
+  updatingLabel: "Updating {title}",
+  loadingLabel: "Loading your cart",
+  prizeLabel: "Giveaway win",
+  fullPriceLabel: "was {price}",
+};
+
+type Words = Record<keyof typeof DEFAULTS, string>;
+
+/** Shopify's title for a product with no real options: never worth showing. */
+const DEFAULT_VARIANT_TITLE = "Default Title";
+/** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
+const MAX_BOTTOM_INSET = 200;
+/** The longest a timer can wait: a later date would overflow to "now" and end a live reservation. */
+const LONGEST_TIMER_MS = 2 ** 31 - 1;
+const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** The PM's words, or the default when they're empty or not words at all. */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
+
+/** A template with `{name}` filled in. */
+const fill = (template: string, name: string, value: string) => template.split(`{${name}}`).join(value);
+
+/**
+ * Words with `{amount}` filled in; null when they need an amount the cart didn't give, so a line never
+ * shows a hole. Words without `{amount}` are used as they are.
+ */
+function withAmount(template: string, amount: string | null | undefined): string | null {
+  if (!template.includes("{amount}")) return template;
+  return typeof amount === "string" && amount ? fill(template, "amount", amount) : null;
+}
+
+/**
+ * A pre-order's pill and note: "Pre-Authorized at $0.00", "Pay $58.00 when it ships". Without the
+ * amounts (a cart read before the app asked for them), the pill has its words without one and the note
+ * is left out.
+ */
+function preOrderLines(item: CartLineListItem, words: Words): { pill: string; note: string } | null {
+  if (item.preOrder !== true) return null;
+  return {
+    pill: withAmount(words.preOrderLabel, item.preOrderDueNow) ?? words.preOrderLabelWithoutAmount,
+    note: withAmount(words.preOrderNote, item.preOrderDueLater) ?? "",
+  };
+}
+
+/** An already-sized Shopify URL (`photo_660x.jpg`, from the SDK's imageTransform) is used as is. */
+const SIZE_SUFFIX = /_\d*x\d*(@\dx)?(_crop_[a-z]+)?\.[a-z0-9]+(\?|$)/i;
+function sized(url: string, width: number) {
+  if (SIZE_SUFFIX.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}
+
+/** When a line's reservation ends, in milliseconds; null for no reservation (a giveaway never has one), or a date that can't be read. */
+function reservationEnd(item: CartLineListItem): number | null {
+  if (item.giveaway === true || typeof item.reservedUntil !== "string") return null;
+  const endMs = Date.parse(item.reservedUntil);
+  return Number.isFinite(endMs) ? endMs : null;
+}
+
+/**
+ * When a reservation ends, as the phone shows a time ("9:30 PM", or "21:30" on a 24-hour phone). The
+ * minutes are cut, never rounded: one ending at 9:30:53 reads 9:30, so the shopper is never promised
+ * a minute that has already gone.
+ */
+function clockTime(endMs: number): string {
+  const end = new Date(endMs);
+  end.setSeconds(0, 0);
+  return end.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+interface RowLook {
+  imageSize: number;
+  imageRadius: number;
+  showDividers: boolean;
+  showRemoveButton: boolean;
+  rowSpacing: TSpacing;
+  titleTypography?: TTypography;
+  priceTypography?: TTypography;
+  colors: Record<
+    | "title" | "size" | "price" | "reservation" | "preOrder" | "preOrderBackground" | "prizeCard" | "prizeCardBorder" | "prizeIcon" | "prizeFullPrice"
+    | "stepperBorder" | "stepperIcon" | "removeIcon" | "divider" | "imageBackground" | "spinner",
+    string
+  >;
+}
+
+interface RowProps {
+  item: CartLineListItem;
+  /** When the line's reservation ends; null when it has none. */
+  reservationEndsAt: number | null;
+  /** Its reservation has ended. */
+  reservationEnded: boolean;
+  look: RowLook;
+  words: Words;
+  onIncrease: (id: string) => void;
+  onDecrease: (id: string) => void;
+  onRemove: (id: string) => void;
+  onPress: (id: string) => void;
+}
+
+interface StepperButtonProps {
+  icon: IconName;
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  look: RowLook;
+}
+
+/** Production's round `−` / `+`. */
+function StepperButton({ icon, label, disabled, onPress, look }: StepperButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={6}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.stepper,
+        { borderColor: look.colors.stepperBorder },
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Ionicons name={icon} size={16} color={look.colors.stepperIcon} />
+    </Pressable>
+  );
+}
+
+/** The size line's words, or nothing for a line without a real size. */
+const sizeWords = (item: CartLineListItem, words: Words) =>
+  item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? fill(words.sizeLabel, "size", item.variantTitle) : "";
+
+/**
+ * Production's cart row: the photo, then the title, the size, the price, the pre-order pill and the
+ * reservation, then `−` n `+` and the bin. The photo and the words both open the product; a screen
+ * reader reads the words as one element (the photo is the same link, so it skips it), and reaches
+ * each control on its own beside it, never inside it. A giveaway prize is a `PrizeRow` instead.
+ */
+const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look, words, onIncrease, onDecrease, onRemove, onPress }: RowProps) {
+  const { text, fontScaling } = useTheme();
+  const busy = item.busy === true;
+  const size = sizeWords(item, words);
+  const price = item.price;
+  const reservation =
+    reservationEndsAt === null ? "" : reservationEnded ? words.reservationExpiredLabel : fill(words.reservedLabel, "time", clockTime(reservationEndsAt));
+  const quantity = fill(words.quantityLabel, "count", String(item.quantity));
+  const preOrder = preOrderLines(item, words);
+  const spoken = [item.title, size, price, quantity, preOrder?.pill, preOrder?.note, reservation].filter(Boolean).join(", ");
+  const forTitle = (template: string) => fill(template, "title", item.title);
+  const photo = { width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
+
+  return (
+    <View
+      style={[
+        styles.row,
+        look.rowSpacing,
+        { borderBottomWidth: look.showDividers ? 1 : 0, borderBottomColor: look.colors.divider },
+      ]}
+    >
+      {/* The same link as the words beside it, so screen readers skip it rather than read it twice. */}
+      <Pressable
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        onPress={() => onPress(item.id)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <View style={[styles.photo, photo]}>
+          {item.imageUrl ? (
+            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode="cover" transition={0} />
+          ) : null}
+        </View>
+      </Pressable>
+
+      <View style={styles.body}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={spoken}
+          // Android announces the change when the reservation runs out; the end time itself is read with the row.
+          accessibilityLiveRegion={reservationEnded ? "polite" : "none"}
+          onPress={() => onPress(item.id)}
+          style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+        >
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={2}
+            style={[{ color: look.colors.title }, text("body", { size: 12.25, lineHeight: 17.5 }, look.titleTypography)]}
+          >
+            {item.title}
+          </Text>
+          {size ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>{size}</Text>
+          ) : null}
+          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
+            {price}
+          </Text>
+          {preOrder ? (
+            <View style={styles.preOrder}>
+              {/* Hugs its words: a full-width fill would read as a banner about the cart, not a label on this line. */}
+              <View style={[styles.pill, { backgroundColor: look.colors.preOrderBackground }]}>
+                <Ionicons name="time-outline" size={10.5} color={look.colors.preOrder} />
+                <Text
+                  allowFontScaling={fontScaling}
+                  style={[styles.pillWords, { color: look.colors.preOrder }, text("body", { size: 9.625, weight: "700" })]}
+                >
+                  {preOrder.pill}
+                </Text>
+              </View>
+              {preOrder.note ? (
+                <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5, lineHeight: 14.7 })]}>
+                  {preOrder.note}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+          {reservation ? (
+            <Text
+              allowFontScaling={fontScaling}
+              style={[{ color: reservationEnded ? look.colors.size : look.colors.reservation }, text("body", { size: 10.5, weight: "600" })]}
+            >
+              {reservation}
+            </Text>
+          ) : null}
+        </Pressable>
+
+        <View style={styles.controls}>
+          <StepperButton icon="remove" label={forTitle(words.decreaseLabel)} disabled={busy} onPress={() => onDecrease(item.id)} look={look} />
+          <View style={styles.quantity}>
+            {busy ? (
+              <ActivityIndicator
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel={forTitle(words.updatingLabel)}
+                size="small"
+                color={look.colors.spinner}
+              />
+            ) : (
+              <Text
+                allowFontScaling={fontScaling}
+                accessibilityLabel={quantity}
+                style={[styles.centred, { color: look.colors.stepperIcon }, text("body", { size: 14 })]}
+              >
+                {item.quantity}
+              </Text>
+            )}
+          </View>
+          <StepperButton
+            icon="add"
+            label={forTitle(words.increaseLabel)}
+            disabled={busy || item.canIncrease !== true}
+            onPress={() => onIncrease(item.id)}
+            look={look}
+          />
+          {look.showRemoveButton ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={forTitle(words.removeLabel)}
+              accessibilityState={{ disabled: busy }}
+              disabled={busy}
+              hitSlop={8}
+              onPress={() => onRemove(item.id)}
+              style={({ pressed }) => [styles.remove, busy && styles.disabled, pressed && styles.pressed]}
+            >
+              <Ionicons name="trash-outline" size={18} color={look.colors.removeIcon} />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+});
+
+interface PrizeRowProps {
+  item: CartLineListItem;
+  look: RowLook;
+  words: Words;
+  onPress: (id: string) => void;
+}
+
+/**
+ * A giveaway prize (decided 2026-10-05, Head of Engineering, from the design they sent): a card with a
+ * soft fill and a rose border; the photo, the title in bold, the variant as it is (no "Size"), then "Price:" with the full price
+ * struck through and "FREE" once the store has made it free (its real price if not); a gift on the right.
+ * No controls: won, not bought (old Amore's). Its quantity shows only when more than one. The whole card
+ * opens the product, one element for a screen reader, with nothing inside it to press. Items You Won
+ * (AuctionWinsList01) draws its prizes the same ("giveaway design should be same for items you won and
+ * normal cart", Head of Engineering, 2026-10-05).
+ */
+const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: PrizeRowProps) {
+  const { text, fontScaling } = useTheme();
+  // The variant as it is ("Pink / One Size"), as in the design and as Items You Won's prize card.
+  const size = item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? item.variantTitle : "";
+  const price = item.costsNothing === true ? words.freeLabel : item.price;
+  const fullPrice = typeof item.fullPrice === "string" ? item.fullPrice : "";
+  const quantity = fill(words.quantityLabel, "count", String(item.quantity));
+  const spoken = [item.title, size, words.prizeLabel, price, fullPrice ? fill(words.fullPriceLabel, "price", fullPrice) : "", quantity]
+    .filter(Boolean)
+    .join(", ");
+  const photo = { width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
+
+  return (
+    <View style={[styles.row, look.rowSpacing]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={spoken}
+        onPress={() => onPress(item.id)}
+        style={({ pressed }) => [
+          styles.prizeCard,
+          { backgroundColor: look.colors.prizeCard, borderColor: look.colors.prizeCardBorder },
+          pressed && styles.pressed,
+        ]}
+      >
+        <View style={[styles.photo, photo]}>
+          {item.imageUrl ? (
+            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode="cover" transition={0} />
+          ) : null}
+        </View>
+        <View style={styles.prizeBody}>
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={2}
+            style={[{ color: look.colors.title }, text("body", { size: 12.25, weight: "700", lineHeight: 17.5 }, look.titleTypography)]}
+          >
+            {item.title}
+          </Text>
+          {size ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>{size}</Text>
+          ) : null}
+          <View style={styles.prizePrice}>
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" })]}>
+              {words.prizePriceLabel}
+            </Text>
+            {fullPrice ? (
+              <Text allowFontScaling={fontScaling} style={[styles.struck, { color: look.colors.prizeFullPrice }, text("body", { size: 12.25 })]}>
+                {fullPrice}
+              </Text>
+            ) : null}
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
+              {price}
+            </Text>
+          </View>
+          {item.quantity > 1 ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>
+              {quantity}
+            </Text>
+          ) : null}
+        </View>
+        <Ionicons name="gift-outline" size={28} color={look.colors.prizeIcon} />
+      </Pressable>
+    </View>
+  );
+});
+
+/**
+ * The cart's lines, as production's: each with its photo, title, size, price, pre-order pill and
+ * reservation, a `−` n `+` stepper and a bin. It is a FlashList and the cart tab's scroller; tiles
+ * that scroll under the last line (the order note) are its children. A reservation that runs out
+ * while the cart is open turns to "Reservation expired" at that moment, from one timer for the whole
+ * list, armed for the next reservation to end. The screen formats the money, decides what each tap
+ * does (`−` at 1 takes the line out), and hides the list when the cart is empty.
+ */
+export default function CartLineList01({
+  hidden = false,
+  items = [],
+  loading = false,
+  onIncrease,
+  onDecrease,
+  onRemove,
+  onPressItem,
+  bottomInset = 0,
+  children,
+  sizeLabel,
+  preOrderLabel,
+  preOrderNote,
+  preOrderLabelWithoutAmount,
+  reservedLabel,
+  reservationExpiredLabel,
+  freeLabel,
+  prizePriceLabel,
+  increaseLabel,
+  decreaseLabel,
+  removeLabel,
+  quantityLabel,
+  updatingLabel,
+  loadingLabel,
+  prizeLabel,
+  fullPriceLabel,
+  showRemoveButton = true,
+  showDividers = true,
+  imageSize,
+  imageRadius,
+  titleColor = "colors.text",
+  titleTypography,
+  sizeColor = "colors.muted",
+  priceColor = "colors.text",
+  priceTypography,
+  reservationColor = "colors.primary",
+  preOrderColor = "colors.primary",
+  preOrderBackgroundColor = "colors.brandSoft",
+  // The design the Head of Engineering sent (2026-10-05): no theme colour is these.
+  prizeCardColor = "#F7F3F1",
+  prizeCardBorderColor = "#D9BBAF",
+  prizeIconColor = "#E0BEB0",
+  prizeFullPriceColor = "#B6B3B2",
+  stepperBorderColor = "colors.control",
+  stepperIconColor = "colors.text",
+  removeIconColor = "colors.muted",
+  dividerColor = "colors.border",
+  accentColor = "colors.primary",
+  spacing,
+}: CartLineList01Props) {
+  const { getThemeValue } = useTheme();
+
+  // A reservation's line changes once, when it ends: one timer for the list, armed for the next
+  // reservation to end, draws the rows again then. Nothing ticks while nothing is about to end.
+  const [clockTick, drawAgain] = useReducer((ticks: number) => ticks + 1, 0);
+  const nowMs = Date.now();
+  let nextEndMs: number | null = null;
+  for (const item of items) {
+    const endMs = reservationEnd(item);
+    if (endMs !== null && endMs > nowMs && (nextEndMs === null || endMs < nextEndMs)) nextEndMs = endMs;
+  }
+  useEffect(() => {
+    if (hidden || nextEndMs === null) return;
+    const timer = setTimeout(drawAgain, Math.min(Math.max(nextEndMs - Date.now(), 0), LONGEST_TIMER_MS));
+    return () => clearTimeout(timer);
+    // Armed again after every tick, so a timer that fires a moment early tries once more.
+  }, [hidden, nextEndMs, clockTick]);
+
+  // What every row looks like, worked out once: rows draw again only when it changes.
+  const look = useMemo<RowLook>(
+    () => ({
+      imageSize: Math.round(clamp(imageSize, 64, 120, 96)),
+      imageRadius: clamp(imageRadius, 0, 48, 8),
+      showDividers: showDividers !== false,
+      showRemoveButton: showRemoveButton !== false,
+      rowSpacing: spacingStyle(spacing, SPACING),
+      titleTypography,
+      priceTypography,
+      colors: {
+        title: getThemeValue(titleColor),
+        size: getThemeValue(sizeColor),
+        price: getThemeValue(priceColor),
+        reservation: getThemeValue(reservationColor),
+        preOrder: getThemeValue(preOrderColor),
+        preOrderBackground: getThemeValue(preOrderBackgroundColor),
+        prizeCard: getThemeValue(prizeCardColor),
+        prizeCardBorder: getThemeValue(prizeCardBorderColor),
+        prizeIcon: getThemeValue(prizeIconColor),
+        prizeFullPrice: getThemeValue(prizeFullPriceColor),
+        stepperBorder: getThemeValue(stepperBorderColor),
+        stepperIcon: getThemeValue(stepperIconColor),
+        removeIcon: getThemeValue(removeIconColor),
+        divider: getThemeValue(dividerColor),
+        imageBackground: getThemeValue("colors.surface"),
+        spinner: getThemeValue(accentColor),
+      },
+    }),
+    [imageSize, imageRadius, showDividers, showRemoveButton, spacing, titleTypography, priceTypography, getThemeValue, titleColor, sizeColor,
+      priceColor, reservationColor, preOrderColor, preOrderBackgroundColor, prizeCardColor, prizeCardBorderColor, prizeIconColor, prizeFullPriceColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor],
+  );
+
+  // A word the PM cleared falls back to its default: no blank price, and every control has a name.
+  const words = useMemo<Words>(
+    () => ({
+      sizeLabel: textOr(sizeLabel, DEFAULTS.sizeLabel),
+      preOrderLabel: textOr(preOrderLabel, DEFAULTS.preOrderLabel),
+      preOrderNote: textOr(preOrderNote, DEFAULTS.preOrderNote),
+      preOrderLabelWithoutAmount: textOr(preOrderLabelWithoutAmount, DEFAULTS.preOrderLabelWithoutAmount),
+      reservedLabel: textOr(reservedLabel, DEFAULTS.reservedLabel),
+      reservationExpiredLabel: textOr(reservationExpiredLabel, DEFAULTS.reservationExpiredLabel),
+      freeLabel: textOr(freeLabel, DEFAULTS.freeLabel),
+      prizePriceLabel: textOr(prizePriceLabel, DEFAULTS.prizePriceLabel),
+      increaseLabel: textOr(increaseLabel, DEFAULTS.increaseLabel),
+      decreaseLabel: textOr(decreaseLabel, DEFAULTS.decreaseLabel),
+      removeLabel: textOr(removeLabel, DEFAULTS.removeLabel),
+      quantityLabel: textOr(quantityLabel, DEFAULTS.quantityLabel),
+      updatingLabel: textOr(updatingLabel, DEFAULTS.updatingLabel),
+      loadingLabel: textOr(loadingLabel, DEFAULTS.loadingLabel),
+      prizeLabel: textOr(prizeLabel, DEFAULTS.prizeLabel),
+      fullPriceLabel: textOr(fullPriceLabel, DEFAULTS.fullPriceLabel),
+    }),
+    [sizeLabel, preOrderLabel, preOrderNote, preOrderLabelWithoutAmount, reservedLabel, reservationExpiredLabel, freeLabel, prizePriceLabel,
+      increaseLabel, decreaseLabel, removeLabel, quantityLabel, updatingLabel, loadingLabel, prizeLabel, fullPriceLabel],
+  );
+
+  // Rows get callbacks with one identity for the list's life, reading the screen's latest ones.
+  const latestCallbacks = useRef({ onIncrease, onDecrease, onRemove, onPressItem });
+  latestCallbacks.current = { onIncrease, onDecrease, onRemove, onPressItem };
+  const increase = useCallback((id: string) => latestCallbacks.current.onIncrease?.(id), []);
+  const decrease = useCallback((id: string) => latestCallbacks.current.onDecrease?.(id), []);
+  const remove = useCallback((id: string) => latestCallbacks.current.onRemove?.(id), []);
+  const pressItem = useCallback((id: string) => latestCallbacks.current.onPressItem?.(id), []);
+
+  // What the list draws its rows again for: the clock reaching a reservation's end, or a new look or words.
+  const redrawWhen = useMemo(() => ({ clockTick, look, words }), [clockTick, look, words]);
+
+  // After every hook, so hiding never changes the hook order.
+  if (hidden) return null;
+
+  if (loading && items.length === 0) {
+    return (
+      <View style={styles.centredState}>
+        <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={words.loadingLabel} color={look.colors.spinner} />
+      </View>
+    );
+  }
+
+  const renderItem: ListRenderItem<CartLineListItem> = ({ item }) => {
+    if (item.giveaway === true) return <PrizeRow item={item} look={look} words={words} onPress={pressItem} />;
+    const endMs = reservationEnd(item);
+    return (
+      <Row
+        item={item}
+        reservationEndsAt={endMs}
+        reservationEnded={endMs !== null && endMs <= nowMs}
+        look={look}
+        words={words}
+        onIncrease={increase}
+        onDecrease={decrease}
+        onRemove={remove}
+        onPress={pressItem}
+      />
+    );
+  };
+
+  return (
+    <FlashList
+      data={items}
+      keyExtractor={(item) => item.id}
+      renderItem={renderItem}
+      extraData={redrawWhen}
+      ListFooterComponent={children ? <>{children}</> : null}
+      contentContainerStyle={{ paddingBottom: clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0) }}
+      // Done and the screen's pinned buttons take the first tap while the note's keyboard is up,
+      // rather than spending it on closing the keyboard.
+      keyboardShouldPersistTaps="handled"
+      // iOS doesn't lift a field inside a list above the keyboard on its own, and the note sits at the
+      // foot of the list; Android resizes its window itself.
+      automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 12 },
+  photo: { overflow: "hidden" },
+  fill: { width: "100%", height: "100%" },
+  body: { flex: 1, gap: 6 },
+  details: { gap: 6 },
+  preOrder: { gap: 4 },
+  // The pre-order's label on this line: it hugs its words, as a full-width fill would read as a banner
+  // about the cart.
+  pill: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
+  pillWords: { letterSpacing: 0.3 },
+  prizeCard: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 8, borderWidth: 1 },
+  prizeBody: { flex: 1, gap: 4 },
+  prizePrice: { marginTop: 6, flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 6 },
+  struck: { textDecorationLine: "line-through" },
+  controls: { marginTop: 4, flexDirection: "row", alignItems: "center", gap: 12 },
+  stepper: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 16, borderWidth: 1 },
+  quantity: { minWidth: 20, alignItems: "center" },
+  centred: { textAlign: "center" },
+  // Pushed to the row's right edge.
+  remove: { marginLeft: "auto" },
+  disabled: { opacity: 0.4 },
+  pressed: { opacity: 0.6 },
+  centredState: { flex: 1, alignItems: "center", justifyContent: "center" },
+});

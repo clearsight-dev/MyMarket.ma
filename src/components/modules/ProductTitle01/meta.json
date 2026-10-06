@@ -1,0 +1,189 @@
+{
+  "name": "ProductTitle01",
+  "description": "The product's title row: an optional photo, the title, auction badge, favourite star, share button and low-stock note.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "title": {
+      "label": "Product Name",
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "photo": {
+      "label": "Product Photo",
+      "settings": [
+        {
+          "prop": "showImage",
+          "label": "Show the Photo Beside the Name",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            }
+          ]
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background While Loading",
+          "type": "color"
+        }
+      ]
+    },
+    "favorite": {
+      "label": "Favourite Star",
+      "settings": [
+        {
+          "prop": "showFavorite",
+          "label": "Show the Favourite Star",
+          "type": "boolean"
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Star (not saved, screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Star (saved, screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "favoriteColor",
+          "label": "Favourite Star Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favourite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favourite Icon (not saved)",
+          "type": "icon"
+        }
+      ]
+    },
+    "share": {
+      "label": "Share Button",
+      "settings": [
+        {
+          "prop": "showShare",
+          "label": "Show Share Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "shareLabel",
+          "label": "Share Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "shareIconColor",
+          "label": "Share Icon Color",
+          "type": "color"
+        }
+      ]
+    },
+    "lowStock": {
+      "label": "Low Stock",
+      "basic": [
+        {
+          "prop": "lowStockMessage",
+          "label": "Low Stock Message",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showLowStock",
+          "label": "Show Low Stock Message",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "lowStockColor",
+          "label": "Low Stock Color",
+          "type": "color"
+        }
+      ]
+    },
+    "auction": {
+      "label": "Auction Badge",
+      "basic": [
+        {
+          "prop": "auctionLabel",
+          "label": "Badge Text",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

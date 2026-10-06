@@ -1,0 +1,119 @@
+{
+  "name": "ReplayControls01",
+  "description": "A recording's playback controls on the video: skip back and forward, play and pause, and a bar to drag through the show.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "controls": {
+      "label": "Playback Controls",
+      "settings": [
+        {
+          "prop": "showSkipButtons",
+          "label": "Show the Skip Buttons",
+          "type": "boolean"
+        },
+        {
+          "prop": "skipSeconds",
+          "label": "Skip By (seconds)",
+          "type": "slider",
+          "min": 5,
+          "max": 30,
+          "help": "5–30"
+        },
+        {
+          "prop": "showTimes",
+          "label": "Show the Time and Length",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "trackColor",
+          "label": "Bar (played) and Knob",
+          "type": "color"
+        },
+        {
+          "prop": "trackBackgroundColor",
+          "label": "Bar (still to play)",
+          "type": "color"
+        },
+        {
+          "prop": "timeColor",
+          "label": "Time Color",
+          "type": "color"
+        },
+        {
+          "prop": "timeTypography",
+          "label": "Time Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "playLabel",
+          "label": "Play Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "pauseLabel",
+          "label": "Pause Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "skipBackLabel",
+          "label": "Skip Back ({seconds} = the skip)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "skipForwardLabel",
+          "label": "Skip Forward ({seconds} = the skip)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "seekBarLabel",
+          "label": "Bar",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "seekBarValueLabel",
+          "label": "Where the Bar Is ({position}, {duration})",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

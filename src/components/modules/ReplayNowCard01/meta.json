@@ -1,0 +1,133 @@
+{
+  "name": "ReplayNowCard01",
+  "description": "The product the host is showing at this moment of a recorded show, on the video, with Buy, a favourite star and share.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "card": {
+      "label": "Product Card",
+      "basic": [
+        {
+          "prop": "buyLabel",
+          "label": "Buy Strip",
+          "type": "text",
+          "maxLength": 12
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showBuyLabel",
+          "label": "Show the Buy Strip",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorite",
+          "label": "Show the Favourite Star",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShare",
+          "label": "Show Share",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Title, Price & Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "buyStripColor",
+          "label": "Buy Strip Background",
+          "type": "color"
+        },
+        {
+          "prop": "buyLabelColor",
+          "label": "Buy Strip Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Favourite Star Color (saved)",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favourite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favourite Icon (not saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "openAccessibilityLabel",
+          "label": "The Card ({buyLabel}, {title}, {price})",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Star (not saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Star (saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "shareLabel",
+          "label": "Share ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

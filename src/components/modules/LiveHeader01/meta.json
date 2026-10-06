@@ -1,0 +1,226 @@
+{
+  "name": "LiveHeader01",
+  "description": "The bar over a live show, in one row: back, the LIVE pill with the clock, how many are watching, sound, picture-in-picture and the cart.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "header": {
+      "label": "Header",
+      "basic": [
+        {
+          "prop": "liveLabel",
+          "label": "Live Pill Text",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "thousandsSuffix",
+          "label": "Thousands Ending (the k in 1.2k)",
+          "type": "text",
+          "maxLength": 4
+        },
+        {
+          "prop": "millionsSuffix",
+          "label": "Millions Ending (the M in 1.5M)",
+          "type": "text",
+          "maxLength": 4
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showLiveBadge",
+          "label": "Show the Live Pill",
+          "type": "boolean"
+        },
+        {
+          "prop": "showClock",
+          "label": "Show How Long It's Been On",
+          "type": "boolean"
+        },
+        {
+          "prop": "showViewerCount",
+          "label": "Show How Many Are Watching",
+          "type": "boolean"
+        },
+        {
+          "prop": "showMute",
+          "label": "Show the Sound Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPip",
+          "label": "Show the Picture-in-Picture Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCart",
+          "label": "Show the Cart Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backIcon",
+          "label": "Back Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "pipIcon",
+          "label": "Picture-in-Picture Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Sound & Picture-in-Picture Background",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Back Arrow & Button Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonSize",
+          "label": "Sound & Picture-in-Picture Size",
+          "type": "slider",
+          "min": 26,
+          "max": 40,
+          "help": "26–40"
+        },
+        {
+          "prop": "liveColor",
+          "label": "Live Pill Color (LIVE half)",
+          "type": "color"
+        },
+        {
+          "prop": "clockColor",
+          "label": "Live Pill Color (clock half)",
+          "type": "color"
+        },
+        {
+          "prop": "clockTextColor",
+          "label": "Clock Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "pillColor",
+          "label": "Viewers Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "pillTextColor",
+          "label": "LIVE & Viewers Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "pillTypography",
+          "label": "Pill Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "cartColor",
+          "label": "Cart Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "cartIconColor",
+          "label": "Cart Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "cartSize",
+          "label": "Cart Button Size",
+          "type": "slider",
+          "min": 30,
+          "max": 48,
+          "help": "30–48"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "shrinkLabel",
+          "label": "Back Button (shrinks the show)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Back Button (closes the show)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "muteLabel",
+          "label": "Sound Button (sound on)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "unmuteLabel",
+          "label": "Sound Button (sound off)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "pipLabel",
+          "label": "Picture-in-Picture Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabel",
+          "label": "Cart Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "watchingLabel",
+          "label": "Viewers ({count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "clockLabel",
+          "label": "Clock ({time} = how long it's been on)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

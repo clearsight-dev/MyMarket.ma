@@ -1,0 +1,37 @@
+appId: ${APP_ID}
+name: 15-notifications
+env:
+  APP_ID: com.csambermarieandco.csambermarieandcoIOS
+---
+# Sent-push history (a static CDN JSON per shop, read-only) behind the header bell, then the
+# Settings screens linked from Account. Nothing here sends or subscribes to anything.
+- runFlow: _launch.yaml
+- tapOn: "Notifications"
+- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 3500 } }
+- takeScreenshot: notification-history
+- swipe: { start: "50%, 75%", end: "50%, 25%", duration: 500 }
+- runFlow: _pause.yaml
+- takeScreenshot: notification-history-scrolled
+- tapOn: "Go back|Back"
+- runFlow: _pause.yaml
+- tapOn: "Account"
+- runFlow: _pause.yaml
+- tapOn: "Notifications.*"
+- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 3000 } }
+- takeScreenshot: settings-notifications
+- tapOn: "Go back|Back"
+- runFlow: _pause.yaml
+- tapOn: "Accessibility"
+- runFlow: _pause.yaml
+- takeScreenshot: settings-accessibility
+- tapOn: "Go back|Back"
+- runFlow: _pause.yaml
+- tapOn: "Order History"
+- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 3000 } }
+- takeScreenshot: order-history-logged-out
+- tapOn: "Go back|Back"
+- runFlow: _pause.yaml
+- tapOn: "Store Credit"
+- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 3000 } }
+- takeScreenshot: store-credit-logged-out
+- tapOn: "Go back|Back"

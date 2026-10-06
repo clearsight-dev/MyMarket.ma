@@ -1,0 +1,40 @@
+import type { ShopifySignIn01Props } from "./index";
+
+/** The app's own scheme, which Shopify redirects back to once the shopper has signed in. */
+const CALLBACK_SCHEME = "shop.68476944606.app";
+
+/** One sign-in attempt, as the SDK hands it to the Sign In page. */
+const attempt = {
+  url: "https://shopify.com/authentication/68476944606/oauth/authorize?client_id=shp_amber&response_type=code&state=hU7x",
+  isCallback: (url: string) => url.startsWith(`${CALLBACK_SCHEME}://callback`),
+  callbackScheme: CALLBACK_SCHEME,
+  topInset: 47,
+};
+
+/** Shopify's redirect back to the app, carrying the code the SDK trades for a session. */
+export const callbackUrl = `${CALLBACK_SCHEME}://callback?code=c0de&state=hU7x`;
+
+/** A page inside Shopify's sign-in: the code it emails the shopper. */
+export const shopifyPageUrl = "https://shopify.com/authentication/68476944606/login/verify?email=shopper%40ambermarie.com";
+
+/** The sign-in page of a second attempt, after the first couldn't finish. */
+export const nextAttemptUrl = "https://shopify.com/authentication/68476944606/oauth/authorize?client_id=shp_amber&response_type=code&state=k9Qm";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  // The Sign In page is showing email and password instead.
+  hidden: { ...attempt, hidden: true },
+  open: { ...attempt },
+  withoutCallbackScheme: { ...attempt, callbackScheme: null },
+  withoutPageAddress: { ...attempt, url: null },
+  relabelled: {
+    ...attempt,
+    title: "Sign In to Amber Marie",
+    closeLabel: "Cancel",
+    networkErrorText: "No connection. Close this and try again.",
+    pageLoadingLabel: "Opening Shopify",
+    finishingSignInLabel: "Finishing your sign-in",
+  },
+  // The PM cleared every screen-reader label.
+  emptiedScreenReaderLabels: { ...attempt, closeLabel: "", pageLoadingLabel: "", finishingSignInLabel: "" },
+} satisfies Record<string, ShopifySignIn01Props>;

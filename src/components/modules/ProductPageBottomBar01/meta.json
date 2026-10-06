@@ -1,0 +1,341 @@
+{
+  "name": "ProductPageBottomBar01",
+  "description": "The product page's bottom bar: price and Add to Cart or Preauthorize Now, the cart or quantity, the waitlist when sold out, and the \"Success!\" sheet.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "layout": {
+      "label": "Layout",
+      "settings": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "oneButton",
+              "label": "One button"
+            },
+            {
+              "value": "twoButtons",
+              "label": "Two buttons: View Cart and quantity"
+            }
+          ]
+        }
+      ]
+    },
+    "buy": {
+      "label": "Price & Add to Cart",
+      "basic": [
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "selectionPrefix",
+          "label": "Before the Selection",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showCartIcon",
+          "label": "Show Cart Icon on Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPriceDivider",
+          "label": "Show the Line Between Price and Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Fill",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 26,
+          "help": "0–26"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Button Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "preorder": {
+      "label": "Pre-order (sold out, on a pre-order plan)",
+      "basic": [
+        {
+          "prop": "preorderLabel",
+          "label": "Preauthorize Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "outOfStock": {
+      "label": "Out of Stock",
+      "basic": [
+        {
+          "prop": "outOfStockTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "outOfStockMessage",
+          "label": "Message",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "waitlistLabel",
+          "label": "Waitlist Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "loginToWaitlistLabel",
+          "label": "Waitlist Button When Signed Out",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "inCart": {
+      "label": "Already in Cart (every unit)",
+      "basic": [
+        {
+          "prop": "viewCartLabel",
+          "label": "View Cart Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "inCartNote",
+          "label": "Note When They Have the Last One",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "inCartNoteMany",
+          "label": "Note When They Have the Last Few ({count} is how many)",
+          "type": "text",
+          "maxLength": 80
+        }
+      ]
+    },
+    "auction": {
+      "label": "In an Auction",
+      "basic": [
+        {
+          "prop": "auctionTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "auctionMessage",
+          "label": "Details (under the ?)",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "auctionDetailsLabel",
+          "label": "? Button (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    },
+    "twoButtons": {
+      "label": "Two-Button Layout",
+      "basic": [
+        {
+          "prop": "notifyMeLabel",
+          "label": "Notify Me Button (out of stock, pre-order)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "loginToNotifyLabel",
+          "label": "Notify Me Button When Signed Out",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "outOfStockLabel",
+          "label": "Out of Stock Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "fullyReservedLabel",
+          "label": "Fully Reserved Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "increaseLabel",
+          "label": "+ Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "decreaseLabel",
+          "label": "− Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "quantityLabel",
+          "label": "Quantity (screen reader, {count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "disabledButtonColor",
+          "label": "Disabled Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "disabledTextColor",
+          "label": "Disabled Button Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Added to Cart Sheet",
+      "basic": [
+        {
+          "prop": "sheetHeading",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "checkoutLabel",
+          "label": "Checkout Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "continueLabel",
+          "label": "Continue Shopping Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetBackdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetHeadingTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "sheetRadius",
+          "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "thumbRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        }
+      ]
+    }
+  }
+}

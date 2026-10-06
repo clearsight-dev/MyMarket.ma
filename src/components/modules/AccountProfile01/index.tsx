@@ -1,0 +1,278 @@
+import type { TBoolean, TColor, TNumber, TText, TTypography } from "@tiledev/types";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+import { EditProfileSheet } from "./EditProfileSheet";
+
+export type AccountProfileStatus = "restoring" | "signedOut" | "signedIn";
+
+/** The signed-in shopper's details, as the store has them. A value the store doesn't have is null. */
+export interface ProfileDetails {
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  acceptsMarketing: boolean | null;
+}
+
+/** What Update Profile sends: only the values the shopper changed, the names trimmed. */
+export interface ProfileChanges {
+  firstName?: string;
+  lastName?: string;
+  acceptsMarketing?: boolean;
+}
+
+export interface AccountProfile01Props {
+  llPath?: string;
+  /**
+   * `restoring` while the stored session is read on app open: neither state is drawn, so a returning
+   * shopper never sees "You are not signed in." flash before their name.
+   */
+  status?: AccountProfileStatus;
+  /** The signed-in shopper's name, or email. */
+  name?: string | null;
+  /** Sign-in is in progress (the sheet is open, or the code is being exchanged). */
+  busy?: boolean;
+  /** The last sign-in couldn't reach the store. */
+  error?: boolean;
+
+  signedOutTitle?: TText;
+  signInLabel?: TText;
+  /** Shown when the signed-in shopper has no name or email yet (offline on app open). */
+  welcomeTitle?: TText;
+  editProfileLabel?: TText;
+  errorText?: TText;
+  /** The spinner's name for screen readers while the stored session is read. Empty keeps the default. */
+  loadingLabel?: TText;
+  showEditProfile?: TBoolean;
+
+  textColor?: TColor;
+  buttonColor?: TColor;
+  buttonTextColor?: TColor;
+  errorColor?: TColor;
+  titleTypography?: TTypography;
+  /** Button corner radius, 0–24. */
+  buttonRadius?: TNumber;
+
+  onPressSignIn?: () => void;
+
+  /**
+   * The Edit Profile sheet, part of this tile (§6.2 rule 13): Edit Profile opens it, and each opening
+   * starts from these details.
+   */
+  profile?: ProfileDetails | null;
+  /**
+   * Update Profile, with only the values the shopper changed. Resolve true when the store took them
+   * (the sheet closes; the screen shows the success toast), false when it didn't (the sheet stays open
+   * and says so). Without it there's no Edit Profile button.
+   */
+  onSaveProfile?: (changes: ProfileChanges) => Promise<boolean>;
+
+  // The Edit Profile sheet's words and look. A word the PM cleared falls back to its default.
+  editProfileTitle?: TText;
+  /** The heading over the fields. */
+  informationTitle?: TText;
+  firstNameLabel?: TText;
+  lastNameLabel?: TText;
+  emailLabel?: TText;
+  /** Beside the email-marketing switch, and the switch's name for screen readers. */
+  marketingLabel?: TText;
+  saveLabel?: TText;
+  /** Under the fields when the store didn't take the changes. */
+  saveErrorText?: TText;
+  /** For screen readers: the sheet's close button and its backdrop. */
+  closeLabel?: TText;
+  /** For screen readers: the spinner in place of Update Profile while saving. */
+  savingLabel?: TText;
+  editProfileSheetBackgroundColor?: TColor;
+  /** The field icons, the switch when on, and Update Profile when there's something to save. */
+  editProfileSheetAccentColor?: TColor;
+  editProfileSheetFieldBorderColor?: TColor;
+  /** The sheet's top corner radius, 0–24. */
+  editProfileSheetCornerRadius?: TNumber;
+}
+
+const DEFAULTS = {
+  signedOutTitle: "You are not signed in.",
+  signInLabel: "Sign In",
+  welcomeTitle: "Welcome",
+  editProfileLabel: "Edit Profile",
+  errorText: "Couldn't reach the store. Check your connection and try again.",
+  loadingLabel: "Loading your account",
+  // The Edit Profile sheet: production's Edit Profile page, its consent wording included.
+  editProfileTitle: "Edit Profile",
+  informationTitle: "Information",
+  firstNameLabel: "First Name",
+  lastNameLabel: "Last Name",
+  emailLabel: "Email",
+  marketingLabel: "I agree to receive promotional e-mail communications for products, services, and offers.",
+  saveLabel: "Update Profile",
+  saveErrorText: "Couldn't update your profile. Try again.",
+  closeLabel: "Close",
+  savingLabel: "Saving your profile",
+};
+
+/** The PM's words, or the default when they're cleared (or aren't words at all). */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/**
+ * The top of the account screen: who is signed in, or the way to sign in. Signed in, Edit Profile opens
+ * the Edit Profile sheet, which is part of this tile; the screen saves what it sends (`onSaveProfile`).
+ */
+export default function AccountProfile01({
+  status = "signedOut",
+  name,
+  busy = false,
+  error = false,
+  signedOutTitle = DEFAULTS.signedOutTitle,
+  signInLabel = DEFAULTS.signInLabel,
+  welcomeTitle = DEFAULTS.welcomeTitle,
+  editProfileLabel = DEFAULTS.editProfileLabel,
+  errorText = DEFAULTS.errorText,
+  loadingLabel = DEFAULTS.loadingLabel,
+  showEditProfile = true,
+  textColor = "colors.text",
+  buttonColor = "colors.primary",
+  buttonTextColor = "colors.onPrimary",
+  errorColor = "colors.destructive",
+  titleTypography,
+  buttonRadius,
+  onPressSignIn,
+  profile = null,
+  onSaveProfile,
+  editProfileTitle,
+  informationTitle,
+  firstNameLabel,
+  lastNameLabel,
+  emailLabel,
+  marketingLabel,
+  saveLabel,
+  saveErrorText,
+  closeLabel,
+  savingLabel,
+  editProfileSheetBackgroundColor = "colors.background",
+  editProfileSheetAccentColor = "colors.primary",
+  editProfileSheetFieldBorderColor = "colors.border",
+  editProfileSheetCornerRadius = 16,
+}: AccountProfile01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  // No button without a label: it would be a blank button. No button without a way to save either.
+  const canEditProfile = status === "signedIn" && Boolean(showEditProfile) && Boolean(editProfileLabel) && Boolean(onSaveProfile);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  // Every opening mounts a new sheet (its `key`), so it starts from the profile as it is then; the
+  // first opening mounts it, so it costs the tile's first frame nothing.
+  const [editProfileOpenings, setEditProfileOpenings] = useState(0);
+  const openEditProfile = () => {
+    setEditProfileOpenings((openings) => openings + 1);
+    setEditProfileOpen(true);
+  };
+
+  // Signed out (or the button gone), the sheet goes too, so signing in again doesn't bring it back open.
+  useEffect(() => {
+    if (!canEditProfile) setEditProfileOpen(false);
+  }, [canEditProfile]);
+
+  const colors = {
+    primary: getThemeValue(buttonColor),
+  };
+  const onAccent = getThemeValue(buttonTextColor);
+  const radius = clamp(buttonRadius, 0, 24, 8);
+  const titleStyle = [{ color: getThemeValue(textColor) }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)];
+  const label = [{ color: onAccent }, text("body", { size: 14, weight: "600" })];
+  // Sign In is the only way to sign in, so a cleared label keeps the default rather than a blank button.
+  const signInText = signInLabel || DEFAULTS.signInLabel;
+
+  if (status === "restoring") {
+    return (
+      <View style={styles.block}>
+        <ActivityIndicator
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
+          color={colors.primary}
+        />
+      </View>
+    );
+  }
+
+  if (status === "signedIn") {
+    return (
+      <>
+        <View style={styles.block}>
+          <Text allowFontScaling={fontScaling} style={titleStyle}>{name || welcomeTitle}</Text>
+          {canEditProfile ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={editProfileLabel}
+              onPress={openEditProfile}
+              style={({ pressed }) => [styles.button, { backgroundColor: colors.primary, borderRadius: radius }, pressed && styles.pressed]}
+            >
+              <Text allowFontScaling={fontScaling} style={label}>{editProfileLabel}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {canEditProfile && onSaveProfile && editProfileOpenings > 0 ? (
+          <EditProfileSheet
+            key={editProfileOpenings}
+            visible={editProfileOpen}
+            profile={profile}
+            onSave={onSaveProfile}
+            onClose={() => setEditProfileOpen(false)}
+            title={textOr(editProfileTitle, DEFAULTS.editProfileTitle)}
+            informationTitle={textOr(informationTitle, DEFAULTS.informationTitle)}
+            firstNameLabel={textOr(firstNameLabel, DEFAULTS.firstNameLabel)}
+            lastNameLabel={textOr(lastNameLabel, DEFAULTS.lastNameLabel)}
+            emailLabel={textOr(emailLabel, DEFAULTS.emailLabel)}
+            marketingLabel={textOr(marketingLabel, DEFAULTS.marketingLabel)}
+            saveLabel={textOr(saveLabel, DEFAULTS.saveLabel)}
+            saveErrorText={textOr(saveErrorText, DEFAULTS.saveErrorText)}
+            closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
+            savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
+            backgroundColor={editProfileSheetBackgroundColor}
+            accentColor={editProfileSheetAccentColor}
+            fieldBorderColor={editProfileSheetFieldBorderColor}
+            cornerRadius={editProfileSheetCornerRadius}
+          />
+        ) : null}
+      </>
+    );
+  }
+
+  return (
+    <View style={styles.block}>
+      <Text allowFontScaling={fontScaling} style={titleStyle}>{signedOutTitle}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={signInText}
+        accessibilityState={{ disabled: busy, busy }}
+        disabled={busy}
+        onPress={onPressSignIn}
+        style={({ pressed }) => [
+          styles.button,
+          styles.signIn,
+          { backgroundColor: colors.primary, borderRadius: radius },
+          pressed && styles.pressed,
+        ]}
+      >
+        {busy ? <ActivityIndicator color={onAccent} /> : <Text allowFontScaling={fontScaling} style={label}>{signInText}</Text>}
+      </Pressable>
+      {error && errorText ? (
+        <Text allowFontScaling={fontScaling} accessibilityLiveRegion="polite" style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 13 })]}>
+          {errorText}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  block: { alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 24, paddingBottom: 8 },
+  button: { marginTop: 4, paddingHorizontal: 20, paddingVertical: 12, minWidth: 96, alignItems: "center" },
+  signIn: { paddingHorizontal: 24 },
+  pressed: { opacity: 0.8 },
+  error: { textAlign: "center" },
+});

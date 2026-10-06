@@ -1,0 +1,143 @@
+{
+  "name": "EmptyState01",
+  "description": "What a list or page shows when it has nothing: an icon, a title, a message and an optional button.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "message": {
+      "label": "Message",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "message",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 240
+        },
+        {
+          "prop": "actionLabel",
+          "label": "Button (empty hides it)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "fill",
+          "label": "Fill the Screen (centred)",
+          "type": "boolean"
+        },
+        {
+          "prop": "titleStyle",
+          "label": "Title Style",
+          "type": "enum",
+          "options": [
+            {
+              "value": "bold",
+              "label": "Bold"
+            },
+            {
+              "value": "display",
+              "label": "Large"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "icon": {
+      "label": "Icon",
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "circleColor",
+          "label": "Circle Color",
+          "type": "color"
+        },
+        {
+          "prop": "circleSize",
+          "label": "Circle Size",
+          "type": "slider",
+          "min": 80,
+          "max": 200,
+          "help": "80–200"
+        },
+        {
+          "prop": "iconSize",
+          "label": "Icon Size",
+          "type": "slider",
+          "min": 24,
+          "max": 96,
+          "help": "24–96"
+        }
+      ]
+    },
+    "button": {
+      "label": "Button",
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    }
+  }
+}

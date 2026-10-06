@@ -1,0 +1,701 @@
+import { Ionicons } from "@expo/vector-icons";
+import { FlashList } from "@shopify/flash-list";
+import { LiveVideoTarget } from "@tiledev/sdk-apptile-live-selling";
+import { Image } from "@tiledev/react-native-performant-image";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TText, TTypography } from "@tiledev/types";
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, useReducer, type ReactNode } from "react";
+import { Platform, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useTheme, withAlpha } from "@/core/providers";
+
+export interface LiveSalesLive {
+  title: string;
+  thumbnailUrl: string | null;
+  startedAtMs: number | null;
+  viewerCount?: number;
+}
+
+export interface LiveSalesReplay {
+  id: string;
+  title: string;
+  thumbnailUrl: string | null;
+  viewCount: number;
+  publishedAt: string | null;
+}
+
+export interface LiveSalesRail01Props {
+  llPath?: string;
+  title?: TText;
+  hide?: TBoolean;
+  showTitle?: TBoolean;
+  /** A line under the heading. Shown only with `showSubtitle`. */
+  subtitle?: TText;
+  /** Default: off. */
+  showSubtitle?: TBoolean;
+  /** The link beside the heading ("See all"). Shown only with `showAction` and `onPressAction`. */
+  actionLabel?: TText;
+  /** Default: off. */
+  showAction?: TBoolean;
+  /**
+   * `horizontal` (the default): one row of cards that scrolls sideways. `grid`: two columns that
+   * scroll down, for a page of shows (the Live tab); the tile is then the page's scroller, with pull
+   * to refresh and the next page near the end, and shows every show it is given.
+   */
+  layout?: TEnum<"horizontal" | "grid">;
+  /**
+   * `overlay` (the default): the badge, title and time on the photo. `below`: a play button on the
+   * photo and the title and time under it; only the live show keeps its badge, and no viewer count.
+   */
+  cardStyle?: TEnum<"overlay" | "below">;
+  /** `relative` (the default): "5 minutes ago". `date`: "23 Sep 2026, 03:44 pm". */
+  timeFormat?: TEnum<"relative" | "date">;
+  /** The month words in a `date` time, January to December, separated by spaces. Fewer than 12: the default. */
+  monthNames?: TText;
+  /** After a `date` time before noon. */
+  amLabel?: TText;
+  /** After a `date` time from noon. */
+  pmLabel?: TText;
+  /** The show on air right now, if any. It leads the rail. */
+  live?: LiveSalesLive | null;
+  /**
+   * The live card plays the show, without sound, over its poster: the screen's live session is in this
+   * show's room and playing, the screen is on show and the show isn't in the bubble. Off: the poster
+   * alone. Never on the web, where there is no live video.
+   */
+  videoActive?: boolean;
+  replays?: TList<LiveSalesReplay>;
+  /** How many recorded shows a horizontal rail shows, 3–20. A grid shows every show it is given. */
+  maxReplays?: TNumber;
+  showViewerCount?: TBoolean;
+  showTime?: TBoolean;
+  liveLabel?: TText;
+  replayLabel?: TText;
+  liveTitleFallback?: TText;
+  /** The time under a card, for a show that started or was published under a minute ago. */
+  justNowLabel?: TText;
+  /** The time under a card, 1 minute ago. The hour and day words work the same way. */
+  oneMinuteAgoLabel?: TText;
+  /** `{count}` becomes how many minutes. */
+  minutesAgoLabel?: TText;
+  oneHourAgoLabel?: TText;
+  /** `{count}` becomes how many hours. */
+  hoursAgoLabel?: TText;
+  oneDayAgoLabel?: TText;
+  /** `{count}` becomes how many days. */
+  daysAgoLabel?: TText;
+  /** After a viewer count in thousands: 1.2k. */
+  thousandsSuffix?: TText;
+  /** After a viewer count in millions: 1.5M. */
+  millionsSuffix?: TText;
+  /**
+   * For screen readers: a card. `{badge}` becomes its badge (Live or Replay), `{title}` the show. What
+   * else the card shows, its time and viewer count, follows it.
+   */
+  cardAccessibilityLabel?: TText;
+  /** For screen readers: the live show's viewer count. `{count}` becomes how many. */
+  watchingNowLabel?: TText;
+  /** For screen readers: a recorded show's view count when it was watched once. */
+  oneViewLabel?: TText;
+  /** For screen readers: a recorded show's view count. `{count}` becomes how many. */
+  viewsLabel?: TText;
+  /** For screen readers: the link beside the heading. `{action}` becomes its words, `{title}` the heading. */
+  actionAccessibilityLabel?: TText;
+  /** Card width as a share of the screen, 0.3–0.6. */
+  cardWidthFraction?: TNumber;
+  /** Card corner radius, 0–16. */
+  cardRadius?: TNumber;
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+  /** Default: "colors.muted". */
+  subtitleColor?: TColor;
+  /** Default: "colors.text". */
+  actionColor?: TColor;
+  cardTitleTypography?: TTypography;
+  liveColor?: TColor;
+  replayPillColor?: TColor;
+  replayPillTextColor?: TColor;
+  onPressLive?: () => void;
+  onPressReplay?: (replay: LiveSalesReplay) => void;
+  /** The link beside the heading. */
+  onPressAction?: () => void;
+  /** Grid only: the pull-to-refresh spinner, while a refresh runs. */
+  refreshing?: boolean;
+  /** Grid only: pull to refresh. */
+  onRefresh?: () => void;
+  /** Grid only: the next page, near the end. */
+  onEndReached?: () => void;
+}
+
+const DEFAULTS = {
+  title: "Shop Live Sales",
+  liveLabel: "Live",
+  replayLabel: "Replay",
+  liveTitleFallback: "Live now",
+  justNowLabel: "just now",
+  oneMinuteAgoLabel: "1 minute ago",
+  minutesAgoLabel: "{count} minutes ago",
+  oneHourAgoLabel: "1 hour ago",
+  hoursAgoLabel: "{count} hours ago",
+  oneDayAgoLabel: "1 day ago",
+  daysAgoLabel: "{count} days ago",
+  thousandsSuffix: "k",
+  millionsSuffix: "M",
+  cardAccessibilityLabel: "{badge}: {title}",
+  watchingNowLabel: "{count} watching",
+  oneViewLabel: "1 view",
+  viewsLabel: "{count} views",
+  subtitle: "",
+  actionLabel: "See all",
+  actionAccessibilityLabel: "{action}: {title}",
+  monthNames: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+  amLabel: "am",
+  pmLabel: "pm",
+};
+
+/** A `below` card's photo is this many times taller than it is wide. */
+const POSTER_HEIGHT_RATIO = 1.43;
+/** The grid: two columns, 16 from the screen's edges and 12 between the cards and the rows. */
+const GRID = { columns: 2, edge: 16, gap: 12 } as const;
+
+const MINUTE_MS = 60_000;
+const SCRIM = ["transparent", "rgba(0,0,0,0.78)", "#000"] as const;
+const SCRIM_STOPS = [0, 0.45, 1] as const;
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** A template with `{count}` filled in. */
+const withCount = (template: string, count: number) => template.split("{count}").join(String(count));
+
+/** The PM's words, or the default when they're empty or not words at all (a bad publish). */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
+
+type TimeAgoLabels = Pick<
+  typeof DEFAULTS,
+  "justNowLabel" | "oneMinuteAgoLabel" | "minutesAgoLabel" | "oneHourAgoLabel" | "hoursAgoLabel" | "oneDayAgoLabel" | "daysAgoLabel"
+>;
+
+/** "5 minutes ago": how long before `nowMs` a show started or was published. Empty without a time. */
+function timeAgo(fromMs: number | null, nowMs: number, labels: TimeAgoLabels): string {
+  if (!fromMs) return "";
+  const minutes = Math.floor((nowMs - fromMs) / MINUTE_MS);
+  if (minutes < 1) return labels.justNowLabel;
+  if (minutes < 60) return minutes === 1 ? labels.oneMinuteAgoLabel : withCount(labels.minutesAgoLabel, minutes);
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? labels.oneHourAgoLabel : withCount(labels.hoursAgoLabel, hours);
+  const days = Math.floor(hours / 24);
+  return days === 1 ? labels.oneDayAgoLabel : withCount(labels.daysAgoLabel, days);
+}
+
+type DateLabels = Pick<typeof DEFAULTS, "monthNames" | "amLabel" | "pmLabel">;
+
+/** "23 Sep 2026, 03:44 pm": the day a show started or was published, and the time. Empty without a time. */
+function dateLabel(fromMs: number | null, labels: DateLabels): string {
+  if (!fromMs) return "";
+  const date = new Date(fromMs);
+  if (Number.isNaN(date.getTime())) return "";
+  const givenMonths = String(labels.monthNames).trim().split(/\s+/);
+  const months = givenMonths.length >= 12 ? givenMonths : DEFAULTS.monthNames.split(" ");
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const hour = date.getHours();
+  const meridiem = hour >= 12 ? labels.pmLabel : labels.amLabel;
+  return `${twoDigits(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()}, ${twoDigits(hour % 12 || 12)}:${twoDigits(date.getMinutes())} ${meridiem}`;
+}
+
+/**
+ * Grid cell padding that gives every card the same width: the edges' padding on the outer cells and
+ * the gap across each inner seam, the same total on every cell. Depends on the column only, so
+ * nothing is measured.
+ */
+function gridCellPadding(column: number) {
+  const share = (GRID.edge * 2 + (GRID.columns - 1) * GRID.gap) / GRID.columns;
+  const paddingLeft = GRID.edge - column * (share - GRID.gap);
+  return { paddingLeft, paddingRight: share - paddingLeft, paddingBottom: GRID.gap };
+}
+
+/** 1.2k, 1.5M: a viewer count short enough for a badge. */
+function shortCount(count: number, suffixes: Pick<typeof DEFAULTS, "thousandsSuffix" | "millionsSuffix">): string {
+  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}${suffixes.millionsSuffix}`;
+  if (count >= 1_000) return `${(count / 1_000).toFixed(1).replace(/\.0$/, "")}${suffixes.thousandsSuffix}`;
+  return String(count);
+}
+
+/**
+ * The live show itself, over the card's poster: the first frame paints over it. Muted, as a card is a
+ * picture nobody asked to hear, without changing the shopper's own sound setting (the SDK's
+ * `LiveVideoTarget`). Not touchable, or the native video view keeps the tap meant for the card.
+ */
+function LiveShowVideo() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <LiveVideoTarget active muted style={styles.video} />
+    </View>
+  );
+}
+
+interface CardProps {
+  width: number;
+  radius: number;
+  title: string;
+  subtitle: string;
+  thumbnailUrl: string | null;
+  /** The live card, while the screen says the show plays on it. */
+  playsLiveShow?: boolean;
+  /** Already shortened: "1.2k". */
+  count?: string;
+  pill: { label: string; icon: keyof typeof Ionicons.glyphMap; fill: string; ink: string };
+  placeholder: string;
+  titleTypography?: TTypography;
+  accessibilityLabel: string;
+  onPress?: () => void;
+}
+
+function Card({ width, radius, title, subtitle, thumbnailUrl, playsLiveShow = false, count, pill, placeholder, titleTypography, accessibilityLabel, onPress }: CardProps) {
+  const { text, fontScaling } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        { width, borderRadius: radius, backgroundColor: placeholder },
+        pressed && styles.pressed,
+      ]}
+    >
+      {thumbnailUrl ? <Image source={{ uri: thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
+      {playsLiveShow ? <LiveShowVideo /> : null}
+      <LinearGradient colors={SCRIM} locations={SCRIM_STOPS} style={styles.scrim} />
+      <View style={styles.pills}>
+        <View style={[styles.pill, { backgroundColor: pill.fill }]}>
+          <Ionicons name={pill.icon} size={15} color={pill.ink} />
+          <Text allowFontScaling={fontScaling} style={[{ color: pill.ink }, text("body", { size: 12.25 })]}>{pill.label}</Text>
+        </View>
+        {count !== undefined ? (
+          <View style={styles.viewers}>
+            <Ionicons name="people" size={14} color="#fff" />
+            <Text allowFontScaling={fontScaling} style={[styles.onVideo, text("body", { size: 12.25 })]}>{count}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.caption}>
+        <Text allowFontScaling={fontScaling} numberOfLines={2} style={[styles.onVideo, text("heading", { size: 17, weight: "700", lineHeight: 22 }, titleTypography)]}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text allowFontScaling={fontScaling} style={[styles.onVideo, styles.subtitle, text("body", { size: 12.25 })]}>{subtitle}</Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+interface BelowCardProps {
+  width: number;
+  radius: number;
+  title: string;
+  time: string;
+  thumbnailUrl: string | null;
+  /** The live card, while the screen says the show plays on it: the picture in place of the play button. */
+  playsLiveShow?: boolean;
+  /** The live show's badge on the photo; recorded shows have none. */
+  pill?: { label: string; icon: keyof typeof Ionicons.glyphMap; fill: string; ink: string };
+  placeholder: string;
+  titleTypography?: TTypography;
+  accessibilityLabel: string;
+  onPress?: () => void;
+}
+
+/** A card with its words under the photo: a play button on the photo, then the title and the time. */
+function BelowCard({ width, radius, title, time, thumbnailUrl, playsLiveShow = false, pill, placeholder, titleTypography, accessibilityLabel, onPress }: BelowCardProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const ink = getThemeValue("colors.text");
+  const page = getThemeValue("colors.background");
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [{ width }, pressed && styles.pressed]}
+    >
+      <View
+        style={[
+          styles.poster,
+          { height: Math.round(width * POSTER_HEIGHT_RATIO), borderRadius: radius, backgroundColor: placeholder },
+        ]}
+      >
+        {thumbnailUrl ? <Image source={{ uri: thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
+        {playsLiveShow ? <LiveShowVideo /> : null}
+        {pill ? (
+          <View style={styles.pills}>
+            <View style={[styles.pill, { backgroundColor: pill.fill }]}>
+              <Ionicons name={pill.icon} size={15} color={pill.ink} />
+              <Text allowFontScaling={fontScaling} style={[{ color: pill.ink }, text("body", { size: 12.25 })]}>{pill.label}</Text>
+            </View>
+          </View>
+        ) : null}
+        {/* Ink washed over the photo and ringed in the page colour, so it reads on light and dark frames.
+            Not over the live show playing: a play button on a moving picture would say it is paused. */}
+        {playsLiveShow ? null : (
+          <View style={[styles.playDisc, { backgroundColor: withAlpha(ink, 0.35), borderColor: withAlpha(page, 0.9) }]}>
+            <Ionicons name="play" size={26} color={page} style={styles.playGlyph} />
+          </View>
+        )}
+      </View>
+      <Text
+        allowFontScaling={fontScaling}
+        numberOfLines={2}
+        style={[styles.belowTitle, { color: ink }, text("body", { size: 14, lineHeight: 18 }, titleTypography)]}
+      >
+        {title}
+      </Text>
+      {time ? (
+        <Text allowFontScaling={fontScaling} style={[styles.belowTime, { color: getThemeValue("colors.muted") }, text("caption", { size: 12 })]}>
+          {time}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/**
+ * "Shop Live Sales": the live show (if any) followed by recorded shows. The live card plays the show,
+ * muted, over its poster when the screen says so (`videoActive`, through the SDK's `LiveVideoTarget`),
+ * as the Live tab's `LiveNowCard01` does; otherwise, and on the web, the poster (decided 2026-10-05,
+ * Head of Engineering: Amore's posters are mostly the wide, transparent Apptile logo, which read as a
+ * broken image). A word the PM cleared, or one that isn't words, falls back to its default.
+ */
+export default function LiveSalesRail01({
+  title = DEFAULTS.title,
+  hide = false,
+  showTitle = true,
+  subtitle = DEFAULTS.subtitle,
+  showSubtitle = false,
+  actionLabel = DEFAULTS.actionLabel,
+  showAction = false,
+  layout = "horizontal",
+  cardStyle = "overlay",
+  timeFormat = "relative",
+  monthNames = DEFAULTS.monthNames,
+  amLabel = DEFAULTS.amLabel,
+  pmLabel = DEFAULTS.pmLabel,
+  live = null,
+  videoActive = false,
+  replays = [],
+  maxReplays = 20,
+  showViewerCount = true,
+  showTime = true,
+  liveLabel = DEFAULTS.liveLabel,
+  replayLabel = DEFAULTS.replayLabel,
+  liveTitleFallback = DEFAULTS.liveTitleFallback,
+  justNowLabel = DEFAULTS.justNowLabel,
+  oneMinuteAgoLabel = DEFAULTS.oneMinuteAgoLabel,
+  minutesAgoLabel = DEFAULTS.minutesAgoLabel,
+  oneHourAgoLabel = DEFAULTS.oneHourAgoLabel,
+  hoursAgoLabel = DEFAULTS.hoursAgoLabel,
+  oneDayAgoLabel = DEFAULTS.oneDayAgoLabel,
+  daysAgoLabel = DEFAULTS.daysAgoLabel,
+  thousandsSuffix = DEFAULTS.thousandsSuffix,
+  millionsSuffix = DEFAULTS.millionsSuffix,
+  cardAccessibilityLabel = DEFAULTS.cardAccessibilityLabel,
+  watchingNowLabel = DEFAULTS.watchingNowLabel,
+  oneViewLabel = DEFAULTS.oneViewLabel,
+  viewsLabel = DEFAULTS.viewsLabel,
+  actionAccessibilityLabel = DEFAULTS.actionAccessibilityLabel,
+  cardWidthFraction = 0.42,
+  cardRadius = 8,
+  titleColor = "colors.text",
+  titleTypography,
+  subtitleColor = "colors.muted",
+  actionColor = "colors.text",
+  cardTitleTypography,
+  liveColor = "#f0323c",
+  replayPillColor = "#ffffff",
+  replayPillTextColor = "#000000",
+  onPressLive,
+  onPressReplay,
+  onPressAction,
+  refreshing = false,
+  onRefresh,
+  onEndReached,
+}: LiveSalesRail01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
+  const isGrid = layout === "grid";
+  const cardsBelow = cardStyle === "below";
+  const visibleReplays = isGrid ? replays : replays.slice(0, Math.round(clamp(maxReplays, 3, 20, 20)));
+
+  // "5 minutes ago" is worked out as the rail draws, so while it shows one it draws again every
+  // minute: a rail left on screen never says a show started longer ago than it did. A date never moves.
+  const showsATime =
+    !hide && showTime && timeFormat !== "date" && (!!live?.startedAtMs || visibleReplays.some((replay) => !!replay.publishedAt));
+  const [, drawAgain] = useReducer((minutesPassed: number) => minutesPassed + 1, 0);
+  useEffect(() => {
+    if (!showsATime) return;
+    const everyMinute = setInterval(drawAgain, MINUTE_MS);
+    return () => clearInterval(everyMinute);
+  }, [showsATime]);
+
+  // After every hook, so hiding never changes the hook order.
+  if (hide || (!live && visibleReplays.length === 0)) return null;
+
+  const width = isGrid
+    ? Math.floor((screenWidth - GRID.edge * 2 - GRID.gap * (GRID.columns - 1)) / GRID.columns)
+    : Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42));
+  const radius = clamp(cardRadius, 0, 16, 8);
+  const placeholder = getThemeValue("colors.surface");
+  const nowMs = Date.now();
+  // The live card plays the show only when the screen says so, and never on the web (no live video there).
+  const liveShowPlays = videoActive === true && Platform.OS !== "web";
+  // Every word the PM can set, with a cleared or bad one back at its default.
+  const words = {
+    title: textOr(title, DEFAULTS.title),
+    liveLabel: textOr(liveLabel, DEFAULTS.liveLabel),
+    replayLabel: textOr(replayLabel, DEFAULTS.replayLabel),
+    liveTitleFallback: textOr(liveTitleFallback, DEFAULTS.liveTitleFallback),
+    cardAccessibilityLabel: textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel),
+    watchingNowLabel: textOr(watchingNowLabel, DEFAULTS.watchingNowLabel),
+    oneViewLabel: textOr(oneViewLabel, DEFAULTS.oneViewLabel),
+    viewsLabel: textOr(viewsLabel, DEFAULTS.viewsLabel),
+    actionAccessibilityLabel: textOr(actionAccessibilityLabel, DEFAULTS.actionAccessibilityLabel),
+  };
+  const timeAgoLabels = {
+    justNowLabel: textOr(justNowLabel, DEFAULTS.justNowLabel),
+    oneMinuteAgoLabel: textOr(oneMinuteAgoLabel, DEFAULTS.oneMinuteAgoLabel),
+    minutesAgoLabel: textOr(minutesAgoLabel, DEFAULTS.minutesAgoLabel),
+    oneHourAgoLabel: textOr(oneHourAgoLabel, DEFAULTS.oneHourAgoLabel),
+    hoursAgoLabel: textOr(hoursAgoLabel, DEFAULTS.hoursAgoLabel),
+    oneDayAgoLabel: textOr(oneDayAgoLabel, DEFAULTS.oneDayAgoLabel),
+    daysAgoLabel: textOr(daysAgoLabel, DEFAULTS.daysAgoLabel),
+  };
+  const dateLabels = { monthNames, amLabel: textOr(amLabel, DEFAULTS.amLabel), pmLabel: textOr(pmLabel, DEFAULTS.pmLabel) };
+  /** A show's time, written the way the PM chose: "5 minutes ago" or the date. */
+  const timeLabel = (fromMs: number | null) =>
+    !showTime ? "" : timeFormat === "date" ? dateLabel(fromMs, dateLabels) : timeAgo(fromMs, nowMs, timeAgoLabels);
+  const countSuffixes = {
+    thousandsSuffix: textOr(thousandsSuffix, DEFAULTS.thousandsSuffix),
+    millionsSuffix: textOr(millionsSuffix, DEFAULTS.millionsSuffix),
+  };
+  /** What a screen reader says for a card: its badge and title, then the time and count it shows. */
+  const cardLabel = (badge: string, cardTitle: string, time: string, spokenCount: string) =>
+    [words.cardAccessibilityLabel.split("{badge}").join(badge).split("{title}").join(cardTitle), time, spokenCount].filter(Boolean).join(", ");
+  type RailItem = { kind: "live" } | { kind: "replay"; replay: LiveSalesReplay };
+  const items: RailItem[] = [
+    ...(live ? [{ kind: "live" } as const] : []),
+    ...visibleReplays.map((replay) => ({ kind: "replay", replay }) as const),
+  ];
+  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: "#fff" };
+
+  const renderCard = (item: RailItem): ReactNode => {
+    if (item.kind === "live" && live) {
+      const liveTitle = live.title || words.liveTitleFallback;
+      const time = timeLabel(live.startedAtMs);
+      if (cardsBelow) {
+        return (
+          <BelowCard
+            width={width}
+            radius={radius}
+            title={liveTitle}
+            time={time}
+            thumbnailUrl={live.thumbnailUrl}
+            playsLiveShow={liveShowPlays}
+            pill={livePill}
+            placeholder={placeholder}
+            titleTypography={cardTitleTypography}
+            accessibilityLabel={cardLabel(words.liveLabel, liveTitle, time, "")}
+            onPress={onPressLive}
+          />
+        );
+      }
+      const viewers = showViewerCount ? live.viewerCount : undefined;
+      const spokenViewers = viewers === undefined ? "" : withCount(words.watchingNowLabel, viewers);
+      return (
+        <Card
+          width={width}
+          radius={radius}
+          title={liveTitle}
+          subtitle={time}
+          thumbnailUrl={live.thumbnailUrl}
+          playsLiveShow={liveShowPlays}
+          count={viewers === undefined ? undefined : shortCount(viewers, countSuffixes)}
+          pill={livePill}
+          placeholder={placeholder}
+          titleTypography={cardTitleTypography}
+          accessibilityLabel={cardLabel(words.liveLabel, liveTitle, time, spokenViewers)}
+          onPress={onPressLive}
+        />
+      );
+    }
+    if (item.kind === "replay") {
+      const { replay } = item;
+      const time = timeLabel(replay.publishedAt ? Date.parse(replay.publishedAt) : null);
+      if (cardsBelow) {
+        return (
+          <BelowCard
+            width={width}
+            radius={radius}
+            title={replay.title}
+            time={time}
+            thumbnailUrl={replay.thumbnailUrl}
+            placeholder={placeholder}
+            titleTypography={cardTitleTypography}
+            accessibilityLabel={cardLabel(words.replayLabel, replay.title, time, "")}
+            onPress={() => onPressReplay?.(replay)}
+          />
+        );
+      }
+      const views = showViewerCount ? replay.viewCount : undefined;
+      const spokenViews = views === undefined ? "" : views === 1 ? words.oneViewLabel : withCount(words.viewsLabel, views);
+      return (
+        <Card
+          width={width}
+          radius={radius}
+          title={replay.title}
+          subtitle={time}
+          thumbnailUrl={replay.thumbnailUrl}
+          count={views === undefined ? undefined : shortCount(views, countSuffixes)}
+          pill={{
+            label: words.replayLabel,
+            icon: "play-outline",
+            fill: getThemeValue(replayPillColor),
+            ink: getThemeValue(replayPillTextColor),
+          }}
+          placeholder={placeholder}
+          titleTypography={cardTitleTypography}
+          accessibilityLabel={cardLabel(words.replayLabel, replay.title, time, spokenViews)}
+          onPress={() => onPressReplay?.(replay)}
+        />
+      );
+    }
+    return null;
+  };
+
+  const actionShown = showAction && !!onPressAction && typeof actionLabel === "string" && !!actionLabel.trim();
+  const subtitleShown = showSubtitle && typeof subtitle === "string" && !!subtitle.trim();
+  const headingText = showTitle ? (
+    <Text
+      allowFontScaling={fontScaling}
+      accessibilityRole="header"
+      style={[
+        styles.heading,
+        actionShown && styles.headingBesideAction,
+        { color: getThemeValue(titleColor) },
+        text("heading", { size: 17.5, weight: "600" }, titleTypography),
+      ]}
+    >
+      {words.title}
+    </Text>
+  ) : null;
+  const heading = (
+    <>
+      {actionShown ? (
+        <View style={styles.headingRow}>
+          {headingText}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={words.actionAccessibilityLabel
+              .split("{action}")
+              .join(actionLabel)
+              .split("{title}")
+              .join(words.title)}
+            hitSlop={8}
+            onPress={onPressAction}
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+          >
+            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(actionColor) }, text("body", { size: 16, weight: "600" })]}>
+              {actionLabel}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        headingText
+      )}
+      {subtitleShown ? (
+        <Text allowFontScaling={fontScaling} style={[styles.subtitleLine, { color: getThemeValue(subtitleColor) }, text("body", { size: 13 })]}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </>
+  );
+
+  // The grid scrolls the page: the heading rides at its top, and it refreshes and pages like a product grid.
+  if (isGrid) {
+    return (
+      <FlashList
+        key="grid"
+        data={items}
+        numColumns={GRID.columns}
+        keyExtractor={(item) => (item.kind === "live" ? "live" : item.replay.id)}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={heading}
+        renderItem={({ item, index }) => <View style={gridCellPadding(index % GRID.columns)}>{renderCard(item)}</View>}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.5}
+        refreshControl={
+          onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={getThemeValue("colors.primary")} /> : undefined
+        }
+      />
+    );
+  }
+
+  const rail = (
+    <FlashList
+      horizontal
+      data={items}
+      keyExtractor={(item) => (item.kind === "live" ? "live" : item.replay.id)}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.list}
+      // Each card carries the gap after it (FlashList positions items itself, so no `gap`).
+      renderItem={({ item, index }) => <View style={index < items.length - 1 && styles.after}>{renderCard(item)}</View>}
+    />
+  );
+
+  return (
+    <View>
+      {heading}
+      {cardsBelow ? (
+        // Words under the photo vary in height; a horizontal FlashList sizes itself to its tallest card.
+        rail
+      ) : (
+        // Cards are 2:3, so the rail's height is known up front.
+        <View style={{ height: Math.round(width * 1.5) }}>{rail}</View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: { paddingHorizontal: 14, paddingVertical: 10.5 },
+  headingRow: { flexDirection: "row", alignItems: "center" },
+  headingBesideAction: { flexShrink: 1 },
+  // In line with the cards' right edge (the rail's 16).
+  action: { marginLeft: "auto", paddingRight: 16 },
+  subtitleLine: { paddingHorizontal: 14, paddingBottom: 12 },
+  list: { paddingHorizontal: 16 },
+  after: { paddingRight: 12 },
+  card: { aspectRatio: 2 / 3, overflow: "hidden" },
+  video: { ...StyleSheet.absoluteFillObject },
+  pressed: { opacity: 0.85 },
+  scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "34%" },
+  pills: { position: "absolute", top: 8, left: 8, right: 8, flexDirection: "row", alignItems: "center", gap: 8 },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  viewers: { flexDirection: "row", alignItems: "center", gap: 4 },
+  onVideo: { color: "#fff" },
+  caption: { position: "absolute", left: 8, right: 8, bottom: 8 },
+  subtitle: { marginTop: 2 },
+  poster: { overflow: "hidden", justifyContent: "center", alignItems: "center" },
+  playDisc: { width: 56, height: 56, borderRadius: 28, borderWidth: 1.5, justifyContent: "center", alignItems: "center" },
+  // The triangle's glyph box leans left; nudged so it reads centred.
+  playGlyph: { marginLeft: 3 },
+  belowTitle: { marginTop: 8 },
+  belowTime: { marginTop: 4 },
+});

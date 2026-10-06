@@ -1,0 +1,74 @@
+{
+  "name": "LiveGiveawayDraw01",
+  "description": "A live show's giveaway draw, the entrants' names rolling to a stop on the winner with confetti, still when the phone asks for less motion.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "draw": {
+      "label": "Giveaway Draw",
+      "basic": [
+        {
+          "prop": "selectingLabel",
+          "label": "While the Names Roll",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "congratsLabel",
+          "label": "Over the Winner",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "youWonLabel",
+          "label": "Over the Winner, for the Shopper Who Won",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "wonLabel",
+          "label": "Under the Winner's Name",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showConfetti",
+          "label": "Confetti",
+          "type": "boolean"
+        },
+        {
+          "prop": "confettiCount",
+          "label": "Pieces of Confetti",
+          "type": "slider",
+          "min": 0,
+          "max": 40,
+          "help": "0–40"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color (its gradient is made from it)",
+          "type": "color"
+        },
+        {
+          "prop": "nameColor",
+          "label": "Names on the Card",
+          "type": "color"
+        },
+        {
+          "prop": "headerColor",
+          "label": "Words Over the Card",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

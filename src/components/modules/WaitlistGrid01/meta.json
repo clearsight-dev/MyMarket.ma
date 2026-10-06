@@ -1,0 +1,349 @@
+{
+  "name": "WaitlistGrid01",
+  "description": "A grid of the sizes the shopper is waiting on, with what each can do now: pre-order, add to cart or wait (or, for a product being auctioned, nothing).",
+  "categories": [
+    "products"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "cards": {
+      "label": "Waitlist Cards",
+      "settings": [
+        {
+          "prop": "columns",
+          "label": "Columns",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ]
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favorite Star",
+          "type": "boolean"
+        },
+        {
+          "prop": "showVideoBadge",
+          "label": "Show Video Badge",
+          "type": "boolean"
+        },
+        {
+          "prop": "showRemove",
+          "label": "Show Remove Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showVariant",
+          "label": "Show Size / Colour",
+          "type": "boolean"
+        },
+        {
+          "prop": "showAddedOn",
+          "label": "Show Date Added",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "4:5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            }
+          ]
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing (edges, and above and below each row)",
+          "type": "spacing"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 16,
+          "help": "4–16"
+        }
+      ]
+    },
+    "card": {
+      "label": "Waitlist Card",
+      "basic": [
+        {
+          "prop": "addedOnLabel",
+          "label": "Date Added ({date} is the date)",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean"
+        },
+        {
+          "prop": "removeLabel",
+          "label": "Remove Button ({title} is the product, screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Product Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "starColor",
+          "label": "Favorite Star Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favorite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favorite Icon (not saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "removeColor",
+          "label": "Remove Button Color",
+          "type": "color"
+        }
+      ]
+    },
+    "footer": {
+      "label": "Card Button",
+      "basic": [
+        {
+          "prop": "preorderLabel",
+          "label": "Pre-order Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "addToCartLabel",
+          "label": "Back-in-Stock Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "waitingLabel",
+          "label": "Waiting Message",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "inCartLabel",
+          "label": "Already in Cart Message",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "auctionedLabel",
+          "label": "Being Auctioned Message",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "waitingColor",
+          "label": "Waiting Background",
+          "type": "color"
+        },
+        {
+          "prop": "waitingTextColor",
+          "label": "Waiting Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "error": {
+      "label": "Error State",
+      "basic": [
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "playVideoLabel",
+          "label": "Photo of a Product With a Video ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Favorite Button (not a favorite yet)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Favorite Button (already a favorite)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Added to Cart Sheet",
+      "basic": [
+        {
+          "prop": "sheetHeading",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "checkoutLabel",
+          "label": "Checkout Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "continueLabel",
+          "label": "Continue Shopping Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetBackdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetHeadingTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "sheetRadius",
+          "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "thumbRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        }
+      ]
+    }
+  }
+}

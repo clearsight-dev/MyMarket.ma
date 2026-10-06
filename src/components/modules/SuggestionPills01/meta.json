@@ -1,0 +1,87 @@
+{
+  "name": "SuggestionPills01",
+  "description": "A sideways row of word pills, each opening a collection, under an optional heading.",
+  "categories": [
+    "search",
+    "collections"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading Text (empty hides it)",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "pills": {
+      "label": "Pills",
+      "basic": [
+        {
+          "prop": "icon",
+          "label": "Icon Before the Words",
+          "type": "icon"
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide the Pills",
+          "type": "boolean"
+        },
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "labelColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Words Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

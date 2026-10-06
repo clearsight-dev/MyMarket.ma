@@ -1,0 +1,388 @@
+import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { Image } from "@tiledev/react-native-performant-image";
+import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { memo, useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+
+/** One notification the store sent, ready to draw. */
+export interface NotificationListItem {
+  /** The row's key. */
+  id: string;
+  title: string | null;
+  body: string | null;
+  /** When it was sent, as an ISO 8601 date: drawn as how long ago ("18 hours ago"). */
+  sentAt: string;
+  imageUrl?: string | null;
+  /** The notification links somewhere the app can open. Only then is its row a button. */
+  canOpen?: boolean;
+}
+
+export interface NotificationList01Props {
+  llPath?: string;
+  /** The screen is showing its empty state instead. Nothing renders. */
+  hidden?: boolean;
+  items?: TList<NotificationListItem>;
+  /** The first load: a spinner in the middle until there are rows. */
+  loading?: boolean;
+  /** Loading failed: with no rows to show, says so and offers Retry. */
+  error?: boolean;
+  /** The pull-to-refresh spinner is showing. */
+  refreshing?: boolean;
+  /** Pull to refresh. Without it, the list can't be pulled. */
+  onRefresh?: () => void;
+  onRetry?: () => void;
+  /** A row that can open was tapped. */
+  onPressItem?: (id: string) => void;
+  /** The screen's bottom safe-area inset. The list leaves it, and 16 more, under the last row. */
+  bottomInset?: number;
+
+  errorLabel?: TText;
+  retryLabel?: TText;
+  /** For screen readers: the spinner while the first load runs. */
+  loadingLabel?: TText;
+  /** The time under a notification sent under a minute ago. */
+  justNowLabel?: TText;
+  /** The time under a notification sent 1 minute ago. The hour and day words work the same way. */
+  oneMinuteAgoLabel?: TText;
+  /** `{count}` becomes how many minutes. */
+  minutesAgoLabel?: TText;
+  oneHourAgoLabel?: TText;
+  /** `{count}` becomes how many hours. */
+  hoursAgoLabel?: TText;
+  oneDayAgoLabel?: TText;
+  /** `{count}` becomes how many days. */
+  daysAgoLabel?: TText;
+
+  showImages?: TBoolean;
+  /** The thin line between rows. */
+  showSeparators?: TBoolean;
+  /** Lines of a notification's text before it's cut short, 1–6. */
+  bodyLines?: TNumber;
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+  bodyColor?: TColor;
+  bodyTypography?: TTypography;
+  timeColor?: TColor;
+  /** The image's width and height, 40–96. */
+  imageSize?: TNumber;
+  /** The image's corner radius, 0–48. */
+  imageRadius?: TNumber;
+  separatorColor?: TColor;
+  /** The loading and pull-to-refresh spinners, and the Retry button. */
+  accentColor?: TColor;
+  /** Padding and margin of each row. Default: 12 above and below, 16 at the sides; the separator runs between the side paddings. */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  errorLabel: "Couldn't load your notifications",
+  retryLabel: "Retry",
+  loadingLabel: "Loading notifications",
+  justNowLabel: "just now",
+  oneMinuteAgoLabel: "1 minute ago",
+  minutesAgoLabel: "{count} minutes ago",
+  oneHourAgoLabel: "1 hour ago",
+  hoursAgoLabel: "{count} hours ago",
+  oneDayAgoLabel: "1 day ago",
+  daysAgoLabel: "{count} days ago",
+};
+
+const MINUTE_MS = 60_000;
+/** Space under the last row, above the screen's bottom inset (production's). */
+const SPACE_UNDER_LIST = 16;
+/** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
+const MAX_BOTTOM_INSET = 200;
+const SPACING: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** The PM's words, or the default when they're empty or not words at all. */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
+
+/** A template with `{count}` filled in. */
+const withCount = (template: string, count: number) => template.split("{count}").join(String(count));
+
+type TimeAgoLabels = Pick<
+  typeof DEFAULTS,
+  "justNowLabel" | "oneMinuteAgoLabel" | "minutesAgoLabel" | "oneHourAgoLabel" | "hoursAgoLabel" | "oneDayAgoLabel" | "daysAgoLabel"
+>;
+
+/** "18 hours ago": how long before `nowMs` a notification was sent. Empty for a date that can't be read. */
+function timeAgo(sentAt: unknown, nowMs: number, labels: TimeAgoLabels): string {
+  const sentMs = typeof sentAt === "string" ? Date.parse(sentAt) : Number.NaN;
+  if (!Number.isFinite(sentMs)) return "";
+  const minutes = Math.floor((nowMs - sentMs) / MINUTE_MS);
+  if (minutes < 1) return labels.justNowLabel;
+  if (minutes < 60) return minutes === 1 ? labels.oneMinuteAgoLabel : withCount(labels.minutesAgoLabel, minutes);
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? labels.oneHourAgoLabel : withCount(labels.hoursAgoLabel, hours);
+  const days = Math.floor(hours / 24);
+  return days === 1 ? labels.oneDayAgoLabel : withCount(labels.daysAgoLabel, days);
+}
+
+interface RowLook {
+  showImages: boolean;
+  bodyLines: number;
+  imageSize: number;
+  imageRadius: number;
+  /** The row's side padding and its margins: on the row itself, so a tap reaches its edges. */
+  outerSpacing: TSpacing;
+  /** The row's top and bottom padding: inside the separator. */
+  innerSpacing: TSpacing;
+  titleTypography?: TTypography;
+  bodyTypography?: TTypography;
+  colors: Record<"title" | "body" | "time" | "separator" | "imageBackground", string>;
+}
+
+interface RowProps {
+  item: NotificationListItem;
+  /** Already worked out: "18 hours ago". */
+  time: string;
+  showSeparator: boolean;
+  look: RowLook;
+  onPress: (id: string) => void;
+}
+
+/**
+ * Production's notification row: the image, then the title, the text and how long ago. A screen
+ * reader reads the row as one element. Only a notification that can open is a button.
+ */
+const Row = memo(function Row({ item, time, showSeparator, look, onPress }: RowProps) {
+  const { text, fontScaling } = useTheme();
+  const spoken = [item.title, item.body, time].filter(Boolean).join(", ");
+  const content = (
+    <View
+      style={[
+        styles.row,
+        look.innerSpacing,
+        { borderBottomWidth: showSeparator ? StyleSheet.hairlineWidth : 0, borderBottomColor: look.colors.separator },
+      ]}
+    >
+      {look.showImages && item.imageUrl ? (
+        <Image
+          source={{ uri: item.imageUrl }}
+          style={{ width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground }}
+          resizeMode="cover"
+          transition={0}
+        />
+      ) : null}
+      <View style={styles.words}>
+        {item.title ? (
+          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.title }, text("body", { size: 14, weight: "600" }, look.titleTypography)]}>{item.title}</Text>
+        ) : null}
+        {item.body ? (
+          <Text allowFontScaling={fontScaling} numberOfLines={look.bodyLines} style={[{ color: look.colors.body }, text("body", { size: 12.25 }, look.bodyTypography)]}>
+            {item.body}
+          </Text>
+        ) : null}
+        {time ? <Text allowFontScaling={fontScaling} style={[{ color: look.colors.time }, text("body", { size: 10.5 })]}>{time}</Text> : null}
+      </View>
+    </View>
+  );
+
+  if (item.canOpen !== true) {
+    return (
+      <View accessible accessibilityLabel={spoken} style={look.outerSpacing}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      onPress={() => onPress(item.id)}
+      style={({ pressed }) => [look.outerSpacing, pressed && styles.pressed]}
+    >
+      {content}
+    </Pressable>
+  );
+});
+
+/**
+ * The notifications the store has sent, newest first as the screen passes them: a FlashList, the
+ * screen's scroller, with its first-load spinner, its error with Retry, and pull-to-refresh. When
+ * there's nothing to show, the screen hides it (`hidden`) and shows its empty state instead.
+ */
+export default function NotificationList01({
+  hidden = false,
+  items = [],
+  loading = false,
+  error = false,
+  refreshing = false,
+  onRefresh,
+  onRetry,
+  onPressItem,
+  bottomInset = 0,
+  errorLabel,
+  retryLabel,
+  loadingLabel,
+  justNowLabel,
+  oneMinuteAgoLabel,
+  minutesAgoLabel,
+  oneHourAgoLabel,
+  hoursAgoLabel,
+  oneDayAgoLabel,
+  daysAgoLabel,
+  showImages = true,
+  showSeparators = true,
+  bodyLines = 3,
+  titleColor = "colors.text",
+  titleTypography,
+  bodyColor = "colors.muted",
+  bodyTypography,
+  timeColor = "colors.muted",
+  imageSize = 56,
+  imageRadius = 8,
+  separatorColor = "colors.hairline",
+  accentColor = "colors.primary",
+  spacing,
+}: NotificationList01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  // A notification with neither a title nor a text has nothing to read, so it isn't drawn.
+  const shownItems = useMemo(() => items.filter((item) => !!item.title || !!item.body), [items]);
+  const errorWords = textOr(errorLabel, DEFAULTS.errorLabel);
+  const errorShown = !hidden && error && !loading && shownItems.length === 0;
+
+  // "5 minutes ago" is worked out as the list draws, so while it shows rows it draws again every
+  // minute: a list left on screen never says a notification came sooner than it did.
+  const showsRows = !hidden && shownItems.length > 0;
+  const [, drawAgain] = useReducer((minutesPassed: number) => minutesPassed + 1, 0);
+  useEffect(() => {
+    if (!showsRows) return;
+    const everyMinute = setInterval(drawAgain, MINUTE_MS);
+    return () => clearInterval(everyMinute);
+  }, [showsRows]);
+
+  // Android reads the error out through its live region; iOS has no live regions, and React Native
+  // gives the alert role no meaning there, so VoiceOver is told directly.
+  useEffect(() => {
+    if (errorShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorWords);
+  }, [errorShown, errorWords]);
+
+  // What every row looks like, worked out once: rows draw again only when it changes.
+  const look = useMemo<RowLook>(() => {
+    const { paddingTop, paddingBottom, ...outerSpacing } = spacingStyle(spacing, SPACING);
+    return {
+      showImages,
+      bodyLines: Math.round(clamp(bodyLines, 1, 6, 3)),
+      imageSize: Math.round(clamp(imageSize, 40, 96, 56)),
+      imageRadius: clamp(imageRadius, 0, 48, 8),
+      outerSpacing,
+      innerSpacing: { paddingTop, paddingBottom },
+      titleTypography,
+      bodyTypography,
+      colors: {
+        title: getThemeValue(titleColor),
+        body: getThemeValue(bodyColor),
+        time: getThemeValue(timeColor),
+        separator: getThemeValue(separatorColor),
+        imageBackground: getThemeValue("colors.surface"),
+      },
+    };
+  }, [showImages, bodyLines, imageSize, imageRadius, spacing, titleTypography, bodyTypography, getThemeValue, titleColor, bodyColor, timeColor, separatorColor]);
+
+  // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
+  const latestOnPressItem = useRef(onPressItem);
+  latestOnPressItem.current = onPressItem;
+  const pressItem = useCallback((id: string) => latestOnPressItem.current?.(id), []);
+
+  // After every hook, so hiding never changes the hook order.
+  if (hidden) return null;
+
+  const accent = getThemeValue(accentColor);
+  if (loading && shownItems.length === 0) {
+    return (
+      <View style={styles.centred}>
+        <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)} color={accent} />
+      </View>
+    );
+  }
+
+  const nowMs = Date.now();
+  const timeLabels: TimeAgoLabels = {
+    justNowLabel: textOr(justNowLabel, DEFAULTS.justNowLabel),
+    oneMinuteAgoLabel: textOr(oneMinuteAgoLabel, DEFAULTS.oneMinuteAgoLabel),
+    minutesAgoLabel: textOr(minutesAgoLabel, DEFAULTS.minutesAgoLabel),
+    oneHourAgoLabel: textOr(oneHourAgoLabel, DEFAULTS.oneHourAgoLabel),
+    hoursAgoLabel: textOr(hoursAgoLabel, DEFAULTS.hoursAgoLabel),
+    oneDayAgoLabel: textOr(oneDayAgoLabel, DEFAULTS.oneDayAgoLabel),
+    daysAgoLabel: textOr(daysAgoLabel, DEFAULTS.daysAgoLabel),
+  };
+  const lastIndex = shownItems.length - 1;
+  // Separators go between rows, so the last row has none.
+  const renderItem: ListRenderItem<NotificationListItem> = ({ item, index }) => (
+    <Row item={item} time={timeAgo(item.sentAt, nowMs, timeLabels)} showSeparator={showSeparators && index < lastIndex} look={look} onPress={pressItem} />
+  );
+  const retryWords = textOr(retryLabel, DEFAULTS.retryLabel);
+
+  return (
+    <FlashList
+      data={shownItems}
+      keyExtractor={(item) => item.id}
+      renderItem={renderItem}
+      // A new minute (or new words) draws the rows again.
+      extraData={nowMs}
+      contentContainerStyle={{ paddingBottom: clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0) + SPACE_UNDER_LIST }}
+      ListEmptyComponent={
+        errorShown ? (
+          <View style={styles.state}>
+            {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+            <Text
+              allowFontScaling={fontScaling}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+            >
+              {errorWords}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={retryWords}
+              onPress={onRetry}
+              style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
+            >
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+            </Pressable>
+          </View>
+        ) : null
+      }
+      refreshControl={
+        onRefresh ? <RefreshControl refreshing={refreshing === true} onRefresh={onRefresh} tintColor={accent} colors={[accent]} /> : undefined
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 12 },
+  words: { flex: 1, gap: 2 },
+  pressed: { opacity: 0.6 },
+  centred: { flex: 1, alignItems: "center", justifyContent: "center" },
+  state: { padding: 32, alignItems: "center" },
+  centreText: { textAlign: "center" },
+  retry: { marginTop: 12, borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },
+});

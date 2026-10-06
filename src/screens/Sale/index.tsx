@@ -1,0 +1,39 @@
+import { StyleSheet, View } from "react-native";
+import {
+  CollectionHeader01,
+  ProductGrid01,
+  type CollectionHeader01Props,
+  type ProductGrid01Props,
+} from "@/components/modules";
+import { useCollectionTab } from "@/core/hooks/useCollectionTab";
+import { useCommonButtons } from "@/core/hooks/useCommonButtons";
+import { useLLGroup, useTheme } from "@/core/providers";
+
+// Live Layer defaults, one per tile instance (`sale.tile<N>`).
+const GRID: ProductGrid01Props = { collectionHandle: "sale" };
+// The grid is only a grid: its heading and filter button are this tile, the grid's child.
+const HEADER: CollectionHeader01Props = { title: "Sale" };
+
+/** Home tab: Sale. */
+export default function Sale() {
+  const { theme } = useTheme();
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
+  const commonButtons = useCommonButtons();
+  const grid = useLLGroup(["sale", "tile1"], GRID, commonButtons.productCards);
+  const header = useLLGroup(["sale", "tile2"], HEADER);
+  const tab = useCollectionTab(grid.collectionHandle);
+
+  return (
+    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+      {/* The grid is the scroller (FlashList): it pages and refreshes itself. The heading scrolls with
+          it, as its child. */}
+      <ProductGrid01 llPath="sale.tile1" {...grid} {...tab.grid}>
+        <CollectionHeader01 llPath="sale.tile2" {...header} {...tab.header} />
+      </ProductGrid01>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

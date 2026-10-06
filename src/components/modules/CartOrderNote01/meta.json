@@ -1,0 +1,156 @@
+{
+  "name": "CartOrderNote01",
+  "description": "The cart's order note for whoever packs the order: add or edit it, saved when the shopper is done.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "note": {
+      "label": "Order Note",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "addLabel",
+          "label": "Add Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "editLabel",
+          "label": "Edit Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "placeholder",
+          "label": "Placeholder",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "doneLabel",
+          "label": "Done Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "savedLabel",
+          "label": "Saved",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "counterLabel",
+          "label": "Character Count ({count} = how many, {max} = the most)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "maxLength",
+          "label": "Longest Note (characters)",
+          "type": "slider",
+          "min": 50,
+          "max": 500,
+          "help": "50–500"
+        },
+        {
+          "prop": "showCounter",
+          "label": "Show Character Count",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Card & Field Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title & Note Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Preview, Saved & Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "basic": [
+        {
+          "prop": "saveErrorText",
+          "label": "Message When the Note Isn't Saved",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Message Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "savingLabel",
+          "label": "Saving Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,375 @@
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev/types";
+import { Image } from "@tiledev/react-native-performant-image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { useTheme } from "@/core/providers";
+import type { Rect, ZoomPhoto } from "./shared";
+import ZoomGallery from "./ZoomGallery";
+
+export type { ZoomPhoto } from "./shared";
+
+/** One photo in the strip, at the size the screen chose. */
+export interface StripPhoto {
+  id: string;
+  url: string;
+  /** The store's alt text. Without it, a screen reader hears `photoLabel`. */
+  alt?: string | null;
+}
+
+export interface ProductPhotoStrip01Props {
+  llPath?: string;
+  /** The product's photos, in the gallery's order. None: the tile draws nothing. */
+  photos?: StripPhoto[];
+  /** The photos are still on their way: plain cards hold their place, so the page doesn't jump. */
+  loading?: boolean;
+  /**
+   * The photos for the full-screen photo gallery, with the sizes the screen chose. Each one's
+   * `previewUrl` is the strip's own copy (its `url` above), already in memory, which the photo grows out
+   * of. A card whose photo is here is a button that opens the gallery on that photo.
+   */
+  zoomPhotos?: ZoomPhoto[];
+  /**
+   * The full-screen gallery is mounted only while a photo is open, and never before this is true; a
+   * photo tapped before then opens at that point. Its thumbnails are fetched once it is true.
+   */
+  zoomEnabled?: boolean;
+  /** Safe-area insets for the full-screen gallery's controls and thumbnail bar; the screen passes them. */
+  topInset?: number;
+  bottomInset?: number;
+
+  /** For screen readers, a photo without alt text: `{number}` becomes which photo, `{count}` how many. */
+  photoLabel?: TText;
+  /** For screen readers, a photo that opens the gallery: `{name}` becomes its alt text, or `photoLabel`. */
+  tapToZoomLabel?: TText;
+  /** For screen readers, the plain cards while the photos load. */
+  loadingLabel?: TText;
+
+  /** Each card's shape, width to height. */
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
+  /** Card width, 96–160. */
+  cardWidth?: TNumber;
+  /** Card corner radius, 0–24. */
+  cardRadius?: TNumber;
+  /** Behind each photo while it loads, and the plain cards. */
+  imageBackgroundColor?: TColor;
+  /** Padding and margin. Default: 16 above and at the sides. */
+  spacing?: TSpacing;
+
+  /** The full-screen photo gallery's thumbnail bar. */
+  showZoomThumbnails?: TBoolean;
+  /** The full-screen photo gallery's "2 / 7". */
+  showZoomCounter?: TBoolean;
+  /** The full-screen photo gallery's thumbnail size, 40–80. */
+  zoomThumbnailSize?: TNumber;
+  /** How far a photo zooms in, 2–6×. */
+  maxZoom?: TNumber;
+  /** Behind the full-screen photo gallery; black when unset. */
+  zoomBackgroundColor?: TColor;
+  zoomActiveThumbnailColor?: TColor;
+  /** For screen readers, the full-screen photo gallery's close button. */
+  zoomCloseLabel?: TText;
+  /** The word for a photo in the full-screen gallery: `{photo}` in `zoomPhotoNumberLabel` ("Photo"). */
+  zoomPhotoLabel?: TText;
+  /**
+   * Read to a screen reader for a photo without alt text in the full-screen gallery, and for each
+   * thumbnail: `{photo}` becomes `zoomPhotoLabel`, `{number}` which photo, `{count}` how many ("Photo 2 of 7").
+   */
+  zoomPhotoNumberLabel?: TText;
+}
+
+const DEFAULTS = {
+  photoLabel: "Photo {number} of {count}",
+  // The product page's slider says "{altText}, tap to zoom": here every photo has a name to put first.
+  tapToZoomLabel: "{name}, tap to zoom",
+  loadingLabel: "Loading photos",
+};
+
+/** How many plain cards hold the strip's place while it loads. */
+const LOADING_CARDS = 3;
+
+/** Between two cards. */
+const CARD_GAP = 10;
+
+const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+
+const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+type CardLook = { width: number; height: number; borderRadius: number; backgroundColor: string };
+
+/**
+ * One card. With `onOpen` it is a button that opens the full-screen gallery on its photo, handing over
+ * its own view to be measured (the photo grows out of it); without, a photo to look at. `hidden` while
+ * its photo is in the gallery, so it looks lifted out of the strip.
+ */
+function StripCard({
+  photo,
+  look,
+  name,
+  hidden,
+  onOpen,
+}: {
+  photo: StripPhoto;
+  look: CardLook;
+  /** What a screen reader says for the card. */
+  name: string;
+  hidden: boolean;
+  onOpen?: (cardView: View | null) => void;
+}) {
+  const cardRef = useRef<View>(null);
+  if (!onOpen) {
+    return (
+      <Image
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={name}
+        source={{ uri: photo.url }}
+        style={look}
+        resizeMode="cover"
+        transition={0}
+      />
+    );
+  }
+  return (
+    <Pressable
+      ref={cardRef}
+      accessibilityRole="imagebutton"
+      accessibilityLabel={name}
+      onPress={() => onOpen(cardRef.current)}
+      style={[{ width: look.width, height: look.height, borderRadius: look.borderRadius }, hidden && styles.hidden]}
+    >
+      <Image source={{ uri: photo.url }} style={look} resizeMode="cover" transition={0} />
+    </Pressable>
+  );
+}
+
+/**
+ * The product's photos as a row of portrait cards that scrolls sideways (Freckled Poppy's product
+ * sheet, on the variant page since 2026-10-05). A row of cards rather than a full-width pager: inside a
+ * sheet a pager fills it by itself and pushes the options and the bottom bar out of sight.
+ *
+ * A tap on a photo opens the full-screen photo gallery on it (2026-10-05, Head of Engineering: "I should
+ * be able to open photo in zoom mode similar to slider in PDP"): swipe, pinch and double-tap zoom, a
+ * thumbnail bar, pull down to close. The gallery is part of this tile (§6.2 rule 13): `ZoomGallery.native.tsx`,
+ * `ZoomGallery.tsx` on web and `shared.ts`, copied from `ProductMediaSlider01` (a tile never imports
+ * another, rule 5; a fix to one must be made to both). The photo grows out of its card and shrinks back
+ * into its own card: while the gallery is open the strip follows it underneath, keeping the card of the
+ * photo on screen in view and blank, and hands the gallery that card's box to close into.
+ */
+export default function ProductPhotoStrip01({
+  photos = [],
+  loading = false,
+  zoomPhotos = [],
+  zoomEnabled = true,
+  topInset,
+  bottomInset,
+  photoLabel = DEFAULTS.photoLabel,
+  tapToZoomLabel = DEFAULTS.tapToZoomLabel,
+  loadingLabel = DEFAULTS.loadingLabel,
+  imageAspectRatio,
+  cardWidth,
+  cardRadius,
+  imageBackgroundColor,
+  spacing,
+  showZoomThumbnails,
+  showZoomCounter,
+  zoomThumbnailSize,
+  maxZoom,
+  zoomBackgroundColor,
+  zoomActiveThumbnailColor,
+  zoomCloseLabel,
+  zoomPhotoLabel,
+  zoomPhotoNumberLabel,
+}: ProductPhotoStrip01Props) {
+  const { getThemeValue } = useTheme();
+  // The full-screen gallery: the photo it opened on and the box its photo grows out of and closes into
+  // (null while it is closed), and the card drawn blank while its photo is in the gallery.
+  const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: Rect | null } | null>(null);
+  const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
+  const listRef = useRef<FlatList<StripPhoto>>(null);
+  // How far the strip has scrolled, how wide it is, and where its first card sits when unscrolled
+  // (window coordinates, worked out from the tapped card). With the cards' fixed size and gap, they say
+  // where any card is on screen.
+  const scrolledBy = useRef(0);
+  const stripWidth = useRef(0);
+  const firstCardStart = useRef<{ x: number; y: number } | null>(null);
+  const zoomPhotoIds = useMemo(() => new Set(zoomPhotos.map((photo) => photo.id)), [zoomPhotos]);
+
+  // The gallery's thumbnails are small: fetched once it is enabled, so its thumbnail bar is ready when a
+  // photo opens.
+  useEffect(() => {
+    if (!zoomEnabled) return;
+    for (const photo of zoomPhotos) if (photo.thumbUrl) void Image.prefetch(photo.thumbUrl);
+  }, [zoomEnabled, zoomPhotos]);
+
+  const showLoading = loading && photos.length === 0;
+  if (photos.length === 0 && !showLoading) return null;
+
+  const width = clamp(cardWidth, 96, 160, 135);
+  const look: CardLook = {
+    width,
+    height: Math.round(width / (ASPECT[String(imageAspectRatio)] ?? ASPECT["3:4"])),
+    borderRadius: clamp(cardRadius, 0, 24, 12),
+    backgroundColor: getThemeValue(imageBackgroundColor ?? "colors.surface"),
+  };
+  /** From one card's left edge to the next one's. */
+  const cardStep = look.width + CARD_GAP;
+  const labelTemplate = photoLabel || DEFAULTS.photoLabel;
+  const tapToZoomTemplate = tapToZoomLabel || DEFAULTS.tapToZoomLabel;
+  const nameOf = (photo: StripPhoto, index: number) =>
+    photo.alt?.trim() ||
+    labelTemplate.split("{number}").join(String(index + 1)).split("{count}").join(String(photos.length));
+
+  /** Where card `index` is on screen now, in window coordinates; null before any card was measured. */
+  const cardBoxAt = (index: number): Rect | null => {
+    const start = firstCardStart.current;
+    if (!start) return null;
+    return { x: start.x + index * cardStep - scrolledBy.current, y: start.y, width: look.width, height: look.height };
+  };
+
+  // A tap on a card: measure it, for the photo to grow out of, then open the gallery on its photo.
+  const openZoom = (photo: StripPhoto, index: number, cardView: View | null) => {
+    if (!cardView) {
+      setZoomedPhoto({ id: photo.id, origin: null });
+      return;
+    }
+    cardView.measureInWindow((x, y, measuredWidth, measuredHeight) => {
+      firstCardStart.current = { x: x - index * cardStep + scrolledBy.current, y };
+      setZoomedPhoto({ id: photo.id, origin: { x, y, width: measuredWidth, height: measuredHeight } });
+    });
+  };
+
+  // The gallery moved to another photo: bring that photo's card into view under the gallery (a pull
+  // down shows the strip through it), blank, and hand the gallery the card's box, so the photo closes
+  // into its own card.
+  const followGallery = (photoId: string) => {
+    const index = photos.findIndex((photo) => photo.id === photoId);
+    if (index < 0) {
+      // A photo the strip doesn't show: it fades on close.
+      setLiftedPhotoId(null);
+      setZoomedPhoto((open) => (open ? { ...open, origin: null } : open));
+      return;
+    }
+    const cardLeft = index * cardStep - scrolledBy.current;
+    const outOfView = cardLeft < 0 || cardLeft + look.width > stripWidth.current;
+    if (stripWidth.current > 0 && outOfView) {
+      // Centred, or against an end where the strip can't scroll that far.
+      const furthest = Math.max(0, photos.length * cardStep - CARD_GAP - stripWidth.current);
+      scrolledBy.current = Math.min(furthest, Math.max(0, index * cardStep - (stripWidth.current - look.width) / 2));
+      listRef.current?.scrollToOffset({ offset: scrolledBy.current, animated: false });
+    }
+    const cardBox = cardBoxAt(index);
+    setLiftedPhotoId(photoId);
+    setZoomedPhoto((open) => (open ? { ...open, origin: cardBox } : open));
+  };
+
+  // The gallery started closing on this photo: its card stays blank until the photo lands in it.
+  const onZoomClose = (photoId: string) => setLiftedPhotoId(photoId);
+
+  // The photo has landed: the gallery goes and the card shows again.
+  const onZoomClosed = () => {
+    setZoomedPhoto(null);
+    setLiftedPhotoId(null);
+  };
+
+  return (
+    <View style={spacingStyle(spacing, SPACING)}>
+      {showLoading ? (
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
+          style={styles.row}
+        >
+          {Array.from({ length: LOADING_CARDS }, (_, index) => (
+            <View key={index} style={look} />
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          ref={listRef}
+          horizontal
+          data={photos}
+          keyExtractor={(photo) => photo.id}
+          extraData={liftedPhotoId}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}
+          initialNumToRender={4}
+          windowSize={3}
+          onLayout={(event) => {
+            stripWidth.current = event.nativeEvent.layout.width;
+          }}
+          onScroll={(event) => {
+            scrolledBy.current = event.nativeEvent.contentOffset.x;
+          }}
+          scrollEventThrottle={16}
+          renderItem={({ item, index }) => {
+            const canZoom = zoomPhotoIds.has(item.id);
+            return (
+              <StripCard
+                photo={item}
+                look={look}
+                name={canZoom ? tapToZoomTemplate.split("{name}").join(nameOf(item, index)) : nameOf(item, index)}
+                hidden={item.id === liftedPhotoId}
+                onOpen={canZoom ? (cardView) => openZoom(item, index, cardView) : undefined}
+              />
+            );
+          }}
+        />
+      )}
+
+      {/* Over the whole screen (a Modal of its own), above the sheet this strip sits in. */}
+      {zoomEnabled && !!zoomedPhoto && (
+        <ZoomGallery
+          photos={zoomPhotos}
+          openId={zoomedPhoto.id}
+          origin={zoomedPhoto.origin}
+          topInset={topInset}
+          bottomInset={bottomInset}
+          onLifted={() => setLiftedPhotoId(zoomedPhoto.id)}
+          onPhotoChange={followGallery}
+          onClose={onZoomClose}
+          onClosed={onZoomClosed}
+          showThumbnails={showZoomThumbnails}
+          showCounter={showZoomCounter}
+          thumbnailSize={zoomThumbnailSize}
+          maxZoom={maxZoom}
+          backgroundColor={zoomBackgroundColor}
+          activeThumbnailColor={zoomActiveThumbnailColor}
+          // An emptied label goes over as unset, so the gallery's own word comes back (§6.2 rule 9).
+          closeLabel={zoomCloseLabel || undefined}
+          photoLabel={zoomPhotoLabel || undefined}
+          photoNumberLabel={zoomPhotoNumberLabel || undefined}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: CARD_GAP },
+  hidden: { opacity: 0 },
+});

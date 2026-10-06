@@ -1,0 +1,98 @@
+{
+  "name": "VariantSelector01",
+  "description": "The product's options, such as colour and size, as rows of chips with the stock of each.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "options": {
+      "label": "Options",
+      "basic": [
+        {
+          "prop": "promptTemplate",
+          "label": "Prompt Before a Choice ({option} = option name)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "waitlistLabel",
+          "label": "Under a Sold-Out Option",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "leftSuffix",
+          "label": "After the Stock Count",
+          "type": "text",
+          "maxLength": 12
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showStockCounts",
+          "label": "Show Stock Counts",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Selected Color",
+          "type": "color"
+        },
+        {
+          "prop": "chipBorderColor",
+          "label": "Option Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "chipHeight",
+          "label": "Option Height",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56"
+        },
+        {
+          "prop": "chipRadius",
+          "label": "Option Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 28,
+          "help": "0–28"
+        },
+        {
+          "prop": "promptColor",
+          "label": "Prompt Color",
+          "type": "color"
+        },
+        {
+          "prop": "promptTypography",
+          "label": "Prompt Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "valueColor",
+          "label": "Option Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "valueTypography",
+          "label": "Option Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "countColor",
+          "label": "Stock Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

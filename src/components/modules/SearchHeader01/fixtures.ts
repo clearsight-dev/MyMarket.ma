@@ -1,0 +1,37 @@
+import type { TSpacing } from "@tiledev/types";
+import type { SearchHeader01Props } from "./index";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  nothingTyped: {},
+  typed: { value: "linen dress" },
+  withCart: { value: "linen dress", cartCount: 2 },
+  fullCart: { cartCount: 150 },
+  cartHidden: { value: "candles", showCart: false },
+  keyboardDown: { autoFocus: false },
+  tallerField: { fieldHeight: 48, spacing: { paddingTop: 4, paddingLeft: 20 } },
+  // The PM's own cart icon (the app's Cart Icon setting, or this header's own).
+  ownCartIcon: { cartCount: 2, cartIcon: "bag-handle-outline" },
+  renamed: {
+    value: "ornaments",
+    cartCount: 1,
+    placeholder: "Search Amber Marie",
+    backLabel: "Back to the shop",
+    inputLabel: "Search the store",
+    clearLabel: "Start over",
+    cartLabel: "Shopping bag",
+  },
+
+  // What a bad publish could send: words and out-of-range numbers in the numeric fields.
+  badLiveLayerValues: {
+    value: "lace",
+    fieldHeight: 200,
+    cartCount: "three" as unknown as number,
+    spacing: { paddingLeft: "wide", paddingBottom: -6, marginTop: "4" } as unknown as TSpacing,
+  },
+  badFieldHeightInWords: { fieldHeight: "tall" as unknown as number },
+  badFieldHeightTooShort: { fieldHeight: 10 },
+  // A cart icon Ionicons doesn't have, and one cleared: the cart icon stands in.
+  badCartIcon: { cartIcon: "shopping-trolley" },
+  cartIconCleared: { cartIcon: "" },
+} satisfies Record<string, SearchHeader01Props>;

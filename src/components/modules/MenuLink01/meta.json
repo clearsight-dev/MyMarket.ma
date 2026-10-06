@@ -1,0 +1,79 @@
+{
+  "name": "MenuLink01",
+  "description": "One menu row linking to a page: an icon, a label and a chevron.",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "link": {
+      "label": "Link",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Text (empty hides the link)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "url",
+          "label": "Opens",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// page, a mailto: address or a tel: number. Anything else hides the link."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "showChevron",
+          "label": "Show Arrow",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "name": "ClipReel01",
+  "description": "A full-screen vertical reel of shoppable videos, each with mute, share and a product bar with Buy.",
+  "categories": [
+    "video-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2",
+    "expo-video": "~3.0.16"
+  },
+  "liveLayer": {
+    "video": {
+      "label": "Video",
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Behind the Video",
+          "type": "color"
+        }
+      ]
+    },
+    "buttons": {
+      "label": "Side Buttons",
+      "settings": [
+        {
+          "prop": "showMute",
+          "label": "Show Mute Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShare",
+          "label": "Show Share Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "controlColor",
+          "label": "Button & Product Bar Background",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon & Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 28,
+          "help": "0–28"
+        }
+      ]
+    },
+    "productBar": {
+      "label": "Product Bar",
+      "basic": [
+        {
+          "prop": "buyLabel",
+          "label": "Buy Button",
+          "type": "text",
+          "maxLength": 12
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showProductBar",
+          "label": "Show Product Bar",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "productBarBorderColor",
+          "label": "Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "productBarRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "buyButtonColor",
+          "label": "Buy Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buyLabelColor",
+          "label": "Buy Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "states": {
+      "label": "Empty & Error",
+      "basic": [
+        {
+          "prop": "emptyLabel",
+          "label": "No Clips Message",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "buyAccessibilityLabel",
+          "label": "Buy Button ({buyLabel} = its word, {title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "muteLabel",
+          "label": "Mute Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "unmuteLabel",
+          "label": "Unmute Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "shareLabel",
+          "label": "Share Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "pauseLabel",
+          "label": "Tap to Pause",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "playLabel",
+          "label": "Tap to Play",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

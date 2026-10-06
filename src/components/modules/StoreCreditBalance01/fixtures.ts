@@ -1,0 +1,40 @@
+import type { TSpacing, TTypography } from "@tiledev/types";
+import type { StoreCreditBalance01Props } from "./index";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  balance: { balance: "$12.50" },
+  // Zero is a balance, not an empty state.
+  zeroBalance: { balance: "$0.00" },
+  // The first load (or the stored session being read): a spinner in place of the amount.
+  firstLoad: { loading: true },
+  // Store credit couldn't be loaded, and there's no balance to show.
+  loadFailed: { error: true },
+  // A balance from before, with a refresh that failed.
+  loadFailedWithBalance: { balance: "$12.50", error: true },
+  // Signed out: the screen asks the shopper to sign in instead.
+  hidden: { hidden: true, balance: "$12.50", error: true },
+  // Nothing loaded, nothing loading, nothing wrong: nothing to show.
+  nothingYet: { balance: null },
+  pmWords: {
+    balance: "$12.50",
+    error: true,
+    label: "Your credit",
+    errorText: "We couldn't check your credit just now.",
+  },
+  pmLoadingLabel: { loading: true, loadingLabel: "Checking your credit" },
+  // Words a PM cleared in the Live Layer: each falls back to its default.
+  wordsCleared: { balance: "$12.50", error: true, label: "", errorText: "", loadingLabel: "" },
+  loadingLabelCleared: { loading: true, loadingLabel: "" },
+  // What a bad publish could send: a word for the corner radius and in the spacing, a negative side,
+  // a number as text, and a size that isn't a number.
+  badLiveLayerValues: {
+    balance: "$12.50",
+    borderRadius: "round" as unknown as number,
+    spacing: { paddingTop: "lots", marginLeft: -4, marginTop: "8" } as unknown as TSpacing,
+    balanceTypography: { fontSize: "huge" } as unknown as TTypography,
+    label: 42 as unknown as string,
+  },
+  badRadiusTooLarge: { balance: "$12.50", borderRadius: 99 },
+  badRadiusBelowZero: { balance: "$12.50", borderRadius: -6 },
+} satisfies Record<string, StoreCreditBalance01Props>;

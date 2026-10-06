@@ -1,0 +1,92 @@
+{
+  "name": "ReplayComments01",
+  "description": "A recorded show's chat, revealed as the video plays, with a button to put it away and bring it back.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "chat": {
+      "label": "Chat",
+      "basic": [
+        {
+          "prop": "hostName",
+          "label": "Name on the Host's Comments",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "hideLabel",
+          "label": "Hide Button",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "showLabel",
+          "label": "Show Button",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showToggle",
+          "label": "Show the Hide / Show Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxHeightPercent",
+          "label": "Chat Height at Most (% of the screen)",
+          "type": "slider",
+          "min": 10,
+          "max": 40,
+          "help": "10–40"
+        }
+      ],
+      "style": [
+        {
+          "prop": "bubbleColor",
+          "label": "Comment Background",
+          "type": "color"
+        },
+        {
+          "prop": "authorColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Comment Color",
+          "type": "color"
+        },
+        {
+          "prop": "authorTypography",
+          "label": "Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Comment Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "toggleColor",
+          "label": "Hide / Show Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "toggleTextColor",
+          "label": "Hide / Show Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

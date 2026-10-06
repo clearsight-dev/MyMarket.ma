@@ -1,0 +1,340 @@
+import { Ionicons } from "@expo/vector-icons";
+import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import type { TBoolean, TColor, TList, TSpacing, TText, TTypography } from "@tiledev/types";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+
+/** Where an order stands. The same four words as the order's own page. */
+export type OrderProgress = "confirmed" | "partiallyFulfilled" | "fulfilled" | "cancelled";
+
+/** One past order, ready to draw: the screen formats the date and the money. */
+export interface OrderListItem {
+  /** The order's id: the row's key, and what a tap hands back. */
+  id: string;
+  /** As the store numbers it, e.g. "#1001". */
+  name: string;
+  /** When it was placed, already formatted: "Jul 27, 2026". Empty for an order not processed yet: the line is left out. */
+  date: string;
+  progress: OrderProgress;
+  /** Already formatted, e.g. "$79.90". Empty: left out. */
+  total: string;
+}
+
+export interface OrderList01Props {
+  llPath?: string;
+  /** The screen is showing its sign-in prompt or its empty state instead. Nothing renders. */
+  hidden?: boolean;
+  /** Newest first, as the screen passes them. */
+  items?: TList<OrderListItem>;
+  /** The first load: a spinner in the middle until there are rows. */
+  loading?: boolean;
+  /** The next page is loading: a spinner under the last row. */
+  loadingMore?: boolean;
+  /** Loading failed: with no rows to show, says so and offers Retry. */
+  error?: boolean;
+  onRetry?: () => void;
+  /** The pull-to-refresh spinner is showing. */
+  refreshing?: boolean;
+  /** Pull to refresh. Without it, the list can't be pulled. */
+  onRefresh?: () => void;
+  /** The shopper scrolled to half a screen from the end: the screen loads the next page. */
+  onEndReached?: () => void;
+  /** A row was tapped: the order's id. */
+  onPressOrder?: (id: string) => void;
+  /** The screen's bottom safe-area inset. The list leaves it, and 24 more, under the last row. */
+  bottomInset?: number;
+
+  confirmedLabel?: TText;
+  partiallyFulfilledLabel?: TText;
+  fulfilledLabel?: TText;
+  cancelledLabel?: TText;
+  errorLabel?: TText;
+  retryLabel?: TText;
+  /** For screen readers: the spinner while the first load runs. */
+  loadingLabel?: TText;
+  /** For screen readers: the spinner under the last row while the next page loads. */
+  loadingMoreLabel?: TText;
+
+  /** The line under each row. */
+  showDividers?: TBoolean;
+  showChevron?: TBoolean;
+  dividerColor?: TColor;
+  nameColor?: TColor;
+  nameTypography?: TTypography;
+  /** The date and the status. */
+  detailsColor?: TColor;
+  totalColor?: TColor;
+  totalTypography?: TTypography;
+  chevronColor?: TColor;
+  /** The spinners and the Retry button. */
+  accentColor?: TColor;
+  /** Padding and margin of each row. Default: 18 above and below, 16 at the sides. */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  confirmedLabel: "Confirmed",
+  partiallyFulfilledLabel: "Partially fulfilled",
+  fulfilledLabel: "Fulfilled",
+  cancelledLabel: "Cancelled",
+  errorLabel: "Couldn't load your orders",
+  retryLabel: "Retry",
+  loadingLabel: "Loading your orders",
+  loadingMoreLabel: "Loading more orders",
+};
+
+/** Space under the last row, above the screen's bottom inset (production's). */
+const SPACE_UNDER_LIST = 24;
+/** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
+const MAX_BOTTOM_INSET = 200;
+const SPACING: TSpacing = { paddingTop: 18, paddingRight: 16, paddingBottom: 18, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** The PM's words, or the default when they're empty or not words at all. */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
+
+type StatusWords = Record<OrderProgress, string>;
+
+interface RowLook {
+  spacing: TSpacing;
+  showDividers: boolean;
+  showChevron: boolean;
+  nameTypography?: TTypography;
+  totalTypography?: TTypography;
+  colors: Record<"name" | "details" | "total" | "chevron" | "divider", string>;
+}
+
+interface RowProps {
+  item: OrderListItem;
+  /** "Fulfilled", in the PM's words; empty for a status the tile doesn't know. */
+  status: string;
+  look: RowLook;
+  onPress: (id: string) => void;
+}
+
+/**
+ * Production's order row: the name, date and status stacked on the left, the total, and a chevron.
+ * A screen reader reads the row as one button: "#1001, Jul 27, 2026, Fulfilled, $79.90".
+ */
+const Row = memo(function Row({ item, status, look, onPress }: RowProps) {
+  const { text, fontScaling } = useTheme();
+  const spoken = [item.name, item.date, status, item.total].filter(Boolean).join(", ");
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spoken}
+      onPress={() => onPress(item.id)}
+      style={({ pressed }) => [
+        styles.row,
+        look.spacing,
+        { borderBottomWidth: look.showDividers ? 1 : 0, borderBottomColor: look.colors.divider },
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.words}>
+        <Text allowFontScaling={fontScaling} style={[{ color: look.colors.name }, text("body", { size: 14, weight: "600" }, look.nameTypography)]}>
+          {item.name}
+        </Text>
+        {item.date ? (
+          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.details }, text("body", { size: 12.25 })]}>{item.date}</Text>
+        ) : null}
+        {status ? <Text allowFontScaling={fontScaling} style={[{ color: look.colors.details }, text("body", { size: 10.5 })]}>{status}</Text> : null}
+      </View>
+      {item.total ? (
+        <Text allowFontScaling={fontScaling} style={[{ color: look.colors.total }, text("body", { size: 14, weight: "600" }, look.totalTypography)]}>
+          {item.total}
+        </Text>
+      ) : null}
+      {look.showChevron ? <Ionicons name="chevron-forward" size={20} color={look.colors.chevron} /> : null}
+    </Pressable>
+  );
+});
+
+/**
+ * The signed-in customer's orders, newest first: a FlashList, the screen's scroller, with its
+ * first-load spinner, its error with Retry, pull-to-refresh, and the next page as the shopper nears
+ * the end. When there's nothing to list, the screen hides it (`hidden`) and shows its sign-in prompt
+ * or empty state instead.
+ */
+export default function OrderList01({
+  hidden = false,
+  items = [],
+  loading = false,
+  loadingMore = false,
+  error = false,
+  onRetry,
+  refreshing = false,
+  onRefresh,
+  onEndReached,
+  onPressOrder,
+  bottomInset = 0,
+  confirmedLabel,
+  partiallyFulfilledLabel,
+  fulfilledLabel,
+  cancelledLabel,
+  errorLabel,
+  retryLabel,
+  loadingLabel,
+  loadingMoreLabel,
+  showDividers = true,
+  showChevron = true,
+  dividerColor = "colors.border",
+  nameColor = "colors.text",
+  nameTypography,
+  detailsColor = "colors.muted",
+  totalColor = "colors.text",
+  totalTypography,
+  chevronColor = "colors.text",
+  accentColor = "colors.primary",
+  spacing,
+}: OrderList01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const errorWords = textOr(errorLabel, DEFAULTS.errorLabel);
+  const errorShown = !hidden && error && !loading && items.length === 0;
+
+  // Android reads the error out through its live region; iOS has no live regions, and React Native
+  // gives the alert role no meaning there, so VoiceOver is told directly.
+  useEffect(() => {
+    if (errorShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorWords);
+  }, [errorShown, errorWords]);
+
+  const statusWords = useMemo<StatusWords>(
+    () => ({
+      confirmed: textOr(confirmedLabel, DEFAULTS.confirmedLabel),
+      partiallyFulfilled: textOr(partiallyFulfilledLabel, DEFAULTS.partiallyFulfilledLabel),
+      fulfilled: textOr(fulfilledLabel, DEFAULTS.fulfilledLabel),
+      cancelled: textOr(cancelledLabel, DEFAULTS.cancelledLabel),
+    }),
+    [confirmedLabel, partiallyFulfilledLabel, fulfilledLabel, cancelledLabel],
+  );
+
+  // What every row looks like, worked out once: rows draw again only when it changes.
+  const look = useMemo<RowLook>(
+    () => ({
+      spacing: spacingStyle(spacing, SPACING),
+      showDividers: showDividers !== false,
+      showChevron: showChevron !== false,
+      nameTypography,
+      totalTypography,
+      colors: {
+        name: getThemeValue(nameColor),
+        details: getThemeValue(detailsColor),
+        total: getThemeValue(totalColor),
+        chevron: getThemeValue(chevronColor),
+        divider: getThemeValue(dividerColor),
+      },
+    }),
+    [spacing, showDividers, showChevron, nameTypography, totalTypography, getThemeValue, nameColor, detailsColor, totalColor, chevronColor, dividerColor],
+  );
+
+  // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
+  const latestOnPressOrder = useRef(onPressOrder);
+  latestOnPressOrder.current = onPressOrder;
+  const pressOrder = useCallback((id: string) => latestOnPressOrder.current?.(id), []);
+
+  const renderItem = useCallback<ListRenderItem<OrderListItem>>(
+    // A status the tile doesn't know draws no status line.
+    ({ item }) => <Row item={item} status={statusWords[item.progress] ?? ""} look={look} onPress={pressOrder} />,
+    [statusWords, look, pressOrder],
+  );
+
+  // After every hook, so hiding never changes the hook order.
+  if (hidden) return null;
+
+  const accent = getThemeValue(accentColor);
+  if (loading && items.length === 0) {
+    return (
+      <View style={styles.centred}>
+        <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)} color={accent} />
+      </View>
+    );
+  }
+
+  if (errorShown) {
+    const retryWords = textOr(retryLabel, DEFAULTS.retryLabel);
+    return (
+      <View style={[styles.centred, styles.errorState]}>
+        {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+        <Text
+          allowFontScaling={fontScaling}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+        >
+          {errorWords}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={retryWords}
+          onPress={onRetry}
+          style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <FlashList
+      data={items}
+      keyExtractor={(item) => item.id}
+      renderItem={renderItem}
+      extraData={look}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0) + SPACE_UNDER_LIST }}
+      ListFooterComponent={
+        loadingMore ? (
+          <ActivityIndicator
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={textOr(loadingMoreLabel, DEFAULTS.loadingMoreLabel)}
+            color={accent}
+            style={styles.footer}
+          />
+        ) : null
+      }
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.5}
+      refreshControl={
+        onRefresh ? <RefreshControl refreshing={refreshing === true} onRefresh={onRefresh} tintColor={accent} colors={[accent]} /> : undefined
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 16 },
+  words: { flex: 1, gap: 2 },
+  pressed: { opacity: 0.6 },
+  pressedButton: { opacity: 0.8 },
+  centred: { flex: 1, alignItems: "center", justifyContent: "center" },
+  errorState: { gap: 12, padding: 24 },
+  centreText: { textAlign: "center" },
+  retry: { borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },
+  footer: { paddingVertical: 16 },
+});

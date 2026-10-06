@@ -1,0 +1,148 @@
+{
+  "name": "SettingToggle01",
+  "description": "One setting with a switch: a label, a description under it, and a dialog that can confirm turning it off.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "setting": {
+      "label": "Setting",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Label (empty hides the setting)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "description",
+          "label": "Description",
+          "type": "textarea",
+          "maxLength": 200
+        }
+      ],
+      "settings": [
+        {
+          "prop": "accessibilityLabel",
+          "label": "Switch ({label} = the label, screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "labelColor",
+          "label": "Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Label Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "descriptionColor",
+          "label": "Description Color",
+          "type": "color"
+        },
+        {
+          "prop": "descriptionTypography",
+          "label": "Description Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "switchOnColor",
+          "label": "Switch Color (on)",
+          "type": "color"
+        },
+        {
+          "prop": "switchOffColor",
+          "label": "Switch Color (off)",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "confirmation": {
+      "label": "Turn-Off Confirmation",
+      "basic": [
+        {
+          "prop": "confirmMessage",
+          "label": "Question",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "confirmLabel",
+          "label": "Confirm Button",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "cancelLabel",
+          "label": "Cancel Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "settings": [
+        {
+          "prop": "confirmTurnOff",
+          "label": "Ask Before Turning Off",
+          "type": "boolean"
+        },
+        {
+          "prop": "turningOffLabel",
+          "label": "Turning Off Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "confirmBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmBackdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmAccentColor",
+          "label": "Confirm Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmMessageTypography",
+          "label": "Question Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "confirmRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "confirmButtonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    }
+  }
+}

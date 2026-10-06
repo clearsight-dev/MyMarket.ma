@@ -1,0 +1,288 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TEnum, TNumber, TText, TTypography } from "@tiledev/types";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "@/core/providers";
+
+export interface SettingsHeader01Props {
+  llPath?: string;
+  title?: TText;
+  /**
+   * Where the title sits: `center`, centred on the bar (the default), or `left`, from beside the back
+   * button, as the cart's "Your Cart (3)".
+   */
+  titleAlign?: TEnum<"center" | "left">;
+  /**
+   * The back button's icon: `chevron-back`, the arrow (the default), or `close`, a cross, for a page
+   * that closes rather than goes back (Checkout, as production's "✕").
+   */
+  backIcon?: TEnum<"chevron-back" | "close">;
+  /** The cart button on the right, with its count. */
+  showCart?: TBoolean;
+  cartCount?: TNumber;
+  /** The favourites button, left of the cart, with the count of saved products. Default: off. */
+  showFavorites?: TBoolean;
+  favoritesCount?: TNumber;
+  /** The favourites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star. */
+  favoritesIcon?: TText;
+  /**
+   * A small padlock and "Secure" on the right, production's Checkout badge. It shows only when the cart
+   * button doesn't, as both would take the same place.
+   */
+  showSecureBadge?: TBoolean;
+  secureBadgeLabel?: TText;
+  /** The secure badge's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the padlock. */
+  secureBadgeIcon?: TText;
+  /** The secure badge's icon and words. */
+  secureBadgeColor?: TColor;
+  showDivider?: TBoolean;
+  backgroundColor?: TColor;
+  titleColor?: TColor;
+  iconColor?: TColor;
+  buttonBorderColor?: TColor;
+  borderColor?: TColor;
+  /** The cart count's badge. */
+  badgeColor?: TColor;
+  badgeTextColor?: TColor;
+  /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
+  cartIcon?: TText;
+  titleTypography?: TTypography;
+  /** For screen readers. Empty: "Go back", or "Close" with the cross. */
+  backLabel?: TText;
+  cartLabel?: TText;
+  /** For screen readers: the favourites button. Empty: "Favorites". */
+  favoritesLabel?: TText;
+  onBack?: () => void;
+  onPressCart?: () => void;
+  onPressFavorites?: () => void;
+}
+
+const DEFAULTS = {
+  title: "",
+  backIcon: "chevron-back",
+  cartIcon: "cart-outline",
+  backLabel: "Go back",
+  closeLabel: "Close",
+  cartLabel: "Cart",
+  favoritesIcon: "star-outline",
+  favoritesLabel: "Favorites",
+  secureBadgeLabel: "Secure",
+  secureBadgeIcon: "lock-closed",
+} as const;
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const BUTTON = 40;
+/** The row's padding at each side. */
+const EDGE = 12;
+/** Between the title and a button. */
+const TITLE_GAP = 8;
+/** Between the favourites and cart buttons. */
+const BUTTON_GAP = 4;
+
+/**
+ * The title bar of the app's inner pages (Account and its sub-screens, the cart, Checkout): back (or
+ * close) on the left, the title, and on the right the cart or a "Secure" badge. A centred title is
+ * centred on the bar itself, so it stays put whether or not the cart is shown; a title on the left
+ * starts beside the back button and runs up to the cart or the badge, or to the edge when there is
+ * neither.
+ */
+export default function SettingsHeader01({
+  title = DEFAULTS.title,
+  titleAlign = "center",
+  backIcon = DEFAULTS.backIcon,
+  showCart = true,
+  cartCount = 0,
+  showFavorites = false,
+  favoritesCount = 0,
+  favoritesIcon = DEFAULTS.favoritesIcon,
+  showSecureBadge = false,
+  secureBadgeLabel,
+  secureBadgeIcon = DEFAULTS.secureBadgeIcon,
+  secureBadgeColor = "colors.muted",
+  showDivider = false,
+  backgroundColor = "colors.background",
+  titleColor = "colors.text",
+  iconColor = "colors.icon",
+  buttonBorderColor = "colors.control",
+  borderColor = "colors.border",
+  badgeColor = "colors.primary",
+  badgeTextColor = "colors.onPrimary",
+  cartIcon = DEFAULTS.cartIcon,
+  titleTypography,
+  backLabel,
+  cartLabel,
+  favoritesLabel,
+  onBack,
+  onPressCart,
+  onPressFavorites,
+}: SettingsHeader01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  // The secure badge's width, once laid out: its words are the PM's, so the title keeps clear of it.
+  const [secureBadgeWidth, setSecureBadgeWidth] = useState(0);
+  const colors = {
+    text: getThemeValue(titleColor),
+    secureBadge: getThemeValue(secureBadgeColor),
+  };
+  const count = Math.max(0, Math.floor(Number(cartCount) || 0));
+  // Anything but "close" (a bad publish included) is the arrow.
+  const backIconName: IconName = backIcon === "close" ? "close" : DEFAULTS.backIcon;
+  // A label the PM cleared falls back to the default: a button is never unlabelled, or read as ", 2".
+  // The cross's default says what it does: it closes.
+  const backButtonLabel = backLabel || (backIconName === "close" ? DEFAULTS.closeLabel : DEFAULTS.backLabel);
+  const cartButtonLabel = cartLabel || DEFAULTS.cartLabel;
+  const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
+  const savedCount = Math.max(0, Math.floor(Number(favoritesCount) || 0));
+  const favoritesButtonLabel = favoritesLabel || DEFAULTS.favoritesLabel;
+  const favoritesIconName = (
+    typeof favoritesIcon === "string" && favoritesIcon in Ionicons.glyphMap ? favoritesIcon : DEFAULTS.favoritesIcon
+  ) as IconName;
+  const secureBadgeShown = !showCart && showSecureBadge === true;
+  const secureBadgeWords = typeof secureBadgeLabel === "string" && secureBadgeLabel ? secureBadgeLabel : DEFAULTS.secureBadgeLabel;
+  const secureBadgeIconName = (
+    typeof secureBadgeIcon === "string" && secureBadgeIcon in Ionicons.glyphMap ? secureBadgeIcon : DEFAULTS.secureBadgeIcon
+  ) as IconName;
+  // Anything but "left" (a bad publish included) centres the title.
+  const titleOnLeft = titleAlign === "left";
+  // How much of the bar's right side the buttons or the badge take; 0 when none shows.
+  const rightTaken =
+    (showFavorites ? BUTTON + (showCart ? BUTTON_GAP : 0) : 0) + (showCart ? BUTTON : secureBadgeShown ? secureBadgeWidth : 0);
+  // A centred title keeps the same room on both sides, enough for back and for whatever is on the right.
+  const centredSide = EDGE + Math.max(BUTTON, rightTaken) + TITLE_GAP;
+
+  return (
+    <SafeAreaView
+      edges={["top"]}
+      style={{
+        backgroundColor: getThemeValue(backgroundColor),
+        borderBottomWidth: showDivider ? StyleSheet.hairlineWidth : 0,
+        borderBottomColor: getThemeValue(borderColor),
+      }}
+    >
+      <View style={styles.row}>
+        {title ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.titleWrap,
+              titleOnLeft
+                ? { left: EDGE + BUTTON, right: rightTaken > 0 ? EDGE + rightTaken + TITLE_GAP : EDGE }
+                : { left: centredSide, right: centredSide },
+            ]}
+          >
+            <Text
+              allowFontScaling={fontScaling}
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={[
+                titleOnLeft ? styles.titleLeft : styles.titleCentredText,
+                { color: colors.text },
+                text("subheading", { size: 15.75, weight: "600" }, titleTypography),
+              ]}
+            >
+              {title}
+            </Text>
+          </View>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={backButtonLabel}
+          hitSlop={8}
+          onPress={onBack}
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        >
+          <Ionicons name={backIconName} size={24} color={colors.text} />
+        </Pressable>
+        {showFavorites ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={savedCount > 0 ? `${favoritesButtonLabel}, ${savedCount}` : favoritesButtonLabel}
+            hitSlop={8}
+            onPress={onPressFavorites}
+            // Beside the cart, which keeps the right edge.
+            style={({ pressed }) => [styles.button, styles.favorites, showCart && styles.beforeCart, pressed && styles.pressed]}
+          >
+            <Ionicons name={favoritesIconName} size={24} color={getThemeValue(iconColor)} />
+            {savedCount > 0 ? (
+              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("body", { size: 10, weight: "700" })]}>
+                  {savedCount > 99 ? "99+" : String(savedCount)}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        ) : null}
+        {showCart ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={count > 0 ? `${cartButtonLabel}, ${count}` : cartButtonLabel}
+            hitSlop={8}
+            onPress={onPressCart}
+            style={({ pressed }) => [
+              styles.button,
+              styles.ring,
+              { borderColor: getThemeValue(buttonBorderColor) },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name={cartIconName} size={22} color={getThemeValue(iconColor)} />
+            {count > 0 ? (
+              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("body", { size: 10, weight: "700" })]}>
+                  {count > 99 ? "99+" : String(count)}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        ) : null}
+        {secureBadgeShown ? (
+          // Read as one: "Secure". The padlock is decoration.
+          <View
+            accessible
+            accessibilityLabel={secureBadgeWords}
+            onLayout={(event) => setSecureBadgeWidth(event.nativeEvent.layout.width)}
+            style={styles.secureBadge}
+          >
+            <Ionicons name={secureBadgeIconName} size={14} color={colors.secureBadge} />
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.secureBadge }, text("body", { size: 10.5 })]}>
+              {secureBadgeWords}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: EDGE,
+    paddingVertical: 8,
+  },
+  titleWrap: { position: "absolute", top: 0, bottom: 0, justifyContent: "center" },
+  titleCentredText: { textAlign: "center" },
+  titleLeft: { textAlign: "left" },
+  button: { width: BUTTON, height: BUTTON, alignItems: "center", justifyContent: "center" },
+  ring: { borderWidth: 1, borderRadius: BUTTON / 2 },
+  // The back button holds the left; the favourites button sits at the right, before the cart.
+  favorites: { marginLeft: "auto" },
+  beforeCart: { marginRight: BUTTON_GAP },
+  pressed: { opacity: 0.5 },
+  badge: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Production's Checkout badge: the padlock 14, its words 10.5, 6 apart, 8 in from the edge.
+  secureBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingRight: 8 },
+});

@@ -1,0 +1,96 @@
+import type { LiveComment } from "@tiledev/sdk-apptile-live-selling";
+import type { TSpacing } from "@tiledev/types";
+import type { LiveComments01Props } from "./index";
+
+/** A show's chat as the SDK hands it over: the room's history first, then what arrived since. */
+const chat: LiveComment[] = [
+  { id: "history-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false },
+  { id: "history-2", userName: "Amore Fashion", text: "Welcome in! New arrivals tonight", source: "HOST", isOwn: false },
+  { id: "c-3", userName: "priya.k@example.com", text: "Love that cardigan", source: "USER", isOwn: false },
+  { id: "c-4", userName: "Dana", text: "Please keep it kind, everyone", source: "MODERATOR", isOwn: false },
+  { id: "c-5", userName: "Jess", text: "Size M please", source: "USER", isOwn: true },
+  { id: "c-6", userName: "@maria", text: "Does it come in green?", source: "USER", isOwn: false },
+];
+
+/** The room's history before the SDK knew the host's name: the dashboard stores the host's lines as "You". */
+const unnamedHost: LiveComment[] = [
+  { id: "history-0", userName: "You", text: "Doors open in 5", source: "HOST", isOwn: false },
+  { id: "history-00", userName: "", text: "hi", source: "USER", isOwn: false },
+  { id: "history-000", userName: "Kim", text: "Thanks!", source: "TIP", tipAmount: "$5.00", isOwn: false },
+];
+
+/** An auction's room: the gateway's bid and winner lines among the chat (Freckled Poppy's DEL-3012). */
+const auctionChat: LiveComment[] = [
+  { id: "a-1", userName: "Jane", text: "Bid $64.00", source: "USER", isOwn: false },
+  { id: "a-2", userName: "Amore Fashion", text: "Congratulations!! Jane is the winner of Leather Tote", source: "HOST", isOwn: false },
+  { id: "a-3", userName: "sahil", text: "Bid now!", source: "USER", isOwn: false },
+  { id: "a-4", userName: "Kim", text: "I'd bid 50 on that", source: "USER", isOwn: false },
+];
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  auctionRoom: { comments: auctionChat },
+  auctionAccentsOff: { comments: auctionChat, showBidAccents: false },
+  auctionRestyled: { comments: auctionChat, bidColor: "#FFC107" },
+  talking: { comments: chat },
+  canReply: { comments: chat, onPressName: () => undefined },
+  // Nobody has said anything yet: nothing at all, not even the button.
+  quiet: { comments: [] },
+  // Put away by the shopper: only the button to bring it back.
+  putAway: { comments: chat, hidden: true },
+  hidden: { visible: false, comments: chat },
+  toggleOff: { comments: chat, showToggle: false },
+  historyBeforeTheHostsName: { comments: unnamedHost, hostName: "Amore Fashion" },
+  relabelled: {
+    comments: [...chat, ...unnamedHost],
+    hostName: "The Studio",
+    hostTag: "Owner",
+    moderatorTag: "Mod",
+    unnamedLabel: "Guest",
+    hideLabel: "Quiet",
+    showLabel: "Chat",
+    ownLabel: "Me",
+    replyLabel: "Answer {name}",
+  },
+  // Every word field cleared: each falls back to its default.
+  wordsCleared: {
+    comments: [...chat, ...unnamedHost],
+    onPressName: () => undefined,
+    hostName: "",
+    hostTag: "",
+    moderatorTag: "",
+    unnamedLabel: "",
+    hideLabel: "",
+    showLabel: "",
+    ownLabel: "",
+    replyLabel: "",
+  },
+  // The PM tags the host and moderators (Freckled Poppy's gold).
+  staffTags: { comments: chat, showStaffTags: true },
+  restyled: {
+    comments: chat,
+    showStaffTags: true,
+    bubbleColor: "#00000099",
+    ownBubbleColor: "colors.primary",
+    authorColor: "colors.accent",
+    textColor: "#FFF8E1",
+    staffColor: "#7FD1AE",
+    staffTagTextColor: "#000000",
+    toggleColor: "colors.primary",
+    toggleTextColor: "colors.onPrimary",
+    maxHeightPercent: 30,
+    spacing: { paddingLeft: 20, marginBottom: 4 } as TSpacing,
+  },
+  // What a bad publish could send: words where numbers go, numbers where colours go, a broken spacing.
+  badLiveLayerValues: {
+    comments: chat,
+    showStaffTags: true,
+    maxHeightPercent: "tall" as unknown as number,
+    bubbleColor: 9 as unknown as string,
+    staffColor: "" as string,
+    hostTag: 7 as unknown as string,
+    spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
+  },
+  // A busy room: more lines than 40% of the screen holds.
+  tooTall: { comments: [...chat, ...chat.map((comment) => ({ ...comment, id: `${comment.id}-again` }))], maxHeightPercent: 90 },
+} satisfies Record<string, LiveComments01Props>;

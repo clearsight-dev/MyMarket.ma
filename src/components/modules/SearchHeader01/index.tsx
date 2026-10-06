@@ -1,0 +1,216 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "@/core/providers";
+
+export interface SearchHeader01Props {
+  llPath?: string;
+  /** What the shopper has typed. */
+  value?: string;
+  onChangeText?: (next: string) => void;
+  /** The keyboard's search key: the field is live, so this only closes the keyboard. */
+  onSubmit?: () => void;
+  onBack?: () => void;
+  onPressCart?: () => void;
+  cartCount?: TNumber;
+
+  placeholder?: TText;
+  /** Opens with the keyboard up. */
+  autoFocus?: TBoolean;
+  showCart?: TBoolean;
+
+  backgroundColor?: TColor;
+  fieldBorderColor?: TColor;
+  fieldColor?: TColor;
+  textColor?: TColor;
+  iconColor?: TColor;
+  buttonBorderColor?: TColor;
+  badgeColor?: TColor;
+  badgeTextColor?: TColor;
+  /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
+  cartIcon?: TText;
+  inputTypography?: TTypography;
+  /** Field height, 32–56. Default 40, the height of the back and cart buttons beside it. */
+  fieldHeight?: TNumber;
+  /** Padding and margin of the row. Default: 12 at the sides, 8 below. */
+  spacing?: TSpacing;
+
+  backLabel?: TText;
+  inputLabel?: TText;
+  clearLabel?: TText;
+  cartLabel?: TText;
+}
+
+const DEFAULTS = {
+  placeholder: "Search",
+  cartIcon: "cart-outline",
+  backLabel: "Go back",
+  inputLabel: "Search products",
+  clearLabel: "Clear search",
+  cartLabel: "Cart",
+};
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const SPACING: TSpacing = { paddingRight: 12, paddingBottom: 8, paddingLeft: 12 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** Back, a pill-shaped search field with a clear button, and the cart. The field opens focused. */
+export default function SearchHeader01({
+  value = "",
+  onChangeText,
+  onSubmit,
+  onBack,
+  onPressCart,
+  cartCount = 0,
+  placeholder = DEFAULTS.placeholder,
+  autoFocus = true,
+  showCart = true,
+  backgroundColor = "colors.background",
+  fieldBorderColor = "colors.control",
+  fieldColor,
+  textColor = "colors.text",
+  iconColor = "colors.text",
+  buttonBorderColor = "colors.control",
+  badgeColor = "colors.primary",
+  badgeTextColor = "colors.onPrimary",
+  cartIcon = DEFAULTS.cartIcon,
+  inputTypography,
+  fieldHeight,
+  spacing,
+  backLabel = DEFAULTS.backLabel,
+  inputLabel = DEFAULTS.inputLabel,
+  clearLabel = DEFAULTS.clearLabel,
+  cartLabel = DEFAULTS.cartLabel,
+}: SearchHeader01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const colors = {
+    icon: getThemeValue(iconColor),
+    secondaryText: getThemeValue("colors.muted"),
+  };
+  const count = Math.max(0, Math.floor(Number(cartCount) || 0));
+  const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
+
+  return (
+    <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor) }}>
+      <View style={[styles.row, spacingStyle(spacing, SPACING)]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={backLabel}
+          hitSlop={8}
+          onPress={onBack}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+        >
+          <Ionicons name="chevron-back" size={26} color={colors.icon} />
+        </Pressable>
+        <View
+          style={[
+            styles.field,
+            {
+              height: clamp(fieldHeight, 32, 56, 40),
+              borderColor: getThemeValue(fieldBorderColor),
+              backgroundColor: fieldColor ? getThemeValue(fieldColor) : undefined,
+            },
+          ]}
+        >
+          <Ionicons name="search-outline" size={18} color={colors.icon} />
+          <TextInput
+            allowFontScaling={fontScaling}
+            value={value}
+            onChangeText={onChangeText}
+            onSubmitEditing={onSubmit}
+            placeholder={placeholder}
+            placeholderTextColor={colors.secondaryText}
+            autoFocus={autoFocus}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            accessibilityLabel={inputLabel}
+            style={[styles.input, { color: getThemeValue(textColor) }, text("body", { size: 15 }, inputTypography)]}
+          />
+          {value.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={clearLabel}
+              hitSlop={8}
+              onPress={() => onChangeText?.("")}
+              style={({ pressed }) => pressed && styles.pressed}
+            >
+              <Ionicons name="close-circle" size={18} color={colors.secondaryText} />
+            </Pressable>
+          ) : null}
+        </View>
+        {showCart ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={count > 0 ? `${cartLabel}, ${count}` : cartLabel}
+            hitSlop={8}
+            onPress={onPressCart}
+            style={({ pressed }) => [styles.cart, { borderColor: getThemeValue(buttonBorderColor) }, pressed && styles.pressed]}
+          >
+            <Ionicons name={cartIconName} size={20} color={colors.icon} />
+            {count > 0 ? (
+              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("body", { size: 10, weight: "700" })]}>
+                  {count > 99 ? "99+" : String(count)}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        ) : null}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  back: { width: 32, height: 40, alignItems: "center", justifyContent: "center" },
+  field: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+  },
+  input: { flex: 1, height: "100%" },
+  cart: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  badge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pressed: { opacity: 0.6 },
+});

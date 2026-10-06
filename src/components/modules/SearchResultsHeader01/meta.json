@@ -1,0 +1,195 @@
+{
+  "name": "SearchResultsHeader01",
+  "description": "The heading over search results: what was searched, how many were found, and the filter button with the filters sheet it opens.",
+  "categories": [
+    "search"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Results Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title ({query} is the search)",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "countLabel",
+          "label": "Count ({count} is the number found)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "countLabelOne",
+          "label": "Count When One Is Found",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showCount",
+          "label": "Show Count",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFilter",
+          "label": "Show Filter Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "countColor",
+          "label": "Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "countTypography",
+          "label": "Count Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "filter": {
+      "label": "Filter Button",
+      "settings": [
+        {
+          "prop": "filterLabel",
+          "label": "Filter Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "filtersAppliedLabel",
+          "label": "Filters Applied (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "filterIcon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "filterBorderColor",
+          "label": "Outline Color",
+          "type": "color"
+        }
+      ]
+    },
+    "filterSheet": {
+      "label": "Filters Sheet",
+      "basic": [
+        {
+          "prop": "filterSheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "Message When No Filters",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showInStock",
+          "label": "Show In-Stock Option",
+          "type": "boolean"
+        },
+        {
+          "prop": "showListFilters",
+          "label": "Show Brand & Type Filters",
+          "type": "boolean"
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "filterSheetBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetTitleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "filterSheetCornerRadius",
+          "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    },
+    "filterSheetOptions": {
+      "label": "Filters Sheet Options",
+      "basic": [
+        {
+          "prop": "inStockLabel",
+          "label": "In-Stock Option Text",
+          "type": "text",
+          "maxLength": 40
+        }
+      ]
+    },
+    "filterSheetButtons": {
+      "label": "Filters Sheet Buttons",
+      "basic": [
+        {
+          "prop": "clearLabel",
+          "label": "Clear Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "applyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,113 @@
+import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+
+/**
+ * A top-tab strip: the active label coloured and underlined. Tab labels are each screen's `options.title`
+ * in the navigator (code, so changing tabs is an OTA).
+ *
+ * - **Scrolling** (Home's collections, the default): labels at their own width, the active one kept in
+ *   view.
+ * - **`equalWidths`** (the Cart's two tabs, decided 2026-10-04, Head of Engineering): the tabs share the
+ *   width equally, each label centred, the underline across the whole tab.
+ *
+ * `activeColor` is the active label's and underline's colour, a theme token or a colour: the brand
+ * colour by default; ink on Home's strip, as Amore's (decided 2026-10-05, Head of Engineering).
+ */
+export function TopTabBar({
+  state,
+  descriptors,
+  navigation,
+  equalWidths = false,
+  activeColor = "colors.primary",
+}: MaterialTopTabBarProps & { equalWidths?: boolean; activeColor?: string }) {
+  const { theme, font, fontScaling, getThemeValue } = useTheme();
+  const active = getThemeValue(activeColor);
+  const scroll = useRef<ScrollView>(null);
+  const offsets = useRef<Record<string, number>>({});
+  const activeKey = state.routes[state.index]?.key;
+
+  const scrollTabIntoView = (key: string | undefined, animated: boolean) => {
+    const tabOffset = key ? offsets.current[key] : undefined;
+    if (tabOffset !== undefined) scroll.current?.scrollTo({ x: Math.max(0, tabOffset - 48), animated });
+  };
+
+  useEffect(() => scrollTabIntoView(activeKey, true), [activeKey]);
+
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={[styles.bar, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}
+    >
+      <TabRow equalWidths={equalWidths} scroll={scroll}>
+        {state.routes.map((route, index) => {
+          const focused = state.index === index;
+          const label = descriptors[route.key]?.options.title ?? route.name;
+          const onPress = () => {
+            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+          };
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={label}
+              onLayout={(event) => {
+                offsets.current[route.key] = event.nativeEvent.layout.x;
+                // The active tab may measure after the first effect ran.
+                if (route.key === activeKey) scrollTabIntoView(route.key, false);
+              }}
+              onPress={onPress}
+              style={equalWidths ? styles.equalTab : styles.tab}
+            >
+              <Text
+                allowFontScaling={fontScaling}
+                style={[
+                  styles.label,
+                  equalWidths && styles.centredLabel,
+                  { color: focused ? active : theme.colors.text },
+                  font("subheading", focused ? "600" : "500"),
+                ]}
+              >
+                {label}
+              </Text>
+              <View
+                style={[styles.indicator, { backgroundColor: focused ? active : "transparent" }]}
+              />
+            </Pressable>
+          );
+        })}
+      </TabRow>
+    </View>
+  );
+}
+
+/** The tabs' row: a horizontal scroller, or a plain row whose tabs share the width. */
+function TabRow({
+  equalWidths,
+  scroll,
+  children,
+}: {
+  equalWidths: boolean;
+  scroll: RefObject<ScrollView | null>;
+  children: ReactNode;
+}) {
+  if (equalWidths) return <View style={styles.equalRow}>{children}</View>;
+  return (
+    <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false}>
+      {children}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { borderBottomWidth: StyleSheet.hairlineWidth },
+  tab: { paddingHorizontal: 12, paddingTop: 10 },
+  equalRow: { flexDirection: "row" },
+  equalTab: { flex: 1, paddingTop: 10 },
+  label: { fontSize: 15.75 },
+  centredLabel: { textAlign: "center" },
+  indicator: { height: 3, borderRadius: 1.5, marginTop: 8 },
+});

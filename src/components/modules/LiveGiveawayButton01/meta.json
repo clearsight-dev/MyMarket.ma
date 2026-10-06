@@ -1,0 +1,179 @@
+{
+  "name": "LiveGiveawayButton01",
+  "description": "A live show's giveaway, as a pill on the left edge with the entries so far that opens a sheet with the prize and Enter Giveaway.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "nudge": {
+      "label": "Giveaway Pill",
+      "basic": [
+        {
+          "prop": "nudgeLabel",
+          "label": "Pill Words",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "entriesLabel",
+          "label": "After the Entry Count",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "nudgeColor",
+          "label": "Pill Background",
+          "type": "color"
+        },
+        {
+          "prop": "nudgeTextColor",
+          "label": "Pill Words & Icon",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Giveaway Sheet",
+      "basic": [
+        {
+          "prop": "sheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "subtitle",
+          "label": "Line Under the Title",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "variantLabel",
+          "label": "Before the Variant",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "priceLabel",
+          "label": "Before the Price",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "freeLabel",
+          "label": "Free",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "descriptionTitle",
+          "label": "Description Heading",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "enterLabel",
+          "label": "Enter Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "enteredMessage",
+          "label": "Once Entered",
+          "type": "textarea",
+          "maxLength": 120
+        },
+        {
+          "prop": "nameTitle",
+          "label": "Name Field Heading (when the shopper has no name)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "namePlaceholder",
+          "label": "Name Placeholder",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "entryFailedMessage",
+          "label": "Entry Didn't Go Through",
+          "type": "text",
+          "maxLength": 100,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showDescription",
+          "label": "Show the Prize's Description",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent (Gifts, Enter Button, Entered Message)",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Enter Button Words",
+          "type": "color"
+        },
+        {
+          "prop": "priceRowColor",
+          "label": "Price Panel",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "nudgeAccessibilityLabel",
+          "label": "Pill ({label} and {count} become its words and entries)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "enteringLabel",
+          "label": "While Entering",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

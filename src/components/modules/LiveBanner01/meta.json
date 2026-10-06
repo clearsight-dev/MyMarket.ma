@@ -1,0 +1,95 @@
+{
+  "name": "LiveBanner01",
+  "description": "A \"We are live now!\" banner shown while a live show is on air.",
+  "categories": [
+    "image-banner",
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "banner": {
+      "label": "Live Banner",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "message",
+          "label": "Message",
+          "type": "text",
+          "maxLength": 100
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Live Banner",
+          "type": "boolean"
+        },
+        {
+          "prop": "dismissible",
+          "label": "Let Shoppers Dismiss It",
+          "type": "boolean"
+        },
+        {
+          "prop": "dismissLabel",
+          "label": "Dismiss Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "fromColor",
+          "label": "Gradient Start Color",
+          "type": "color"
+        },
+        {
+          "prop": "toColor",
+          "label": "Gradient End Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "dismissButtonColor",
+          "label": "Dismiss Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "dismissIconColor",
+          "label": "Dismiss Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "radius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20"
+        }
+      ]
+    }
+  }
+}

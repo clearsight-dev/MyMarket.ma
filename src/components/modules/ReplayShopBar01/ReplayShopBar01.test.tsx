@@ -1,0 +1,225 @@
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
+import { THEME } from "@/core/providers";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { fixtures, products } from "./fixtures";
+import ReplayShopBar01 from "./index";
+
+const bar = (name = "Shop this show") => screen.getByRole("button", { name });
+const root = () => drawnByTile()[0] as HostElement;
+function allOfType(type: string): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === type) found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+/** The sheet's own layer: only there while the sheet is open. */
+const sheetModal = () => allOfType("Modal")[0];
+/** Opens the sheet from the bar. */
+async function openSheet(name?: string) {
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  await user.press(bar(name));
+  return user;
+}
+/** iOS says when the sheet has gone, through the layer the sheet was drawn in. */
+async function sheetGone(sheet: HostElement) {
+  await act(async () => {
+    sheet.props.onDismiss?.();
+  });
+}
+
+describe("ReplayShopBar01", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test("a bar on the show that opens the sheet of everything the host tagged", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(sheetModal()).toBeUndefined();
+    await openSheet();
+    expect(sheetModal()).toHaveProp("visible", true);
+    expect(screen.getByRole("header", { name: "All Products" })).toBeOnTheScreen();
+    for (const words of ["Brushed Knit Cardigan", "Everyday Crew Tee", "Ribbed Midi Skirt", "Leather Tote", "$24.00"]) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+  });
+
+  test("the product on screen now is marked ON SCREEN, on the card and in its name", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    await openSheet();
+    expect(screen.getAllByText("ON SCREEN")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, ON SCREEN" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00" })).toBeOnTheScreen();
+  });
+
+  test("picking a product closes the sheet, and hands it to the screen once the sheet has gone", async () => {
+    const onPressProduct = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} onPressProduct={onPressProduct} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, ON SCREEN" }));
+    expect(sheetModal()).toBeUndefined();
+    expect(onPressProduct).not.toHaveBeenCalled();
+    await sheetGone(sheet);
+    expect(onPressProduct).toHaveBeenCalledTimes(1);
+    expect(onPressProduct).toHaveBeenCalledWith(products.tee);
+  });
+
+  test("if the sheet never says it has gone, the product is handed over half a second later anyway", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    const onPressProduct = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} onPressProduct={onPressProduct} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00" }));
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(onPressProduct).toHaveBeenCalledWith(products.cardigan);
+    // And only once, when the sheet then does say so.
+    await sheetGone(sheet);
+    expect(onPressProduct).toHaveBeenCalledTimes(1);
+  });
+
+  test("the star toggles a favourite without closing the sheet", async () => {
+    const onToggleFavorite = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} onToggleFavorite={onToggleFavorite} />);
+    const user = await openSheet();
+    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    expect(saved).toHaveProp("accessibilityState", { selected: true });
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(3);
+    await user.press(saved);
+    expect(onToggleFavorite).toHaveBeenCalledWith(products.cardigan);
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("the close button and the backdrop close the sheet", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    let user = await openSheet();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    expect(sheetModal()).toBeUndefined();
+    user = await openSheet();
+    await user.press(backdrop("Close"));
+    expect(sheetModal()).toBeUndefined();
+  });
+
+  test("no control sits inside another", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} />);
+    await openSheet();
+    for (const button of screen.getAllByRole("button")) expect(insideAnotherControl(button)).toBe(false);
+  });
+
+  test("Quick Add: Add to Cart under each card, off for a sold-out product and one in an auction", async () => {
+    const onQuickAdd = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} onQuickAdd={onQuickAdd} />);
+    const user = await openSheet();
+    expect(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Being Auctioned, Leather Tote" })).toBeDisabled();
+    // Like a pick: the sheet closes first, so a variant page opens over the show.
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Add to Cart, Everyday Crew Tee" }));
+    expect(sheetModal()).toBeUndefined();
+    await sheetGone(sheet);
+    expect(onQuickAdd).toHaveBeenCalledWith(products.tee);
+  });
+
+  test("Quick Add is off unless the app turns it on; a product being added shows a labelled spinner", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    await openSheet();
+    expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
+    await renderTile(<ReplayShopBar01 {...fixtures.adding} />);
+    await openSheet();
+    expect(spinners()).toHaveLength(1);
+    expect(screen.getByLabelText("Adding to cart")).toHaveProp("accessibilityRole", "progressbar");
+  });
+
+  test("the stars can be turned off; a product with no photo keeps its place", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.noFavorites} />);
+    await openSheet();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    await renderTile(<ReplayShopBar01 {...fixtures.noPhoto} />);
+    await openSheet();
+    expect(screen.getByText("Silk Scarf")).toBeOnTheScreen();
+    expect(allOfType("Image")).toHaveLength(0);
+  });
+
+  test("nothing tagged, or hidden by the screen: no bar", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.nothingTagged} />);
+    expect(drawnByTile()).toHaveLength(0);
+    await renderTile(<ReplayShopBar01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("with reduce motion on, the sheet appears without sliding", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    await openSheet();
+    expect(sheetModal()).toHaveProp("animationType", "none");
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    await openSheet();
+    expect(sheetModal()).toHaveProp("animationType", "slide");
+  });
+
+  test("takes its words and icons from the Live Layer", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.relabelled} />);
+    expect(screen.getByTestId("icon:pricetags-outline")).toBeOnTheScreen();
+    await openSheet("Shop the live");
+    expect(screen.getByRole("header", { name: "Featured" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, NOW" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Bag Brushed Knit Cardigan" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Gone Ribbed Midi Skirt" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "On auction Leather Tote" })).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:bag-outline").length).toBeGreaterThan(0);
+  });
+
+  test("every cleared word falls back to its default, so every control keeps a name", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.wordsCleared} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    await openSheet();
+    expect(screen.getByRole("header", { name: "All Products" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, ON SCREEN" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Being Auctioned, Leather Tote" })).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:cart-outline").length).toBeGreaterThan(0);
+  });
+
+  test("takes its look from the Live Layer, theme tokens included", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.restyled} />);
+    expect(bar()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Shop this show")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(root()).toHaveStyle({ paddingLeft: 20, paddingRight: 12, marginBottom: 4 });
+    await openSheet();
+    expect(screen.getByText("ON SCREEN").parent).toHaveStyle({ backgroundColor: "#F599B3" });
+    expect(screen.getByText("ON SCREEN")).toHaveStyle({ color: "#1C1714" });
+    expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "70%" });
+  });
+
+  test("a bad publish still renders, with the defaults where the values were bad", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(bar()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
+    await openSheet();
+    expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "52%" });
+  });
+
+  test("a sheet height out of range is held to 90%", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.sheetTooTall} />);
+    await openSheet();
+    expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "90%" });
+  });
+});

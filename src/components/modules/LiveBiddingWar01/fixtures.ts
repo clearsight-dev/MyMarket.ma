@@ -1,0 +1,14 @@
+import type { LiveBiddingWar01Props } from "./index";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  // A late bid has just pushed the deadline out.
+  warStarts: { active: true },
+  // No war, or this round's has played.
+  quiet: { active: false },
+  relabelled: { active: true, title: "PRICE WAR", subtitle: "GO GO GO!", announcement: "{title}! {subtitle}", titleColor: "#FFC107", subtitleColor: "colors.primary" },
+  // Every word field cleared: each falls back to its default.
+  wordsCleared: { active: true, title: "", subtitle: "", announcement: "" },
+  // What a bad publish could send: numbers where words go, colours that aren't colours.
+  badLiveLayerValues: { active: true, title: 4 as unknown as string, titleColor: false as unknown as string, subtitleColor: 9 as unknown as string },
+} satisfies Record<string, LiveBiddingWar01Props>;

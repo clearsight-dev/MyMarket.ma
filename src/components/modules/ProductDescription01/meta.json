@@ -1,0 +1,45 @@
+{
+  "name": "ProductDescription01",
+  "description": "The product's description: paragraphs and bullet points with their bold labels.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "description": {
+      "label": "Description",
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "bodyTypography",
+          "label": "Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "blockGap",
+          "label": "Gap Between Paragraphs",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "bulletGlyph",
+          "label": "Bullet",
+          "type": "text",
+          "maxLength": 2,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

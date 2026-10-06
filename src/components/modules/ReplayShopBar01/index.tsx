@@ -1,0 +1,499 @@
+import { Ionicons } from "@expo/vector-icons";
+import { formatMoney, type Product } from "@tiledev/sdk-shopify";
+import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { Image } from "@tiledev/react-native-performant-image";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ToastHost, useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export interface ReplayShopBar01Props {
+  llPath?: string;
+  /** The screen shows the bar now. Nothing renders otherwise, or when the show has no products. */
+  visible?: boolean;
+  /** Everything tagged on the show, in the host's order. */
+  products?: TList<Product>;
+  /** The product on screen at this point of the recording: its card carries the badge. */
+  onScreenProductId?: string | null;
+  favoriteIds?: TList<string>;
+  /** Products in a live auction: their Add to Cart is off, with the auction word. */
+  auctionProductIds?: TList<string>;
+  /** Room under the sheet for the phone's home indicator. */
+  bottomInset?: number;
+  /**
+   * A product picked in the sheet: the screen goes to where the host showed it and opens the variant
+   * page. Called once the sheet has closed, so the page opens over the show, not under the sheet.
+   */
+  onPressProduct?: (product: Product) => void;
+  onToggleFavorite?: (product: Product) => void;
+  /** A card's Add to Cart (Quick Add, §6.2 rule 15). Called once the sheet has closed, as a pick is. */
+  onQuickAdd?: (product: Product) => void;
+  /** IDs of the products being added to the cart right now: their buttons show a spinner. */
+  addingProductIds?: TList<string>;
+
+  barLabel?: TText;
+  sheetTitle?: TText;
+  /** The badge on the product on screen. */
+  onScreenLabel?: TText;
+  /** For screen readers: the sheet's close button and its backdrop. */
+  closeLabel?: TText;
+  /** For screen readers: the star on a product that isn't a favourite yet. */
+  addFavoriteLabel?: TText;
+  /** For screen readers: the star on a favourite. */
+  removeFavoriteLabel?: TText;
+  /** An Ionicons name: the star on a favourite. */
+  favoriteSavedIcon?: TText;
+  /** An Ionicons name: the star on a product that isn't a favourite yet. */
+  favoriteNotSavedIcon?: TText;
+  showFavorites?: TBoolean;
+  /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
+  showQuickAdd?: TBoolean;
+  addToCartLabel?: TText;
+  /** For screen readers: the Add to Cart button. `{addToCartLabel}` and `{title}` become its words. */
+  addToCartAccessibilityLabel?: TText;
+  /** The disabled button's word on a product that can't be bought. */
+  soldOutLabel?: TText;
+  /** The disabled button's word on a product in a live auction. */
+  auctionLabel?: TText;
+  /** For screen readers: the spinner in the button while its product is being added. */
+  addingLabel?: TText;
+  /** An Ionicons name: the icon before the Add to Cart button's word. */
+  cartIcon?: TText;
+  /** An Ionicons name: the bar's icon. */
+  barIcon?: TText;
+
+  barColor?: TColor;
+  barTextColor?: TColor;
+  sheetColor?: TColor;
+  sheetTitleColor?: TColor;
+  badgeColor?: TColor;
+  badgeTextColor?: TColor;
+  productTitleColor?: TColor;
+  priceColor?: TColor;
+  /** The stars and the Add to Cart button. */
+  accentColor?: TColor;
+  productTitleTypography?: TTypography;
+  priceTypography?: TTypography;
+  /** The sheet's height, as a share of the screen, 40–90 (%). */
+  sheetHeightPercent?: TNumber;
+  /** Padding and margin around the bar. Default: 12 at the sides. */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  barLabel: "Shop this show",
+  sheetTitle: "All Products",
+  onScreenLabel: "ON SCREEN",
+  closeLabel: "Close",
+  addFavoriteLabel: "Add to favorites",
+  removeFavoriteLabel: "Remove from favorites",
+  favoriteSavedIcon: "star" as IconName,
+  favoriteNotSavedIcon: "star-outline" as IconName,
+  addToCartLabel: "Add to Cart",
+  addToCartAccessibilityLabel: "{addToCartLabel}, {title}",
+  soldOutLabel: "Sold out",
+  auctionLabel: "Being Auctioned",
+  addingLabel: "Adding to cart",
+  cartIcon: "cart-outline" as IconName,
+  barIcon: "bag-handle-outline" as IconName,
+  sheetHeightPercent: 52,
+};
+
+const SPACING: TSpacing = { paddingRight: 12, paddingLeft: 12 };
+/** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
+const SHEET_CLOSE_WAIT_MS = 500;
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = typeof value === "string" && value.trim() === "" ? Number.NaN : Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
+const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+const iconOr = (value: unknown, fallback: IconName) => (typeof value === "string" && value in Ionicons.glyphMap ? (value as IconName) : fallback);
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
+
+interface CardWords {
+  onScreenLabel: string;
+  addFavoriteLabel: string;
+  removeFavoriteLabel: string;
+  favoriteSavedIcon: IconName;
+  favoriteNotSavedIcon: IconName;
+  addToCartLabel: string;
+  addToCartAccessibilityLabel: string;
+  soldOutLabel: string;
+  auctionLabel: string;
+  addingLabel: string;
+  cartIcon: IconName;
+  showFavorites: boolean;
+  showQuickAdd: boolean;
+  productTitleTypography?: TTypography;
+  priceTypography?: TTypography;
+}
+type CardColors = Record<"surface" | "title" | "price" | "accent" | "muted" | "badge" | "badgeText" | "border", string>;
+
+interface CardProps {
+  product: Product;
+  onScreen: boolean;
+  favorite: boolean;
+  beingAuctioned: boolean;
+  adding: boolean;
+  words: CardWords;
+  colors: CardColors;
+  onPick: (product: Product) => void;
+  onToggleFavorite: (product: Product) => void;
+  onQuickAdd: (product: Product) => void;
+}
+
+/** One product: the photo and words pick it; the star and Add to Cart sit beside them, never inside. */
+const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, adding, words, colors, onPick, onToggleFavorite, onQuickAdd }: CardProps) {
+  const { text, fontScaling } = useTheme();
+  const image = product.featuredImage?.url ?? product.images[0]?.url;
+  const price = formatMoney(product.priceRange.min);
+  const notForSaleLabel = beingAuctioned ? words.auctionLabel : !product.availableForSale ? words.soldOutLabel : null;
+  const buttonLabel = notForSaleLabel ?? words.addToCartLabel;
+  const buttonInk = notForSaleLabel ? colors.muted : colors.accent;
+  return (
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[product.title, price, onScreen ? words.onScreenLabel : null].filter(Boolean).join(", ")}
+        onPress={() => onPick(product)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <View style={[styles.photo, { backgroundColor: colors.surface }]}>
+          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
+          {onScreen ? (
+            <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
+                {words.onScreenLabel}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.cardWords}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, words.productTitleTypography)]}>
+            {product.title}
+          </Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, words.priceTypography)]}>
+            {price}
+          </Text>
+        </View>
+      </Pressable>
+      {words.showFavorites ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? words.removeFavoriteLabel : words.addFavoriteLabel}
+          accessibilityState={{ selected: favorite }}
+          hitSlop={8}
+          onPress={() => onToggleFavorite(product)}
+          style={styles.favorite}
+        >
+          <Ionicons name={favorite ? words.favoriteSavedIcon : words.favoriteNotSavedIcon} size={22} color={colors.accent} />
+        </Pressable>
+      ) : null}
+      {words.showQuickAdd ? (
+        adding ? (
+          <View style={[styles.quickAdd, { borderColor: colors.accent }]}>
+            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={words.addingLabel} color={colors.accent} />
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={words.addToCartAccessibilityLabel.split("{addToCartLabel}").join(buttonLabel).split("{title}").join(product.title)}
+            accessibilityState={{ disabled: notForSaleLabel !== null }}
+            disabled={notForSaleLabel !== null}
+            onPress={() => onQuickAdd(product)}
+            style={({ pressed }) => [styles.quickAdd, { borderColor: notForSaleLabel ? colors.border : colors.accent }, pressed && styles.pressed]}
+          >
+            <Ionicons name={words.cartIcon} size={16} color={buttonInk} />
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonInk }, text("body", { size: 12.25, weight: "600" })]}>
+              {buttonLabel}
+            </Text>
+          </Pressable>
+        )
+      ) : null}
+    </View>
+  );
+});
+
+/**
+ * "Shop this show": a bar on the recording that opens a sheet of everything the host tagged, two to a
+ * row, the product on screen at this moment marked ON SCREEN. Picking one closes the sheet and hands
+ * it to the screen, which goes to where the host showed it and opens the variant page over the show.
+ * The sheet is part of this tile (§6.2 rule 13). Each card has a favourite star and, when the app turns
+ * Quick Add on, an Add to Cart button. No bar when nothing was tagged, so the sheet is never empty.
+ */
+export default function ReplayShopBar01({
+  visible = true,
+  products = [],
+  onScreenProductId = null,
+  favoriteIds = [],
+  auctionProductIds = [],
+  bottomInset = 0,
+  onPressProduct,
+  onToggleFavorite,
+  onQuickAdd,
+  addingProductIds = [],
+  barLabel = DEFAULTS.barLabel,
+  sheetTitle = DEFAULTS.sheetTitle,
+  onScreenLabel = DEFAULTS.onScreenLabel,
+  closeLabel = DEFAULTS.closeLabel,
+  addFavoriteLabel = DEFAULTS.addFavoriteLabel,
+  removeFavoriteLabel = DEFAULTS.removeFavoriteLabel,
+  favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
+  favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
+  showFavorites = true,
+  showQuickAdd = false,
+  addToCartLabel = DEFAULTS.addToCartLabel,
+  addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
+  soldOutLabel = DEFAULTS.soldOutLabel,
+  auctionLabel = DEFAULTS.auctionLabel,
+  addingLabel = DEFAULTS.addingLabel,
+  cartIcon = DEFAULTS.cartIcon,
+  barIcon = DEFAULTS.barIcon,
+  barColor = "colors.scrim",
+  barTextColor = "#FFFFFF",
+  sheetColor = "colors.elevated",
+  sheetTitleColor = "colors.text",
+  badgeColor = "colors.primary",
+  badgeTextColor = "colors.onPrimary",
+  productTitleColor = "colors.text",
+  priceColor = "colors.text",
+  accentColor = "colors.primary",
+  productTitleTypography,
+  priceTypography,
+  sheetHeightPercent,
+  spacing,
+}: ReplayShopBar01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  // What to do once the sheet has gone: a page can't open over the show while the sheet still covers it.
+  const afterClose = useRef<(() => void) | null>(null);
+  const closeWait = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runAfterClose = useCallback(() => {
+    if (closeWait.current) clearTimeout(closeWait.current);
+    closeWait.current = null;
+    const action = afterClose.current;
+    afterClose.current = null;
+    action?.();
+  }, []);
+  const closeThen = useCallback(
+    (action: () => void) => {
+      afterClose.current = action;
+      setSheetOpen(false);
+      // iOS says when the sheet has gone (`onDismiss`); elsewhere it is gone with the next frame.
+      if (Platform.OS === "ios") closeWait.current = setTimeout(runAfterClose, SHEET_CLOSE_WAIT_MS);
+      else runAfterClose();
+    },
+    [runAfterClose],
+  );
+  useEffect(
+    () => () => {
+      if (closeWait.current) clearTimeout(closeWait.current);
+    },
+    [],
+  );
+
+  // Cards get callbacks with one identity, reading the screen's latest ones.
+  const latest = useRef({ onPressProduct, onToggleFavorite, onQuickAdd });
+  latest.current = { onPressProduct, onToggleFavorite, onQuickAdd };
+  const pick = useCallback((product: Product) => closeThen(() => latest.current.onPressProduct?.(product)), [closeThen]);
+  const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
+  const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
+
+  const words = useMemo<CardWords>(
+    () => ({
+      onScreenLabel: onScreenLabel || DEFAULTS.onScreenLabel,
+      addFavoriteLabel: addFavoriteLabel || DEFAULTS.addFavoriteLabel,
+      removeFavoriteLabel: removeFavoriteLabel || DEFAULTS.removeFavoriteLabel,
+      favoriteSavedIcon: iconOr(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon),
+      favoriteNotSavedIcon: iconOr(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon),
+      addToCartLabel: addToCartLabel || DEFAULTS.addToCartLabel,
+      addToCartAccessibilityLabel: addToCartAccessibilityLabel || DEFAULTS.addToCartAccessibilityLabel,
+      soldOutLabel: soldOutLabel || DEFAULTS.soldOutLabel,
+      auctionLabel: auctionLabel || DEFAULTS.auctionLabel,
+      addingLabel: addingLabel || DEFAULTS.addingLabel,
+      cartIcon: iconOr(cartIcon, DEFAULTS.cartIcon),
+      showFavorites: showFavorites !== false,
+      showQuickAdd: showQuickAdd === true,
+      productTitleTypography,
+      priceTypography,
+    }),
+    [onScreenLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, addToCartLabel, addToCartAccessibilityLabel,
+      soldOutLabel, auctionLabel, addingLabel, cartIcon, showFavorites, showQuickAdd, productTitleTypography, priceTypography],
+  );
+  const colors = useMemo<CardColors>(
+    () => ({
+      surface: getThemeValue("colors.surface"),
+      title: getThemeValue(colorOr(productTitleColor, "colors.text")),
+      price: getThemeValue(colorOr(priceColor, "colors.text")),
+      accent: getThemeValue(colorOr(accentColor, "colors.primary")),
+      muted: getThemeValue("colors.muted"),
+      badge: getThemeValue(colorOr(badgeColor, "colors.primary")),
+      badgeText: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")),
+      border: getThemeValue("colors.border"),
+    }),
+    [getThemeValue, productTitleColor, priceColor, accentColor, badgeColor, badgeTextColor],
+  );
+
+  const renderItem = useCallback<ListRenderItem<Product>>(
+    ({ item, index }) => (
+      // A cell per column, with the gutter split so both cards are the same width.
+      <View style={index % 2 === 0 ? styles.leftCell : styles.rightCell}>
+        <Card
+          product={item}
+          onScreen={item.id === onScreenProductId}
+          favorite={favoriteIds.includes(item.id)}
+          beingAuctioned={auctionProductIds.includes(item.id)}
+          adding={addingProductIds.includes(item.id)}
+          words={words}
+          colors={colors}
+          onPick={pick}
+          onToggleFavorite={toggleFavorite}
+          onQuickAdd={quickAdd}
+        />
+      </View>
+    ),
+    [onScreenProductId, favoriteIds, auctionProductIds, addingProductIds, words, colors, pick, toggleFavorite, quickAdd],
+  );
+
+  if (!visible || products.length === 0) return null;
+  const barInk = getThemeValue(colorOr(barTextColor, "#FFFFFF"));
+  const barWords = barLabel || DEFAULTS.barLabel;
+  const close = closeLabel || DEFAULTS.closeLabel;
+  const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
+
+  return (
+    <View style={[styles.barRow, spacingStyle(spacing, SPACING)]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={barWords}
+        onPress={() => setSheetOpen(true)}
+        style={({ pressed }) => [styles.bar, { backgroundColor: getThemeValue(colorOr(barColor, "colors.scrim")) }, pressed && styles.pressed]}
+      >
+        <Ionicons name={iconOr(barIcon, DEFAULTS.barIcon)} size={18} color={barInk} />
+        <Text allowFontScaling={fontScaling} style={[{ color: barInk }, text("body", { size: 14, weight: "600" })]}>
+          {barWords}
+        </Text>
+      </Pressable>
+
+      <Modal
+        visible={sheetOpen}
+        transparent
+        animationType={reduceMotion ? "none" : "slide"}
+        onRequestClose={() => setSheetOpen(false)}
+        onDismiss={runAfterClose}
+        statusBarTranslucent
+      >
+        <View style={styles.sheetRoot}>
+          {/* The backdrop is beside the sheet, never around it, so each button in the sheet stays reachable. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={close}
+            onPress={() => setSheetOpen(false)}
+            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          />
+          <View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: getThemeValue(colorOr(sheetColor, "colors.elevated")),
+                height: `${clamp(sheetHeightPercent, 40, 90, DEFAULTS.sheetHeightPercent)}%`,
+                paddingBottom: Math.max(0, Number(bottomInset) || 0),
+              },
+            ]}
+          >
+            <View style={styles.sheetHeader}>
+              <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: titleInk }, text("heading", { size: 17.5, weight: "700" })]}>
+                {sheetTitle || DEFAULTS.sheetTitle}
+              </Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={close} hitSlop={10} onPress={() => setSheetOpen(false)} style={({ pressed }) => pressed && styles.pressed}>
+                <Ionicons name="close" size={26} color={titleInk} />
+              </Pressable>
+            </View>
+            <FlashList
+              data={products}
+              numColumns={2}
+              keyExtractor={(product) => product.id}
+              renderItem={renderItem}
+              extraData={renderItem}
+              contentContainerStyle={styles.grid}
+            />
+          </View>
+        </View>
+        {/* The sheet's own toast surface: a Modal draws above the app's. */}
+        <ToastHost />
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  barRow: { flexDirection: "row", alignItems: "center" },
+  bar: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 9999, paddingHorizontal: 16, paddingVertical: 10 },
+  sheetRoot: { flex: 1, justifyContent: "flex-end" },
+  sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
+  sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  grid: { paddingHorizontal: 12, paddingBottom: 16 },
+  leftCell: { paddingRight: 6, paddingBottom: 16 },
+  rightCell: { paddingLeft: 6, paddingBottom: 16 },
+  card: { gap: 6 },
+  photo: { aspectRatio: 4 / 5, borderRadius: 8, overflow: "hidden" },
+  badge: { position: "absolute", top: 8, left: 8, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
+  cardWords: { paddingTop: 6, gap: 2 },
+  favorite: { position: "absolute", top: 8, right: 8 },
+  quickAdd: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    minHeight: 34,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+  },
+  pressed: { opacity: 0.8 },
+});

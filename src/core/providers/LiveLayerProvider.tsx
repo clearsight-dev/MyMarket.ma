@@ -1,0 +1,312 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { AppState, Platform } from "react-native";
+
+/** `[cat1, cat2]`, the two-level taxonomy. `["default", "default"]` is the base layer. */
+export type Cats = [string, string];
+
+interface ManifestLayer {
+  version: number;
+  blobKey: string;
+  updatedAt: string;
+}
+
+interface Manifest {
+  generatedAt: string;
+  layers: Record<string, ManifestLayer>;
+}
+
+interface ConfigBlob {
+  config: Record<string, unknown>;
+}
+
+type Config = Record<string, unknown>;
+
+/** The resolved file as persisted, tagged with the taxonomy it was resolved for. */
+interface CachedFile {
+  layerKey: string;
+  url: string;
+  config: Config;
+}
+
+interface LiveLayerContextValue {
+  /** The one taxonomy file this device reads. Files are never merged across tiers. */
+  config: Config;
+  /** Unpublished edits pushed by the dashboard editor into the web preview. */
+  dirty: Config;
+  cats: Cats;
+  setCats: (cats: Cats) => void;
+  refresh: () => Promise<void>;
+}
+
+const BASE_CATS: Cats = ["default", "default"];
+const EMPTY: Config = {};
+
+const LiveLayerContext = createContext<LiveLayerContextValue | null>(null);
+
+/** Most specific first. The first layer the manifest actually has is the only one read. */
+function layerFor(manifest: Manifest, [cat1, cat2]: Cats): ManifestLayer | undefined {
+  const chain = [cat1 && cat2 ? `${cat1}/${cat2}` : null, cat1 || null, ""];
+  for (const key of chain) {
+    if (key !== null && manifest.layers?.[key]) return manifest.layers[key];
+  }
+  return undefined;
+}
+
+function layerKeyFor([cat1, cat2]: Cats): string {
+  return `${cat1}/${cat2}`;
+}
+
+function getIn(root: unknown, path: readonly string[]): unknown {
+  let node = root;
+  for (const key of path) {
+    if (node == null || typeof node !== "object") return undefined;
+    node = (node as Record<string, unknown>)[key];
+  }
+  return node;
+}
+
+async function fetchJson<T>(url: string, timeoutMs: number): Promise<T> {
+  const abortController = new AbortController();
+  const timer = setTimeout(() => abortController.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: abortController.signal });
+    if (!response.ok) throw new Error(`Live Layer ${response.status} for ${url}`);
+    return (await response.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+interface LiveLayerProviderProps {
+  endpoint: string;
+  appId: string;
+  env: string;
+  children: ReactNode;
+  /** Manifest poll while the app is in the foreground. `0` disables polling. */
+  pollIntervalMs?: number;
+  /** Minimum gap between refreshes triggered by returning to the foreground. */
+  foregroundMinIntervalMs?: number;
+  requestTimeoutMs?: number;
+  initialCats?: Cats;
+}
+
+export function LiveLayerProvider({
+  endpoint,
+  appId,
+  env,
+  children,
+  pollIntervalMs = 45_000,
+  foregroundMinIntervalMs = 15_000,
+  requestTimeoutMs = 10_000,
+  initialCats = BASE_CATS,
+}: LiveLayerProviderProps) {
+  const [manifest, setManifest] = useState<Manifest | null>(null);
+  const [config, setConfig] = useState<Config>(EMPTY);
+  const [dirty, setDirty] = useState<Config>(EMPTY);
+  const [cats, setCatsState] = useState<Cats>(initialCats);
+
+  const manifestKey = `liveLayer.manifest.${appId}.${env}`;
+  const blobKey = `liveLayer.blob.${appId}.${env}`;
+
+  const manifestJson = useRef<string | null>(null);
+  const blobUrl = useRef<string | null>(null);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const lastFetchAt = useRef(0);
+  /** The taxonomy this launch starts on; the warm-start cache is only used if it matches. */
+  const startLayerKey = useRef(layerKeyFor(initialCats)).current;
+
+  // Warm start: the last-known manifest and file render before the network answers.
+  useEffect(() => {
+    let stillMounted = true;
+    (async () => {
+      try {
+        const [rawManifest, rawBlob] = await Promise.all([
+          AsyncStorage.getItem(manifestKey),
+          AsyncStorage.getItem(blobKey),
+        ]);
+        if (!stillMounted) return;
+        if (rawManifest && !manifestJson.current) {
+          manifestJson.current = rawManifest;
+          setManifest(JSON.parse(rawManifest) as Manifest);
+        }
+        if (rawBlob && !blobUrl.current) {
+          const cached = JSON.parse(rawBlob) as CachedFile;
+          // Only a file cached for the taxonomy this launch starts on.
+          if (cached.layerKey === startLayerKey) {
+            blobUrl.current = cached.url;
+            setConfig(cached.config);
+          }
+        }
+      } catch {
+        // A corrupt cache is refilled by the network path.
+      }
+    })();
+    return () => {
+      stillMounted = false;
+    };
+  }, [manifestKey, blobKey, startLayerKey]);
+
+  const refresh = useCallback((): Promise<void> => {
+    if (inFlight.current) return inFlight.current;
+    const run = (async () => {
+      lastFetchAt.current = Date.now();
+      try {
+        // Cache-busted: the manifest is the one pointer that changes in place.
+        const next = await fetchJson<Manifest>(
+          `${endpoint}/live-layer/${appId}/${env}/manifest.json?t=${Date.now()}`,
+          requestTimeoutMs,
+        );
+        const serialized = JSON.stringify(next);
+        if (serialized === manifestJson.current) return;
+        manifestJson.current = serialized;
+        setManifest(next);
+        AsyncStorage.setItem(manifestKey, serialized).catch(() => undefined);
+      } catch {
+        // Keep whatever is already showing; the next poll retries.
+      }
+    })().finally(() => {
+      inFlight.current = null;
+    });
+    inFlight.current = run;
+    return run;
+  }, [endpoint, appId, env, requestTimeoutMs, manifestKey]);
+
+  // Resolve the manifest + taxonomy to exactly one file. Blobs are immutable per URL.
+  useEffect(() => {
+    if (!manifest) return;
+    const layer = layerFor(manifest, cats);
+    if (!layer) {
+      blobUrl.current = null;
+      setConfig(EMPTY);
+      return;
+    }
+    const url = `${endpoint}/${layer.blobKey}`;
+    if (url === blobUrl.current) return;
+    let stillMounted = true;
+    fetchJson<ConfigBlob>(url, requestTimeoutMs)
+      .then((blob) => {
+        if (!stillMounted) return;
+        blobUrl.current = url;
+        setConfig(blob.config ?? EMPTY);
+        const cached: CachedFile = { layerKey: layerKeyFor(cats), url, config: blob.config ?? EMPTY };
+        AsyncStorage.setItem(blobKey, JSON.stringify(cached)).catch(() => undefined);
+      })
+      .catch(() => undefined);
+    return () => {
+      stillMounted = false;
+    };
+  }, [manifest, cats, endpoint, requestTimeoutMs, blobKey]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  // Poll only while the app is in the foreground.
+  useEffect(() => {
+    if (pollIntervalMs <= 0) return;
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") void refresh();
+    }, pollIntervalMs);
+    return () => clearInterval(timer);
+  }, [refresh, pollIntervalMs]);
+
+  // A shopper returning to the app is the one most likely to be looking at stale config.
+  useEffect(() => {
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      if (Date.now() - lastFetchAt.current < foregroundMinIntervalMs) return;
+      void refresh();
+    });
+    return () => appStateSubscription.remove();
+  }, [refresh, foregroundMinIntervalMs]);
+
+  // Dashboard editor → web preview: `{ type: "LL_DIRTY_BODY", body }` renders edits unpublished.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const onMessage = (event: MessageEvent) => {
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.type !== "LL_DIRTY_BODY") return;
+        setDirty(data.body && typeof data.body === "object" ? data.body : EMPTY);
+      } catch {
+        // Not ours.
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const setCats = useCallback((next: Cats) => {
+    setCatsState((prev) => (prev[0] === next[0] && prev[1] === next[1] ? prev : next));
+  }, []);
+
+  const value = useMemo<LiveLayerContextValue>(
+    () => ({ config, dirty, cats, setCats, refresh }),
+    [config, dirty, cats, setCats, refresh],
+  );
+
+  return <LiveLayerContext.Provider value={value}>{children}</LiveLayerContext.Provider>;
+}
+
+/**
+ * One leaf. `undefined` until published, so every call site pairs with a fallback:
+ * `useLL<TText>(["home", "hero", "title"]) ?? "New Arrivals"`.
+ */
+export function useLL<T = unknown>(path: readonly string[]): T | undefined {
+  const context = useContext(LiveLayerContext);
+  if (!context) return undefined;
+  const edited = getIn(context.dirty, path);
+  if (edited !== undefined) return edited as T;
+  return getIn(context.config, path) as T | undefined;
+}
+
+/**
+ * One tile instance's props: every value published under `path`, laid over `defaults`.
+ * Editor edits win over published values; `null`/`undefined` never overwrite a default.
+ * Hoist `defaults` to module scope so the result stays referentially stable.
+ *
+ * `appSettings` (optional) are the app-wide values this instance takes unless it has its own: the
+ * Settings panel's Common Buttons (`useCommonButtons`), passed explicitly at the call site. Order,
+ * lowest first: the tile's built-in default, `appSettings`, the screen's `defaults`, the instance's
+ * published value, the editor's unsaved edit. Keep `appSettings` stable (memoised).
+ */
+export function useLLGroup<T extends object>(path: readonly string[], defaults: T, appSettings?: Partial<T>): T {
+  const context = useContext(LiveLayerContext);
+  const config = context?.config ?? EMPTY;
+  const dirty = context?.dirty ?? EMPTY;
+  // Keyed on the path's content so an inline `["home", "hero"]` literal doesn't defeat the memo.
+  const pathKey = path.join(".");
+  return useMemo(() => {
+    const segments = pathKey.split(".");
+    const out = { ...appSettings, ...defaults } as Record<string, unknown>;
+    for (const source of [config, dirty]) {
+      const node = getIn(source, segments);
+      if (node == null || typeof node !== "object") continue;
+      for (const [key, value] of Object.entries(node)) {
+        if (value != null) out[key] = value;
+      }
+    }
+    return out as T;
+  }, [config, dirty, defaults, appSettings, pathKey]);
+}
+
+/** The active taxonomy and its setter. Changing it re-resolves every read in the tree. */
+export function useLLCats(): [Cats, (cats: Cats) => void] {
+  const context = useContext(LiveLayerContext);
+  return context ? [context.cats, context.setCats] : [BASE_CATS, () => undefined];
+}
+
+/** Re-read the manifest now, outside the poll (pull-to-refresh, a PM watching a publish). */
+export function useLLRefresh(): () => Promise<void> {
+  return useContext(LiveLayerContext)?.refresh ?? (async () => undefined);
+}

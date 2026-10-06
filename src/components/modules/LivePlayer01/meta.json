@@ -1,0 +1,122 @@
+{
+  "name": "LivePlayer01",
+  "description": "A live show full screen over the host's poster, saying what is going on while there is no picture: joining, waiting for the host, ended or failed to join.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "status": {
+      "label": "Show Status",
+      "basic": [
+        {
+          "prop": "connectingTitle",
+          "label": "Joining: Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "connectingMessage",
+          "label": "Joining: Message",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "waitingLabel",
+          "label": "Waiting for the Host",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "endedTitle",
+          "label": "Ended: Title (live show)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "auctionEndedTitle",
+          "label": "Ended: Title (auction)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "endedMessage",
+          "label": "Ended: Message",
+          "type": "textarea",
+          "maxLength": 160
+        },
+        {
+          "prop": "errorTitle",
+          "label": "Couldn't Join: Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "errorMessage",
+          "label": "Couldn't Join: Message",
+          "type": "text",
+          "maxLength": 120
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showScrims",
+          "label": "Darken the Top & Bottom of the Video",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background (no poster)",
+          "type": "color"
+        },
+        {
+          "prop": "coverColor",
+          "label": "Wash Over the Poster",
+          "type": "color"
+        },
+        {
+          "prop": "waitingPillColor",
+          "label": "Waiting for the Host Pill (empty: the page's ink at 55%)",
+          "type": "color"
+        },
+        {
+          "prop": "scrimColor",
+          "label": "Top & Bottom Shade (empty: the page's ink at 55%)",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Words & Icons",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Joining Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "name": "StoreCreditBalance01",
+  "description": "The shopper's store-credit balance, on a centred card at the top of the Store Credit screen.",
+  "categories": [
+    "storeCredit"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "balance": {
+      "label": "Balance",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Label Over the Balance",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Card Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "labelColor",
+          "label": "Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Label Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "balanceColor",
+          "label": "Balance Color",
+          "type": "color"
+        },
+        {
+          "prop": "balanceTypography",
+          "label": "Balance Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "basic": [
+        {
+          "prop": "errorText",
+          "label": "Message When the Balance Can't Load",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Message Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

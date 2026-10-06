@@ -1,0 +1,51 @@
+{
+  "name": "LiveBiddingWar01",
+  "description": "\"BIDDING WAR / STARTS NOW!\" over the video when a late bid pushes an auction round's deadline out.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "banner": {
+      "label": "Bidding War Banner",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "subtitle",
+          "label": "Line Under It",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "subtitleColor",
+          "label": "Line Under It Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "announcement",
+          "label": "Said as It Plays ({title}, {subtitle})",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

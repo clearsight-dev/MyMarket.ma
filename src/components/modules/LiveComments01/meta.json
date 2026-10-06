@@ -1,0 +1,160 @@
+{
+  "name": "LiveComments01",
+  "description": "A live show's chat over the video: names tagged, a tap on a name to reply, an auction's bids and winners in green, and a button to put it away.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "chat": {
+      "label": "Chat",
+      "basic": [
+        {
+          "prop": "hostName",
+          "label": "Name on the Host's Comments",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "hostTag",
+          "label": "Host Tag",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "moderatorTag",
+          "label": "Moderator Tag",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "unnamedLabel",
+          "label": "Name for a Comment Without One",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "hideLabel",
+          "label": "Hide Button",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "showLabel",
+          "label": "Show Button",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showToggle",
+          "label": "Show the Hide / Show Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showStaffTags",
+          "label": "Tag the Host & Moderators (gold, \"Host\"; off: old Amore's chat)",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBidAccents",
+          "label": "An Auction's Bid Amounts & Winner Lines in Green",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxHeightPercent",
+          "label": "Chat Height at Most (% of the screen)",
+          "type": "slider",
+          "min": 10,
+          "max": 40,
+          "help": "10–40"
+        }
+      ],
+      "style": [
+        {
+          "prop": "bubbleColor",
+          "label": "Comment Background",
+          "type": "color"
+        },
+        {
+          "prop": "ownBubbleColor",
+          "label": "The Shopper's Own Comment Background",
+          "type": "color"
+        },
+        {
+          "prop": "authorColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Comment Color",
+          "type": "color"
+        },
+        {
+          "prop": "staffColor",
+          "label": "Host & Moderator Name and Tag (when tagged)",
+          "type": "color"
+        },
+        {
+          "prop": "staffTagTextColor",
+          "label": "Host & Moderator Tag Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "bidColor",
+          "label": "Bid Amounts & Winner Lines (an auction's)",
+          "type": "color"
+        },
+        {
+          "prop": "authorTypography",
+          "label": "Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Comment Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "toggleColor",
+          "label": "Hide / Show Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "toggleTextColor",
+          "label": "Hide / Show Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "ownLabel",
+          "label": "The Shopper's Own Comments, Read As",
+          "type": "text",
+          "maxLength": 24,
+          "advanced": true
+        },
+        {
+          "prop": "replyLabel",
+          "label": "Reply to a Comment ({name} is the name)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

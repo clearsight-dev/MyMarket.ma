@@ -1,0 +1,184 @@
+{
+  "name": "LiveNowCard01",
+  "description": "The show on air right now, playing muted over its poster, with its LIVE pill, title and start time, which opens the show; hidden when nothing is live.",
+  "categories": [
+    "image-banner",
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "card": {
+      "label": "Live Show Card",
+      "basic": [
+        {
+          "prop": "liveLabel",
+          "label": "Live Pill Text",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "auctionLabel",
+          "label": "Auction Pill Text",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "titleFallback",
+          "label": "Show Title (when it has none)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "oneProductLabel",
+          "label": "Products Pill, 1 Product",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "productsLabel",
+          "label": "Products Pill ({count} = how many)",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showViewerCount",
+          "label": "Show Viewer Count (when known)",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTime",
+          "label": "Show When It Started",
+          "type": "boolean"
+        },
+        {
+          "prop": "showProductCount",
+          "label": "Show Products Pill",
+          "type": "boolean"
+        },
+        {
+          "prop": "showAuction",
+          "label": "Show Auction Pill (auction shows)",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "liveColor",
+          "label": "Live Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "pillColor",
+          "label": "Other Pills Color",
+          "type": "color"
+        },
+        {
+          "prop": "posterTextColor",
+          "label": "Words & Icons on the Poster",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Show Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "times": {
+      "label": "Times & Viewer Counts",
+      "basic": [
+        {
+          "prop": "justNowLabel",
+          "label": "Under a Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneMinuteAgoLabel",
+          "label": "1 Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "minutesAgoLabel",
+          "label": "Minutes Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneHourAgoLabel",
+          "label": "1 Hour Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "hoursAgoLabel",
+          "label": "Hours Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneDayAgoLabel",
+          "label": "1 Day Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "daysAgoLabel",
+          "label": "Days Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "thousandsSuffix",
+          "label": "Thousands Ending (the k in 1.2k)",
+          "type": "text",
+          "maxLength": 4
+        },
+        {
+          "prop": "millionsSuffix",
+          "label": "Millions Ending (the M in 1.5M)",
+          "type": "text",
+          "maxLength": 4
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "cardAccessibilityLabel",
+          "label": "Card ({title} = show title; what else it shows follows)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "watchingLabel",
+          "label": "Viewers ({count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

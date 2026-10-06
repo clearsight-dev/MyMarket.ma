@@ -1,0 +1,400 @@
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
+import { THEME, withAlpha } from "@/core/providers";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
+import { fixtures, products } from "./fixtures";
+import LiveShopButton01 from "./index";
+
+const shopButton = (name = "Shop products from this stream") => screen.getByRole("button", { name });
+const root = () => drawnByTile()[0] as HostElement;
+function allOfType(type: string): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === type) found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+/** The sheet's own layer: only there while the sheet is open. */
+const sheetModal = () => allOfType("Modal")[0];
+/** Opens the sheet from the button. */
+async function openSheet(name?: string) {
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  await user.press(shopButton(name));
+  return user;
+}
+/** iOS says when the sheet has gone, through the layer the sheet was drawn in. */
+async function sheetGone(sheet: HostElement) {
+  await act(async () => {
+    sheet.props.onDismiss?.();
+  });
+}
+
+describe("LiveShopButton01", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test("a Shop button on the show that opens the sheet of everything the host has added", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    expect(screen.getByText("Shop")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(sheetModal()).toBeUndefined();
+    await openSheet();
+    expect(sheetModal()).toHaveProp("visible", true);
+    expect(screen.getByRole("header", { name: "All Products" })).toBeOnTheScreen();
+    for (const words of ["Brushed Knit Cardigan", "Everyday Crew Tee", "Ribbed Midi Skirt", "Leather Tote", "$24.00"]) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+  });
+
+  test("each card carries its lot number, an ink pill on the photo and in its name; one without a number has none", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    let user = await openSheet();
+    for (const lot of ["101", "104", "107"]) expect(screen.getByText(lot)).toBeOnTheScreen();
+    expect(screen.getByText("104").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, bottom: 5.25, left: 5.25 });
+    expect(screen.getByText("104")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 11, fontWeight: "700" });
+    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Ribbed Midi Skirt, $58.00" })).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    // The Live Layer can turn them off.
+    await renderTile(<LiveShopButton01 {...fixtures.lotNumbersOff} />);
+    user = await openSheet();
+    for (const lot of ["101", "104", "107"]) expect(screen.queryByText(lot)).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00" })).toBeOnTheScreen();
+  });
+
+  test("the product the host is featuring is marked LIVE, on the card and in its name, with a heavier border", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(screen.getAllByText("LIVE")).toHaveLength(1);
+    const featured = screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, lot 101, LIVE" });
+    expect(featured.parent).toHaveStyle({ borderWidth: 2, borderColor: THEME.colors.text.light });
+    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent).toHaveStyle({ borderWidth: 1, borderColor: THEME.colors.border.light });
+    // Old Amore's flag: ink, with a light dot and word.
+    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999 });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 10, fontWeight: "700" });
+  });
+
+  test("old Amore's look: a white Shop pill, 44 tall; cards with the photo shown whole and an opaque star", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    expect(shopButton()).toHaveStyle({ height: 44, borderRadius: 9999, paddingHorizontal: 14, gap: 6, backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("Shop")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15, fontWeight: "600" });
+    expect(screen.getByTestId("icon:bag-handle-outline")).toHaveProp("color", THEME.colors.text.light);
+    await openSheet();
+    const card = screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent as HostElement;
+    expect(card).toHaveStyle({ borderRadius: 8, overflow: "hidden", backgroundColor: THEME.colors.elevated.light });
+    const photo = allOfType("Image").find((image) => (image.props.source as { uri: string }).uri.includes("product-8059433648443"));
+    expect(photo).toHaveProp("resizeMode", "contain");
+    expect(photo?.parent).toHaveStyle({ aspectRatio: 1, backgroundColor: THEME.colors.background.light });
+    // The star: the card's colour under the outline, so the photo doesn't show through it.
+    const star = screen.getByRole("button", { name: "Remove from favorites" });
+    expect(star).toHaveStyle({ top: 0, right: 0, width: 36, height: 36 });
+    const [fill, outline] = within(star).getAllByTestId("icon:star");
+    expect(fill).toHaveProp("color", THEME.colors.elevated.light);
+    expect(outline).toHaveProp("color", THEME.colors.accent.light);
+    expect(within(screen.getAllByRole("button", { name: "Add to favorites" })[0]).getByTestId("icon:star-outline")).toHaveProp("color", THEME.colors.accent.light);
+    // 44 to a finger, inside the card: it reaches only down and left.
+    const reach = star.props.hitSlop as { top: number; right: number; bottom: number; left: number };
+    expect(36 + reach.left + reach.right).toBeGreaterThanOrEqual(44);
+    expect(36 + reach.top + reach.bottom).toBeGreaterThanOrEqual(44);
+    expect(reach).toMatchObject({ top: 0, right: 0 });
+  });
+
+  test("a product on sale shows its old price struck through, as old Amore's card did", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onSale} />);
+    await openSheet();
+    expect(screen.getByText("$48.00")).toBeOnTheScreen();
+    expect(screen.getByText("$64.00")).toHaveStyle({ textDecorationLine: "line-through" });
+  });
+
+  test("picking a product closes the sheet, and hands it to the screen once the sheet has gone", async () => {
+    const onPressProduct = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} onPressProduct={onPressProduct} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }));
+    expect(sheetModal()).toBeUndefined();
+    expect(onPressProduct).not.toHaveBeenCalled();
+    await sheetGone(sheet);
+    expect(onPressProduct).toHaveBeenCalledTimes(1);
+    expect(onPressProduct).toHaveBeenCalledWith(products.cardigan);
+  });
+
+  test("if the sheet never says it has gone, the product is handed over half a second later anyway", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    const onPressProduct = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} onPressProduct={onPressProduct} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }));
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(onPressProduct).toHaveBeenCalledWith(products.cardigan);
+    // And only once, when the sheet then does say so.
+    await sheetGone(sheet);
+    expect(onPressProduct).toHaveBeenCalledTimes(1);
+  });
+
+  test("the star toggles a favourite without closing the sheet", async () => {
+    const onToggleFavorite = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} onToggleFavorite={onToggleFavorite} />);
+    const user = await openSheet();
+    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    expect(saved).toHaveProp("accessibilityState", { selected: true });
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(3);
+    await user.press(saved);
+    expect(onToggleFavorite).toHaveBeenCalledWith(products.cardigan);
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("the close button and the backdrop close the sheet", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    let user = await openSheet();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    expect(sheetModal()).toBeUndefined();
+    user = await openSheet();
+    await user.press(backdrop("Close"));
+    expect(sheetModal()).toBeUndefined();
+  });
+
+  test("no control sits inside another", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.quickAdd} />);
+    await openSheet();
+    for (const button of screen.getAllByRole("button")) expect(insideAnotherControl(button)).toBe(false);
+  });
+
+  test("Quick Add: Add to Cart under each card, off for a sold-out product and one in an auction", async () => {
+    const onQuickAdd = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.quickAdd} onQuickAdd={onQuickAdd} />);
+    const user = await openSheet();
+    expect(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Being Auctioned, Leather Tote" })).toBeDisabled();
+    // Like a pick: the sheet closes first, so a variant page opens over the show.
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Add to Cart, Everyday Crew Tee" }));
+    expect(sheetModal()).toBeUndefined();
+    await sheetGone(sheet);
+    expect(onQuickAdd).toHaveBeenCalledWith(products.tee);
+  });
+
+  test("Quick Add is off unless the app turns it on; a product being added shows a labelled spinner", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
+    await renderTile(<LiveShopButton01 {...fixtures.adding} />);
+    await openSheet();
+    expect(spinners()).toHaveLength(1);
+    expect(screen.getByLabelText("Adding to cart")).toHaveProp("accessibilityRole", "progressbar");
+  });
+
+  test("the stars and the lot numbers can be turned off; a product with no photo keeps its place", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.extrasHidden} />);
+    await openSheet();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    expect(screen.queryByText("104")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00" })).toBeOnTheScreen();
+    await renderTile(<LiveShopButton01 {...fixtures.noPhoto} />);
+    await openSheet();
+    expect(screen.getByText("Silk Scarf")).toBeOnTheScreen();
+    expect(allOfType("Image")).toHaveLength(0);
+  });
+
+  test("before the host adds anything the button stays, and the sheet says so", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.nothingYet} />);
+    await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toBeOnTheScreen();
+  });
+
+  test("hidden by the screen: no button", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("with reduce motion on, the sheet appears without sliding", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(sheetModal()).toHaveProp("animationType", "none");
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(sheetModal()).toHaveProp("animationType", "slide");
+  });
+
+  test("takes its words and icons from the Live Layer", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.relabelled} />);
+    expect(screen.getByText("Shop the live")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:pricetags-outline")).toBeOnTheScreen();
+    await openSheet("Everything on this show");
+    expect(screen.getByRole("header", { name: "On the show" })).toBeOnTheScreen();
+    expect(screen.getByText("#104")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, number 101, NOW" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Bag Brushed Knit Cardigan" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Gone Ribbed Midi Skirt" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "On auction Leather Tote" })).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:bag-outline").length).toBeGreaterThan(0);
+    await renderTile(<LiveShopButton01 {...fixtures.relabelled} products={[]} />);
+    await openSheet("Everything on this show");
+    expect(screen.getByText("Nothing yet")).toBeOnTheScreen();
+  });
+
+  test("every cleared word falls back to its default, so every control keeps a name", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.wordsCleared} />);
+    expect(screen.getByText("Shop")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    await openSheet();
+    expect(screen.getByRole("header", { name: "All Products" })).toBeOnTheScreen();
+    expect(screen.getByText("104")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, lot 101, LIVE" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Being Auctioned, Leather Tote" })).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:cart-outline").length).toBeGreaterThan(0);
+    await renderTile(<LiveShopButton01 {...fixtures.wordsCleared} products={[]} />);
+    await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toBeOnTheScreen();
+  });
+
+  test("takes its look from the Live Layer, theme tokens included", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.restyled} />);
+    expect(shopButton()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Shop")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(root()).toHaveStyle({ marginLeft: 20, marginBottom: 4 });
+    await openSheet();
+    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: "#F599B3" });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: "#1C1714" });
+    expect(screen.getByText("104").parent).toHaveStyle({ backgroundColor: "#F5C451" });
+    // The featured card's border takes the flag's colour.
+    expect(screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, lot 101, LIVE" }).parent).toHaveStyle({ borderColor: "#F599B3" });
+    expect(within(screen.getByRole("button", { name: "Remove from favorites" })).getAllByTestId("icon:star")[1]).toHaveProp("color", "#2E7D32");
+    expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "70%" });
+  });
+
+  test("a bad publish still renders, with the defaults where the values were bad", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(shopButton()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(root()).toHaveStyle({ marginBottom: 6 });
+    expect(root()).not.toHaveStyle({ marginLeft: -4 });
+    await openSheet();
+    expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "52%" });
+  });
+
+  test("a sheet height out of range is held to 90%", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.sheetTooTall} />);
+    await openSheet();
+    expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "90%" });
+  });
+
+  describe("on an auction show", () => {
+    test("the sheet lists the lots, as old Amore's auction list: each row's photo, title and where bidding opens, and its state under it", async () => {
+      await renderTile(<LiveShopButton01 {...fixtures.auctionLots} />);
+      await openSheet();
+      await waitForFrame();
+      expect(screen.getByLabelText("Leather Tote, Starting Bid: $40.00, Bidding Live")).toBeOnTheScreen();
+      expect(screen.getByLabelText("Brushed Knit Cardigan, Starting Bid: $20.00, Bidding Closed")).toBeOnTheScreen();
+      expect(screen.getByLabelText("Everyday Crew Tee, Starting Bid: $10.00, Upcoming")).toBeOnTheScreen();
+      // A lot the host hasn't priced has no starting bid.
+      expect(screen.getByLabelText("Silk Scarf, Upcoming")).toBeOnTheScreen();
+      const row = screen.getByLabelText("Leather Tote, Starting Bid: $40.00, Bidding Live");
+      expect(row).toHaveStyle({ borderWidth: 1, borderRadius: 6, minHeight: 100, borderColor: THEME.colors.text.light });
+      expect(screen.getByText("Leather Tote")).toHaveStyle({ fontSize: 15, fontWeight: "600" });
+      expect(screen.getByRole("header", { name: "All Products" })).toHaveStyle({ fontSize: 20, fontWeight: "700" });
+    });
+
+    test("its state: 'Bidding Live' with a gavel at full strength, the others held back", async () => {
+      await renderTile(<LiveShopButton01 {...fixtures.auctionLots} />);
+      await openSheet();
+      await waitForFrame();
+      const live = screen.getByText("Bidding Live", { includeHiddenElements: true });
+      expect(live).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15, fontWeight: "600" });
+      expect(screen.getByText("Bidding Closed", { includeHiddenElements: true })).toHaveStyle({ color: withAlpha(THEME.colors.text.light, 0.62) });
+      expect(screen.getAllByText("Upcoming", { includeHiddenElements: true })[0]).toHaveStyle({ color: withAlpha(THEME.colors.text.light, 0.45) });
+      expect(screen.getAllByTestId("icon:gavel", { includeHiddenElements: true })).toHaveLength(1);
+    });
+
+    test("each row is a button that picks the lot: the sheet closes, then the screen gets it to open its details", async () => {
+      const onPressProduct = jest.fn();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionLots} onPressProduct={onPressProduct} />);
+      const user = await openSheet();
+      await waitForFrame();
+      const sheet = sheetModal();
+      await user.press(screen.getByRole("button", { name: "Leather Tote, Starting Bid: $40.00, Bidding Live" }));
+      expect(sheetModal()).toBeUndefined();
+      expect(onPressProduct).not.toHaveBeenCalled();
+      await sheetGone(sheet);
+      expect(onPressProduct).toHaveBeenCalledTimes(1);
+      expect(onPressProduct).toHaveBeenCalledWith(products.inAuction);
+    });
+
+    test("a lot is bid on, not bought: no Add to Cart; the stars sit beside the rows, never inside, and don't close the sheet", async () => {
+      const onPressProduct = jest.fn();
+      const onToggleFavorite = jest.fn();
+      const user = userEvent.setup();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionLots} onPressProduct={onPressProduct} onToggleFavorite={onToggleFavorite} />);
+      await user.press(shopButton());
+      await waitForFrame();
+      expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
+      for (const name of [
+        "Brushed Knit Cardigan, Starting Bid: $20.00, Bidding Closed",
+        "Leather Tote, Starting Bid: $40.00, Bidding Live",
+        "Everyday Crew Tee, Starting Bid: $10.00, Upcoming",
+        "Silk Scarf, Upcoming",
+      ]) {
+        expect(screen.getByRole("button", { name })).toBeOnTheScreen();
+      }
+      await user.press(screen.getByRole("button", { name: "Remove from favorites" }));
+      expect(onToggleFavorite).toHaveBeenCalledWith(products.cardigan);
+      expect(onPressProduct).not.toHaveBeenCalled();
+      expect(sheetModal()).toHaveProp("visible", true);
+      for (const button of screen.getAllByRole("button")) expect(insideAnotherControl(button)).toBe(false);
+    });
+
+    test("a bad publish still lists the lots, each row a button named in the default words", async () => {
+      const user = userEvent.setup();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionBadLiveLayerValues} />);
+      await user.press(shopButton());
+      await waitForFrame();
+      expect(screen.getByRole("button", { name: "Leather Tote, Starting Bid: $40.00, Bidding Live" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, Starting Bid: $20.00, Bidding Closed" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Silk Scarf, Upcoming" })).toBeOnTheScreen();
+    });
+
+    test("before the host adds a lot, the sheet says so", async () => {
+      const user = userEvent.setup();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionNoLots} />);
+      await user.press(shopButton());
+      expect(screen.getByText("No lots added to this auction yet.")).toBeOnTheScreen();
+    });
+
+    test("takes its lot words from the Live Layer; cleared words fall back", async () => {
+      const user = userEvent.setup();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionRelabelled} />);
+      await user.press(shopButton());
+      await waitForFrame();
+      expect(screen.getByLabelText("Leather Tote, Opens at $40.00, On the block")).toBeOnTheScreen();
+      expect(screen.getByLabelText("Brushed Knit Cardigan, Opens at $20.00, Sold")).toBeOnTheScreen();
+      expect(screen.getByLabelText("Everyday Crew Tee, Opens at $10.00, Coming up")).toBeOnTheScreen();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionRelabelled} lots={[]} />);
+      await user.press(shopButton());
+      expect(screen.getByText("No lots yet")).toBeOnTheScreen();
+      await renderTile(<LiveShopButton01 {...fixtures.auctionWordsCleared} />);
+      await user.press(shopButton());
+      await waitForFrame();
+      expect(screen.getByRole("button", { name: "Leather Tote, Starting Bid: $40.00, Bidding Live" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, Starting Bid: $20.00, Bidding Closed" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Everyday Crew Tee, Starting Bid: $10.00, Upcoming" })).toBeOnTheScreen();
+    });
+  });
+});

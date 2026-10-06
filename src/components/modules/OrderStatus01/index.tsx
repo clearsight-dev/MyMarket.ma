@@ -1,0 +1,379 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { useEffect, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+import { DEFAULTS } from "./shared";
+import { ShopifyOrderPage } from "./ShopifyOrderPage";
+
+/** Where an order stands. The same four words as the order history's rows. */
+export type OrderProgress = "confirmed" | "partiallyFulfilled" | "fulfilled" | "cancelled";
+
+export interface OrderStatus01Props {
+  llPath?: string;
+  /** The order is being read for the first time: a spinner in the card instead of its contents. */
+  loading?: boolean;
+  /** The order couldn't be read: the card says so and offers Retry, instead of its contents. */
+  error?: boolean;
+  onRetry?: () => void;
+  /** Where the order stands. One the tile doesn't know reads as confirmed, as in production. */
+  progress?: OrderProgress;
+  /** When the order was placed, already formatted: "Jul 23, 2026". Empty: left out. */
+  date?: string;
+  /** When it was cancelled, already formatted: `{date}` in the cancelled caption. Without it, that caption is left out. */
+  cancelledDate?: string;
+  /** Shopify's page for the order (tracking, returns and the rest). "View on Shopify" shows only with it. */
+  statusPageUrl?: string | null;
+  /** The order's name as the shopper knows it, "#1043": the card's heading. Empty: no heading. */
+  orderName?: string;
+
+  /** The card's heading. `{name}` becomes the order's name. */
+  orderNameLabel?: TText;
+  /** Under the heading. `{date}` becomes the day it was placed. */
+  placedLabel?: TText;
+  confirmedLabel?: TText;
+  partiallyFulfilledLabel?: TText;
+  fulfilledLabel?: TText;
+  cancelledLabel?: TText;
+  confirmedCaption?: TText;
+  partiallyFulfilledCaption?: TText;
+  fulfilledCaption?: TText;
+  /** `{date}` becomes the day it was cancelled. */
+  cancelledCaption?: TText;
+  viewOnShopifyLabel?: TText;
+  /** For screen readers: the spinner while the order is read. */
+  loadingLabel?: TText;
+  errorText?: TText;
+  retryLabel?: TText;
+  /** The heading of Shopify's page inside the app. */
+  pageTitle?: TText;
+  /** For screen readers: the page's close button. */
+  closeLabel?: TText;
+  /** For screen readers: the spinner while Shopify's page loads. */
+  pageLoadingLabel?: TText;
+  /** When Shopify's page can't load, above its Retry. */
+  pageErrorText?: TText;
+
+  showOrderName?: TBoolean;
+  showIcon?: TBoolean;
+  showDate?: TBoolean;
+  showViewOnShopify?: TBoolean;
+  cardColor?: TColor;
+  /** The card's corner radius, 0–24. */
+  cardRadius?: TNumber;
+  /** Padding and margin of the card. Default: 16 inside, 16 at the sides and 12 under it. */
+  spacing?: TSpacing;
+  orderNameColor?: TColor;
+  orderNameTypography?: TTypography;
+  /** The status's words, in the badge. */
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+  /** Behind the status's words. */
+  statusBadgeColor?: TColor;
+  /** The line between the heading and what the status means. */
+  dividerColor?: TColor;
+  captionColor?: TColor;
+  dateColor?: TColor;
+  /** The tick. */
+  iconColor?: TColor;
+  /** The cross on a cancelled order. */
+  cancelledIconColor?: TColor;
+  linkBackgroundColor?: TColor;
+  linkTextColor?: TColor;
+  linkIconColor?: TColor;
+  /** The spinners and the Retry buttons. */
+  accentColor?: TColor;
+  /** Behind Shopify's page and its header. */
+  pageBackgroundColor?: TColor;
+  pageTitleTypography?: TTypography;
+}
+
+const SPACING: TSpacing = {
+  paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16,
+  marginRight: 16, marginBottom: 12, marginLeft: 16,
+};
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** The PM's words, or the default when they're empty or not words at all. */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
+
+/**
+ * The order page's summary heading (redesigned 2026-10-05, Head of Engineering): the order's name and
+ * the day it was placed, its status in a badge with a tick (a cross in the destructive colour once
+ * cancelled), then, under a line, what the status means. "View on Shopify" opens Shopify's page for
+ * the order, for tracking, returns and the rest, inside the app (a new tab on web). The card also
+ * holds the order page's first load and its error with Retry, so the screen draws no spinner or error
+ * of its own.
+ */
+export default function OrderStatus01({
+  loading = false,
+  error = false,
+  onRetry,
+  progress = "confirmed",
+  date,
+  cancelledDate,
+  statusPageUrl,
+  orderName,
+  orderNameLabel,
+  placedLabel,
+  confirmedLabel,
+  partiallyFulfilledLabel,
+  fulfilledLabel,
+  cancelledLabel,
+  confirmedCaption,
+  partiallyFulfilledCaption,
+  fulfilledCaption,
+  cancelledCaption,
+  viewOnShopifyLabel,
+  loadingLabel,
+  errorText,
+  retryLabel,
+  pageTitle,
+  closeLabel,
+  pageLoadingLabel,
+  pageErrorText,
+  showOrderName = true,
+  showIcon = true,
+  showDate = true,
+  showViewOnShopify = true,
+  cardColor = "colors.elevated",
+  cardRadius,
+  spacing,
+  orderNameColor = "colors.text",
+  orderNameTypography,
+  titleColor = "colors.text",
+  titleTypography,
+  statusBadgeColor = "colors.brandSoft",
+  dividerColor = "colors.hairline",
+  captionColor = "colors.text",
+  dateColor = "colors.muted",
+  iconColor = "colors.text",
+  cancelledIconColor = "colors.destructive",
+  linkBackgroundColor = "colors.brandSoft",
+  linkTextColor = "colors.text",
+  linkIconColor = "colors.primary",
+  accentColor = "colors.primary",
+  pageBackgroundColor = "colors.background",
+  pageTitleTypography,
+}: OrderStatus01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const [pageOpen, setPageOpen] = useState(false);
+  const errorWords = textOr(errorText, DEFAULTS.errorText);
+  const errorShown = error && !loading;
+  const pageUrl = typeof statusPageUrl === "string" && statusPageUrl ? statusPageUrl : null;
+  // While the order loads or failed, the card shows that instead, link and all.
+  const linkShown = !loading && !error && showViewOnShopify !== false && !!pageUrl;
+
+  // The page goes once there's no link to it, so it never opens again on its own when one comes back.
+  useEffect(() => {
+    if (!linkShown) setPageOpen(false);
+  }, [linkShown]);
+
+  // Android reads the error out through its live region; iOS has no live regions, and React Native
+  // gives the alert role no meaning there, so VoiceOver is told directly.
+  useEffect(() => {
+    if (errorShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorWords);
+  }, [errorShown, errorWords]);
+
+  const card = [
+    spacingStyle(spacing, SPACING),
+    { backgroundColor: getThemeValue(cardColor), borderRadius: clamp(cardRadius, 0, 24, 16) },
+  ];
+  const accent = getThemeValue(accentColor);
+
+  if (loading) {
+    return (
+      <View style={card}>
+        <ActivityIndicator
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)}
+          color={accent}
+          style={styles.loading}
+        />
+      </View>
+    );
+  }
+
+  if (errorShown) {
+    const retryWords = textOr(retryLabel, DEFAULTS.retryLabel);
+    return (
+      <View style={[card, styles.errorState]}>
+        {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+        <Text
+          allowFontScaling={fontScaling}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+        >
+          {errorWords}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={retryWords}
+          onPress={onRetry}
+          style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
+            {retryWords}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const cancelled = progress === "cancelled";
+  const known = progress === "partiallyFulfilled" || progress === "fulfilled" || cancelled;
+  const shown = known ? progress : "confirmed";
+  const title = {
+    confirmed: textOr(confirmedLabel, DEFAULTS.confirmedLabel),
+    partiallyFulfilled: textOr(partiallyFulfilledLabel, DEFAULTS.partiallyFulfilledLabel),
+    fulfilled: textOr(fulfilledLabel, DEFAULTS.fulfilledLabel),
+    cancelled: textOr(cancelledLabel, DEFAULTS.cancelledLabel),
+  }[shown];
+  const cancelledWords = textOr(cancelledCaption, DEFAULTS.cancelledCaption);
+  const caption = {
+    confirmed: textOr(confirmedCaption, DEFAULTS.confirmedCaption),
+    partiallyFulfilled: textOr(partiallyFulfilledCaption, DEFAULTS.partiallyFulfilledCaption),
+    fulfilled: textOr(fulfilledCaption, DEFAULTS.fulfilledCaption),
+    // Without the day it was cancelled, a caption that names it would read "cancelled on ." and is
+    // left out.
+    cancelled: cancelledWords.includes("{date}") && !cancelledDate ? "" : cancelledWords.split("{date}").join(cancelledDate ?? ""),
+  }[shown];
+  const dateShown = showDate !== false && !!date;
+  const placed = dateShown ? textOr(placedLabel, DEFAULTS.placedLabel).split("{date}").join(date ?? "") : "";
+  const name = typeof orderName === "string" ? orderName.trim() : "";
+  const heading = showOrderName !== false && name ? textOr(orderNameLabel, DEFAULTS.orderNameLabel).split("{name}").join(name) : "";
+
+  const openPage = () => {
+    if (!pageUrl) return;
+    // A browser can't hold a web view: Shopify's page opens in a new tab.
+    if (Platform.OS === "web") void Linking.openURL(pageUrl).catch(() => undefined);
+    else setPageOpen(true);
+  };
+
+  return (
+    <View style={card}>
+      {/* Read as one heading: "Order #1043, Placed Jul 23, 2026, Fulfilled"; then what the status means.
+          A heading only with the order's name: never an empty one. */}
+      <View
+        accessible
+        accessibilityRole={heading ? "header" : undefined}
+        accessibilityLabel={[heading, placed, title].filter(Boolean).join(", ")}
+        style={styles.summary}
+      >
+        {heading || placed ? (
+          <View style={styles.words}>
+            {heading ? (
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(orderNameColor) }, text("subheading", { size: 20, weight: "700" }, orderNameTypography)]}>
+                {heading}
+              </Text>
+            ) : null}
+            {placed ? (
+              <Text allowFontScaling={fontScaling} style={[styles.date, { color: getThemeValue(dateColor) }, text("body", { size: 13 })]}>
+                {placed}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+        <View style={[styles.badge, { backgroundColor: getThemeValue(statusBadgeColor) }]}>
+          {showIcon !== false ? (
+            <Ionicons
+              name={cancelled ? "close-circle-outline" : "checkmark"}
+              size={16}
+              color={getThemeValue(cancelled ? cancelledIconColor : iconColor)}
+            />
+          ) : null}
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(titleColor) }, text("body", { size: 12.25, weight: "700" }, titleTypography)]}>
+            {title}
+          </Text>
+        </View>
+      </View>
+      {caption ? (
+        <Text
+          allowFontScaling={fontScaling}
+          style={[styles.caption, { color: getThemeValue(captionColor), borderTopColor: getThemeValue(dividerColor) }, text("body", { size: 14, lineHeight: 20 })]}
+        >
+          {caption}
+        </Text>
+      ) : null}
+
+      {linkShown ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={textOr(viewOnShopifyLabel, DEFAULTS.viewOnShopifyLabel)}
+          onPress={openPage}
+          style={({ pressed }) => [styles.link, { backgroundColor: getThemeValue(linkBackgroundColor) }, pressed && styles.pressed]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(linkTextColor) }, text("body", { size: 14 })]}>
+            {textOr(viewOnShopifyLabel, DEFAULTS.viewOnShopifyLabel)}
+          </Text>
+          <Ionicons name="open-outline" size={18} color={getThemeValue(linkIconColor)} />
+        </Pressable>
+      ) : null}
+
+      {pageOpen && linkShown && pageUrl ? (
+        <ShopifyOrderPage
+          url={pageUrl}
+          onClose={() => setPageOpen(false)}
+          title={textOr(pageTitle, DEFAULTS.pageTitle)}
+          closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
+          loadingLabel={textOr(pageLoadingLabel, DEFAULTS.pageLoadingLabel)}
+          errorText={textOr(pageErrorText, DEFAULTS.pageErrorText)}
+          retryLabel={textOr(retryLabel, DEFAULTS.retryLabel)}
+          backgroundColor={pageBackgroundColor}
+          accentColor={accentColor}
+          titleTypography={pageTitleTypography}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  summary: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+  words: { flex: 1 },
+  date: { marginTop: 2 },
+  // The status in a pill beside the name: read at a glance, and never as the page's heading.
+  badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  // A line between who the order is and what its status means: a border on the words, never a View.
+  caption: { marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  link: {
+    marginTop: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  loading: { paddingVertical: 24 },
+  errorState: { alignItems: "center", gap: 12 },
+  centreText: { textAlign: "center" },
+  retry: { borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },
+  pressed: { opacity: 0.7 },
+  pressedButton: { opacity: 0.8 },
+});

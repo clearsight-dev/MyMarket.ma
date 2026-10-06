@@ -1,0 +1,240 @@
+{
+  "name": "ProductMediaSlider01",
+  "description": "The product's photos and videos as a square, swipeable gallery with dots and video controls, and a full-screen photo gallery to zoom in.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-video": "~3.0.16",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-worklets": "0.5.1",
+    "react-native-zoom-toolkit": "5.1.1"
+  },
+  "liveLayer": {
+    "gallery": {
+      "label": "Photos & Videos",
+      "basic": [
+        {
+          "prop": "playVideosLabel",
+          "label": "Play Videos Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "videoCaption",
+          "label": "Caption Over a Video",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showDots",
+          "label": "Show Dots",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPlayVideosPill",
+          "label": "Show Play Videos Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showVideoCaption",
+          "label": "Show Video Caption",
+          "type": "boolean"
+        },
+        {
+          "prop": "showVideoControls",
+          "label": "Show Video Controls",
+          "type": "boolean"
+        },
+        {
+          "prop": "showZoomButton",
+          "label": "Show Zoom Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Line Under the Photos",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "dividerColor",
+          "label": "Line Under the Photos Color",
+          "type": "color"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "videoBackgroundColor",
+          "label": "Video Background",
+          "type": "color"
+        },
+        {
+          "prop": "activeDotColor",
+          "label": "Active Dot Color",
+          "type": "color"
+        },
+        {
+          "prop": "inactiveDotColor",
+          "label": "Dot Color",
+          "type": "color"
+        },
+        {
+          "prop": "controlBackgroundColor",
+          "label": "Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "controlIconColor",
+          "label": "Button Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent Color",
+          "type": "color"
+        }
+      ]
+    },
+    "zoom": {
+      "label": "Photo Gallery",
+      "settings": [
+        {
+          "prop": "showZoomThumbnails",
+          "label": "Show Thumbnail Bar",
+          "type": "boolean"
+        },
+        {
+          "prop": "showZoomCounter",
+          "label": "Show Photo Counter",
+          "type": "boolean"
+        },
+        {
+          "prop": "zoomThumbnailSize",
+          "label": "Thumbnail Size",
+          "type": "slider",
+          "min": 40,
+          "max": 80,
+          "help": "40–80"
+        },
+        {
+          "prop": "maxZoom",
+          "label": "Maximum Zoom",
+          "type": "slider",
+          "min": 2,
+          "max": 6,
+          "help": "2–6"
+        }
+      ],
+      "style": [
+        {
+          "prop": "zoomBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "zoomActiveThumbnailColor",
+          "label": "Selected Thumbnail Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "zoomLabel",
+          "label": "Zoom Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "tapToZoomLabel",
+          "label": "Photo Without Alt Text, Tap to Zoom",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "tapToZoomWithAltTextLabel",
+          "label": "Photo With Alt Text, Tap to Zoom ({altText} = the photo's alt text)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "goToMediaLabel",
+          "label": "Dot ({number} = which photo or video)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "muteLabel",
+          "label": "Mute Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "unmuteLabel",
+          "label": "Unmute Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "playLabel",
+          "label": "Play Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "pauseLabel",
+          "label": "Pause Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "fullscreenLabel",
+          "label": "Fullscreen Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "zoomCloseLabel",
+          "label": "Photo Gallery Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "zoomPhotoLabel",
+          "label": "Photo Gallery Word for a Photo ({photo} below)",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "zoomPhotoNumberLabel",
+          "label": "Photo Gallery Photo Without Alt Text ({photo}, {number} = which, {count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

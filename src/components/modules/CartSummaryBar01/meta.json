@@ -1,0 +1,184 @@
+{
+  "name": "CartSummaryBar01",
+  "description": "The cart's pinned checkout bar: the subtotal or discount breakdown, Checkout, and the expired-items dialog.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "totals": {
+      "label": "Totals",
+      "basic": [
+        {
+          "prop": "subtotalLabel",
+          "label": "Subtotal",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "discountLabel",
+          "label": "Discount (no code)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "discountWithCodesLabel",
+          "label": "Discount With Codes ({codes} = the codes)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "totalLabel",
+          "label": "Total",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "discountAmountLabel",
+          "label": "Amount Taken Off ({amount} = the discount)",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelColor",
+          "label": "Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "amountColor",
+          "label": "Amount Color",
+          "type": "color"
+        },
+        {
+          "prop": "discountColor",
+          "label": "Discount Color",
+          "type": "color"
+        },
+        {
+          "prop": "amountTypography",
+          "label": "Amount to Pay Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "checkout": {
+      "label": "Checkout Button",
+      "basic": [
+        {
+          "prop": "checkoutLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "footnote",
+          "label": "Note Under the Button",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showFootnote",
+          "label": "Show Note Under the Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "checkingOutLabel",
+          "label": "Opening Checkout Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTypography",
+          "label": "Button Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 30,
+          "help": "0–30"
+        },
+        {
+          "prop": "buttonHeight",
+          "label": "Button Height",
+          "type": "slider",
+          "min": 44,
+          "max": 60,
+          "help": "44–60"
+        },
+        {
+          "prop": "footnoteColor",
+          "label": "Note Color",
+          "type": "color"
+        }
+      ]
+    },
+    "expired": {
+      "label": "Expired Items Dialog",
+      "basic": [
+        {
+          "prop": "expiredTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "expiredMessage",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "expiredButtonLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "expiredBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "expiredAccentColor",
+          "label": "Icon & Button Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

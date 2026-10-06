@@ -1,0 +1,297 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TColor, TNumber } from "@tiledev/types";
+import { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { typedAmountToCents } from "@tiledev/sdk-shopify";
+import { useTheme } from "@/core/providers";
+
+export interface AmountSheetProps {
+  visible: boolean;
+  /** An Apply is on its way: the button is a spinner, the field is locked, and nothing closes the sheet. */
+  applying: boolean;
+  /** The amount the field opens with ("20.00"); empty opens it empty. */
+  prefillAmount: string;
+  /** Before the field: "$". Nothing when empty. */
+  currencySymbol: string;
+  /** "Available: $50.00", already worded; nothing when empty. */
+  balanceLine: string;
+  /** Why the last Apply didn't work, in the shopper's words; shown only after an Apply from this opening. */
+  errorText: string;
+  /** Called with what the shopper typed, once it reads as an amount above zero. */
+  onApply: (amountText: string) => void;
+  /** The close button, a tap on the backdrop, or Android's back button. Never while applying. */
+  onClose: () => void;
+  // The sheet's words: the tile passes them, its DEFAULTS standing in for any the PM cleared.
+  title: string;
+  fieldLabel: string;
+  buttonLabel: string;
+  note: string;
+  invalidAmountText: string;
+  closeLabel: string;
+  applyingLabel: string;
+  backgroundColor: TColor;
+  /** The Apply button. */
+  accentColor: TColor;
+  accentTextColor: TColor;
+  fieldBorderColor: TColor;
+  noteColor: TColor;
+  errorColor: TColor;
+  /** Top corner radius, 0–24. */
+  cornerRadius?: TNumber;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/**
+ * How much store credit to put on the cart: the amount, prefilled with what this cart can take, and
+ * Apply. Part of CartStoreCredit01, whose Apply opens it (§6.2 rule 13). Old Amore's RedeemCreditSheet01
+ * in the app's theme, with its bugs fixed:
+ *
+ * - **The amount reads as the shopper means it** (`typedAmountToCents`): "1,500.00" is 1500, where old
+ *   Amore read 1.5; letters and a minus are refused and Apply stays off, with a line saying what to type.
+ * - **No clamping.** Old Amore quietly changed a typed amount to its maximum. Here what is typed is what
+ *   is asked for: more than the cart needs is fine (only what the order uses comes off the balance), and
+ *   the service answers an amount over the balance or outside the store's limits with its own error,
+ *   shown here.
+ * - **The field clears when tapped** (old Amore's fix for ENG-598, where select-all landed after the
+ *   first keystroke and swallowed it), and gets the prefilled amount back if left empty.
+ * - The sheet stays open while applying and shows how it ended: closed once the credit is on the cart,
+ *   or the error in place, with the amount kept for another try.
+ */
+export function AmountSheet({
+  visible,
+  applying,
+  prefillAmount,
+  currencySymbol,
+  balanceLine,
+  errorText,
+  onApply,
+  onClose,
+  title,
+  fieldLabel,
+  buttonLabel,
+  note,
+  invalidAmountText,
+  closeLabel,
+  applyingLabel,
+  backgroundColor,
+  accentColor,
+  accentTextColor,
+  fieldBorderColor,
+  noteColor,
+  errorColor,
+  cornerRadius,
+}: AmountSheetProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [amount, setAmount] = useState(prefillAmount);
+  // An error belongs to an Apply from this opening; one left from before isn't shown.
+  const [triedApply, setTriedApply] = useState(false);
+  const input = useRef<TextInput>(null);
+
+  const cents = typedAmountToCents(amount);
+  const isAmount = cents !== null && cents > 0;
+  const showInvalid = amount.trim() !== "" && !isAmount;
+  const showError = triedApply && !applying && errorText !== "";
+
+  // Android reads the message out through its live region; iOS has no live regions, and React Native
+  // gives the alert role no meaning there, so VoiceOver is told directly.
+  useEffect(() => {
+    if (showError && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorText);
+  }, [showError, errorText]);
+
+  const close = applying ? undefined : onClose;
+  const apply = () => {
+    if (!isAmount || applying) return;
+    input.current?.blur();
+    setTriedApply(true);
+    onApply(amount.trim());
+  };
+
+  const colors = {
+    text: getThemeValue("colors.text"),
+    note: getThemeValue(noteColor),
+    accent: getThemeValue(accentColor),
+    onAccent: getThemeValue(accentTextColor),
+    fieldBorder: getThemeValue(fieldBorderColor),
+    lightBackground: getThemeValue("colors.surface"),
+  };
+  const radius = clamp(cornerRadius, 0, 24, 16);
+  const small = text("body", { size: 12.25, lineHeight: 17.5 });
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={() => close?.()}>
+      {/* Lifts the sheet above the keyboard on both platforms. It pads only by what the keyboard covers,
+          so where Android has already resized the window it adds nothing. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <View style={styles.root}>
+          {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
+              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={closeLabel}
+            accessibilityState={{ disabled: applying }}
+            disabled={applying}
+            onPress={close}
+            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          />
+          <View
+            accessibilityViewIsModal
+            style={[styles.sheet, { backgroundColor: getThemeValue(backgroundColor), borderTopLeftRadius: radius, borderTopRightRadius: radius }]}
+          >
+            <View style={styles.header}>
+              <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "600" })]}>
+                {title}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={closeLabel}
+                accessibilityState={{ disabled: applying }}
+                disabled={applying}
+                hitSlop={8}
+                onPress={close}
+                style={({ pressed }) => [styles.close, { backgroundColor: colors.lightBackground }, pressed && styles.pressedLight]}
+              >
+                <Ionicons name="close" size={18} color={colors.note} />
+              </Pressable>
+            </View>
+
+            <View style={styles.body}>
+              {balanceLine ? (
+                <Text allowFontScaling={fontScaling} style={[styles.centered, { color: colors.note }, text("body", { size: 14 })]}>
+                  {balanceLine}
+                </Text>
+              ) : null}
+
+              <View style={styles.fieldGroup}>
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.note }, text("body", { size: 12.25, weight: "600" })]}>
+                  {fieldLabel}
+                </Text>
+                <View style={[styles.field, { borderColor: showInvalid ? getThemeValue(errorColor) : colors.fieldBorder }]}>
+                  {currencySymbol ? (
+                    <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("heading", { size: 21, weight: "600" })]}>
+                      {currencySymbol}
+                    </Text>
+                  ) : null}
+                  <TextInput
+                    allowFontScaling={fontScaling}
+                    ref={input}
+                    value={amount}
+                    onChangeText={setAmount}
+                    // Cleared when tapped, so the first keystroke starts a new amount (ENG-598); left
+                    // empty, the prefilled amount comes back.
+                    onFocus={() => setAmount("")}
+                    onBlur={() => setAmount((typed) => (typed.trim() === "" ? prefillAmount : typed))}
+                    onSubmitEditing={apply}
+                    editable={!applying}
+                    keyboardType="decimal-pad"
+                    returnKeyType="done"
+                    placeholder="0.00"
+                    placeholderTextColor={getThemeValue("colors.control")}
+                    accessibilityLabel={fieldLabel}
+                    accessibilityState={{ disabled: applying }}
+                    style={[styles.input, { color: colors.text }, text("heading", { size: 21, weight: "600" })]}
+                  />
+                </View>
+                {showInvalid ? (
+                  <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(errorColor) }, small]}>
+                    {invalidAmountText}
+                  </Text>
+                ) : note ? (
+                  <Text allowFontScaling={fontScaling} style={[{ color: colors.note }, small]}>
+                    {note}
+                  </Text>
+                ) : null}
+              </View>
+
+              {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+              {showError ? (
+                <View style={styles.errorRow}>
+                  <Ionicons name="alert-circle-outline" size={16} color={getThemeValue(errorColor)} />
+                  <Text
+                    allowFontScaling={fontScaling}
+                    accessibilityRole="alert"
+                    accessibilityLiveRegion="polite"
+                    style={[styles.errorText, { color: getThemeValue(errorColor) }, text("body", { size: 12.25, lineHeight: 17.5 })]}
+                  >
+                    {errorText}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+
+            <View style={[styles.footer, { borderTopColor: getThemeValue("colors.border"), paddingBottom: insets.bottom || 12 }]}>
+              {/* While applying, the button gives way to its spinner: a spinner inside a button would be a
+                  control inside a control, which a screen reader reads as one. */}
+              {applying ? (
+                <View style={[styles.button, { backgroundColor: colors.accent }]}>
+                  <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={applyingLabel} color={colors.onAccent} />
+                </View>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={buttonLabel}
+                  accessibilityState={{ disabled: !isAmount }}
+                  disabled={!isAmount}
+                  onPress={apply}
+                  style={({ pressed }) => [
+                    styles.button,
+                    { backgroundColor: isAmount ? colors.accent : colors.lightBackground },
+                    isAmount && pressed && styles.pressedStrong,
+                  ]}
+                >
+                  <Text allowFontScaling={fontScaling} style={[{ color: isAmount ? colors.onAccent : colors.note }, text("body", { size: 14, weight: "600" })]}>
+                    {buttonLabel}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  root: { flex: 1, justifyContent: "flex-end" },
+  sheet: { maxHeight: "90%" },
+  header: { alignItems: "center", justifyContent: "center", paddingHorizontal: 56, paddingTop: 20, paddingBottom: 4 },
+  close: {
+    position: "absolute",
+    right: 16,
+    top: 16,
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+  },
+  body: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, gap: 20 },
+  centered: { textAlign: "center" },
+  fieldGroup: { gap: 8 },
+  field: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, height: 56 },
+  input: { flex: 1, paddingVertical: 0, paddingHorizontal: 0 },
+  errorRow: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  errorText: { flex: 1 },
+  footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12 },
+  button: { height: 52, alignItems: "center", justifyContent: "center", borderRadius: 26 },
+  pressedLight: { opacity: 0.7 },
+  pressedStrong: { opacity: 0.8 },
+});

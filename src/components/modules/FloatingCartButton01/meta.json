@@ -1,0 +1,68 @@
+{
+  "name": "FloatingCartButton01",
+  "description": "A round cart button with a count badge that floats over a video or photo.",
+  "categories": [
+    "cart"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "button": {
+      "label": "Cart Button",
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "cartLabel",
+          "label": "With Items ({count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabelOne",
+          "label": "With 1 Item",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "emptyCartLabel",
+          "label": "When Empty",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

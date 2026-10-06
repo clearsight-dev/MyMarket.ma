@@ -1,0 +1,146 @@
+{
+  "name": "LogoutButton01",
+  "description": "The sign-out button, shown while someone is signed in, with the dialog that confirms signing out.",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "logout": {
+      "label": "Logout",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Text",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "color",
+          "label": "Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "confirmation": {
+      "label": "Confirmation",
+      "basic": [
+        {
+          "prop": "confirmTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "confirmMessage",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "confirmLabel",
+          "label": "Confirm Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "cancelLabel",
+          "label": "Cancel Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showConfirmIcon",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "confirmDestructive",
+          "label": "Warning Colors",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "confirmBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmBackdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmTitleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "confirmRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "confirmButtonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    }
+  }
+}

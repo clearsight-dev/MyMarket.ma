@@ -1,0 +1,136 @@
+{
+  "name": "OrderLineItems01",
+  "description": "The lines of an order in a card, each with its photo, how many, the variant, the price of one and the line's total.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "lines": {
+      "label": "Order Lines",
+      "basic": [
+        {
+          "prop": "unitPriceLabel",
+          "label": "Price of One ({price} = the price)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "quantityLabel",
+          "label": "Quantity (screen reader, {count} = how many)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showVariant",
+          "label": "Show Variant",
+          "type": "boolean"
+        },
+        {
+          "prop": "showUnitPrice",
+          "label": "Show Price of One",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Variant & Price of One Color",
+          "type": "color"
+        },
+        {
+          "prop": "totalColor",
+          "label": "Line Total Color",
+          "type": "color"
+        },
+        {
+          "prop": "imageSize",
+          "label": "Photo Size",
+          "type": "slider",
+          "min": 48,
+          "max": 96,
+          "help": "48–96"
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 48,
+          "help": "0–48"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Quantity Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Quantity Badge Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "card": {
+      "label": "Card",
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "roundedCorners",
+          "label": "Which Corners Are Round",
+          "type": "enum",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top (the totals follow below)"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

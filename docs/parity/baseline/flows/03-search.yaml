@@ -1,0 +1,37 @@
+appId: ${APP_ID}
+name: 03-search
+env:
+  APP_ID: com.csambermarieandco.csambermarieandcoIOS
+  # A term that matches nothing (Shopify search is fuzzy: most gibberish still matches a few
+  # products; an all-digit string does not), and one that matches a handful of products. Change RESULTS_TERM if
+  # the catalogue moves on; the capture only needs "some results".
+  NO_RESULTS_TERM: "9999999999"
+  RESULTS_TERM: Animal Print Belt
+---
+- runFlow: _launch.yaml
+- tapOn: "Search"
+- runFlow: _pause.yaml
+- takeScreenshot: search-empty
+- tapOn: "Search products"
+- inputText: ${NO_RESULTS_TERM}
+- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 4000 } }
+- takeScreenshot: search-no-results-keyboard
+- hideKeyboard
+- runFlow: _pause.yaml
+- takeScreenshot: search-no-results
+- tapOn: "Clear search"
+- tapOn: "Search products"
+- inputText: ${RESULTS_TERM}
+- extendedWaitUntil:
+    visible: "Showing Results for.*"
+    timeout: 30000
+- hideKeyboard
+- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 3500 } }
+- takeScreenshot: search-results
+- tapOn: "Filter results"
+- runFlow: _pause.yaml
+- takeScreenshot: search-filter-sheet
+- tapOn:
+    point: 50%, 10%
+- runFlow: _pause.yaml
+- tapOn: "Go back"

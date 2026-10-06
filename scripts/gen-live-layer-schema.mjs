@@ -1,0 +1,449 @@
+#!/usr/bin/env node
+/**
+ * Writes live-layer.schema.json — what the dashboard's PM panel renders.
+ *
+ *   node scripts/gen-live-layer-schema.mjs          write it
+ *   node scripts/gen-live-layer-schema.mjs --check  fail if the file is out of date
+ *
+ * The dashboard synthesises NO fields for `useLLGroup` calls, so every `llPath` in a screen needs
+ * groups here. Each tile's fields are its own, in `liveLayer` of its meta.json (scripts/lib/tile-meta.mjs,
+ * checked by check:tiles); this file says which screens place which tile, and the app-level groups.
+ *
+ * Shape (same as velvet):
+ *   tile group  id `<llPath>.<section>.<category>`, label = the section ("Heading", "Card"),
+ *               category basic (copy + content) | settings (show/hide, counts) | style (look)
+ *   tile field  id `<llPath>.<prop>` — the prop the screen spreads into the tile
+ *   app group   type "app", category = the Settings panel heading ("Alerts & Toasts")
+ *
+ * Rules: every field is read by the app and bounded — text has maxLength, numbers are sliders with
+ * min/max, choices are enums. The tile clamps the same bounds, so a bad publish still can't break it.
+ */
+import fs from "node:fs";
+import { fieldBoundsProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
+
+const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
+const slider = (prop, label, min, max, extra = {}) =>
+  field(prop, label, "slider", { min, max, help: `${min}–${max}`, ...extra });
+const choice = (prop, label, options) =>
+  field(prop, label, "enum", { options: options.map(([value, optionLabel]) => ({ value, label: optionLabel })) });
+
+/** PM fields per tile, from each tile's meta.json: section → { label, basic, settings, style }. */
+const TILE_SECTIONS = Object.fromEntries(tileNames().map((tile) => [tile, readTileMeta(tile).liveLayer ?? {}]));
+
+const HOME_TABS = ["Home", "MostPopular", "Sale", "Activewear", "Tops", "ShoesAndMore"];
+
+/**
+ * Every tile instance in the app: llPath → tile, the screens it shows on, and what this instance
+ * doesn't use, so the PM sees no fields that change nothing: whole sections (`omit`), or single fields
+ * the screen fills in itself (`omitFields`, by prop, e.g. a collection page's title, which is the
+ * collection's own).
+ */
+const INSTANCES = [
+  // HomeLayout wraps every Home tab.
+  ["homeLayout.tile1", "StoreHeader01", HOME_TABS],
+  ["homeLayout.tile2", "AnnouncementBar01", HOME_TABS],
+  ["homeLayout.tile3", "LiveBanner01", HOME_TABS],
+  ["homeLayout.tile4", "RewardsBubble01", HOME_TABS],
+  ["home.tile1", "LiveSalesRail01", ["Home"]],
+  ["home.tile2", "ProductGrid01", ["Home"]],
+  // home.tile3 was the filter sheet; it's part of CollectionHeader01 since 2026-10-04.
+  ["home.tile4", "CollectionHeader01", ["Home"]],
+  // Amore's other Home tabs (2026-10-05): each a collection's grid holding its heading.
+  ...[
+    ["mostPopular", "MostPopular"],
+    ["sale", "Sale"],
+    ["activewear", "Activewear"],
+    ["tops", "Tops"],
+    ["shoesAndMore", "ShoesAndMore"],
+  ].flatMap(([screenId, route]) => [
+    [`${screenId}.tile1`, "ProductGrid01", [route]],
+    [`${screenId}.tile2`, "CollectionHeader01", [route]],
+  ]),
+  // Amore's shelves above Activewear's and Tops' products (2026-10-05).
+  ["activewear.tile3", "CollectionsGrid01", ["Activewear"]],
+  ["tops.tile3", "CollectionsGrid01", ["Tops"]],
+  ["product.tile1", "ProductMediaSlider01", ["Product"]],
+  // The title's photo and favourite star are the variant page's: here the photos are the slider's and
+  // the star sits over them (product.tile5).
+  ["product.tile2", "ProductTitle01", ["Product"], { omit: ["photo", "favorite"] }],
+  ["product.tile3", "VariantSelector01", ["Product"]],
+  ["product.tile4", "ProductDescription01", ["Product"]],
+  ["product.tile5", "PdpOverlayControls01", ["Product"]],
+  // tile8 was the photo zoom; it's part of ProductMediaSlider01 since 2026-10-04.
+  // The product page's row is Shopify's recommendations: no collection to pick.
+  ["product.tile9", "ProductRecommendations01", ["Product"], { omitFields: ["collectionHandle"] }],
+  // tile10 and tile11 were the sign-in sheets; signing in is the Sign In page since 2026-10-04.
+  // tile6 (the footer) and tile7 (its sheet) became this one tile on 2026-10-03; their numbers aren't reused.
+  ["product.tile12", "ProductPageBottomBar01", ["Product"]],
+  ["search.tile1", "SearchHeader01", ["Search"]],
+  ["search.tile2", "EmptyState01", ["Search"]],
+  ["search.tile3", "ProductGrid01", ["Search"]],
+  ["search.tile4", "SearchResultsHeader01", ["Search"]],
+  ["search.tile5", "EmptyState01", ["Search"]],
+  // The page before anything is typed (2026-10-05): category pills and a collection's products.
+  ["search.tile7", "SuggestionPills01", ["Search"]],
+  ["search.tile8", "ProductRecommendations01", ["Search"]],
+  // search.tile6 was the filter sheet; it's part of SearchResultsHeader01 since 2026-10-04.
+  ["account.tile1", "SettingsHeader01", ["Account"]],
+  ["account.tile2", "AccountProfile01", ["Account"]],
+  // tile4 was the logout confirmation, part of LogoutButton01 since 2026-10-04; tile5 and tile6 were
+  // the sign-in sheets, now the Sign In page.
+  // tile3 (the single menu tile) was split into these on 2026-10-02; its number isn't reused.
+  ["account.tile7", "MenuHeader01", ["Account"]],
+  ["account.tile8", "CustomerAccountDetails01", ["Account"]],
+  ["account.tile9", "MenuHeader01", ["Account"]],
+  ["account.tile10", "AppSettings01", ["Account"]],
+  ["account.tile11", "MenuHeader01", ["Account"]],
+  ["account.tile12", "MenuLink01", ["Account"]],
+  ["account.tile13", "MenuLink01", ["Account"]],
+  ["account.tile14", "MenuLink01", ["Account"]],
+  ["account.tile15", "MenuLink01", ["Account"]],
+  ["account.tile16", "MenuLink01", ["Account"]],
+  ["account.tile17", "LogoutButton01", ["Account"]],
+  ["account.tile18", "AppVersion01", ["Account"]],
+  // Account's settings pages (2026-10-04).
+  ["notifications.tile1", "SettingsHeader01", ["Notifications"]],
+  ["notifications.tile2", "MenuHeader01", ["Notifications"]],
+  ["notifications.tile3", "SettingToggle01", ["Notifications"]],
+  ["notifications.tile4", "NoticeCard01", ["Notifications"]],
+  ["accessibility.tile1", "SettingsHeader01", ["Accessibility"]],
+  ["accessibility.tile2", "MenuHeader01", ["Accessibility"]],
+  // Font size has no "are you sure?": the confirmation's fields would change nothing here.
+  ["accessibility.tile3", "SettingToggle01", ["Accessibility"], { omit: ["confirmation"] }],
+  // The Cart (2026-10-04): the header over both tabs (its title gets the item count), the shopping
+  // cart, and Items You Won with its own checkout bar.
+  ["cartLayout.tile1", "SettingsHeader01", ["Cart"]],
+  ["cartItems.tile1", "EmptyState01", ["CartItems"]],
+  ["cartItems.tile2", "CartLineList01", ["CartItems"]],
+  ["cartItems.tile3", "CartOrderNote01", ["CartItems"]],
+  ["cartItems.tile4", "CartStoreCredit01", ["CartItems"]],
+  ["cartItems.tile5", "CartSummaryBar01", ["CartItems"]],
+  ["itemsYouWon.tile1", "EmptyState01", ["ItemsYouWon"]],
+  ["itemsYouWon.tile2", "EmptyState01", ["ItemsYouWon"]],
+  ["itemsYouWon.tile3", "AuctionWinsList01", ["ItemsYouWon"]],
+  ["itemsYouWon.tile4", "CartSummaryBar01", ["ItemsYouWon"]],
+  // Checkout in the app, and the thank-you page after it (2026-10-04).
+  ["checkout.tile1", "SettingsHeader01", ["Checkout"]],
+  ["checkout.tile2", "CheckoutWebView01", ["Checkout"]],
+  ["orderConfirmed.tile1", "OrderConfirmation01", ["OrderConfirmed"]],
+  // The customer's orders, and one order (2026-10-04). The order page's bar says "Order Details"; the
+  // order's name heads its status card (redesigned 2026-10-05, Head of Engineering).
+  ["orderHistory.tile1", "SettingsHeader01", ["OrderHistory"]],
+  ["orderHistory.tile2", "EmptyState01", ["OrderHistory"]],
+  ["orderHistory.tile3", "EmptyState01", ["OrderHistory"]],
+  ["orderHistory.tile4", "OrderList01", ["OrderHistory"]],
+  ["order.tile1", "SettingsHeader01", ["Order"]],
+  ["order.tile2", "BuyAgainButton01", ["Order"]],
+  ["order.tile3", "OrderStatus01", ["Order"]],
+  ["order.tile4", "OrderLineItems01", ["Order"]],
+  ["order.tile5", "OrderTotals01", ["Order"]],
+  // Store credit, from Account's row or the `store-credit` link.
+  ["storeCredit.tile1", "SettingsHeader01", ["StoreCredit"]],
+  ["storeCredit.tile2", "EmptyState01", ["StoreCredit"]],
+  ["storeCredit.tile3", "StoreCreditBalance01", ["StoreCredit"]],
+  // The activity behind the balance under its heading (2026-10-05). The heading counts nothing.
+  ["storeCredit.tile4", "ListHeader01", ["StoreCredit"], { omitFields: ["countLabel", "showCount", "countColor", "countTypography"] }],
+  ["storeCredit.tile5", "StoreCreditLedger01", ["StoreCredit"]],
+  // The store's sent notifications, from the store header's bell.
+  ["notificationHistory.tile1", "SettingsHeader01", ["NotificationHistory"]],
+  ["notificationHistory.tile2", "EmptyState01", ["NotificationHistory"]],
+  ["notificationHistory.tile3", "NotificationList01", ["NotificationHistory"]],
+  ["favorites.tile1", "StoreHeader01", ["Favorites"]],
+  ["favorites.tile2", "ProductGrid01", ["Favorites"]],
+  ["favorites.tile3", "ListHeader01", ["Favorites"]],
+  ["favorites.tile4", "EmptyState01", ["Favorites"]],
+  ["waitlist.tile1", "StoreHeader01", ["Waitlist"]],
+  ["waitlist.tile2", "WaitlistGrid01", ["Waitlist"]],
+  ["waitlist.tile3", "ListHeader01", ["Waitlist"]],
+  ["waitlist.tile4", "EmptyState01", ["Waitlist"]],
+  // waitlist.tile5 was the "Success!" sheet as a tile of its own; it's part of WaitlistGrid01 since 2026-10-04.
+  // The Shop tab (2026-10-04): the store header, then one row per collection (§6.2 rule 12).
+  ["shop.tile1", "StoreHeader01", ["Shop"]],
+  // Amore's shop menu (2026-10-05): its tree laid flat, headings over rows. tile2–12 were Amber's rows.
+  // shop.tile13–37 were the flat list's rows, retired 2026-10-05 for Amore's landing (never reused).
+  ["shop.tile38", "CollectionsGrid01", ["Shop"]],
+  ["shop.tile39", "CollectionsCarousel01", ["Shop"]],
+  // A collection's page: the collection comes from the route and the title from the collection, so
+  // neither is a field here.
+  ["collection.tile1", "SettingsHeader01", ["Collection"], { omitFields: ["title"] }],
+  ["collection.tile2", "ProductGrid01", ["Collection"], { omitFields: ["collectionHandle"] }],
+  ["collection.tile3", "CollectionHeader01", ["Collection"], { omitFields: ["title"] }],
+  // The Live tab (route LiveTab, screen LiveHub; 2026-10-05), in place of Clips: the store header, then
+  // the recordings' grid holding the headings and the live card; its empty and error states. The
+  // headings show no count. The card plays the show muted and shows its viewers once the app's live
+  // session knows them (2026-10-05; until then a poster without viewers, so those fields were left out).
+  // Retired, never reused: clips.tile1–8 (the Clips tab) and liveTab.tile1–4 (the first Live tab build).
+  ["liveHub.tile1", "StoreHeader01", ["LiveTab"]],
+  ["liveHub.tile2", "ListHeader01", ["LiveTab"], { omitFields: ["countLabel", "showCount", "countColor", "countTypography"] }],
+  ["liveHub.tile3", "LiveNowCard01", ["LiveTab"]],
+  ["liveHub.tile4", "ListHeader01", ["LiveTab"], { omitFields: ["countLabel", "showCount", "countColor", "countTypography"] }],
+  ["liveHub.tile5", "ReplayGrid01", ["LiveTab"]],
+  ["liveHub.tile6", "EmptyState01", ["LiveTab"]],
+  ["liveHub.tile7", "EmptyState01", ["LiveTab"]],
+  // Replay (2026-10-05): a recorded show over the archive, old Amore's. The header's title, the card's
+  // product and the bar's products are the show's own (data, not fields).
+  ["replay.tile1", "ReplayPlayer01", ["Replay"]],
+  ["replay.tile2", "ReplayHeader01", ["Replay"]],
+  ["replay.tile3", "ReplayControls01", ["Replay"]],
+  ["replay.tile4", "ReplayNowCard01", ["Replay"]],
+  ["replay.tile5", "ReplayComments01", ["Replay"]],
+  ["replay.tile6", "ReplayShopBar01", ["Replay"]],
+  ["replay.tile7", "EmptyState01", ["Replay"]],
+  // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.
+  ["live.tile1", "LivePlayer01", ["Live"]],
+  ["live.tile2", "LiveHeader01", ["Live"]],
+  // Live, phase 2 (2026-10-05): chat and reactions. live.tile3–9 are this phase's; 8 and 9 unused so far.
+  ["live.tile3", "LiveComments01", ["Live"]],
+  ["live.tile4", "LiveCommentBox01", ["Live"]],
+  ["live.tile5", "LiveReactionButton01", ["Live"]],
+  ["live.tile6", "LiveReactions01", ["Live"]],
+  ["live.tile7", "LivePinnedComment01", ["Live"]],
+  // Live, phase 3 (2026-10-05): shop and cart. live.tile10–16 are this phase's; 14–16 unused so far. The
+  // card's product, the sheet's products and the chips are the show's own (data, not fields).
+  ["live.tile10", "LiveProductCard01", ["Live"]],
+  ["live.tile11", "LiveShopButton01", ["Live"]],
+  ["live.tile12", "LiveSoldChips01", ["Live"]],
+  ["live.tile13", "LiveCartChips01", ["Live"]],
+  // Live, phase 5 (2026-10-05): giveaways and polls. live.tile17–22 are this phase's; 20–22 unused so far.
+  // The prize, the entries, the draw's names and the poll's question are the show's own (data, not fields).
+  ["live.tile17", "LiveGiveawayButton01", ["Live"]],
+  ["live.tile18", "LiveGiveawayDraw01", ["Live"]],
+  ["live.tile19", "LivePollButton01", ["Live"]],
+  // Live, phase 4 (2026-10-05): auctions. live.tile23–29 are this phase's; 27–29 unused so far (14–16 stay
+  // unused). The round, the lots and the winner are the show's own (data, not fields).
+  ["live.tile23", "LiveBidBar01", ["Live"]],
+  ["live.tile24", "LiveFinalCountdown01", ["Live"]],
+  ["live.tile25", "LiveBiddingWar01", ["Live"]],
+  ["live.tile26", "LiveAuctionWin01", ["Live"]],
+  // The variant page: the product page's tiles in a sheet, laid out as Freckled Poppy's product sheet
+  // (2026-10-05). No share button on the title; its photo and favourite star are this page's.
+  ["variantSelector.tile1", "ProductTitle01", ["VariantSelector"], { omit: ["share"] }],
+  ["variantSelector.tile2", "VariantSelector01", ["VariantSelector"]],
+  ["variantSelector.tile3", "ProductDescription01", ["VariantSelector"]],
+  ["variantSelector.tile4", "ProductPageBottomBar01", ["VariantSelector"]],
+  // tile5 and tile6 were the sign-in sheets; signing in is the Sign In page since 2026-10-04.
+  ["variantSelector.tile7", "EmptyState01", ["VariantSelector"]],
+  ["variantSelector.tile8", "ProductPhotoStrip01", ["VariantSelector"]],
+  // The Sign In page: one of the two shows, by the app's sign-in method.
+  ["signIn.tile1", "PasswordSignIn01", ["SignIn"]],
+  ["signIn.tile2", "ShopifySignIn01", ["SignIn"]],
+];
+
+/** App-wide settings. Alert and cart paths must match @tiledev/sdk-shopify's ALERT_SETTING_FIELDS and MAX_LINE_ITEMS_SETTING_PATH. */
+const alert = (group, alertName, label, type = "text") =>
+  ({ id: `settings.alerts.${group}.${alertName}`, label, type, maxLength: 200 });
+const APP_GROUPS = [
+  {
+    category: "Store Settings",
+    id: "settings.cart.storefront",
+    label: "Store Settings",
+    fields: [
+      { id: "app.storefront.productsPerPage", ...slider(null, "Products Loaded Per Page", 6, 24) },
+    ],
+  },
+  {
+    category: "Cart Settings",
+    id: "settings.cart.rules",
+    label: "Cart",
+    fields: [
+      {
+        id: "settings.cart.maxLineItems",
+        label: "Max Different Products in Cart",
+        type: "number",
+        min: 1,
+        max: 100,
+        help: "1–100. Leave empty for no limit.",
+      },
+      {
+        id: "settings.cart.appDiscountCode",
+        label: "App Discount Code",
+        type: "text",
+        maxLength: 60,
+        help: "Applied to every cart in the app, once per cart. Leave empty for none.",
+      },
+    ],
+  },
+  {
+    // Read by src/core/providers/useShopifyAuth.ts.
+    category: "Customer Accounts",
+    id: "settings.auth",
+    label: "Sign-in",
+    fields: [
+      {
+        id: "settings.auth.method",
+        ...choice(null, "Sign-in Method", [
+          ["shopify", "Shopify account (code by email)"],
+          ["password", "Email and password (App Store review)"],
+        ]),
+        help: "Email and password only while a build is in App Store review: the reviewer can't receive Shopify's email code. Shoppers signed in stay signed in when this changes.",
+      },
+      {
+        id: "settings.auth.signInSurface",
+        ...choice(null, "Shopify Sign-in Opens In", [
+          ["sheet", "The system browser sheet"],
+          ["webview", "A page inside the app"],
+        ]),
+      },
+    ],
+  },
+  {
+    // Read by src/core/hooks/useCommonButtons.ts, passed to each tile as a default its own field can
+    // override (useLLGroup's appSettings). Decided 2026-10-04, Head of Engineering.
+    category: "Common Buttons",
+    id: "app.buttons",
+    label: "Common Buttons",
+    fields: [
+      { id: "app.buttons.addToCartLabel", label: "Add to Cart Button", type: "text", maxLength: 30, help: "Every Add to Cart: the product page, the variant page, quick add, waitlist cards." },
+      { id: "app.buttons.addToWaitlistLabel", label: "Add to Waitlist Button (signed in)", type: "text", maxLength: 30 },
+      { id: "app.buttons.addToWishlistLabel", label: "Add to Favorites (star, screen reader)", type: "text", maxLength: 40 },
+      { id: "app.buttons.removeFromWishlistLabel", label: "Remove from Favorites (star, screen reader)", type: "text", maxLength: 40 },
+      { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
+      { id: "app.buttons.wishlistSavedIcon", label: "Wishlist Icon (saved)", type: "icon", help: "The star on cards and the product page, and the Favorites tab while it's open." },
+      { id: "app.buttons.wishlistNotSavedIcon", label: "Wishlist Icon (not saved)", type: "icon" },
+      { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add to Cart", type: "boolean", help: "An Add to Cart button under the price on every product card." },
+    ],
+  },
+  {
+    category: "Alerts & Toasts",
+    id: "app.toast",
+    label: "Toast Style",
+    fields: [
+      { id: "app.toast.durationSeconds", label: "Show For (seconds)", type: "number", min: 1.5, max: 5, help: "1.5–5" },
+      { id: "app.toast.backgroundColor", label: "Toast Color", type: "color" },
+      { id: "app.toast.errorColor", label: "Error Toast Color", type: "color" },
+      { id: "app.toast.textColor", label: "Toast Text Color", type: "color" },
+    ],
+  },
+  {
+    category: "Alerts & Toasts",
+    id: "settings.alerts.cart",
+    label: "Cart Alerts",
+    fields: [
+      alert("cart", "added", "Added to Cart"),
+      alert("cart", "removed", "Removed from Cart"),
+      alert("cart", "limitExceeded", "Cart Limit Reached", "textarea"),
+      alert("cart", "noMoreStock", "No More Stock (adding past what is left)"),
+    ],
+  },
+  {
+    category: "Alerts & Toasts",
+    id: "settings.alerts.wishlist",
+    label: "Wishlist Alerts",
+    fields: [
+      alert("wishlist", "added", "Added to Favorites"),
+      alert("wishlist", "removed", "Removed from Favorites"),
+      alert("wishlist", "empty", "Favorites Empty"),
+    ],
+  },
+  {
+    category: "Alerts & Toasts",
+    id: "settings.alerts.waitlist",
+    label: "Waitlist Alerts",
+    fields: [alert("waitlist", "added", "Added to Waitlist")],
+  },
+  {
+    category: "Alerts & Toasts",
+    id: "settings.alerts.auth",
+    label: "Login Alerts",
+    fields: [
+      alert("auth", "loginSuccess", "Logged In"),
+      alert("auth", "loginFailed", "Login Failed"),
+      alert("auth", "loggedOut", "Logged Out"),
+      alert("auth", "resetLinkSent", "Password Reset Link Sent"),
+    ],
+  },
+  {
+    // Read by src/core/hooks/useStoreCreditOnCart.ts (the Cart's store credit). Toasts: empty turns one
+    // off. The note and the errors: empty keeps the default, so Apply turned off always says why.
+    category: "Alerts & Toasts",
+    id: "settings.alerts.storeCredit",
+    label: "Store Credit Alerts",
+    fields: [
+      { ...alert("storeCredit", "applied", "Store Credit Applied ({amount} = what it takes off)"), help: "A toast. Leave empty for none." },
+      { ...alert("storeCredit", "removed", "Store Credit Removed"), help: "A toast. Leave empty for none." },
+      alert("storeCredit", "preOrder", "Why Apply Is Off (pre-order items)"),
+      { ...alert("storeCredit", "unauthorized", "Error: Sign In Again"), advanced: true },
+      { ...alert("storeCredit", "forbidden", "Error: Not Available on This Account"), advanced: true },
+      { ...alert("storeCredit", "notFound", "Error: Balance Not Found"), advanced: true },
+      { ...alert("storeCredit", "validation", "Error: Amount Not Allowed"), advanced: true },
+      { ...alert("storeCredit", "insufficientBalance", "Error: More Than the Balance"), advanced: true },
+      { ...alert("storeCredit", "conflict", "Error: Already Being Applied"), advanced: true },
+      { ...alert("storeCredit", "rateLimited", "Error: Too Many Attempts"), advanced: true },
+      { ...alert("storeCredit", "shopifyUpstream", "Error: Store Not Responding"), advanced: true },
+      { ...alert("storeCredit", "network", "Error: No Connection"), advanced: true },
+      { ...alert("storeCredit", "internal", "Error: Something Went Wrong"), advanced: true },
+      { ...alert("storeCredit", "cartRefused", "Error: Not Added to the Cart"), advanced: true },
+    ],
+  },
+  {
+    category: "Alerts & Toasts",
+    id: "settings.alerts.checkout",
+    label: "Checkout Alerts",
+    fields: [
+      alert("checkout", "orderPlaced", "Order Placed"),
+      alert("checkout", "paymentFailed", "Payment Failed"),
+      alert("checkout", "outOfStock", "Out of Stock"),
+    ],
+  },
+];
+
+// ─── Guards: a placement or app field that can't be built fails the build ───────────────────────────
+// Each tile's own fields (a real prop, bounded) are checked with its record, by check:tiles.
+const problems = [];
+for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field));
+for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
+  if (!TILE_SECTIONS[tile]) {
+    problems.push(`${id}: no fields declared for ${tile}`);
+    continue;
+  }
+  for (const key of omit) if (!TILE_SECTIONS[tile][key]) problems.push(`${id}: omits "${key}", which ${tile} has no section for`);
+  const props = Object.values(TILE_SECTIONS[tile]).flatMap((section) =>
+    ["basic", "settings", "style"].flatMap((fieldCategory) => (section[fieldCategory] ?? []).map((field) => field.prop)),
+  );
+  for (const prop of omitFields) if (!props.includes(prop)) problems.push(`${id}: omits the field "${prop}", which ${tile} has no field for`);
+}
+if (problems.length) {
+  console.error(`live-layer schema problems:\n  ${problems.join("\n  ")}`);
+  process.exit(1);
+}
+
+// ─── Emit ─────────────────────────────────────────────────────────────────────────────────────────
+const toField = (id, { prop, ...rest }) => ({ id, ...rest, advanced: rest.advanced ?? false });
+
+const tileGroups = INSTANCES.flatMap(([llPath, tile, screens, { omit = [], omitFields = [] } = {}]) =>
+  Object.entries(TILE_SECTIONS[tile]).filter(([key]) => !omit.includes(key)).flatMap(([key, section]) =>
+    ["basic", "settings", "style"]
+      .map((fieldCategory) => ({ fieldCategory, fields: (section[fieldCategory] ?? []).filter((field) => !omitFields.includes(field.prop)) }))
+      .filter(({ fields }) => fields.length)
+      .map(({ fieldCategory, fields }) => ({
+        type: "tile",
+        category: fieldCategory,
+        id: `${llPath}.${key}.${fieldCategory}`,
+        label: section.label,
+        screens,
+        fields: fields.map((field) => toField(`${llPath}.${field.prop}`, field)),
+      })),
+  ),
+);
+const appGroups = APP_GROUPS.map(({ fields, ...group }) => ({
+  type: "app",
+  ...group,
+  screens: ["App"],
+  fields: fields.map(({ id, ...field }) => toField(id, field)),
+}));
+const schema = [...appGroups, ...tileGroups];
+
+const fieldCount = schema.reduce((total, group) => total + group.fields.length, 0);
+const out = JSON.stringify(schema, null, 2) + "\n";
+const file = new URL("../live-layer.schema.json", import.meta.url);
+if (process.argv.includes("--check")) {
+  const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  if (current !== out) {
+    console.error("live-layer.schema.json is out of date — run: npm run schema");
+    process.exit(1);
+  }
+  console.log(`live-layer.schema.json is up to date (${schema.length} groups, ${fieldCount} fields)`);
+} else {
+  fs.writeFileSync(file, out);
+  console.log(`wrote live-layer.schema.json (${schema.length} groups, ${fieldCount} fields)`);
+}

@@ -1,0 +1,176 @@
+{
+  "name": "PasswordSignIn01",
+  "description": "The Sign In page's email-and-password sign-in, with password reset and optional account creation.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "panel": {
+      "label": "Email Sign-in",
+      "basic": [
+        {
+          "prop": "signInTitle",
+          "label": "Sign In Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "signInLabel",
+          "label": "Sign In Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "forgotLabel",
+          "label": "Forgot Password Link",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "resetTitle",
+          "label": "Reset Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "resetHint",
+          "label": "Reset Instructions",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "resetLabel",
+          "label": "Reset Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "backToSignInLabel",
+          "label": "Back to Sign In Link",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "createAccountLabel",
+          "label": "Create Account Link",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "signUpTitle",
+          "label": "Create Account Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "signUpLabel",
+          "label": "Create Account Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showForgotPassword",
+          "label": "Show Forgot Password",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCreateAccount",
+          "label": "Show Create Account",
+          "type": "boolean",
+          "help": "Off by default. An app that creates accounts must also let shoppers delete them (App Store 5.1.1(v))."
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "backdropColor",
+          "label": "Backdrop Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "inputBorderColor",
+          "label": "Field Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "controlRadius",
+          "label": "Field & Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 26,
+          "help": "0–26"
+        }
+      ]
+    },
+    "fields": {
+      "label": "Form Fields",
+      "basic": [
+        {
+          "prop": "emailLabel",
+          "label": "Email",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "passwordLabel",
+          "label": "Password",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "firstNameLabel",
+          "label": "First Name",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "lastNameLabel",
+          "label": "Last Name",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "networkErrorText",
+          "label": "Store Unreachable Message",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

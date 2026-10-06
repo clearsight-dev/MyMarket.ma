@@ -1,0 +1,293 @@
+{
+  "name": "LiveShopButton01",
+  "description": "A Shop button on a live show opening a sheet of the host's products (lot numbers, the featured one marked LIVE) or an auction's lots, each opened by a tap.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "button": {
+      "label": "Shop Button",
+      "basic": [
+        {
+          "prop": "buttonLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonIcon",
+          "label": "Button Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text & Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Products Sheet",
+      "basic": [
+        {
+          "prop": "sheetTitle",
+          "label": "Sheet Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "emptyMessage",
+          "label": "No Products Yet",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "onScreenLabel",
+          "label": "Badge on the Featured Product",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "lotLabel",
+          "label": "Lot Pill ({lotNumber} = the lot's number)",
+          "type": "text",
+          "maxLength": 16
+        }
+      ],
+      "settings": [
+        {
+          "prop": "sheetHeightPercent",
+          "label": "Sheet Height (% of the screen)",
+          "type": "slider",
+          "min": 40,
+          "max": 90,
+          "help": "40–90"
+        },
+        {
+          "prop": "showLotNumbers",
+          "label": "Show Lot Numbers",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favourite Stars",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "sheetTitleColor",
+          "label": "Sheet Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Featured Badge & Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Featured Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "lotColor",
+          "label": "Lot Pill Background",
+          "type": "color"
+        },
+        {
+          "prop": "lotTextColor",
+          "label": "Lot Pill Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Product Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Add to Cart Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Favourite Star Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favourite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favourite Icon (not saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "quickAdd": {
+      "label": "Quick Add to Cart",
+      "basic": [
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "auctionLabel",
+          "label": "In an Auction Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart on Each Product",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cartIcon",
+          "label": "Add to Cart Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "buttonAccessibilityLabel",
+          "label": "Shop Button",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "lotAccessibilityLabel",
+          "label": "A Card's Lot ({lotNumber})",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Sheet's Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Star (not saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Star (saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "addToCartAccessibilityLabel",
+          "label": "Add to Cart ({addToCartLabel}, {title})",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "addingLabel",
+          "label": "Adding Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    },
+    "auctionLots": {
+      "label": "Auction Lots (an auction show's sheet)",
+      "basic": [
+        {
+          "prop": "lotsEmptyMessage",
+          "label": "Before the Host Adds a Lot",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "lotStartingBidLabel",
+          "label": "Under Each Lot's Title ({price} = the opening bid)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "biddingLiveLabel",
+          "label": "Lot's State: Bidding Open",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "biddingClosedLabel",
+          "label": "Lot's State: Won",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "upcomingLabel",
+          "label": "Lot's State: Not Open Yet",
+          "type": "text",
+          "maxLength": 24
+        }
+      ]
+    }
+  }
+}

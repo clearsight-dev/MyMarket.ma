@@ -1,0 +1,388 @@
+import { Ionicons } from "@expo/vector-icons";
+import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
+import { classifyComment, type LiveComment } from "@tiledev/sdk-apptile-live-selling";
+import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useTheme } from "@/core/providers";
+
+export interface LiveComments01Props {
+  llPath?: string;
+  /** The screen shows the chat now (the show is on air). Nothing renders otherwise. */
+  visible?: boolean;
+  /**
+   * What the room has said, oldest first: the SDK's `session.comments`, which already holds the
+   * show's history in front of what arrived since, each line once.
+   */
+  comments?: TList<LiveComment>;
+  /** The shopper put the chat away. */
+  hidden?: boolean;
+  onToggleHidden?: () => void;
+  /** A tap on a name: the screen puts "@name" in the comment box. None: names aren't tappable. */
+  onPressName?: (name: string) => void;
+
+  /** The name on the host's own lines when the show doesn't give one (the room's history says "You"). */
+  hostName?: TText;
+  /** The tag beside the host's name. */
+  hostTag?: TText;
+  /** The tag beside a moderator's name. */
+  moderatorTag?: TText;
+  /** The name on a line that came with none. */
+  unnamedLabel?: TText;
+  hideLabel?: TText;
+  showLabel?: TText;
+  /** For screen readers: the shopper's own lines are read under this ("You: …"). */
+  ownLabel?: TText;
+  /** For screen readers: the action on a line that replies to whoever said it. `{name}` becomes the name. */
+  replyLabel?: TText;
+  /** The button that puts the chat away and brings it back. */
+  showToggle?: TBoolean;
+  /** The host's and moderators' names in gold with a "Host" or "Moderator" tag. Off by default: old Amore drew them like everyone's. */
+  showStaffTags?: TBoolean;
+  /** An auction's bid amounts and winner lines in the bidding green (Freckled Poppy's DEL-3012). */
+  showBidAccents?: TBoolean;
+  /** The chat's height at most, as a share of the screen, 10–40 (%). */
+  maxHeightPercent?: TNumber;
+
+  bubbleColor?: TColor;
+  /** The shopper's own lines, which sit on the right. */
+  ownBubbleColor?: TColor;
+  authorColor?: TColor;
+  textColor?: TColor;
+  /** The host's and moderators' names and the fill of their tag, when the tags are on. */
+  staffColor?: TColor;
+  /** The words on the host's and moderators' tag. */
+  staffTagTextColor?: TColor;
+  /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. */
+  bidColor?: TColor;
+  toggleColor?: TColor;
+  toggleTextColor?: TColor;
+  authorTypography?: TTypography;
+  textTypography?: TTypography;
+  /** Padding and margin. Default: 12 at the sides. */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  // Freckled Poppy's and old Amore's words (their `CommentList01` and its Show/Hide toggle).
+  hostName: "Host",
+  hostTag: "Host",
+  moderatorTag: "Moderator",
+  unnamedLabel: "Anonymous",
+  hideLabel: "Hide Comments",
+  showLabel: "Show Comments",
+  ownLabel: "You",
+  replyLabel: "Reply to {name}",
+  // Old Amore's chat: up to a third of the screen (its 0.34).
+  maxHeightPercent: 34,
+};
+
+const SPACING: TSpacing = { paddingRight: 12, paddingLeft: 12 };
+/** Freckled Poppy's gold, bright enough to read on the video. */
+const STAFF_GOLD = "#F5C451";
+/** A line's height before it is measured: a name and one or two lines of words, with the bubble's padding. */
+const ROW_GUESS = 54;
+/** Within this share of the pane's height from the bottom, a new line scrolls the chat to it. */
+const FOLLOW_WITHIN = 0.15;
+/** Old Amore's bidding green (`AUCTION_GREEN`), the bid bar's: a bid in the chat reads as the same system. */
+const BID_GREEN = "#00FF26";
+/**
+ * The room's auction lines are known by their shape (the SDK's `classifyComment`, Freckled Poppy's
+ * DEL-3012): they arrive as plain text from the gateway, with nothing else to tell them apart. A bid,
+ * "Bid $64.00": the amount (which must hold a digit, so "Bid now!" stays as it is) in green. A winner,
+ * "Congratulations!! Jane is the winner of …": the whole line in green. With the accents off, every
+ * line is plain.
+ */
+const PLAIN_LINE = { kind: "plain" } as const;
+/** What the dashboard stores the host's own lines under; the room shows the brand instead. */
+const HOST_SELF_NAME = "You";
+/**
+ * Hide / Show Comments is 28 tall (old Amore's pill): it reaches 6 up (the gap to the chat) and 10 down
+ * (the gap to the bar below), 12 left (to the screen's edge) and 8 right, so it is 44 to a finger.
+ */
+const TOGGLE_REACH = { top: 6, bottom: 10, left: 12, right: 8 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = typeof value === "string" && value.trim() === "" ? Number.NaN : Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** The PM's words, or the default when they're empty or not words at all. */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
+
+/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
+const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
+
+/**
+ * The name a line is drawn under. The room shows it to everyone, so an email address is never drawn
+ * whole: only the part before the @ (a name sent by an older app, or already in the room's history).
+ * An "@handle" a shopper chose stays as it is. The host's stored "You" is the host.
+ */
+function nameOf(comment: LiveComment, hostName: string, unnamed: string): string {
+  const said = typeof comment.userName === "string" ? comment.userName.trim() : "";
+  if (said === HOST_SELF_NAME && comment.source !== "USER" && !comment.isOwn) return hostName;
+  if (said.startsWith("@")) return said;
+  return said.split("@")[0]?.trim() || unnamed;
+}
+
+/**
+ * The live show's chat, over the lower part of the video (Freckled Poppy's and old Amore's
+ * `CommentList01`, with their defects fixed): what the room said before the shopper arrived and
+ * everything said since, as the SDK hands it over.
+ *
+ * - **Old Amore's look:** each line a dark bubble (the page's ink) with the name bold over the words,
+ *   at most 60% of the width; the shopper's own lines sit on the right, as sent, and a screen reader
+ *   reads them as "You". The host's and moderators' names can be gold with a tag ("Host",
+ *   "Moderator", `showStaffTags`); off by default, as old Amore's, though a screen reader always hears
+ *   the tag.
+ * - A tap on a name replies: the screen puts "@name" in the comment box (screen readers: the line's
+ *   action). Not on the shopper's own lines.
+ * - **Virtualised** (FlashList): the SDK keeps up to 300 lines, and only those near the pane are drawn.
+ * - **Follows the newest line** unless the shopper has scrolled up to read back; their own comment
+ *   always brings the chat back down. With reduce motion on, it jumps instead of scrolling.
+ * - **Height-capped:** a third of the screen by default (old Amore's), so the video stays the show;
+ *   shorter when there is less to show.
+ * - A button puts the chat away and brings it back; not over an empty pane. It is 44 to a finger.
+ * - **An auction's lines** (phase 4; Freckled Poppy's DEL-3012, in old Amore's bidding green): a bid's
+ *   amount ("Bid $64.00") and a winner's whole line ("… is the winner of …") are green. They arrive as
+ *   the gateway's plain text, so they are known by their shape; the PM can turn it off.
+ */
+export default function LiveComments01({
+  visible = true,
+  comments = [],
+  hidden = false,
+  onToggleHidden,
+  onPressName,
+  hostName,
+  hostTag,
+  moderatorTag,
+  unnamedLabel,
+  hideLabel,
+  showLabel,
+  ownLabel,
+  replyLabel,
+  showToggle = true,
+  showStaffTags = false,
+  showBidAccents = true,
+  maxHeightPercent,
+  bubbleColor = "colors.text",
+  ownBubbleColor = "colors.text",
+  authorColor = "colors.background",
+  textColor = "colors.background",
+  staffColor = STAFF_GOLD,
+  staffTagTextColor = "#1C1714",
+  bidColor = BID_GREEN,
+  toggleColor = "colors.text",
+  toggleTextColor = "colors.background",
+  authorTypography,
+  textTypography,
+  spacing,
+}: LiveComments01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const { height: screenHeight } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
+  const list = useRef<FlashListRef<LiveComment>>(null);
+  /** How tall the lines are together, once the list has measured them. */
+  const [contentHeight, setContentHeight] = useState<number | null>(null);
+  const lines = Array.isArray(comments) ? comments : [];
+
+  // The shopper's own comment always brings the chat back to the newest line: they just sent it.
+  const newest = lines[lines.length - 1];
+  const newestOwnId = newest?.isOwn ? newest.id : null;
+  useEffect(() => {
+    if (newestOwnId) list.current?.scrollToEnd({ animated: !reduceMotion });
+  }, [newestOwnId, reduceMotion]);
+
+  const host = textOr(hostName, DEFAULTS.hostName);
+  const unnamed = textOr(unnamedLabel, DEFAULTS.unnamedLabel);
+  const tags = { HOST: textOr(hostTag, DEFAULTS.hostTag), MODERATOR: textOr(moderatorTag, DEFAULTS.moderatorTag) } as Record<string, string>;
+  const you = textOr(ownLabel, DEFAULTS.ownLabel);
+  const reply = textOr(replyLabel, DEFAULTS.replyLabel);
+  const staffTagsShown = showStaffTags === true;
+  const accents = showBidAccents !== false;
+  const look = {
+    bubble: getThemeValue(colorOr(bubbleColor, "colors.text")),
+    ownBubble: getThemeValue(colorOr(ownBubbleColor, "colors.text")),
+    author: getThemeValue(colorOr(authorColor, "colors.background")),
+    words: getThemeValue(colorOr(textColor, "colors.background")),
+    staff: getThemeValue(colorOr(staffColor, STAFF_GOLD)),
+    staffTagText: getThemeValue(colorOr(staffTagTextColor, "#1C1714")),
+    bid: getThemeValue(colorOr(bidColor, BID_GREEN)),
+    // Old Amore's: 14 on 19, the name bold.
+    authorText: text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography),
+    wordsText: text("body", { size: 14, lineHeight: 19 }, textTypography),
+    tagText: text("body", { size: 10, weight: "700", lineHeight: 13 }),
+  };
+
+  // A new function each render, and handed to the list as `extraData` too, so a new look or new words
+  // redraw the lines on screen. Only the few lines near the pane are drawn, so that stays cheap.
+  const renderLine: ListRenderItem<LiveComment> = ({ item: comment }) => {
+    const name = nameOf(comment, host, unnamed);
+    // A screen reader hears who is the host whether or not the tag is drawn.
+    const tag = tags[comment.source] ?? null;
+    const tagShown = staffTagsShown ? tag : null;
+    const words = comment.tipAmount ? `${comment.text} · ${comment.tipAmount}` : comment.text;
+    const line = accents ? classifyComment(comment.text) : PLAIN_LINE;
+    const canReply = !!onPressName && !comment.isOwn;
+    const replyWords = reply.replace("{name}", name);
+    const replyToAuthor = canReply ? () => onPressName(name) : undefined;
+    return (
+      <View style={[styles.cell, comment.isOwn ? styles.ownCell : null]}>
+        {/* One element for a screen reader: who said what. Replying is its action, so the name isn't
+            a second control inside it. */}
+        <View
+          accessible
+          accessibilityLabel={`${comment.isOwn ? you : name}${tag ? `, ${tag}` : ""}: ${words}`}
+          accessibilityHint={canReply ? replyWords : undefined}
+          accessibilityActions={canReply ? [{ name: "activate", label: replyWords }] : undefined}
+          onAccessibilityAction={replyToAuthor}
+          style={[styles.bubble, { backgroundColor: comment.isOwn ? look.ownBubble : look.bubble }]}
+        >
+          <View style={styles.authorRow}>
+            <Text
+              allowFontScaling={fontScaling}
+              onPress={replyToAuthor}
+              suppressHighlighting
+              numberOfLines={1}
+              style={[styles.author, { color: tagShown ? look.staff : look.author }, look.authorText]}
+            >
+              {name}
+            </Text>
+            {tagShown ? (
+              <View style={[styles.tag, { backgroundColor: look.staff }]}>
+                <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.staffTagText }, look.tagText]}>
+                  {tagShown}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          {/* An auction's bid and winner lines in the bidding green (Freckled Poppy's DEL-3012). */}
+          {line.kind === "winner" ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.bid }, look.wordsText]}>
+              {words}
+            </Text>
+          ) : line.kind === "bid" ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
+              {line.label}
+              <Text allowFontScaling={fontScaling} style={{ color: look.bid }}>
+                {line.amount}
+              </Text>
+              {comment.tipAmount ? ` · ${comment.tipAmount}` : ""}
+            </Text>
+          ) : (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
+              {words}
+            </Text>
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  if (!visible) return null;
+  const paneShown = !hidden && lines.length > 0;
+  // Nothing to hide over an empty pane; once put away, the button stays to bring it back.
+  const toggleShown = showToggle !== false && (lines.length > 0 || hidden);
+  if (!paneShown && !toggleShown) return null;
+
+  const maxHeight = Math.round((screenHeight * clamp(maxHeightPercent, 10, 40, DEFAULTS.maxHeightPercent)) / 100);
+  // As tall as the lines (a guess until they are measured), up to the cap: the list needs a height to
+  // know what to draw, and a pane of three lines mustn't take a quarter of the screen.
+  const paneHeight = Math.min(maxHeight, contentHeight ?? lines.length * ROW_GUESS);
+  const toggleInk = getThemeValue(colorOr(toggleTextColor, "colors.background"));
+  const toggleWords = hidden ? textOr(showLabel, DEFAULTS.showLabel) : textOr(hideLabel, DEFAULTS.hideLabel);
+
+  return (
+    <View pointerEvents="box-none" style={[styles.root, spacingStyle(spacing, SPACING)]}>
+      {paneShown ? (
+        <View style={{ height: paneHeight }}>
+          <FlashList
+            ref={list}
+            data={lines}
+            keyExtractor={(comment) => comment.id}
+            renderItem={renderLine}
+            extraData={renderLine}
+            showsVerticalScrollIndicator={false}
+            // A size of nothing (before any line is laid out) is no measure: it would close the pane.
+            onContentSizeChange={(_width, height) => {
+              if (height > 0) setContentHeight(height);
+            }}
+            maintainVisibleContentPosition={{
+              startRenderingFromBottom: true,
+              autoscrollToBottomThreshold: FOLLOW_WITHIN,
+              animateAutoScrollToBottom: !reduceMotion,
+            }}
+          />
+        </View>
+      ) : null}
+      {toggleShown ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={toggleWords}
+          accessibilityState={{ expanded: !hidden }}
+          hitSlop={TOGGLE_REACH}
+          onPress={onToggleHidden}
+          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(colorOr(toggleColor, "colors.text")) }, pressed && styles.pressed]}
+        >
+          <Ionicons name={hidden ? "chevron-up" : "chevron-down"} size={15} color={toggleInk} />
+          <Text allowFontScaling={fontScaling} style={[{ color: toggleInk }, text("body", { size: 13, weight: "600" })]}>
+            {toggleWords}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  // Old Amore's: 6 between the chat and its button.
+  root: { gap: 6 },
+  // FlashList places each line itself: the space between lines (6, old Amore's) is the cell's padding.
+  cell: { paddingVertical: 3, alignItems: "flex-start" },
+  ownCell: { alignItems: "flex-end" },
+  // Old Amore's bubble: at most 60% of the width.
+  bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  author: { flexShrink: 1 },
+  tag: { borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  toggle: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
+  pressed: { opacity: 0.7 },
+});

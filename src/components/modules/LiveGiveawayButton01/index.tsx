@@ -1,0 +1,597 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "@tiledev/react-native-performant-image";
+import type { TBoolean, TColor, TSpacing, TText } from "@tiledev/types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ToastHost, useTheme } from "@/core/providers";
+
+/** The prize on offer, as the sheet shows it. The screen builds it from the giveaway's record and the catalogue. */
+export interface LiveGiveawayPrize {
+  /** The prize's name on the giveaway ("Flutter Sleeve Tie-Front Blouse"). */
+  productName: string;
+  /** The one variant given away ("Navy / XL"), or null. */
+  variantTitle: string | null;
+  /** What it costs in the store, formatted ("$22.00"), struck through beside FREE. Null: not known yet. */
+  retailPrice: string | null;
+  /** The variant's photo, else the product's, else the giveaway's own thumbnail. */
+  imageUrl: string | null;
+  /** The product's description from the catalogue, as plain text. Null until the catalogue answers, or none. */
+  description: string | null;
+}
+
+export interface LiveGiveawayButton01Props {
+  llPath?: string;
+  /**
+   * The screen shows the nudge now: a giveaway is open and not drawn yet, on a show that is on air.
+   * Nothing renders otherwise (the sheet closes with it).
+   */
+  visible?: boolean;
+  /** The prize. Null while the giveaway's record is still on its way: the sheet shows the rest. */
+  prize?: LiveGiveawayPrize | null;
+  /** Entries so far (the host's count, its multiplier applied). Zero is a real state. */
+  entryCount?: number;
+  /** This shopper has entered: the sheet says so in place of the button. */
+  entered?: boolean;
+  /** The entry is on its way: the button gives way to a spinner. */
+  entering?: boolean;
+  /**
+   * Entering needs a signed-in shopper and this one isn't: Enter closes the sheet, then asks the screen
+   * to sign them in (`onSignInToEnter`).
+   */
+  signInToEnter?: boolean;
+  /** A signed-in shopper's name is still loading: Enter waits for it, so the entry carries a name. */
+  waitingForName?: boolean;
+  /** The room has no name for this signed-in shopper: the sheet asks for one ("Entering As:") above Enter. */
+  askForName?: boolean;
+  /** The longest name the room takes (the SDK's `MAX_VIEWER_NAME`). */
+  nameMaxLength?: number;
+  /** The last entry didn't go through: the sheet says so over the button, which can be tried again. */
+  entryFailed?: boolean;
+  /** The entry sheet, part of this tile (§6.2 rule 13). The screen decides when it is open. */
+  sheetVisible?: boolean;
+  /** The nudge: the screen opens the sheet. */
+  onOpenSheet?: () => void;
+  /** The sheet's close button, a tap on its backdrop, Android's back button, or Enter while signed out. */
+  onCloseSheet?: () => void;
+  /** Enter, signed in. With "Entering As:" it carries the name typed, trimmed. */
+  onEnter?: (name?: string) => void;
+  /** Enter while signed out, once the sheet has gone (a sign-in can't open over it): the screen signs the shopper in. */
+  onSignInToEnter?: () => void;
+
+  /** The nudge's word. */
+  nudgeLabel?: TText;
+  /** After the count, on the nudge and in the sheet. */
+  entriesLabel?: TText;
+  sheetTitle?: TText;
+  subtitle?: TText;
+  priceLabel?: TText;
+  freeLabel?: TText;
+  /** Before the variant on offer. */
+  variantLabel?: TText;
+  descriptionTitle?: TText;
+  enterLabel?: TText;
+  /** In place of the button once entered. */
+  enteredMessage?: TText;
+  /** Over the name field, when the room has no name for the shopper. */
+  nameTitle?: TText;
+  namePlaceholder?: TText;
+  /** Over the button when an entry didn't go through. */
+  entryFailedMessage?: TText;
+  /** For screen readers: the nudge. `{label}` and `{count}` become its word and the entries. */
+  nudgeAccessibilityLabel?: TText;
+  /** For screen readers: the sheet's close button and its backdrop. */
+  closeLabel?: TText;
+  /** For screen readers: the spinner while the entry is on its way. */
+  enteringLabel?: TText;
+
+  /** The prize's description, under it. */
+  showDescription?: TBoolean;
+
+  /** The nudge's fill. */
+  nudgeColor?: TColor;
+  /** The nudge's words and icon. */
+  nudgeTextColor?: TColor;
+  sheetColor?: TColor;
+  /** The sheet's words. */
+  textColor?: TColor;
+  /** The gifts beside the title, the Enter button and the "entered" message. */
+  accentColor?: TColor;
+  /** The Enter button's word. */
+  buttonTextColor?: TColor;
+  /** The panel behind the price and FREE. */
+  priceRowColor?: TColor;
+  /** Padding and margin around the nudge. Default: 10 above, flush with the screen's left edge (old Amore's). */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  // Old Amore's words (its Live screen's `live.giveaway.*` keys and the ui-kit's GiveawayNudge01 and
+  // GiveawaySheet01; "Entering As:" is its name sheet's title when Enter raised it).
+  nudgeLabel: "GIVEAWAY",
+  entriesLabel: "Entries",
+  sheetTitle: "Giveaway",
+  subtitle: "Join now for your chance to win big!",
+  priceLabel: "Price:",
+  freeLabel: "FREE",
+  variantLabel: "Winning:",
+  descriptionTitle: "About this prize",
+  enterLabel: "Enter Giveaway",
+  enteredMessage: "You're officially part of the giveaway, good luck!",
+  nameTitle: "Entering As:",
+  namePlaceholder: "Enter your name",
+  // New: old Amore said nothing when an entry failed, and Enter read as a dead button.
+  entryFailedMessage: "Couldn't enter the giveaway. Try again.",
+  nudgeAccessibilityLabel: "{label}, {count} entries",
+  closeLabel: "Close",
+  enteringLabel: "Entering the giveaway",
+};
+
+/** Old Amore's place for the nudge: under the product card, against the screen's left edge. */
+const SPACING: TSpacing = { marginTop: 10 };
+/** The prize's photo, beside the details (old Amore's: portrait, as the catalogue is clothing). */
+const PHOTO_WIDTH = 108;
+const PHOTO_HEIGHT = 135;
+/** The SDK's `MAX_VIEWER_NAME`, used when the screen doesn't pass it. */
+const NAME_MAX_LENGTH = 24;
+/** On iOS a sign-in can only open once the sheet has gone; if it never says so, this long. */
+const SHEET_CLOSE_WAIT_MS = 500;
+/** The sheet's close button: 32, reaching 6 more each way, so 44 to a finger. */
+const CLOSE_REACH = 6;
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+/** Words from the Live Layer, or the default when they're empty or not words. */
+const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
+const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+const fill = (template: string, words: Record<string, string>) =>
+  Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
+/** A count the SDK gave, as a whole number of 0 or more ("12" too: old Amore's drew nothing for it). */
+const wholeCount = (value: unknown) => Math.max(0, Math.round(Number(value) || 0));
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
+
+/**
+ * A giveaway on a live show (old Amore's `GiveawayNudge01` and `GiveawaySheet01`, as one tile): the
+ * pill against the screen's left edge while the host runs a giveaway, with the count of entries, and
+ * its entry sheet (part of this tile, §6.2 rule 13): the prize's photo, name, variant and price struck
+ * through beside FREE, its description, the entries, and Enter Giveaway.
+ *
+ * - **The pill slides in once** from the edge, and then holds still while the count changes; with
+ *   reduce motion on it is simply there.
+ * - **Entering needs a signed-in shopper** (Freckled Poppy's rule): signed out, Enter closes the sheet
+ *   and hands over to the screen's sign-in only once the sheet has gone (Freckled Poppy's ENG-583: a
+ *   sign-in can't open over a sheet still on screen). The screen reopens the sheet afterwards.
+ * - **The entry carries a name:** while a signed-in shopper's name loads, Enter waits; when the room
+ *   has none, the sheet asks for one ("Entering As:", old Amore's) and Enter carries it.
+ * - Once entered, the button gives way to "You're officially part of the giveaway, good luck!"; an
+ *   entry that didn't go through says so, read out, and Enter can be tried again.
+ * - Fixed from old Amore's: a close button beside the title (the sheet is modal to a screen reader),
+ *   the spinner beside the button rather than inside it, and an entry count that arrives as words.
+ */
+export default function LiveGiveawayButton01({
+  visible = true,
+  prize = null,
+  entryCount = 0,
+  entered = false,
+  entering = false,
+  signInToEnter = false,
+  waitingForName = false,
+  askForName = false,
+  nameMaxLength = NAME_MAX_LENGTH,
+  entryFailed = false,
+  sheetVisible = false,
+  onOpenSheet,
+  onCloseSheet,
+  onEnter,
+  onSignInToEnter,
+  nudgeLabel = DEFAULTS.nudgeLabel,
+  entriesLabel = DEFAULTS.entriesLabel,
+  sheetTitle = DEFAULTS.sheetTitle,
+  subtitle = DEFAULTS.subtitle,
+  priceLabel = DEFAULTS.priceLabel,
+  freeLabel = DEFAULTS.freeLabel,
+  variantLabel = DEFAULTS.variantLabel,
+  descriptionTitle = DEFAULTS.descriptionTitle,
+  enterLabel = DEFAULTS.enterLabel,
+  enteredMessage = DEFAULTS.enteredMessage,
+  nameTitle = DEFAULTS.nameTitle,
+  namePlaceholder = DEFAULTS.namePlaceholder,
+  entryFailedMessage = DEFAULTS.entryFailedMessage,
+  nudgeAccessibilityLabel = DEFAULTS.nudgeAccessibilityLabel,
+  closeLabel = DEFAULTS.closeLabel,
+  enteringLabel = DEFAULTS.enteringLabel,
+  showDescription = true,
+  nudgeColor = "colors.primary",
+  nudgeTextColor = "colors.onPrimary",
+  sheetColor = "colors.background",
+  textColor = "colors.text",
+  accentColor = "colors.primary",
+  buttonTextColor = "colors.onPrimary",
+  priceRowColor = "colors.surface",
+  spacing,
+}: LiveGiveawayButton01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReduceMotion();
+
+  // ─── The pill slides in once per giveaway ──────────────────────────────────────────────────────
+  // From just past the screen's left edge. The tile stays on the screen between giveaways, so the
+  // next one slides in again; a count changing never restarts it.
+  const slide = useRef(new Animated.Value(-Dimensions.get("window").width)).current;
+  const slidIn = useRef(false);
+  useEffect(() => {
+    if (!visible) {
+      slidIn.current = false;
+      slide.setValue(-Dimensions.get("window").width);
+      return;
+    }
+    if (slidIn.current) return;
+    slidIn.current = true;
+    if (reduceMotion) {
+      slide.setValue(0);
+      return;
+    }
+    const spring = Animated.spring(slide, { toValue: 0, friction: 8, tension: 60, useNativeDriver: Platform.OS !== "web" });
+    spring.start();
+    // Stopped part way (reduce motion turned on, the tile leaving): the pill is put in its place.
+    return () => {
+      spring.stop();
+      slide.setValue(0);
+    };
+  }, [visible, reduceMotion, slide]);
+
+  // ─── The name typed for "Entering As:" ─────────────────────────────────────────────────────────
+  const [typedName, setTypedName] = useState("");
+  // Empty at every opening: a name abandoned last time shouldn't be sitting there.
+  useEffect(() => {
+    if (sheetVisible) setTypedName("");
+  }, [sheetVisible]);
+
+  // ─── Signing in once the sheet has gone ────────────────────────────────────────────────────────
+  const afterClose = useRef<(() => void) | null>(null);
+  const closeWait = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runAfterClose = useCallback(() => {
+    if (closeWait.current) clearTimeout(closeWait.current);
+    closeWait.current = null;
+    const action = afterClose.current;
+    afterClose.current = null;
+    action?.();
+  }, []);
+  const latest = useRef({ onCloseSheet, onSignInToEnter });
+  latest.current = { onCloseSheet, onSignInToEnter };
+  const closeThenSignIn = useCallback(() => {
+    afterClose.current = () => latest.current.onSignInToEnter?.();
+    latest.current.onCloseSheet?.();
+    // iOS says when the sheet has gone (`onDismiss`); elsewhere it is gone with the next frame.
+    if (Platform.OS === "ios") closeWait.current = setTimeout(runAfterClose, SHEET_CLOSE_WAIT_MS);
+    else runAfterClose();
+  }, [runAfterClose]);
+  useEffect(
+    () => () => {
+      if (closeWait.current) clearTimeout(closeWait.current);
+    },
+    [],
+  );
+
+  // ─── An entry that didn't go through is read out ───────────────────────────────────────────────
+  // Android reads it through its live region; iOS has no live regions, and React Native gives the
+  // alert role no meaning there, so VoiceOver is told directly.
+  const failedWords = wordsOr(entryFailedMessage, DEFAULTS.entryFailedMessage);
+  const failureShown = visible && sheetVisible && entryFailed && !entered && !entering;
+  useEffect(() => {
+    if (failureShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(failedWords);
+  }, [failureShown, failedWords]);
+
+  if (!visible) return null;
+
+  const label = wordsOr(nudgeLabel, DEFAULTS.nudgeLabel);
+  const entries = wordsOr(entriesLabel, DEFAULTS.entriesLabel);
+  const count = wholeCount(entryCount);
+  const onNudge = getThemeValue(colorOr(nudgeTextColor, "colors.onPrimary"));
+  const ink = getThemeValue(colorOr(textColor, "colors.text"));
+  const accent = getThemeValue(colorOr(accentColor, "colors.primary"));
+  const onButton = getThemeValue(colorOr(buttonTextColor, "colors.onPrimary"));
+  const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
+  const nameReady = typedName.trim().length > 0;
+  const canEnter = !waitingForName && (!askForName || signInToEnter || nameReady);
+  const enter = () => {
+    if (!canEnter) return;
+    if (signInToEnter) closeThenSignIn();
+    else onEnter?.(askForName ? typedName.trim() : undefined);
+  };
+  const description = typeof prize?.description === "string" ? prize.description.trim() : "";
+
+  return (
+    <View style={[styles.root, spacingStyle(spacing, SPACING)]}>
+      <Animated.View style={{ transform: [{ translateX: slide }] }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={fill(wordsOr(nudgeAccessibilityLabel, DEFAULTS.nudgeAccessibilityLabel), { label, count: String(count) })}
+          onPress={onOpenSheet}
+          style={({ pressed }) => [styles.nudge, { backgroundColor: getThemeValue(colorOr(nudgeColor, "colors.primary")) }, pressed && styles.nudgePressed]}
+        >
+          <Ionicons name="gift-outline" size={22} color={onNudge} />
+          <View>
+            <Text allowFontScaling={fontScaling} style={[{ color: onNudge }, text("body", { size: 12, weight: "700" })]}>
+              {label}
+            </Text>
+            <View style={styles.countRow}>
+              <Text allowFontScaling={fontScaling} style={[{ color: onNudge }, text("body", { size: 12, weight: "700" })]}>
+                {count}
+              </Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: onNudge }, text("body", { size: 10, weight: "600" })]}>
+                {entries}
+              </Text>
+            </View>
+          </View>
+        </Pressable>
+      </Animated.View>
+
+      <Modal
+        visible={sheetVisible}
+        transparent
+        animationType={reduceMotion ? "none" : "slide"}
+        onRequestClose={() => onCloseSheet?.()}
+        onDismiss={runAfterClose}
+        statusBarTranslucent
+      >
+        {/* A Modal is a window of its own, which the app's keyboard handling doesn't reach: this lifts the
+            sheet above the keyboard when "Entering As:" asks for a name. */}
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          <View style={styles.sheetRoot}>
+            {/* The backdrop is beside the sheet, never around it, so each control stays reachable. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={close}
+              onPress={onCloseSheet}
+              style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            />
+            <View
+              accessibilityViewIsModal
+              style={[styles.sheet, { backgroundColor: getThemeValue(colorOr(sheetColor, "colors.background")), paddingBottom: insets.bottom }]}
+            >
+              <View style={styles.titleRow}>
+                <Ionicons name="gift" size={20} color={accent} />
+                <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: ink }, text("heading", { size: 16, weight: "700" })]}>
+                  {wordsOr(sheetTitle, DEFAULTS.sheetTitle)}
+                </Text>
+                <Ionicons name="gift" size={20} color={accent} />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={close}
+                hitSlop={CLOSE_REACH}
+                onPress={onCloseSheet}
+                style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+              >
+                <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+              </Pressable>
+              <Text allowFontScaling={fontScaling} style={[styles.subtitle, { color: ink }, text("body", { size: 13 })]}>
+                {wordsOr(subtitle, DEFAULTS.subtitle)}
+              </Text>
+
+              {/* The details scroll; the entries and the button below them stay put, so a long
+                  description never pushes Enter off the screen. */}
+              <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
+                {prize ? (
+                  <View style={styles.prize}>
+                    <View style={[styles.photo, { backgroundColor: getThemeValue(colorOr(sheetColor, "colors.background")) }]}>
+                      {prize.imageUrl ? <Image source={{ uri: prize.imageUrl }} style={styles.photoImage} resizeMode="cover" transition={0} /> : null}
+                    </View>
+                    <View style={styles.prizeWords}>
+                      <Text allowFontScaling={fontScaling} numberOfLines={3} style={[{ color: ink }, text("body", { size: 16, weight: "700", lineHeight: 21 })]}>
+                        {prize.productName}
+                      </Text>
+                      {prize.variantTitle ? (
+                        <View style={styles.variantRow}>
+                          <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 13 })]}>
+                            {wordsOr(variantLabel, DEFAULTS.variantLabel)}
+                          </Text>
+                          <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 14, weight: "600" })]}>
+                            {prize.variantTitle}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {/* The store's price struck through beside FREE: together they are the point. */}
+                      <View style={[styles.priceRow, { backgroundColor: getThemeValue(colorOr(priceRowColor, "colors.surface")) }]}>
+                        <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 12 })]}>
+                          {wordsOr(priceLabel, DEFAULTS.priceLabel)}
+                        </Text>
+                        {prize.retailPrice ? (
+                          <Text allowFontScaling={fontScaling} style={[styles.strike, { color: ink }, text("body", { size: 13 })]}>
+                            {prize.retailPrice}
+                          </Text>
+                        ) : null}
+                        <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 15, weight: "700" })]}>
+                          {wordsOr(freeLabel, DEFAULTS.freeLabel)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                ) : null}
+                {/* Only once the catalogue has answered, and only with words: a heading over nothing reads as a failed load. */}
+                {showDescription !== false && description ? (
+                  <View style={styles.description}>
+                    <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: ink }, text("body", { size: 14, weight: "700" })]}>
+                      {wordsOr(descriptionTitle, DEFAULTS.descriptionTitle)}
+                    </Text>
+                    <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 14, lineHeight: 20 })]}>
+                      {description}
+                    </Text>
+                  </View>
+                ) : null}
+              </ScrollView>
+
+              <View style={styles.entriesRow}>
+                <Ionicons name="people-outline" size={16} color={ink} />
+                <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 13, weight: "600" })]}>
+                  {count}
+                </Text>
+                <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 13 })]}>
+                  {entries}
+                </Text>
+              </View>
+
+              {entered ? (
+                <Text allowFontScaling={fontScaling} style={[styles.enteredMessage, { color: accent }, text("body", { size: 14, weight: "600" })]}>
+                  {wordsOr(enteredMessage, DEFAULTS.enteredMessage)}
+                </Text>
+              ) : (
+                <View style={styles.action}>
+                  {askForName && !signInToEnter ? (
+                    <View style={styles.nameBlock}>
+                      <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 14, weight: "700" })]}>
+                        {wordsOr(nameTitle, DEFAULTS.nameTitle)}
+                      </Text>
+                      <TextInput
+                        allowFontScaling={fontScaling}
+                        value={typedName}
+                        onChangeText={setTypedName}
+                        placeholder={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
+                        placeholderTextColor={getThemeValue("colors.muted")}
+                        accessibilityLabel={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
+                        autoCapitalize="words"
+                        autoCorrect={false}
+                        editable={!entering}
+                        maxLength={Math.max(1, Math.round(Number(nameMaxLength) || NAME_MAX_LENGTH))}
+                        returnKeyType="done"
+                        onSubmitEditing={enter}
+                        style={[styles.nameField, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })]}
+                      />
+                    </View>
+                  ) : null}
+                  {failureShown ? (
+                    <Text
+                      allowFontScaling={fontScaling}
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={[styles.failed, { color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                    >
+                      {failedWords}
+                    </Text>
+                  ) : null}
+                  {/* While the entry is on its way the button gives way to its spinner: a spinner inside a
+                      button would be a control inside a control, which a screen reader reads as one. */}
+                  {entering ? (
+                    <View style={[styles.enterButton, { backgroundColor: accent }]}>
+                      <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={wordsOr(enteringLabel, DEFAULTS.enteringLabel)} color={onButton} />
+                    </View>
+                  ) : (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={wordsOr(enterLabel, DEFAULTS.enterLabel)}
+                      accessibilityState={{ disabled: !canEnter }}
+                      disabled={!canEnter}
+                      onPress={enter}
+                      style={({ pressed }) => [styles.enterButton, { backgroundColor: accent, opacity: canEnter ? (pressed ? 0.85 : 1) : 0.4 }]}
+                    >
+                      <Text allowFontScaling={fontScaling} style={[{ color: onButton }, text("body", { size: 15, weight: "600" })]}>
+                        {wordsOr(enterLabel, DEFAULTS.enterLabel)}
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+        {/* The sheet's own toast surface: a Modal draws above the app's. */}
+        <ToastHost />
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { alignSelf: "flex-start" },
+  // Old Amore's pill: square on the left, against the edge it slid in from, rounded on the right; more
+  // room on the left, the only gap between the screen's edge and the icon.
+  nudge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderTopRightRadius: 12,
+    borderBottomRightRadius: 12,
+    paddingVertical: 10,
+    paddingLeft: 16,
+    paddingRight: 10,
+  },
+  nudgePressed: { opacity: 0.9 },
+  countRow: { flexDirection: "row", alignItems: "baseline", gap: 3 },
+  fill: { flex: 1 },
+  sheetRoot: { flex: 1, justifyContent: "flex-end" },
+  // Old Amore's sheet: 16 corners, 18 above the title, at most 82% of the screen, the details scrolling inside.
+  sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingTop: 18, maxHeight: "82%" },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  title: { letterSpacing: 0.5 },
+  close: { position: "absolute", top: 12, right: 16, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  subtitle: { marginTop: 4, textAlign: "center", paddingHorizontal: 56 },
+  scroll: { flexShrink: 1 },
+  scrollBody: { paddingHorizontal: 18, paddingTop: 16, gap: 12 },
+  prize: { flexDirection: "row", gap: 14 },
+  photo: { width: PHOTO_WIDTH, height: PHOTO_HEIGHT, flexShrink: 0, overflow: "hidden", borderRadius: 10 },
+  photoImage: { width: "100%", height: "100%" },
+  prizeWords: { flex: 1, gap: 8 },
+  variantRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  strike: { textDecorationLine: "line-through" },
+  description: { gap: 8, paddingTop: 4 },
+  entriesRow: { marginTop: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  action: { marginTop: 14, marginBottom: 16, marginHorizontal: 18, gap: 10 },
+  nameBlock: { gap: 8 },
+  nameField: { height: 52, borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 0 },
+  failed: { textAlign: "center" },
+  enterButton: { height: 48, alignItems: "center", justifyContent: "center", borderRadius: 9999 },
+  enteredMessage: { marginHorizontal: 24, marginTop: 14, marginBottom: 20, textAlign: "center" },
+  pressed: { opacity: 0.7 },
+});

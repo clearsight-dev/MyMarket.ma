@@ -1,0 +1,54 @@
+{
+  "name": "LiveSoldChips01",
+  "description": "The sales the host closes on a live show, as chips over the video that go away on their own.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "chips": {
+      "label": "Just Sold",
+      "basic": [
+        {
+          "prop": "soldWithLotLabel",
+          "label": "Sale With a Lot Number ({lotNumber})",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "countLabel",
+          "label": "Sale Without a Lot Number ({quantity} = how many)",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "style": [
+        {
+          "prop": "chipColor",
+          "label": "Chip Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color (the product's name at 75%)",
+          "type": "color"
+        },
+        {
+          "prop": "countColor",
+          "label": "Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

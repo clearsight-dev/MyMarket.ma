@@ -1,0 +1,316 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { fixtures, startedAgo, THREE_HOURS, TWELVE_HOURS, TWELVE_MINUTES, TWO_HOURS } from "./fixtures";
+import LiveHeader01 from "./index";
+
+const button = (name: string) => screen.getByRole("button", { name });
+/** The tile's row. */
+const row = () => drawnByTile()[0] as HostElement;
+/** The row's pieces, in order. */
+const pieces = () => row().children.filter((child): child is HostElement => typeof child !== "string");
+/** The cart count's badge: the view holding the count's text. */
+const badgeOf = (cart: HostElement) => within(cart).getByText(/^\d+\+?$/).parent as HostElement;
+/** The view a piece of words sits in. */
+const pillOf = (words: string) => screen.getByText(words).parent as HostElement;
+/** Any clock in the pill ("00:12:23"). */
+const ANY_CLOCK = /^\d\d:\d\d:\d\d$/;
+const wait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+/** An element's own style, flattened. */
+const styleOf = (element: HostElement) => Object.assign({}, ...[element.props.style].flat(Infinity).filter(Boolean));
+
+describe("LiveHeader01", () => {
+  test("on air: back, the LIVE pill with the clock, how many are watching, sound, picture-in-picture and the cart", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.playing} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(screen.getByText("00:12:23")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Live for 00:12:23")).toBeOnTheScreen();
+    expect(screen.getByText("48")).toBeOnTheScreen();
+    expect(screen.getByLabelText("48 watching")).toBeOnTheScreen();
+    expect(screen.getAllByRole("button").map((control) => control.props.accessibilityLabel)).toEqual([
+      "Minimise live stream",
+      "Mute stream",
+      "Shrink to mini player",
+      "Cart",
+    ]);
+    expect(screen.getByTestId("icon:arrow-back")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:volume-high")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:picture-in-picture-alt")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
+  });
+
+  test("old Amore's look: a plain back arrow, LIVE dark and the clock light in one pill, dark round buttons, a light cart", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.withCart} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    const ink = THEME.colors.text.light;
+    const light = THEME.colors.background.light;
+    // Back is the arrow alone: no circle.
+    expect(styleOf(button("Minimise live stream")).backgroundColor).toBeUndefined();
+    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", light);
+    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("size", 26);
+    // One pill: the LIVE half inside the clock's.
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: ink });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: light, fontSize: 13, fontWeight: "700" });
+    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: light });
+    expect(pillOf("LIVE").parent).toBe(pillOf("00:12:23"));
+    expect(screen.getByText("00:12:23")).toHaveStyle({ color: ink, fontSize: 13, fontWeight: "500" });
+    expect(pillOf("48")).toHaveStyle({ backgroundColor: ink });
+    expect(screen.getByText("48")).toHaveStyle({ color: light });
+    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: ink });
+    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", light);
+    expect(button("Shrink to mini player")).toHaveStyle({ width: 30, height: 30, backgroundColor: ink });
+    expect(button("Cart, 3")).toHaveStyle({ width: 36, height: 36, backgroundColor: light, marginLeft: "auto" });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", ink);
+    expect(badgeOf(button("Cart, 3"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("3")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(row()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, paddingRight: 12, gap: 8 });
+  });
+
+  test("every button calls the screen", async () => {
+    const onBack = jest.fn();
+    const onToggleMute = jest.fn();
+    const onPip = jest.fn();
+    const onCart = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveHeader01 {...fixtures.playing} onBack={onBack} onToggleMute={onToggleMute} onPip={onPip} onCart={onCart} />);
+    await user.press(button("Minimise live stream"));
+    await user.press(button("Mute stream"));
+    await user.press(button("Shrink to mini player"));
+    await user.press(button("Cart"));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onToggleMute).toHaveBeenCalledTimes(1);
+    expect(onPip).toHaveBeenCalledTimes(1);
+    expect(onCart).toHaveBeenCalledTimes(1);
+  });
+
+  test("muted: the button offers the sound back, with the muted speaker", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.muted} />);
+    expect(button("Unmute stream")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:volume-mute")).toBeOnTheScreen();
+  });
+
+  test("joining: back closes the show, there is nothing to shrink, and no viewer count yet", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.connecting} />);
+    expect(button("Close live stream")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Shrink to mini player" })).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText(/watching/)).not.toBeOnTheScreen();
+    expect(screen.getByText("00:00:00")).toBeOnTheScreen();
+  });
+
+  test("ended: no LIVE pill, clock or viewer count, nothing to silence or shrink; back closes and the cart stays", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.ended} />);
+    expect(screen.queryByText("LIVE")).not.toBeOnTheScreen();
+    expect(screen.queryByText(ANY_CLOCK)).not.toBeOnTheScreen();
+    expect(screen.queryByText("48")).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button").map((control) => control.props.accessibilityLabel)).toEqual(["Close live stream", "Cart, 2"]);
+    expect(pieces()).toHaveLength(2);
+  });
+
+  test("the clock counts hours, and a big audience is shortened", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.longShow} startedAt={startedAgo(TWO_HOURS)} />);
+    expect(screen.getByText("02:05:09")).toBeOnTheScreen();
+    expect(screen.getByText("1.2k")).toBeOnTheScreen();
+    expect(screen.getByLabelText("1240 watching")).toBeOnTheScreen();
+    await renderTile(<LiveHeader01 {...fixtures.hugeAudience} />);
+    expect(screen.getByText("1.5M")).toBeOnTheScreen();
+  });
+
+  test("the cart's count is on its badge, and read with the button; over 99 it says 99+", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.withCart} />);
+    expect(button("Cart, 3")).toHaveTextContent("3");
+    await renderTile(<LiveHeader01 {...fixtures.fullCart} />);
+    expect(button("Cart, 150")).toHaveTextContent("99+");
+  });
+
+  test("each piece can be turned off; back always stays", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.extrasHidden} />);
+    expect(screen.queryByText("LIVE")).not.toBeOnTheScreen();
+    expect(screen.queryByText(ANY_CLOCK)).not.toBeOnTheScreen();
+    expect(screen.queryByText("48")).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button").map((control) => control.props.accessibilityLabel)).toEqual(["Close live stream"]);
+  });
+
+  test("the clock alone is the light pill; LIVE alone is the dark one", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.clockOnly} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    expect(screen.queryByText("LIVE")).not.toBeOnTheScreen();
+    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    await renderTile(<LiveHeader01 {...fixtures.liveOnly} />);
+    expect(screen.queryByText(ANY_CLOCK)).not.toBeOnTheScreen();
+    expect(pillOf("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+  });
+
+  test("renders nothing when the screen hides it", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("takes its words and icons from the Live Layer", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.relabelled} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    expect(screen.getByText("ON AIR")).toBeOnTheScreen();
+    expect(screen.getByText("1.2K")).toBeOnTheScreen();
+    expect(screen.getByLabelText("1240 people watching")).toBeOnTheScreen();
+    expect(screen.getByLabelText("On air for 00:12:23")).toBeOnTheScreen();
+    expect(button("Keep watching small")).toBeOnTheScreen();
+    expect(button("Sound off")).toBeOnTheScreen();
+    expect(button("Mini player")).toBeOnTheScreen();
+    expect(button("Bag, 2")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:chevron-down")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:albums-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:bag-outline")).toBeOnTheScreen();
+    await renderTile(<LiveHeader01 {...fixtures.relabelled} backShrinks={false} muted />);
+    expect(button("Leave the show")).toBeOnTheScreen();
+    expect(button("Sound on")).toBeOnTheScreen();
+  });
+
+  test("every cleared word falls back to its default, so every button keeps a name", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.wordsCleared} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(screen.getByText("1.2k")).toBeOnTheScreen();
+    expect(screen.getByLabelText("1240 watching")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Live for 00:12:23")).toBeOnTheScreen();
+    expect(button("Minimise live stream")).toBeOnTheScreen();
+    expect(button("Mute stream")).toBeOnTheScreen();
+    expect(button("Shrink to mini player")).toBeOnTheScreen();
+    expect(button("Cart, 2")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:arrow-back")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:picture-in-picture-alt")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
+    await renderTile(<LiveHeader01 {...fixtures.wordsCleared} backShrinks={false} muted />);
+    expect(button("Close live stream")).toBeOnTheScreen();
+    expect(button("Unmute stream")).toBeOnTheScreen();
+  });
+
+  test("takes its look from the Live Layer, theme tokens included", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.restyled} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    expect(button("Mute stream")).toHaveStyle({ width: 36, height: 36, backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", "#FFF8E1");
+    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", "#FFF8E1");
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: "#B3261E" });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: "#FFF8E1" });
+    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(screen.getByText("00:12:23")).toHaveStyle({ color: "#2E7D32" });
+    expect(pillOf("48")).toHaveStyle({ backgroundColor: "#00000099" });
+    expect(screen.getByText("48")).toHaveStyle({ color: "#FFF8E1" });
+    expect(button("Cart, 4")).toHaveStyle({ width: 44, height: 44, backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", "#FFF8E1");
+    expect(badgeOf(button("Cart, 4"))).toHaveStyle({ backgroundColor: "#2E7D32" });
+    expect(screen.getByText("4")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(row()).toHaveStyle({ paddingTop: 16, paddingLeft: 20, paddingRight: 12 });
+  });
+
+  test("a bad publish still renders, with the defaults where the values were bad", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.badLiveLayerValues} startedAt={startedAgo(TWELVE_MINUTES)} />);
+    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: THEME.colors.text.light });
+    expect(button("Cart, 5")).toHaveStyle({ width: 36, height: 36 });
+    expect(screen.getByTestId("icon:arrow-back")).toBeOnTheScreen();
+    // Not a switch's value: the button stays.
+    expect(button("Shrink to mini player")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:picture-in-picture-alt")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(badgeOf(button("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(row()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, marginBottom: 6 });
+  });
+
+  test("the clock is the header's own: it counts up from when the show started, a second at a time", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.playing} startedAt={startedAgo(TWELVE_MINUTES - 400)} />);
+    expect(screen.getByText("00:12:22")).toBeOnTheScreen();
+    await wait(1_000);
+    expect(screen.getByText("00:12:23")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Live for 00:12:23")).toBeOnTheScreen();
+  });
+
+  test("counts and times that aren't numbers: a clock at zero, no viewer pill, no badge", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.badCounts} />);
+    expect(screen.getByText("00:00:00")).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/watching/)).not.toBeOnTheScreen();
+    expect(button("Cart")).toHaveTextContent("");
+  });
+
+  test("button sizes out of range are held to the largest and the smallest", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.buttonTooBig} />);
+    expect(button("Mute stream")).toHaveStyle({ width: 40, height: 40 });
+    expect(button("Cart")).toHaveStyle({ width: 48, height: 48 });
+    await renderTile(<LiveHeader01 {...fixtures.buttonTooSmall} />);
+    expect(button("Mute stream")).toHaveStyle({ width: 26, height: 26 });
+    expect(button("Cart, 1")).toHaveStyle({ width: 30, height: 30 });
+  });
+});
+
+describe("LiveHeader01, one row with LIVE always whole", () => {
+  test("old Amore's screenshot: one row, in its order (the two-row header is gone)", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.onTheIPhone} startedAt={startedAgo(THREE_HOURS)} />);
+    const [back, status, sound, pip, cart] = pieces();
+    expect(pieces()).toHaveLength(5);
+    expect(row()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(back.props.accessibilityLabel).toBe("Minimise live stream");
+    expect(within(status).getByText("LIVE")).toBeOnTheScreen();
+    expect(within(status).getByText("03:21:28")).toBeOnTheScreen();
+    expect(within(status).getByLabelText("16 watching")).toBeOnTheScreen();
+    expect(within(status).queryAllByRole("button")).toHaveLength(0);
+    expect(sound.props.accessibilityLabel).toBe("Mute stream");
+    expect(pip.props.accessibilityLabel).toBe("Shrink to mini player");
+    expect(cart.props.accessibilityLabel).toBe("Cart, 1");
+  });
+
+  test("nothing squeezes LIVE: the viewer count moves under it whole, and LIVE shortens only past the room left", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.onTheIPhone} startedAt={startedAgo(THREE_HOURS)} />);
+    const [, status] = pieces();
+    // The pills are the one part that gives way, by wrapping, never by cutting a number.
+    expect(status).toHaveStyle({ flexDirection: "row", flexWrap: "wrap", flexShrink: 1 });
+    expect(pillOf("03:21:28")).toHaveStyle({ maxWidth: "100%" });
+    expect(screen.getByText("03:21:28")).toHaveStyle({ flexShrink: 0 });
+    expect(pillOf("16")).toHaveStyle({ flexShrink: 0 });
+    // Every button keeps its size.
+    for (const control of screen.getAllByRole("button")) expect(styleOf(control).flexShrink ?? 0).toBe(0);
+  });
+
+  test("the widest it gets keeps every word whole: a long LIVE word, hours on the clock, a huge audience, a full cart", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.widest} startedAt={startedAgo(TWELVE_HOURS)} />);
+    const [, status] = pieces();
+    expect(within(status).getByText("LIVE AUCTION")).toBeOnTheScreen();
+    expect(within(status).getByText("12:34:56")).toBeOnTheScreen();
+    expect(within(status).getByText("1.5M")).toBeOnTheScreen();
+    expect(button("Cart, 150")).toHaveTextContent("99+");
+  });
+
+  test("every button is 44 points to a finger, inside the row, and two never claim the same spot", async () => {
+    for (const props of [fixtures.onTheIPhone, fixtures.buttonTooSmall, fixtures.pillsOff, fixtures.ended, fixtures.widest]) {
+      await renderTile(<LiveHeader01 {...props} />);
+      const buttons = screen.getAllByRole("button");
+      const rowHeight = styleOf(row()).minHeight as number;
+      const gap = styleOf(row()).gap as number;
+      buttons.forEach((control, index) => {
+        const { width, height } = styleOf(control);
+        const reach = control.props.hitSlop as { top: number; bottom: number; left: number; right: number };
+        expect(width + reach.left + reach.right).toBeGreaterThanOrEqual(44);
+        expect(height + reach.top + reach.bottom).toBeGreaterThanOrEqual(44);
+        // Inside the row (44 tall, or as tall as its largest button): a reach past the parent's edge takes no touches.
+        expect(height + reach.top + reach.bottom).toBeLessThanOrEqual(Math.max(rowHeight, height));
+        // Side by side (sound and picture-in-picture, or back beside sound), two reaches fit in the gap.
+        // The cart is pushed right by its own margin: the free space before it takes the reach toward it.
+        const next = buttons[index + 1];
+        if (next && styleOf(next).marginLeft !== "auto" && pieces().indexOf(next) === pieces().indexOf(control) + 1) {
+          const nextReach = next.props.hitSlop as { left: number };
+          expect(reach.right + nextReach.left).toBeLessThanOrEqual(gap + ((styleOf(control).marginRight as number | undefined) ?? 0));
+        }
+      });
+    }
+  });
+
+  test("ended, or every pill switched off: no pills, the buttons in one row", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.ended} />);
+    expect(pieces().map((piece) => piece.props.accessibilityLabel)).toEqual(["Close live stream", "Cart, 2"]);
+    await renderTile(<LiveHeader01 {...fixtures.pillsOff} />);
+    expect(pieces().map((piece) => piece.props.accessibilityLabel)).toEqual(["Minimise live stream", "Mute stream", "Shrink to mini player", "Cart, 1"]);
+  });
+
+  test("a bad publish or cleared words still say LIVE", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.badLiveLayerValues} />);
+    expect(within(pieces()[1]).getByText("LIVE")).toBeOnTheScreen();
+    await renderTile(<LiveHeader01 {...fixtures.wordsCleared} />);
+    expect(within(pieces()[1]).getByText("LIVE")).toBeOnTheScreen();
+  });
+});

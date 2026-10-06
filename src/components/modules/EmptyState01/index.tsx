@@ -1,0 +1,151 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export interface EmptyState01Props {
+  llPath?: string;
+  /** The screen shows this state now. Nothing renders otherwise. */
+  visible?: boolean;
+  onAction?: () => void;
+
+  /** An Ionicons name, in the tinted circle. An unknown name falls back to the default. */
+  icon?: TText;
+  title?: TText;
+  message?: TText;
+  /** A button under the message. None without a label. */
+  actionLabel?: TText;
+  /**
+   * Fill the space it's given and centre in it (a whole-screen state), or sit at the top (a header
+   * above other content, like search's no-match over its fallback products).
+   */
+  fill?: TBoolean;
+  /** `bold`: 17.5 pt bold. `display`: 30 pt regular, the search page's large heading. */
+  titleStyle?: TEnum<"bold" | "display">;
+
+  circleColor?: TColor;
+  iconColor?: TColor;
+  /** Circle size, 80–200. */
+  circleSize?: TNumber;
+  /** Icon size, 24–96. */
+  iconSize?: TNumber;
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+  messageColor?: TColor;
+  messageTypography?: TTypography;
+  buttonColor?: TColor;
+  buttonTextColor?: TColor;
+  /** Button corner radius, 0–24. */
+  buttonRadius?: TNumber;
+  /** Padding and margin. Default: 24 at the sides; at the top, 64 above and 24 below. */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = { icon: "cube-outline", title: "", message: "" };
+
+const SPACING: TSpacing = { paddingRight: 24, paddingLeft: 24 };
+const SPACING_TOP: TSpacing = { paddingTop: 64, paddingRight: 24, paddingBottom: 24, paddingLeft: 24 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/**
+ * An icon in a tinted circle, a title, a message and an optional button: a list or page with nothing to
+ * show. With no words at all it still draws its icon (decided 2026-10-04, Head of Engineering).
+ */
+export default function EmptyState01({
+  visible = true,
+  onAction,
+  icon = DEFAULTS.icon,
+  title = DEFAULTS.title,
+  message = DEFAULTS.message,
+  actionLabel,
+  fill = true,
+  titleStyle = "bold",
+  circleColor = "colors.surface",
+  iconColor = "colors.emptyIcon",
+  circleSize,
+  iconSize,
+  titleColor = "colors.text",
+  titleTypography,
+  messageColor = "colors.muted",
+  messageTypography,
+  buttonColor = "colors.primary",
+  buttonTextColor = "colors.onPrimary",
+  buttonRadius,
+  spacing,
+}: EmptyState01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  if (!visible) return null;
+  const circle = clamp(circleSize, 80, 200, 134);
+  const iconName = (typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName;
+  const titleBase =
+    titleStyle === "display"
+      ? text("display", { size: 30, weight: "400", lineHeight: 36 }, titleTypography)
+      : text("heading", { size: 17.5, weight: "700" }, titleTypography);
+
+  return (
+    <View style={[fill ? styles.fill : null, styles.block, spacingStyle(spacing, fill ? SPACING : SPACING_TOP)]}>
+      <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor) }]}>
+        <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor)} />
+      </View>
+      {title ? (
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: getThemeValue(titleColor) }, titleBase]}>
+          {title}
+        </Text>
+      ) : null}
+      {message ? (
+        <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor) }, text("body", { size: 14, lineHeight: 22 }, messageTypography)]}>
+          {message}
+        </Text>
+      ) : null}
+      {actionLabel ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+          onPress={onAction}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: getThemeValue(buttonColor), borderRadius: clamp(buttonRadius, 0, 24, 8) },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1, justifyContent: "center" },
+  block: { alignItems: "center" },
+  circle: { alignItems: "center", justifyContent: "center" },
+  title: { marginTop: 24, textAlign: "center" },
+  message: { marginTop: 10, textAlign: "center" },
+  button: { marginTop: 28, width: "100%", maxWidth: 340, height: 46, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.8 },
+});

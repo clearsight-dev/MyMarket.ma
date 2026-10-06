@@ -1,0 +1,151 @@
+{
+  "name": "LivePollButton01",
+  "description": "The host's poll on a live show, as a chip with the votes so far that opens a sheet to vote in, with the results after the vote.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "chip": {
+      "label": "Poll Chip",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Chip Words",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "voteCountLabel",
+          "label": "Vote Count ({count} is the number)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneVoteLabel",
+          "label": "One Vote ({count} is 1)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "chipColor",
+          "label": "Chip Background",
+          "type": "color"
+        },
+        {
+          "prop": "chipTextColor",
+          "label": "Chip Words & Icon",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Poll Sheet",
+      "basic": [
+        {
+          "prop": "sheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "promptLabel",
+          "label": "Before Voting",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "footerVoteCountLabel",
+          "label": "Vote Count Under the Choices ({count} is the number)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "sheetHeightPercent",
+          "label": "Tallest Sheet (% of the screen)",
+          "type": "slider",
+          "min": 40,
+          "max": 90,
+          "help": "40–90"
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "optionColor",
+          "label": "Choice Background",
+          "type": "color"
+        },
+        {
+          "prop": "barColor",
+          "label": "Other Choices' Bar Color",
+          "type": "color"
+        },
+        {
+          "prop": "pickedBarColor",
+          "label": "Your Choice's Bar Color",
+          "type": "color"
+        },
+        {
+          "prop": "pickedTextColor",
+          "label": "Your Choice's Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "chipAccessibilityLabel",
+          "label": "Chip ({label} and {count} become its words and votes)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "voteForLabel",
+          "label": "A Choice Before Voting ({option} becomes its words)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "resultLabel",
+          "label": "A Choice After Voting ({option} and {percent})",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

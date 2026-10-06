@@ -1,0 +1,697 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { ProductMedia } from "@tiledev/sdk-shopify";
+import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
+import { Image } from "@tiledev/react-native-performant-image";
+import { useVideoPlayer, VideoView } from "expo-video";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
+import { useTheme } from "@/core/providers";
+import type { ZoomPhoto } from "./shared";
+import ZoomGallery from "./ZoomGallery";
+
+export type { ZoomPhoto } from "./shared";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const MUTE_SIZE = 40;
+const CONTROL_SIZE = 48;
+const DOT_SIZE = 8;
+const DOT_GAP = 6;
+const PILL_HEIGHT = 32;
+const VISIBLE_DOTS = 7;
+
+/** Where the page's gallery sits on screen, in window coordinates: the box a zoomed photo grows out of. */
+export interface MediaFrame {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface ProductMediaSlider01Props {
+  llPath?: string;
+  /** Images and videos, in the SDK's order (videos first). */
+  media?: ProductMedia[];
+  /** Slide to open on. The screen derives it from the `playVideo` route param. */
+  initialIndex?: TNumber;
+  /**
+   * An image already on the device (the card that was tapped), drawn under the opening slide until
+   * its own image arrives, so the gallery is never an empty square.
+   */
+  placeholderUrl?: string | null;
+  /** Video players start only once this is true. The screen sets it after the first paint. */
+  playVideos?: boolean;
+  /**
+   * The stills for the full-screen photo gallery (videos stay on the page), with the sizes the screen
+   * chose. While it has photos, a tap on a still or the zoom control opens the gallery on that photo.
+   */
+  zoomPhotos?: ZoomPhoto[];
+  /**
+   * The full-screen gallery is mounted only while a photo is open, and never before this is true. The
+   * screen sets it once the page has finished opening; a photo tapped before then opens at that point.
+   * Its thumbnails are fetched once it is true.
+   */
+  zoomEnabled?: boolean;
+  /** Safe-area insets for the full-screen gallery's controls and thumbnail bar; the screen passes them. */
+  topInset?: number;
+  bottomInset?: number;
+
+  playVideosLabel?: TText;
+  /** Caption over a playing video. */
+  videoCaption?: TText;
+  showVideoCaption?: TBoolean;
+  showDots?: TBoolean;
+  showPlayVideosPill?: TBoolean;
+  showVideoControls?: TBoolean;
+  showZoomButton?: TBoolean;
+  /** The 2pt rule under the media, which the page's text sits on. */
+  showDivider?: TBoolean;
+
+  imageBackgroundColor?: TColor;
+  dividerColor?: TColor;
+  videoBackgroundColor?: TColor;
+  activeDotColor?: TColor;
+  inactiveDotColor?: TColor;
+  controlBackgroundColor?: TColor;
+  controlBorderColor?: TColor;
+  controlIconColor?: TColor;
+  accentColor?: TColor;
+
+  zoomLabel?: TText;
+  /** For screen readers, a photo without alt text that zooms when tapped. */
+  tapToZoomLabel?: TText;
+  /** For screen readers, a photo with alt text that zooms when tapped: `{altText}` becomes its alt text. */
+  tapToZoomWithAltTextLabel?: TText;
+  /** For screen readers, each dot: `{number}` becomes the item it goes to. */
+  goToMediaLabel?: TText;
+  muteLabel?: TText;
+  unmuteLabel?: TText;
+  playLabel?: TText;
+  pauseLabel?: TText;
+  fullscreenLabel?: TText;
+
+  /** The full-screen photo gallery's thumbnail bar. */
+  showZoomThumbnails?: TBoolean;
+  /** The full-screen photo gallery's "2 / 7". */
+  showZoomCounter?: TBoolean;
+  /** The full-screen photo gallery's thumbnail size, 40–80. */
+  zoomThumbnailSize?: TNumber;
+  /** How far a photo zooms in, 2–6×. */
+  maxZoom?: TNumber;
+  /** Behind the full-screen photo gallery; black when unset. */
+  zoomBackgroundColor?: TColor;
+  zoomActiveThumbnailColor?: TColor;
+  /** For screen readers, the full-screen photo gallery's close button. */
+  zoomCloseLabel?: TText;
+  /** The word for a photo in the full-screen gallery: `{photo}` in `zoomPhotoNumberLabel` ("Photo"). */
+  zoomPhotoLabel?: TText;
+  /**
+   * Read to a screen reader for a photo without alt text in the full-screen gallery, and for each
+   * thumbnail: `{photo}` becomes `zoomPhotoLabel`, `{number}` which photo, `{count}` how many ("Photo 2 of 7").
+   */
+  zoomPhotoNumberLabel?: TText;
+}
+
+const DEFAULTS = {
+  playVideosLabel: "Play Videos",
+  videoCaption: "Featured live",
+  zoomLabel: "Zoom photo",
+  tapToZoomLabel: "Tap to zoom",
+  tapToZoomWithAltTextLabel: "{altText}, tap to zoom",
+  goToMediaLabel: "Go to media {number}",
+  muteLabel: "Mute",
+  unmuteLabel: "Unmute",
+  playLabel: "Play",
+  pauseLabel: "Pause",
+  fullscreenLabel: "Fullscreen",
+};
+
+const isVideoItem = (item: ProductMedia) => item.kind === "video" || item.kind === "external-video";
+
+/** A video with a file the app can play. YouTube and Vimeo videos have only a poster here. */
+const isPlayableVideo = (item: ProductMedia) => isVideoItem(item) && !!item.videoUrl;
+
+function Control({
+  name,
+  onPress,
+  label,
+  size = CONTROL_SIZE,
+  colors,
+  style,
+}: {
+  name: IconName;
+  onPress: () => void;
+  label: string;
+  size?: number;
+  colors: { background: string; border: string; icon: string };
+  style?: object;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.control,
+        { width: size, height: size, backgroundColor: colors.background, borderColor: colors.border },
+        pressed && styles.pressed,
+        style,
+      ]}
+    >
+      <Ionicons name={name} size={size * 0.45} color={colors.icon} />
+    </Pressable>
+  );
+}
+
+function ImageSlide({
+  item,
+  width,
+  background,
+  placeholderUrl,
+  hidden = false,
+  onPress,
+  tapToZoomLabel,
+}: {
+  item: ProductMedia;
+  width: number;
+  background: string;
+  placeholderUrl?: string | null;
+  hidden?: boolean;
+  onPress?: () => void;
+  /** What a screen reader says for the photo when a tap zooms it. */
+  tapToZoomLabel: string;
+}) {
+  const box = { width, height: width };
+  // The card's image, still in memory under its URL: drawn natively in the same frame as the view,
+  // until this slide's own image replaces it.
+  const placeholder = placeholderUrl && placeholderUrl !== item.posterUrl ? { memoryCacheKey: placeholderUrl } : undefined;
+  const image = (
+    <View style={[box, { backgroundColor: background }, hidden && styles.hidden]}>
+      {!!item.posterUrl && (
+        <Image
+          source={{ uri: item.posterUrl }}
+          accessibilityLabel={item.alt ?? undefined}
+          style={box}
+          resizeMode="cover"
+          placeholder={placeholder}
+          transition={placeholder ? 120 : 0}
+        />
+      )}
+    </View>
+  );
+  if (!onPress || !item.posterUrl) return image;
+  return (
+    <Pressable
+      accessibilityRole="imagebutton"
+      accessibilityLabel={tapToZoomLabel}
+      onPress={onPress}
+    >
+      {image}
+    </Pressable>
+  );
+}
+
+function VideoSlide({
+  item,
+  width,
+  muted,
+  isActive,
+  paused,
+  fullscreen,
+  viewRef,
+  onFullscreenChange,
+  background,
+}: {
+  item: ProductMedia;
+  width: number;
+  muted: boolean;
+  isActive: boolean;
+  paused: boolean;
+  fullscreen: boolean;
+  viewRef: React.RefObject<VideoView | null>;
+  onFullscreenChange: (value: boolean) => void;
+  background: string;
+}) {
+  const player = useVideoPlayer(item.videoUrl ?? "", (instance) => {
+    instance.loop = true;
+    instance.muted = muted;
+  });
+
+  useEffect(() => {
+    player.muted = muted;
+  }, [player, muted]);
+
+  // Only the visible slide plays; otherwise every off-screen video would run at once.
+  useEffect(() => {
+    if (isActive && !paused) player.play();
+    else player.pause();
+  }, [player, isActive, paused]);
+
+  return (
+    <View style={{ width, height: width, backgroundColor: background }}>
+      <VideoView
+        ref={isActive ? viewRef : undefined}
+        player={player}
+        style={{ width, height: width }}
+        contentFit="contain"
+        // Native controls only in fullscreen: inline they duplicate the overlay controls.
+        nativeControls={fullscreen}
+        onFullscreenEnter={() => onFullscreenChange(true)}
+        onFullscreenExit={() => onFullscreenChange(false)}
+      />
+    </View>
+  );
+}
+
+function MediaDots({
+  count,
+  activeIndex,
+  onSelect,
+  activeColor,
+  inactiveColor,
+  background,
+  goToMediaLabel,
+}: {
+  count: number;
+  activeIndex: number;
+  onSelect: (index: number) => void;
+  activeColor: string;
+  inactiveColor: string;
+  background: string;
+  /** `{number}` becomes the item a dot goes to. */
+  goToMediaLabel: string;
+}) {
+  const scrollRef = useRef<ScrollView | null>(null);
+  const stride = DOT_SIZE + DOT_GAP;
+  const width = Math.min(count, VISIBLE_DOTS) * stride + 12;
+
+  // The pill keeps the active dot in view once there are more than seven.
+  useEffect(() => {
+    const target = Math.max(0, (activeIndex - Math.floor(VISIBLE_DOTS / 2)) * stride);
+    scrollRef.current?.scrollTo({ x: target, animated: true });
+  }, [activeIndex, stride]);
+
+  if (count <= 1) return null;
+  return (
+    <View pointerEvents="box-none" style={styles.dotsWrap}>
+      <View style={[styles.dotsPill, { width, backgroundColor: background }]}>
+        <ScrollView ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dotsRow}>
+          {Array.from({ length: count }).map((_, index) => {
+            const active = index === activeIndex;
+            const size = active ? DOT_SIZE + 2 : DOT_SIZE;
+            return (
+              <Pressable
+                key={index}
+                accessibilityRole="button"
+                accessibilityLabel={goToMediaLabel.split("{number}").join(String(index + 1))}
+                accessibilityState={{ selected: active }}
+                hitSlop={6}
+                onPress={() => onSelect(index)}
+                style={{
+                  width: size,
+                  height: size,
+                  borderRadius: size / 2,
+                  marginHorizontal: DOT_GAP / 2,
+                  backgroundColor: active ? activeColor : inactiveColor,
+                }}
+              />
+            );
+          })}
+        </ScrollView>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The PDP's square media pager: images and videos, a dots pill, a "Play Videos" shortcut while an
+ * image shows, mute / pause / fullscreen while a video does, and a zoom control on stills.
+ *
+ * A tapped still (or the zoom control) opens the full-screen photo gallery, part of this tile
+ * (`ZoomGallery.native.tsx`, `ZoomGallery.tsx` on web): the photo grows out of the page's square and
+ * shrinks back into it on close. The page's copy is hidden only once the flying copy has drawn, and the
+ * pager moves to the photo the gallery closes on before it lands.
+ *
+ * Built to open fast: it lays out at the window width on its first render (no wait for onLayout),
+ * draws the caller's `placeholderUrl` from memory as the opening slide's placeholder, renders one
+ * slide up front, and creates video players only once `playVideos` is true.
+ */
+export default function ProductMediaSlider01({
+  media = [],
+  initialIndex = 0,
+  placeholderUrl,
+  playVideos = true,
+  zoomPhotos = [],
+  zoomEnabled = true,
+  topInset,
+  bottomInset,
+  playVideosLabel = DEFAULTS.playVideosLabel,
+  videoCaption = DEFAULTS.videoCaption,
+  showVideoCaption = true,
+  showDots = true,
+  showPlayVideosPill = true,
+  showVideoControls = true,
+  showZoomButton = true,
+  imageBackgroundColor,
+  showDivider = true,
+  dividerColor,
+  videoBackgroundColor,
+  activeDotColor,
+  inactiveDotColor,
+  controlBackgroundColor,
+  controlBorderColor,
+  controlIconColor,
+  accentColor,
+  zoomLabel = DEFAULTS.zoomLabel,
+  tapToZoomLabel = DEFAULTS.tapToZoomLabel,
+  tapToZoomWithAltTextLabel = DEFAULTS.tapToZoomWithAltTextLabel,
+  goToMediaLabel = DEFAULTS.goToMediaLabel,
+  muteLabel = DEFAULTS.muteLabel,
+  unmuteLabel = DEFAULTS.unmuteLabel,
+  playLabel = DEFAULTS.playLabel,
+  pauseLabel = DEFAULTS.pauseLabel,
+  fullscreenLabel = DEFAULTS.fullscreenLabel,
+  showZoomThumbnails,
+  showZoomCounter,
+  zoomThumbnailSize,
+  maxZoom,
+  zoomBackgroundColor,
+  zoomActiveThumbnailColor,
+  zoomCloseLabel,
+  zoomPhotoLabel,
+  zoomPhotoNumberLabel,
+}: ProductMediaSlider01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  // A border on the slider's own box, below the square the slides fill.
+  const divider = { borderBottomWidth: showDivider ? 2 : 0, borderBottomColor: getThemeValue(dividerColor ?? "colors.border") };
+  const window = useWindowDimensions();
+  const [width, setWidth] = useState(window.width);
+  const opening = Math.min(Math.max(0, Math.round(Number(initialIndex) || 0)), Math.max(0, media.length - 1));
+  const [activeIndex, setActiveIndex] = useState(opening);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  // The full-screen gallery: the photo it is open on and the page's box it grows from (null when
+  // closed), and the page photo drawn blank while a photo is in flight, so it looks lifted off the page.
+  const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: MediaFrame | null } | null>(null);
+  const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
+  const rootRef = useRef<View>(null);
+  const listRef = useRef<FlatList<ProductMedia>>(null);
+  const videoViewRef = useRef<VideoView | null>(null);
+  const canZoom = zoomPhotos.length > 0;
+
+  // A different gallery (the full product replacing the preview) opens on its own index.
+  useEffect(() => setActiveIndex(opening), [opening, media.length]);
+
+  // The full-screen gallery's thumbnails are small: fetched once the page has finished opening, so
+  // its thumbnail bar is ready when a photo opens.
+  useEffect(() => {
+    if (!zoomEnabled) return;
+    for (const photo of zoomPhotos) if (photo.thumbUrl) void Image.prefetch(photo.thumbUrl);
+  }, [zoomEnabled, zoomPhotos]);
+
+  // The active slide fills the root, so the root's box is the photo's: measured for the photo to grow out of.
+  const openZoom = useCallback((item: ProductMedia) => {
+    const view = rootRef.current;
+    if (!view) {
+      setZoomedPhoto({ id: item.id, origin: null });
+      return;
+    }
+    view.measureInWindow((x, y, frameWidth) => {
+      setZoomedPhoto({ id: item.id, origin: { x, y, width: frameWidth, height: frameWidth } });
+    });
+  }, []);
+
+  // The gallery started closing on this photo: be on it, without animating, with its page copy still
+  // blank, before the photo lands back here.
+  const onZoomClose = (photoId: string) => {
+    const index = media.findIndex((item) => item.id === photoId);
+    if (index >= 0) {
+      listRef.current?.scrollToOffset({ offset: index * width, animated: false });
+      setActiveIndex(index);
+    }
+    setLiftedPhotoId(photoId);
+  };
+
+  // The photo has landed: the gallery goes and the page's copy shows again.
+  const onZoomClosed = () => {
+    setZoomedPhoto(null);
+    setLiftedPhotoId(null);
+  };
+
+  const colors = {
+    lightBackground: getThemeValue(imageBackgroundColor ?? "colors.surface"),
+    videoBackground: getThemeValue(videoBackgroundColor ?? "colors.elevated"),
+    activeDot: getThemeValue(activeDotColor ?? "colors.primary"),
+    inactiveDot: getThemeValue(inactiveDotColor ?? "colors.dotInactive"),
+    controlButton: {
+      background: getThemeValue(controlBackgroundColor ?? "colors.elevated"),
+      border: getThemeValue(controlBorderColor ?? "colors.hairline"),
+      icon: getThemeValue(controlIconColor ?? "colors.videoIcon"),
+    },
+    primary: getThemeValue(accentColor ?? "colors.primary"),
+  };
+
+  // What the cells read besides their item: FlatList re-renders them when this changes.
+  const cellState = useMemo(
+    () => ({ activeIndex, isMuted, isPaused, isFullscreen, liftedPhotoId }),
+    [activeIndex, isMuted, isPaused, isFullscreen, liftedPhotoId],
+  );
+
+  // Play Videos goes to a video the app can play: a product whose only video is on YouTube has none.
+  const firstPlayableVideoIndex = media.findIndex(isPlayableVideo);
+  const active = media[activeIndex];
+  const activeIsVideo = !!active && isPlayableVideo(active) && playVideos;
+  const activeStill = active && !isVideoItem(active) && active.posterUrl ? active : null;
+
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    const next = event.nativeEvent.layout.width;
+    setWidth((current) => (Math.abs(current - next) < 1 ? current : next));
+  }, []);
+
+  // Slides are exactly `width` wide, so the offset is exact (and the same on web, where FlashList's
+  // animated jump once landed a slide off, 2026-10-02).
+  const goToIndex = useCallback(
+    (index: number) => {
+      listRef.current?.scrollToOffset({ offset: index * width, animated: true });
+      setActiveIndex(index);
+    },
+    [width],
+  );
+
+  // onScroll as well as the settle events: react-native-web never fires the momentum events.
+  const syncActiveIndex = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!width) return;
+      const next = Math.min(media.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / width)));
+      setActiveIndex((current) => (current === next ? current : next));
+    },
+    [width, media.length],
+  );
+
+  if (media.length === 0) {
+    return (
+      <View onLayout={onLayout} style={[styles.empty, { backgroundColor: colors.lightBackground }, divider]}>
+        {!!placeholderUrl && (
+          // The card's own image: drawn from memory at once, then its request finishes from the cache.
+          <Image
+            source={{ uri: placeholderUrl }}
+            style={{ width, height: width }}
+            resizeMode="cover"
+            placeholder={{ memoryCacheKey: placeholderUrl }}
+            transition={0}
+          />
+        )}
+      </View>
+    );
+  }
+
+  return (
+    <View ref={rootRef} onLayout={onLayout} style={[styles.root, { height: width + divider.borderBottomWidth }, divider]}>
+      <FlatList
+        // A new gallery remounts on its own opening slide instead of flashing the old index.
+        key={`${media.length}:${opening}`}
+        ref={listRef}
+        data={media}
+        keyExtractor={(item) => item.id}
+        extraData={cellState}
+        horizontal
+        pagingEnabled
+        snapToInterval={width}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        disableIntervalMomentum
+        showsHorizontalScrollIndicator={false}
+        initialScrollIndex={opening}
+        // A few slides: the opening one in the first frame, its neighbours just after.
+        initialNumToRender={1}
+        maxToRenderPerBatch={2}
+        windowSize={3}
+        getItemLayout={(_data, index) => ({ length: width, offset: width * index, index })}
+        onScroll={syncActiveIndex}
+        scrollEventThrottle={16}
+        onMomentumScrollEnd={syncActiveIndex}
+        onScrollEndDrag={syncActiveIndex}
+        renderItem={({ item, index }) =>
+          isPlayableVideo(item) && playVideos ? (
+            <VideoSlide
+              item={item}
+              width={width}
+              muted={isMuted}
+              isActive={index === activeIndex}
+              paused={isPaused}
+              fullscreen={isFullscreen}
+              viewRef={videoViewRef}
+              onFullscreenChange={setIsFullscreen}
+              background={colors.videoBackground}
+            />
+          ) : (
+            <ImageSlide
+              item={item}
+              width={width}
+              background={colors.lightBackground}
+              placeholderUrl={index === opening ? placeholderUrl : null}
+              hidden={item.id === liftedPhotoId}
+              onPress={canZoom && !isVideoItem(item) && item.posterUrl ? () => openZoom(item) : undefined}
+              tapToZoomLabel={item.alt ? tapToZoomWithAltTextLabel.split("{altText}").join(item.alt) : tapToZoomLabel}
+            />
+          )
+        }
+      />
+
+      {activeIsVideo && showVideoCaption && (
+        <Text allowFontScaling={fontScaling} pointerEvents="none" style={[styles.caption, text("body", { size: 15.75, weight: "600" })]}>
+          {videoCaption}
+        </Text>
+      )}
+
+      {activeIsVideo && showVideoControls && (
+        <Control
+          name={isMuted ? "volume-mute-outline" : "volume-high-outline"}
+          label={isMuted ? unmuteLabel : muteLabel}
+          size={MUTE_SIZE}
+          onPress={() => setIsMuted((value) => !value)}
+          colors={colors.controlButton}
+          style={styles.muteButton}
+        />
+      )}
+
+      {showDots && (
+        <MediaDots
+          count={media.length}
+          activeIndex={activeIndex}
+          onSelect={goToIndex}
+          activeColor={colors.activeDot}
+          inactiveColor={colors.inactiveDot}
+          background={colors.controlButton.background}
+          goToMediaLabel={goToMediaLabel}
+        />
+      )}
+
+      {!activeIsVideo && firstPlayableVideoIndex >= 0 && showPlayVideosPill && playVideos && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={playVideosLabel}
+          onPress={() => goToIndex(firstPlayableVideoIndex)}
+          style={({ pressed }) => [styles.playPill, { backgroundColor: colors.controlButton.background }, pressed && styles.pressedStrong]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.primary }, text("body", { size: 10.5, weight: "600" })]}>{playVideosLabel}</Text>
+          <Ionicons name="play" size={11} color={colors.primary} style={styles.playPillIcon} />
+        </Pressable>
+      )}
+
+      {!activeIsVideo && canZoom && !!activeStill && showZoomButton && (
+        <View style={styles.rightControls}>
+          <Control name="expand-outline" label={zoomLabel} onPress={() => openZoom(activeStill)} colors={colors.controlButton} />
+        </View>
+      )}
+
+      {activeIsVideo && showVideoControls && (
+        <View style={styles.rightControls}>
+          <Control
+            name={isPaused ? "play" : "pause"}
+            label={isPaused ? playLabel : pauseLabel}
+            onPress={() => setIsPaused((value) => !value)}
+            colors={colors.controlButton}
+          />
+          <Control
+            name="resize-outline"
+            label={fullscreenLabel}
+            onPress={() => videoViewRef.current?.enterFullscreen()}
+            colors={colors.controlButton}
+          />
+        </View>
+      )}
+
+      {/* Over the whole screen (a Modal of its own), whatever its place in the page. */}
+      {zoomEnabled && !!zoomedPhoto && (
+        <ZoomGallery
+          photos={zoomPhotos}
+          openId={zoomedPhoto.id}
+          origin={zoomedPhoto.origin}
+          topInset={topInset}
+          bottomInset={bottomInset}
+          onLifted={() => setLiftedPhotoId(zoomedPhoto.id)}
+          onClose={onZoomClose}
+          onClosed={onZoomClosed}
+          showThumbnails={showZoomThumbnails}
+          showCounter={showZoomCounter}
+          thumbnailSize={zoomThumbnailSize}
+          maxZoom={maxZoom}
+          backgroundColor={zoomBackgroundColor}
+          activeThumbnailColor={zoomActiveThumbnailColor}
+          closeLabel={zoomCloseLabel}
+          photoLabel={zoomPhotoLabel}
+          photoNumberLabel={zoomPhotoNumberLabel}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { width: "100%" },
+  empty: { width: "100%", aspectRatio: 1 },
+  hidden: { opacity: 0 },
+  pressed: { opacity: 0.7 },
+  pressedStrong: { opacity: 0.8 },
+  control: { alignItems: "center", justifyContent: "center", borderRadius: 9999, borderWidth: StyleSheet.hairlineWidth },
+  muteButton: { position: "absolute", bottom: 12, left: 12 },
+  caption: { position: "absolute", bottom: 56, left: 14, color: "rgba(255,255,255,0.85)" },
+  dotsWrap: { position: "absolute", bottom: 12, left: 0, right: 0, alignItems: "center" },
+  dotsPill: {
+    height: PILL_HEIGHT,
+    borderRadius: PILL_HEIGHT / 2,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    paddingHorizontal: 6,
+  },
+  dotsRow: { alignItems: "center" },
+  playPill: {
+    position: "absolute",
+    bottom: 12,
+    right: 12,
+    height: 26,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 13,
+    paddingHorizontal: 10,
+  },
+  playPillIcon: { marginLeft: 4 },
+  rightControls: { position: "absolute", bottom: 12, right: 12, flexDirection: "row", alignItems: "center", gap: 10 },
+});

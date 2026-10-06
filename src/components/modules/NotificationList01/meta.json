@@ -1,0 +1,170 @@
+{
+  "name": "NotificationList01",
+  "description": "The notifications the store has sent, each with its image, title, text and how long ago, with pull-to-refresh.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "rows": {
+      "label": "Notifications",
+      "settings": [
+        {
+          "prop": "showImages",
+          "label": "Show Images",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSeparators",
+          "label": "Show Separators",
+          "type": "boolean"
+        },
+        {
+          "prop": "bodyLines",
+          "label": "Text Lines",
+          "type": "slider",
+          "min": 1,
+          "max": 6,
+          "help": "1–6"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "bodyColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "bodyTypography",
+          "label": "Text Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "timeColor",
+          "label": "Time Color",
+          "type": "color"
+        },
+        {
+          "prop": "imageSize",
+          "label": "Image Size",
+          "type": "slider",
+          "min": 40,
+          "max": 96,
+          "help": "40–96"
+        },
+        {
+          "prop": "imageRadius",
+          "label": "Image Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 48,
+          "help": "0–48"
+        },
+        {
+          "prop": "separatorColor",
+          "label": "Separator Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Row Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "times": {
+      "label": "Times",
+      "basic": [
+        {
+          "prop": "justNowLabel",
+          "label": "Under a Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneMinuteAgoLabel",
+          "label": "1 Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "minutesAgoLabel",
+          "label": "Minutes Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneHourAgoLabel",
+          "label": "1 Hour Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "hoursAgoLabel",
+          "label": "Hours Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneDayAgoLabel",
+          "label": "1 Day Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "daysAgoLabel",
+          "label": "Days Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "states": {
+      "label": "Loading & Errors",
+      "basic": [
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Spinner & Retry Button Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

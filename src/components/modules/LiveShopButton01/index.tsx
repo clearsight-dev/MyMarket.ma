@@ -1,0 +1,811 @@
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { formatMoney, type Product } from "@tiledev/sdk-shopify";
+import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { Image } from "@tiledev/react-native-performant-image";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ToastHost, useTheme, withAlpha } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** One lot on an auction show, ready to draw: where bidding opens (formatted) and where it stands. */
+export interface LiveAuctionLot {
+  product: Product;
+  /** The host's opening bid ("$20.00"); none on a lot the host hasn't priced. */
+  startingBid: string | null;
+  /** Bidding on it is open now, it has been won, or the host hasn't opened it yet. */
+  state: "open" | "closed" | "upcoming";
+}
+
+export interface LiveShopButton01Props {
+  llPath?: string;
+  /** The screen shows the button now. Nothing renders otherwise. */
+  visible?: boolean;
+  /** Everything the host has added to the show, in the order the screen gives (the product on screen first). */
+  products?: TList<Product>;
+  /** The product the host is featuring now: its card carries the badge. */
+  onScreenProductId?: string | null;
+  /** Each product's lot number, by product id ("104"): the number the host reads out. */
+  lotNumbers?: Readonly<Record<string, string>>;
+  favoriteIds?: TList<string>;
+  /** Products in a live auction: their Add to Cart is off, with the auction word. */
+  auctionProductIds?: TList<string>;
+  /**
+   * On an auction show: the show's lots in the host's order, each with its state. The sheet lists these
+   * instead of the products: a lot is bid on in the show, not bought here (no Add to Cart).
+   */
+  lots?: LiveAuctionLot[] | null;
+  /** Room under the sheet for the phone's home indicator. */
+  bottomInset?: number;
+  /**
+   * A product, or an auction show's lot, picked in the sheet: the screen opens it (the variant page; for
+   * a lot, its details without an add). Called once the sheet has closed.
+   */
+  onPressProduct?: (product: Product) => void;
+  onToggleFavorite?: (product: Product) => void;
+  /** A card's Add to Cart (Quick Add, §6.2 rule 15). Called once the sheet has closed, as a pick is. */
+  onQuickAdd?: (product: Product) => void;
+  /** IDs of the products being added to the cart right now: their buttons show a spinner. */
+  addingProductIds?: TList<string>;
+
+  /** The button's word. */
+  buttonLabel?: TText;
+  /** For screen readers: the button. */
+  buttonAccessibilityLabel?: TText;
+  sheetTitle?: TText;
+  /** The sheet while the host hasn't added anything. */
+  emptyMessage?: TText;
+  /** The badge on the product the host is featuring. */
+  onScreenLabel?: TText;
+  /** The lot pill on each photo. `{lotNumber}` becomes the lot's number. */
+  lotLabel?: TText;
+  /** For screen readers: the lot, read after the title and price. `{lotNumber}` becomes the number. */
+  lotAccessibilityLabel?: TText;
+  /** For screen readers: the sheet's close button and its backdrop. */
+  closeLabel?: TText;
+  /** For screen readers: the star on a product that isn't a favourite yet. */
+  addFavoriteLabel?: TText;
+  /** For screen readers: the star on a favourite. */
+  removeFavoriteLabel?: TText;
+  /** An Ionicons name: the star on a favourite. */
+  favoriteSavedIcon?: TText;
+  /** An Ionicons name: the star on a product that isn't a favourite yet. */
+  favoriteNotSavedIcon?: TText;
+  showFavorites?: TBoolean;
+  /** Each card's lot pill. */
+  showLotNumbers?: TBoolean;
+  /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
+  showQuickAdd?: TBoolean;
+  addToCartLabel?: TText;
+  /** For screen readers: the Add to Cart button. `{addToCartLabel}` and `{title}` become its words. */
+  addToCartAccessibilityLabel?: TText;
+  /** The disabled button's word on a product that can't be bought. */
+  soldOutLabel?: TText;
+  /** The disabled button's word on a product in a live auction. */
+  auctionLabel?: TText;
+  /** On an auction show: the sheet before the host adds any lot. */
+  lotsEmptyMessage?: TText;
+  /** On an auction show: under each lot's title. `{price}` becomes the opening bid. */
+  lotStartingBidLabel?: TText;
+  /** On an auction show: a lot whose bidding is open now. */
+  biddingLiveLabel?: TText;
+  /** On an auction show: a lot that has been won. */
+  biddingClosedLabel?: TText;
+  /** On an auction show: a lot the host hasn't opened yet. */
+  upcomingLabel?: TText;
+  /** For screen readers: the spinner in the button while its product is being added. */
+  addingLabel?: TText;
+  /** An Ionicons name: the icon before the Add to Cart button's word. */
+  cartIcon?: TText;
+  /** An Ionicons name: the button's icon. */
+  buttonIcon?: TText;
+
+  buttonColor?: TColor;
+  buttonTextColor?: TColor;
+  sheetColor?: TColor;
+  sheetTitleColor?: TColor;
+  badgeColor?: TColor;
+  badgeTextColor?: TColor;
+  lotColor?: TColor;
+  lotTextColor?: TColor;
+  productTitleColor?: TColor;
+  priceColor?: TColor;
+  /** The Add to Cart button. */
+  accentColor?: TColor;
+  /** The favourite stars. */
+  favoriteColor?: TColor;
+  productTitleTypography?: TTypography;
+  priceTypography?: TTypography;
+  /** The sheet's height, as a share of the screen, 40–90 (%). */
+  sheetHeightPercent?: TNumber;
+  /** Padding and margin around the button. Default: none (the screen's bar spaces it). */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  buttonLabel: "Shop",
+  buttonAccessibilityLabel: "Shop products from this stream",
+  sheetTitle: "All Products",
+  emptyMessage: "The host hasn't added any products yet.",
+  onScreenLabel: "LIVE",
+  lotLabel: "{lotNumber}",
+  lotAccessibilityLabel: "lot {lotNumber}",
+  closeLabel: "Close",
+  addFavoriteLabel: "Add to favorites",
+  removeFavoriteLabel: "Remove from favorites",
+  favoriteSavedIcon: "star" as IconName,
+  favoriteNotSavedIcon: "star-outline" as IconName,
+  addToCartLabel: "Add to Cart",
+  addToCartAccessibilityLabel: "{addToCartLabel}, {title}",
+  soldOutLabel: "Sold out",
+  auctionLabel: "Being Auctioned",
+  // Old Amore's lots list (the ui-kit's AuctionLotsSheet01).
+  lotsEmptyMessage: "No lots added to this auction yet.",
+  lotStartingBidLabel: "Starting Bid: {price}",
+  biddingLiveLabel: "Bidding Live",
+  biddingClosedLabel: "Bidding Closed",
+  upcomingLabel: "Upcoming",
+  addingLabel: "Adding to cart",
+  cartIcon: "cart-outline" as IconName,
+  buttonIcon: "bag-handle-outline" as IconName,
+  sheetHeightPercent: 52,
+};
+
+/** None of its own: it sits in the screen's bottom bar, which spaces its row. */
+const SPACING: TSpacing = {};
+/** The star's reach past its 36-point box in the card's corner: 44 to a finger, inside the card. */
+const STAR_REACH = { top: 0, right: 0, bottom: 8, left: 8 };
+/** The sheet's close button: 26, reaching 10 (8 below, the sheet header's own room), so 44 to a finger. */
+const CLOSE_REACH = { top: 10, right: 10, bottom: 8, left: 10 };
+/** No lot numbers given: one object, so the grid's cards keep their identity between renders. */
+const NO_LOT_NUMBERS: Readonly<Record<string, string>> = {};
+/** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
+const SHEET_CLOSE_WAIT_MS = 500;
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = typeof value === "string" && value.trim() === "" ? Number.NaN : Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
+const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+/** An Ionicons name the app can draw (its own name, not one every object has, like "constructor"), else the default. */
+const iconOr = (value: unknown, fallback: IconName) =>
+  typeof value === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, value) ? (value as IconName) : fallback;
+/** Words from the Live Layer, or the default when they're empty or not words. */
+const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+const fill = (template: string, words: Record<string, string>) =>
+  Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
+
+interface CardWords {
+  onScreenLabel: string;
+  lotLabel: string;
+  lotAccessibilityLabel: string;
+  addFavoriteLabel: string;
+  removeFavoriteLabel: string;
+  favoriteSavedIcon: IconName;
+  favoriteNotSavedIcon: IconName;
+  addToCartLabel: string;
+  addToCartAccessibilityLabel: string;
+  soldOutLabel: string;
+  auctionLabel: string;
+  addingLabel: string;
+  cartIcon: IconName;
+  showFavorites: boolean;
+  showLotNumbers: boolean;
+  showQuickAdd: boolean;
+  productTitleTypography?: TTypography;
+  priceTypography?: TTypography;
+}
+type CardColors = Record<
+  "card" | "photo" | "title" | "price" | "accent" | "favorite" | "muted" | "badge" | "badgeText" | "lot" | "lotText" | "border" | "badgedBorder",
+  string
+>;
+
+interface CardProps {
+  product: Product;
+  lotNumber: string | null;
+  onScreen: boolean;
+  favorite: boolean;
+  beingAuctioned: boolean;
+  adding: boolean;
+  words: CardWords;
+  colors: CardColors;
+  onPick: (product: Product) => void;
+  onToggleFavorite: (product: Product) => void;
+  onQuickAdd: (product: Product) => void;
+}
+
+/** A sale: the compare-at price is above the price (an unset one comes back as "0.0"). */
+function hasDiscount(product: Product): boolean {
+  return Number(product.compareAtPriceRange?.min.amount ?? 0) > Number(product.priceRange.min.amount);
+}
+
+/**
+ * One product, as old Amore's sheet drew it (the ui-kit's ProductCard01): a white card with a hairline
+ * border, the square photo shown whole, the LIVE flag on the one the host is featuring (with a heavier
+ * border), an opaque star top right, then the title and price; and the lot pill, bottom left of the
+ * photo. The photo and words pick it; the star and Add to Cart sit beside them, never inside.
+ */
+const Card = memo(function Card({ product, lotNumber, onScreen, favorite, beingAuctioned, adding, words, colors, onPick, onToggleFavorite, onQuickAdd }: CardProps) {
+  const { text, fontScaling } = useTheme();
+  const image = product.featuredImage?.url ?? product.images[0]?.url;
+  const price = formatMoney(product.priceRange.min);
+  const lot = words.showLotNumbers && lotNumber ? lotNumber : null;
+  const notForSaleLabel = beingAuctioned ? words.auctionLabel : !product.availableForSale ? words.soldOutLabel : null;
+  const buttonLabel = notForSaleLabel ?? words.addToCartLabel;
+  const buttonInk = notForSaleLabel ? colors.muted : colors.accent;
+  return (
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: onScreen ? colors.badgedBorder : colors.border, borderWidth: onScreen ? 2 : 1 }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[product.title, price, lot ? fill(words.lotAccessibilityLabel, { lotNumber: lot }) : null, onScreen ? words.onScreenLabel : null]
+          .filter(Boolean)
+          .join(", ")}
+        onPress={() => onPick(product)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <View style={[styles.photo, { backgroundColor: colors.photo }]}>
+          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="contain" transition={0} /> : null}
+          {onScreen ? (
+            <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+              <View style={[styles.badgeDot, { backgroundColor: colors.badgeText }]} />
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
+                {words.onScreenLabel}
+              </Text>
+            </View>
+          ) : null}
+          {lot ? (
+            <View style={[styles.lot, { backgroundColor: colors.lot }]}>
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.lotText }, text("body", { size: 11, weight: "700" })]}>
+                {fill(words.lotLabel, { lotNumber: lot })}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.cardWords}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, words.productTitleTypography)]}>
+            {product.title}
+          </Text>
+          <View style={styles.priceRow}>
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, words.priceTypography)]}>
+              {price}
+            </Text>
+            {hasDiscount(product) && product.compareAtPriceRange ? (
+              <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.price }, text("body", { size: 12.25, weight: "500" }, words.priceTypography)]}>
+                {formatMoney(product.compareAtPriceRange.min)}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+      </Pressable>
+      {words.showFavorites ? (
+        // The star's box is 36 in the corner (the star 7 from the edges, old Amore's), reaching 8 more
+        // into the card: 44 to a finger, all of it inside the card.
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? words.removeFavoriteLabel : words.addFavoriteLabel}
+          accessibilityState={{ selected: favorite }}
+          hitSlop={STAR_REACH}
+          onPress={() => onToggleFavorite(product)}
+          style={styles.favorite}
+        >
+          {/* Opaque, as old Amore's: the card's colour fills the star, so the photo doesn't show through it. */}
+          <Ionicons name="star" size={22} color={colors.card} style={styles.starFill} />
+          <Ionicons name={favorite ? words.favoriteSavedIcon : words.favoriteNotSavedIcon} size={22} color={colors.favorite} />
+        </Pressable>
+      ) : null}
+      {words.showQuickAdd ? (
+        adding ? (
+          <View style={[styles.quickAdd, { borderColor: colors.accent }]}>
+            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={words.addingLabel} color={colors.accent} />
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={fill(words.addToCartAccessibilityLabel, { addToCartLabel: buttonLabel, title: product.title })}
+            accessibilityState={{ disabled: notForSaleLabel !== null }}
+            disabled={notForSaleLabel !== null}
+            onPress={() => onQuickAdd(product)}
+            style={({ pressed }) => [styles.quickAdd, { borderColor: notForSaleLabel ? colors.border : colors.accent }, pressed && styles.pressed]}
+          >
+            <Ionicons name={words.cartIcon} size={16} color={buttonInk} />
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.quickAddLabel, { color: buttonInk }, text("body", { size: 12.25, weight: "600" })]}>
+              {buttonLabel}
+            </Text>
+          </Pressable>
+        )
+      ) : null}
+    </View>
+  );
+});
+
+interface LotWords {
+  lotStartingBidLabel: string;
+  biddingLiveLabel: string;
+  biddingClosedLabel: string;
+  upcomingLabel: string;
+  addFavoriteLabel: string;
+  removeFavoriteLabel: string;
+  favoriteSavedIcon: IconName;
+  favoriteNotSavedIcon: IconName;
+  showFavorites: boolean;
+  productTitleTypography?: TTypography;
+}
+
+interface LotRowProps {
+  lot: LiveAuctionLot;
+  favorite: boolean;
+  words: LotWords;
+  colors: CardColors;
+  onPick: (product: Product) => void;
+  onToggleFavorite: (product: Product) => void;
+}
+
+/**
+ * One lot, as old Amore's auction list drew it (the ui-kit's AuctionLotsSheet01): an outlined row with
+ * the photo on the left, the title and where bidding opens, the star in its corner, and under the row
+ * the lot's state: "Bidding Live" with a gavel at full strength, "Bidding Closed" and "Upcoming" held
+ * back. The row (the photo and words) is a button that picks the lot, so the screen can open its
+ * details (decided 2026-10-05, Head of Engineering: "I should be able to open product details by
+ * clicking on product card in shop or at top of live and auction"); a lot is still bid on in the show,
+ * so there is no Add to Cart. The star sits beside the row, never inside it.
+ */
+const LotRow = memo(function LotRow({ lot, favorite, words, colors, onPick, onToggleFavorite }: LotRowProps) {
+  const { text, fontScaling } = useTheme();
+  const { product } = lot;
+  const image = product.featuredImage?.url ?? product.images[0]?.url;
+  const state =
+    lot.state === "open"
+      ? { label: words.biddingLiveLabel, color: colors.title }
+      : lot.state === "closed"
+        ? { label: words.biddingClosedLabel, color: withAlpha(colors.title, 0.62) }
+        : { label: words.upcomingLabel, color: withAlpha(colors.title, 0.45) };
+  const startingBid = lot.startingBid ? fill(words.lotStartingBidLabel, { price: lot.startingBid }) : null;
+  return (
+    <View style={styles.lotCell}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[product.title, startingBid, state.label].filter(Boolean).join(", ")}
+        onPress={() => onPick(product)}
+        style={({ pressed }) => [styles.lotRow, { borderColor: colors.title }, pressed && styles.pressed]}
+      >
+        <View style={[styles.lotPhoto, { backgroundColor: colors.photo }]}>
+          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
+        </View>
+        <View style={styles.lotWords}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 15, weight: "600" }, words.productTitleTypography)]}>
+            {product.title}
+          </Text>
+          {startingBid ? (
+            <Text allowFontScaling={fontScaling} style={[styles.lotBid, { color: colors.title }, text("body", { size: 15 })]}>
+              {startingBid}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+      {words.showFavorites ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? words.removeFavoriteLabel : words.addFavoriteLabel}
+          accessibilityState={{ selected: favorite }}
+          hitSlop={8}
+          onPress={() => onToggleFavorite(product)}
+          style={styles.lotFavorite}
+        >
+          <Ionicons name={favorite ? words.favoriteSavedIcon : words.favoriteNotSavedIcon} size={20} color={favorite ? colors.favorite : colors.title} />
+        </Pressable>
+      ) : null}
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.lotState}>
+        {lot.state === "open" ? <MaterialCommunityIcons name="gavel" size={16} color={state.color} /> : null}
+        <Text allowFontScaling={fontScaling} style={[{ color: state.color }, text("body", { size: 15, weight: "600" })]}>
+          {state.label}
+        </Text>
+      </View>
+    </View>
+  );
+});
+
+/**
+ * The Shop button on a live show (old Amore's white Shop pill, 44 tall), with its sheet: every product
+ * the host has added, two to a row on old Amore's cards, the one the host is featuring marked LIVE (the
+ * screen puts it first). Picking one closes the sheet and hands it to the screen, which opens the
+ * variant page over the show. The sheet is part of this tile (§6.2 rule 13). Each card has a favourite
+ * star and, when the app turns Quick Add on, an Add to Cart button; its lot number (the show's sell id)
+ * is a small ink pill at the photo's bottom left (decided 2026-10-05, Head of Engineering: kept in old
+ * Amore's design, which had none), which the Live Layer can turn off. Before the host adds anything,
+ * the sheet says so.
+ *
+ * **On an auction show** (phase 4, `lots`): the sheet lists the show's lots instead, as old Amore's
+ * auction list did, each with where bidding opens and its state (Bidding Live, Bidding Closed,
+ * Upcoming). A pick closes the sheet and hands the lot to the screen, which opens its details (since
+ * 2026-10-05; phase 4 had no row as a button). A lot is bid on in the show, so there is no Add to Cart;
+ * the star still saves it.
+ */
+export default function LiveShopButton01({
+  visible = true,
+  products = [],
+  onScreenProductId = null,
+  lotNumbers = NO_LOT_NUMBERS,
+  favoriteIds = [],
+  auctionProductIds = [],
+  lots = null,
+  bottomInset = 0,
+  onPressProduct,
+  onToggleFavorite,
+  onQuickAdd,
+  addingProductIds = [],
+  buttonLabel = DEFAULTS.buttonLabel,
+  buttonAccessibilityLabel = DEFAULTS.buttonAccessibilityLabel,
+  sheetTitle = DEFAULTS.sheetTitle,
+  emptyMessage = DEFAULTS.emptyMessage,
+  onScreenLabel = DEFAULTS.onScreenLabel,
+  lotLabel = DEFAULTS.lotLabel,
+  lotAccessibilityLabel = DEFAULTS.lotAccessibilityLabel,
+  closeLabel = DEFAULTS.closeLabel,
+  addFavoriteLabel = DEFAULTS.addFavoriteLabel,
+  removeFavoriteLabel = DEFAULTS.removeFavoriteLabel,
+  favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
+  favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
+  showFavorites = true,
+  showLotNumbers = true,
+  showQuickAdd = false,
+  addToCartLabel = DEFAULTS.addToCartLabel,
+  addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
+  soldOutLabel = DEFAULTS.soldOutLabel,
+  auctionLabel = DEFAULTS.auctionLabel,
+  lotsEmptyMessage,
+  lotStartingBidLabel,
+  biddingLiveLabel,
+  biddingClosedLabel,
+  upcomingLabel,
+  addingLabel = DEFAULTS.addingLabel,
+  cartIcon = DEFAULTS.cartIcon,
+  buttonIcon = DEFAULTS.buttonIcon,
+  buttonColor = "colors.background",
+  buttonTextColor = "colors.text",
+  sheetColor = "colors.elevated",
+  sheetTitleColor = "colors.text",
+  badgeColor = "colors.text",
+  badgeTextColor = "colors.background",
+  lotColor = "colors.text",
+  lotTextColor = "colors.background",
+  productTitleColor = "colors.text",
+  priceColor = "colors.text",
+  accentColor = "colors.primary",
+  favoriteColor = "colors.accent",
+  productTitleTypography,
+  priceTypography,
+  sheetHeightPercent,
+  spacing,
+}: LiveShopButton01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  // What to do once the sheet has gone: a page can't open over the show while the sheet still covers it.
+  const afterClose = useRef<(() => void) | null>(null);
+  const closeWait = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runAfterClose = useCallback(() => {
+    if (closeWait.current) clearTimeout(closeWait.current);
+    closeWait.current = null;
+    const action = afterClose.current;
+    afterClose.current = null;
+    action?.();
+  }, []);
+  const closeThen = useCallback(
+    (action: () => void) => {
+      afterClose.current = action;
+      setSheetOpen(false);
+      // iOS says when the sheet has gone (`onDismiss`); elsewhere it is gone with the next frame.
+      if (Platform.OS === "ios") closeWait.current = setTimeout(runAfterClose, SHEET_CLOSE_WAIT_MS);
+      else runAfterClose();
+    },
+    [runAfterClose],
+  );
+  useEffect(
+    () => () => {
+      if (closeWait.current) clearTimeout(closeWait.current);
+    },
+    [],
+  );
+
+  // Cards get callbacks with one identity, reading the screen's latest ones.
+  const latest = useRef({ onPressProduct, onToggleFavorite, onQuickAdd });
+  latest.current = { onPressProduct, onToggleFavorite, onQuickAdd };
+  const pick = useCallback((product: Product) => closeThen(() => latest.current.onPressProduct?.(product)), [closeThen]);
+  const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
+  const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
+
+  const words = useMemo<CardWords>(
+    () => ({
+      onScreenLabel: wordsOr(onScreenLabel, DEFAULTS.onScreenLabel),
+      lotLabel: wordsOr(lotLabel, DEFAULTS.lotLabel),
+      lotAccessibilityLabel: wordsOr(lotAccessibilityLabel, DEFAULTS.lotAccessibilityLabel),
+      addFavoriteLabel: wordsOr(addFavoriteLabel, DEFAULTS.addFavoriteLabel),
+      removeFavoriteLabel: wordsOr(removeFavoriteLabel, DEFAULTS.removeFavoriteLabel),
+      favoriteSavedIcon: iconOr(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon),
+      favoriteNotSavedIcon: iconOr(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon),
+      addToCartLabel: wordsOr(addToCartLabel, DEFAULTS.addToCartLabel),
+      addToCartAccessibilityLabel: wordsOr(addToCartAccessibilityLabel, DEFAULTS.addToCartAccessibilityLabel),
+      soldOutLabel: wordsOr(soldOutLabel, DEFAULTS.soldOutLabel),
+      auctionLabel: wordsOr(auctionLabel, DEFAULTS.auctionLabel),
+      addingLabel: wordsOr(addingLabel, DEFAULTS.addingLabel),
+      cartIcon: iconOr(cartIcon, DEFAULTS.cartIcon),
+      showFavorites: showFavorites !== false,
+      showLotNumbers: showLotNumbers !== false,
+      showQuickAdd: showQuickAdd === true,
+      productTitleTypography,
+      priceTypography,
+    }),
+    [onScreenLabel, lotLabel, lotAccessibilityLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, addToCartLabel,
+      addToCartAccessibilityLabel, soldOutLabel, auctionLabel, addingLabel, cartIcon, showFavorites, showLotNumbers, showQuickAdd, productTitleTypography, priceTypography],
+  );
+  const colors = useMemo<CardColors>(
+    () => ({
+      card: getThemeValue("colors.elevated"),
+      photo: getThemeValue("colors.background"),
+      title: getThemeValue(colorOr(productTitleColor, "colors.text")),
+      price: getThemeValue(colorOr(priceColor, "colors.text")),
+      accent: getThemeValue(colorOr(accentColor, "colors.primary")),
+      favorite: getThemeValue(colorOr(favoriteColor, "colors.accent")),
+      muted: getThemeValue("colors.muted"),
+      badge: getThemeValue(colorOr(badgeColor, "colors.text")),
+      badgeText: getThemeValue(colorOr(badgeTextColor, "colors.background")),
+      lot: getThemeValue(colorOr(lotColor, "colors.text")),
+      lotText: getThemeValue(colorOr(lotTextColor, "colors.background")),
+      border: getThemeValue("colors.border"),
+      // The featured card's heavier border, in the LIVE flag's colour (old Amore's).
+      badgedBorder: getThemeValue(colorOr(badgeColor, "colors.text")),
+    }),
+    [getThemeValue, productTitleColor, priceColor, accentColor, favoriteColor, badgeColor, badgeTextColor, lotColor, lotTextColor],
+  );
+
+  const lotWords = useMemo<LotWords>(
+    () => ({
+      lotStartingBidLabel: wordsOr(lotStartingBidLabel, DEFAULTS.lotStartingBidLabel),
+      biddingLiveLabel: wordsOr(biddingLiveLabel, DEFAULTS.biddingLiveLabel),
+      biddingClosedLabel: wordsOr(biddingClosedLabel, DEFAULTS.biddingClosedLabel),
+      upcomingLabel: wordsOr(upcomingLabel, DEFAULTS.upcomingLabel),
+      addFavoriteLabel: words.addFavoriteLabel,
+      removeFavoriteLabel: words.removeFavoriteLabel,
+      favoriteSavedIcon: words.favoriteSavedIcon,
+      favoriteNotSavedIcon: words.favoriteNotSavedIcon,
+      showFavorites: words.showFavorites,
+      productTitleTypography,
+    }),
+    [lotStartingBidLabel, biddingLiveLabel, biddingClosedLabel, upcomingLabel, words, productTitleTypography],
+  );
+  const renderLot = useCallback<ListRenderItem<LiveAuctionLot>>(
+    ({ item }) => (
+      <LotRow lot={item} favorite={favoriteIds.includes(item.product.id)} words={lotWords} colors={colors} onPick={pick} onToggleFavorite={toggleFavorite} />
+    ),
+    [favoriteIds, lotWords, colors, pick, toggleFavorite],
+  );
+
+  const renderItem = useCallback<ListRenderItem<Product>>(
+    ({ item, index }) => (
+      // A cell per column, with the gutter split so both cards are the same width.
+      <View style={index % 2 === 0 ? styles.leftCell : styles.rightCell}>
+        <Card
+          product={item}
+          lotNumber={lotNumbers[item.id] ?? null}
+          onScreen={item.id === onScreenProductId}
+          favorite={favoriteIds.includes(item.id)}
+          beingAuctioned={auctionProductIds.includes(item.id)}
+          adding={addingProductIds.includes(item.id)}
+          words={words}
+          colors={colors}
+          onPick={pick}
+          onToggleFavorite={toggleFavorite}
+          onQuickAdd={quickAdd}
+        />
+      </View>
+    ),
+    [lotNumbers, onScreenProductId, favoriteIds, auctionProductIds, addingProductIds, words, colors, pick, toggleFavorite, quickAdd],
+  );
+
+  if (!visible) return null;
+  const buttonInk = getThemeValue(colorOr(buttonTextColor, "colors.text"));
+  const buttonWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
+  const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
+  const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
+
+  return (
+    <View style={[styles.buttonRow, spacingStyle(spacing, SPACING)]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={wordsOr(buttonAccessibilityLabel, DEFAULTS.buttonAccessibilityLabel)}
+        hitSlop={6}
+        onPress={() => setSheetOpen(true)}
+        style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(colorOr(buttonColor, "colors.background")) }, pressed && styles.pressed]}
+      >
+        <Ionicons name={iconOr(buttonIcon, DEFAULTS.buttonIcon)} size={20} color={buttonInk} />
+        <Text allowFontScaling={fontScaling} style={[{ color: buttonInk }, text("body", { size: 15, weight: "600" })]}>
+          {buttonWords}
+        </Text>
+      </Pressable>
+
+      <Modal
+        visible={sheetOpen}
+        transparent
+        animationType={reduceMotion ? "none" : "slide"}
+        onRequestClose={() => setSheetOpen(false)}
+        onDismiss={runAfterClose}
+        statusBarTranslucent
+      >
+        <View style={styles.sheetRoot}>
+          {/* The backdrop is beside the sheet, never around it, so each button in the sheet stays reachable. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={close}
+            onPress={() => setSheetOpen(false)}
+            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          />
+          <View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: getThemeValue(colorOr(sheetColor, "colors.elevated")),
+                height: `${clamp(sheetHeightPercent, 40, 90, DEFAULTS.sheetHeightPercent)}%`,
+                paddingBottom: Math.max(0, Number(bottomInset) || 0),
+              },
+            ]}
+          >
+            <View style={styles.sheetHeader}>
+              {/* Old Amore's lots list titled itself a little larger (20, its fs(23)). */}
+              <Text
+                allowFontScaling={fontScaling}
+                accessibilityRole="header"
+                style={[{ color: titleInk }, text("heading", { size: Array.isArray(lots) ? 20 : 17.5, weight: "700" })]}
+              >
+                {wordsOr(sheetTitle, DEFAULTS.sheetTitle)}
+              </Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={close} hitSlop={CLOSE_REACH} onPress={() => setSheetOpen(false)} style={({ pressed }) => pressed && styles.pressed}>
+                <Ionicons name="close" size={26} color={titleInk} />
+              </Pressable>
+            </View>
+            {Array.isArray(lots) ? (
+              lots.length === 0 ? (
+                <View style={styles.empty}>
+                  <Text allowFontScaling={fontScaling} style={[styles.emptyText, { color: getThemeValue("colors.muted") }, text("body", { size: 16 })]}>
+                    {wordsOr(lotsEmptyMessage, DEFAULTS.lotsEmptyMessage)}
+                  </Text>
+                </View>
+              ) : (
+                <FlashList
+                  data={lots}
+                  keyExtractor={(lot) => lot.product.id}
+                  renderItem={renderLot}
+                  extraData={renderLot}
+                  contentContainerStyle={styles.lots}
+                  showsVerticalScrollIndicator={false}
+                />
+              )
+            ) : products.length === 0 ? (
+              <View style={styles.empty}>
+                <Text allowFontScaling={fontScaling} style={[styles.emptyText, { color: getThemeValue("colors.muted") }, text("body", { size: 15 })]}>
+                  {wordsOr(emptyMessage, DEFAULTS.emptyMessage)}
+                </Text>
+              </View>
+            ) : (
+              <FlashList
+                data={products}
+                numColumns={2}
+                keyExtractor={(product) => product.id}
+                renderItem={renderItem}
+                extraData={renderItem}
+                contentContainerStyle={styles.grid}
+              />
+            )}
+          </View>
+        </View>
+        {/* The sheet's own toast surface: a Modal draws above the app's. */}
+        <ToastHost />
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  buttonRow: { flexDirection: "row", alignItems: "center" },
+  // Old Amore's Shop pill: 44 tall, a finger's height.
+  button: { height: 44, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 9999, paddingHorizontal: 14 },
+  sheetRoot: { flex: 1, justifyContent: "flex-end" },
+  sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
+  sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 48 },
+  emptyText: { textAlign: "center" },
+  // Old Amore's grid: 16 at the sides, 8 between the columns, 16 between the rows.
+  grid: { paddingHorizontal: 16, paddingBottom: 21 },
+  leftCell: { flex: 1, paddingRight: 4, paddingBottom: 16 },
+  rightCell: { flex: 1, paddingLeft: 4, paddingBottom: 16 },
+  card: { flex: 1, borderRadius: 8, overflow: "hidden" },
+  photo: { width: "100%", aspectRatio: 1 },
+  badge: {
+    position: "absolute",
+    top: 5.25,
+    left: 5.25,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3.5,
+    borderRadius: 9999,
+    paddingVertical: 3,
+    paddingLeft: 6,
+    paddingRight: 7,
+  },
+  badgeDot: { width: 5, height: 5, borderRadius: 2.5 },
+  // The lot pill, bottom left of the photo: the LIVE flag's ink and corner inset, so the two read as a set.
+  lot: { position: "absolute", bottom: 5.25, left: 5.25, minWidth: 28, borderRadius: 9999, paddingHorizontal: 8, paddingVertical: 3, alignItems: "center" },
+  cardWords: { padding: 8, gap: 3.5 },
+  priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
+  strike: { textDecorationLine: "line-through" },
+  favorite: { position: "absolute", top: 0, right: 0, width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  starFill: { position: "absolute" },
+  // amore-v2's Quick Add on a card (ProductGrid01's), at the card's foot.
+  quickAdd: {
+    height: 40,
+    marginTop: "auto",
+    marginHorizontal: 8,
+    marginBottom: 8,
+    paddingHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 20,
+  },
+  quickAddLabel: { flexShrink: 1 },
+  pressed: { opacity: 0.8 },
+  // Old Amore's lots list (AuctionLotsSheet01): 16 at the sides, 16 between lots; each row outlined,
+  // 6 rounded, at least 100 tall, the photo 80 wide; the state 10 under the row, centred.
+  lots: { paddingHorizontal: 16, paddingBottom: 16 },
+  lotCell: { paddingBottom: 16 },
+  lotRow: { flexDirection: "row", borderWidth: 1, borderRadius: 6, overflow: "hidden", minHeight: 100 },
+  lotPhoto: { width: 80, height: 100 },
+  lotWords: { flex: 1, padding: 10, paddingRight: 40 },
+  lotBid: { marginTop: 8 },
+  lotFavorite: { position: "absolute", top: 8, right: 8, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  lotState: { marginTop: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+});

@@ -1,0 +1,116 @@
+{
+  "name": "CustomerAccountDetails01",
+  "description": "The shopper's own account rows: Order History, and Store Credit with its balance.",
+  "categories": [
+    "menu",
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "orderHistory": {
+      "label": "Order History Row",
+      "basic": [
+        {
+          "prop": "orderHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showOrderHistory",
+          "label": "Show Order History",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "orderHistoryIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "storeCredit": {
+      "label": "Store Credit Row",
+      "basic": [
+        {
+          "prop": "storeCreditLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showStoreCredit",
+          "label": "Show Store Credit",
+          "type": "boolean",
+          "help": "Turn off for a store that doesn't offer store credit."
+        },
+        {
+          "prop": "showStoreCreditBalance",
+          "label": "Show the Balance",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "storeCreditIcon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "pillColor",
+          "label": "Balance Color",
+          "type": "color"
+        }
+      ]
+    },
+    "rows": {
+      "label": "Rows",
+      "settings": [
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
+        },
+        {
+          "prop": "showChevrons",
+          "label": "Show Arrows",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "rowSpacing",
+          "label": "Row Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

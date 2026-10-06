@@ -1,0 +1,180 @@
+{
+  "name": "ReplayGrid01",
+  "description": "The store's recorded shows in two columns, each a poster with its views, title and how long ago, loading more as the shopper scrolls.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "shows": {
+      "label": "Recorded Shows",
+      "settings": [
+        {
+          "prop": "showViews",
+          "label": "Show Views on Each Poster",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTime",
+          "label": "Show How Long Ago",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Poster Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Show Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Show Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "timeColor",
+          "label": "How Long Ago Color",
+          "type": "color"
+        },
+        {
+          "prop": "viewsPillColor",
+          "label": "Views Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "viewsTextColor",
+          "label": "Views Pill Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 16,
+          "help": "4–16"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing (edges and rows)",
+          "type": "spacing"
+        }
+      ]
+    },
+    "times": {
+      "label": "Times & Views",
+      "basic": [
+        {
+          "prop": "justNowLabel",
+          "label": "Under a Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneMinuteAgoLabel",
+          "label": "1 Minute Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "minutesAgoLabel",
+          "label": "Minutes Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneHourAgoLabel",
+          "label": "1 Hour Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "hoursAgoLabel",
+          "label": "Hours Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "oneDayAgoLabel",
+          "label": "1 Day Ago",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "daysAgoLabel",
+          "label": "Days Ago ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "thousandsSuffix",
+          "label": "Thousands Ending (the k in 1.2k)",
+          "type": "text",
+          "maxLength": 4
+        },
+        {
+          "prop": "millionsSuffix",
+          "label": "Millions Ending (the M in 1.5M)",
+          "type": "text",
+          "maxLength": 4
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "cardAccessibilityLabel",
+          "label": "Show Card ({title} = show title; how long ago and views follow)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "oneViewLabel",
+          "label": "Watched Once",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "viewsLabel",
+          "label": "Views ({count} = how many)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Loading More Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

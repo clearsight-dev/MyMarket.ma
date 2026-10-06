@@ -1,0 +1,255 @@
+{
+  "name": "LiveProductCard01",
+  "description": "The featured product on a live show in one row, opened by a tap: photo with Buy, title, price, star, lot number, share; on an auction, its bid, state, leader.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "card": {
+      "label": "Product Card",
+      "basic": [
+        {
+          "prop": "buyLabel",
+          "label": "Buy Bar",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "lotLabel",
+          "label": "Lot Chip, under the star and share ({lotNumber} = the lot's number)",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "startingBidLabel",
+          "label": "Auction Line, under the title ({price} = the opening bid)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "betweenLotsLabel",
+          "label": "Between Lots (an auction with nothing featured)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "highestBidLabel",
+          "label": "Auction Line Once Someone Has Bid ({price} = the highest bid, in green)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "biddingLiveLabel",
+          "label": "Auction Lot's State: Bidding Open",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "biddingClosedLabel",
+          "label": "Auction Lot's State: Won",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "upcomingLabel",
+          "label": "Auction Lot's State: Not Open Yet",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "leaderSuffix",
+          "label": "Under the Card, After the Leader's Name",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "youName",
+          "label": "Under the Card, the Leader When It's the Shopper",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "youSuffix",
+          "label": "Under the Card, After \"You\"",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showBuyLabel",
+          "label": "Show the Buy Bar",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLotNumber",
+          "label": "Show the Lot Number",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorite",
+          "label": "Show the Favourite Star",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShare",
+          "label": "Show the Share Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showRoundState",
+          "label": "Show the Auction Lot's State",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLeader",
+          "label": "Show Who Is Winning (under the card)",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Title, Price & Auction Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "buyStripColor",
+          "label": "Buy Bar Background",
+          "type": "color"
+        },
+        {
+          "prop": "buyLabelColor",
+          "label": "Buy Bar Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "lotColor",
+          "label": "Lot Chip Background",
+          "type": "color"
+        },
+        {
+          "prop": "lotTextColor",
+          "label": "Lot Chip Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionColor",
+          "label": "Favourite & Share Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "actionIconColor",
+          "label": "Favourite & Share Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Favourite Star Color (saved)",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favourite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favourite Icon (not saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "shareIcon",
+          "label": "Share Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "bidColor",
+          "label": "Bidding Green (the highest bid, the leader's name)",
+          "type": "color"
+        },
+        {
+          "prop": "leaderChipColor",
+          "label": "Who Is Winning: Chip Background",
+          "type": "color"
+        },
+        {
+          "prop": "leaderTextColor",
+          "label": "Who Is Winning: Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "buyAccessibilityLabel",
+          "label": "The Card ({buyLabel}, {title}, {price})",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "buyWithLotAccessibilityLabel",
+          "label": "The Card With a Lot ({buyLabel}, {title}, {price}, {lotNumber})",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Star (not saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Star (saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "shareAccessibilityLabel",
+          "label": "Share Button ({title})",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

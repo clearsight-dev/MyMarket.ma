@@ -1,0 +1,136 @@
+{
+  "name": "OrderConfirmation01",
+  "description": "The thank-you page after an order: a tick, a thank-you, the order number, where the confirmation went, and Continue Shopping.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "message": {
+      "label": "Thank-you Message",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "orderNumberPrefix",
+          "label": "Before the Order Number",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "messageWithEmail",
+          "label": "Message with the Email ({email} = where the confirmation went)",
+          "type": "textarea",
+          "maxLength": 160
+        },
+        {
+          "prop": "messageWithoutEmail",
+          "label": "Message without an Email (guests)",
+          "type": "textarea",
+          "maxLength": 160
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showOrderNumber",
+          "label": "Show Order Number",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "orderNumberColor",
+          "label": "Order Number Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "icon": {
+      "label": "Icon",
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconSize",
+          "label": "Icon Size",
+          "type": "slider",
+          "min": 32,
+          "max": 120,
+          "help": "32–120"
+        },
+        {
+          "prop": "circleColor",
+          "label": "Circle Color",
+          "type": "color"
+        }
+      ]
+    },
+    "button": {
+      "label": "Continue Shopping Button",
+      "basic": [
+        {
+          "prop": "continueLabel",
+          "label": "Button Text",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

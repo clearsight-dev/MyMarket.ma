@@ -1,0 +1,161 @@
+{
+  "name": "OrderTotals01",
+  "description": "The money under an order's lines: subtotal, discount with its codes, shipping, tax, refunds and the total.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "rows": {
+      "label": "Totals",
+      "basic": [
+        {
+          "prop": "subtotalLabel",
+          "label": "Subtotal ({count} = how many items)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "subtotalOneItemLabel",
+          "label": "Subtotal for One Item",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "discountLabel",
+          "label": "Discount",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "shippingLabel",
+          "label": "Shipping",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "freeShippingLabel",
+          "label": "Free Shipping",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "taxLabel",
+          "label": "Tax",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "refundedLabel",
+          "label": "Refunded",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "totalLabel",
+          "label": "Total",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "savingsLabel",
+          "label": "Savings",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showSavings",
+          "label": "Show Savings Line (repeats the discount)",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDiscountCodes",
+          "label": "Show Discount Codes",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Divider",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Codes & Currency Color",
+          "type": "color"
+        },
+        {
+          "prop": "totalTypography",
+          "label": "Total Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "savingsColor",
+          "label": "Savings Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        }
+      ]
+    },
+    "card": {
+      "label": "Card",
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "roundedCorners",
+          "label": "Which Corners Are Round",
+          "type": "enum",
+          "options": [
+            {
+              "value": "bottom",
+              "label": "Bottom (the order's lines are above)"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

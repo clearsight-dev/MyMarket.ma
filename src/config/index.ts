@@ -1,0 +1,151 @@
+import { TileUpdater } from "@tiledev/tile-updater";
+import { Platform } from "react-native";
+import app from "../../app.json";
+
+/**
+ * Everything comes from app.json. It is imported directly rather than read through
+ * expo-constants, so the Tile web preview gets exactly the same values as a native build.
+ */
+const { extra } = app.expo;
+
+export type TileEnv = "dev" | "prod";
+
+/**
+ * One switch: the OTA channel baked into the binary (the tile-updater plugin in app.json).
+ * `production` reads the prod Live Layer; any other channel, and the web preview, reads dev.
+ * It is read once, at launch: resetting the channel in the debug panel (`BuildInfoPanel`) moves the
+ * Live Layer with it from the next reload or launch.
+ */
+function resolveEnv(): TileEnv {
+  if (Platform.OS === "web") return "dev";
+  try {
+    return TileUpdater.isSupported === true && TileUpdater.getChannel() === "production"
+      ? "prod"
+      : "dev";
+  } catch {
+    return "dev";
+  }
+}
+
+export const ENV: TileEnv = resolveEnv();
+
+export const APP_NAME = app.expo.name;
+
+/** The store version, shown at the foot of Account. */
+export const APP_VERSION = app.expo.version;
+
+/** The QA build reference shown under the version, as in production. */
+export const REF_NUMBER = extra.refNumber;
+
+export const TILE = extra.tile;
+
+export const SHOPIFY = extra.shopify;
+
+/**
+ * What this app calls itself on a cart, as the `source_name` cart attribute: the store's app-only
+ * discount function applies nothing to a cart without it, and the auction order webhook matches it.
+ * Production's exact value (its `CART_SOURCE_NAME`); it must never change.
+ */
+export const CART_SOURCE_NAME = "apptile-mobile-app-builder";
+
+export const CUSTOMER_ACCOUNT = extra.customerAccount;
+
+export const LIVE_SELLING = extra.liveSelling;
+
+/**
+ * Cart Hold (`@tiledev/sdk-apptile-cart-hold`): reserves the stock behind a cart line for the
+ * merchant's window. Production's endpoints. `appId` is the Apptile UUID (`extra.apptile.appId`), not
+ * the Tile id: the manager keys holds by it. Off in the web preview, which must never claim real
+ * stock.
+ */
+export const CART_HOLD = {
+  enabled: extra.cartHold.enabled && Platform.OS !== "web",
+  appId: extra.apptile.appId,
+  managerUrl: extra.cartHold.managerUrl,
+  reservationUrl: extra.cartHold.reservationUrl,
+} as const;
+
+/**
+ * Cart Assist (`@tiledev/sdk-apptile-cart-sync`): one cart across the shopper's devices, through the
+ * Customer Account API and Apptile's cart-sync service. Production's endpoints; the merge service is
+ * platform-wide (shared with every store), and Cart Hold's app id is the one Apptile keys carts by.
+ */
+export const CART_SYNC = {
+  enabled: extra.cartAssist.enabled,
+  apiUrl: extra.cartAssist.apiUrl,
+  mergeApiUrl: extra.cartAssist.mergeApiUrl,
+} as const;
+
+export const BRAND = extra.brand;
+
+/**
+ * Where Favorites is kept: the key Apptile's engine used (`<apptile app id>_WishlistProducts`, entries
+ * `{ id, handle }`), now also holding each saved product so the tab works offline; and the key of the
+ * React Native build that followed (sdk-shopify's default), merged into it once. Shoppers keep their
+ * favorites whichever app they ran.
+ */
+export const WISHLIST = {
+  storageKey: `${extra.apptile.appId}_WishlistProducts`,
+  migrateFrom: ["tile:shopify:wishlist:v1"],
+};
+
+/**
+ * Where the Waitlist is kept, the same way: the Apptile engine's key (`<apptile app id>_WaitlistProducts`,
+ * entries `{ id, handle }`: the numeric variant id and the product's handle), now also holding each
+ * variant so the tab works offline; and the React Native build's `waitlist.entries`, merged once.
+ */
+export const WAITLIST = {
+  storageKey: `${extra.apptile.appId}_WaitlistProducts`,
+  migrateFrom: ["waitlist.entries"],
+};
+
+/** Sent-push history: a static JSON per shop at `<historyCdnUrl><storeDomain>.json`. */
+export const NOTIFICATION_HISTORY_URL = `${extra.notifications.historyCdnUrl}${extra.shopify.storeDomain}.json`;
+
+/** Deep-link prefixes for every scheme the binary registers, including Shopify's `shop.<id>.app`. */
+export const LINK_PREFIXES = app.expo.scheme.map((scheme) => `${scheme}://`);
+
+export const ANALYTICS = {
+  // Only prod store builds on a device report. Dev builds and the web preview never
+  // touch the store's production dashboards.
+  enabled: extra.analytics.enabled && ENV === "prod" && !__DEV__ && Platform.OS !== "web",
+  apptileAppId: extra.apptile.appId,
+  oneSignalAppId: extra.push.oneSignalAppId,
+  segmentWriteKey: extra.analytics.segmentWriteKey,
+} as const;
+
+/**
+ * Push registers the device on native builds of either channel. Never on web: push has no meaning
+ * there (the notification SDK's web build is a no-op anyway).
+ */
+export const PUSH = {
+  enabled: Boolean(extra.push.oneSignalAppId) && Platform.OS !== "web",
+  oneSignalAppId: extra.push.oneSignalAppId,
+} as const;
+
+/**
+ * Crash reporting. Apptile's shared `tile-mobile-apps` project, as k-marie. The environment says
+ * which app and channel (`amorefashion-production` / `amorefashion-dev`) and every event is tagged
+ * `app: amorefashion`, but Sentry groups by stack trace, so two apps that crash in the same SDK frame
+ * share one issue. Only this app's own project would separate them.
+ * Native release builds only: dev builds and the web preview show the error on screen already.
+ */
+export const SENTRY = {
+  enabled: Boolean(extra.sentry.dsn) && !__DEV__ && Platform.OS !== "web",
+  dsn: extra.sentry.dsn,
+  environment: `${extra.sentry.environment}-${ENV === "prod" ? "production" : "dev"}`,
+  tracesSampleRate: extra.sentry.tracesSampleRate,
+  // Off: on, it attaches IP addresses and request headers to every event.
+  sendDefaultPii: extra.sentry.sendDefaultPii,
+  // The project is shared with other Apptile apps; the tag is what a dashboard groups by.
+  tags: { app: "amorefashion" },
+} as const;
+
+/**
+ * Session replay. Apptile's shared `tile-mobile` project, as k-marie. Sessions are told apart by
+ * the customer traits `identifyUser` (`@tiledev/sdk-app-monitoring`) attaches. Native release builds only.
+ */
+export const LOGROCKET = {
+  enabled: Boolean(extra.logRocket.appId) && !__DEV__ && Platform.OS !== "web",
+  appId: extra.logRocket.appId,
+} as const;

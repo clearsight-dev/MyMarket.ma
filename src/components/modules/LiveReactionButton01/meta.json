@@ -1,0 +1,73 @@
+{
+  "name": "LiveReactionButton01",
+  "description": "A live show's reaction button, opening a tray of reactions that each fly over the video for everyone watching.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "button": {
+      "label": "Reaction Button",
+      "basic": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "openIcon",
+          "label": "Icon While the Tray Is Open",
+          "type": "icon"
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "openButtonColor",
+          "label": "Button Background While Open (empty: the icon color at 22%)",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "trayColor",
+          "label": "Tray Background (empty: the page's ink at 55%)",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "buttonLabel",
+          "label": "Reaction Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close the Tray",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

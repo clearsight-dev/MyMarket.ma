@@ -1,0 +1,419 @@
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent } from "@testing-library/react-native";
+import { Dimensions, Platform } from "react-native";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { fixtures, replays } from "./fixtures";
+import LiveSalesRail01 from "./index";
+
+const cardNames = () => screen.getAllByRole("button").map((card) => card.props.accessibilityLabel);
+
+/** What a screen reader says for each card of the default rail: badge, title, time and viewers. */
+const LIVE_CARD = "Live: Fall Boutique Haul, 12 minutes ago, 48 watching";
+const SWEATERS_CARD = "Replay: Cozy Sweater Try-On, 1 hour ago, 1200 views";
+const HOLIDAY_CARD = "Replay: Holiday Dresses Preview, 3 days ago, 2000 views";
+const JEWELRY_CARD = "Replay: Gold Jewelry Restock, just now, 1500000 views";
+
+describe("LiveSalesRail01", () => {
+  test("leads with the live show, then the recorded shows, under its heading", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    expect(screen.getByRole("header", { name: "Shop Live Sales" })).toBeOnTheScreen();
+    expect(cardNames()).toEqual([LIVE_CARD, SWEATERS_CARD, HOLIDAY_CARD, JEWELRY_CARD]);
+    expect(screen.getByText("Live")).toBeOnTheScreen();
+    expect(screen.getAllByText("Replay")).toHaveLength(3);
+  });
+
+  test("says how long ago each show started or was published", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    expect(screen.getByText("12 minutes ago")).toBeOnTheScreen();
+    expect(screen.getByText("1 hour ago")).toBeOnTheScreen();
+    expect(screen.getByText("3 days ago")).toBeOnTheScreen();
+    expect(screen.getByText("just now")).toBeOnTheScreen();
+  });
+
+  test("uses the one-item words for 1 minute, 1 day and 1 view, and the plural ones past them", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.singularAndPlural} />);
+    expect(screen.getByText("1 minute ago")).toBeOnTheScreen();
+    expect(screen.getByText("2 hours ago")).toBeOnTheScreen();
+    expect(screen.getByText("1 day ago")).toBeOnTheScreen();
+    expect(cardNames()).toEqual([
+      "Replay: First Look: Winter Coats, 1 minute ago, 1 view",
+      "Replay: Scarves Five Ways, 2 hours ago, 64 views",
+      "Replay: Rain Boots Restock, 1 day ago, 15 views",
+    ]);
+  });
+
+  test("shows the viewer counts, shortened past a thousand", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    expect(screen.getByText("48")).toBeOnTheScreen();
+    expect(screen.getByText("1.2k")).toBeOnTheScreen();
+    expect(screen.getByText("2k")).toBeOnTheScreen();
+    expect(screen.getByText("1.5M")).toBeOnTheScreen();
+  });
+
+  test("the live card opens the live show, and a replay opens that replay", async () => {
+    const onPressLive = jest.fn();
+    const onPressReplay = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} onPressLive={onPressLive} onPressReplay={onPressReplay} />);
+    await user.press(screen.getByRole("button", { name: LIVE_CARD }));
+    expect(onPressLive).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole("button", { name: HOLIDAY_CARD }));
+    expect(onPressReplay).toHaveBeenCalledWith(replays.holiday);
+    expect(onPressReplay).toHaveBeenCalledTimes(1);
+  });
+
+  test("a live show alone still makes a rail", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveOnly} />);
+    expect(cardNames()).toEqual([LIVE_CARD]);
+  });
+
+  test("with no show on air, the rail starts with the replays", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    expect(cardNames()).toEqual([SWEATERS_CARD, HOLIDAY_CARD, JEWELRY_CARD]);
+    expect(screen.queryByText("Live")).not.toBeOnTheScreen();
+  });
+
+  test("a live show with no title takes the fallback title, on the card and in its label", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveWithoutTitle} />);
+    expect(screen.getByRole("button", { name: "Live: Live now, 12 minutes ago, 48 watching" })).toBeOnTheScreen();
+    expect(screen.getByText("Live now")).toBeOnTheScreen();
+  });
+
+  test("leaves out a viewer count and a time the show doesn't have, on the card and in its label", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveWithoutViewerCountOrStart} />);
+    expect(screen.getByRole("button", { name: "Live: Live Q&A" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:people")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/ago|just now/)).not.toBeOnTheScreen();
+  });
+
+  test("a replay with no date shows its views but no time", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.replayWithoutDate} />);
+    expect(screen.getByRole("button", { name: "Replay: Boots and Booties, 87 views" })).toBeOnTheScreen();
+    expect(screen.getByText("87")).toBeOnTheScreen();
+    expect(screen.queryByText(/ago|just now/)).not.toBeOnTheScreen();
+  });
+
+  test("shows no more recorded shows than the PM allows", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.fewerReplays} />);
+    expect(cardNames()).toEqual([SWEATERS_CARD, HOLIDAY_CARD, JEWELRY_CARD]);
+  });
+
+  test("the PM can hide the heading, the viewer counts and the times, which leave the labels too", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.extrasHidden} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:people")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/ago|just now/)).not.toBeOnTheScreen();
+    expect(cardNames()).toEqual([
+      "Live: Fall Boutique Haul",
+      "Replay: Cozy Sweater Try-On",
+      "Replay: Holiday Dresses Preview",
+      "Replay: Gold Jewelry Restock",
+    ]);
+  });
+
+  test("the PM's heading and badge words replace the defaults, labels included", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.relabelled} />);
+    expect(screen.getByRole("header", { name: "Shop With Amber" })).toBeOnTheScreen();
+    expect(cardNames()).toEqual([
+      "On Air: Fall Boutique Haul, 12 minutes ago, 48 watching",
+      "Watch Again: Cozy Sweater Try-On, 1 hour ago, 1200 views",
+    ]);
+    expect(screen.getByText("On Air")).toBeOnTheScreen();
+    expect(screen.getByText("Watch Again")).toBeOnTheScreen();
+  });
+
+  test("the PM's words replace every time and count ending, labels included", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.timesAndCountsRelabelled} />);
+    for (const time of ["12 min ago", "an hour ago", "3d ago", "moments ago", "a minute ago", "2 hr ago", "yesterday"]) {
+      expect(screen.getByText(time)).toBeOnTheScreen();
+    }
+    expect(screen.getByText("1.2K")).toBeOnTheScreen();
+    expect(screen.getByText("2K")).toBeOnTheScreen();
+    expect(screen.getByText("1.5m")).toBeOnTheScreen();
+    // None of the default words is left.
+    expect(screen.queryByText(/^\d+ (minutes?|hours?|days?) ago$|^just now$/)).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Live: Fall Boutique Haul, 12 min ago, 48 watching" })).toBeOnTheScreen();
+  });
+
+  test("the PM's words replace the cards' screen-reader labels", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.screenReaderRelabelled} />);
+    expect(cardNames()).toEqual([
+      "Fall Boutique Haul (Live), 12 minutes ago, 48 people watching",
+      "Cozy Sweater Try-On (Replay), 1 hour ago, watched 1200 times",
+      "First Look: Winter Coats (Replay), 1 minute ago, watched once",
+    ]);
+  });
+
+  test("renders nothing with no live show and no replays", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.nothingToShow} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("renders nothing when the PM hides it", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("still draws every card when a bad publish sends words and out-of-range numbers", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.badLiveLayerValues} />);
+    // "all" isn't a number: up to 20 replays, so all five. 5 is past the widest card, 0.6 of the screen.
+    expect(screen.getAllByRole("button")).toHaveLength(6);
+    expect(screen.getByRole("button", { name: LIVE_CARD })).toHaveStyle({
+      width: Math.round(Dimensions.get("window").width * 0.6),
+      borderRadius: 8,
+    });
+  });
+
+  test("shows at least three replays when asked for fewer", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.replayCountBelowRange} />);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+  });
+});
+
+describe("LiveSalesRail01, left on screen", () => {
+  const MINUTE_MS = 60_000;
+  /** Which `setInterval` calls started a minute timer, by their place among the calls. */
+  const minuteTimerCalls = (setIntervalCalls: ReadonlyArray<ReadonlyArray<unknown>>) =>
+    setIntervalCalls.flatMap((call, place) => (call[1] === MINUTE_MS ? [place] : []));
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test("moves its times on every minute, on the cards and in their labels", async () => {
+    // The clock runs as usual (so the list still lays out) and the test moves it a minute on.
+    jest.useFakeTimers({ advanceTimers: true });
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    expect(screen.getByText("12 minutes ago")).toBeOnTheScreen();
+    expect(screen.getByText("just now")).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_MS);
+    });
+    expect(screen.getByText("13 minutes ago")).toBeOnTheScreen();
+    expect(screen.getByText("1 minute ago")).toBeOnTheScreen();
+    expect(screen.queryByText("12 minutes ago")).not.toBeOnTheScreen();
+    expect(screen.queryByText("just now")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Live: Fall Boutique Haul, 13 minutes ago, 48 watching" })).toBeOnTheScreen();
+  });
+
+  test("stops its minute timer when it leaves the screen", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
+    const clearIntervalSpy = jest.spyOn(globalThis, "clearInterval");
+    const { unmount } = await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    const started = minuteTimerCalls(setIntervalSpy.mock.calls);
+    expect(started).toHaveLength(1);
+    const timer = setIntervalSpy.mock.results[started[0]].value;
+    await unmount();
+    expect(clearIntervalSpy).toHaveBeenCalledWith(timer);
+  });
+
+  test("starts no timer when it shows no time", async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
+    await renderTile(<LiveSalesRail01 {...fixtures.extrasHidden} />);
+    expect(minuteTimerCalls(setIntervalSpy.mock.calls)).toHaveLength(0);
+    await renderTile(<LiveSalesRail01 {...fixtures.replayWithoutDate} />);
+    expect(minuteTimerCalls(setIntervalSpy.mock.calls)).toHaveLength(0);
+  });
+});
+
+describe("LiveSalesRail01, words under the photo", () => {
+  test("puts a play button on each photo and the title and time under it, with no badge or view count", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelow} />);
+    expect(screen.getAllByTestId("icon:play")).toHaveLength(3);
+    expect(screen.queryByText("Replay")).not.toBeOnTheScreen();
+    expect(screen.queryByText("1.2k")).not.toBeOnTheScreen();
+    expect(screen.getByText("Cozy Sweater Try-On")).toHaveProp("numberOfLines", 2);
+    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(cardNames()).toEqual([
+      "Replay: Cozy Sweater Try-On, 1 hour ago",
+      "Replay: Holiday Dresses Preview, 3 days ago",
+      "Replay: Gold Jewelry Restock, just now",
+    ]);
+  });
+
+  test("keeps the card width the PM chose", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelow} />);
+    expect(screen.getByRole("button", { name: "Replay: Cozy Sweater Try-On, 1 hour ago" })).toHaveStyle({
+      width: Math.round(Dimensions.get("window").width * 0.42),
+    });
+  });
+
+  test("the live show keeps its badge, and says no viewer count", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelowWithLive} />);
+    expect(screen.getByText("Live")).toBeOnTheScreen();
+    expect(screen.queryByText("48")).not.toBeOnTheScreen();
+    expect(cardNames()).toEqual(["Live: Fall Boutique Haul, 12 minutes ago", "Replay: Cozy Sweater Try-On, 1 hour ago"]);
+  });
+
+  test("a tap opens the live show or the replay", async () => {
+    const onPressLive = jest.fn();
+    const onPressReplay = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelowWithLive} onPressLive={onPressLive} onPressReplay={onPressReplay} />);
+    await user.press(screen.getByRole("button", { name: "Live: Fall Boutique Haul, 12 minutes ago" }));
+    expect(onPressLive).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole("button", { name: "Replay: Cozy Sweater Try-On, 1 hour ago" }));
+    expect(onPressReplay).toHaveBeenCalledWith(replays.sweaters);
+  });
+});
+
+describe("LiveSalesRail01, dates", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("writes the day and time a show was published instead of how long ago", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.dates} />);
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toBeOnTheScreen();
+    expect(screen.getByText("05 Jan 2026, 09:07 am")).toBeOnTheScreen();
+    expect(screen.getByText("31 Dec 2026, 12:30 am")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Replay: Wednesday Live Show, 23 Sep 2026, 03:44 pm, 40 views" })).toBeOnTheScreen();
+  });
+
+  test("the PM's month and am/pm words replace the defaults; fewer than twelve months keep the defaults", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.datesRelabelled} />);
+    expect(screen.getByText("23 sept 2026, 03:44 PM")).toBeOnTheScreen();
+    expect(screen.getByText("05 janv 2026, 09:07 AM")).toBeOnTheScreen();
+    await renderTile(<LiveSalesRail01 {...fixtures.datesTooFewMonths} />);
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toBeOnTheScreen();
+  });
+
+  test("a date never moves, so it starts no minute timer", async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
+    await renderTile(<LiveSalesRail01 {...fixtures.dates} />);
+    expect(setIntervalSpy.mock.calls.filter((call) => call[1] === 60_000)).toHaveLength(0);
+  });
+});
+
+describe("LiveSalesRail01, the heading's line and link", () => {
+  test("shows a line under the heading and a See all link beside it, which reports a tap", async () => {
+    const onPressAction = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndAction} onPressAction={onPressAction} />);
+    expect(screen.getByRole("header", { name: "Past Streams" })).toBeOnTheScreen();
+    expect(screen.getByText("Watch a sale back and shop everything the host held up.")).toHaveStyle({
+      color: THEME.colors.muted.light,
+      fontSize: 13,
+    });
+    const link = screen.getByRole("button", { name: "See all: Past Streams" });
+    expect(screen.getByText("See all")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 16, fontWeight: "600" });
+    await user.press(link);
+    expect(onPressAction).toHaveBeenCalledTimes(1);
+  });
+
+  test("the PM's words, link label and colours replace the defaults", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndActionRelabelled} onPressAction={() => {}} />);
+    expect(screen.getByText("Every show, saved.")).toHaveStyle({ color: "#5D4037" });
+    expect(screen.getByText("View every show")).toHaveStyle({ color: "#A94D62" });
+    expect(screen.getByRole("button", { name: "Past Streams, View every show" })).toBeOnTheScreen();
+  });
+
+  test("leaves the line and link out when switched off, blank, or with nowhere for the link to go", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndActionOff} onPressAction={() => {}} />);
+    expect(screen.queryByText("Every show, saved.")).not.toBeOnTheScreen();
+    expect(screen.queryByText("See all")).not.toBeOnTheScreen();
+    await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndActionBlank} onPressAction={() => {}} />);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+    await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndAction} />);
+    expect(screen.queryByText("See all")).not.toBeOnTheScreen();
+    expect(screen.getByText("Watch a sale back and shop everything the host held up.")).toBeOnTheScreen();
+  });
+});
+
+describe("LiveSalesRail01, grid", () => {
+  test("lays every show it is given in two columns, past the one-row limit", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.grid} />);
+    expect(screen.getAllByRole("button")).toHaveLength(5);
+    // Two columns, 16 from each edge and 12 between them.
+    const cardWidth = Math.floor((Dimensions.get("window").width - 16 * 2 - 12) / 2);
+    expect(screen.getByRole("button", { name: "Replay: Cozy Sweater Try-On, 1 hour ago" })).toHaveStyle({ width: cardWidth });
+  });
+
+  test("draws the cards with words on the photo too, the live show first", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.gridOverlayCards} />);
+    expect(cardNames()).toEqual([LIVE_CARD, SWEATERS_CARD, HOLIDAY_CARD, JEWELRY_CARD]);
+  });
+});
+
+describe("LiveSalesRail01, the live show playing on its card", () => {
+  /** The card a host element sits in: the nearest button above it. */
+  const cardOf = (element: HostElement) => {
+    let node: HostElement | null = element;
+    while (node && node.props.accessibilityRole !== "button") node = node.parent;
+    return node;
+  };
+
+  test("plays the live show on its card, muted, over its poster, when the screen says so; the recordings keep their photos", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.livePlaying} />);
+    const video = screen.getByTestId("live-video");
+    expect(video).toHaveProp("active", true);
+    expect(video).toHaveProp("muted", true);
+    // On the live card only, and it doesn't take the card's tap.
+    expect(cardOf(video)).toHaveProp("accessibilityLabel", LIVE_CARD);
+    expect(video.parent).toHaveProp("pointerEvents", "none");
+    expect(cardNames()).toEqual([LIVE_CARD, SWEATERS_CARD]);
+  });
+
+  test("words under the photo: the show plays in the live card's photo, in place of its play button", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.livePlayingBelow} />);
+    const video = screen.getByTestId("live-video");
+    expect(video).toHaveProp("muted", true);
+    expect(cardOf(video)).toHaveProp("accessibilityLabel", "Live: Fall Boutique Haul, 12 minutes ago");
+    // The live card keeps its badge; only the recording has a play button.
+    expect(screen.getByText("Live")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:play")).toHaveLength(1);
+    expect(cardOf(screen.getByTestId("icon:play"))).toHaveProp("accessibilityLabel", "Replay: Cozy Sweater Try-On, 1 hour ago");
+  });
+
+  test("the poster alone when the screen doesn't say so, on a bad screen value, with nothing on air, and on the web", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelowWithLive} />);
+    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:play")).toHaveLength(2);
+    await renderTile(<LiveSalesRail01 {...fixtures.badVideoActive} />);
+    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    await renderTile(<LiveSalesRail01 {...fixtures.replaysOnlyPlaying} />);
+    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    const platform = jest.replaceProperty(Platform, "OS", "web");
+    try {
+      await renderTile(<LiveSalesRail01 {...fixtures.livePlayingBelow} />);
+      expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+      expect(screen.getAllByTestId("icon:play")).toHaveLength(2);
+    } finally {
+      platform.restore();
+    }
+  });
+});
+
+describe("LiveSalesRail01, words cleared or bad", () => {
+  test("every cleared word falls back to its default, so every card keeps its badge and its name", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.wordsCleared} />);
+    expect(screen.getByRole("header", { name: "Shop Live Sales" })).toBeOnTheScreen();
+    expect(screen.getByText("Live")).toBeOnTheScreen();
+    expect(screen.getAllByText("Replay")).toHaveLength(3);
+    expect(screen.getByText("Live now")).toBeOnTheScreen();
+    expect(screen.getByText("1.2k")).toBeOnTheScreen();
+    expect(screen.getByText("1.5M")).toBeOnTheScreen();
+    expect(cardNames()).toEqual([
+      "Live: Live now, 12 minutes ago, 48 watching",
+      "Replay: Cozy Sweater Try-On, 1 hour ago, 1200 views",
+      "Replay: First Look: Winter Coats, 1 minute ago, 1 view",
+      "Replay: Gold Jewelry Restock, just now, 1500000 views",
+    ]);
+    await renderTile(<LiveSalesRail01 {...fixtures.datesWordsCleared} />);
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toBeOnTheScreen();
+    expect(screen.getByText("05 Jan 2026, 09:07 am")).toBeOnTheScreen();
+  });
+
+  test("a bad publish in the word fields still draws every card, named, with the live show playing", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.badWords} />);
+    expect(screen.getByRole("header", { name: "Shop Live Sales" })).toBeOnTheScreen();
+    expect(cardNames()).toEqual([LIVE_CARD, SWEATERS_CARD]);
+    expect(screen.getByText("1.2k")).toBeOnTheScreen();
+    expect(screen.getByTestId("live-video")).toHaveProp("active", true);
+  });
+});

@@ -1,0 +1,143 @@
+{
+  "name": "StoreHeader01",
+  "description": "The store's top bar: account and notifications, the logo, search and the cart.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "header": {
+      "label": "Header",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Store Name (shown when there is no logo)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showAccount",
+          "label": "Show Account Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showNotifications",
+          "label": "Show Notifications Bell",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSearch",
+          "label": "Show Search",
+          "type": "boolean"
+        },
+        {
+          "prop": "showButtonRings",
+          "label": "Show Button Outlines",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Bottom Divider",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Store Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Store Name Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "badge": {
+      "label": "Badges",
+      "style": [
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "accountLabel",
+          "label": "Account Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "notificationsLabel",
+          "label": "Notifications Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "searchLabel",
+          "label": "Search Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabel",
+          "label": "Cart Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "logoLabel",
+          "label": "Logo (when there is no store name)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

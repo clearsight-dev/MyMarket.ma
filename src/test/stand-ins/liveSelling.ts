@@ -1,0 +1,172 @@
+/**
+ * @tiledev/sdk-apptile-live-selling for tests (src/test/setup.ts). The real package needs Zego's native
+ * engine and the picture-in-picture module, so tests get the pieces the app's tiles and overlays draw
+ * with, and nothing else:
+ *
+ * - `LiveVideoTarget`: a plain view carrying its props (`testID` `live-video`), so a test reads
+ *   `props.active` and `props.muted` to see whether the surface claims the picture and how it sounds.
+ * - `useLiveSession`: the session a test sets with `setTestLiveSession` (an idle, ended one by default),
+ *   with every action a `jest.fn`, so a test sees what a control asked the session to do.
+ * - `capabilitiesFor`: the package's own (a pure function, from its `dist/sessionTypes`).
+ * - `useAuctionCountdown` and `useShowClock`: the package's own (plain React timers, from its
+ *   `dist/react/clocks`), so a tile that keeps its own clock counts in its tests as it does in the app.
+ * - The Shopify helpers and the cart's prize helpers (`createShopifyLiveCommerce`,
+ *   `createShopifyLiveIdentity`, `isGiveawayPrizeLine`, `prizeLinePrice`, `GIVEAWAY_PRIZE_KEYS`): the
+ *   package's own, plain functions from its `dist` (SDK move 4, 2026-10-06), so the cart and the
+ *   provider's config work in tests as in the app.
+ * - The live show helpers (SDK move 5, 2026-10-06), the package's own plain functions from its `dist`:
+ *   `liveShowFor` and `canPlayInCard` (`dist/liveShow`), `featuredFirst` (`dist/showLots`), the names
+ *   (`publicName`, `firstNameOf`, `viewerNameFor`: `dist/showNames`), the hidden shows (`isHiddenShow`,
+ *   `isHiddenFrom`, `withoutHiddenShows`: `dist/hiddenShows`), `toProductGid` (`dist/client`) and
+ *   `IDLE_GIVEAWAY`. `useLiveShow` is the package's rule over the test's session (`liveShowFor`).
+ *   The session a test sets is used as given: the SDK's own cleaning of names and its hiding of
+ *   rehearsals happen where it reads the room and the record, which a test's session skips.
+ * - The bid and giveaway flows (SDK move 8, 2026-10-06), the package's own from its `dist`: the plain
+ *   rules `lotStateFor`, `quickBids`, `winChance` and `BID_ON_ITS_WAY_MS` (`dist/auctionRules`) and
+ *   `classifyComment` (`dist/auctionComments`); and the hooks `useGiveawayEntry` and `useGiveawayPrize`
+ *   (`dist/react/…`), which read no session (the giveaway entry takes the session the test sets as a
+ *   value) and only the configured commerce adapter (none here: the prize is never read unless a test
+ *   configures one with the package's `setConfig`). `useAuctionBidGate` isn't here: it reads the
+ *   auction ledger, so a test that bids spreads it in over a mocked ledger (`useLiveAuction.test.tsx`).
+ * - `liveSelling.streams.destinationFor`: a `jest.fn` that answers "the live player" with no record,
+ *   so a Live screen stays; a test sets another answer with `mockResolvedValue`.
+ * - `refreshStreamRecords`: does nothing.
+ *
+ * Anything else imported from the package is `undefined` here; a test that needs more adds it.
+ */
+import { jest } from "@jest/globals";
+import { createElement, type ReactNode } from "react";
+import { View, type ViewStyle } from "react-native";
+import type { LiveSession } from "@tiledev/sdk-apptile-live-selling";
+
+export function LiveVideoTarget({
+  active,
+  muted,
+  autoPip,
+  style,
+  children,
+}: {
+  active: boolean;
+  muted?: boolean;
+  autoPip?: boolean;
+  style?: ViewStyle;
+  children?: ReactNode;
+}) {
+  return createElement(View, { testID: "live-video", active, muted, autoPip, style } as Record<string, unknown>, children);
+}
+
+export const isNativeVideoSupported = false;
+export const isLivePipSupported = false;
+
+/** Every action the session offers, as mocks a test can read. */
+function testActions() {
+  return {
+    bindVideoView: jest.fn(),
+    setMuted: jest.fn(),
+    setOutputMuted: jest.fn(),
+    setPipHandover: jest.fn(),
+    holdStream: jest.fn(),
+    releaseStream: jest.fn(),
+    enterPip: jest.fn(),
+    exitPip: jest.fn(),
+  };
+}
+
+export type TestLiveSession = Omit<Partial<LiveSession>, "actions"> & { actions: ReturnType<typeof testActions> };
+
+function idleSession(): TestLiveSession {
+  return { status: "ended", stream: null, pipMode: "none", muted: false, viewerCount: 0, actions: testActions() };
+}
+
+let session: TestLiveSession = idleSession();
+
+/** The session the next render reads: an idle one with these values over it, and fresh action mocks. */
+export function setTestLiveSession(values: Omit<Partial<LiveSession>, "actions"> = {}): TestLiveSession {
+  session = { ...idleSession(), ...values };
+  return session;
+}
+
+export function useLiveSession() {
+  return session as unknown as LiveSession;
+}
+
+export function LiveSessionProvider({ children }: { children?: ReactNode }) {
+  return children ?? null;
+}
+
+export const refreshStreamRecords = () => undefined;
+
+type LiveSellingPackage = typeof import("@tiledev/sdk-apptile-live-selling");
+
+/** The package's own live show helpers: plain functions, no native code, no React. */
+export const { liveShowFor, canPlayInCard } = jest.requireActual<Pick<LiveSellingPackage, "liveShowFor" | "canPlayInCard">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveShow",
+);
+export const { featuredFirst } = jest.requireActual<Pick<LiveSellingPackage, "featuredFirst">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showLots",
+);
+export const { publicName, firstNameOf, viewerNameFor } = jest.requireActual<Pick<LiveSellingPackage, "publicName" | "firstNameOf" | "viewerNameFor">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames",
+);
+export const { isHiddenShow, isHiddenFrom, withoutHiddenShows } = jest.requireActual<
+  Pick<LiveSellingPackage, "isHiddenShow" | "isHiddenFrom" | "withoutHiddenShows">
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/hiddenShows");
+export const { toProductGid } = jest.requireActual<Pick<LiveSellingPackage, "toProductGid">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client",
+);
+
+/**
+ * `useLiveShow`, the package's rule over the session the test reads: the package's `useLiveSession` as
+ * the test mocked it (this stand-in's, or the SDK's real session in src/core/liveSession.test.tsx).
+ */
+export function useLiveShow(streamingId: string | null | undefined) {
+  const { useLiveSession: readSession } = jest.requireMock<{ useLiveSession: () => LiveSession }>("@tiledev/sdk-apptile-live-selling");
+  const { stream, status } = readSession();
+  return liveShowFor({ stream: stream ?? null, status: status ?? "ended" }, streamingId);
+}
+
+/** Where a link about a show goes: the live player, with no record, unless a test says otherwise. */
+export const liveSelling = {
+  streams: {
+    destinationFor: jest.fn(async () => ({ destination: { to: "livePlayer" as const }, show: null, readError: null })),
+  },
+};
+
+/** The package's own: which controls a show calls for (an auction can bid), and the empty giveaway. Pure, with no native code. */
+export const { capabilitiesFor, IDLE_GIVEAWAY } = jest.requireActual<{
+  capabilitiesFor: (stream: { isAuction: boolean } | null | undefined) => unknown;
+  IDLE_GIVEAWAY: unknown;
+}>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/sessionTypes");
+
+/** The package's own clocks: plain React timers, counting to the number a tile passes. No native code. */
+export const { useAuctionCountdown, useShowClock } = jest.requireActual<{
+  useAuctionCountdown: (closesAt: number | null | undefined) => number;
+  useShowClock: (startedAt: number | null | undefined) => number;
+}>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/clocks");
+
+/** The package's own Shopify helpers and the cart's prize helpers: plain functions. No native code, no React. */
+export const { isGiveawayPrizeLine, prizeLinePrice, GIVEAWAY_PRIZE_KEYS } = jest.requireActual<
+  Pick<LiveSellingPackage, "isGiveawayPrizeLine" | "prizeLinePrice" | "GIVEAWAY_PRIZE_KEYS">
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/giveawayPrizeLines");
+export const { createShopifyLiveCommerce } = jest.requireActual<Pick<LiveSellingPackage, "createShopifyLiveCommerce">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/shopifyCommerce",
+);
+export const { createShopifyLiveIdentity } = jest.requireActual<Pick<LiveSellingPackage, "createShopifyLiveIdentity">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/shopifyIdentity",
+);
+
+/** The package's own bid rules and the chat's auction lines: plain functions. No native code, no React. */
+export const { lotStateFor, quickBids, winChance, BID_ON_ITS_WAY_MS } = jest.requireActual<
+  Pick<LiveSellingPackage, "lotStateFor" | "quickBids" | "winChance" | "BID_ON_ITS_WAY_MS">
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/auctionRules");
+export const { classifyComment } = jest.requireActual<Pick<LiveSellingPackage, "classifyComment">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/auctionComments",
+);
+
+/** The package's own giveaway hooks: React state over the session a test passes, and the adapter's catalogue. */
+export const { useGiveawayEntry } = jest.requireActual<Pick<LiveSellingPackage, "useGiveawayEntry">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useGiveawayEntry",
+);
+export const { useGiveawayPrize } = jest.requireActual<Pick<LiveSellingPackage, "useGiveawayPrize">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useGiveawayPrize",
+);

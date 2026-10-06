@@ -1,0 +1,170 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import ProductTitle01 from "./index";
+
+describe("ProductTitle01", () => {
+  test("shows the product's name as the page's heading, and the share button shares it", async () => {
+    const onShare = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductTitle01 {...fixtures.plain} onShare={onShare} />);
+    expect(screen.getByRole("header", { name: "Ivory Lace Midi Dress" })).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Share" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  test("shows neither the auction badge nor the low-stock line on an ordinary product", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.plain} />);
+    expect(screen.queryByText("This item is being auctioned")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Hurry! Only a few pieces left.")).not.toBeOnTheScreen();
+  });
+
+  test("badges a product that is being auctioned", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.auctioned} />);
+    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
+  });
+
+  test("says hurry when only a few pieces are left", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.lowStock} />);
+    expect(screen.getByText("Hurry! Only a few pieces left.")).toBeOnTheScreen();
+  });
+
+  test("shows the auction badge and the low-stock line together", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.auctionedAndLowStock} />);
+    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
+    expect(screen.getByText("Hurry! Only a few pieces left.")).toBeOnTheScreen();
+  });
+
+  test("the PM can hide the low-stock line", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.lowStockHidden} />);
+    expect(screen.getByText("Sage Linen Wrap Top")).toBeOnTheScreen();
+    expect(screen.queryByText("Hurry! Only a few pieces left.")).not.toBeOnTheScreen();
+  });
+
+  test("the PM can hide the share button", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.shareHidden} onShare={jest.fn()} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("has no share button when the screen gives it nothing to share", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.plain} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("shows the PM's own wording for the badge, the low-stock line and the share button", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.ownWording} onShare={jest.fn()} />);
+    expect(screen.getByText("Live auction now")).toBeOnTheScreen();
+    expect(screen.getByText("Only 2 left!")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Share this brooch" })).toBeOnTheScreen();
+  });
+
+  test("keeps the share button while the product's name is still loading", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.nameNotLoadedYet} onShare={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Share" })).toBeOnTheScreen();
+    // No empty heading for a screen reader to land on.
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+  });
+
+  test("keeps its own spacing for sides a bad publish got wrong, and takes the good ones", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.badSpacing} />);
+    const [tileRoot] = drawnByTile();
+    expect(tileRoot).toHaveStyle({ paddingTop: 20, paddingLeft: 16, marginBottom: 8 });
+    expect(screen.getByText("Ivory Lace Midi Dress")).toBeOnTheScreen();
+  });
+
+  test("a cleared share label falls back to the tile's own", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.clearedLabels} onShare={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Share" })).toBeOnTheScreen();
+  });
+});
+
+/** The photos the tile drew: a screen reader passes over the one beside the title, so not by role. */
+function photos(): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === "Image") found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+describe("ProductTitle01, as the variant page's header", () => {
+  test("shows the chosen variant's photo beside the title, as a portrait card", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.sheetHeader} />);
+    expect(photos()).toHaveLength(1);
+    expect(photos()[0]).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/dress-ivory_288x.jpg" });
+    expect(photos()[0]).toHaveStyle({ width: 96, height: 128, borderRadius: 12 });
+    expect(screen.getByRole("header", { name: "Ivory Lace Midi Dress" })).toBeOnTheScreen();
+  });
+
+  test("has no photo without one from the screen (the product page), or when the PM hides it", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.plain} />);
+    expect(photos()).toHaveLength(0);
+    await renderTile(<ProductTitle01 {...fixtures.photoHidden} />);
+    expect(photos()).toHaveLength(0);
+  });
+
+  test("the star favourites the product, and says it is one once it is", async () => {
+    const onToggleFavorite = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductTitle01 {...fixtures.sheetHeader} onToggleFavorite={onToggleFavorite} />);
+    const star = screen.getByRole("button", { name: "Add to favorites" });
+    expect(star).not.toBeSelected();
+    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
+    await user.press(star);
+    expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+
+    await renderTile(<ProductTitle01 {...fixtures.sheetHeaderFavorite} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeSelected();
+    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
+  });
+
+  test("has no star with nothing for it to do (the product page), or when the PM hides it", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.sheetHeader} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    await renderTile(<ProductTitle01 {...fixtures.favoriteHidden} onToggleFavorite={jest.fn()} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("the star keeps one colour, filled or not", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.ownStar} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByTestId("icon:heart-outline")).toHaveProp("color", "#A94D62");
+    await renderTile(<ProductTitle01 {...fixtures.ownStar} isFavorite onToggleFavorite={jest.fn()} />);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", "#A94D62");
+  });
+
+  test("uses the PM's own star: its words and icons", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.ownStar} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Save this dress" })).toBeOnTheScreen();
+    await renderTile(<ProductTitle01 {...fixtures.ownStarSaved} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Unsave this dress" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart")).toBeOnTheScreen();
+  });
+
+  test("a cleared star label falls back to the tile's own", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.clearedLabels} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeOnTheScreen();
+    await renderTile(<ProductTitle01 {...fixtures.clearedSavedLabel} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeOnTheScreen();
+  });
+
+  test("takes the PM's photo shape and corners", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.squarePhoto} />);
+    expect(photos()[0]).toHaveStyle({ width: 96, height: 96, borderRadius: 4 });
+  });
+
+  test("a bad publish keeps the tile's own photo and star", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.badPhotoAndStar} onToggleFavorite={jest.fn()} />);
+    expect(photos()[0]).toHaveStyle({ width: 96, height: 128, borderRadius: 12 });
+    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
+    await renderTile(<ProductTitle01 {...fixtures.badPhotoAndStar} isFavorite onToggleFavorite={jest.fn()} />);
+    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
+  });
+
+  test("keeps the photo's corners inside their bounds", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.photoTooRound} />);
+    expect(photos()[0]).toHaveStyle({ borderRadius: 24 });
+  });
+});

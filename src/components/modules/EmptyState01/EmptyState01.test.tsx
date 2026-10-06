@@ -1,0 +1,89 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { drawnByTile, renderTile } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import EmptyState01 from "./index";
+
+/** The tinted circle the icon sits in. */
+const circleAround = (iconName: string) => screen.getByTestId(`icon:${iconName}`).parent;
+
+describe("EmptyState01", () => {
+  test("says the list is empty, and the button takes the shopper on", async () => {
+    const onAction = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<EmptyState01 {...fixtures.favoritesEmpty} onAction={onAction} />);
+    expect(screen.getByRole("header", { name: "There's nothing in your favorites." })).toBeOnTheScreen();
+    expect(screen.getByText("If there's a product you like, tap the star, and it will show up in the list here!")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Explore Products" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  test("without a button label, there's no button", async () => {
+    await renderTile(<EmptyState01 {...fixtures.withoutButton} />);
+    expect(screen.getByText("Your waitlist is empty.")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:time-outline")).toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("fills the screen and centres in it by default", async () => {
+    await renderTile(<EmptyState01 {...fixtures.favoritesEmpty} />);
+    expect(drawnByTile()[0]).toHaveStyle({ flex: 1, justifyContent: "center", paddingLeft: 24, paddingRight: 24 });
+  });
+
+  test("the title is bold at 17.5, in a circle 134 across, with a button rounded by 8", async () => {
+    await renderTile(<EmptyState01 {...fixtures.favoritesEmpty} />);
+    expect(screen.getByText("There's nothing in your favorites.")).toHaveStyle({ fontSize: 17.5, fontWeight: "700" });
+    expect(circleAround("cube-outline")).toHaveStyle({ width: 134, height: 134, borderRadius: 67 });
+    expect(screen.getByRole("button", { name: "Explore Products" })).toHaveStyle({ borderRadius: 8 });
+  });
+
+  test("the search prompt: its own icon, a bigger circle and the large title style", async () => {
+    await renderTile(<EmptyState01 {...fixtures.searchPrompt} />);
+    expect(screen.getByRole("header", { name: "Looking for something? Start searching!" })).toHaveStyle({ fontSize: 30, fontWeight: "400" });
+    expect(circleAround("search-outline")).toHaveStyle({ width: 160, height: 160 });
+  });
+
+  test("no match: sits at the top of the page instead of filling it", async () => {
+    await renderTile(<EmptyState01 {...fixtures.searchNoMatch} />);
+    expect(screen.getByText("We couldn’t find any results for \"velvet\"")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:close-circle-outline")).toBeOnTheScreen();
+    const block = drawnByTile()[0];
+    expect(block).toHaveStyle({ paddingTop: 64, paddingBottom: 24 });
+    expect(block).not.toHaveStyle({ flex: 1 });
+  });
+
+  test("renders nothing when the screen isn't showing it", async () => {
+    await renderTile(<EmptyState01 {...fixtures.notShowing} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("with no words, draws just its icon: an empty state keeps its icon (decided 2026-10-04), with no empty heading or button", async () => {
+    await renderTile(<EmptyState01 {...fixtures.iconOnly} />);
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+    expect(screen.queryByText(/./)).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("an icon name that doesn't exist falls back to the box", async () => {
+    await renderTile(<EmptyState01 {...fixtures.unknownIcon} />);
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+  });
+});
+
+describe("EmptyState01, a bad publish", () => {
+  test("an unknown title style is bold, sizes in words keep their defaults, and bad spacing sides keep theirs", async () => {
+    await renderTile(<EmptyState01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByText("There's nothing in your favorites.")).toHaveStyle({ fontSize: 17.5, fontWeight: "700" });
+    expect(circleAround("cube-outline")).toHaveStyle({ width: 134, height: 134 });
+    expect(screen.getByRole("button", { name: "Explore Products" })).toHaveStyle({ borderRadius: 0 });
+    expect(drawnByTile()[0]).toHaveStyle({ paddingLeft: 24, paddingRight: 24, marginTop: 16 });
+  });
+
+  test("keeps the circle between 80 and 200 and the button's corners between 0 and 24", async () => {
+    await renderTile(<EmptyState01 {...fixtures.badSizesOutOfRange} />);
+    expect(circleAround("cube-outline")).toHaveStyle({ width: 80, height: 80 });
+    expect(screen.getByRole("button", { name: "Explore Products" })).toHaveStyle({ borderRadius: 24 });
+  });
+});

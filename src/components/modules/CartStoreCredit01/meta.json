@@ -1,0 +1,225 @@
+{
+  "name": "CartStoreCredit01",
+  "description": "The shopper's store credit on the cart: the balance, Apply with its amount sheet, and the credit applied with Remove.",
+  "categories": [
+    "cart",
+    "storeCredit"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "credit": {
+      "label": "Store Credit",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "balanceLabel",
+          "label": "Balance ({balance} = the balance)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "applyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "appliedLabel",
+          "label": "Credit Applied ({amount} = what it takes off)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "removeLabel",
+          "label": "Remove Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "atCheckoutNote",
+          "label": "Note When It's Used at Checkout",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Card Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "labelColor",
+          "label": "Label & Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Label Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "balanceColor",
+          "label": "Balance & Applied Amount Color",
+          "type": "color"
+        },
+        {
+          "prop": "balanceTypography",
+          "label": "Balance & Applied Amount Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Apply Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentTextColor",
+          "label": "Apply Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "noteColor",
+          "label": "Notes & Remove Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Amount Sheet",
+      "basic": [
+        {
+          "prop": "sheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sheetBalanceLabel",
+          "label": "Balance ({balance} = the balance)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sheetFieldLabel",
+          "label": "Amount Field Label",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "sheetNote",
+          "label": "Note Under the Field",
+          "type": "text",
+          "maxLength": 100
+        },
+        {
+          "prop": "sheetButtonLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "invalidAmountText",
+          "label": "When What's Typed Isn't an Amount",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetBackgroundColor",
+          "label": "Sheet Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetFieldBorderColor",
+          "label": "Field Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetCornerRadius",
+          "label": "Sheet Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Error Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "applyingLabel",
+          "label": "Applying Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removingLabel",
+          "label": "Removing Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Sheet's Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "LiveReactions01",
+  "description": "Reactions rising over a live show, one emoji or a burst as the host chooses, kept to a limit and still when the phone asks for less motion.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "reactions": {
+      "label": "Floating Reactions",
+      "style": [
+        {
+          "prop": "emojiSize",
+          "label": "Emoji Size",
+          "type": "slider",
+          "min": 20,
+          "max": 48,
+          "help": "20–48"
+        }
+      ]
+    }
+  }
+}

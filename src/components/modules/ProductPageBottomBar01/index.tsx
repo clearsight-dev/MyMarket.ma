@@ -1,0 +1,753 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TEnum, TNumber, TText, TTypography } from "@tiledev/types";
+import { Image } from "@tiledev/react-native-performant-image";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ToastHost, useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export interface ProductPageBottomBar01Props {
+  llPath?: string;
+  /**
+   * `oneButton` (the default): one button under the price, as production. `twoButtons`: once the cart
+   * holds the size, View Cart beside a quantity stepper; out of stock, Notify Me beside a disabled
+   * "Out of Stock"; fully reserved, Add to Waitlist beside a disabled "Fully Reserved"; pre-order,
+   * Notify Me beside Preauthorize Now until the cart holds the size's pre-order line, then View Cart
+   * beside the stepper. No "Success!" sheet there: the screen doesn't open it, as the bar itself shows
+   * the add.
+   */
+  layout?: TEnum<"oneButton" | "twoButtons">;
+  /**
+   * `buy`: price + Add to Cart. `inCart`: the shopper's cart already holds every unit, so the price
+   * stays and the button opens the cart. `outOfStock`: the chosen combination can't be bought, so the
+   * price goes and the waitlist offer takes its place. `reserved`: every unit is in other shoppers'
+   * carts (Cart Hold); one button: the same as `outOfStock`. `auction`: the block without a waitlist.
+   * `preorder`: the size is sold out but the store takes pre-orders for it (a selling plan), so the
+   * price stays and the button is Preauthorize Now (`onPreorder`), with no stock limit on + either.
+   */
+  mode?: "buy" | "inCart" | "outOfStock" | "reserved" | "auction" | "preorder";
+  /** How many of the size the cart holds (pre-order: on its plan): the `inCart` note, and the stepper's number. */
+  inCartCount?: number;
+  /** A change from the stepper is in flight: a spinner in place of the number, and no second tap. */
+  updating?: boolean;
+  /** Already formatted, e.g. "$58.00". */
+  price?: string;
+  compareAtPrice?: string | null;
+  /** The chosen combination, e.g. "Ivory / L". */
+  selectionLabel?: string;
+  /** Add to Cart is waiting for the product's variants (the page opened from its preview). */
+  pending?: boolean;
+  /** An add is in flight. */
+  adding?: boolean;
+  /** No variant matches the selection. */
+  soldOut?: boolean;
+  /** The waitlist needs an account; the label says so when signed out. */
+  signedIn?: boolean;
+  /** Bottom safe-area inset; the screen passes it (the sheet, a Modal, has none of its own). */
+  bottomInset?: number;
+  onAddToCart?: () => void;
+  /** Preauthorize Now: one of the sold-out size on its pre-order plan. */
+  onPreorder?: () => void;
+  onAddToWaitlist?: () => void;
+  onViewCart?: () => void;
+  /** The stepper's +: one more of the size (refused past the stock, as Add to Cart; a pre-order has no limit). */
+  onIncrease?: () => void;
+  /** The stepper's −: one fewer; at 1, out of the cart. */
+  onDecrease?: () => void;
+
+  /** The "Success!" sheet after an add landed. */
+  sheetVisible?: boolean;
+  /** The line just added: its product's title, formatted price and photo. */
+  sheetTitle?: string;
+  sheetPrice?: string;
+  sheetImageUrl?: string | null;
+  /** Checkout is opening: spinner on that button, and both actions wait. */
+  checkingOut?: boolean;
+  onCloseSheet?: () => void;
+  onCheckout?: () => void;
+
+  addToCartLabel?: TText;
+  /** The button for a sold-out size the store takes pre-orders for. Emptied, it keeps its default. */
+  preorderLabel?: TText;
+  soldOutLabel?: TText;
+  selectionPrefix?: TText;
+  viewCartLabel?: TText;
+  /** Above View Cart when the cart holds the one unit there was. */
+  inCartNote?: TText;
+  /** The same for several: `{count}` becomes how many. */
+  inCartNoteMany?: TText;
+  outOfStockTitle?: TText;
+  outOfStockMessage?: TText;
+  waitlistLabel?: TText;
+  loginToWaitlistLabel?: TText;
+  /** In an auction: the one line the bar shows. */
+  auctionTitle?: TText;
+  /** In an auction: the details, shown under the line once the ? beside it is tapped. */
+  auctionMessage?: TText;
+  /** For screen readers: the ? that shows the auction's details. */
+  auctionDetailsLabel?: TText;
+  /** Two buttons, out of stock and pre-order: the left button (it joins the waitlist), signed in and out. */
+  notifyMeLabel?: TText;
+  loginToNotifyLabel?: TText;
+  /** Two buttons: the disabled right button when out of stock, and when fully reserved. */
+  outOfStockLabel?: TText;
+  fullyReservedLabel?: TText;
+  /** For screen readers: the stepper's buttons, and its number (`{count}` becomes how many). */
+  increaseLabel?: TText;
+  decreaseLabel?: TText;
+  quantityLabel?: TText;
+  showCartIcon?: TBoolean;
+  /** The line between the price and the button. Off, the button sits closer under the price (the variant page). */
+  showPriceDivider?: TBoolean;
+  cartIcon?: TText;
+  sheetHeading?: TText;
+  checkoutLabel?: TText;
+  continueLabel?: TText;
+  closeLabel?: TText;
+
+  accentColor?: TColor;
+  buttonColor?: TColor;
+  /** The words, icons and spinner on the buttons. Default: the accent colour (outlined buttons). */
+  buttonTextColor?: TColor;
+  backgroundColor?: TColor;
+  borderColor?: TColor;
+  priceColor?: TColor;
+  priceTypography?: TTypography;
+  labelTypography?: TTypography;
+  /** Button corner radius, 0–26. */
+  buttonRadius?: TNumber;
+  /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. */
+  disabledButtonColor?: TColor;
+  disabledTextColor?: TColor;
+  sheetBackgroundColor?: TColor;
+  sheetBackdropColor?: TColor;
+  sheetAccentColor?: TColor;
+  sheetHeadingTypography?: TTypography;
+  /** Sheet corner radius, 0–24. */
+  sheetRadius?: TNumber;
+  /** Sheet photo corner radius, 0–16. */
+  thumbRadius?: TNumber;
+}
+
+const DEFAULTS = {
+  addToCartLabel: "Add to Cart",
+  preorderLabel: "Preauthorize Now",
+  soldOutLabel: "Sold out",
+  selectionPrefix: "Your Selection:",
+  viewCartLabel: "View Cart",
+  inCartNote: "You have the last one in your cart.",
+  inCartNoteMany: "You have the last {count} in your cart.",
+  outOfStockTitle: "Variant Out Of Stock",
+  outOfStockMessage: "Be the first to know when it's back—waitlist it!",
+  waitlistLabel: "Add to Waitlist",
+  loginToWaitlistLabel: "Login to Waitlist",
+  auctionTitle: "This item is being auctioned",
+  auctionMessage: "This product is currently unavailable as it is part of an active auction.",
+  auctionDetailsLabel: "More about this auction",
+  notifyMeLabel: "Notify Me",
+  loginToNotifyLabel: "Login to Get Notified",
+  outOfStockLabel: "Out of Stock",
+  fullyReservedLabel: "Fully Reserved",
+  increaseLabel: "Add one more",
+  decreaseLabel: "Remove one",
+  quantityLabel: "{count} in your cart",
+  cartIcon: "cart-outline",
+  sheetHeading: "Success!",
+  checkoutLabel: "Proceed to Checkout",
+  continueLabel: "Continue Shopping",
+  closeLabel: "Close",
+};
+
+const THUMB = 96;
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/**
+ * The product page's bottom bar and what follows from it, in one tile: price + Add to Cart; price +
+ * View Cart when the shopper already has every unit; "Variant Out Of Stock" + the waitlist when the
+ * chosen combination can't be bought (the price goes, as in production); the auction notice; and the
+ * "Success!" sheet once an add lands, with Proceed to Checkout and Continue Shopping. The sheet stays
+ * up with a spinner while checkout opens, rather than dismissing onto an unchanged screen. A sold-out
+ * size the store takes pre-orders for keeps the price, with Preauthorize Now in place of Add to Cart.
+ *
+ * `layout: "twoButtons"` is the other bar: Add to Cart until the cart holds the size, then View Cart
+ * beside a − n + stepper (+ off once the cart holds every unit, never for a pre-order); Notify Me or
+ * Add to Waitlist beside a disabled "Out of Stock" or "Fully Reserved"; for a pre-order, Notify Me
+ * beside Preauthorize Now (no cart icon, for room) until the cart holds it. The screen decides the mode
+ * and does the adding; this draws.
+ */
+export default function ProductPageBottomBar01({
+  layout = "oneButton",
+  mode = "buy",
+  inCartCount = 0,
+  updating = false,
+  price,
+  compareAtPrice,
+  selectionLabel,
+  pending = false,
+  adding = false,
+  soldOut = false,
+  signedIn = false,
+  bottomInset = 16,
+  onAddToCart,
+  onPreorder,
+  onAddToWaitlist,
+  onViewCart,
+  onIncrease,
+  onDecrease,
+  sheetVisible = false,
+  sheetTitle,
+  sheetPrice,
+  sheetImageUrl,
+  checkingOut = false,
+  onCloseSheet,
+  onCheckout,
+  addToCartLabel = DEFAULTS.addToCartLabel,
+  preorderLabel,
+  soldOutLabel = DEFAULTS.soldOutLabel,
+  selectionPrefix = DEFAULTS.selectionPrefix,
+  viewCartLabel = DEFAULTS.viewCartLabel,
+  inCartNote = DEFAULTS.inCartNote,
+  inCartNoteMany = DEFAULTS.inCartNoteMany,
+  outOfStockTitle = DEFAULTS.outOfStockTitle,
+  outOfStockMessage = DEFAULTS.outOfStockMessage,
+  waitlistLabel = DEFAULTS.waitlistLabel,
+  loginToWaitlistLabel = DEFAULTS.loginToWaitlistLabel,
+  auctionTitle = DEFAULTS.auctionTitle,
+  auctionMessage = DEFAULTS.auctionMessage,
+  auctionDetailsLabel = DEFAULTS.auctionDetailsLabel,
+  notifyMeLabel = DEFAULTS.notifyMeLabel,
+  loginToNotifyLabel = DEFAULTS.loginToNotifyLabel,
+  outOfStockLabel = DEFAULTS.outOfStockLabel,
+  fullyReservedLabel = DEFAULTS.fullyReservedLabel,
+  increaseLabel = DEFAULTS.increaseLabel,
+  decreaseLabel = DEFAULTS.decreaseLabel,
+  quantityLabel = DEFAULTS.quantityLabel,
+  showCartIcon = true,
+  showPriceDivider = true,
+  cartIcon = DEFAULTS.cartIcon,
+  sheetHeading = DEFAULTS.sheetHeading,
+  checkoutLabel = DEFAULTS.checkoutLabel,
+  continueLabel = DEFAULTS.continueLabel,
+  closeLabel = DEFAULTS.closeLabel,
+  accentColor,
+  buttonColor,
+  buttonTextColor,
+  backgroundColor,
+  borderColor,
+  priceColor,
+  priceTypography,
+  labelTypography,
+  buttonRadius,
+  disabledButtonColor,
+  disabledTextColor,
+  sheetBackgroundColor,
+  sheetBackdropColor,
+  sheetAccentColor,
+  sheetHeadingTypography,
+  sheetRadius,
+  thumbRadius,
+}: ProductPageBottomBar01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const colors = {
+    primary: getThemeValue(accentColor ?? "colors.primary"),
+    buttonFill: getThemeValue(buttonColor ?? "colors.elevated"),
+    // On a filled button the PM sets this; outlined, the words take the accent as the border does.
+    buttonContent: getThemeValue(buttonTextColor ?? accentColor ?? "colors.primary"),
+    text: getThemeValue("colors.text"),
+    secondaryText: getThemeValue("colors.muted"),
+    outline: getThemeValue("colors.control"),
+    border: getThemeValue(borderColor ?? "colors.border"),
+  };
+  const radius = clamp(buttonRadius, 0, 26, 26);
+  const label = text("body", { size: 14, weight: "600" }, labelTypography);
+
+  // The sheet mounts the first time it opens, so it costs the page's first frame nothing.
+  const [sheetMounted, setSheetMounted] = useState(sheetVisible);
+  // In an auction, the details under the one line: shown once the ? is tapped, hidden again by it.
+  const [auctionDetailsShown, setAuctionDetailsShown] = useState(false);
+  useEffect(() => {
+    if (sheetVisible) setSheetMounted(true);
+  }, [sheetVisible]);
+
+  const container = {
+    backgroundColor: getThemeValue(backgroundColor ?? "colors.background"),
+    borderTopColor: colors.border,
+    paddingBottom: Math.max(bottomInset, 16),
+  };
+
+  // The button's own padding above stays only while a line separates it from the price.
+  const lineUnderPrice = showPriceDivider !== false;
+  const buttonsUnderPrice = [styles.ctaWrap, !lineUnderPrice && styles.ctaUnderPrice];
+  const priceRow = (
+    <View style={[styles.priceRow, lineUnderPrice && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+      <Text allowFontScaling={fontScaling} style={[styles.selection, { color: colors.text }, text("body", { size: 14 })]} numberOfLines={1}>
+        {selectionLabel ? `${selectionPrefix} ${selectionLabel}` : ""}
+      </Text>
+      <View style={styles.priceGroup}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(priceColor ?? "colors.text") }, text("heading", { size: 21, weight: "700" }, priceTypography)]}>
+          {price}
+        </Text>
+        {!!compareAtPrice && (
+          <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 14 })]}>{compareAtPrice}</Text>
+        )}
+      </View>
+    </View>
+  );
+  const outlinedButton = { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary };
+
+  let bottomBar;
+  // The bar's button adds the size: Add to Cart, or Preauthorize Now for a pre-order.
+  const buttonAdds = mode === "buy" || mode === "preorder";
+  // A pre-order the cart doesn't hold yet: Notify Me (the waitlist, for when it's back in stock) on the
+  // left, Preauthorize Now on the right (decided 2026-10-05, Head of Engineering).
+  const preorderNotInCart = mode === "preorder" && inCartCount <= 0;
+  // Two buttons once the cart holds the size, when it can't be bought, and for a pre-order; Add to Cart
+  // alone until the cart holds the size.
+  const showTwoButtons = layout === "twoButtons" && mode !== "auction" && (!buttonAdds || inCartCount > 0 || preorderNotInCart);
+  if (showTwoButtons) {
+    const unavailable = mode === "outOfStock" || mode === "reserved";
+    // The left button joins the waitlist: out of stock, fully reserved, and a pre-order not yet in the cart.
+    const leftJoinsWaitlist = unavailable || preorderNotInCart;
+    const leftLabel =
+      mode === "outOfStock" || preorderNotInCart
+        ? signedIn ? notifyMeLabel : loginToNotifyLabel
+        : mode === "reserved"
+          ? signedIn ? waitlistLabel : loginToWaitlistLabel
+          : viewCartLabel;
+    const leftIcon: IconName =
+      mode === "outOfStock" || preorderNotInCart ? "notifications-outline" : mode === "reserved" ? "heart-outline" : (cartIcon as IconName);
+    const busy = adding || updating;
+    // + is off once the cart holds every unit (`inCart`), and while a change is in flight. A pre-order
+    // has no stock to run out of, as in the cart.
+    const canIncrease = buttonAdds && !busy;
+    const disabledLabel = mode === "outOfStock" ? outOfStockLabel : fullyReservedLabel;
+    const preorderButtonLabel = preorderLabel || DEFAULTS.preorderLabel;
+    // Preauthorize Now waits, busy, for the product's sizes and while an add is in flight.
+    const preorderInactive = adding || pending;
+    bottomBar = (
+      <View style={[styles.root, container]}>
+        {priceRow}
+        <View style={[buttonsUnderPrice, styles.twoButtons]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={leftLabel}
+            onPress={leftJoinsWaitlist ? onAddToWaitlist : onViewCart}
+            style={({ pressed }) => [styles.cta, styles.half, outlinedButton, pressed && styles.pressed]}
+          >
+            {(leftJoinsWaitlist || showCartIcon) && <Ionicons name={leftIcon} size={20} color={colors.buttonContent} />}
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]} numberOfLines={1}>
+              {leftLabel}
+            </Text>
+          </Pressable>
+          {preorderNotInCart ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={preorderButtonLabel}
+              accessibilityState={{ disabled: preorderInactive, busy: preorderInactive }}
+              disabled={preorderInactive}
+              onPress={onPreorder}
+              style={({ pressed }) => [styles.cta, styles.half, outlinedButton, pending && styles.pending, pressed && styles.pressed]}
+            >
+              {adding ? (
+                <ActivityIndicator color={colors.buttonContent} />
+              ) : (
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]} numberOfLines={1}>
+                  {preorderButtonLabel}
+                </Text>
+              )}
+            </Pressable>
+          ) : unavailable ? (
+            <View
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={disabledLabel}
+              accessibilityState={{ disabled: true }}
+              style={[
+                styles.cta,
+                styles.half,
+                { borderRadius: radius, backgroundColor: getThemeValue(disabledButtonColor ?? "colors.surface"), borderColor: colors.outline },
+              ]}
+            >
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(disabledTextColor ?? "colors.muted") }, label]} numberOfLines={1}>
+                {disabledLabel}
+              </Text>
+            </View>
+          ) : (
+            <View style={[styles.cta, styles.half, styles.stepper, outlinedButton]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={decreaseLabel}
+                accessibilityState={{ disabled: busy }}
+                disabled={busy}
+                onPress={onDecrease}
+                style={({ pressed }) => [styles.stepperButton, pressed && styles.pressed]}
+              >
+                <Ionicons name="remove" size={20} color={busy ? colors.outline : colors.buttonContent} />
+              </Pressable>
+              <View accessible accessibilityLabel={quantityLabel.split("{count}").join(String(inCartCount))} style={styles.stepperCount}>
+                {busy ? (
+                  <ActivityIndicator color={colors.buttonContent} />
+                ) : (
+                  <Text
+                    allowFontScaling={fontScaling}
+                    style={[{ color: buttonTextColor ? colors.buttonContent : colors.text }, text("body", { size: 16, weight: "600" })]}
+                  >
+                    {inCartCount}
+                  </Text>
+                )}
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={increaseLabel}
+                accessibilityState={{ disabled: !canIncrease }}
+                disabled={!canIncrease}
+                onPress={onIncrease}
+                style={({ pressed }) => [styles.stepperButton, pressed && styles.pressed]}
+              >
+                <Ionicons name="add" size={20} color={canIncrease ? colors.buttonContent : colors.outline} />
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  } else if (mode === "auction") {
+    /**
+     * One slim line (decided 2026-10-05, Head of Engineering: "This item is being auctioned bottom bar
+     * is really big make it smaller and put more details hidden under a ? icon"): the gavel, the title,
+     * and a ? that shows the details under it. Before: the title as a heading over the message, always.
+     */
+    bottomBar = (
+      <View style={[styles.root, container]}>
+        <View style={styles.auctionLine}>
+          <Ionicons name="hammer-outline" size={18} color={colors.text} />
+          <Text allowFontScaling={fontScaling} style={[styles.auctionTitle, { color: colors.text }, text("body", { size: 14, weight: "600" })]}>
+            {auctionTitle}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={auctionDetailsLabel}
+            accessibilityState={{ expanded: auctionDetailsShown }}
+            onPress={() => setAuctionDetailsShown((shown) => !shown)}
+            style={({ pressed }) => [styles.detailsButton, pressed && styles.pressed]}
+          >
+            <Ionicons name={auctionDetailsShown ? "help-circle" : "help-circle-outline"} size={22} color={colors.secondaryText} />
+          </Pressable>
+        </View>
+        {auctionDetailsShown ? (
+          <Text
+            allowFontScaling={fontScaling}
+            accessibilityLiveRegion="polite"
+            style={[styles.auctionDetails, { color: colors.secondaryText }, text("body", { size: 13, lineHeight: 19 })]}
+          >
+            {auctionMessage}
+          </Text>
+        ) : null}
+      </View>
+    );
+  } else if (mode === "outOfStock" || mode === "reserved") {
+    const waitlistButtonLabel = signedIn ? waitlistLabel : loginToWaitlistLabel;
+    bottomBar = (
+      <View style={[styles.root, container]}>
+        <View style={styles.oos}>
+          {/* Above the waitlist button, the copy carries the divider as its bottom border. */}
+          <View style={[styles.oosCopy, styles.oosCopyDivided, { borderBottomColor: colors.border }]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "700" })]}>
+              {outOfStockTitle}
+            </Text>
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 14, lineHeight: 21 })]}>
+              {outOfStockMessage}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={waitlistButtonLabel}
+            onPress={onAddToWaitlist}
+            style={({ pressed }) => [
+              styles.cta,
+              styles.ctaGap,
+              { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="heart-outline" size={20} color={colors.buttonContent} />
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]}>{waitlistButtonLabel}</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  } else {
+    const inCart = mode === "inCart";
+    const preorder = mode === "preorder";
+    const inactive = !inCart && (soldOut || adding || pending);
+    const buttonContentColor = soldOut && !inCart ? colors.secondaryText : colors.buttonContent;
+    const buttonLabel = inCart ? viewCartLabel : soldOut ? soldOutLabel : preorder ? preorderLabel || DEFAULTS.preorderLabel : addToCartLabel;
+    const note = inCartCount > 1 ? inCartNoteMany.split("{count}").join(String(inCartCount)) : inCartNote;
+    bottomBar = (
+      <View style={[styles.root, container]}>
+        {priceRow}
+        <View style={buttonsUnderPrice}>
+          {inCart ? <Text allowFontScaling={fontScaling} style={[styles.note, { color: colors.secondaryText }, text("body", { size: 14 })]}>{note}</Text> : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={buttonLabel}
+            accessibilityState={{ disabled: inactive, busy: !inCart && (adding || pending) }}
+            disabled={inactive}
+            onPress={inCart ? onViewCart : preorder ? onPreorder : onAddToCart}
+            style={({ pressed }) => [
+              styles.cta,
+              { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: soldOut && !inCart ? colors.outline : colors.primary },
+              pending && !inCart && styles.pending,
+              pressed && styles.pressed,
+            ]}
+          >
+            {adding && !inCart ? (
+              <ActivityIndicator color={colors.buttonContent} />
+            ) : (
+              <>
+                {showCartIcon && <Ionicons name={cartIcon as IconName} size={20} color={buttonContentColor} />}
+                <Text allowFontScaling={fontScaling} style={[{ color: buttonContentColor }, label]}>{buttonLabel}</Text>
+              </>
+            )}
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <>
+      {bottomBar}
+      {sheetMounted ? (
+        <SuccessSheet
+          visible={sheetVisible}
+          title={sheetTitle}
+          price={sheetPrice}
+          imageUrl={sheetImageUrl}
+          checkingOut={checkingOut}
+          bottomInset={bottomInset}
+          onClose={onCloseSheet}
+          onCheckout={onCheckout}
+          heading={sheetHeading}
+          checkoutLabel={checkoutLabel}
+          continueLabel={continueLabel}
+          closeLabel={closeLabel}
+          backgroundColor={sheetBackgroundColor}
+          backdropColor={sheetBackdropColor}
+          accentColor={sheetAccentColor}
+          headingTypography={sheetHeadingTypography}
+          radius={sheetRadius}
+          thumbRadius={thumbRadius}
+        />
+      ) : null}
+    </>
+  );
+}
+
+interface SuccessSheetProps {
+  visible: boolean;
+  title?: string;
+  price?: string;
+  imageUrl?: string | null;
+  checkingOut: boolean;
+  bottomInset: number;
+  onClose?: () => void;
+  onCheckout?: () => void;
+  heading: string;
+  checkoutLabel: string;
+  continueLabel: string;
+  closeLabel: string;
+  backgroundColor?: TColor;
+  backdropColor?: TColor;
+  accentColor?: TColor;
+  headingTypography?: TTypography;
+  radius?: TNumber;
+  thumbRadius?: TNumber;
+}
+
+/** "Success!", the line just added, then Proceed to Checkout and Continue Shopping. */
+function SuccessSheet({
+  visible,
+  title,
+  price,
+  imageUrl,
+  checkingOut,
+  bottomInset,
+  onClose,
+  onCheckout,
+  heading,
+  checkoutLabel,
+  continueLabel,
+  closeLabel,
+  backgroundColor,
+  backdropColor,
+  accentColor,
+  headingTypography,
+  radius: radiusField,
+  thumbRadius,
+}: SuccessSheetProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const sheet = getThemeValue(backgroundColor ?? "colors.elevated");
+  const colors = {
+    primary: getThemeValue(accentColor ?? "colors.primary"),
+    text: getThemeValue("colors.text"),
+    secondaryText: getThemeValue("colors.muted"),
+    border: getThemeValue("colors.border"),
+    lightBackground: getThemeValue("colors.surface"),
+  };
+  const onAccent = getThemeValue("colors.onPrimary");
+  const radius = clamp(radiusField, 0, 24, 16);
+  const thumb = { width: THUMB, height: THUMB, borderRadius: clamp(thumbRadius, 0, 16, 8), backgroundColor: colors.lightBackground };
+  const action = text("body", { size: 14, weight: "600" });
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+      // Android otherwise hides the status bar when the sheet opens and doesn't always restore it.
+      statusBarTranslucent
+    >
+      <View style={styles.sheetRoot}>
+        {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
+            inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its buttons. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={closeLabel}
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}
+        />
+        <View
+          accessibilityViewIsModal
+          style={{
+            backgroundColor: sheet,
+            borderTopLeftRadius: radius,
+            borderTopRightRadius: radius,
+            paddingBottom: Math.max(bottomInset, 16),
+          }}
+        >
+          {/* The heading is centred on the sheet; the close button sits over the right edge. */}
+          <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
+            <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "600" }, headingTypography)]}>
+              {heading}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={closeLabel}
+              hitSlop={8}
+              onPress={onClose}
+              style={({ pressed }) => [styles.close, { backgroundColor: colors.lightBackground }, pressed && styles.pressed]}
+            >
+              <Ionicons name="close" size={18} color={colors.secondaryText} />
+            </Pressable>
+          </View>
+          <View style={[styles.line, { borderBottomColor: colors.border }]}>
+            {imageUrl ? (
+              <Image source={{ uri: imageUrl }} style={thumb} resizeMode="cover" transition={0} />
+            ) : (
+              <View style={thumb} />
+            )}
+            <View style={styles.lineBody}>
+              <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.text }, text("body", { size: 14, lineHeight: 21 })]}>
+                {title}
+              </Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("body", { size: 14, weight: "700" })]}>{price}</Text>
+            </View>
+          </View>
+          <View style={styles.actions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={checkoutLabel}
+              accessibilityState={{ disabled: checkingOut, busy: checkingOut }}
+              disabled={checkingOut}
+              onPress={onCheckout}
+              style={({ pressed }) => [styles.action, { backgroundColor: colors.primary }, pressed && styles.pressedStrong]}
+            >
+              {checkingOut ? <ActivityIndicator color={onAccent} /> : <Text allowFontScaling={fontScaling} style={[{ color: onAccent }, action]}>{checkoutLabel}</Text>}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={continueLabel}
+              accessibilityState={{ disabled: checkingOut }}
+              disabled={checkingOut}
+              onPress={onClose}
+              style={({ pressed }) => [
+                styles.action,
+                styles.outlined,
+                { backgroundColor: sheet, borderColor: colors.primary },
+                checkingOut && styles.disabled,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.primary }, action]}>{continueLabel}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+      {/* Its own host: a Modal draws above the app-root toast. */}
+      <ToastHost />
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { borderTopWidth: 1 },
+  priceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+  },
+  selection: { flex: 1 },
+  priceGroup: { flexDirection: "row", alignItems: "center", gap: 8 },
+  strike: { textDecorationLine: "line-through" },
+  ctaWrap: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
+  ctaUnderPrice: { paddingTop: 0 },
+  note: { textAlign: "center" },
+  cta: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1 },
+  ctaGap: { marginTop: 16 },
+  twoButtons: { flexDirection: "row" },
+  half: { flex: 1, paddingHorizontal: 12 },
+  stepper: { justifyContent: "space-between", paddingHorizontal: 0, overflow: "hidden" },
+  stepperButton: { width: 52, height: "100%", alignItems: "center", justifyContent: "center" },
+  stepperCount: { flex: 1, alignItems: "center", justifyContent: "center" },
+  oos: { paddingHorizontal: 16, paddingTop: 16 },
+  oosCopy: { gap: 8 },
+  oosCopyDivided: { paddingBottom: 16, borderBottomWidth: 1 },
+  auctionLine: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 16, paddingRight: 5, paddingTop: 6 },
+  auctionTitle: { flex: 1 },
+  // 44 to a finger round a 22 icon, given back as margin so the line stays slim (a hitSlop past a view's
+  // own box never reaches it on iOS's new architecture).
+  detailsButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginVertical: -6 },
+  auctionDetails: { paddingHorizontal: 16, paddingTop: 2 },
+  pending: { opacity: 0.6 },
+  pressed: { opacity: 0.7 },
+  pressedStrong: { opacity: 0.8 },
+  sheetRoot: { flex: 1, justifyContent: "flex-end" },
+  sheetHeader: { alignItems: "center", justifyContent: "center", padding: 16, borderBottomWidth: 1 },
+  close: {
+    position: "absolute",
+    right: 16,
+    top: "50%",
+    marginTop: -16,
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 9999,
+  },
+  line: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, borderBottomWidth: 1 },
+  lineBody: { flex: 1, gap: 6 },
+  actions: { gap: 12, padding: 16 },
+  action: { height: 52, alignItems: "center", justifyContent: "center", borderRadius: 26 },
+  outlined: { borderWidth: 1 },
+  disabled: { opacity: 0.5 },
+});

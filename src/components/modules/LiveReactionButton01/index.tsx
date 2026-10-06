@@ -1,0 +1,229 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TColor, TList, TSpacing, TText } from "@tiledev/types";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme, withAlpha } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** One reaction a shopper can send. */
+export interface LiveReactionChoice {
+  id: string;
+  /** What the tray draws. */
+  emoji: string;
+  /** For screen readers ("Love it"); the emoji when empty. */
+  label?: string;
+  /** What the room is sent: the host's dashboard and the web viewer draw this picture. */
+  reactionUrl: string;
+}
+
+export interface LiveReactionButton01Props {
+  llPath?: string;
+  /** The screen shows the button now (the show is on air and takes reactions). Nothing renders otherwise. */
+  visible?: boolean;
+  /** The reactions in the tray, top to bottom. None: no button. */
+  choices?: TList<LiveReactionChoice>;
+  /** A reaction chosen: the screen sends it to the room. */
+  onReact?: (reactionUrl: string) => void;
+
+  /** An Ionicons name: the button's icon. None, or one Ionicons doesn't have: the smiley. */
+  icon?: TText;
+  /** An Ionicons name: the button's icon while the tray is open. None, or one Ionicons doesn't have: the filled smiley. */
+  openIcon?: TText;
+  /** For screen readers: the button. */
+  buttonLabel?: TText;
+  /** For screen readers: the space around the open tray, which closes it. */
+  closeLabel?: TText;
+
+  /** The button's fill (none by default: the icon sits on the video). */
+  buttonColor?: TColor;
+  /** The button's fill while the tray is open. None: the icon's colour at 22%. */
+  openButtonColor?: TColor;
+  iconColor?: TColor;
+  /** The open tray's fill. None: the page's ink at 55%. */
+  trayColor?: TColor;
+  /** Padding and margin. Default: none. */
+  spacing?: TSpacing;
+}
+
+const DEFAULTS = {
+  // Freckled Poppy's and old Amore's words and icon (their `LiveBottomBar01` and `ReactionPicker01`).
+  icon: "happy-outline",
+  openIcon: "happy",
+  buttonLabel: "Reactions",
+  closeLabel: "Close reactions",
+};
+
+/** The button, and each reaction in the tray: a thumb's width, so the tray lines up over the button. */
+const SIZE = 44;
+const TRAY_PADDING = 6;
+const TRAY_GAP = 2;
+/** Between the button and the tray above it. */
+const ABOVE_BUTTON = 8;
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+/** The PM's words, or the default when they're empty or not words at all. */
+const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
+
+/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
+const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
+
+/** The PM's icon when Ionicons has it (its own name, not one every object has, like "constructor"), else the default. */
+const iconOr = (name: unknown, fallback: IconName): IconName =>
+  typeof name === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, name) ? (name as IconName) : fallback;
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
+
+/** Where the button is on the screen, so the tray opens just above it. */
+interface ButtonPlace {
+  x: number;
+  y: number;
+  width: number;
+}
+
+/**
+ * The live show's reaction button and the tray it opens (Freckled Poppy's and old Amore's
+ * `ReactionPicker01`, inside the button's tile: §6.2 rule 13). The tray rises from the button, one
+ * reaction a row; a tap sends it to the room and closes the tray, and so does a tap anywhere else
+ * (no dimming: the video is what the shopper is reacting to). No sign-in needed.
+ *
+ * The tray is drawn in a see-through window of its own, so it can sit above the bar and catch the tap
+ * outside it; it fades in, or appears at once with reduce motion on.
+ *
+ * Old Amore's look: the smiley in the page's light colour on the video, filled on a faint disc while
+ * the tray is open; the tray a column in the page's ink at 55%.
+ */
+export default function LiveReactionButton01({
+  visible = true,
+  choices = [],
+  onReact,
+  icon,
+  openIcon,
+  buttonLabel,
+  closeLabel,
+  buttonColor = "transparent",
+  openButtonColor,
+  iconColor = "colors.background",
+  trayColor,
+  spacing,
+}: LiveReactionButton01Props) {
+  const { getThemeValue, fontScaling } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const button = useRef<View>(null);
+  const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<ButtonPlace | null>(null);
+
+  const reactions = Array.isArray(choices) ? choices.filter((choice) => !!choice?.emoji && !!choice?.reactionUrl) : [];
+  if (!visible || reactions.length === 0) return null;
+
+  // Where the button is, read when it is laid out and again as the tray opens: the bar moves up with
+  // the keyboard without the button being laid out again.
+  const measure = () =>
+    button.current?.measureInWindow((x, y, width) => {
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(width)) setPlace({ x, y, width });
+    });
+  const openTray = () => {
+    measure();
+    setOpen(true);
+  };
+  const close = () => setOpen(false);
+  const react = (reactionUrl: string) => {
+    onReact?.(reactionUrl);
+    close();
+  };
+
+  const ink = getThemeValue(colorOr(iconColor, "colors.background"));
+  // Old Amore's open button: the filled smiley on a faint disc of the icon's colour.
+  const buttonFill = open
+    ? (typeof openButtonColor === "string" && openButtonColor.trim() ? getThemeValue(openButtonColor) : withAlpha(ink, 0.22))
+    : getThemeValue(colorOr(buttonColor, "transparent"));
+  const trayFill = typeof trayColor === "string" && trayColor.trim() ? getThemeValue(trayColor) : withAlpha(getThemeValue("colors.text"), 0.55);
+  const trayHeight = reactions.length * SIZE + (reactions.length - 1) * TRAY_GAP + TRAY_PADDING * 2;
+  // Over the button, centred on it; bottom right of the screen when its place couldn't be read.
+  const trayPlace = place
+    ? { left: place.x + (place.width - SIZE) / 2, top: Math.max(0, place.y - ABOVE_BUTTON - trayHeight) }
+    : { right: 12, bottom: 120 };
+
+  return (
+    <View style={spacingStyle(spacing, {})}>
+      <Pressable
+        ref={button}
+        accessibilityRole="button"
+        accessibilityLabel={textOr(buttonLabel, DEFAULTS.buttonLabel)}
+        accessibilityState={{ expanded: open }}
+        hitSlop={8}
+        onLayout={measure}
+        onPress={openTray}
+        style={({ pressed }) => [styles.button, { backgroundColor: buttonFill }, pressed && styles.pressed]}
+      >
+        <Ionicons name={open ? iconOr(openIcon, DEFAULTS.openIcon as IconName) : iconOr(icon, DEFAULTS.icon as IconName)} size={26} color={ink} />
+      </Pressable>
+      <Modal visible={open} transparent animationType={reduceMotion ? "none" : "fade"} statusBarTranslucent onRequestClose={close}>
+        {/* The space around the tray closes it; see-through, so the show stays in view. The tray is
+            drawn beside it, not inside it, so each reaction is a control of its own. */}
+        <Pressable accessibilityRole="button" accessibilityLabel={textOr(closeLabel, DEFAULTS.closeLabel)} onPress={close} style={StyleSheet.absoluteFill} />
+        <View style={[styles.tray, trayPlace, { backgroundColor: trayFill }]}>
+          {reactions.map((choice) => (
+            <Pressable
+              key={choice.id}
+              accessibilityRole="button"
+              accessibilityLabel={textOr(choice.label, choice.emoji)}
+              hitSlop={4}
+              onPress={() => react(choice.reactionUrl)}
+              style={({ pressed }) => [styles.choice, pressed && styles.choicePressed]}
+            >
+              {/* Emoji draw in the system's face, not the brand's. */}
+              <Text allowFontScaling={fontScaling} style={styles.emoji}>
+                {choice.emoji}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.7 },
+  tray: { position: "absolute", width: SIZE, borderRadius: SIZE / 2, alignItems: "center", paddingVertical: TRAY_PADDING, gap: TRAY_GAP },
+  choice: { width: SIZE, height: SIZE, alignItems: "center", justifyContent: "center" },
+  choicePressed: { transform: [{ scale: 1.25 }] },
+  emoji: { fontSize: 26 },
+});

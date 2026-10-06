@@ -1,0 +1,74 @@
+import type { StoreHeader01Props } from "./index";
+
+const storeName = "Amber Marie and Company";
+const logo = "https://cdn.shopify.com/s/files/1/amber-marie-wordmark.png";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  // The logo, its shape given by the screen (the bundled wordmark's way).
+  logo: { title: storeName, logo, logoAspectRatio: 4 },
+  // The logo with no shape given: the tile measures the image.
+  logoShapeNotGiven: { title: storeName, logo },
+  // The Theme panel's logo, sized by its width.
+  logoSizedByWidth: { title: storeName, logo, logoWidth: 120, logoAspectRatio: 4 },
+  // A logo whose width would make it taller than the header allows.
+  logoTooTall: { title: storeName, logo, logoWidth: 300, logoAspectRatio: 2 },
+  logoTooTallWithHigherCap: { title: storeName, logo, logoWidth: 300, logoAspectRatio: 2, logoMaxHeight: 48 },
+  // No logo: the store's name in its place.
+  storeName: { title: storeName },
+  storeNameAndCount: { title: storeName, cartCount: 2 },
+  // The PM's "Badge Color" recolours the badges only; "Store Name Color" the name.
+  badgeRecoloured: { title: storeName, cartCount: 2, badgeColor: "#C2185B" },
+  storeNameRecoloured: { title: storeName, cartCount: 2, titleColor: "#1B5E20", badgeColor: "#C2185B" },
+  // The logo with the store's name cleared: screen readers hear the logo's label instead.
+  logoWithoutStoreName: { title: "", logo, logoAspectRatio: 4 },
+  logoWithoutStoreNameRelabelled: { title: "", logo, logoAspectRatio: 4, logoLabel: "Amber Marie wordmark" },
+  logoWithoutStoreNameLabelCleared: { title: "", logo, logoAspectRatio: 4, logoLabel: "" },
+  // Neither a logo nor a name: nothing in the middle to hear.
+  nothingInTheMiddle: { title: "" },
+
+  nothingWaiting: { title: storeName, unreadCount: 0, cartCount: 0 },
+  counts: { title: storeName, unreadCount: 3, cartCount: 2 },
+  bigCounts: { title: storeName, unreadCount: 100, cartCount: 120 },
+  cartOnly: { title: storeName, showAccount: false, showNotifications: false, showSearch: false, cartCount: 1 },
+  noRingsNoDivider: { title: storeName, showButtonRings: false, showDivider: false },
+  // The PM's own cart icon (the app's Cart Icon setting, or this header's own).
+  ownCartIcon: { title: storeName, cartCount: 2, cartIcon: "bag-handle-outline" },
+  renamedButtons: {
+    title: storeName,
+    accountLabel: "My account",
+    notificationsLabel: "Messages",
+    searchLabel: "Find a gift",
+    cartLabel: "Shopping bag",
+    cartCount: 2,
+  },
+
+  // What a bad publish could send: words and out-of-range numbers in the numeric fields.
+  // Every screen-reader label cleared by a PM: each button keeps its default name.
+  labelsCleared: { title: storeName, unreadCount: 3, cartCount: 2, accountLabel: "", notificationsLabel: "", searchLabel: "", cartLabel: "" },
+  badLiveLayerValues: {
+    title: storeName,
+    logo,
+    logoWidth: 400,
+    logoAspectRatio: 4,
+    logoMaxHeight: 500,
+    unreadCount: -2,
+    cartCount: "two" as unknown as number,
+  },
+  badLogoCap: { title: storeName, logo, logoWidth: 400, logoAspectRatio: 4, logoMaxHeight: "tall" as unknown as number },
+  // A logo size in words (the Theme panel's), one below zero, and 0 (as if none were given).
+  badLogoWidthInWords: { title: storeName, logo, logoWidth: "wide" as unknown as number, logoAspectRatio: 4 },
+  badLogoWidthBelowZero: { title: storeName, logo, logoWidth: -120, logoAspectRatio: 4 },
+  logoWidthOfZero: { title: storeName, logo, logoWidth: 0, logoAspectRatio: 4 },
+  // A logo shape of 0, below zero, in words, and far too wide.
+  badLogoShapeOfZero: { title: storeName, logo, logoWidth: 120, logoAspectRatio: 0 },
+  badLogoShapeBelowZero: { title: storeName, logo, logoAspectRatio: -2 },
+  badLogoShapeInWords: { title: storeName, logo, logoAspectRatio: "wide" as unknown as number },
+  badLogoShapeTooWide: { title: storeName, logo, logoAspectRatio: 1000 },
+  // A cart icon Ionicons doesn't have, and one cleared: the cart icon stands in.
+  badCartIcon: { title: storeName, cartIcon: "shopping-trolley" },
+  cartIconCleared: { title: storeName, cartIcon: "" },
+  // Counts that aren't whole: a badge shows whole items.
+  badCountFractions: { title: storeName, unreadCount: 2.5, cartCount: 1.9 },
+  badCountsBelowOne: { title: storeName, unreadCount: 0.4, cartCount: 0.9 },
+} satisfies Record<string, StoreHeader01Props>;

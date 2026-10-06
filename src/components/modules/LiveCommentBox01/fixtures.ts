@@ -1,0 +1,55 @@
+import type { TSpacing } from "@tiledev/types";
+import type { LiveCommentBox01Props } from "./index";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  // Signed in with a name, or named on this phone before: Send sends.
+  named: {},
+  // Signed out and never asked: the first Send asks "Commenting As:".
+  needsAName: { askForName: true },
+  // Signed in, the account's name still loading: Send waits.
+  nameLoading: { waitingForName: true },
+  sending: { sending: true },
+  // The show isn't on air: nothing.
+  hidden: { visible: false },
+  relabelled: {
+    askForName: true,
+    placeholder: "Say hi",
+    nameTitle: "Your name in the chat",
+    namePlaceholder: "First name",
+    saveNameLabel: "Done",
+    fieldLabel: "Write a comment",
+    sendLabel: "Post",
+    closeLabel: "Not now",
+    charactersLeftLabel: "{count} left",
+  },
+  // Every word field cleared: each falls back to its default.
+  wordsCleared: {
+    askForName: true,
+    placeholder: "",
+    nameTitle: "",
+    namePlaceholder: "",
+    saveNameLabel: "",
+    fieldLabel: "",
+    sendLabel: "",
+    closeLabel: "",
+    savingLabel: "",
+    charactersLeftLabel: "",
+  },
+  restyled: {
+    fieldColor: "colors.primary",
+    textColor: "#FFF8E1",
+    placeholderColor: "#CCCCCC",
+    sheetColor: "colors.surface",
+    saveButtonColor: "colors.primary",
+    saveButtonTextColor: "#FFFFFF",
+    spacing: { marginRight: 8 } as TSpacing,
+  },
+  // What a bad publish could send: numbers where colours and words go, a broken spacing.
+  badLiveLayerValues: {
+    fieldColor: 3 as unknown as string,
+    textColor: "",
+    placeholder: 12 as unknown as string,
+    spacing: { marginRight: "wide", marginLeft: -2 } as unknown as TSpacing,
+  },
+} satisfies Record<string, LiveCommentBox01Props>;

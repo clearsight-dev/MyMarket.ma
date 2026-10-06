@@ -1,0 +1,141 @@
+{
+  "name": "OrderList01",
+  "description": "The signed-in customer's past orders, each with its number, date, status and total, with pull-to-refresh and more as they scroll.",
+  "categories": [
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "rows": {
+      "label": "Orders",
+      "settings": [
+        {
+          "prop": "showDividers",
+          "label": "Show Dividers",
+          "type": "boolean"
+        },
+        {
+          "prop": "showChevron",
+          "label": "Show Arrow",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "nameColor",
+          "label": "Order Number Color",
+          "type": "color"
+        },
+        {
+          "prop": "nameTypography",
+          "label": "Order Number Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "detailsColor",
+          "label": "Date & Status Color",
+          "type": "color"
+        },
+        {
+          "prop": "totalColor",
+          "label": "Total Color",
+          "type": "color"
+        },
+        {
+          "prop": "totalTypography",
+          "label": "Total Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "chevronColor",
+          "label": "Arrow Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Divider Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Row Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "statuses": {
+      "label": "Status Words",
+      "basic": [
+        {
+          "prop": "confirmedLabel",
+          "label": "Confirmed",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "partiallyFulfilledLabel",
+          "label": "Partially Fulfilled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "fulfilledLabel",
+          "label": "Fulfilled",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "cancelledLabel",
+          "label": "Cancelled",
+          "type": "text",
+          "maxLength": 30
+        }
+      ]
+    },
+    "states": {
+      "label": "Loading & Errors",
+      "basic": [
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Loading More Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "accentColor",
+          "label": "Spinner & Retry Button Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,230 @@
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
+import {
+  createStaticNavigation,
+  type LinkingOptions,
+  type StaticParamList,
+} from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Linking } from "react-native";
+import { LINK_PREFIXES } from "@/config";
+import { isBuildInfoLink } from "@/core/providers/BuildInfoPanel";
+import Account from "@/screens/Account";
+import CartItems from "@/screens/CartItems";
+import CartLayout from "@/screens/CartLayout";
+import Checkout from "@/screens/Checkout";
+import Accessibility from "@/screens/Accessibility";
+import Activewear from "@/screens/Activewear";
+import Collection from "@/screens/Collection";
+import Favorites from "@/screens/Favorites";
+import Home from "@/screens/Home";
+import HomeLayout from "@/screens/HomeLayout";
+import ItemsYouWon from "@/screens/ItemsYouWon";
+import Live from "@/screens/Live";
+import LiveHub from "@/screens/LiveHub";
+import MostPopular from "@/screens/MostPopular";
+import NotificationHistory from "@/screens/NotificationHistory";
+import Order from "@/screens/Order";
+import OrderConfirmed from "@/screens/OrderConfirmed";
+import OrderHistory from "@/screens/OrderHistory";
+import Notifications from "@/screens/Notifications";
+import Product from "@/screens/Product";
+import Replay from "@/screens/Replay";
+import Sale from "@/screens/Sale";
+import Search from "@/screens/Search";
+import ShoesAndMore from "@/screens/ShoesAndMore";
+import Shop from "@/screens/Shop";
+import SignIn from "@/screens/SignIn";
+import StoreCredit from "@/screens/StoreCredit";
+import Tops from "@/screens/Tops";
+import VariantSelector from "@/screens/VariantSelector";
+import Waitlist from "@/screens/Waitlist";
+import { navigationRef } from "./navigationRef";
+import { TabBar } from "./TabBar";
+import { TopTabBar } from "./TopTabBar";
+
+/**
+ * Home's collection strip, one screen per collection. A top-tab navigator is how the dashboard
+ * models top tabs, so each tab is editable there. No swipe, as in production.
+ */
+const HomeTopTabs = createMaterialTopTabNavigator({
+  // Ink for the active tab, as Amore's strip (the Cart's keeps the brand colour).
+  tabBar: (props) => <TopTabBar {...props} activeColor="colors.text" />,
+  screenOptions: { swipeEnabled: false, lazy: true },
+  screens: {
+    Home: { screen: Home, options: { title: "Featured" } },
+    MostPopular: { screen: MostPopular, options: { title: "Most Popular" } },
+    Sale: { screen: Sale, options: { title: "Sale" } },
+    Activewear: { screen: Activewear, options: { title: "Activewear" } },
+    Tops: { screen: Tops, options: { title: "Tops" } },
+    ShoesAndMore: { screen: ShoesAndMore, options: { title: "Shoes & More" } },
+  },
+});
+
+/**
+ * The Cart's two tabs under one header (`CartLayout`): the shopping cart and what the shopper won in
+ * live shows (decided 2026-10-04). A top-tab navigator, as Home's, so each tab is a screen the dashboard
+ * can edit; production drew its strip itself. Labels are code. No swipe, as production.
+ */
+const CartTopTabs = createMaterialTopTabNavigator({
+  // Two tabs, half the width each.
+  tabBar: (props) => <TopTabBar {...props} equalWidths />,
+  screenOptions: { swipeEnabled: true },
+  screens: {
+    CartItems: { screen: CartItems, options: { title: "Cart" } },
+    ItemsYouWon: { screen: ItemsYouWon, options: { title: "Items You Won" } },
+  },
+});
+
+/**
+ * Route names and params match the production app, so deep links, push payloads and
+ * analytics screen names carry over. An unbuilt screen renders `Placeholder` (src/screens) until it is built.
+ */
+const Tabs = createBottomTabNavigator({
+  screenOptions: { headerShown: false },
+  tabBar: (props) => <TabBar {...props} />,
+  screens: {
+    // `layout` pins the header and announcement above the collection strip.
+    Home: { screen: HomeTopTabs, layout: HomeLayout, linking: { path: "home" } },
+    Shop,
+    // Amore's Live tab: its route name, screen (LiveHub) and link, in place of Clips (decided
+    // 2026-10-05, Head of Engineering; "Live tab today" in docs/ARCHITECTURE.md).
+    LiveTab: { screen: LiveHub, options: { title: "Live" }, linking: { path: "live" } },
+    Waitlist,
+    Favorites,
+  },
+});
+
+const RootStack = createNativeStackNavigator({
+  screenOptions: { headerShown: false },
+  screens: {
+    Tabs,
+    Product: {
+      screen: Product,
+      linking: { path: "products/:handle" },
+    },
+    /**
+     * Choose a variant and add it, as a sheet over the screen it opened from (§6.2 rule 13). A
+     * see-through card in the app's own view hierarchy (`containedTransparentModal`: over the current
+     * context on iOS, a fragment in the same activity on Android), not a native modal, which would
+     * cover the live picture-in-picture bubble, a JS sibling of the navigator. To verify on a device.
+     */
+    VariantSelector: {
+      screen: VariantSelector,
+      options: { presentation: "containedTransparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } },
+    },
+    /**
+     * Signing in with email and password, or on Shopify's page inside the app (`useSignIn`), over the
+     * screen it opened from: presented like the variant page, for the same reason (§6.2 rule 13).
+     */
+    SignIn: {
+      screen: SignIn,
+      options: { presentation: "containedTransparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } },
+    },
+    Collection: { screen: Collection, linking: { path: "collections/:handle" } },
+    Cart: {
+      screen: CartTopTabs,
+      layout: CartLayout,
+      // Slides up, but as a card: a modal presentation would hide the live picture-in-picture bubble.
+      options: { animation: "slide_from_bottom", gestureDirection: "vertical" },
+    },
+    // Shopify's checkout inside the app (`useStartCheckout` opens it); Order Confirmed replaces it.
+    Checkout,
+    // Nothing behind it but a spent checkout, so no swipe back; Android's back goes Home (`useOrderConfirmedPage`).
+    OrderConfirmed: { screen: OrderConfirmed, options: { gestureEnabled: false } },
+    Search,
+    Account,
+    // Account's rows. Editing the profile is a sheet in Account's AccountProfile01 (§6.2 rule 13,
+    // decided 2026-10-04), so there is no EditProfile route.
+    OrderHistory,
+    Order: { screen: Order, linking: { path: "orders/:id" } },
+    StoreCredit: { screen: StoreCredit, linking: { path: "store-credit" } },
+    Notifications,
+    Accessibility,
+    NotificationHistory,
+    // A show on air (Freckled Poppy's Live, phase 1, 2026-10-05): the Live tab's card, a push and
+    // `live-selling/:streamId` open it; a link to a show that has ended goes on to its recording
+    // (`useLivePage`). The bubble comes back to the one in the stack (`backToTheLiveShow`).
+    Live: { screen: Live, linking: { path: "live-selling/:streamId" } },
+    // A recorded show and the archive around it (old Amore's Replay, built 2026-10-05): a Live tab card
+    // passes `feedId`, a push about a show `streamId`.
+    Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
+  },
+});
+
+type RootStackParamList = StaticParamList<typeof RootStack>;
+
+/** Params per route, for typed navigation until each screen declares its own. */
+export interface RouteParams {
+  Product: { handle: string; playVideo?: "1" };
+  SignIn: { method: "password" | "shopify" };
+  Search: { query?: string } | undefined;
+  /** Which tab: `ItemsYouWon` for production's `initialTab: "auction"`; `expired` raises the expired-items dialog. */
+  Cart: { screen?: "CartItems" | "ItemsYouWon"; params?: { expired?: boolean } } | undefined;
+  Collection: { handle: string };
+  /** `checkoutUrl`: the auction wins' own checkout (`source: "auctionWins"`); without it, the cart's. */
+  Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined;
+  /** `checkoutOpenedAt` tells the new order from the one before. */
+  OrderConfirmed: { checkoutOpenedAt?: number } | undefined;
+  /** `id`: the order's Shopify id (`gid://shopify/Order/…`). */
+  Order: { id: string };
+  Live: { streamId: string };
+  /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
+  Replay: { feedId?: string; streamId?: string };
+  /**
+   * `lineAttributes` and `addedFromShow` credit its adds to a show (the Replay and Live screens'
+   * products); `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's).
+   * `beingAuctioned`: a lot on an auction show (the Live screen's): the auction notice and no add.
+   */
+  VariantSelector: {
+    handle: string;
+    variantId?: string;
+    lineAttributes?: { key: string; value: string }[];
+    addedFromShow?: { streamType: "live-stream" | "replay"; streamId: string };
+    announceToLiveRoom?: { lotNumber: string | null };
+    beingAuctioned?: boolean;
+  };
+}
+
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}
+
+const Navigation = createStaticNavigation(RootStack);
+
+/** How long the link that launched the app may take to arrive before the app opens without it. */
+const LAUNCH_LINK_WAIT_MS = 3000;
+
+const linking: Omit<LinkingOptions<RootStackParamList>, "config"> = {
+  // Both schemes: Shopify pushes deep links on `shop.<shopId>.app://`.
+  prefixes: LINK_PREFIXES,
+  // `shop.<shopId>.app://callback` is the sign-in redirect; it belongs to the auth session. The
+  // build-info link opens the debug panel over the current screen (`BuildInfoPanel`), not a route.
+  filter: (url) => !url.includes("://callback") && !isBuildInfoLink(url),
+  /**
+   * The link that launched the app, waited for. React Navigation's own version gives up after 150 ms
+   * (a workaround for Chrome's old remote debugger, where the answer never came) and opens Home; on a
+   * cold start the answer, which iOS gives on the main thread, can take longer than that while the app
+   * starts, so `amorefashion://live` opened Home on the iPhone (2026-10-05). The paths were right:
+   * React Navigation's own `getStateFromPath` turns `live` into the Live tab. The wait is capped, so a
+   * phone that never answers still opens.
+   */
+  getInitialURL: () =>
+    Promise.race([
+      Linking.getInitialURL(),
+      new Promise<null>((resolve) => {
+        setTimeout(() => resolve(null), LAUNCH_LINK_WAIT_MS);
+      }),
+    ]),
+};
+
+/**
+ * Default export on purpose: the dashboard's navigation reader starts from this file's default
+ * export and follows it to `createStaticNavigation(...)`. A named export leaves the editor with an
+ * empty Screens tree.
+ */
+export default function AppNavigator() {
+  return <Navigation ref={navigationRef} linking={linking} />;
+}

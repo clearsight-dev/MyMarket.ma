@@ -1,0 +1,55 @@
+{
+  "name": "MenuHeader01",
+  "description": "A heading over a group of menu rows, such as \"Account\" or \"Links\".",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading (empty hides it)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "align",
+          "label": "Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "name": "AnnouncementBar01",
+  "description": "A full-width strip of announcement text, optionally tappable.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "bar": {
+      "label": "Announcement",
+      "basic": [
+        {
+          "prop": "message",
+          "label": "Message",
+          "type": "textarea",
+          "maxLength": 140
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Announcement",
+          "type": "boolean"
+        },
+        {
+          "prop": "numberOfLines",
+          "label": "Max Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1 line"
+            },
+            {
+              "value": "2",
+              "label": "2 lines"
+            },
+            {
+              "value": "3",
+              "label": "3 lines"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Align",
+          "type": "enum",
+          "options": [
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageTypography",
+          "label": "Message Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

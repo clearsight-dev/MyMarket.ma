@@ -1,0 +1,67 @@
+{
+  "name": "ReplayPlayer01",
+  "description": "A recorded live show playing full screen, with the store's other recordings a swipe up or down away.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "expo-video": "~3.0.16"
+  },
+  "liveLayer": {
+    "player": {
+      "label": "Video",
+      "settings": [
+        {
+          "prop": "swipeEnabled",
+          "label": "Swipe Up and Down Between Shows",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Behind the Video",
+          "type": "color"
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Loading Spinner",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "tapLabel",
+          "label": "Tap on the Video",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "nextShowLabel",
+          "label": "Next Show Action",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "previousShowLabel",
+          "label": "Previous Show Action",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

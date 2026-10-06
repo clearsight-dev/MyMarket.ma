@@ -1,0 +1,181 @@
+{
+  "expo": {
+    "name": "Amore Fashion",
+    "slug": "uikit-amore",
+    "version": "13.0.0",
+    "scheme": [
+      "amorefashion",
+      "shop.68978180411.app"
+    ],
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "androidStatusBar": {
+      "barStyle": "dark-content"
+    },
+    "ios": {
+      "bundleIdentifier": "com.amorefashion.app",
+      "buildNumber": "200",
+      "appleTeamId": "8SQ493N52G",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.amorefashion.app",
+      "versionCode": 200,
+      "icon": "./assets/android-icon.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#6C5444"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#6C5444",
+          "resizeMode": "contain",
+          "enableFullScreenImage_legacy": true,
+          "android": {
+            "image": "./assets/splash-android.png",
+            "resizeMode": "contain",
+            "imageWidth": 200,
+            "backgroundColor": "#6C5444"
+          }
+        }
+      ],
+      [
+        "@tiledev/tile-updater",
+        {
+          "channel": "dev"
+        }
+      ],
+      [
+        "onesignal-expo-plugin",
+        {
+          "mode": "production",
+          "appGroupName": "group.com.amorefashion.app.onesignal",
+          "nseBundleIdentifier": "OneSignalNotificationServiceExtension",
+          "iPhoneDeploymentTarget": "15.1"
+        }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "apptile-qv",
+          "project": "tile-mobile-apps"
+        }
+      ],
+      [
+        "@logrocket/react-native",
+        {}
+      ],
+      "./plugins/withLogRocketSPM",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 25
+          }
+        }
+      ],
+      [
+        "./plugins/withPodsDeploymentTarget",
+        {
+          "minimum": "15.1"
+        }
+      ],
+      [
+        "expo-video",
+        {
+          "supportsPictureInPicture": true
+        }
+      ],
+      "./plugins/withSceneLifecycle",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "@tiledev/sdk-apptile-live-selling-native",
+        {
+          "cameraPermission": "Amore Fashion uses the camera only if you choose to appear on video during a live shopping event. Watching a live stream does not use your camera.",
+          "microphonePermission": "Amore Fashion uses the microphone only if you choose to speak during a live shopping event. Watching a live stream does not use your microphone.",
+          "capturePermissions": false
+        }
+      ]
+    ],
+    "extra": {
+      "tile": {
+        "appId": "ed7b925eae1a0a72d76fb0ed",
+        "liveLayerEndpoint": "https://cdn-demo.tile.dev",
+        "otaApiUrl": "https://ota.tile.dev"
+      },
+      "apptile": {
+        "appId": "c6a46a39-83b1-4306-871a-fd2050d9c641"
+      },
+      "shopify": {
+        "storeDomain": "skandi-apparel.myshopify.com",
+        "storefrontAccessToken": "c58780e5ae7e09f4f01753db56de9ba6",
+        "apiVersion": "2026-07",
+        "country": "US",
+        "language": "EN"
+      },
+      "customerAccount": {
+        "shopId": "68978180411",
+        "clientId": "6610c288-b5bf-4f2d-ba42-f61f1d226090"
+      },
+      "analytics": {
+        "enabled": true,
+        "segmentWriteKey": "9a5acKJMxRiVBs5606GD6n4aGhHSDdUK"
+      },
+      "push": {
+        "oneSignalAppId": "c98bb090-dc1e-401b-a91e-d7896aa2c674"
+      },
+      "sentry": {
+        "dsn": "https://f74c7cc8c514cdf92977fbd9180cf788@o4505046154936320.ingest.us.sentry.io/4511936489193472",
+        "environment": "amorefashion",
+        "tracesSampleRate": 0.2,
+        "sendDefaultPii": false
+      },
+      "logRocket": {
+        "appId": "97heiy/tile-mobile"
+      },
+      "liveSelling": {
+        "apiUrl": "https://live-selling.apptile.io",
+        "companyId": "cafaed78a1",
+        "videoCollectionId": "",
+        "zegoAppId": 361108744
+      },
+      "brand": {
+        "rewardsUrl": "",
+        "privacyPolicyUrl": "https://skandi-apparel.apptile.io/policies/privacy-policy",
+        "contactUrl": "https://skandi-apparel.apptile.io/pages/contact",
+        "shippingPolicyUrl": "https://skandi-apparel.apptile.io/policies/shipping-policy",
+        "refundPolicyUrl": "https://skandi-apparel.apptile.io/policies/refund-policy"
+      },
+      "notifications": {
+        "historyCdnUrl": "https://cdn.apptile.io/assets/notification-history/"
+      },
+      "refNumber": "0.0.1",
+      "cartHold": {
+        "enabled": true,
+        "managerUrl": "https://api.apptile.io/carthold",
+        "reservationUrl": "https://apptile-cart-hold-rtdb-638743550702.us-central1.run.app"
+      },
+      "cartAssist": {
+        "enabled": true,
+        "apiUrl": "https://api.apptile.io/shopify-app-proxy/cart-sync",
+        "mergeApiUrl": "https://apptile-carthold-merge-638743550702.us-east4.run.app"
+      }
+    }
+  }
+}

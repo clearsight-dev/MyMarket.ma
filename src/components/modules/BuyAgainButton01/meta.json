@@ -1,0 +1,94 @@
+{
+  "name": "BuyAgainButton01",
+  "description": "The order page's Buy again button, on a bar pinned under the page, which puts the order's items back in the cart.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "button": {
+      "label": "Buy Again",
+      "basic": [
+        {
+          "prop": "label",
+          "label": "Text",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "busyLabel",
+          "label": "While Adding (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "fullWidth",
+          "label": "Full-Width Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "align",
+          "label": "Alignment (when not full width)",
+          "type": "enum",
+          "options": [
+            {
+              "value": "right",
+              "label": "Right"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "barColor",
+          "label": "Bar Color",
+          "type": "color"
+        },
+        {
+          "prop": "barBorderColor",
+          "label": "Bar Top Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 40,
+          "help": "0–40; unset, fully round"
+        },
+        {
+          "prop": "spacing",
+          "label": "Bar Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

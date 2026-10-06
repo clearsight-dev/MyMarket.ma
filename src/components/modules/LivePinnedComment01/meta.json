@@ -1,0 +1,61 @@
+{
+  "name": "LivePinnedComment01",
+  "description": "The comment the host pinned during a live show, as a banner of two lines over the chat.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "banner": {
+      "label": "Pinned Comment",
+      "settings": [
+        {
+          "prop": "showIcon",
+          "label": "Show the Pin",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Pin Color",
+          "type": "color"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Text Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "pinnedLabel",
+          "label": "Read Before the Pinned Words",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

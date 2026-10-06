@@ -1,0 +1,279 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TImage, TNumber, TText, TTypography } from "@tiledev/types";
+import { Image } from "@tiledev/react-native-performant-image";
+import { useEffect, useState } from "react";
+import { type ImageSourcePropType, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "@/core/providers";
+
+export interface StoreHeader01Props {
+  llPath?: string;
+  /** The brand logo, passed in by the screen (the Theme panel's `brand.logo`); never a per-tile field. */
+  logo?: TImage | ImageSourcePropType;
+  /** Logo width in px (the Theme panel's logo size, 40–200). Wins over `logoHeight`. */
+  logoWidth?: TNumber;
+  logoHeight?: TNumber;
+  /** Tallest the logo may draw (24–48), so a large brand logo can't blow up the header. */
+  logoMaxHeight?: TNumber;
+  /** Width ÷ height (¼ to 10). Measured from the image when omitted. */
+  logoAspectRatio?: TNumber;
+  /** The store's name: shown when there is no logo, and what screen readers hear for the logo. */
+  title?: TText;
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+  showAccount?: TBoolean;
+  showNotifications?: TBoolean;
+  showSearch?: TBoolean;
+  /** Draw the round outline on the account and cart buttons. */
+  showButtonRings?: TBoolean;
+  showDivider?: TBoolean;
+  unreadCount?: TNumber;
+  cartCount?: TNumber;
+  backgroundColor?: TColor;
+  borderColor?: TColor;
+  iconColor?: TColor;
+  buttonBorderColor?: TColor;
+  badgeColor?: TColor;
+  badgeTextColor?: TColor;
+  /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
+  cartIcon?: TText;
+  accountLabel?: TText;
+  notificationsLabel?: TText;
+  searchLabel?: TText;
+  cartLabel?: TText;
+  /** For screen readers, the logo when the store's name is empty. */
+  logoLabel?: TText;
+  onPressAccount?: () => void;
+  onPressNotifications?: () => void;
+  onPressSearch?: () => void;
+  onPressCart?: () => void;
+}
+
+const DEFAULTS = {
+  title: "",
+  cartIcon: "cart-outline",
+  accountLabel: "Account",
+  notificationsLabel: "Notifications",
+  searchLabel: "Search",
+  cartLabel: "Cart",
+  logoLabel: "Store logo",
+};
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+const BUTTON = 40;
+/** The Theme panel's logo size slider. */
+const LOGO_WIDTH = { min: 40, max: 200 };
+/** From a logo four times taller than wide to one ten times wider than tall. */
+const LOGO_SHAPE = { min: 0.25, max: 10 };
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** The number sent, or undefined when none was sent or it isn't a number (a word). */
+function givenNumber(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? asNumber : undefined;
+}
+
+/** A count as a whole number of 0 or more: a word, a negative or a fraction never draws a wrong badge. */
+const wholeCount = (value: unknown) => Math.max(0, Math.floor(Number(value) || 0));
+
+function badgeText(count: number) {
+  return count > 99 ? "99+" : String(count);
+}
+
+interface IconButtonProps {
+  icon: IconName;
+  label: string;
+  color: string;
+  bordered?: boolean;
+  borderColor: string;
+  badge?: number;
+  badgeColor: string;
+  badgeTextColor: string;
+  onPress?: () => void;
+}
+
+function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, onPress }: IconButtonProps) {
+  const { text, fontScaling } = useTheme();
+  const a11y = badge > 0 ? `${label}, ${badge}` : label;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      hitSlop={8}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        bordered && { borderWidth: 1, borderColor, borderRadius: BUTTON / 2 },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Ionicons name={icon} size={22} color={color} />
+      {badge > 0 ? (
+        <View style={[styles.badge, { backgroundColor: badgeColor }]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: badgeTextColor }, text("body", { size: 10, weight: "700" })]}>{badgeText(badge)}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/**
+ * Account and notifications on the left, the brand logo in the middle, search and cart on the right.
+ * The cart button is always shown: it's the shopper's way to checkout.
+ */
+export default function StoreHeader01({
+  logo,
+  logoWidth,
+  logoHeight = 35,
+  logoMaxHeight = 35,
+  logoAspectRatio,
+  title = DEFAULTS.title,
+  titleColor = "colors.primary",
+  titleTypography,
+  showAccount = true,
+  showNotifications = true,
+  showSearch = true,
+  showButtonRings = true,
+  showDivider = true,
+  unreadCount = 0,
+  cartCount = 0,
+  backgroundColor = "colors.elevated",
+  borderColor = "colors.border",
+  iconColor = "colors.icon",
+  buttonBorderColor = "colors.control",
+  badgeColor = "colors.primary",
+  badgeTextColor = "colors.onPrimary",
+  cartIcon = DEFAULTS.cartIcon,
+  accountLabel = DEFAULTS.accountLabel,
+  notificationsLabel = DEFAULTS.notificationsLabel,
+  searchLabel = DEFAULTS.searchLabel,
+  cartLabel = DEFAULTS.cartLabel,
+  logoLabel = DEFAULTS.logoLabel,
+  onPressAccount,
+  onPressNotifications,
+  onPressSearch,
+  onPressCart,
+}: StoreHeader01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const shared = {
+    color: getThemeValue(iconColor),
+    borderColor: getThemeValue(buttonBorderColor),
+    badgeColor: getThemeValue(badgeColor),
+    badgeTextColor: getThemeValue(badgeTextColor),
+  };
+
+  const source = typeof logo === "string" ? { uri: logo } : logo;
+  const uri = typeof logo === "string" ? logo : undefined;
+  // The logo's width and shape, kept in bounds so the logo never disappears. A shape that isn't a
+  // number is measured, as when none is sent; a width that isn't a number, or 0, sizes it by its height.
+  const givenShape = givenNumber(logoAspectRatio);
+  const givenWidth = givenNumber(logoWidth);
+  const [measured, setMeasured] = useState<number | null>(null);
+  useEffect(() => {
+    if (givenShape !== undefined || !uri) return;
+    let stillMounted = true;
+    Image.getSize(
+      uri,
+      (imageWidth, imageHeight) => stillMounted && imageHeight > 0 && setMeasured(imageWidth / imageHeight),
+      () => undefined,
+    );
+    return () => {
+      stillMounted = false;
+    };
+  }, [uri, givenShape]);
+  const aspect = clamp(givenShape ?? measured ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
+  const maxHeight = clamp(logoMaxHeight, 24, 48, 35);
+  const widthInBounds = givenWidth ? clamp(givenWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.min) : undefined;
+  const height = Math.min(widthInBounds ? widthInBounds / aspect : logoHeight, maxHeight);
+  // What screen readers hear for the heading: the store's name, or for a logo without one, the logo's label.
+  const headingLabel = title || (source ? logoLabel || DEFAULTS.logoLabel : "");
+  const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
+
+  return (
+    <SafeAreaView
+      edges={["top"]}
+      style={{
+        backgroundColor: getThemeValue(backgroundColor),
+        borderBottomWidth: showDivider ? StyleSheet.hairlineWidth : 0,
+        borderBottomColor: getThemeValue(borderColor),
+      }}
+    >
+      <View style={styles.row}>
+        <View style={styles.side}>
+          {showAccount ? (
+            <IconButton icon="person-outline" label={accountLabel || DEFAULTS.accountLabel} bordered={showButtonRings} onPress={onPressAccount} {...shared} />
+          ) : null}
+          {showNotifications ? (
+            <IconButton
+              icon="notifications-outline"
+              label={notificationsLabel || DEFAULTS.notificationsLabel}
+              badge={wholeCount(unreadCount)}
+              onPress={onPressNotifications}
+              {...shared}
+            />
+          ) : null}
+        </View>
+
+        <View
+          accessible={!!headingLabel}
+          accessibilityRole={headingLabel ? "header" : undefined}
+          accessibilityLabel={headingLabel || undefined}
+          style={styles.center}
+        >
+          {source ? (
+            <Image source={source} resizeMode="contain" style={{ height, width: height * aspect }} />
+          ) : (
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[styles.title, { color: getThemeValue(titleColor) }, text("heading", { size: 20, weight: "700" }, titleTypography)]}
+            >
+              {title}
+            </Text>
+          )}
+        </View>
+
+        <View style={[styles.side, styles.end]}>
+          {showSearch ? (
+            <IconButton icon="search-outline" label={searchLabel || DEFAULTS.searchLabel} onPress={onPressSearch} {...shared} />
+          ) : null}
+          <IconButton
+            icon={cartIconName}
+            label={cartLabel || DEFAULTS.cartLabel}
+            bordered={showButtonRings}
+            badge={wholeCount(cartCount)}
+            onPress={onPressCart}
+            {...shared}
+          />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 8 },
+  side: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
+  end: { justifyContent: "flex-end" },
+  center: { alignItems: "center", justifyContent: "center" },
+  title: { letterSpacing: 0.5 },
+  button: { width: BUTTON, height: BUTTON, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.5 },
+  badge: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

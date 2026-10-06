@@ -1,0 +1,95 @@
+{
+  "name": "CheckoutWebView01",
+  "description": "Shopify's checkout inside the app, which notices when the order is placed.",
+  "categories": [
+    "internal"
+  ],
+  "dependencies": {
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "checkout": {
+      "label": "Checkout",
+      "basic": [
+        {
+          "prop": "emptyText",
+          "label": "Empty Cart Message",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "previewMessage",
+          "label": "Web Preview Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "advanced": true
+        },
+        {
+          "prop": "openLabel",
+          "label": "Web Preview Button (opens a new tab)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Loading Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "While Checkout Loads",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

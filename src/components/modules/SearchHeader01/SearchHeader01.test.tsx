@@ -1,0 +1,151 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { useState } from "react";
+import { renderTile } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import SearchHeader01, { type SearchHeader01Props } from "./index";
+
+/** As the search screen uses it: the screen keeps what's typed and passes it back in. */
+function SearchScreenHeader({ onChangeText, ...props }: SearchHeader01Props) {
+  const [value, setValue] = useState(props.value ?? "");
+  const change = (next: string) => {
+    setValue(next);
+    onChangeText?.(next);
+  };
+  return <SearchHeader01 {...props} value={value} onChangeText={change} />;
+}
+
+const searchField = () => screen.getByLabelText("Search products");
+
+describe("SearchHeader01, the field", () => {
+  test("with nothing typed, shows the placeholder and no clear button", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.nothingTyped} />);
+    expect(screen.getByPlaceholderText("Search")).toBe(searchField());
+    expect(searchField()).toHaveDisplayValue("");
+    expect(screen.queryByRole("button", { name: "Clear search" })).not.toBeOnTheScreen();
+  });
+
+  test("shows what the shopper typed", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.typed} />);
+    expect(searchField()).toHaveDisplayValue("linen dress");
+  });
+
+  test("typing reports each change, and the clear button appears", async () => {
+    const onChangeText = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchScreenHeader {...fixtures.nothingTyped} onChangeText={onChangeText} />);
+    await user.type(searchField(), "lace");
+    expect(onChangeText).toHaveBeenLastCalledWith("lace");
+    expect(searchField()).toHaveDisplayValue("lace");
+    expect(screen.getByRole("button", { name: "Clear search" })).toBeOnTheScreen();
+  });
+
+  test("the clear button empties the field", async () => {
+    const onChangeText = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchScreenHeader {...fixtures.typed} onChangeText={onChangeText} />);
+    await user.press(screen.getByRole("button", { name: "Clear search" }));
+    expect(onChangeText).toHaveBeenCalledWith("");
+    expect(searchField()).toHaveDisplayValue("");
+    expect(screen.queryByRole("button", { name: "Clear search" })).not.toBeOnTheScreen();
+  });
+
+  test("the keyboard's search key submits", async () => {
+    const onSubmit = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchScreenHeader {...fixtures.nothingTyped} onSubmit={onSubmit} />);
+    await user.type(searchField(), "candles", { submitEditing: true });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  test("opens with the keyboard up, unless the PM turns that off", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.nothingTyped} />);
+    expect(searchField()).toHaveProp("autoFocus", true);
+    await renderTile(<SearchHeader01 {...fixtures.keyboardDown} />);
+    expect(searchField()).toHaveProp("autoFocus", false);
+  });
+
+  test("the field is 40 tall unless the PM sets a height", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.nothingTyped} />);
+    expect(searchField().parent).toHaveStyle({ height: 40 });
+    await renderTile(<SearchHeader01 {...fixtures.tallerField} />);
+    expect(searchField().parent).toHaveStyle({ height: 48 });
+    expect(searchField().parent?.parent).toHaveStyle({ paddingTop: 4, paddingLeft: 20, paddingRight: 12, paddingBottom: 8 });
+  });
+});
+
+describe("SearchHeader01, back and the cart", () => {
+  test("Back goes back, and the cart opens the cart", async () => {
+    const onBack = jest.fn();
+    const onPressCart = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchHeader01 {...fixtures.nothingTyped} onBack={onBack} onPressCart={onPressCart} />);
+    await user.press(screen.getByRole("button", { name: "Go back" }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole("button", { name: "Cart" }));
+    expect(onPressCart).toHaveBeenCalledTimes(1);
+  });
+
+  test("an empty cart has no badge", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.nothingTyped} />);
+    expect(screen.getByRole("button", { name: "Cart" })).toHaveTextContent("");
+  });
+
+  test("the cart's badge shows how many are in it, and screen readers hear it", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.withCart} />);
+    expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveTextContent("2");
+  });
+
+  test("a cart over 99 shows 99+, while screen readers hear the number", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.fullCart} />);
+    expect(screen.getByRole("button", { name: "Cart, 150" })).toHaveTextContent("99+");
+  });
+
+  test("the cart button draws the cart icon unless the PM picks another", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.withCart} />);
+    expect(screen.getByRole("button", { name: "Cart, 2" })).toContainElement(screen.getByTestId("icon:cart-outline"));
+    await renderTile(<SearchHeader01 {...fixtures.ownCartIcon} />);
+    expect(screen.getByRole("button", { name: "Cart, 2" })).toContainElement(screen.getByTestId("icon:bag-handle-outline"));
+    expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
+  });
+
+  test("the PM can hide the cart", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.cartHidden} />);
+    expect(screen.queryByRole("button", { name: /Cart/ })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Go back" })).toBeOnTheScreen();
+  });
+});
+
+describe("SearchHeader01, the PM's words", () => {
+  test("the PM's placeholder and screen-reader labels replace the defaults", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.renamed} />);
+    expect(screen.getByLabelText("Search the store")).toHaveProp("placeholder", "Search Amber Marie");
+    expect(screen.getByRole("button", { name: "Back to the shop" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Start over" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Shopping bag, 1" })).toBeOnTheScreen();
+  });
+});
+
+describe("SearchHeader01, a bad publish", () => {
+  test("keeps the field at most 56 tall, its own spacing for bad sides, and no badge for a count in words", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.badLiveLayerValues} />);
+    expect(searchField().parent).toHaveStyle({ height: 56 });
+    expect(searchField().parent?.parent).toHaveStyle({ paddingLeft: 12, paddingBottom: 8, marginTop: 4 });
+    expect(screen.getByRole("button", { name: "Cart" })).toHaveTextContent("");
+  });
+
+  test("a height in words falls back to 40, and one too short goes up to 32", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.badFieldHeightInWords} />);
+    expect(searchField().parent).toHaveStyle({ height: 40 });
+    await renderTile(<SearchHeader01 {...fixtures.badFieldHeightTooShort} />);
+    expect(searchField().parent).toHaveStyle({ height: 32 });
+  });
+
+  test("a cart icon Ionicons doesn't have, or one cleared, draws the cart icon", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.badCartIcon} />);
+    expect(screen.getByRole("button", { name: "Cart" })).toContainElement(screen.getByTestId("icon:cart-outline"));
+    expect(screen.queryByTestId("icon:shopping-trolley")).not.toBeOnTheScreen();
+    await renderTile(<SearchHeader01 {...fixtures.cartIconCleared} />);
+    expect(screen.getByRole("button", { name: "Cart" })).toContainElement(screen.getByTestId("icon:cart-outline"));
+  });
+});

@@ -1,0 +1,362 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TColor, TNumber } from "@tiledev/types";
+import { useEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "@/core/providers";
+import type { ProfileChanges, ProfileDetails } from "./index";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export interface EditProfileSheetProps {
+  visible: boolean;
+  /** The shopper's details when the sheet opened. The tile mounts a new sheet for every opening. */
+  profile: ProfileDetails | null;
+  onSave: (changes: ProfileChanges) => Promise<boolean>;
+  /** The close button, a tap on the backdrop, or Android's back button. Never while saving. */
+  onClose: () => void;
+  // The sheet's words: the tile passes them, its DEFAULTS standing in for any the PM cleared.
+  title: string;
+  informationTitle: string;
+  firstNameLabel: string;
+  lastNameLabel: string;
+  emailLabel: string;
+  marketingLabel: string;
+  saveLabel: string;
+  saveErrorText: string;
+  closeLabel: string;
+  savingLabel: string;
+  backgroundColor: TColor;
+  /** The field icons, the consent switch when on, and Update Profile when there's something to save. */
+  accentColor: TColor;
+  fieldBorderColor: TColor;
+  /** Top corner radius, 0–24. */
+  cornerRadius?: TNumber;
+}
+
+/** The icon gutter beside each field, kept on rows without an icon so the boxes line up. */
+const ICON_GUTTER = 44;
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
+/** What the shopper changed from the profile: only the values that differ, the names trimmed. */
+function changedValues(
+  firstName: string,
+  lastName: string,
+  acceptsMarketing: boolean,
+  profile: ProfileDetails | null,
+): ProfileChanges {
+  const changes: ProfileChanges = {};
+  if (firstName.trim() !== (profile?.firstName ?? "").trim()) changes.firstName = firstName.trim();
+  if (lastName.trim() !== (profile?.lastName ?? "").trim()) changes.lastName = lastName.trim();
+  if (acceptsMarketing !== (profile?.acceptsMarketing === true)) changes.acceptsMarketing = acceptsMarketing;
+  return changes;
+}
+
+/**
+ * The Edit Profile sheet: first and last name, the email (read-only), the email-marketing consent and
+ * Update Profile, pinned at the bottom. Production's Edit Profile page, drawn as a sheet that is part
+ * of AccountProfile01, the tile whose button opens it (docs/ARCHITECTURE.md §6.2 rule 13; decided
+ * 2026-10-04, Head of Engineering). Update Profile saves the names and the consent together; production
+ * saved the consent the moment it was flipped.
+ */
+export function EditProfileSheet({
+  visible,
+  profile,
+  onSave,
+  onClose,
+  title,
+  informationTitle,
+  firstNameLabel,
+  lastNameLabel,
+  emailLabel,
+  marketingLabel,
+  saveLabel,
+  saveErrorText,
+  closeLabel,
+  savingLabel,
+  backgroundColor,
+  accentColor,
+  fieldBorderColor,
+  cornerRadius,
+}: EditProfileSheetProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  const lastNameInput = useRef<TextInput>(null);
+
+  // The profile as it was when the sheet opened: the edits are compared with it, so a profile that
+  // loads while the sheet is open can't turn an untouched field into a change.
+  const [profileAtOpening] = useState(profile);
+  const [firstName, setFirstName] = useState(profile?.firstName ?? "");
+  const [lastName, setLastName] = useState(profile?.lastName ?? "");
+  const [acceptsMarketing, setAcceptsMarketing] = useState(profile?.acceptsMarketing === true);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  // Android reads the message out through its live region; iOS has no live regions, and React Native
+  // gives the alert role no meaning there, so VoiceOver is told directly.
+  useEffect(() => {
+    if (saveFailed && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(saveErrorText);
+  }, [saveFailed, saveErrorText]);
+
+  const changes = changedValues(firstName, lastName, acceptsMarketing, profileAtOpening);
+  const hasChanges = Object.keys(changes).length > 0;
+  // While saving, nothing closes the sheet, so the shopper always sees how the save ended.
+  const close = saving ? undefined : onClose;
+
+  const save = async () => {
+    if (!hasChanges || saving) return;
+    setSaving(true);
+    setSaveFailed(false);
+    let saved = false;
+    try {
+      saved = (await onSave(changes)) === true;
+    } catch {
+      saved = false;
+    }
+    setSaving(false);
+    if (saved) onClose();
+    else setSaveFailed(true);
+  };
+
+  const colors = {
+    accent: getThemeValue(accentColor),
+    text: getThemeValue("colors.text"),
+    secondaryText: getThemeValue("colors.muted"),
+    lightBackground: getThemeValue("colors.surface"),
+    fieldBorder: getThemeValue(fieldBorderColor),
+  };
+  const onAccent = getThemeValue("colors.onPrimary");
+  const radius = clamp(cornerRadius, 0, 24, 16);
+
+  /** A labelled box with an icon in the gutter beside it, as production's ProfileField01. */
+  const field = (options: {
+    label: string;
+    icon?: IconName;
+    value: string;
+    onChangeText?: (value: string) => void;
+    /** Read-only: drawn locked (a `surface` fill and muted text), so it doesn't look like an empty field. */
+    locked?: boolean;
+    inputProps?: Partial<ComponentProps<typeof TextInput>>;
+    inputRef?: RefObject<TextInput | null>;
+  }) => {
+    const editable = !options.locked && !saving;
+    return (
+      <View style={styles.fieldRow}>
+        {options.icon ? <Ionicons name={options.icon} size={26} color={colors.accent} style={styles.fieldIcon} /> : null}
+        <View
+          style={[
+            styles.fieldBox,
+            { borderColor: colors.fieldBorder },
+            !options.icon && styles.fieldBoxWithoutIcon,
+            options.locked && { backgroundColor: colors.lightBackground },
+          ]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 10.5 })]}>
+            {options.label}
+          </Text>
+          <TextInput
+            allowFontScaling={fontScaling}
+            ref={options.inputRef}
+            value={options.value}
+            onChangeText={options.onChangeText}
+            editable={editable}
+            accessibilityLabel={options.label}
+            accessibilityState={{ disabled: !editable }}
+            placeholderTextColor={getThemeValue("colors.control")}
+            style={[styles.fieldInput, { color: options.locked ? colors.secondaryText : colors.text }, text("body", { size: 14 })]}
+            {...options.inputProps}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={() => close?.()}>
+      {/* Lifts the sheet above the keyboard on both platforms. It pads only by what the keyboard
+          covers, so where Android has already resized the window it adds nothing. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <View style={styles.root}>
+          {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
+              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={closeLabel}
+            accessibilityState={{ disabled: saving }}
+            disabled={saving}
+            onPress={close}
+            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          />
+          <View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              { backgroundColor: getThemeValue(backgroundColor), borderTopLeftRadius: radius, borderTopRightRadius: radius },
+            ]}
+          >
+            <View style={styles.header}>
+              <Text
+                allowFontScaling={fontScaling}
+                accessibilityRole="header"
+                style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "600" })]}
+              >
+                {title}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={closeLabel}
+                accessibilityState={{ disabled: saving }}
+                disabled={saving}
+                hitSlop={8}
+                onPress={close}
+                style={({ pressed }) => [styles.close, { backgroundColor: colors.lightBackground }, pressed && styles.pressedLight]}
+              >
+                <Ionicons name="close" size={18} color={colors.secondaryText} />
+              </Pressable>
+            </View>
+
+            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <Text
+                allowFontScaling={fontScaling}
+                accessibilityRole="header"
+                style={[styles.section, { color: colors.text }, text("heading", { size: 21, weight: "700" })]}
+              >
+                {informationTitle}
+              </Text>
+
+              <View style={styles.fields}>
+                {field({
+                  label: firstNameLabel,
+                  icon: "person-outline",
+                  value: firstName,
+                  onChangeText: setFirstName,
+                  inputProps: {
+                    autoCapitalize: "words",
+                    autoComplete: "given-name",
+                    textContentType: "givenName",
+                    returnKeyType: "next",
+                    submitBehavior: "submit",
+                    onSubmitEditing: () => lastNameInput.current?.focus(),
+                  },
+                })}
+                {field({
+                  label: lastNameLabel,
+                  value: lastName,
+                  onChangeText: setLastName,
+                  inputRef: lastNameInput,
+                  inputProps: { autoCapitalize: "words", autoComplete: "family-name", textContentType: "familyName", returnKeyType: "done" },
+                })}
+                {field({ label: emailLabel, icon: "mail-outline", value: profileAtOpening?.email ?? "", locked: true })}
+              </View>
+
+              <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
+                <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: colors.text }, text("body", { size: 14, lineHeight: 22 })]}>
+                  {marketingLabel}
+                </Text>
+                <Switch
+                  value={acceptsMarketing}
+                  onValueChange={setAcceptsMarketing}
+                  disabled={saving}
+                  accessibilityLabel={marketingLabel}
+                  accessibilityState={{ checked: acceptsMarketing, disabled: saving }}
+                  trackColor={{ true: colors.accent, false: getThemeValue("colors.control") }}
+                />
+              </View>
+
+              {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
+              {saveFailed ? (
+                <Text
+                  allowFontScaling={fontScaling}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                  style={[styles.error, { color: getThemeValue("colors.destructive") }, text("body", { size: 12.25 })]}
+                >
+                  {saveErrorText}
+                </Text>
+              ) : null}
+            </ScrollView>
+
+            <View style={[styles.footer, { borderTopColor: getThemeValue("colors.border"), paddingBottom: insets.bottom || 12 }]}>
+              {/* While saving, the button gives way to its spinner: a spinner inside a button would be a
+                  control inside a control, which a screen reader reads as one. */}
+              {saving ? (
+                <View style={[styles.saveButton, { backgroundColor: colors.accent }]}>
+                  <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={savingLabel} color={onAccent} />
+                </View>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={saveLabel}
+                  accessibilityState={{ disabled: !hasChanges }}
+                  disabled={!hasChanges}
+                  onPress={() => void save()}
+                  style={({ pressed }) => [
+                    styles.saveButton,
+                    { backgroundColor: hasChanges ? colors.accent : colors.lightBackground },
+                    hasChanges && pressed && styles.pressedStrong,
+                  ]}
+                >
+                  <Text
+                    allowFontScaling={fontScaling}
+                    style={[{ color: hasChanges ? onAccent : colors.secondaryText }, text("body", { size: 14, weight: "600" })]}
+                  >
+                    {saveLabel}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  root: { flex: 1, justifyContent: "flex-end" },
+  sheet: { maxHeight: "90%" },
+  header: { alignItems: "center", justifyContent: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
+  close: {
+    position: "absolute",
+    right: 16,
+    top: 16,
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+  },
+  body: { paddingHorizontal: 16, paddingBottom: 24 },
+  section: { paddingVertical: 16 },
+  fields: { gap: 16 },
+  fieldRow: { flexDirection: "row", alignItems: "center" },
+  fieldIcon: { width: ICON_GUTTER },
+  fieldBox: { flex: 1, borderRadius: 8, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
+  fieldBoxWithoutIcon: { marginLeft: ICON_GUTTER },
+  fieldInput: { paddingVertical: 4, paddingHorizontal: 0 },
+  consent: { marginTop: 20, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 8, padding: 16 },
+  consentLabel: { flex: 1 },
+  error: { marginTop: 16 },
+  footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12 },
+  saveButton: { height: 52, alignItems: "center", justifyContent: "center", borderRadius: 8 },
+  pressedLight: { opacity: 0.7 },
+  pressedStrong: { opacity: 0.8 },
+});

@@ -1,0 +1,397 @@
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
+import { FlatList, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { cardBox, fixtures, strip, zoomPhotoOf } from "./fixtures";
+import ProductPhotoStrip01 from "./index";
+
+// The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
+// native module on its first render: Gesture Handler's own stand-in for it, as its jestSetup.js wires
+// it (Jest loads the package's CommonJS build).
+jest.mock("react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule", () =>
+  jest.requireActual("react-native-gesture-handler/lib/commonjs/mocks/mocks"),
+);
+
+describe("ProductPhotoStrip01, the strip", () => {
+  test("shows each photo as a portrait card that zooms when tapped, named by its alt text or by which photo it is", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.threePhotos} />);
+    expect(screen.getByRole("imagebutton", { name: "Ivory dress, front, tap to zoom" })).toHaveStyle({ width: 135, height: 180, borderRadius: 12 });
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 3, tap to zoom" })).toBeOnTheScreen();
+    expect(screen.getByRole("imagebutton", { name: "Photo 3 of 3, tap to zoom" })).toBeOnTheScreen();
+  });
+
+  test("without photos for the gallery, the photos are to look at: none of them is a button", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.threePhotosWithoutZoom} />);
+    expect(screen.getByRole("image", { name: "Ivory dress, front" })).toHaveStyle({ width: 135, height: 180, borderRadius: 12 });
+    expect(screen.getByRole("image", { name: "Photo 2 of 3" })).toBeOnTheScreen();
+    expect(screen.queryByRole("imagebutton")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("a photo the gallery wasn't given isn't a button: a tap couldn't open the gallery on it", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.photoMissingFromZoom} />);
+    expect(screen.getByRole("image", { name: "Photo 2 of 3" })).toBeOnTheScreen();
+    expect(screen.getByRole("imagebutton", { name: "Ivory dress, front, tap to zoom" })).toBeOnTheScreen();
+    expect(screen.getByRole("imagebutton", { name: "Photo 3 of 3, tap to zoom" })).toBeOnTheScreen();
+  });
+
+  test("holds its place with plain cards while the photos load, and says so to a screen reader", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.loading} />);
+    expect(screen.getByRole("progressbar", { name: "Loading photos" })).toBeOnTheScreen();
+    expect(screen.queryByRole("image")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("imagebutton")).not.toBeOnTheScreen();
+  });
+
+  test("draws nothing when there are no photos", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.noPhotos} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("uses the PM's own screen-reader words", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.ownWording} />);
+    expect(screen.getByRole("imagebutton", { name: "Zoom in on Picture 2 / 2" })).toBeOnTheScreen();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.ownLoadingWording} />);
+    expect(screen.getByRole("progressbar", { name: "Fetching pictures" })).toBeOnTheScreen();
+  });
+
+  test("a cleared screen-reader label falls back to the tile's own", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.clearedLabels} />);
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toBeOnTheScreen();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.clearedLoadingLabel} />);
+    expect(screen.getByRole("progressbar", { name: "Loading photos" })).toBeOnTheScreen();
+  });
+
+  test("takes the PM's shape, width and corners", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.square} />);
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toHaveStyle({ width: 150, height: 150, borderRadius: 4 });
+  });
+
+  test("a bad publish keeps the tile's own look and still shows the photos", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toHaveStyle({ width: 135, height: 180, borderRadius: 0 });
+    const [tileRoot] = drawnByTile();
+    expect(tileRoot).toHaveStyle({ paddingTop: 16, paddingLeft: 16, marginBottom: 8 });
+  });
+
+  test("keeps the width and corners inside their bounds", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.tooWide} />);
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toHaveStyle({ width: 160, height: 213, borderRadius: 24 });
+  });
+});
+
+/** The full-screen gallery's outermost view, modal to a screen reader; null while it is closed. */
+function gallery(): HostElement | null {
+  const [root] = screen.container.queryAll((element) => element.props.accessibilityViewIsModal === true);
+  return root ?? null;
+}
+
+/** Queries inside the open gallery only: the strip under it shows the same photos. */
+function inGallery() {
+  const root = gallery();
+  if (!root) throw new Error("The full-screen gallery isn't open");
+  return within(root);
+}
+
+const uriOf = (element: HostElement) => (element.props.source as { uri?: string } | undefined)?.uri;
+
+function isInside(element: HostElement, ancestor: HostElement | null): boolean {
+  for (let parent = element.parent; parent; parent = parent.parent) if (parent === ancestor) return true;
+  return false;
+}
+
+/** The strip's own card of a photo, not the gallery's flying copy of the same image. */
+function card(url: string): HostElement {
+  const root = gallery();
+  const [found] = screen.container.queryAll((element) => element.type === "Image" && uriOf(element) === url && !isInside(element, root));
+  if (!found?.parent) throw new Error(`no card for ${url}`);
+  return found.parent;
+}
+
+/** The strip's cards drawn blank, as one is while its photo is in the gallery. */
+function blankCards(): HostElement[] {
+  const root = gallery();
+  return screen.container.queryAll(
+    (element) =>
+      element.type === "Image" &&
+      !isInside(element, root) &&
+      StyleSheet.flatten(element.parent?.props.style as StyleProp<ViewStyle>)?.opacity === 0,
+  );
+}
+
+/**
+ * The tapped photo flies in: its flying copy is drawn (a layout a device sends, Jest doesn't), it lifts
+ * out of the strip, and once it lands the gallery takes touches. The flight itself can't be seen here.
+ */
+async function photoLands(url: string) {
+  const root = gallery();
+  if (!root) throw new Error("The full-screen gallery isn't open");
+  const [flyingCopy] = root.queryAll((element) => element.type === "Image" && uriOf(element) === url);
+  await fireEvent(flyingCopy, "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 844 } } });
+  await waitFor(() => expect(gallery()).toHaveProp("pointerEvents", "auto"));
+}
+
+/** The strip as wide as the sheet's inside on an iPhone 15 (390 less 16 each side): about two and a half cards. */
+async function stripIsLaidOut() {
+  const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");
+  await fireEvent(scroller, "layout", { nativeEvent: { layout: { x: 16, y: 0, width: 358, height: 180 } } });
+}
+
+const thumbnail = (name: string) => inGallery().getByRole("button", { name });
+const closeButton = () => inGallery().getByRole("button", { name: "Close" });
+
+describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
+  // React Native's Jest views never answer `measureInWindow`, so a tapped photo would never open. Here
+  // every view measures as a card in the variant page's sheet.
+  beforeEach(() => {
+    const { x, y, width, height } = cardBox;
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(x, y, width, height));
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("is not drawn until a photo opens it", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    expect(gallery()).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeOnTheScreen();
+  });
+
+  test("a tap on a photo opens it on that photo, measuring the card to grow out of", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(View.prototype.measureInWindow).toHaveBeenCalled();
+    expect(inGallery().getByText("2 / 5")).toBeOnTheScreen();
+    expect(thumbnail("Photo 2 of 5")).toBeSelected();
+    expect(thumbnail("Photo 1 of 5")).not.toBeSelected();
+    expect(closeButton()).toBeOnTheScreen();
+  });
+
+  test("each card opens it on its own photo", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 4 of 5, tap to zoom" }));
+    expect(inGallery().getByText("4 / 5")).toBeOnTheScreen();
+    expect(thumbnail("Photo 4 of 5")).toBeSelected();
+  });
+
+  test("opens nothing before it is enabled; a photo tapped then opens once it is", async () => {
+    const user = userEvent.setup();
+    const view = await renderTile(<ProductPhotoStrip01 {...fixtures.zoomNotEnabledYet} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(gallery()).toBeNull();
+    await view.rerender(<ProductPhotoStrip01 {...fixtures.zoomNotEnabledYet} zoomEnabled />);
+    expect(inGallery().getByText("2 / 5")).toBeOnTheScreen();
+  });
+
+  test("fetches the thumbnails once it is enabled, so the bar is ready when a photo opens", async () => {
+    const prefetch = jest.spyOn(Image, "prefetch");
+    const view = await renderTile(<ProductPhotoStrip01 {...fixtures.zoomNotEnabledYet} />);
+    expect(prefetch).not.toHaveBeenCalled();
+    await view.rerender(<ProductPhotoStrip01 {...fixtures.zoomNotEnabledYet} zoomEnabled />);
+    expect(prefetch.mock.calls.map(([url]) => url)).toEqual(fixtures.zoomNotEnabledYet.zoomPhotos.map((photo) => photo.thumbUrl));
+    expect(gallery()).toBeNull();
+  });
+
+  test("is a modal for a screen reader, which reads each photo's alt text, or its number without one", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(gallery()).toHaveProp("accessibilityViewIsModal", true);
+    expect(inGallery().getByLabelText("Ivory dress, front")).toBeOnTheScreen();
+    // The photo and its thumbnail.
+    expect(inGallery().getAllByLabelText("Photo 2 of 5")).toHaveLength(2);
+  });
+
+  test("draws the sharper copy over the strip's own copy, which is already in memory", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    const front = inGallery().getByLabelText("Ivory dress, front");
+    expect(front).toHaveProp("source", { uri: zoomPhotoOf(strip.front).url });
+    expect(front).toHaveProp("placeholder", { memoryCacheKey: strip.front.url });
+  });
+
+  test("takes no taps while the photo flies in; once it lands, Close closes", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(gallery()).toHaveProp("pointerEvents", "box-only");
+    await photoLands(strip.back.url);
+    await user.press(closeButton());
+    await waitFor(() => expect(gallery()).toBeNull());
+  });
+
+  test("blanks the tapped card only once the flying copy has drawn, and shows it again once the photo has landed back", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(blankCards()).toHaveLength(0);
+    await photoLands(strip.back.url);
+    expect(card(strip.back.url)).toHaveStyle({ opacity: 0 });
+    expect(blankCards()).toHaveLength(1);
+    await user.press(closeButton());
+    // Still landing: the card stays blank under the photo flying back.
+    expect(card(strip.back.url)).toHaveStyle({ opacity: 0 });
+    await waitFor(() => expect(gallery()).toBeNull());
+    expect(blankCards()).toHaveLength(0);
+  });
+
+  test("a thumbnail shows its photo", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    await photoLands(strip.back.url);
+    await user.press(thumbnail("Photo 4 of 5"));
+    expect(inGallery().getByText("4 / 5")).toBeOnTheScreen();
+    expect(thumbnail("Photo 4 of 5")).toBeSelected();
+    expect(thumbnail("Photo 2 of 5")).not.toBeSelected();
+  });
+
+  test("the strip follows the gallery underneath: the card of the photo on screen is in view and blank, ready to land in", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await stripIsLaidOut();
+    const scrollToOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    await photoLands(strip.back.url);
+    // The second card is in view (at 145 of 358): the strip stays put.
+    expect(scrollToOffset).not.toHaveBeenCalled();
+    // The fourth card starts at 435, past the strip's edge: the strip centres it (435 - (358 - 135) / 2).
+    await user.press(thumbnail("Photo 4 of 5"));
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 323.5, animated: false });
+    expect(card(strip.side.url)).toHaveStyle({ opacity: 0 });
+    expect(card(strip.back.url)).not.toHaveStyle({ opacity: 0 });
+    expect(blankCards()).toHaveLength(1);
+    // Back to the first: the strip goes back to its start, as far as it can.
+    await user.press(thumbnail("Photo 1 of 5"));
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: false });
+    expect(card(strip.front.url)).toHaveStyle({ opacity: 0 });
+  });
+
+  test("closing on another photo keeps that photo's card blank until it lands, then shows every card", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    await photoLands(strip.back.url);
+    await user.press(thumbnail("Photo 3 of 5"));
+    await user.press(closeButton());
+    // Closing, not yet landed: the third card is blank, the tapped one shows again.
+    expect(gallery()).not.toBeNull();
+    expect(card(strip.detail.url)).toHaveStyle({ opacity: 0 });
+    expect(card(strip.back.url)).not.toHaveStyle({ opacity: 0 });
+    await waitFor(() => expect(gallery()).toBeNull());
+    expect(blankCards()).toHaveLength(0);
+  });
+
+  test("Android's back button closes it like Close", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    await photoLands(strip.back.url);
+    const [modal] = screen.container.queryAll((element) => element.type === "Modal");
+    await fireEvent(modal, "requestClose");
+    await waitFor(() => expect(gallery()).toBeNull());
+    expect(blankCards()).toHaveLength(0);
+  });
+
+  test("keeps the counter and Close below the status bar", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(closeButton()).toHaveStyle({ top: 47 + 8 });
+    expect(inGallery().getByText("2 / 5").parent).toHaveStyle({ top: 47 + 12 });
+  });
+
+  test("a strip of one photo opens it with no counter and no thumbnails, only Close", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.onePhoto} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Ivory dress, front, tap to zoom" }));
+    expect(inGallery().getByLabelText("Ivory dress, front")).toBeOnTheScreen();
+    expect(inGallery().queryByText("1 / 1")).not.toBeOnTheScreen();
+    expect(inGallery().getAllByRole("button")).toHaveLength(1);
+    await photoLands(strip.front.url);
+    await user.press(closeButton());
+    await waitFor(() => expect(gallery()).toBeNull());
+  });
+
+  test("the PM can hide the counter and the thumbnails", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.zoomCounterAndThumbnailsHidden} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(inGallery().queryByText("2 / 5")).not.toBeOnTheScreen();
+    expect(inGallery().queryByRole("button", { name: /^Photo/ })).not.toBeOnTheScreen();
+    expect(closeButton()).toBeOnTheScreen();
+  });
+
+  test("uses the PM's own labels for Close and for a photo without alt text", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.zoomOwnLabels} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(inGallery().getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    expect(thumbnail("Image 2 of 5")).toBeSelected();
+    expect(inGallery().getAllByLabelText("Image 2 of 5")).toHaveLength(2);
+  });
+
+  test("uses the PM's own wording around a photo's number, for the photo and its thumbnail", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.zoomOwnPhotoNumberLabel} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(thumbnail("Foto 2 von 5")).toBeSelected();
+    expect(thumbnail("Foto 4 von 5")).not.toBeSelected();
+    expect(inGallery().getAllByLabelText("Foto 2 von 5")).toHaveLength(2);
+    expect(inGallery().queryByLabelText(/ of /)).not.toBeOnTheScreen();
+  });
+
+  test("cleared gallery labels fall back to its own: Close, and a photo's number", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.clearedLabels} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" }));
+    expect(closeButton()).toBeOnTheScreen();
+    expect(thumbnail("Photo 2 of 2")).toBeSelected();
+    expect(inGallery().getAllByLabelText("Photo 2 of 2")).toHaveLength(2);
+  });
+
+  test("uses the PM's own colours for the backdrop and the selected thumbnail", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.zoomOwnColors} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    const [backdrop] = gallery()?.children ?? [];
+    expect(backdrop).toHaveStyle({ backgroundColor: "#1A1A1A" });
+    expect(thumbnail("Photo 2 of 5")).toHaveStyle({ borderColor: "#B5838D" });
+  });
+
+  test("draws thumbnails at their own size, and the backdrop black, by default", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 56, height: 56 });
+    const [backdrop] = gallery()?.children ?? [];
+    expect(backdrop).toHaveStyle({ backgroundColor: "#000000" });
+  });
+
+  test("still opens and closes, with thumbnails at their own size, when a bad publish sends words for the numbers", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.zoomBadLiveLayerValues} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 56, height: 56 });
+    await photoLands(strip.back.url);
+    await user.press(closeButton());
+    await waitFor(() => expect(gallery()).toBeNull());
+  });
+
+  test("a bad publish of the strip's own numbers still opens the gallery", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.badLiveLayerValues} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" }));
+    expect(inGallery().getByText("2 / 2")).toBeOnTheScreen();
+  });
+
+  test("holds numbers past a slider's end at its limit", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.zoomBadNumbersOutOfRange} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 40, height: 40 });
+    expect(inGallery().getByText("2 / 5")).toBeOnTheScreen();
+  });
+});

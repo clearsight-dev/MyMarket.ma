@@ -1,0 +1,77 @@
+{
+  "name": "ShopifySignIn01",
+  "description": "The Sign In page's Shopify sign-in: Shopify's own sign-in page, shown inside the app.",
+  "categories": [
+    "internal",
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "page": {
+      "label": "Shopify Sign-in Page (inside the app)",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "networkErrorText",
+          "label": "Store Unreachable Message",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        },
+        {
+          "prop": "unavailableText",
+          "label": "Preview Message",
+          "type": "text",
+          "maxLength": 200,
+          "advanced": true
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "pageLoadingLabel",
+          "label": "While the Page Loads",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "finishingSignInLabel",
+          "label": "While Signing In",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

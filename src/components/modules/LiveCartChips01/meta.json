@@ -1,0 +1,67 @@
+{
+  "name": "LiveCartChips01",
+  "description": "Other shoppers' adds to their carts on a live show, as chips over the video that go away on their own.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "chips": {
+      "label": "Added to Cart",
+      "basic": [
+        {
+          "prop": "addedWithLotLabel",
+          "label": "An Add With a Lot Number ({lotNumber})",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "namedAddedLabel",
+          "label": "Before the Product ({name} = the shopper's first name)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "addedLabel",
+          "label": "Before the Product (shopper unknown)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "cartIcon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "chipColor",
+          "label": "Chip Background",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text & Icon Color (who added it at 75%)",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Product Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "textTypography",
+          "label": "Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

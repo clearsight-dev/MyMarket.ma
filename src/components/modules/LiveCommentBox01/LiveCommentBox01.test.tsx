@@ -1,0 +1,238 @@
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
+import { THEME } from "@/core/providers";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import LiveCommentBox01, { type LiveCommentBox01Props } from "./index";
+
+/** The comment box: the field a shopper types into. */
+const field = (label = "Add a comment") => screen.getByLabelText(label);
+/** The name sheet's window; undefined while it's closed. */
+const nameSheet = () =>
+  drawnByTile()
+    .flatMap((drawn) => (typeof drawn === "string" ? [] : drawn.children))
+    .find((drawn): drawn is HostElement => typeof drawn !== "string" && drawn.type === "Modal" && drawn.props.visible !== false);
+
+/** The tile with the screen's callbacks, which the test watches. */
+async function renderBox(props: LiveCommentBox01Props = {}) {
+  const onSend = jest.fn<(text: string) => void>();
+  const onSaveName = jest.fn(async (_name: string) => true);
+  const view = await renderTile(<LiveCommentBox01 onSend={onSend} onSaveName={onSaveName} {...props} />);
+  const rerender = (next: LiveCommentBox01Props) => view.rerender(<LiveCommentBox01 onSend={onSend} onSaveName={onSaveName} {...next} />);
+  return { onSend, onSaveName, rerender };
+}
+
+describe("LiveCommentBox01", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("tells the screen when the box takes typing and when it lets go (the screen lifts only for this keyboard)", async () => {
+    const onTypingChange = jest.fn();
+    await renderBox({ ...fixtures.named, onTypingChange });
+    await fireEvent(field(), "focus");
+    expect(onTypingChange).toHaveBeenLastCalledWith(true);
+    await fireEvent(field(), "blur");
+    expect(onTypingChange).toHaveBeenLastCalledWith(false);
+  });
+
+  test("Send sends what is typed, trimmed, and empties the box; so does the keyboard's return key", async () => {
+    const user = userEvent.setup();
+    const { onSend } = await renderBox(fixtures.named);
+    expect(field()).toHaveProp("placeholder", "Add a Comment ...");
+    await fireEvent.changeText(field(), "  Size M please ");
+    await user.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(onSend).toHaveBeenLastCalledWith("Size M please");
+    expect(field()).toHaveProp("value", "");
+    await fireEvent.changeText(field(), "Love it");
+    await fireEvent(field(), "submitEditing");
+    expect(onSend).toHaveBeenLastCalledWith("Love it");
+    expect(onSend).toHaveBeenCalledTimes(2);
+  });
+
+  test("nothing typed (or only spaces): Send is off", async () => {
+    const user = userEvent.setup();
+    const { onSend } = await renderBox(fixtures.named);
+    const send = screen.getByRole("button", { name: "Send comment" });
+    expect(send).toHaveProp("accessibilityState", { disabled: true, busy: false });
+    await fireEvent.changeText(field(), "   ");
+    await user.press(send);
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  test("200 characters at most: the box stops there, and the count of what's left shows over the last 20", async () => {
+    await renderBox(fixtures.named);
+    expect(field()).toHaveProp("maxLength", 200);
+    await fireEvent.changeText(field(), "a".repeat(179));
+    expect(screen.queryByText("21")).not.toBeOnTheScreen();
+    await fireEvent.changeText(field(), "a".repeat(185));
+    expect(screen.getByText("15")).toBeOnTheScreen();
+    expect(screen.getByLabelText("15 characters left")).toBeOnTheScreen();
+    await fireEvent.changeText(field(), "a".repeat(200));
+    expect(screen.getByLabelText("0 characters left")).toHaveStyle({ opacity: 1 });
+  });
+
+  test("a tapped name goes in front as \"@name\", replacing the last one; Send cuts a reply that ran past 200", async () => {
+    const user = userEvent.setup();
+    const { onSend, rerender } = await renderBox(fixtures.named);
+    await fireEvent.changeText(field(), "love that");
+    await rerender({ mention: { name: "Priya", key: 1 } });
+    expect(field()).toHaveProp("value", "@Priya love that");
+    await rerender({ mention: { name: "Dana Lee", key: 2 } });
+    expect(field()).toHaveProp("value", "@Dana Lee love that");
+    // An @handle isn't given a second @; the same name tapped again still goes in.
+    await rerender({ mention: { name: "@maria", key: 3 } });
+    expect(field()).toHaveProp("value", "@maria love that");
+    await rerender({ mention: { name: "@maria", key: 4 } });
+    expect(field()).toHaveProp("value", "@maria love that");
+    await fireEvent.changeText(field(), `@maria ${"b".repeat(199)}`);
+    await user.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(onSend.mock.calls[0][0]).toHaveLength(200);
+  });
+
+  test("a shopper without a name is asked for one on their first Send; Save names them, then the comment goes out", async () => {
+    const user = userEvent.setup();
+    const { onSend, onSaveName } = await renderBox(fixtures.needsAName);
+    expect(nameSheet()).toBeUndefined();
+    await fireEvent.changeText(field(), "Hello from Leeds");
+    await user.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(nameSheet()).toBeDefined();
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toBeOnTheScreen();
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save).toHaveProp("accessibilityState", { disabled: true });
+    const name = screen.getByLabelText("Enter your name");
+    expect(name).toHaveProp("maxLength", 24);
+    expect(name).toHaveProp("autoCorrect", false);
+    await fireEvent.changeText(name, "Jess");
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveName).toHaveBeenCalledWith("Jess");
+    expect(onSend).toHaveBeenCalledWith("Hello from Leeds");
+    // The name is saved before the comment goes out, so it carries the name.
+    expect(onSaveName.mock.invocationCallOrder[0]).toBeLessThan(onSend.mock.invocationCallOrder[0]);
+    expect(nameSheet()).toBeUndefined();
+    expect(field()).toHaveProp("value", "");
+  });
+
+  test("closing the name sheet sends nothing and keeps the words in the box", async () => {
+    const user = userEvent.setup();
+    const { onSend, onSaveName } = await renderBox(fixtures.needsAName);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await user.press(backdrop("Close"));
+    expect(nameSheet()).toBeUndefined();
+    await fireEvent(field(), "submitEditing");
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    expect(nameSheet()).toBeUndefined();
+    expect(onSaveName).not.toHaveBeenCalled();
+    expect(onSend).not.toHaveBeenCalled();
+    expect(field()).toHaveProp("value", "Hello");
+  });
+
+  test("a name the room refuses (nothing left of it) keeps the sheet open and sends nothing", async () => {
+    const user = userEvent.setup();
+    const onSaveName = jest.fn(async (_name: string) => false);
+    const onSend = jest.fn<(text: string) => void>();
+    await renderTile(<LiveCommentBox01 {...fixtures.needsAName} onSaveName={onSaveName} onSend={onSend} />);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "x");
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(nameSheet()).toBeDefined();
+  });
+
+  test("while the name saves, Save is a spinner and the sheet can't be closed", async () => {
+    let finishSaving: (saved: boolean) => void = () => undefined;
+    const onSaveName = jest.fn(() => new Promise<boolean>((resolve) => (finishSaving = resolve)));
+    const onSend = jest.fn<(text: string) => void>();
+    await renderTile(<LiveCommentBox01 {...fixtures.needsAName} onSaveName={onSaveName} onSend={onSend} />);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Jess");
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    const spinner = screen.getByRole("progressbar", { name: "Saving your name" });
+    expect(insideAnotherControl(spinner)).toBe(false);
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeDisabled();
+    await act(async () => finishSaving(true));
+    expect(onSend).toHaveBeenCalledWith("Hello");
+  });
+
+  test("a signed-in shopper's name still loading: Send waits; a comment on its way locks the box", async () => {
+    const user = userEvent.setup();
+    const { onSend, rerender } = await renderBox(fixtures.nameLoading);
+    await fireEvent.changeText(field(), "Hi!");
+    await user.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(nameSheet()).toBeUndefined();
+    await rerender(fixtures.sending);
+    expect(field()).toHaveProp("editable", false);
+    expect(screen.getByRole("button", { name: "Send comment" })).toHaveProp("accessibilityState", { disabled: true, busy: true });
+  });
+
+  test("hidden by the screen (the show isn't on air), nothing renders", async () => {
+    await renderBox(fixtures.hidden);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("takes its words from the Live Layer", async () => {
+    await renderBox(fixtures.relabelled);
+    expect(field("Write a comment")).toHaveProp("placeholder", "Say hi");
+    await fireEvent.changeText(field("Write a comment"), "a".repeat(190));
+    expect(screen.getByLabelText("10 left")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Post" }));
+    expect(screen.getByRole("header", { name: "Your name in the chat" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("First name")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Not now" })).toBeOnTheScreen();
+  });
+
+  test("every cleared word falls back to its default, so every control keeps a name", async () => {
+    await renderBox(fixtures.wordsCleared);
+    expect(field()).toHaveProp("placeholder", "Add a Comment ...");
+    await fireEvent.changeText(field(), "a".repeat(190));
+    expect(screen.getByLabelText("10 characters left")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Enter your name")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Save" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+  });
+
+  test("old Amore's look: a dark box with light words, Send's arrow inside it, 44 to a finger; Save in the brand's colour", async () => {
+    await renderBox(fixtures.needsAName);
+    expect(field().parent).toHaveStyle({ height: 44, borderRadius: 9999, paddingLeft: 16, backgroundColor: THEME.colors.text.light });
+    expect(field()).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15 });
+    expect(field()).toHaveProp("placeholderTextColor", "#FFFFFFa6");
+    const send = screen.getByRole("button", { name: "Send comment" });
+    expect(send).toHaveStyle({ width: 44, height: 44 });
+    expect(screen.getByTestId("icon:send")).toHaveProp("color", THEME.colors.background.light);
+    expect(screen.getByTestId("icon:send")).toHaveProp("size", 19);
+    await fireEvent.changeText(field(), "Size M please");
+    await fireEvent.press(send);
+    expect(screen.getByRole("button", { name: "Save" })).toHaveStyle({ height: 54, borderRadius: 10, backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByRole("header", { name: "Commenting As:" }).parent?.parent).toHaveStyle({ paddingTop: 24, paddingHorizontal: 20, gap: 14 });
+  });
+
+  test("takes its look from the Live Layer, theme tokens included", async () => {
+    await renderBox(fixtures.restyled);
+    expect(field().parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(field()).toHaveStyle({ color: "#FFF8E1" });
+    expect(field()).toHaveProp("placeholderTextColor", "#CCCCCC");
+    expect(drawnByTile()[0]).toHaveStyle({ marginRight: 8 });
+  });
+
+  test("a bad publish still renders, with the defaults where the values were bad", async () => {
+    await renderBox(fixtures.badLiveLayerValues);
+    expect(field()).toHaveProp("placeholder", "Add a Comment ...");
+    expect(field().parent).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(field()).toHaveStyle({ color: THEME.colors.background.light });
+    // The broken spacing is dropped side by side: the box keeps no margin at all.
+    expect(StyleSheet.flatten((drawnByTile()[0] as HostElement).props.style)).toEqual({ flexGrow: 1, flexShrink: 1 });
+  });
+});

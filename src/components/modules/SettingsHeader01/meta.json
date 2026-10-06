@@ -1,0 +1,184 @@
+{
+  "name": "SettingsHeader01",
+  "description": "The title bar of the app's inner pages: back or close, a centred or left title, and the cart or a Secure badge.",
+  "categories": [
+    "menu"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "header": {
+      "label": "Header",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "titleAlign",
+          "label": "Title Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            }
+          ]
+        },
+        {
+          "prop": "backIcon",
+          "label": "Back Button Icon",
+          "type": "enum",
+          "options": [
+            {
+              "value": "chevron-back",
+              "label": "Back Arrow"
+            },
+            {
+              "value": "close",
+              "label": "Close (✕)"
+            }
+          ]
+        },
+        {
+          "prop": "showCart",
+          "label": "Show Cart Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favorites Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Bottom Divider",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "favoritesIcon",
+          "label": "Favorites Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Cart Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Cart Button Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "borderColor",
+          "label": "Divider Color",
+          "type": "color"
+        }
+      ]
+    },
+    "badge": {
+      "label": "Badges",
+      "style": [
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "secureBadge": {
+      "label": "Secure Badge",
+      "basic": [
+        {
+          "prop": "secureBadgeLabel",
+          "label": "Secure Badge Text",
+          "type": "text",
+          "maxLength": 20
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showSecureBadge",
+          "label": "Show Secure Badge (when the cart button is hidden)",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "secureBadgeIcon",
+          "label": "Secure Badge Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "secureBadgeColor",
+          "label": "Secure Badge Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "backLabel",
+          "label": "Back Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabel",
+          "label": "Cart Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "favoritesLabel",
+          "label": "Favorites Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

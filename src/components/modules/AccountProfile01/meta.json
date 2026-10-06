@@ -1,0 +1,206 @@
+{
+  "name": "AccountProfile01",
+  "description": "The top of the account screen: who is signed in, or a way to sign in, with the Edit Profile sheet its button opens.",
+  "categories": [
+    "menu",
+    "customerAccount"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "profile": {
+      "label": "Profile",
+      "basic": [
+        {
+          "prop": "signedOutTitle",
+          "label": "Signed-out Title",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "signInLabel",
+          "label": "Sign In Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "welcomeTitle",
+          "label": "Title When the Name Isn't Loaded Yet",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "editProfileLabel",
+          "label": "Edit Profile Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showEditProfile",
+          "label": "Show Edit Profile Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    },
+    "editProfileSheet": {
+      "label": "Edit Profile Sheet",
+      "basic": [
+        {
+          "prop": "editProfileTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "informationTitle",
+          "label": "Heading Over the Fields",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "firstNameLabel",
+          "label": "First Name Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "lastNameLabel",
+          "label": "Last Name Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "emailLabel",
+          "label": "Email Label",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "marketingLabel",
+          "label": "Email Marketing Consent Text",
+          "type": "textarea",
+          "maxLength": 200
+        },
+        {
+          "prop": "saveLabel",
+          "label": "Update Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "saveErrorText",
+          "label": "Message When Saving Fails",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "savingLabel",
+          "label": "Saving Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "editProfileSheetBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetFieldBorderColor",
+          "label": "Field Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetCornerRadius",
+          "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    },
+    "errors": {
+      "label": "Errors",
+      "basic": [
+        {
+          "prop": "errorText",
+          "label": "Store Unreachable Message",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "errorColor",
+          "label": "Error Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

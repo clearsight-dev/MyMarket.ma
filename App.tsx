@@ -1,0 +1,198 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ShopifyProvider } from "@tiledev/sdk-shopify";
+import { TileUpdater } from "@tiledev/tile-updater";
+import type { ComponentType } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
+import { CART_SOURCE_NAME, ENV, LOGROCKET, SENTRY, SHOPIFY, TILE, WAITLIST, WISHLIST } from "@/config";
+import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
+import { cartHold, cartHoldGuard } from "@/core/cartHold";
+import { SessionIdentity } from "@/core/analytics/SessionIdentity";
+import { CARD_IMAGE } from "@/core/utils/images";
+import AppNavigator from "@/navigation";
+import {
+  AnalyticsProvider,
+  ErrorBoundaryProvider,
+  LiveLayerProvider,
+  ThemeProvider,
+  ToastHost,
+  useShopifyAlerts,
+} from "@/core/providers";
+import type { ReactNode } from "react";
+// App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
+import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
+import { AppLiveSellingProvider } from "@/core/liveSelling";
+import { AppLiveSessionProvider } from "@/core/liveSession";
+import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
+import { cartSync, showCartSyncMessage } from "@/core/cartSync";
+import { LiveBubble } from "@/core/liveBubble";
+import { ReplayBubble } from "@/core/replayBubble";
+import { ReplayPlayerProvider } from "@/core/replayPlayer";
+import { BuildInfoPanel } from "@/core/providers/BuildInfoPanel";
+import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
+import { useEffect } from "react";
+import { LogBox } from "react-native";
+
+// Debug builds only: the two warnings every launch prints and nothing can act on, silenced so their
+// yellow toast doesn't sit over a screen's bottom bar while testing on a phone (decided 2026-10-05,
+// Head of Engineering). tile-updater can't check for updates in a Debug build or without prebuild's
+// fingerprint, and Home's top tabs reuse the name of the bottom tab they sit in. Every other warning
+// still shows.
+if (__DEV__) {
+  LogBox.ignoreLogs([
+    "[Tile Updater] updateStrategy is 'fingerprint'",
+    "[Tile Updater] Update checks are inert in a Debug build",
+    "Found screens with the same name nested inside one another",
+  ]);
+}
+
+/**
+ * Diagnostics first, at module scope, before any provider's module runs: Sentry only captures what
+ * happens after init. Both tools are off in dev and in the web preview (the SDK's gate and ours).
+ */
+initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
+
+/**
+ * Provider order is load-bearing: each one may use everything above it.
+ *
+ *   ErrorBoundaryProvider catches everything below, styled from base tokens
+ *   LiveLayerProvider   remote config; everything below may read it
+ *   ThemeProvider       code tokens ⊕ Live Layer brand theme
+ *   AnalyticsProvider   sdk-analytics-apptile's provider: the install id, the launch event, page views;
+ *                       hooks for tiles/screens; the OneSignal automations leg
+ *   TileNotificationProvider  registers for push (this is the permission ask); open/foreground events
+ *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
+ *                       sign-in method from LL
+ *   AppLiveSellingProvider live-selling gateway client (streams, replays, auction wins and their
+ *                       checkout)
+ *   AppLiveSessionProvider the app's one live session: joins the room of the show on air, if any, for
+ *                       every surface that shows it (the Live tab's card, the Live screen, the bubble).
+ *                       It changes only on the room's events, never on a clock: the tiles that show a
+ *                       clock keep their own (the SDK's useAuctionCountdown and useShowClock)
+ *   ReplayPlayerProvider the one player for recorded shows: the Replay screen borrows it, and it
+ *                       outlives that screen for the bubble
+ *   SessionIdentity     the signed-in customer on LogRocket and the push identity
+ *   ShopifyCartSyncHost Cart Assist: one cart across the shopper's devices (the SDK's host, with the
+ *                       app's client and toast from src/core/cartSync.tsx)
+ *   AnalyticsBridge     cart, wishlist and sign-in events, from the SDK's own events (useShopifyEvents)
+ *   AppNavigator        the route table
+ *   ReplayBubble        the replay's floating bubble, above every screen (an app overlay, not a tile)
+ *   LiveBubble          the live show's floating bubble, the same; one of the two at a time
+ *   ToastHost           the one toast surface, above every screen and the bubbles
+ *   BuildInfoPanel      tile-updater's debug panel, hidden until the build-info link opens it
+ */
+function App() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ErrorBoundaryProvider>
+          <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV}>
+            <ThemeProvider>
+              <AnalyticsProvider>
+                <TileNotificationProvider>
+                  <ShopifyWithAlerts>
+                    <SessionIdentity />
+                    <ShopifyCartSyncHost client={cartSync} notify={showCartSyncMessage} />
+                    <AnalyticsBridge />
+                    <AppLiveSellingProvider>
+                      <AppLiveSessionProvider>
+                        <ReplayPlayerProvider>
+                          <AppNavigator />
+                          <ReplayBubble />
+                          <LiveBubble />
+                          <ToastHost />
+                          <BuildInfoPanel />
+                        </ReplayPlayerProvider>
+                      </AppLiveSessionProvider>
+                    </AppLiveSellingProvider>
+                  </ShopifyWithAlerts>
+                </TileNotificationProvider>
+              </AnalyticsProvider>
+            </ThemeProvider>
+          </LiveLayerProvider>
+        </ErrorBoundaryProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+/** Stamped on every cart, new and stored (sdk-shopify `cartAttributes`). */
+const CART_ATTRIBUTES = [{ key: "source_name", value: CART_SOURCE_NAME }];
+
+/**
+ * Where the cart's units came from (a live show, a replay, the rest of the app), counted in the cart's
+ * `_apptile_attribution` attribute after each line write (sdk-shopify 0.9.1's attribution; Freckled
+ * Poppy's model). On since SDK move 6 (2026-10-06): the variant page now passes a show's source, as quick
+ * add did ("Live shop today"). Checkout lands it before it opens (`useCheckout().prepare`).
+ */
+const ATTRIBUTION = { enabled: true };
+
+/**
+ * Amore's store credit is Tile Credit, as old Amore (amore-ui-kit `TILE_CREDIT`; decided 2026-10-05,
+ * Head of Engineering): any signed-in shopper has a balance, whichever way they signed in. Amber's is
+ * Shopify's own.
+ */
+const STORE_CREDIT = { source: "tile", tileCreditBaseUrl: "https://tile-credit.apptile.io" } as const;
+
+/**
+ * Saved products (Favorites) and waited-on sizes (Waitlist) are drawn as cards, so the provider loads
+ * them at the grids' card size, which the product page also opens on. Without it they were originals.
+ */
+const SHOPIFY_CONFIG = { ...SHOPIFY, imageTransforms: { wishlist: CARD_IMAGE, waitlist: CARD_IMAGE } };
+
+/**
+ * ShopifyProvider with its alert copy, cart rules and sign-in method read from the Live Layer, and
+ * every SDK event raised as a toast. A wrapper because those hooks must run inside LiveLayerProvider.
+ * AsyncStorage keeps the cart id and wishlist across launches (same keys as prod); the session is in
+ * the keychain (`auth.*`, production's keys).
+ */
+function ShopifyWithAlerts({ children }: { children: ReactNode }) {
+  const { messages, cartPolicy, onEvent } = useShopifyAlerts();
+  const auth = useShopifyAuth();
+  // Reads the hold duration now, so the first add-to-cart doesn't wait for it.
+  useEffect(() => cartHold.prime(), []);
+  return (
+    <ShopifyProvider
+      config={SHOPIFY_CONFIG}
+      storage={AsyncStorage}
+      wishlistKeepDeleted
+      wishlistStorageKey={WISHLIST.storageKey}
+      wishlistMigrateFrom={WISHLIST.migrateFrom}
+      waitlistStorageKey={WAITLIST.storageKey}
+      waitlistMigrateFrom={WAITLIST.migrateFrom}
+      messages={messages}
+      cartPolicy={cartPolicy}
+      // Each SDK event is a toast. AnalyticsBridge hears the same events inside the provider (useShopifyEvents).
+      onEvent={onEvent}
+      auth={auth}
+      storeCredit={STORE_CREDIT}
+      // Cart Hold claims around every cart write (src/core/cartHold.ts).
+      cartGuard={cartHoldGuard}
+      // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
+      cartAttributes={CART_ATTRIBUTES}
+      attribution={ATTRIBUTION}
+    >
+      {children}
+    </ShopifyProvider>
+  );
+}
+
+/**
+ * OTA wraps the whole tree, and Sentry wraps OTA: anything outside Sentry's wrap can't be reported,
+ * and the OTA layer is the one that can ship a broken bundle to every device at once.
+ * The web preview stubs the updater, and on older builds its `wrap` did not return a function, so
+ * fall back to the bare app rather than fail at import.
+ */
+const withUpdater = TileUpdater.wrap({
+  appId: TILE.appId,
+  apiUrl: TILE.otaApiUrl,
+  updateStrategy: "fingerprint",
+  checkOnForeground: true,
+});
+
+export default withMonitoring(
+  (typeof withUpdater === "function"
+    ? withUpdater(App as ComponentType<Record<string, unknown>>)
+    : App) as ComponentType,
+);

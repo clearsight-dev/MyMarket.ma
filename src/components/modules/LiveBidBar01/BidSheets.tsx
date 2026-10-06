@@ -1,0 +1,611 @@
+import { Ionicons } from "@expo/vector-icons";
+import { quickBids, winChance } from "@tiledev/sdk-apptile-live-selling";
+import { useVariantSelection, type Product } from "@tiledev/sdk-shopify";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme, withAlpha } from "@/core/providers";
+import type { LiveBidStep } from "./index";
+
+/** The sheets' words: the bar passes them, its DEFAULTS standing in for any the PM cleared. */
+export interface BidSheetWords {
+  customBidTitle: string;
+  skipLabel: string;
+  amountPlaceholder: string;
+  bidLabel: string;
+  customBidLeadingLabel: string;
+  overCapLabel: string;
+  outbidLabel: string;
+  veryHighChanceLabel: string;
+  goodChanceLabel: string;
+  mediumChanceLabel: string;
+  tooLowLabel: string;
+  highestBidLabel: string;
+  yetToBidLabel: string;
+  termsTitle: string;
+  /** With the store's name already in it. */
+  termsText: string;
+  agreeLabel: string;
+  unpaidWinsMessage: string;
+  checkoutLabel: string;
+  continueLabel: string;
+  variantTitle: string;
+  variantSubtitle: string;
+  variantPromptLabel: string;
+  confirmVariantLabel: string;
+  unavailableLabel: string;
+  closeLabel: string;
+  termsCloseLabel: string;
+}
+
+/** The sheets' buttons and chosen quick pick. */
+export interface BidSheetLook {
+  button: string;
+  buttonText: string;
+}
+
+interface BidSheetsProps {
+  customOpen: boolean;
+  step: LiveBidStep | null;
+  reduceMotion: boolean;
+  nextBid: number;
+  highestBid: number;
+  msLeft: number;
+  /** The bar's clock, as it shows it. */
+  clock: string;
+  extended: boolean;
+  isLeading: boolean;
+  ceiling: number | null;
+  showStartingBidFirst: boolean;
+  showQuickBids: boolean;
+  lotProduct: Product | null;
+  money: (amount: number) => string;
+  words: BidSheetWords;
+  look: BidSheetLook;
+  onCloseCustom: () => void;
+  /** Called once the custom sheet has gone, so a sheet the bid then waits on can open. */
+  onCustomBid: (amount: number) => void;
+  onAcceptTerms: () => void;
+  onChooseVariant: (variantId: string) => void;
+  onCloseStep: () => void;
+  onSeeWins: () => void;
+}
+
+/** On iOS the next sheet can only open once this one has gone; if it never says so, this long. */
+const SHEET_CLOSE_WAIT_MS = 500;
+/** Old Amore's long sheets stop short of the status bar. */
+const TERMS_MAX_HEIGHT = "82%";
+
+/**
+ * What a shopper typed, as money: digits and one decimal point with at most two places. Anything
+ * else is dropped as they type, so "100.005" can't be entered (old Amore's took it).
+ */
+export function typedAmount(typed: string): string {
+  const digitsAndPoint = typed.replace(/[^0-9.]/g, "");
+  const [whole, ...rest] = digitsAndPoint.split(".");
+  return rest.length === 0 ? whole : `${whole}.${rest.join("").slice(0, 2)}`;
+}
+
+/** Splits a paragraph on its `**bold**` runs, in order. */
+function boldRuns(paragraph: string): { words: string; bold: boolean }[] {
+  return paragraph
+    .split("**")
+    .map((words, index) => ({ words, bold: index % 2 === 1 }))
+    .filter((run) => run.words.length > 0);
+}
+
+/**
+ * The bid bar's sheets (old Amore's AuctionSheets01), part of LiveBidBar01 (§6.2 rule 13): the custom
+ * bid, and the three the SDK's bid gate can wait on: the bidding rules, the unpaid-wins notice and the
+ * variant to bid on. One shows at a time; the gate leaves a moment between two.
+ */
+export function BidSheets(props: BidSheetsProps) {
+  const { step, onCloseStep } = props;
+  return (
+    <>
+      <CustomBidSheet {...props} />
+      <TermsSheet visible={step === "terms"} {...props} />
+      <UnpaidWinsSheet visible={step === "unpaidWins"} {...props} />
+      {step === "variant" && props.lotProduct ? (
+        <VariantSheet {...props} product={props.lotProduct} />
+      ) : (
+        // No lot to choose from (it left the show): the bid can't go on.
+        <EmptyVariantStep visible={step === "variant"} onClose={onCloseStep} />
+      )}
+    </>
+  );
+}
+
+/** The step waits on a variant but there is no lot to choose from: nothing to show, so the bid is dropped. */
+function EmptyVariantStep({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (visible) onClose();
+  }, [visible, onClose]);
+  return null;
+}
+
+/** A sheet's frame: the dimmed backdrop beside the panel (never around it), and the panel. */
+function SheetFrame({
+  visible,
+  reduceMotion,
+  backdropLabel,
+  onClose,
+  onDismiss,
+  avoidKeyboard,
+  children,
+  panelStyle,
+}: {
+  visible: boolean;
+  reduceMotion: boolean;
+  backdropLabel: string;
+  onClose: () => void;
+  onDismiss?: () => void;
+  avoidKeyboard?: boolean;
+  children: ReactNode;
+  panelStyle: StyleProp<ViewStyle>;
+}) {
+  const { getThemeValue } = useTheme();
+  const panel = (
+    <View style={styles.root}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={backdropLabel}
+        onPress={onClose}
+        style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+      />
+      <View accessibilityViewIsModal style={[panelStyle, { backgroundColor: getThemeValue("colors.background") }]}>
+        {children}
+      </View>
+    </View>
+  );
+  return (
+    <Modal visible={visible} transparent animationType={reduceMotion ? "none" : "slide"} statusBarTranslucent onRequestClose={onClose} onDismiss={onDismiss}>
+      {/* A Modal is a window of its own, which the app's keyboard handling doesn't reach. */}
+      {avoidKeyboard ? (
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          {panel}
+        </KeyboardAvoidingView>
+      ) : (
+        panel
+      )}
+    </Modal>
+  );
+}
+
+/**
+ * The custom bid (old Amore's CustomBidSheet01): the round's bid and clock in an outlined row, "Place a
+ * Custom Bid" with Skip, the amount field and the quick picks, the Bid button, and how good a chance the
+ * amount stands. The typed amount and the chosen pick are one value: picking clears the field, typing
+ * clears the pick. A new round (the bar closes the sheet when the round ends) starts empty.
+ */
+function CustomBidSheet({
+  customOpen,
+  reduceMotion,
+  nextBid,
+  highestBid,
+  msLeft,
+  clock,
+  extended,
+  isLeading,
+  ceiling,
+  showStartingBidFirst,
+  showQuickBids,
+  money,
+  words,
+  look,
+  onCloseCustom,
+  onCustomBid,
+}: BidSheetsProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [typed, setTyped] = useState("");
+  const [picked, setPicked] = useState<number | null>(null);
+  /** The next bid when the amount was entered: an amount that beat it then and doesn't now was outbid. */
+  const nextBidWhenEntered = useRef(nextBid);
+
+  useEffect(() => {
+    if (!customOpen) return;
+    setTyped("");
+    setPicked(null);
+    nextBidWhenEntered.current = nextBid;
+    // Only on opening: a bid from someone else mustn't wipe what the shopper is typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customOpen]);
+
+  // The bid goes to the screen once this sheet has gone, so a sheet it waits on can open.
+  const bidOnceClosed = useRef<number | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sendBidOnceClosed = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+    const amount = bidOnceClosed.current;
+    bidOnceClosed.current = null;
+    if (amount !== null) onCustomBid(amount);
+  };
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  const floor = Math.ceil(nextBid);
+  const picks = useMemo(() => {
+    // Old Amore's quick picks (its CustomBidSheet01), the SDK's `quickBids`: the next bid rounded up,
+    // plus 5, 20, 60 and 100, none over the ceiling.
+    const fresh = quickBids(floor, ceiling);
+    // A pick the next bid has since passed stays in the row, where it can be seen.
+    return picked === null || fresh.includes(picked) ? fresh : [picked, ...fresh].sort((a, b) => a - b);
+  }, [floor, ceiling, picked]);
+
+  const hasAmount = picked !== null || typed.length > 0;
+  const amount = picked ?? Number(typed);
+  const valid = Number.isFinite(amount) && amount > 0;
+  const overCap = valid && ceiling !== null && amount > ceiling;
+  const outbid = hasAmount && valid && !overCap && amount <= nextBid && amount > nextBidWhenEntered.current;
+  const canBid = !isLeading && valid && amount > nextBid && !overCap && msLeft > 0;
+
+  const verdict = (() => {
+    if (overCap && ceiling !== null) return `${words.overCapLabel} ${money(ceiling)}`;
+    if (outbid) return `${words.outbidLabel} ${money(nextBid)}`;
+    // Old Amore's "chance of winning", the SDK's `winChance`: 50 over (or double) very high, 20 over (or half again) good.
+    const chance = winChance(amount, nextBid);
+    if (chance === "veryHigh") return words.veryHighChanceLabel;
+    if (chance === "good") return words.goodChanceLabel;
+    if (chance === "medium") return words.mediumChanceLabel;
+    return words.tooLowLabel;
+  })();
+  const buttonWords = isLeading ? words.customBidLeadingLabel : hasAmount && valid ? `${words.bidLabel} ${money(amount)}` : words.bidLabel;
+
+  const ink = getThemeValue("colors.text");
+  const sheetFill = getThemeValue("colors.background");
+  const amountShown = highestBid > 0 ? money(highestBid) : showStartingBidFirst && nextBid > 0 ? money(nextBid) : words.yetToBidLabel;
+
+  const bid = () => {
+    if (!canBid) return;
+    bidOnceClosed.current = amount;
+    onCloseCustom();
+    // iOS says when the sheet has gone (`onDismiss`); elsewhere it is gone with the next frame.
+    if (Platform.OS === "ios") closeTimer.current = setTimeout(sendBidOnceClosed, SHEET_CLOSE_WAIT_MS);
+    else sendBidOnceClosed();
+  };
+
+  return (
+    <SheetFrame
+      visible={customOpen}
+      reduceMotion={reduceMotion}
+      backdropLabel={words.closeLabel}
+      onClose={onCloseCustom}
+      onDismiss={sendBidOnceClosed}
+      avoidKeyboard
+      panelStyle={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}
+    >
+      {/* The round goes on behind the sheet: its bid and clock, on the sheet. */}
+      <View style={[styles.infoOnSheet, { borderColor: withAlpha(ink, 0.12) }]}>
+        <View style={styles.bidGroup}>
+          <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 13, weight: "500" })]}>
+            {words.highestBidLabel}
+          </Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 15, weight: "700" })]}>
+            {amountShown}
+          </Text>
+        </View>
+        <View style={[styles.chip, { backgroundColor: sheetFill }]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 13, weight: "600" })]}>
+            {extended ? `+ ${clock}` : clock}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.bidHead}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: ink }, text("heading", { size: 18, weight: "700" })]}>
+          {words.customBidTitle}
+        </Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={words.skipLabel} hitSlop={10} onPress={onCloseCustom} style={({ pressed }) => pressed && styles.pressed}>
+          <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 16, weight: "500" })]}>
+            {words.skipLabel}
+          </Text>
+        </Pressable>
+      </View>
+
+      <TextInput
+        allowFontScaling={fontScaling}
+        value={typed}
+        onChangeText={(value) => {
+          if (picked !== null) setPicked(null);
+          nextBidWhenEntered.current = nextBid;
+          setTyped(typedAmount(value));
+        }}
+        accessibilityLabel={words.customBidTitle}
+        placeholder={words.amountPlaceholder}
+        placeholderTextColor={ink}
+        keyboardType="decimal-pad"
+        autoFocus={Platform.OS !== "web"}
+        returnKeyType="done"
+        onSubmitEditing={bid}
+        style={[styles.input, { borderColor: ink, color: ink }, text("body", { size: 18 })]}
+      />
+
+      {showQuickBids && picks.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.picks}>
+          {picks.map((pick) => {
+            const chosen = picked === pick;
+            return (
+              <Pressable
+                key={pick}
+                accessibilityRole="button"
+                accessibilityLabel={`${words.bidLabel} ${money(pick)}`}
+                accessibilityState={{ selected: chosen }}
+                onPress={() => {
+                  setTyped("");
+                  nextBidWhenEntered.current = nextBid;
+                  setPicked(pick);
+                }}
+                style={({ pressed }) => [
+                  styles.pick,
+                  { backgroundColor: chosen ? look.button : sheetFill, borderColor: chosen ? look.button : ink },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text allowFontScaling={fontScaling} style={[{ color: chosen ? look.buttonText : ink }, text("body", { size: 15, weight: "600" })]}>
+                  {money(pick)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={buttonWords}
+        accessibilityState={{ disabled: !canBid }}
+        disabled={!canBid}
+        onPress={bid}
+        style={({ pressed }) => [styles.bidButton, { backgroundColor: look.button, opacity: canBid ? 1 : 0.5 }, pressed && canBid && styles.pressed]}
+      >
+        <Text allowFontScaling={fontScaling} style={[{ color: look.buttonText }, text("body", { size: 16, weight: "600" })]}>
+          {buttonWords}
+        </Text>
+      </Pressable>
+
+      {hasAmount && !isLeading ? (
+        <Text
+          allowFontScaling={fontScaling}
+          accessibilityLiveRegion="polite"
+          style={[styles.verdict, { color: canBid ? withAlpha(ink, 0.6) : ink }, text("body", { size: 14 })]}
+        >
+          {verdict}
+        </Text>
+      ) : null}
+    </SheetFrame>
+  );
+}
+
+/**
+ * The bidding rules (old Amore's AuctionTermsSheet01), once per phone before the first bid: the title
+ * in the store's colour, the rules scrolling under it, "Agree and Continue" pinned below. The backdrop
+ * closes it without agreeing: agreeing is something the shopper does, never a dismissal read as one.
+ */
+function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onCloseStep }: BidSheetsProps & { visible: boolean }) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  const ink = getThemeValue("colors.text");
+  const paragraphs = words.termsText.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  return (
+    <SheetFrame
+      visible={visible}
+      reduceMotion={reduceMotion}
+      backdropLabel={words.termsCloseLabel}
+      onClose={onCloseStep}
+      panelStyle={[styles.sheet, { paddingBottom: insets.bottom + 16, maxHeight: TERMS_MAX_HEIGHT }]}
+    >
+      <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.centred, { color: look.button }, text("heading", { size: 19, weight: "700" })]}>
+        {words.termsTitle}
+      </Text>
+      <ScrollView style={styles.termsBody} contentContainerStyle={styles.termsBodyContent} showsVerticalScrollIndicator={false}>
+        {paragraphs.map((paragraph, index) => (
+          <Text key={index} allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 16, lineHeight: 23 })]}>
+            {boldRuns(paragraph).map((run, runIndex) => (
+              <Text key={runIndex} allowFontScaling={fontScaling} style={run.bold ? styles.bold : undefined}>
+                {run.words}
+              </Text>
+            ))}
+          </Text>
+        ))}
+      </ScrollView>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={words.agreeLabel}
+        onPress={onAcceptTerms}
+        style={({ pressed }) => [styles.wideButton, { backgroundColor: look.button }, pressed && styles.pressed]}
+      >
+        <Text allowFontScaling={fontScaling} style={[{ color: look.buttonText }, text("body", { size: 16, weight: "600" })]}>
+          {words.agreeLabel}
+        </Text>
+      </Pressable>
+    </SheetFrame>
+  );
+}
+
+/**
+ * Wins from an earlier auction not paid for yet (old Amore's BiddingBlockedSheet01): the cart in a soft
+ * circle, the words, and "Checkout now" (Items You Won) beside "Continue watching". The backdrop is
+ * "Continue watching".
+ */
+function UnpaidWinsSheet({ visible, reduceMotion, words, look, onSeeWins, onCloseStep }: BidSheetsProps & { visible: boolean }) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <SheetFrame
+      visible={visible}
+      reduceMotion={reduceMotion}
+      backdropLabel={words.continueLabel}
+      onClose={onCloseStep}
+      panelStyle={[styles.centredSheet, { paddingBottom: insets.bottom + 16 }]}
+    >
+      <View style={[styles.well, { backgroundColor: withAlpha(look.button, 0.12) }]}>
+        <Ionicons name="cart-outline" size={56} color={look.button} />
+      </View>
+      <Text allowFontScaling={fontScaling} style={[styles.unpaidMessage, { color: getThemeValue("colors.text") }, text("body", { size: 16, lineHeight: 24 })]}>
+        {words.unpaidWinsMessage}
+      </Text>
+      <View style={styles.unpaidActions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={words.checkoutLabel}
+          onPress={onSeeWins}
+          style={({ pressed }) => [styles.unpaidAction, { backgroundColor: look.button }, pressed && styles.pressed]}
+        >
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.buttonText }, text("body", { size: 16, weight: "600" })]}>
+            {words.checkoutLabel}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={words.continueLabel}
+          onPress={onCloseStep}
+          style={({ pressed }) => [styles.unpaidAction, styles.outlined, { borderColor: look.button }, pressed && styles.pressed]}
+        >
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.button }, text("body", { size: 16, weight: "600" })]}>
+            {words.continueLabel}
+          </Text>
+        </Pressable>
+      </View>
+    </SheetFrame>
+  );
+}
+
+/**
+ * Which variant the bid is for (old Amore's BidVariantSheet01 with its option chips): the title, why,
+ * each option's choices, and "Confirm and bid". Asked once a round (the SDK's bid gate). The shortest
+ * sheet: the clock runs behind it. Choices are sdk-shopify's (`useVariantSelection`); a sold-out
+ * combination says so and can't be confirmed.
+ */
+function VariantSheet({ reduceMotion, words, look, product, onChooseVariant, onCloseStep }: BidSheetsProps & { product: Product }) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  const selection = useVariantSelection(product);
+  const ink = getThemeValue("colors.text");
+  const sheetFill = getThemeValue("colors.background");
+  const chosen = selection.variant;
+  const canConfirm = !!chosen && !selection.unavailable;
+  return (
+    <SheetFrame
+      visible
+      reduceMotion={reduceMotion}
+      backdropLabel={words.closeLabel}
+      onClose={onCloseStep}
+      panelStyle={[styles.narrowSheet, { paddingBottom: insets.bottom + 16 }]}
+    >
+      <View style={styles.variantHeader}>
+        <View style={styles.fill}>
+          <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: ink }, text("heading", { size: 18, weight: "700" })]}>
+            {words.variantTitle}
+          </Text>
+          <Text allowFontScaling={fontScaling} style={[styles.variantSubtitle, { color: ink }, text("body", { size: 14 })]}>
+            {words.variantSubtitle}
+          </Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={words.closeLabel} hitSlop={10} onPress={onCloseStep}>
+          <Ionicons name="close" size={24} color={ink} />
+        </Pressable>
+      </View>
+      <View style={styles.options}>
+        {selection.optionStates.map((option) => (
+          <View key={option.name} style={styles.option}>
+            <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 12 })]}>
+              {option.selectedValue ? `${option.name}: ${option.selectedValue}` : words.variantPromptLabel.split("{option}").join(option.name.toLowerCase())}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.values}>
+              {option.values.map((value) => (
+                <Pressable
+                  key={value.value}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${option.name} ${value.value}`}
+                  accessibilityState={{ selected: value.selected }}
+                  onPress={() => selection.setOption(option.name, value.value)}
+                  style={({ pressed }) => [
+                    styles.value,
+                    { borderColor: value.selected ? ink : withAlpha(ink, 0.2), backgroundColor: value.selected ? ink : "transparent" },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text allowFontScaling={fontScaling} style={[{ color: value.selected ? sheetFill : ink }, text("body", { size: 12, weight: value.selected ? "600" : "400" })]}>
+                    {value.value}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        ))}
+      </View>
+      {!canConfirm ? (
+        <Text allowFontScaling={fontScaling} style={[styles.unavailable, { color: ink }, text("body", { size: 14, weight: "500" })]}>
+          {words.unavailableLabel}
+        </Text>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={words.confirmVariantLabel}
+        accessibilityState={{ disabled: !canConfirm }}
+        disabled={!canConfirm}
+        onPress={() => {
+          if (chosen) onChooseVariant(chosen.id);
+        }}
+        style={[styles.wideButton, { backgroundColor: look.button }, !canConfirm && styles.disabled]}
+      >
+        <Text allowFontScaling={fontScaling} style={[{ color: look.buttonText }, text("body", { size: 16, weight: "600" })]}>
+          {words.confirmVariantLabel}
+        </Text>
+      </Pressable>
+    </SheetFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  root: { flex: 1, justifyContent: "flex-end" },
+  pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.5 },
+  centred: { textAlign: "center" },
+  bold: { fontWeight: "700" },
+  // Old Amore's sheets: 16 rounded at the top; the custom bid and the rules 20 inside, the variant 16, the notice 24.
+  sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 20, paddingTop: 20 },
+  narrowSheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 16, paddingTop: 16 },
+  centredSheet: { alignItems: "center", borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 24, paddingTop: 24 },
+  // The round's row on the sheet: outlined, 6 rounded.
+  infoOnSheet: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 16,
+  },
+  bidGroup: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4 },
+  chip: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 },
+  bidHead: { marginTop: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  input: { marginTop: 14, height: 44, borderWidth: 1, borderRadius: 9999, paddingHorizontal: 16, paddingVertical: 0 },
+  picks: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 12 },
+  pick: { borderWidth: 1, borderRadius: 9999, paddingHorizontal: 16, paddingVertical: 8, alignItems: "center", justifyContent: "center" },
+  bidButton: { marginTop: 18, height: 46, borderRadius: 9999, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  verdict: { marginTop: 6, textAlign: "center" },
+  termsBody: { flexGrow: 0, flexShrink: 1, marginTop: 16 },
+  termsBodyContent: { gap: 14, paddingBottom: 4 },
+  wideButton: { marginTop: 20, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 9999, alignSelf: "stretch" },
+  well: { height: 100, width: 100, alignItems: "center", justifyContent: "center", borderRadius: 9999 },
+  unpaidMessage: { marginTop: 20, textAlign: "center" },
+  unpaidActions: { marginTop: 24, flexDirection: "row", gap: 6, alignSelf: "stretch" },
+  unpaidAction: { flex: 1, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 9999, paddingHorizontal: 8 },
+  outlined: { borderWidth: 1 },
+  variantHeader: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  variantSubtitle: { marginTop: 4 },
+  // Old Amore's option chips (VariantSwatches01): 16 between options, 10 between a prompt and its row and between chips, 44 tall.
+  options: { marginTop: 16, gap: 16 },
+  option: { gap: 10 },
+  values: { gap: 10, paddingRight: 16 },
+  value: { minWidth: 44, height: 44, alignItems: "center", justifyContent: "center", borderWidth: 1, borderRadius: 9999, paddingHorizontal: 14 },
+  unavailable: { marginTop: 4 },
+});

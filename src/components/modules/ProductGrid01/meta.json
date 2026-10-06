@@ -1,0 +1,322 @@
+{
+  "name": "ProductGrid01",
+  "description": "A grid of product cards with their loading, error, empty and next-page states.",
+  "categories": [
+    "products"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "products": {
+      "label": "Products",
+      "basic": [
+        {
+          "prop": "collectionHandle",
+          "label": "Show Products From (Collection)",
+          "type": "shopifyCollection"
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "Message When Empty",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "settings": [
+        {
+          "prop": "columns",
+          "label": "Columns",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "titleLines",
+          "label": "Product Name Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1 line"
+            },
+            {
+              "value": "2",
+              "label": "2 lines"
+            },
+            {
+              "value": "3",
+              "label": "3 lines"
+            }
+          ]
+        },
+        {
+          "prop": "showCompareAtPrice",
+          "label": "Show Was-Price",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favorite Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showVideoBadge",
+          "label": "Show Video Badge",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            }
+          ]
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill the shape (crops the edges)"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "spacing",
+          "label": "Card Spacing (edges, and above and below each row)",
+          "type": "spacing"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 16,
+          "help": "4–16"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favorite Icon (a favorite)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favorite Icon (not a favorite yet)",
+          "type": "icon"
+        }
+      ]
+    },
+    "card": {
+      "label": "Product Card",
+      "settings": [
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Product Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent Color (hearts, spinners)",
+          "type": "color"
+        }
+      ]
+    },
+    "quickAdd": {
+      "label": "Quick Add to Cart",
+      "basic": [
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Button",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "flag": {
+      "label": "Auction Badge",
+      "basic": [
+        {
+          "prop": "flagLabel",
+          "label": "Badge Text",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showFlag",
+          "label": "Show Auction Badge",
+          "type": "boolean"
+        },
+        {
+          "prop": "flagTag",
+          "label": "Product Tag That Shows It",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    },
+    "error": {
+      "label": "Error State",
+      "basic": [
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "playVideoLabel",
+          "label": "Photo of a Product With a Video ({title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Favorite Button (not a favorite yet)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Favorite Button (already a favorite)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Next Page Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "addToCartAccessibilityLabel",
+          "label": "Add to Cart Button ({addToCartLabel} = its word, {title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "addingLabel",
+          "label": "Adding to Cart Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

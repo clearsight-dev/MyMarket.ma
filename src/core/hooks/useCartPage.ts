@@ -1,0 +1,220 @@
+import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { holdExpiresAt, isHeld, useRefreshAfterHoldExpiry } from "@tiledev/sdk-apptile-cart-hold";
+import { requestCartSync } from "@tiledev/sdk-apptile-cart-sync";
+import {
+  formatMoney,
+  quantityInCart,
+  showsInCart,
+  stockCeiling,
+  useAppDiscountCode,
+  useCart,
+  withinCeiling,
+  type Cart,
+  type CartLine,
+} from "@tiledev/sdk-shopify";
+import { useCallback, useRef, useState } from "react";
+import { cartHasShows, checkoutParams, DefaultEvents, streamCheckoutParams } from "@tiledev/sdk-analytics-core";
+import { useAnalytics, useLL } from "@/core/providers";
+import { isGiveawayPrizeLine, prizeLinePrice } from "@tiledev/sdk-apptile-live-selling";
+import { GIVEAWAY_PRIZE_KEY } from "@/core/liveSelling";
+import { captureError } from "@/core/utils/log";
+import { useStartCheckout } from "./useStartCheckout";
+import { useStoreCreditOnCart } from "./useStoreCreditOnCart";
+
+/**
+ * A line stamped with Amore's prize key (`_isGiveawayItem` only: the SDK's default reads both spellings),
+ * or a prize in the wins ledger: it stays one, whatever its price says (production's B9).
+ */
+const isGiveawayLine = (line: CartLine, giveawayVariantIds: ReadonlySet<string>) =>
+  isGiveawayPrizeLine(line, { keys: [GIVEAWAY_PRIZE_KEY] }) || giveawayVariantIds.has(line.merchandise.id);
+
+/**
+ * Everything the Cart tab wires: the lines, the order note, store credit, the summary and checkout.
+ * sdk-shopify's `useCart` does every write; Cart Hold's guard claims and releases around them.
+ * Store credit (Apply, Remove, the pre-order rule, its words) is `useStoreCreditOnCart`.
+ *
+ * - **+ on a reserved line adds the unit as a line of its own,** with its own reservation clock, as
+ *   production did (Cart Hold's increase keeps the first line's clock). Otherwise + and − change the
+ *   line; − at 1 removes it. + is off at the stock limit, never for a pre-order.
+ * - **A pre-order line** (bought on a selling plan) says what checkout takes for it now and what is
+ *   charged when it ships: sdk-shopify's `line.sellingPlan`, both for the whole line (Shopify answers
+ *   per unit; the SDK multiplies). Its price stays the unit price, as on every line.
+ * - **A giveaway prize** (stamped `_isGiveawayItem`, or a variant the wins ledger lists as a prize) has the
+ *   gift badge, no controls and no reservation. Its price is what the line costs now: "FREE" with the
+ *   full price struck through once the store has repriced it, and the real price if it hasn't (the stamp
+ *   proves a prize, never a price). A $0 line is no longer one by price alone (production's B9, which
+ *   caught a line a 100% code had zeroed). Both checks and the price are sdk-apptile-live-selling's
+ *   (`isGiveawayPrizeLine`, `prizeLinePrice`, `useAuctionWins().giveawayVariantIds`).
+ * - **When a reservation runs out** the cart is read again at 1, 30, 60, 90, 120 and 150 seconds, as
+ *   production, so the swept line goes: sdk-apptile-cart-hold's `useRefreshAfterHoldExpiry` (SDK move 6,
+ *   2026-10-06).
+ * - **The app's discount code** (`settings.cart.appDiscountCode`) is applied once per cart, kept with
+ *   the codes already on it (`applyDiscountCodes` replaces the set): sdk-shopify's `useAppDiscountCode`
+ *   (SDK move 6). A write that fails is logged.
+ * - **The summary** shows the discount as subtotal minus total, when there's no tax in the total (the
+ *   SDK has no per-line discount figures yet), named by the codes that applied.
+ * - **Checkout** waits for a note still saving, reports `initiateCheckout` (and `streamCheckout` beside it
+ *   when the cart's `_apptile_attribution` holds a show's units: sdk-shopify's `showsInCart`, Freckled
+ *   Poppy's event, SDK move 7), then `useStartCheckout` (its expired-hold check sends the shopper back
+ *   here with `expired`).
+ * - `viewCart` on every visit. The "Expired items in your cart" dialog opens from the route's `expired`.
+ */
+export function useCartPage(options: { expired?: boolean; giveawayVariantIds?: ReadonlySet<string> } = {}) {
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const analytics = useAnalytics();
+  const { cart, loading, addLine, updateLine, removeLine, updateNote, refresh } = useCart();
+  const storeCredit = useStoreCreditOnCart(cart);
+  const startCheckout = useStartCheckout();
+  const appDiscountCode = useLL<string>(["settings", "cart", "appDiscountCode"]);
+  const giveawayVariantIds = options.giveawayVariantIds ?? NO_GIVEAWAYS;
+  const [busyLineIds, setBusyLineIds] = useState<ReadonlySet<string>>(NO_LINES);
+  const noteSaving = useRef<Promise<boolean> | null>(null);
+
+  const cartRef = useRef<Cart | null>(cart);
+  cartRef.current = cart;
+
+  useFocusEffect(
+    useCallback(() => {
+      analytics.track(DefaultEvents.VIEW_CART, checkoutParams(cartRef.current));
+      // Cart Assist on every visit, as production: another device may have changed the cart.
+      requestCartSync();
+    }, [analytics]),
+  );
+
+  // The app's discount code, once per cart and code.
+  useAppDiscountCode(appDiscountCode, { onError: (error) => captureError(error, { at: "cart.appDiscountCode" }) });
+
+  // Read the cart again after the next reservation runs out.
+  useRefreshAfterHoldExpiry(cart?.lines, refresh);
+
+  async function withLineBusy(lineId: string, write: () => Promise<unknown>) {
+    setBusyLineIds((current) => new Set(current).add(lineId));
+    try {
+      await write();
+    } finally {
+      setBusyLineIds((current) => {
+        const next = new Set(current);
+        next.delete(lineId);
+        return next;
+      });
+    }
+  }
+
+  const lineById = (id: string) => cart?.lines.find((line) => line.id === id) ?? null;
+
+  function increase(id: string) {
+    const line = lineById(id);
+    if (!line) return;
+    if (isHeld(line) && !line.sellingPlanId) {
+      void withLineBusy(id, () =>
+        addLine({ merchandiseId: line.merchandise.id, quantity: 1, maxQuantity: stockCeiling(line.merchandise) }),
+      );
+      return;
+    }
+    void withLineBusy(id, () => updateLine(id, line.quantity + 1));
+  }
+
+  function decrease(id: string) {
+    const line = lineById(id);
+    if (!line) return;
+    void withLineBusy(id, () => (line.quantity <= 1 ? removeLine(id) : updateLine(id, line.quantity - 1)));
+  }
+
+  function remove(id: string) {
+    void withLineBusy(id, () => removeLine(id));
+  }
+
+  async function saveNote(note: string | null) {
+    const saving = updateNote(note).then(
+      () => true,
+      (error) => {
+        captureError(error, { at: "cart.note" });
+        return false;
+      },
+    );
+    noteSaving.current = saving;
+    try {
+      return await saving;
+    } finally {
+      if (noteSaving.current === saving) noteSaving.current = null;
+    }
+  }
+
+  async function checkout() {
+    if (noteSaving.current) await noteSaving.current;
+    const cartAtCheckout = cartRef.current;
+    analytics.track(DefaultEvents.INITIATE_CHECKOUT, checkoutParams(cartAtCheckout));
+    // The shows' copy, beside it, only for a cart holding a show's units.
+    const shows = showsInCart(cartAtCheckout);
+    if (cartHasShows(shows)) analytics.track(DefaultEvents.STREAM_CHECKOUT, streamCheckoutParams(cartAtCheckout, shows));
+    await startCheckout.open();
+  }
+
+  const lines = cart?.lines ?? [];
+  const empty = !loading && lines.length === 0;
+  const subtotal = cart?.cost.subtotalAmount;
+  const total = cart?.cost.totalAmount;
+  const taxed = Number(cart?.cost.totalTaxAmount?.amount ?? 0) > 0;
+  const discountAmount = subtotal && total && !taxed ? Number(subtotal.amount) - Number(total.amount) : 0;
+  const appliedCodes = (cart?.discountCodes ?? []).filter((entry) => entry.applicable).map((entry) => entry.code);
+
+  return {
+    empty: { visible: empty, onAction: () => nav.navigate("Tabs", { screen: "Home" }) },
+    lines: {
+      // The list's own spinner while the cart is first read; hidden once it's known to be empty.
+      hidden: !loading && lines.length === 0,
+      loading: loading && lines.length === 0,
+      items: lines.map((line) => {
+        const giveaway = isGiveawayLine(line, giveawayVariantIds);
+        const preOrder = !!line.sellingPlanId;
+        // What checkout takes for the line now and what is charged when it ships (the SDK's, for the
+        // whole line); unknown on a cart read before the SDK asked for them.
+        const plan = line.sellingPlan;
+        const expiry = giveaway ? null : holdExpiresAt(line);
+        const prize = prizeLinePrice(line);
+        return {
+          id: line.id,
+          title: line.product?.title ?? line.merchandise.title,
+          variantTitle: line.merchandise.title,
+          imageUrl: line.merchandise.image?.url ?? null,
+          // A prize costs what the store repriced it to (usually nothing); every other line, its unit price.
+          price: formatMoney(giveaway ? prize.nowPerUnit : line.merchandise.price),
+          costsNothing: giveaway && prize.costsNothing,
+          fullPrice: giveaway && prize.repriced ? formatMoney(line.merchandise.price) : null,
+          quantity: line.quantity,
+          canIncrease: preOrder || withinCeiling(stockCeiling(line.merchandise), quantityInCart(cart, line.merchandise.id)),
+          preOrder,
+          preOrderDueNow: plan?.checkoutCharge ? formatMoney(plan.checkoutCharge) : null,
+          preOrderDueLater: plan?.remainingBalance ? formatMoney(plan.remainingBalance) : null,
+          reservedUntil: expiry ? new Date(expiry).toISOString() : null,
+          giveaway,
+          busy: busyLineIds.has(line.id),
+        };
+      }),
+      onIncrease: increase,
+      onDecrease: decrease,
+      onRemove: remove,
+      onPressItem: (id: string) => {
+        const handle = lineById(id)?.product?.handle;
+        if (handle) nav.navigate("Product", { handle });
+      },
+    },
+    note: { hidden: lines.length === 0, note: cart?.note ?? null, onSave: saveNote },
+    storeCredit,
+    summary: {
+      hidden: lines.length === 0,
+      subtotal: subtotal ? formatMoney(subtotal) : "",
+      discount: discountAmount > 0.004 && subtotal ? formatMoney({ amount: discountAmount.toFixed(2), currencyCode: subtotal.currencyCode }) : null,
+      discountCodes: appliedCodes,
+      total: total ? formatMoney(total) : undefined,
+      checkingOut: startCheckout.checkingOut,
+      checkoutDisabled: lines.length === 0,
+      onCheckout: () => void checkout(),
+      expiredVisible: !!options.expired,
+      onCloseExpired: () => nav.setParams({ expired: undefined }),
+    },
+  };
+}
+
+const NO_GIVEAWAYS: ReadonlySet<string> = new Set();
+const NO_LINES: ReadonlySet<string> = new Set();

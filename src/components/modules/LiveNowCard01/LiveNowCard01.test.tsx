@@ -1,0 +1,204 @@
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent } from "@testing-library/react-native";
+import { Platform } from "react-native";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import LiveNowCard01 from "./index";
+
+const MINUTE_MS = 60_000;
+
+/** What a screen reader says for the full card: the title, then everything else it shows. */
+const FULL_CARD = "Live now: Fall Boutique Haul, 1240 watching, AUCTION, 8 Products, 12 minutes ago";
+
+const card = () => screen.getByRole("button");
+/** The pill a word sits in: its fill is the pill's colour. */
+const pillOf = (words: string) => screen.getByText(words).parent as HostElement;
+/** Every host element of a type on screen. */
+function allOfType(type: string): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === type) found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+describe("LiveNowCard01", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test("shows the show on air: LIVE, viewers, AUCTION, the title, how long ago it started and the products", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    for (const words of ["LIVE", "1.2k", "AUCTION", "Fall Boutique Haul", "12 minutes ago", "8 Products"]) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+    for (const icon of ["radio-outline", "people-outline", "gavel", "shopping-outline"]) {
+      expect(screen.getByTestId(`icon:${icon}`)).toBeOnTheScreen();
+    }
+    expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.amore.example/live/fall-haul.jpg" });
+  });
+
+  test("plays the show on the card, muted, over its poster, when the screen says so", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.playing} />);
+    const video = screen.getByTestId("live-video");
+    expect(video).toHaveProp("active", true);
+    expect(video).toHaveProp("muted", true);
+    // Over the poster, and it doesn't take the card's tap.
+    expect(allOfType("Image")).toHaveLength(1);
+    expect(video.parent).toHaveProp("pointerEvents", "none");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  test("the poster alone when the screen doesn't say so, on a bad value, and on the web", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.badVideoActive} />);
+    expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+    const platform = jest.replaceProperty(Platform, "OS", "web");
+    try {
+      await renderTile(<LiveNowCard01 {...fixtures.playing} />);
+      expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
+      expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.amore.example/live/fall-haul.jpg" });
+    } finally {
+      platform.restore();
+    }
+  });
+
+  test("is one button, named for everything it shows, that opens the show", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveNowCard01 {...fixtures.everything} onPress={onPress} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await user.press(screen.getByRole("button", { name: FULL_CARD }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  test("leaves the viewer pill out while the count isn't known, and an ordinary show has no AUCTION pill", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.noViewerCount} />);
+    expect(screen.queryByTestId("icon:people-outline")).not.toBeOnTheScreen();
+    expect(screen.queryByText("AUCTION")).not.toBeOnTheScreen();
+    expect(screen.getByText("1 Product")).toBeOnTheScreen();
+    expect(screen.getByText("1 hour ago")).toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Sunday Restock, 1 Product, 1 hour ago");
+  });
+
+  test("a show with nothing but its LIVE pill: the fallback title, the plain card, no time and no products", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.bareShow} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(screen.getByText("Live now")).toBeOnTheScreen();
+    expect(allOfType("Image")).toHaveLength(0);
+    expect(screen.queryByTestId("icon:shopping-outline")).not.toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Live now");
+    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+  });
+
+  test("a show with no products lined up yet says 0 Products", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.zeroProducts} />);
+    expect(screen.getByText("0 Products")).toBeOnTheScreen();
+  });
+
+  test("says how long ago it started in minutes, hours, or just now", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.justStarted} />);
+    expect(screen.getByText("just now")).toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.oneMinuteIn} />);
+    expect(screen.getByText("1 minute ago")).toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.hoursIn} />);
+    expect(screen.getByText("3 hours ago")).toBeOnTheScreen();
+  });
+
+  test("shortens a big audience", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.bigAudience} />);
+    expect(screen.getByText("1.5M")).toBeOnTheScreen();
+    expect(card().props.accessibilityLabel).toContain("1500000 watching");
+  });
+
+  test("moves its time on every minute, on the card and in its name", async () => {
+    // The clock runs as usual and the test moves it a minute on.
+    jest.useFakeTimers({ advanceTimers: true });
+    await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    expect(screen.getByText("12 minutes ago")).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(MINUTE_MS);
+    });
+    expect(screen.getByText("13 minutes ago")).toBeOnTheScreen();
+    expect(card().props.accessibilityLabel).toContain("13 minutes ago");
+  });
+
+  test("starts no minute timer when it shows no time, and stops its timer when it leaves the screen", async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
+    const clearIntervalSpy = jest.spyOn(globalThis, "clearInterval");
+    const minuteTimers = () => setIntervalSpy.mock.calls.flatMap((call, place) => (call[1] === MINUTE_MS ? [place] : []));
+    await renderTile(<LiveNowCard01 {...fixtures.extrasHidden} />);
+    expect(minuteTimers()).toHaveLength(0);
+    const { unmount } = await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    expect(minuteTimers()).toHaveLength(1);
+    const timer = setIntervalSpy.mock.results[minuteTimers()[0]].value;
+    await unmount();
+    expect(clearIntervalSpy).toHaveBeenCalledWith(timer);
+  });
+
+  test("renders nothing when nothing is on air", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.nothingLive} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("the PM can hide the viewer count, the time, the products and the AUCTION pill", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.extrasHidden} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(screen.getByText("Fall Boutique Haul")).toBeOnTheScreen();
+    for (const gone of ["1.2k", "AUCTION", "8 Products", "12 minutes ago"]) expect(screen.queryByText(gone)).not.toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Fall Boutique Haul");
+  });
+
+  test("the PM's words replace the defaults, on the card and in its name", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.relabelled} />);
+    for (const words of ["ON AIR", "BIDDING", "8 items", "5 min ago", "1.2K"]) expect(screen.getByText(words)).toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Fall Boutique Haul, on air now, 1240 people watching, BIDDING, 8 items, 5 min ago");
+  });
+
+  test("every word the PM cleared falls back to its default: the card always says what it is", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.wordsCleared} />);
+    for (const words of ["LIVE", "AUCTION", "Live now", "8 Products", "12 minutes ago", "1.2k"]) expect(screen.getByText(words)).toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Live now, 1240 watching, AUCTION, 8 Products, 12 minutes ago");
+  });
+
+  test("draws in Amore's look: an ink LIVE pill, washed pills, white words, rounded and inset 16 at the sides", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 999 });
+    expect(pillOf("1.2k")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(pillOf("AUCTION")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByText("Fall Boutique Haul")).toHaveStyle({ color: "#FFFFFF", fontSize: 17, fontWeight: "600" });
+    expect(card()).toHaveStyle({ borderRadius: 16, aspectRatio: 1.28 });
+    expect(card().parent).toHaveStyle({ paddingLeft: 16, paddingRight: 16, paddingBottom: 8 });
+  });
+
+  test("the PM's colours and corners replace the defaults", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.restyled} />);
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: "#f0323c" });
+    expect(pillOf("1.2k")).toHaveStyle({ backgroundColor: "#00000099" });
+    expect(screen.getByText("Fall Boutique Haul")).toHaveStyle({ color: "#FFF8E1" });
+    expect(screen.getByTestId("icon:radio-outline")).toHaveProp("color", "#FFF8E1");
+    expect(card()).toHaveStyle({ borderRadius: 4 });
+  });
+
+  test("a bad publish still renders: corners and spacing fall back side by side, and corners stay in range", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.badLiveLayerValues} />);
+    expect(card()).toHaveStyle({ borderRadius: 16 });
+    expect(card().parent).toHaveStyle({ paddingLeft: 16, marginBottom: 6 });
+    // No default above the card, and the bad value isn't taken.
+    expect(card().parent?.props.style).not.toHaveProperty("paddingTop");
+    await renderTile(<LiveNowCard01 {...fixtures.radiusOutOfRange} />);
+    expect(card()).toHaveStyle({ borderRadius: 24 });
+  });
+
+  test("counts that aren't counts are left out, not drawn as NaN", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.badCounts} />);
+    expect(screen.queryByTestId("icon:people-outline")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:shopping-outline")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/NaN/)).not.toBeOnTheScreen();
+  });
+});

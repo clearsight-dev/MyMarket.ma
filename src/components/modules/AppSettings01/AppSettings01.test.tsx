@@ -1,0 +1,110 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { drawnByTile, renderTile } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import AppSettings01 from "./index";
+
+describe("AppSettings01", () => {
+  test("shows Notifications with its status, and Accessibility, each with its icon and arrow", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsOn} />);
+    expect(screen.getByRole("button", { name: "Notifications, Enabled" })).toBeOnTheScreen();
+    expect(screen.getByText("Enabled")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Accessibility" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:notifications-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:options-outline")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(2);
+  });
+
+  test("each row tells the screen which row was tapped", async () => {
+    const onPressRow = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<AppSettings01 {...fixtures.notificationsOn} onPressRow={onPressRow} />);
+    await user.press(screen.getByRole("button", { name: "Notifications, Enabled" }));
+    await user.press(screen.getByRole("button", { name: "Accessibility" }));
+    expect(onPressRow).toHaveBeenNthCalledWith(1, "notifications");
+    expect(onPressRow).toHaveBeenNthCalledWith(2, "accessibility");
+  });
+
+  test("the pill's words a PM cleared fall back to Enabled and Disabled", async () => {
+    await renderTile(<AppSettings01 {...fixtures.pillWordsCleared} />);
+    expect(screen.getByRole("button", { name: "Notifications, Disabled" })).toBeOnTheScreen();
+  });
+
+  test("says Disabled when notifications are off", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsOff} />);
+    expect(screen.getByRole("button", { name: "Notifications, Disabled" })).toBeOnTheScreen();
+  });
+
+  test("leaves the status out until it's known", async () => {
+    await renderTile(<AppSettings01 {...fixtures.statusNotKnownYet} />);
+    expect(screen.getByRole("button", { name: "Notifications" })).toBeOnTheScreen();
+    expect(screen.queryByText(/abled/)).not.toBeOnTheScreen();
+  });
+
+  test("the PM can hide the status", async () => {
+    await renderTile(<AppSettings01 {...fixtures.statusHidden} />);
+    expect(screen.getByRole("button", { name: "Notifications" })).toBeOnTheScreen();
+    expect(screen.queryByText("Enabled")).not.toBeOnTheScreen();
+  });
+
+  test("the PM can hide either row", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsOnly} />);
+    expect(screen.getByRole("button", { name: "Notifications, Enabled" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Accessibility" })).not.toBeOnTheScreen();
+
+    await renderTile(<AppSettings01 {...fixtures.accessibilityOnly} />);
+    expect(screen.getByRole("button", { name: "Accessibility" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Notifications/ })).not.toBeOnTheScreen();
+  });
+
+  test("renders nothing with both rows hidden", async () => {
+    await renderTile(<AppSettings01 {...fixtures.bothRowsHidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("a row whose label the PM cleared isn't drawn, so there's no blank row to tap", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsLabelCleared} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Accessibility" })).toBeOnTheScreen();
+    expect(screen.queryByText("Enabled")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:notifications-outline")).not.toBeOnTheScreen();
+
+    await renderTile(<AppSettings01 {...fixtures.accessibilityLabelCleared} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Notifications, Enabled" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:options-outline")).not.toBeOnTheScreen();
+  });
+
+  test("renders nothing with both labels cleared", async () => {
+    await renderTile(<AppSettings01 {...fixtures.bothLabelsCleared} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("rows have dividers and arrows until the PM turns them off", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsOn} />);
+    expect(screen.getByRole("button", { name: "Accessibility" })).toHaveStyle({ borderBottomWidth: 1 });
+
+    await renderTile(<AppSettings01 {...fixtures.noDividersOrArrows} />);
+    expect(screen.getByRole("button", { name: "Accessibility" })).toHaveStyle({ borderBottomWidth: 0 });
+    expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
+  });
+
+  test("shows the PM's own labels and icons", async () => {
+    await renderTile(<AppSettings01 {...fixtures.pmWordsAndIcons} />);
+    expect(screen.getByRole("button", { name: "Push Alerts, On" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Display & Text" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:megaphone-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:eye-outline")).toBeOnTheScreen();
+  });
+
+  test("a bad publish still draws both rows, with the default icons and its own spacing for sides it got wrong", async () => {
+    await renderTile(<AppSettings01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByTestId("icon:notifications-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:options-outline")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Notifications, Enabled" })).toHaveStyle({
+      paddingTop: 18,
+      paddingLeft: 16,
+      marginBottom: 4,
+    });
+  });
+});

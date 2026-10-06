@@ -1,0 +1,212 @@
+{
+  "name": "ReplayShopBar01",
+  "description": "A \"Shop this show\" bar on a recorded show that opens a sheet of everything the host tagged, the product on screen marked.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "bar": {
+      "label": "Shop Bar",
+      "basic": [
+        {
+          "prop": "barLabel",
+          "label": "Bar",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "style": [
+        {
+          "prop": "barIcon",
+          "label": "Bar Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "barColor",
+          "label": "Bar Background",
+          "type": "color"
+        },
+        {
+          "prop": "barTextColor",
+          "label": "Bar Text & Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Products Sheet",
+      "basic": [
+        {
+          "prop": "sheetTitle",
+          "label": "Sheet Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "onScreenLabel",
+          "label": "Badge on the Product on Screen",
+          "type": "text",
+          "maxLength": 16
+        }
+      ],
+      "settings": [
+        {
+          "prop": "sheetHeightPercent",
+          "label": "Sheet Height (% of the screen)",
+          "type": "slider",
+          "min": 40,
+          "max": 90,
+          "help": "40–90"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favourite Stars",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "sheetColor",
+          "label": "Sheet Background",
+          "type": "color"
+        },
+        {
+          "prop": "sheetTitleColor",
+          "label": "Sheet Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Background",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Product Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Stars & Add to Cart Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favourite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favourite Icon (not saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "quickAdd": {
+      "label": "Quick Add to Cart",
+      "basic": [
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Button",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "auctionLabel",
+          "label": "In an Auction Button",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart on Each Product",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cartIcon",
+          "label": "Add to Cart Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "closeLabel",
+          "label": "Sheet's Close Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Star (not saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Star (saved)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "addToCartAccessibilityLabel",
+          "label": "Add to Cart ({addToCartLabel}, {title})",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "addingLabel",
+          "label": "Adding Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

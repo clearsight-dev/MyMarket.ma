@@ -1,0 +1,100 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { drawnByTile, renderTile } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import CustomerAccountDetails01 from "./index";
+
+describe("CustomerAccountDetails01", () => {
+  test("shows Order History, and Store Credit with its balance, each with its icon and arrow", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.withStoreCredit} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Store Credit, $19.75" })).toBeOnTheScreen();
+    expect(screen.getByText("$19.75")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:wallet-outline")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(2);
+  });
+
+  test("each row tells the screen which row was tapped", async () => {
+    const onPressRow = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CustomerAccountDetails01 {...fixtures.withStoreCredit} onPressRow={onPressRow} />);
+    await user.press(screen.getByRole("button", { name: "Order History" }));
+    await user.press(screen.getByRole("button", { name: "Store Credit, $19.75" }));
+    expect(onPressRow).toHaveBeenNthCalledWith(1, "orderHistory");
+    expect(onPressRow).toHaveBeenNthCalledWith(2, "storeCredit");
+  });
+
+  test("signed out, Store Credit has no balance", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.signedOut} />);
+    expect(screen.getByRole("button", { name: "Store Credit" })).toBeOnTheScreen();
+    expect(screen.queryByText(/\$/)).not.toBeOnTheScreen();
+  });
+
+  test("the PM can hide the balance", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.balanceHidden} />);
+    expect(screen.getByRole("button", { name: "Store Credit" })).toBeOnTheScreen();
+    expect(screen.queryByText("$19.75")).not.toBeOnTheScreen();
+  });
+
+  test("the PM can hide either row: Store Credit for a store that doesn't offer it", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.noStoreCredit} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Store Credit/ })).not.toBeOnTheScreen();
+
+    await renderTile(<CustomerAccountDetails01 {...fixtures.orderHistoryHidden} />);
+    expect(screen.getByRole("button", { name: "Store Credit, $19.75" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Order History" })).not.toBeOnTheScreen();
+  });
+
+  test("renders nothing with both rows hidden", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.bothRowsHidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("a row whose label the PM cleared isn't drawn, so there's no blank row to tap", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.orderHistoryLabelCleared} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Store Credit, $19.75" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:cube-outline")).not.toBeOnTheScreen();
+
+    await renderTile(<CustomerAccountDetails01 {...fixtures.storeCreditLabelCleared} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Order History" })).toBeOnTheScreen();
+    expect(screen.queryByText("$19.75")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:wallet-outline")).not.toBeOnTheScreen();
+  });
+
+  test("renders nothing with both labels cleared", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.bothLabelsCleared} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("rows have dividers and arrows until the PM turns them off", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.withStoreCredit} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderBottomWidth: 1 });
+
+    await renderTile(<CustomerAccountDetails01 {...fixtures.noDividersOrArrows} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderBottomWidth: 0 });
+    expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
+  });
+
+  test("shows the PM's own labels and icons", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.pmWordsAndIcons} />);
+    expect(screen.getByRole("button", { name: "My Orders" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Gift Balance, $5.00" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:receipt-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:gift-outline")).toBeOnTheScreen();
+  });
+
+  test("a bad publish still draws both rows, with the default icons and its own spacing for sides it got wrong", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:wallet-outline")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Store Credit, $19.75" })).toHaveStyle({
+      paddingTop: 18,
+      paddingLeft: 16,
+      marginBottom: 4,
+    });
+  });
+});

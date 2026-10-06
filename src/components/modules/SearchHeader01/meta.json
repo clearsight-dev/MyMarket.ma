@@ -1,0 +1,139 @@
+{
+  "name": "SearchHeader01",
+  "description": "The search screen's header: back, the search field with a clear button, and the cart.",
+  "categories": [
+    "search"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "field": {
+      "label": "Search Field",
+      "basic": [
+        {
+          "prop": "placeholder",
+          "label": "Placeholder",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "autoFocus",
+          "label": "Open With the Keyboard Up",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCart",
+          "label": "Show Cart Button",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "fieldColor",
+          "label": "Field Color",
+          "type": "color"
+        },
+        {
+          "prop": "fieldBorderColor",
+          "label": "Field Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "inputTypography",
+          "label": "Text Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "fieldHeight",
+          "label": "Field Height",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "cart": {
+      "label": "Cart Button",
+      "style": [
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "backLabel",
+          "label": "Back Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "inputLabel",
+          "label": "Search Field",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "clearLabel",
+          "label": "Clear Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "cartLabel",
+          "label": "Cart Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+import type { RewardsBubble01Props } from "./index";
+
+const url = "https://spwxti-kd.myshopify.com/#smile-home";
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  bubble: { url },
+  noLink: { url: "" },
+  // A published link that isn't https: never opened.
+  plainHttpLink: { url: "http://spwxti-kd.myshopify.com/#smile-home" },
+  scriptLink: { url: "javascript:alert('rewards')" },
+  hidden: { url, hide: true },
+  storeWording: {
+    url,
+    title: "Amber Rewards",
+    icon: "star",
+    closeLabel: "Close Amber Rewards",
+    loadingLabel: "Opening Amber Rewards",
+  },
+  loadingLabelCleared: { url, loadingLabel: "" },
+  unknownIcon: { url, icon: "not-an-icon" },
+  biggerBubble: { url, size: 60 },
+
+  // What a bad publish could send: words and out-of-range numbers for the size, a number for the icon.
+  badLiveLayerValues: { url, size: "big" as unknown as number, icon: 42 as unknown as string },
+  badSizeTooBig: { url, size: 200 },
+  badSizeTooSmall: { url, size: 10 },
+} satisfies Record<string, RewardsBubble01Props>;

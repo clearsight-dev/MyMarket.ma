@@ -1,0 +1,19 @@
+appId: ${APP_ID}
+name: 13-dev-routes
+env:
+  APP_ID: com.csambermarieandco.csambermarieandcoIOS
+---
+# Routes registered in the navigator with NO way in from the logged-out UI. Reached through the
+# debug-only `__navigate` global via tools/devbridge.mjs, so this flow needs a DEBUG build + Metro +
+# the bridge running. Deliberately NOT opened: Checkout (would load the real cart's Shopify checkout)
+# and OrderConfirmed (would log an order-confirmed page view to production analytics).
+- runFlow: _launch.yaml
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: Menu, PARAMS: "", SHOT: dev-route-menu-stub } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: Wishlist, PARAMS: "", SHOT: dev-route-wishlist-stub } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: CollectionsList, PARAMS: "", SHOT: dev-route-collections-list-stub } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: AboutUs, PARAMS: "", SHOT: dev-route-about-us-stub } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: ContactUs, PARAMS: "", SHOT: dev-route-contact-us-stub } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: Register, PARAMS: "", SHOT: dev-route-register-stub } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: NotFound, PARAMS: "", SHOT: dev-route-not-found } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: EditProfile, PARAMS: "", SHOT: dev-route-edit-profile-logged-out } }
+- runFlow: { file: _dev-route.yaml, env: { ROUTE: Order, PARAMS: "", SHOT: dev-route-order-no-id-logged-out } }

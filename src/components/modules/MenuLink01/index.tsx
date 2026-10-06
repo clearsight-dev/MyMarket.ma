@@ -1,0 +1,106 @@
+import { Ionicons } from "@expo/vector-icons";
+import type { TBoolean, TColor, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
+import { Pressable, StyleSheet, Text } from "react-native";
+import { useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export interface MenuLink01Props {
+  llPath?: string;
+  label?: TText;
+  /** Opened by the screen. Only `https://`, `http://`, `mailto:` and `tel:` links show. */
+  url?: TUrl;
+  /** An Ionicons name. An unknown name falls back to the default icon. */
+  icon?: TText;
+  showIcon?: TBoolean;
+  showChevron?: TBoolean;
+  showDivider?: TBoolean;
+
+  textColor?: TColor;
+  iconColor?: TColor;
+  dividerColor?: TColor;
+  labelTypography?: TTypography;
+  /** Padding and margin of the row. Default: 18 above and below, 16 at the sides. */
+  spacing?: TSpacing;
+
+  onPress?: (url: string) => void;
+}
+
+const DEFAULTS = { label: "", url: "", icon: "document-text-outline" };
+
+const SPACING: TSpacing = { paddingTop: 18, paddingRight: 16, paddingBottom: 18, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|tel:[+\d][\d\s()-]*)$/i;
+
+/**
+ * One link row: an icon, its label, a chevron. Each link is its own tile, so every one has its own
+ * text, link, icon and look. Renders nothing without a label or a usable link: a row that promises
+ * a page and opens nothing is worse than no row.
+ */
+export default function MenuLink01({
+  label = DEFAULTS.label,
+  url = DEFAULTS.url,
+  icon = DEFAULTS.icon,
+  showIcon = true,
+  showChevron = true,
+  showDivider = true,
+  textColor = "colors.text",
+  iconColor = "colors.text",
+  dividerColor = "colors.border",
+  labelTypography,
+  spacing,
+  onPress,
+}: MenuLink01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const href = typeof url === "string" ? url.trim() : "";
+  if (!label || !SAFE_URL.test(href)) return null;
+  const colors = {
+    icon: getThemeValue(iconColor),
+  };
+  const iconName = (typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName;
+
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={() => onPress?.(href)}
+      style={({ pressed }) => [
+        styles.row,
+        {
+          ...spacingStyle(spacing, SPACING),
+          borderBottomWidth: showDivider ? 1 : 0,
+          borderBottomColor: getThemeValue(dividerColor),
+        },
+        pressed && styles.pressed,
+      ]}
+    >
+      {showIcon ? <Ionicons name={iconName} size={22} color={colors.icon} /> : null}
+      <Text allowFontScaling={fontScaling} style={[styles.label, { color: getThemeValue(textColor) }, text("body", { size: 14 }, labelTypography)]}>{label}</Text>
+      {showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.icon} /> : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 16 },
+  label: { flex: 1 },
+  pressed: { opacity: 0.6 },
+});

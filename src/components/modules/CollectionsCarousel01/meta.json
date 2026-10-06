@@ -1,0 +1,75 @@
+{
+  "name": "CollectionsCarousel01",
+  "description": "A sideways row of round collection photos, each with the collection's name on it, under an optional heading.",
+  "categories": [
+    "collections"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading Text (empty hides it)",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "circles": {
+      "label": "Circles",
+      "basic": [],
+      "settings": [],
+      "style": [
+        {
+          "prop": "circleSize",
+          "label": "Circle Size",
+          "type": "slider",
+          "min": 80,
+          "max": 160,
+          "help": "80–160"
+        },
+        {
+          "prop": "labelColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "pillColor",
+          "label": "Name Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

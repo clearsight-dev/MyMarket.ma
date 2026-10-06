@@ -1,0 +1,208 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { fixtures } from "./fixtures";
+import LogoutButton01 from "./index";
+
+const MESSAGE = "Are you sure you want to log out? Sign in again to access your orders and waitlist.";
+
+/** The confirmation's window, which Android's back button reaches; undefined while it's closed. */
+const findConfirmation = () =>
+  drawnByTile().find((drawn): drawn is HostElement => typeof drawn !== "string" && drawn.type === "Modal");
+
+const confirmation = () => {
+  const window = findConfirmation();
+  if (!window) throw new Error("the confirmation isn't open");
+  return window;
+};
+
+/** Opens the confirmation as a shopper does: a tap on the button (named `label`). */
+async function openConfirmation(user: ReturnType<typeof userEvent.setup>, label = "Logout") {
+  await user.press(screen.getByRole("button", { name: label }));
+  return within(confirmation());
+}
+
+describe("LogoutButton01", () => {
+  test("signed in, shows Logout with its icon on the left, and the confirmation stays closed until a tap", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    const logout = screen.getByRole("button", { name: "Logout" });
+    expect(screen.getByText("Logout")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:log-out-outline")).toBeOnTheScreen();
+    expect(logout).toHaveStyle({ justifyContent: "flex-start" });
+    expect(findConfirmation()).toBeUndefined();
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+  });
+
+  test("renders nothing while signed out", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.signedOut} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("renders nothing when the PM clears its text", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.textCleared} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("the PM can hide the icon", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.iconHidden} />);
+    expect(screen.getByRole("button", { name: "Logout" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:log-out-outline")).not.toBeOnTheScreen();
+  });
+
+  test("the PM can centre it", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.centred} />);
+    expect(screen.getByRole("button", { name: "Logout" })).toHaveStyle({ justifyContent: "center" });
+  });
+
+  test("shows the PM's own text and icon", async () => {
+    await renderTile(<LogoutButton01 {...fixtures.pmWordsAndIcon} />);
+    expect(screen.getByRole("button", { name: "Sign Out" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:exit-outline")).toBeOnTheScreen();
+  });
+
+  test("a tap asks Confirm Logout, in the Account screen's words, with Cancel and Logout", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    const dialog = await openConfirmation(user);
+    const title = dialog.getByRole("header", { name: "Confirm Logout" });
+    expect(dialog.getByText(MESSAGE)).toBeOnTheScreen();
+    expect(dialog.getByTestId("icon:log-out-outline")).toBeOnTheScreen();
+    expect(dialog.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
+    expect(dialog.getByRole("button", { name: "Logout" })).toHaveTextContent("Logout");
+    expect(title.parent).toHaveTextContent(`Confirm Logout${MESSAGE}CancelLogout`);
+  });
+
+  test("Confirm asks the screen to sign out, and the confirmation waits for it", async () => {
+    const onConfirmLogout = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
+    expect(onConfirmLogout).not.toHaveBeenCalled();
+    const dialog = await openConfirmation(user);
+    await user.press(dialog.getByRole("button", { name: "Logout" }));
+    expect(onConfirmLogout).toHaveBeenCalledTimes(1);
+    expect(within(confirmation()).getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
+  });
+
+  test("Cancel, a tap on the backdrop and Android's back close it without signing out; a tap on the panel doesn't", async () => {
+    const onConfirmLogout = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
+
+    let dialog = await openConfirmation(user);
+    await user.press(dialog.getByText(MESSAGE));
+    await user.press(dialog.getByRole("header", { name: "Confirm Logout" }));
+    expect(findConfirmation()).toBeDefined();
+    await user.press(dialog.getByRole("button", { name: "Cancel" }));
+    expect(findConfirmation()).toBeUndefined();
+
+    await openConfirmation(user);
+    await user.press(backdrop("Cancel"));
+    expect(findConfirmation()).toBeUndefined();
+
+    await openConfirmation(user);
+    await fireEvent(confirmation(), "requestClose");
+    expect(findConfirmation()).toBeUndefined();
+
+    expect(onConfirmLogout).not.toHaveBeenCalled();
+    dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
+  });
+
+  test("screen readers reach Cancel and Confirm each on its own; the backdrop is a Cancel button beside the panel", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    const dialog = await openConfirmation(user);
+    for (const name of ["Cancel", "Logout"]) {
+      expect(insideAnotherControl(dialog.getByRole("button", { name }))).toBe(false);
+    }
+    expect(backdrop("Cancel")).toBeEmptyElement();
+    expect(backdrop("Cancel")).toBeEnabled();
+  });
+
+  test("while the screen signs out: a spinner on Confirm, and nothing takes a tap", async () => {
+    const onConfirmLogout = jest.fn();
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
+    await user.press((await openConfirmation(user)).getByRole("button", { name: "Logout" }));
+    await rerender(<LogoutButton01 {...fixtures.loggingOut} onConfirmLogout={onConfirmLogout} />);
+
+    const dialog = within(confirmation());
+    expect(spinners()).toHaveLength(1);
+    expect(dialog.getByRole("button", { name: "Logout" })).toBeBusy();
+    expect(dialog.getByRole("button", { name: "Logout" })).toBeDisabled();
+    expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    expect(backdrop("Cancel")).toBeDisabled();
+    await user.press(dialog.getByRole("button", { name: "Logout" }));
+    await user.press(dialog.getByRole("button", { name: "Cancel" }));
+    await user.press(backdrop("Cancel"));
+    await fireEvent(confirmation(), "requestClose");
+    expect(onConfirmLogout).toHaveBeenCalledTimes(1);
+    expect(within(confirmation()).getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
+  });
+
+  test("signed out, the confirmation goes with the tile, and signing in again doesn't bring it back", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.loggingOut} />);
+    await openConfirmation(user);
+    await rerender(<LogoutButton01 {...fixtures.signedOut} />);
+    expect(drawnByTile()).toHaveLength(0);
+    await rerender(<LogoutButton01 {...fixtures.signedIn} />);
+    expect(screen.getByRole("button", { name: "Logout" })).toBeOnTheScreen();
+    expect(findConfirmation()).toBeUndefined();
+  });
+
+  test("shows the PM's own words in the confirmation", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.pmConfirmation} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Log Out?" })).toBeOnTheScreen();
+    expect(dialog.getByText("You'll need to sign in again to see your orders and waitlist.")).toBeOnTheScreen();
+    expect(dialog.getByRole("button", { name: "Log Out" })).toHaveTextContent("Log Out");
+    expect(dialog.getByRole("button", { name: "Stay Signed In" })).toHaveTextContent("Stay Signed In");
+    expect(backdrop("Stay Signed In")).toBeOnTheScreen();
+  });
+
+  test("a PM who empties the confirmation's words gets no heading or message, and buttons that keep their names", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.confirmationWordsCleared} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.queryByRole("header")).not.toBeOnTheScreen();
+    expect(dialog.queryByText(MESSAGE)).not.toBeOnTheScreen();
+    expect(dialog.getByRole("button", { name: "Logout" })).toHaveTextContent("Logout");
+    expect(dialog.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
+    expect(backdrop("Cancel")).toBeOnTheScreen();
+  });
+
+  test("Confirm uses the theme's primary colour, and the destructive colour with Warning Colors", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    await rerender(<LogoutButton01 {...fixtures.confirmationWarningColors} />);
+    expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.destructive.light });
+  });
+
+  test("the PM can hide the confirmation's icon, and the button keeps its own", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.confirmationIconHidden} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
+    expect(dialog.queryByTestId("icon:log-out-outline")).not.toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:log-out-outline")).toHaveLength(1);
+  });
+
+  test("a bad publish still draws it on the left, with the default icons, its own spacing for sides it got wrong, and the confirmation's own corners", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.badLiveLayerValues} />);
+    const logout = screen.getByRole("button", { name: "Logout" });
+    expect(screen.getByTestId("icon:log-out-outline")).toBeOnTheScreen();
+    expect(logout).toHaveStyle({ justifyContent: "flex-start", paddingTop: 24, paddingLeft: 16, marginTop: 8 });
+
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByTestId("icon:log-out-outline")).toBeOnTheScreen();
+    expect(dialog.getByRole("header", { name: "Confirm Logout" }).parent).toHaveStyle({ borderRadius: 16 });
+    expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ borderRadius: 24 });
+    expect(dialog.getByRole("button", { name: "Cancel" })).toHaveStyle({ borderRadius: 24 });
+  });
+});

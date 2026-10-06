@@ -1,0 +1,77 @@
+{
+  "name": "ListHeader01",
+  "description": "A list's title with how many items it holds, e.g. \"Favorites · 3 saved\", and an optional line under it.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "heading": {
+      "label": "List Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "countLabel",
+          "label": "Count ({count} is the number of items)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "subtitle",
+          "label": "Line Under the Title (empty: none)",
+          "type": "text",
+          "maxLength": 120
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showCount",
+          "label": "Show Count",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "countColor",
+          "label": "Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "countTypography",
+          "label": "Count Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "subtitleColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "subtitleTypography",
+          "label": "Line Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

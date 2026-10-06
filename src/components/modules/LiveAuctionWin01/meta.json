@@ -1,0 +1,63 @@
+{
+  "name": "LiveAuctionWin01",
+  "description": "Who won an auction lot, over the video: their initial under a crown, the winning bid and confetti, \"You\" for the winner.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "celebration": {
+      "label": "Winner Celebration",
+      "basic": [
+        {
+          "prop": "wonLabel",
+          "label": "After the Name, Before the Amount",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "youLabel",
+          "label": "The Name When the Shopper Won",
+          "type": "text",
+          "maxLength": 16
+        }
+      ],
+      "style": [
+        {
+          "prop": "ringColor",
+          "label": "Ring Color",
+          "type": "color"
+        },
+        {
+          "prop": "discColor",
+          "label": "Disc Color",
+          "type": "color"
+        },
+        {
+          "prop": "initialColor",
+          "label": "Initial Color",
+          "type": "color"
+        },
+        {
+          "prop": "captionColor",
+          "label": "Name & Amount Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "announcement",
+          "label": "Said as It Plays ({name}, {wonLabel}, {amount})",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

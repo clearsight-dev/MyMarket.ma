@@ -1,0 +1,171 @@
+import type { Product } from "@tiledev/sdk-shopify";
+import type { TSpacing } from "@tiledev/types";
+import type { LiveShopButton01Props } from "./index";
+
+const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
+
+/** A product as the store sends it; only what a card reads has a value. */
+function product(id: number, title: string, overrides: Partial<Product> = {}): Product {
+  return {
+    id: `gid://shopify/Product/${id}`,
+    handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    title,
+    description: "",
+    descriptionHtml: "",
+    vendor: "Amore Fashion",
+    productType: "",
+    tags: [],
+    totalInventory: 5,
+    availableForSale: true,
+    priceRange: { min: dollars("58.00"), max: dollars("58.00") },
+    compareAtPriceRange: null,
+    options: [],
+    variants: [],
+    images: [],
+    featuredImage: { url: `https://cdn.shopify.com/s/files/1/product-${id}.jpg`, altText: null, width: 1200, height: 1500 },
+    onlineStoreUrl: null,
+    mediaContentTypes: [],
+    hasVideo: false,
+    media: [],
+    metafields: {},
+    updatedAt: "2026-10-01T00:00:00Z",
+    createdAt: "2026-09-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+export const products = {
+  cardigan: product(8059433648443, "Brushed Knit Cardigan"),
+  tee: product(8059429912891, "Everyday Crew Tee", { priceRange: { min: dollars("24.00"), max: dollars("24.00") } }),
+  soldOut: product(8059452129595, "Ribbed Midi Skirt", { availableForSale: false }),
+  inAuction: product(8059452752187, "Leather Tote", { tags: ["SEARCH-BLOCKED"] }),
+  noPhoto: product(8059435680059, "Silk Scarf", { featuredImage: null }),
+  // On sale: the compare-at price is above the price.
+  onSale: product(8059436138811, "Pleated Wrap Dress", {
+    priceRange: { min: dollars("48.00"), max: dollars("48.00") },
+    compareAtPriceRange: { min: dollars("64.00"), max: dollars("64.00") },
+  }),
+};
+
+// The featured product first, as the screen orders them.
+const onTheShow = [products.tee, products.cardigan, products.soldOut, products.inAuction];
+// Lot numbers the gateway issued; the skirt has none yet.
+const lotNumbers = { [products.tee.id]: "101", [products.cardigan.id]: "104", [products.inAuction.id]: "107" };
+
+/** An auction show's lots, in the host's order: one being bid on, one won, one not opened, one unpriced. */
+const lots = [
+  { product: products.cardigan, startingBid: "$20.00", state: "closed" as const },
+  { product: products.inAuction, startingBid: "$40.00", state: "open" as const },
+  { product: products.tee, startingBid: "$10.00", state: "upcoming" as const },
+  { product: products.noPhoto, startingBid: null, state: "upcoming" as const },
+];
+
+/** Props for each state the tile can be in: what its tests render. */
+export const fixtures = {
+  // An auction show: the sheet lists the lots and where each stands.
+  auctionLots: { products: onTheShow, lots, favoriteIds: [products.cardigan.id], showQuickAdd: true },
+  // An auction before the host adds a lot.
+  auctionNoLots: { products: [], lots: [] },
+  auctionRelabelled: {
+    products: onTheShow,
+    lots,
+    lotsEmptyMessage: "No lots yet",
+    lotStartingBidLabel: "Opens at {price}",
+    biddingLiveLabel: "On the block",
+    biddingClosedLabel: "Sold",
+    upcomingLabel: "Coming up",
+  },
+  auctionWordsCleared: { products: onTheShow, lots, lotsEmptyMessage: "", lotStartingBidLabel: "", biddingLiveLabel: "", biddingClosedLabel: "", upcomingLabel: "" },
+  // What a bad publish could send to the lots' words: numbers, booleans and objects where words go.
+  auctionBadLiveLayerValues: {
+    products: onTheShow,
+    lots,
+    lotStartingBidLabel: 7 as unknown as string,
+    biddingLiveLabel: false as unknown as string,
+    biddingClosedLabel: {} as unknown as string,
+    upcomingLabel: null as unknown as string,
+    showFavorites: "no" as unknown as boolean,
+  },
+  onTheShow: { products: onTheShow, lotNumbers, onScreenProductId: products.tee.id, favoriteIds: [products.cardigan.id] },
+  // The PM turns the lot numbers off.
+  lotNumbersOff: { products: onTheShow, lotNumbers, onScreenProductId: products.tee.id, showLotNumbers: false },
+  onSale: { products: [products.onSale] },
+  // The host hasn't added anything yet: the button stays, and the sheet says so.
+  nothingYet: { products: [] },
+  hidden: { visible: false, products: onTheShow },
+  noPhoto: { products: [products.noPhoto] },
+  quickAdd: { products: onTheShow, lotNumbers, showQuickAdd: true, auctionProductIds: [products.inAuction.id] },
+  adding: { products: onTheShow, showQuickAdd: true, addingProductIds: [products.cardigan.id] },
+  extrasHidden: { products: onTheShow, lotNumbers, showFavorites: false, showLotNumbers: false },
+  relabelled: {
+    products: onTheShow,
+    lotNumbers,
+    onScreenProductId: products.tee.id,
+    showQuickAdd: true,
+    auctionProductIds: [products.inAuction.id],
+    buttonLabel: "Shop the live",
+    buttonAccessibilityLabel: "Everything on this show",
+    sheetTitle: "On the show",
+    emptyMessage: "Nothing yet",
+    onScreenLabel: "NOW",
+    lotLabel: "#{lotNumber}",
+    lotAccessibilityLabel: "number {lotNumber}",
+    closeLabel: "Done",
+    addFavoriteLabel: "Save",
+    removeFavoriteLabel: "Unsave",
+    addToCartLabel: "Add to Bag",
+    addToCartAccessibilityLabel: "{addToCartLabel} {title}",
+    soldOutLabel: "Gone",
+    auctionLabel: "On auction",
+    cartIcon: "bag-outline",
+    buttonIcon: "pricetags-outline",
+  },
+  // Every word field cleared: each falls back to its default.
+  wordsCleared: {
+    products: onTheShow,
+    lotNumbers,
+    onScreenProductId: products.tee.id,
+    showQuickAdd: true,
+    auctionProductIds: [products.inAuction.id],
+    buttonLabel: "",
+    buttonAccessibilityLabel: "",
+    sheetTitle: "",
+    emptyMessage: "",
+    onScreenLabel: "",
+    lotLabel: "",
+    lotAccessibilityLabel: "",
+    closeLabel: "",
+    addFavoriteLabel: "",
+    removeFavoriteLabel: "",
+    addToCartLabel: "",
+    addToCartAccessibilityLabel: "",
+    soldOutLabel: "",
+    auctionLabel: "",
+    cartIcon: "",
+    buttonIcon: "",
+  },
+  restyled: {
+    products: onTheShow,
+    lotNumbers,
+    onScreenProductId: products.tee.id,
+    favoriteIds: [products.cardigan.id],
+    favoriteColor: "#2E7D32",
+    buttonColor: "colors.primary",
+    buttonTextColor: "colors.onPrimary",
+    badgeColor: "#F599B3",
+    badgeTextColor: "#1C1714",
+    lotColor: "#F5C451",
+    lotTextColor: "#1C1714",
+    sheetHeightPercent: 70,
+    spacing: { marginLeft: 20, marginBottom: 4 } as TSpacing,
+  },
+  // What a bad publish could send: words where numbers go, icons the app can't draw, a broken spacing.
+  badLiveLayerValues: {
+    products: onTheShow,
+    sheetHeightPercent: "half" as unknown as number,
+    buttonIcon: "not-an-icon",
+    buttonColor: 4 as unknown as string,
+    spacing: { paddingTop: "abc", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,
+  },
+  sheetTooTall: { products: onTheShow, sheetHeightPercent: 120 },
+} satisfies Record<string, LiveShopButton01Props>;
