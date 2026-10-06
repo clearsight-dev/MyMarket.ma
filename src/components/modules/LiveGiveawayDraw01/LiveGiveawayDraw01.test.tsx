@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, processColor } from "react-native";
+import { liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { draw, fixtures } from "./fixtures";
@@ -219,6 +220,38 @@ describe("LiveGiveawayDraw01", () => {
     expect(gradientColors()[1]).toBe(processColor(THEME.colors.primary.light));
     const firstName = screen.getAllByText(/./).find((element) => element.props.numberOfLines === 1) as HostElement;
     expect(firstName).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
+  test("taps: a tick as the names roll past, then a success as it lands on the shopper", async () => {
+    const tick = jest.spyOn(liveHaptics, "tick").mockImplementation(() => undefined);
+    const success = jest.spyOn(liveHaptics, "success").mockImplementation(() => undefined);
+    await renderDraw(fixtures.won);
+    await wait(1000);
+    // The fast leg passes a row every 75 ms: about a dozen ticks in the first second.
+    expect(tick.mock.calls.length).toBeGreaterThan(5);
+    await untilLanded();
+    expect(success).toHaveBeenCalledTimes(1);
+  });
+
+  test("someone else's draw ticks as it rolls, with no success at the end", async () => {
+    const tick = jest.spyOn(liveHaptics, "tick").mockImplementation(() => undefined);
+    const success = jest.spyOn(liveHaptics, "success").mockImplementation(() => undefined);
+    await renderDraw(fixtures.drawn);
+    await untilLanded();
+    // The test renderer may finish the roll's native legs at once; the ticks keep their own timing.
+    await wait(1000);
+    expect(tick).toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+  });
+
+  test("no taps when the Live Layer turns the phone's taps off", async () => {
+    const tick = jest.spyOn(liveHaptics, "tick").mockImplementation(() => undefined);
+    const success = jest.spyOn(liveHaptics, "success").mockImplementation(() => undefined);
+    await renderDraw(fixtures.wonNoHaptics);
+    await untilLanded();
+    await wait(1000);
+    expect(tick).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
   });
 });
 

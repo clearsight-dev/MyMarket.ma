@@ -3,6 +3,7 @@ import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, View } from "react-native";
+import { LIVE_HAPTICS_TICK_GAP_MS, liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { useTheme, withAlpha } from "@/core/providers";
 import { Confetti } from "./Confetti";
 
@@ -40,6 +41,8 @@ export interface LiveGiveawayDraw01Props {
   showConfetti?: TBoolean;
   /** How many pieces of confetti, 0–40. */
   confettiCount?: TNumber;
+  /** Taps on the phone: a tick as each name rolls past, and a success for the shopper who won. */
+  withHaptics?: TBoolean;
 
   /** The card behind the names: its gradient is made from this colour. */
   cardColor?: TColor;
@@ -171,8 +174,12 @@ function useReduceMotion() {
  *   (the SDK's latched roster), and a draw is known by its winner, so a later read can't restart it.
  *   With nobody else to roll past, it lands on the winner at once rather than rolling one name past itself.
  * - **Fixed:** with reduce motion on, nothing rolls or falls (the winner shows at once); at most 40
- *   pieces of confetti (old Amore's 80); no haptics (old Amore buzzed about 13 times a second on
- *   Android); a strip of at most 200 names; the result read out once it lands.
+ *   pieces of confetti (old Amore's 80); a strip of at most 200 names; the result read out once it lands.
+ * - **Taps** (decided 2026-10-06, Head of Engineering, after Sparkl's roller; `withHaptics`, on by
+ *   default): a tick as each name rolls past, at most 20 a second (old Amore buzzed about 13 times a
+ *   second on Android for the whole roll, one long rattle), slowing with the roll; a success tap for
+ *   the shopper who won, as it lands. The roll runs on the native driver, so the ticks follow the legs'
+ *   own timing on the draw's timers, and stop with it.
  * - Over everything, takes no touches, so the controls under it keep working.
  */
 export default function LiveGiveawayDraw01({
@@ -186,6 +193,7 @@ export default function LiveGiveawayDraw01({
   wonLabel = DEFAULTS.wonLabel,
   showConfetti = true,
   confettiCount = DEFAULTS.confettiCount,
+  withHaptics = true,
   cardColor = "colors.primary",
   nameColor = "colors.onPrimary",
   headerColor = "colors.background",
@@ -207,8 +215,8 @@ export default function LiveGiveawayDraw01({
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Read when a draw starts, not depended on: a new callback, draw object or setting mustn't restart it.
-  const latest = useRef({ draw, onDone, reduceMotion });
-  latest.current = { draw, onDone, reduceMotion };
+  const latest = useRef({ draw, onDone, reduceMotion, isWinner, withHaptics });
+  latest.current = { draw, onDone, reduceMotion, isWinner, withHaptics };
 
   const stopEverything = useCallback(() => {
     running.current?.stop();
@@ -267,6 +275,7 @@ export default function LiveGiveawayDraw01({
     };
     const land = () => {
       setLanded(true);
+      if (latest.current.withHaptics !== false && latest.current.isWinner) liveHaptics.success();
       if (still) {
         cardHeight.setValue(LANDED_HEIGHT);
         landedOpacity.setValue(1);
@@ -294,9 +303,10 @@ export default function LiveGiveawayDraw01({
       const rowsToPass = strip.length - 1;
       const slowRows = Math.min(SLOW_ROWS, rowsToPass);
       const fastRows = rowsToPass - slowRows;
+      const fastLegMs = Math.min(FAST_ROW_MS * fastRows, LONGEST_FAST_LEG_MS);
       const fastLeg = Animated.timing(stripOffset, {
         toValue: -ROW_HEIGHT * fastRows,
-        duration: Math.min(FAST_ROW_MS * fastRows, LONGEST_FAST_LEG_MS),
+        duration: fastLegMs,
         easing: Easing.linear,
         useNativeDriver,
       });
@@ -311,6 +321,14 @@ export default function LiveGiveawayDraw01({
       roll.start(({ finished: rolled }) => {
         if (rolled) land();
       });
+      if (latest.current.withHaptics !== false) {
+        // A tick as each name passes: every row of the slow leg, and on the fast leg every row that is
+        // at least the SDK's tick gap (`LIVE_HAPTICS_TICK_GAP_MS`) after the last (a long roster rolls past faster than ticks can follow).
+        const fastRowMs = fastRows > 0 ? fastLegMs / fastRows : 0;
+        const everyNthRow = fastRowMs > 0 ? Math.max(1, Math.ceil(LIVE_HAPTICS_TICK_GAP_MS / fastRowMs)) : 1;
+        for (let row = everyNthRow; row <= fastRows; row += everyNthRow) later(() => liveHaptics.tick(), row * fastRowMs);
+        for (let row = 1; row <= slowRows; row += 1) later(() => liveHaptics.tick(), fastLegMs + row * SLOW_ROW_MS);
+      }
     }, START_DELAY_MS);
   }, [winner, stopEverything, stripOffset, cardHeight, landedOpacity, contentOpacity]);
 

@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, screen } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
+import { liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -33,6 +34,22 @@ describe("LiveBiddingWar01", () => {
     await wait(5_000);
     expect(onDone).toHaveBeenCalledTimes(1);
   }, 10_000);
+
+  test("a knock on the phone as the war starts, once", async () => {
+    const knock = jest.spyOn(liveHaptics, "knock").mockImplementation(() => undefined);
+    await renderTile(<LiveBiddingWar01 {...fixtures.warStarts} />);
+    await wait(50);
+    expect(knock).toHaveBeenCalledTimes(1);
+    knock.mockRestore();
+  });
+
+  test("no knock when the Live Layer turns the phone's taps off, or with no war", async () => {
+    const knock = jest.spyOn(liveHaptics, "knock").mockImplementation(() => undefined);
+    await renderTile(<LiveBiddingWar01 {...fixtures.noHaptics} />);
+    await renderTile(<LiveBiddingWar01 {...fixtures.quiet} />);
+    expect(knock).not.toHaveBeenCalled();
+    knock.mockRestore();
+  });
 
   test("no war: nothing", async () => {
     await renderTile(<LiveBiddingWar01 {...fixtures.quiet} />);

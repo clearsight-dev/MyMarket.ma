@@ -50,6 +50,11 @@
           "min": 0,
           "max": 40,
           "help": "0–40"
+        },
+        {
+          "prop": "withHaptics",
+          "label": "Phone Taps",
+          "type": "boolean"
         }
       ],
       "style": [

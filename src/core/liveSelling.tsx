@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   LiveSellingProvider,
@@ -59,6 +60,9 @@ export function AppLiveSellingProvider({ children }: { children: ReactNode }) {
     return {
       ...LIVE_SELLING,
       storage: AsyncStorage,
+      // Taps on the phone at a show's big moments (the SDK's `liveHaptics`, 0.9.1): its draws, bidding wars
+      // and wins, through expo-haptics (decided 2026-10-06, Head of Engineering: "Draw + auction moments").
+      haptics: Haptics,
       hiddenShows: REHEARSALS,
       identity: signedIn.identity,
       customerAccountRequest: signedIn.customerAccountRequest,

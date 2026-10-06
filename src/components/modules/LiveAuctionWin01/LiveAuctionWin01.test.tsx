@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, screen } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
+import { liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -18,6 +19,22 @@ describe("LiveAuctionWin01", () => {
     const layer = drawnByTile()[0];
     expect(layer).toHaveProp("pointerEvents", "none");
     expect(words("J").parent).toHaveStyle({ width: 130, height: 130, borderWidth: 3, borderColor: "#EBAE06" });
+  });
+
+  test("the shopper who won gets a success tap on the phone, once", async () => {
+    const success = jest.spyOn(liveHaptics, "success").mockImplementation(() => undefined);
+    await renderTile(<LiveAuctionWin01 {...fixtures.youWon} />);
+    await wait(50);
+    expect(success).toHaveBeenCalledTimes(1);
+    success.mockRestore();
+  });
+
+  test("no tap for someone else's win, or with the phone's taps turned off", async () => {
+    const success = jest.spyOn(liveHaptics, "success").mockImplementation(() => undefined);
+    await renderTile(<LiveAuctionWin01 {...fixtures.someoneWon} />);
+    await renderTile(<LiveAuctionWin01 {...fixtures.youWonNoHaptics} />);
+    expect(success).not.toHaveBeenCalled();
+    success.mockRestore();
   });
 
   test("the winner is told it's them: 'You won the auction for …'", async () => {

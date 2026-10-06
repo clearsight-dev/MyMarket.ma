@@ -27082,6 +27082,12 @@
         "max": 40,
         "help": "0–40",
         "advanced": false
+      },
+      {
+        "id": "live.tile18.withHaptics",
+        "label": "Phone Taps",
+        "type": "boolean",
+        "advanced": false
       }
     ]
   },
@@ -27784,6 +27790,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "live.tile25.banner.settings",
+    "label": "Bidding War Banner",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile25.withHaptics",
+        "label": "Phone Taps",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "live.tile25.banner.style",
     "label": "Bidding War Banner",
@@ -27844,6 +27867,23 @@
         "label": "The Name When the Shopper Won",
         "type": "text",
         "maxLength": 16,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "live.tile26.celebration.settings",
+    "label": "Winner Celebration",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile26.withHaptics",
+        "label": "Phone Taps",
+        "type": "boolean",
         "advanced": false
       }
     ]

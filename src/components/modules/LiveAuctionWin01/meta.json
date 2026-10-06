@@ -24,6 +24,13 @@
           "maxLength": 16
         }
       ],
+      "settings": [
+        {
+          "prop": "withHaptics",
+          "label": "Phone Taps",
+          "type": "boolean"
+        }
+      ],
       "style": [
         {
           "prop": "ringColor",

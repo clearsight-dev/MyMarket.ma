@@ -163,6 +163,14 @@ export const { classifyComment } = jest.requireActual<Pick<LiveSellingPackage, "
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/auctionComments",
 );
 
+/** The package's own taps on the phone (0.9.1): its web build, which does nothing; tests spy on it. */
+export const { liveHaptics } = jest.requireActual<Pick<LiveSellingPackage, "liveHaptics">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveHaptics.js",
+);
+export const { LIVE_HAPTICS_TICK_GAP_MS } = jest.requireActual<Pick<LiveSellingPackage, "LIVE_HAPTICS_TICK_GAP_MS">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/phoneTaps",
+);
+
 /** The package's own giveaway hooks: React state over the session a test passes, and the adapter's catalogue. */
 export const { useGiveawayEntry } = jest.requireActual<Pick<LiveSellingPackage, "useGiveawayEntry">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useGiveawayEntry",

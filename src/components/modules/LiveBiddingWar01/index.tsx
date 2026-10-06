@@ -1,6 +1,7 @@
-import type { TColor, TText } from "@tiledev/types";
+import type { TBoolean, TColor, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { useTheme, withAlpha } from "@/core/providers";
 import { FLARE_PICTURE, GAVEL_PICTURE } from "./artwork";
 
@@ -19,6 +20,8 @@ export interface LiveBiddingWar01Props {
   titleColor?: TColor;
   /** "STARTS NOW!". */
   subtitleColor?: TColor;
+  /** A knock on the phone as the banner plays. */
+  withHaptics?: TBoolean;
 }
 
 const DEFAULTS = {
@@ -81,7 +84,8 @@ function useReduceMotion() {
  * round: the screen turns it on when the war starts and off once it has played (`onDone`).
  *
  * Takes no touch (the bid bar under it stays usable). A screen reader hears it once. Reduce motion: it
- * shows still for a moment instead. No haptic knock (old Amore's had one): the app has no haptics module.
+ * shows still for a moment instead. A knock on the phone as it plays, once a war (old Amore's; decided
+ * 2026-10-06, Head of Engineering: "Draw + auction moments"; `withHaptics`, on by default).
  */
 export default function LiveBiddingWar01({
   active = false,
@@ -91,6 +95,7 @@ export default function LiveBiddingWar01({
   announcement,
   titleColor = TITLE_GOLD,
   subtitleColor = "colors.background",
+  withHaptics = true,
 }: LiveBiddingWar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width } = useWindowDimensions();
@@ -105,15 +110,24 @@ export default function LiveBiddingWar01({
   const spoken = wordsOr(announcement, DEFAULTS.announcement).split("{title}").join(titleWords).split("{subtitle}").join(subtitleWords);
   const spokenNow = useRef(spoken);
   spokenNow.current = spoken;
+  const withHapticsNow = useRef(withHaptics);
+  withHapticsNow.current = withHaptics;
+  /** This war has knocked: a Reduce Motion change mid-banner replays the effect, not the knock. */
+  const knocked = useRef(false);
 
   useEffect(() => {
     if (!active) {
+      knocked.current = false;
       titleIn.setValue(0);
       gavelsIn.setValue(0);
       flaresIn.setValue(0);
       return;
     }
     AccessibilityInfo.announceForAccessibility(spokenNow.current);
+    if (!knocked.current && withHapticsNow.current !== false) {
+      knocked.current = true;
+      liveHaptics.knock();
+    }
     if (reduceMotion) {
       titleIn.setValue(1);
       gavelsIn.setValue(1);

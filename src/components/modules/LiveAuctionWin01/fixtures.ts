@@ -8,6 +8,8 @@ export const fixtures = {
   youWon: { winner: { key: "104|Jess|60", name: "Jess", amount: "$60.00", isYou: true } },
   // No hammer, or it has played.
   nothing: { winner: null },
+  /** The shopper won, with the phone's taps turned off in the Live Layer. */
+  youWonNoHaptics: { winner: { key: "104|Jess|60", name: "Jess", amount: "$60.00", isYou: true }, withHaptics: false },
   relabelled: {
     winner: { key: "104|Jane|45", name: "Jane", amount: "$45.00", isYou: false },
     wonLabel: "takes it home for",

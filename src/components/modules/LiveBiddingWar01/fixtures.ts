@@ -6,6 +6,8 @@ export const fixtures = {
   warStarts: { active: true },
   // No war, or this round's has played.
   quiet: { active: false },
+  /** The Live Layer turned the phone's taps off. */
+  noHaptics: { active: true, withHaptics: false },
   relabelled: { active: true, title: "PRICE WAR", subtitle: "GO GO GO!", announcement: "{title}! {subtitle}", titleColor: "#FFC107", subtitleColor: "colors.primary" },
   // Every word field cleared: each falls back to its default.
   wordsCleared: { active: true, title: "", subtitle: "", announcement: "" },

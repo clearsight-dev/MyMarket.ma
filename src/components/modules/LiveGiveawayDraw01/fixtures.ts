@@ -18,6 +18,8 @@ export const fixtures = {
   crowded: { draw: { winnerName: "Entrant 7", entrantNames: Array.from({ length: 500 }, (_, index) => `Entrant ${index}`) } },
   // Nothing drawn, or the screen hides it (the show isn't on air).
   nothing: { draw: null },
+  /** The shopper won, with the phone's taps turned off in the Live Layer. */
+  wonNoHaptics: { draw, isWinner: true, withHaptics: false },
   hidden: { visible: false, draw },
   noConfetti: { draw, showConfetti: false },
   relabelled: { draw, isWinner: false, selectingLabel: "Picking…", congratsLabel: "Well done", youWonLabel: "That's you!", wonLabel: "takes it home", confettiCount: 10 },

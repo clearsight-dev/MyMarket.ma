@@ -1,7 +1,8 @@
-import type { TColor, TText } from "@tiledev/types";
+import type { TBoolean, TColor, TText } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { liveHaptics } from "@tiledev/sdk-apptile-live-selling";
 import { useTheme, withAlpha } from "@/core/providers";
 import { CROWN_PICTURE, STARS_PICTURE } from "./artwork";
 import { Confetti } from "./Confetti";
@@ -39,6 +40,8 @@ export interface LiveAuctionWin01Props {
   initialColor?: TColor;
   /** The name and the amount under the disc. */
   captionColor?: TColor;
+  /** A success tap on the phone as it plays, for the shopper who won. */
+  withHaptics?: TBoolean;
 }
 
 const DEFAULTS = {
@@ -115,7 +118,8 @@ function useReduceMotion() {
  * screen clears it when it has played (`onDone`).
  *
  * Takes no touch, and a screen reader hears it once. Reduce motion: it shows still, without confetti.
- * No haptic knock (old Amore's had one): the app has no haptics module.
+ * A success tap on the phone as it plays, for the shopper who won only, once a win (old Amore's knock;
+ * decided 2026-10-06, Head of Engineering: "Draw + auction moments"; `withHaptics`, on by default).
  */
 export default function LiveAuctionWin01({
   winner = null,
@@ -127,6 +131,7 @@ export default function LiveAuctionWin01({
   discColor = "colors.background",
   initialColor = "colors.text",
   captionColor = "colors.background",
+  withHaptics = true,
 }: LiveAuctionWin01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -150,6 +155,10 @@ export default function LiveAuctionWin01({
   const spokenNow = useRef(spoken);
   spokenNow.current = spoken;
   const key = winner?.key ?? null;
+  const tapNow = useRef({ isYou: !!winner?.isYou, withHaptics });
+  tapNow.current = { isYou: !!winner?.isYou, withHaptics };
+  /** The win that has tapped: a Reduce Motion change mid-celebration replays the effect, not the tap. */
+  const tappedFor = useRef<string | null>(null);
 
   useEffect(() => {
     const all = [spin, discSize, crownSize, starsSize, wordsSize];
@@ -164,6 +173,10 @@ export default function LiveAuctionWin01({
       return;
     }
     AccessibilityInfo.announceForAccessibility(spokenNow.current);
+    if (tappedFor.current !== key && tapNow.current.isYou && tapNow.current.withHaptics !== false) {
+      tappedFor.current = key;
+      liveHaptics.success();
+    }
     if (reduceMotion) {
       [discSize, crownSize, starsSize, wordsSize].forEach((value) => value.setValue(1));
       crownDrop.setValue(0);
