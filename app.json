@@ -65,7 +65,16 @@
           "mode": "production",
           "appGroupName": "group.com.amorefashion.app.onesignal",
           "nseBundleIdentifier": "OneSignalNotificationServiceExtension",
-          "iPhoneDeploymentTarget": "15.1"
+          "iPhoneDeploymentTarget": "15.1",
+          "liveActivities": {
+            "widgetFilePath": "./node_modules/@tiledev/sdk-tile-notification/ios/TileLiveActivity.swift"
+          }
+        }
+      ],
+      [
+        "@tiledev/sdk-tile-notification",
+        {
+          "liveActivityImages": true
         }
       ],
       [

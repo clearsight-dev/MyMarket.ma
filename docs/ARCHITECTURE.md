@@ -1133,22 +1133,25 @@ Adding an app setting: read it in `src/` with a clamp, add it to `APP_GROUPS` in
 - Sentry: org `apptile-qv`, project `tile-mobile-apps`. The environment is `ambermarie-production` or `ambermarie-dev`, from the OTA channel, and every event is tagged `app: ambermarie`.
   - Neither of those separates the apps. Sentry groups issues by stack trace, so apps crashing in the same SDK frame share one issue. Only Amber's own project would separate them; that swap is the DSN plus the plugin's org/project.
 - LogRocket: `97heiy/tile-mobile`, the same id production Amber uses. Sessions are told apart by the customer traits.
-- OneSignal: `eef17a2d-…`, production Amber's own app.
+- OneSignal: `c98bb090-…`, Amore's app (`extra.push.oneSignalAppId`; this line said Amber's `eef17a2d-…`, copied from amber-v2, until 2026-10-06).
 
 **Native identity is production's.** `onesignal-expo-plugin` is set explicitly to what Apple already has registered for this bundle id:
-- app group `group.com.csambermarieandco.csambermarieandcoIOS.onesignal`;
+- app group `group.com.amorefashion.app.onesignal` (this line named Amber's group, copied from amber-v2, until 2026-10-06);
 - extension `OneSignalNotificationServiceExtension`;
 - APNs mode `production`.
 
 A new group or extension name would fail signing at App Store export. `expo config --type introspect` shows the same entitlements production signs with.
 
 **Plugins** (in `app.json`, in this order):
-1. `onesignal-expo-plugin`
-2. `@sentry/react-native/expo`
-3. `@logrocket/react-native`
-4. `./plugins/withLogRocketSPM`: forces LogRocket's SPM path, because its pod isn't on CocoaPods trunk. It also strips LogRocket's embed phase from the notification extension, which App Store Connect otherwise rejects with 90685/90205/90206. It must come after the two plugins above it.
-5. `expo-build-properties`: Android `minSdkVersion` 25, which LogRocket needs. This drops Android 7.0.
-6. `withPodsDeploymentTarget`
+1. `onesignal-expo-plugin`, with `liveActivities.widgetFilePath` on the notification SDK's widget (`TileLiveActivity.swift`)
+2. `@tiledev/sdk-tile-notification` with `liveActivityImages`: must come right after OneSignal's (the SDK's README). It gives the widget the App Group, `TileAppGroup` in its Info.plist, and its entry in `extra.eas.build.experimental.ios.appExtensions` for cloud builds
+3. `@sentry/react-native/expo`
+4. `@logrocket/react-native`
+5. `./plugins/withLogRocketSPM`: forces LogRocket's SPM path, because its pod isn't on CocoaPods trunk. It also strips LogRocket's embed phase from the notification extension, which App Store Connect otherwise rejects with 90685/90205/90206. It must come after the two plugins above it.
+6. `expo-build-properties`: Android `minSdkVersion` 25, which LogRocket needs. This drops Android 7.0.
+7. `withPodsDeploymentTarget`
+
+**iOS Live Activities** (set up 2026-10-06, Head of Engineering: "set it up"; the notification SDK's README, "Live Activities (iOS)"): the lock-screen and Dynamic Island card for a show, in the SDK's design, not OneSignal's placeholder. **Only the server starts one:** `onesignal.init({ liveActivities: true })` registers the phone's push-to-start token and nothing else, and the app never calls `startLiveActivity`. The backend starts a card through OneSignal (push-to-start, iOS 17.2+), and updates and ends it there (the REST API key stays server-side; OneSignal needs a .p8 APNs key). The first card asks "Allow Live Activities from Amore?". Before the first build with it, in the Apple Developer portal (Clearsight team): the App Group `group.com.amorefashion.app.onesignal` ticked on `com.amorefashion.app` (with Push), `com.amorefashion.app.OneSignalNotificationServiceExtension` and `com.amorefashion.app.OneSignalWidget`, the widget's App ID registered by hand (a cloud build's API key can't create it with its group: Amore's first TestFlight build failed on that target alone), then fresh profiles. The show's picture on the card needs `prepareLiveActivityImage(url)` called when the app learns of a show (not wired yet; a brand-gradient tile stands in). The test bundle `com.clearsight.amore.v2` has no entitlements, so none of this works on it.
 
 **OTA source maps.** `npm run ota:deploy` runs `tile ota deploy`, then `scripts/upload-ota-sourcemaps.mjs`. An OTA bundle has no native build to upload its maps, so without this every OTA crash arrives minified. The script needs:
 - `SENTRY_AUTH_TOKEN` (scopes `project:releases`, `org:read`) on the machine that deploys;
