@@ -104,7 +104,6 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
 - [ ] `WaitlistGrid01`
 
 ### Publish and ship
-- [ ] **Publish the three SDK fixes of 2026-10-08** (the 14-bug pass below; each committed and pushed to its `main`, dry-run clean), then pin them in amore-v2's package.json, check the installed `dist` matches, and run the six checks: `@tiledev/sdk-apptile-live-selling` **0.9.2** (a custom bid of the next bid; the room waits for the shopper's name; no stop-and-restart when the picture moves), `@tiledev/sdk-shopify` **0.10.1** (a price filter kept when another is applied), `@tiledev/sdk-tile-notification` **0.4.1** (no count on a first app open). Until then amore-v2 runs them from local builds copied into `node_modules` (platform doc, "Testing an unpublished SDK").
 - [ ] **Recreate Amber from amore-v2** (ARCHITECTURE "Order of work"): a plain copy, then its Live Layer updated (Amber's look and store), once amore-v2's device checks below pass (decided 2026-10-06, Head of Engineering: "After the device checks"). amber-v2 isn't patched by hand meanwhile.
 
 ### Verify on a device (the web preview can't show these)
@@ -481,3 +480,4 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
 
 ### 2026-10-07 to 2026-10-08
 - [x] **Fourteen bugs from the device pass fixed** (2026-10-08; the device checks are in "Verify on a device", the SDK releases in "Publish and ship"). Decided by the Head of Engineering the same day: a prize is a stamped line only ("Stamp only"); the Cart's summary counts a pre-order line at $0 while the line keeps its words ("Keep as is"), which closes the 2026-10-05 "Due today" question; the product photo starts below the notch ("Just below the notch"); a first app open shows no notification count ("if key doesn't exist then show no badge"). Root causes and fixes are in ARCHITECTURE beside each screen, and three phone-only traps in the platform doc. The six checks pass (jest 1,793); sdk-apptile-live-selling 233 tests, sdk-shopify 567 checks, sdk-tile-notification 133 checks.
+- [x] **The three SDK fixes published and pinned** (2026-10-08): `@tiledev/sdk-apptile-live-selling` 0.9.2 (`7ca817f`), `@tiledev/sdk-shopify` 0.10.1 (`35c50a5`), `@tiledev/sdk-tile-notification` 0.4.1 (`62deb54`). The published `dist` folders match the builds amore-v2 was tested on; the six checks pass on them (jest 1,793).
