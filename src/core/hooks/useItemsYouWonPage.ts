@@ -9,15 +9,6 @@ import { useSignIn } from "./useSignIn";
 const COPY = { checkoutFailed: "Could not start checkout. Please try again." };
 
 /**
- * The variants the shopper won as giveaway prizes (the wins ledger: sdk-apptile-live-selling's
- * `useAuctionWins().giveawayVariantIds`, a new set only when the wins change), so the Cart tab shows
- * such a line as a prize even when the host put it straight into the shopping cart.
- */
-export function useGiveawayVariantIds(): ReadonlySet<string> {
-  return useAuctionWins<Product>().giveawayVariantIds;
-}
-
-/**
  * Everything the Items You Won tab wires: the auction lots and giveaway prizes the shopper won and
  * hasn't paid for (sdk-apptile-live-selling's `useAuctionWins`, from every show: 0.9, production's
  * DEL-2569), and their checkout.

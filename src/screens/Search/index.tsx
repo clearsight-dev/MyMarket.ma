@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
   ProductGrid01,
@@ -80,6 +81,7 @@ export default function Search() {
   const categories = useLLGroup(["search", "tile7"], CATEGORIES);
   const recommended = useLLGroup(["search", "tile8"], RECOMMENDED, commonButtons.productRecommendations);
   const search = useSearchPage({ recommendedCollection: recommended.collectionHandle });
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -102,7 +104,7 @@ export default function Search() {
         {...search.prompt}
         visible={search.prompt.visible && !!categories.hide && !!recommended.hide}
       />
-      <ProductGrid01 llPath="search.tile3" {...grid} {...search.grid}>
+      <ProductGrid01 llPath="search.tile3" {...grid} {...search.grid} bottomInset={insets.bottom}>
         <SearchResultsHeader01 llPath="search.tile4" {...results} {...search.results} />
         <EmptyState01
           llPath="search.tile5"

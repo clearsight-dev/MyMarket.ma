@@ -123,49 +123,56 @@ export default function Live() {
   return (
     <View style={styles.root}>
       {page.lightStatusBar && <StatusBar barStyle="light-content" />}
-      {/* The show fills the screen; the header sits over it. */}
+      {/* The show fills the screen; the header sits over it. Always here, so its video view is the same one
+          when Android's window opens and closes. */}
       <LivePlayer01 llPath="live.tile1" {...player} {...page.player} />
-      {/* Reactions rise over the picture, under every control. */}
-      <LiveReactions01 llPath="live.tile6" {...reactions} {...page.chat.reactions} />
-      {/* With the comment box's keyboard up, a tap on the video puts it away (iOS has no key for that). */}
-      {page.chat.keyboardUp && <Pressable accessible={false} onPress={Keyboard.dismiss} style={StyleSheet.absoluteFill} />}
-      <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top }]}>
-        <LiveHeader01 llPath="live.tile2" {...header} {...page.header} />
-        <LiveProductCard01 llPath="live.tile10" {...productCard} {...shop.productCard} {...auction.productCard} />
-        {/* Under the product card (old Amore's): the poll chip on the right, the giveaway pill against the left edge. */}
-        <LivePollButton01 llPath="live.tile19" {...pollButton} {...giveawaysAndPolls.pollButton} />
-        <LiveGiveawayButton01 llPath="live.tile17" {...giveawayButton} {...giveawaysAndPolls.giveawayButton} />
-      </View>
-      {/* The bottom group rises with the comment box's keyboard (only that one: another page's or sheet's
-          keyboard left it stuck up), by what it covers less the safe area already kept clear. */}
-      <KeyboardAvoidingView
-        enabled={page.chat.typing}
-        behavior="padding"
-        keyboardVerticalOffset={-insets.bottom}
-        pointerEvents="box-none"
-        style={styles.bottom}
-      >
-        <View pointerEvents="box-none" style={[styles.bottomGroup, { paddingBottom: insets.bottom + 8 }]}>
-          <LiveSoldChips01 llPath="live.tile12" {...soldChips} {...shop.soldChips} />
-          <LiveCartChips01 llPath="live.tile13" {...cartChips} {...shop.cartChips} />
-          <LivePinnedComment01 llPath="live.tile7" {...pinnedComment} {...page.chat.pinnedComment} />
-          <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} />
-          {/* The bar along the bottom: the comment box takes the room the buttons leave. */}
-          <View pointerEvents="box-none" style={styles.bar}>
-            <LiveShopButton01 llPath="live.tile11" {...shopButton} {...shop.shopButton} {...auction.shopButton} bottomInset={insets.bottom} />
-            <LiveCommentBox01 llPath="live.tile4" {...commentBox} {...page.chat.commentBox} />
-            <LiveReactionButton01 llPath="live.tile5" {...reactionButton} {...page.chat.reactionButton} />
-          </View>
-          {/* Under the comment box while bidding is open (old Amore's): the bid and the clock, then the slide. */}
-          <LiveBidBar01 llPath="live.tile23" {...bidBar} {...auction.bidBar} />
+      {/* Android's picture-in-picture window: only the player, so no sheet (each a window of its own) covers
+          the video in it. Every hook above stays, so an open poll comes back with the screen. */}
+      {page.inSystemWindow ? null : (
+        <>
+        {/* Reactions rise over the picture, under every control. */}
+        <LiveReactions01 llPath="live.tile6" {...reactions} {...page.chat.reactions} />
+        {/* With the comment box's keyboard up, a tap on the video puts it away (iOS has no key for that). */}
+        {page.chat.keyboardUp && <Pressable accessible={false} onPress={Keyboard.dismiss} style={StyleSheet.absoluteFill} />}
+        <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top }]}>
+          <LiveHeader01 llPath="live.tile2" {...header} {...page.header} />
+          <LiveProductCard01 llPath="live.tile10" {...productCard} {...shop.productCard} {...auction.productCard} />
+          {/* Under the product card (old Amore's): the poll chip on the right, the giveaway pill against the left edge. */}
+          <LivePollButton01 llPath="live.tile19" {...pollButton} {...giveawaysAndPolls.pollButton} />
+          <LiveGiveawayButton01 llPath="live.tile17" {...giveawayButton} {...giveawaysAndPolls.giveawayButton} />
         </View>
-      </KeyboardAvoidingView>
-      {/* An auction's moments, over the video and taking no touches: the final seconds, the bidding war, the winner. */}
-      <LiveFinalCountdown01 llPath="live.tile24" {...finalCountdown} {...auction.finalCountdown} />
-      <LiveBiddingWar01 llPath="live.tile25" {...biddingWar} {...auction.biddingWar} />
-      <LiveAuctionWin01 llPath="live.tile26" {...auctionWin} {...auction.win} />
-      {/* The giveaway's draw, over everything and taking no touches. */}
-      <LiveGiveawayDraw01 llPath="live.tile18" {...giveawayDraw} {...giveawaysAndPolls.giveawayDraw} />
+        {/* The bottom group rises with the comment box's keyboard (only that one: another page's or sheet's
+            keyboard left it stuck up), by what it covers less the safe area already kept clear. */}
+        <KeyboardAvoidingView
+          enabled={page.chat.typing}
+          behavior="padding"
+          keyboardVerticalOffset={-insets.bottom}
+          pointerEvents="box-none"
+          style={styles.bottom}
+        >
+          <View pointerEvents="box-none" style={[styles.bottomGroup, { paddingBottom: insets.bottom + 8 }]}>
+            <LiveSoldChips01 llPath="live.tile12" {...soldChips} {...shop.soldChips} />
+            <LiveCartChips01 llPath="live.tile13" {...cartChips} {...shop.cartChips} />
+            <LivePinnedComment01 llPath="live.tile7" {...pinnedComment} {...page.chat.pinnedComment} />
+            <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} />
+            {/* The bar along the bottom: the comment box takes the room the buttons leave. */}
+            <View pointerEvents="box-none" style={styles.bar}>
+              <LiveShopButton01 llPath="live.tile11" {...shopButton} {...shop.shopButton} {...auction.shopButton} bottomInset={insets.bottom} />
+              <LiveCommentBox01 llPath="live.tile4" {...commentBox} {...page.chat.commentBox} />
+              <LiveReactionButton01 llPath="live.tile5" {...reactionButton} {...page.chat.reactionButton} />
+            </View>
+            {/* Under the comment box while bidding is open (old Amore's): the bid and the clock, then the slide. */}
+            <LiveBidBar01 llPath="live.tile23" {...bidBar} {...auction.bidBar} />
+          </View>
+        </KeyboardAvoidingView>
+        {/* An auction's moments, over the video and taking no touches: the final seconds, the bidding war, the winner. */}
+        <LiveFinalCountdown01 llPath="live.tile24" {...finalCountdown} {...auction.finalCountdown} />
+        <LiveBiddingWar01 llPath="live.tile25" {...biddingWar} {...auction.biddingWar} />
+        <LiveAuctionWin01 llPath="live.tile26" {...auctionWin} {...auction.win} />
+        {/* The giveaway's draw, over everything and taking no touches. */}
+        <LiveGiveawayDraw01 llPath="live.tile18" {...giveawayDraw} {...giveawaysAndPolls.giveawayDraw} />
+        </>
+      )}
     </View>
   );
 }

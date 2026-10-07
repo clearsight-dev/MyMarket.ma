@@ -242,8 +242,10 @@ function CustomBidSheet({
   const amount = picked ?? Number(typed);
   const valid = Number.isFinite(amount) && amount > 0;
   const overCap = valid && ceiling !== null && amount > ceiling;
-  const outbid = hasAmount && valid && !overCap && amount <= nextBid && amount > nextBidWhenEntered.current;
-  const canBid = !isLeading && valid && amount > nextBid && !overCap && msLeft > 0;
+  // The next bid itself stands, as the slide bids it (fixed 2026-10-08: the sheet wanted more than it, so the
+  // slide's own amount couldn't be typed). Outbid: the room moved past an amount that was enough when typed.
+  const outbid = hasAmount && valid && !overCap && amount < nextBid && amount >= nextBidWhenEntered.current;
+  const canBid = !isLeading && valid && amount >= nextBid && !overCap && msLeft > 0;
 
   const verdict = (() => {
     if (overCap && ceiling !== null) return `${words.overCapLabel} ${money(ceiling)}`;
@@ -321,7 +323,8 @@ function CustomBidSheet({
         placeholderTextColor={ink}
         keyboardType="decimal-pad"
         autoFocus={Platform.OS !== "web"}
-        returnKeyType="done"
+        // No returnKeyType: on iOS a "done" key over a decimal pad makes React Native add a stock "Done"
+        // toolbar above the keyboard, which broke the sheet (fixed 2026-10-08). The Bid button stays in view.
         onSubmitEditing={bid}
         style={[styles.input, { borderColor: ink, color: ink }, text("body", { size: 18 })]}
       />

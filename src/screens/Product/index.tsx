@@ -187,8 +187,10 @@ export default function Product() {
     <View style={[styles.root, { backgroundColor: getThemeValue("colors.background") }]}>
       <ScrollView
         style={styles.flex}
-        // The media runs to the top edge, under the status bar and the pinned controls.
-        contentContainerStyle={styles.scrollBody}
+        // The media starts just below the notch and status bar (decided 2026-10-08, Head of Engineering: "Just
+        // below the notch"; from 2026-10-02 it ran under them, which read as the notch covering the photo).
+        // The pinned controls stay where they were.
+        contentContainerStyle={[styles.scrollBody, { paddingTop: insets.top }]}
         showsVerticalScrollIndicator={false}
       >
         <ProductMediaSlider01

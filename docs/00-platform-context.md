@@ -278,6 +278,13 @@ The web preview stubs these packages, so it can't catch them. Check on a device 
   - `takeScreenshot` paths must stay inside the run's output folder: `../shots/x` fails.
   - Maestro can't pinch.
 
+### Three layout and keyboard traps that only show on a phone (2026-10-08)
+
+The web preview doesn't show any of these. All three were found on Amore's phones and fixed the same day.
+- **No `returnKeyType` on a number or decimal pad.** On iOS, React Native adds its own toolbar with a "Done" button above a number or decimal pad whenever `returnKeyType` is set (`RCTTextInputComponentView`'s default accessory view). The bar sits over the sheet and pushes it out of place: the custom bid and store credit sheets. Leave `returnKeyType` off; the sheet's own button submits, and `onSubmitEditing` can stay.
+- **No `top: "50%"` with a negative margin on an absolutely placed view.** Yoga on the phone resolves the percentage against the parent's content box (errata), not the padded box the web uses, so a close button centred that way sat above its sheet on Android (the waitlist's "Success!" sheet; the same style was in four other headers). Leave the vertical inset off and let the header's `justifyContent: "center"` place it (Yoga places an absolute child with no inset by its parent's alignment), or give it a fixed `top`.
+- **Android draws edge to edge** (Expo SDK 54, React Native 0.81): the app runs under the navigation bar at the bottom, not above it. A screen whose content reaches the bottom (a scrolling grid, a web view) pads by `useSafeAreaInsets().bottom`; a tab screen is covered by the tab bar already. Missed on Collection, Search and Checkout.
+
 ### Keychain keys: letters, digits, `.`, `-` and `_` only
 
 expo-secure-store throws on any other character in a key ("Invalid key provided to SecureStore"). sdk-shopify's first auth build kept the password token under its old AsyncStorage key, `shopify:customer-token:v1`, and the colons failed the session restore on the iPhone's first launch (2026-10-02). The unit tests passed because their fake storage took any key.

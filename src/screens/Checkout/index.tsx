@@ -1,5 +1,6 @@
 import { useRoute, type RouteProp } from "@react-navigation/native";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CheckoutWebView01,
   SettingsHeader01,
@@ -34,9 +35,13 @@ export default function Checkout() {
   const page = useCheckoutPage(params);
   const header = useLLGroup(["checkout", "tile1"], HEADER);
   const checkout = useLLGroup(["checkout", "tile2"], CHECKOUT);
+  // Android draws edge to edge (Expo SDK 54): Shopify's Pay now sat under the navigation bar (fixed
+  // 2026-10-08). iOS's web view keeps its own content clear of the home indicator.
+  const insets = useSafeAreaInsets();
+  const androidBottom = Platform.OS === "android" ? insets.bottom : 0;
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.root, { backgroundColor: theme.colors.background, paddingBottom: androidBottom }]}>
       <SettingsHeader01 llPath="checkout.tile1" {...header} {...page.header} />
       <CheckoutWebView01 llPath="checkout.tile2" {...checkout} {...page.webView} />
     </View>

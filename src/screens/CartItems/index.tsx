@@ -14,7 +14,6 @@ import {
   type EmptyState01Props,
 } from "@/components/modules";
 import { useCartPage } from "@/core/hooks/useCartPage";
-import { useGiveawayVariantIds } from "@/core/hooks/useItemsYouWonPage";
 import { useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`cartItems.tile<N>`).
@@ -47,8 +46,7 @@ export default function CartItems() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const { expired } = useRoute<CartItemsRoute>().params ?? {};
-  const giveawayVariantIds = useGiveawayVariantIds();
-  const page = useCartPage({ expired, giveawayVariantIds });
+  const page = useCartPage({ expired });
   const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
   const lines = useLLGroup(["cartItems", "tile2"], LINES);
   const note = useLLGroup(["cartItems", "tile3"], NOTE);

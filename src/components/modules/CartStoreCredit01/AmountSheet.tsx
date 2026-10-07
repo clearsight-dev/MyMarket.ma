@@ -200,7 +200,9 @@ export function AmountSheet({
                     onSubmitEditing={apply}
                     editable={!applying}
                     keyboardType="decimal-pad"
-                    returnKeyType="done"
+                    // No returnKeyType: on iOS a "done" key over a decimal pad makes React Native add a
+                    // stock "Done" toolbar above the keyboard, which broke the sheet (fixed 2026-10-08).
+                    // Apply stays in view above the keyboard.
                     placeholder="0.00"
                     placeholderTextColor={getThemeValue("colors.control")}
                     accessibilityLabel={fieldLabel}

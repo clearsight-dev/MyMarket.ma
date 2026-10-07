@@ -153,7 +153,7 @@ const DEFAULTS = {
   veryHighChanceLabel: "Very high chance of winning",
   goodChanceLabel: "Good chance of winning",
   mediumChanceLabel: "Medium chance of winning",
-  tooLowLabel: "Oops! You need to bid higher than the next bid",
+  tooLowLabel: "Oops! Your bid must be at least the next bid",
   termsTitle: "Terms of Service (Bidding Rules)",
   termsText: [
     "By participating in any {shopName} Auction Event — including Live Shows, Online Auctions, and In-App Auctions — you agree to the following terms. All auction items are **final sale**. This policy protects the integrity of the bidding process and ensures a fair experience for all participants. Charity donations tied to auction events will be submitted following the completion of the event and are finalized once checkout is completed.",
@@ -170,7 +170,7 @@ const DEFAULTS = {
   confirmVariantLabel: "Confirm and bid",
   unavailableLabel: "That combination is unavailable",
   infoAccessibilityLabel: "{highestBidLabel} {amount}. Next bid {nextBid}. {timeLeft} left",
-  customAccessibilityLabel: "Enter a custom bid above {amount}",
+  customAccessibilityLabel: "Enter a custom bid of {amount} or more",
   slideAccessibilityLabel: "Slide to bid {amount}",
   closeLabel: "Close",
   termsCloseLabel: "Close without accepting",
@@ -357,8 +357,8 @@ export default function LiveBidBar01({
   const clockStopped = msLeft <= 0;
   // The slide bids the next bid itself, so it is over the ceiling only once the next bid is past it.
   const overCap = ceiling !== null && next > ceiling;
-  // A custom bid must beat the next bid and stay at or under the ceiling: at the ceiling there is no room.
-  const noCustomRoom = ceiling !== null && next >= ceiling;
+  // A custom bid is at least the next bid and at most the ceiling: only a next bid past the ceiling leaves no room.
+  const noCustomRoom = ceiling !== null && next > ceiling;
   const locked = clockStopped || busy === true || overCap || isLeading === true;
 
   // ─── The bid on its way to the screen ─────────────────────────────────────────────────────────

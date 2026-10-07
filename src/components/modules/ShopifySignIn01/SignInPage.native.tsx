@@ -139,8 +139,8 @@ const styles = StyleSheet.create({
   close: {
     position: "absolute",
     right: 16,
-    top: "50%",
-    marginTop: -16,
+    // Centred by the header (justifyContent: "center"). It was `top: "50%"` with a negative margin, which on
+    // a phone resolved against the header's inner height and put the button above the sheet (fixed 2026-10-08).
     width: 32,
     height: 32,
     alignItems: "center",

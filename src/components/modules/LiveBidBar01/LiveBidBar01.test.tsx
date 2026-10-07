@@ -7,7 +7,7 @@ import { typedAmount } from "./BidSheets";
 import LiveBidBar01, { clockWords } from "./index";
 
 const slide = (amount = "$50.00") => screen.getByRole("button", { name: `Slide to bid ${amount}` });
-const custom = (amount = "$50.00") => screen.getByRole("button", { name: `Enter a custom bid above ${amount}` });
+const custom = (amount = "$50.00") => screen.getByRole("button", { name: `Enter a custom bid of ${amount} or more` });
 /** A double tap on the slide with a screen reader: its "activate" action. */
 const activate = (element: HostElement) => fireEvent(element, "accessibilityAction", { nativeEvent: { actionName: "activate" } });
 const wait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -70,12 +70,15 @@ describe("LiveBidBar01", () => {
     expect(screen.queryByText("Custom")).not.toBeOnTheScreen();
   });
 
-  test("at the ceiling: the slide still bids it (a bid of exactly the ceiling stands), but there is no room for a custom one", async () => {
+  test("at the ceiling: the slide bids it (a bid of exactly the ceiling stands), and so can a custom bid of exactly it", async () => {
     const onBid = jest.fn();
+    const user = userEvent.setup();
     await renderTile(<LiveBidBar01 {...fixtures.atTheCeiling} onBid={onBid} />);
-    expect(screen.queryByText("Custom")).not.toBeOnTheScreen();
     await activate(slide("$100.00"));
     expect(onBid).toHaveBeenCalledWith(100);
+    await user.press(custom("$100.00"));
+    await fireEvent.changeText(screen.getByLabelText("Place a Custom Bid"), "100");
+    expect(screen.getByRole("button", { name: "Bid $100.00" })).not.toHaveProp("accessibilityState", { disabled: true });
   });
 
   test("a bidding war: the clock turns red with a '+', and the time a late bid added lands on it", async () => {
@@ -114,8 +117,12 @@ describe("LiveBidBar01", () => {
     for (const pick of ["$25.00", "$40.00", "$80.00", "$120.00"]) expect(screen.getByRole("button", { name: `Bid ${pick}` })).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("Place a Custom Bid"), "30");
     expect(screen.getByText("Good chance of winning")).toBeOnTheScreen();
+    // The next bid itself, as the slide bids it (it was refused before 2026-10-08).
+    await fireEvent.changeText(screen.getByLabelText("Place a Custom Bid"), "20");
+    expect(screen.getByText("Medium chance of winning")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Bid $20.00" })).not.toHaveProp("accessibilityState", { disabled: true });
     await fireEvent.changeText(screen.getByLabelText("Place a Custom Bid"), "10");
-    expect(screen.getByText("Oops! You need to bid higher than the next bid")).toBeOnTheScreen();
+    expect(screen.getByText("Oops! Your bid must be at least the next bid")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Bid $10.00" })).toHaveProp("accessibilityState", { disabled: true });
     await user.press(screen.getByRole("button", { name: "Bid $80.00" }));
     expect(screen.getByText("Very high chance of winning")).toBeOnTheScreen();

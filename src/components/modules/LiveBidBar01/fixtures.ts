@@ -56,7 +56,7 @@ export const fixtures = {
   leading: { highestBid: 50, nextBid: 55, isLeading: true, closesAt: inAMinute() },
   // The next bid is past the host's ceiling: no slide, the ceiling in words, no Custom.
   pastTheCeiling: { highestBid: 100, nextBid: 105, bidCap: 100, closesAt: inAMinute() },
-  // The next bid is the ceiling itself: the slide still bids it, but no custom amount can.
+  // The next bid is the ceiling itself: the slide bids it, and so can a custom bid of exactly it.
   atTheCeiling: { highestBid: 95, nextBid: 100, bidCap: 100, closesAt: inAMinute() },
   biddingWar: { highestBid: 80, nextBid: 85, extended: true, extendedSeconds: 30, closesAt: inAMinute() },
   // The clock has run out and the host hasn't closed the round: dimmed, no bid.

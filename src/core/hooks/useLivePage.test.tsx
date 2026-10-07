@@ -237,6 +237,25 @@ describe("putting the app away (phase 6: the phone's own floating window)", () =
     }
   });
 
+  // Fixed 2026-10-08: Android's window is the whole app shrunk, and the screen's sheets (a poll, the shop) are
+  // windows of their own that rode the shrink over the video. In the window the screen draws only the player.
+  test("Android's window has the picture: the screen draws only the player; iOS's window, and the bubble, change nothing", async () => {
+    const platform = jest.requireActual<typeof import("react-native")>("react-native").Platform;
+    const before = platform.OS;
+    try {
+      platform.OS = "android";
+      setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "system", viewerCount: 5 });
+      expect((await renderHook(() => useLivePage())).result.current.inSystemWindow).toBe(true);
+      setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "inapp", viewerCount: 5 });
+      expect((await renderHook(() => useLivePage())).result.current.inSystemWindow).toBe(false);
+      platform.OS = "ios";
+      setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "system", viewerCount: 5 });
+      expect((await renderHook(() => useLivePage())).result.current.inSystemWindow).toBe(false);
+    } finally {
+      platform.OS = before;
+    }
+  });
+
   test("under the variant page the show still plays here, so it goes to the window too; under the Cart it doesn't", async () => {
     mockFocused = false;
     mockNavState = { index: 1, routes: [{ key: "Live-1", name: "Live" }, { key: "VariantSelector-1", name: "VariantSelector" }] };

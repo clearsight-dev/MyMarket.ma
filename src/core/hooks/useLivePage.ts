@@ -254,6 +254,14 @@ export function useLivePage() {
 
   return {
     /** The screen is on show (or under a sheet), over the dark video: light status bar text. */
+    /**
+     * Android's own picture-in-picture window is up. It shrinks the whole app, and every sheet on the Live
+     * screen (poll, giveaway, shop, custom bid, name, reactions) is a window of its own above the app, so it
+     * rode the shrink and covered the video (fixed 2026-10-08; Freckled Poppy hides its sheets the same way).
+     * The screen then draws only the player; the sheets' open state is the hooks', so they come back. iOS's
+     * window shows the video alone.
+     */
+    inSystemWindow: Platform.OS === "android" && session.pipMode === "system",
     lightStatusBar: onScreen,
     player: {
       status,

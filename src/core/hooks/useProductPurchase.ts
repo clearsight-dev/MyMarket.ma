@@ -8,10 +8,12 @@ import {
   type ProductPage,
   type PurchaseMode,
 } from "@tiledev/sdk-shopify";
+import { isGiveawayPrizeLine } from "@tiledev/sdk-apptile-live-selling";
 import { useEffect, useState } from "react";
 import type { ProductPageBottomBar01Props } from "@/components/modules";
 import { DefaultEvents, waitlistParams } from "@tiledev/sdk-analytics-core";
 import { useVariantHeldOut } from "@/core/cartHold";
+import { GIVEAWAY_PRIZE_KEY } from "@/core/liveSelling";
 import { showToast, useAnalytics } from "@/core/providers";
 import { useSignIn } from "./useSignIn";
 
@@ -110,9 +112,15 @@ export function useProductPurchase(
   // would be wrong for the shopper holding the last one. Same rule as the refusal: `canAddMore`.
   const mode = purchaseModeFor({ status, variant, canAddMore: productPage.cart.canAddMore, heldInOtherCarts });
   const preorderPlan = preorderPlanFor(variant, { blocked: status === "blocked" });
-  // The size's lines the stepper counts and lowers: for a pre-order, only those bought on a plan.
+  // The size's lines the stepper counts and lowers: for a pre-order, only those bought on a plan; never a
+  // giveaway prize (fixed 2026-10-08: − could lower the prize, and its unit was counted as bought).
   const sizeLines =
-    cart?.lines.filter((line) => line.merchandise.id === variant?.id && (!preorderPlan || !!line.sellingPlanId)) ?? [];
+    cart?.lines.filter(
+      (line) =>
+        line.merchandise.id === variant?.id &&
+        (!preorderPlan || !!line.sellingPlanId) &&
+        !isGiveawayPrizeLine(line, { keys: [GIVEAWAY_PRIZE_KEY] }),
+    ) ?? [];
   const price = formatMoney(selection.price.price);
 
   function addToWaitlist() {
@@ -161,7 +169,8 @@ export function useProductPurchase(
     price,
     bottomBar: {
       mode: BAR_MODE[mode],
-      inCartCount: preorderPlan ? sizeLines.reduce((units, line) => units + line.quantity, 0) : productPage.cart.inCart,
+      // The stepper's own lines (a prize isn't one), in every mode.
+      inCartCount: sizeLines.reduce((units, line) => units + line.quantity, 0),
       updating,
       price,
       compareAtPrice: selection.price.compareAtPrice ? formatMoney(selection.price.compareAtPrice) : null,

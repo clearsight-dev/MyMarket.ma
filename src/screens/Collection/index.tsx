@@ -1,5 +1,6 @@
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CollectionHeader01,
   ProductGrid01,
@@ -36,13 +37,14 @@ export default function Collection() {
   const grid = useLLGroup(["collection", "tile2"], GRID, commonButtons.productCards);
   const heading = useLLGroup(["collection", "tile3"], HEADING);
   const page = useCollectionPage(handle);
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <SettingsHeader01 llPath="collection.tile1" {...header} {...page.headerBar} />
       {/* The grid is the scroller (FlashList): it pages and refreshes itself. The sort and filter
           buttons scroll with it, as its child. */}
-      <ProductGrid01 llPath="collection.tile2" {...grid} {...page.grid}>
+      <ProductGrid01 llPath="collection.tile2" {...grid} {...page.grid} bottomInset={insets.bottom}>
         <CollectionHeader01 llPath="collection.tile3" {...heading} {...page.heading} />
       </ProductGrid01>
     </View>

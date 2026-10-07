@@ -93,6 +93,12 @@ export interface ProductGrid01Props {
   onEndReached?: () => void;
   /** Pull to refresh. */
   onRefresh?: () => void;
+  /**
+   * The screen's bottom safe-area inset, for a page with no tab bar under the grid (Collection, Search): the
+   * grid leaves it under the last row, so Android's navigation bar doesn't cover it (edge-to-edge since Expo
+   * SDK 54; fixed 2026-10-08). 0 on a tab, whose bar already does.
+   */
+  bottomInset?: number;
   refreshing?: boolean;
   /**
    * Tiles that scroll above the grid (Home's live rail, a collection's heading). The grid is the
@@ -127,6 +133,8 @@ function iconOrDefault(name: string | undefined, fallback: IconName): IconName {
   return typeof name === "string" && name in Ionicons.glyphMap ? (name as IconName) : fallback;
 }
 
+/** The most `bottomInset` taken: a gesture bar is ~24, three buttons ~48; a bad value can't push the grid away. */
+const MAX_BOTTOM_INSET = 200;
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
@@ -424,6 +432,7 @@ export default function ProductGrid01({
   onRetry,
   onEndReached,
   onRefresh,
+  bottomInset = 0,
   refreshing = false,
   children,
 }: ProductGrid01Props) {
@@ -593,6 +602,7 @@ export default function ProductGrid01({
           />
         ) : null
       }
+      contentContainerStyle={{ paddingBottom: clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0) }}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       refreshControl={

@@ -11,6 +11,7 @@ import {
   withinCeiling,
   type Cart,
   type CartLine,
+  type Money,
 } from "@tiledev/sdk-shopify";
 import { useCallback, useRef, useState } from "react";
 import { cartHasShows, checkoutParams, DefaultEvents, streamCheckoutParams } from "@tiledev/sdk-analytics-core";
@@ -22,11 +23,13 @@ import { useStartCheckout } from "./useStartCheckout";
 import { useStoreCreditOnCart } from "./useStoreCreditOnCart";
 
 /**
- * A line stamped with Amore's prize key (`_isGiveawayItem` only: the SDK's default reads both spellings),
- * or a prize in the wins ledger: it stays one, whatever its price says (production's B9).
+ * A line stamped with Amore's prize key (`_isGiveawayItem` only: the SDK's default reads both spellings):
+ * it stays one, whatever its price says (production's B9). **The stamp alone** (decided 2026-10-08, Head of
+ * Engineering: "Stamp only"): until then a line whose variant was in the wins ledger was a prize too, and a
+ * giveaway win often names no variant, so the SDK took the product's first one for it, and a shopper who
+ * then bought another size of that product saw it as a prize.
  */
-const isGiveawayLine = (line: CartLine, giveawayVariantIds: ReadonlySet<string>) =>
-  isGiveawayPrizeLine(line, { keys: [GIVEAWAY_PRIZE_KEY] }) || giveawayVariantIds.has(line.merchandise.id);
+const isGiveawayLine = (line: CartLine) => isGiveawayPrizeLine(line, { keys: [GIVEAWAY_PRIZE_KEY] });
 
 /**
  * Everything the Cart tab wires: the lines, the order note, store credit, the summary and checkout.
@@ -44,7 +47,7 @@ const isGiveawayLine = (line: CartLine, giveawayVariantIds: ReadonlySet<string>)
  *   full price struck through once the store has repriced it, and the real price if it hasn't (the stamp
  *   proves a prize, never a price). A $0 line is no longer one by price alone (production's B9, which
  *   caught a line a 100% code had zeroed). Both checks and the price are sdk-apptile-live-selling's
- *   (`isGiveawayPrizeLine`, `prizeLinePrice`, `useAuctionWins().giveawayVariantIds`).
+ *   (`isGiveawayPrizeLine`, `prizeLinePrice`).
  * - **When a reservation runs out** the cart is read again at 1, 30, 60, 90, 120 and 150 seconds, as
  *   production, so the swept line goes: sdk-apptile-cart-hold's `useRefreshAfterHoldExpiry` (SDK move 6,
  *   2026-10-06).
@@ -59,14 +62,13 @@ const isGiveawayLine = (line: CartLine, giveawayVariantIds: ReadonlySet<string>)
  *   here with `expired`).
  * - `viewCart` on every visit. The "Expired items in your cart" dialog opens from the route's `expired`.
  */
-export function useCartPage(options: { expired?: boolean; giveawayVariantIds?: ReadonlySet<string> } = {}) {
+export function useCartPage(options: { expired?: boolean } = {}) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const analytics = useAnalytics();
   const { cart, loading, addLine, updateLine, removeLine, updateNote, refresh } = useCart();
   const storeCredit = useStoreCreditOnCart(cart);
   const startCheckout = useStartCheckout();
   const appDiscountCode = useLL<string>(["settings", "cart", "appDiscountCode"]);
-  const giveawayVariantIds = options.giveawayVariantIds ?? NO_GIVEAWAYS;
   const [busyLineIds, setBusyLineIds] = useState<ReadonlySet<string>>(NO_LINES);
   const noteSaving = useRef<Promise<boolean> | null>(null);
 
@@ -156,6 +158,12 @@ export function useCartPage(options: { expired?: boolean; giveawayVariantIds?: R
   const total = cart?.cost.totalAmount;
   const taxed = Number(cart?.cost.totalTaxAmount?.amount ?? 0) > 0;
   const discountAmount = subtotal && total && !taxed ? Number(subtotal.amount) - Number(total.amount) : 0;
+  // The summary counts what checkout charges now: a pre-order (Pre-authorize) line is charged nothing until
+  // it ships, so a cart of only those shows $0.00 (decided 2026-10-08, Head of Engineering: "its amount
+  // should show 0 ... as they are charged 0 at that moment"). Shopify's subtotal and total count it in full.
+  const deferred = amountChargedWhenShipped(cart);
+  const subtotalNow = lessDeferred(subtotal, deferred);
+  const totalNow = lessDeferred(total, deferred);
   const appliedCodes = (cart?.discountCodes ?? []).filter((entry) => entry.applicable).map((entry) => entry.code);
 
   return {
@@ -165,7 +173,7 @@ export function useCartPage(options: { expired?: boolean; giveawayVariantIds?: R
       hidden: !loading && lines.length === 0,
       loading: loading && lines.length === 0,
       items: lines.map((line) => {
-        const giveaway = isGiveawayLine(line, giveawayVariantIds);
+        const giveaway = isGiveawayLine(line);
         const preOrder = !!line.sellingPlanId;
         // What checkout takes for the line now and what is charged when it ships (the SDK's, for the
         // whole line); unknown on a cart read before the SDK asked for them.
@@ -203,10 +211,10 @@ export function useCartPage(options: { expired?: boolean; giveawayVariantIds?: R
     storeCredit,
     summary: {
       hidden: lines.length === 0,
-      subtotal: subtotal ? formatMoney(subtotal) : "",
+      subtotal: subtotalNow ? formatMoney(subtotalNow) : "",
       discount: discountAmount > 0.004 && subtotal ? formatMoney({ amount: discountAmount.toFixed(2), currencyCode: subtotal.currencyCode }) : null,
       discountCodes: appliedCodes,
-      total: total ? formatMoney(total) : undefined,
+      total: totalNow ? formatMoney(totalNow) : undefined,
       checkingOut: startCheckout.checkingOut,
       checkoutDisabled: lines.length === 0,
       onCheckout: () => void checkout(),
@@ -216,5 +224,33 @@ export function useCartPage(options: { expired?: boolean; giveawayVariantIds?: R
   };
 }
 
-const NO_GIVEAWAYS: ReadonlySet<string> = new Set();
 const NO_LINES: ReadonlySet<string> = new Set();
+
+/**
+ * What the cart's pre-order lines leave to be charged when they ship (each line's plan says it, for the
+ * whole line), so the summary can count what checkout takes now. A pre-order line whose amount wasn't
+ * read falls back on Shopify's `checkoutChargeAmount` (the subtotal less everything deferred); with
+ * neither, null: the summary keeps Shopify's full figures rather than guess (the SDK treats a missing
+ * amount as unknown, never 0).
+ */
+export function amountChargedWhenShipped(cart: Cart | null | undefined): number | null {
+  if (!cart) return 0;
+  let later = 0;
+  for (const line of cart.lines) {
+    if (!line.sellingPlanId) continue;
+    const remaining = line.sellingPlan?.remainingBalance;
+    if (!remaining) {
+      const dueNow = cart.cost.checkoutChargeAmount;
+      if (!dueNow) return null;
+      return Math.max(0, Number(cart.cost.subtotalAmount.amount) - Number(dueNow.amount));
+    }
+    later += Number(remaining.amount);
+  }
+  return Number.isFinite(later) ? later : null;
+}
+
+/** An amount less what's charged later, never below zero; unchanged when that isn't known. */
+function lessDeferred(money: Money | undefined, deferred: number | null): Money | undefined {
+  if (!money || deferred === null || deferred <= 0) return money;
+  return { amount: Math.max(0, Number(money.amount) - deferred).toFixed(2), currencyCode: money.currencyCode };
+}
