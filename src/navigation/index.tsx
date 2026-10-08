@@ -2,13 +2,15 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import {
   createStaticNavigation,
+  getStateFromPath,
   type LinkingOptions,
   type StaticParamList,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 import { LINK_PREFIXES } from "@/config";
 import { isBuildInfoLink } from "@/core/providers/BuildInfoPanel";
+import { openStorePage, shopifyPathForApp } from "@/core/storeLinks";
 import Account from "@/screens/Account";
 import CartItems from "@/screens/CartItems";
 import CartLayout from "@/screens/CartLayout";
@@ -85,7 +87,8 @@ const Tabs = createBottomTabNavigator({
   tabBar: (props) => <TabBar {...props} />,
   screens: {
     // `layout` pins the header and announcement above the collection strip.
-    Home: { screen: HomeTopTabs, layout: HomeLayout, linking: { path: "home" } },
+    // `home`, and the store's home page (`https://<store>/`).
+    Home: { screen: HomeTopTabs, layout: HomeLayout, linking: { path: "home", alias: [""] } },
     Shop,
     // Amore's Live tab: its route name, screen (LiveHub) and link, in place of Clips (decided
     // 2026-10-05, Head of Engineering; "Live tab today" in docs/ARCHITECTURE.md).
@@ -95,13 +98,15 @@ const Tabs = createBottomTabNavigator({
   },
 });
 
-const RootStack = createNativeStackNavigator({
+/** The route table. Exported for the link tests (storeLinkRoutes.test.ts), which resolve paths against it. */
+export const RootStack = createNativeStackNavigator({
   screenOptions: { headerShown: false },
   screens: {
     Tabs,
     Product: {
       screen: Product,
-      linking: { path: "products/:handle" },
+      // Also Shopify's product-in-a-collection link.
+      linking: { path: "products/:handle", alias: ["collections/:collection/products/:handle"] },
     },
     /**
      * Choose a variant and add it, as a sheet over the screen it opened from (§6.2 rule 13). A
@@ -127,13 +132,15 @@ const RootStack = createNativeStackNavigator({
       layout: CartLayout,
       // Slides up, but as a card: a modal presentation would hide the live picture-in-picture bubble.
       options: { animation: "slide_from_bottom", gestureDirection: "vertical" },
+      linking: { path: "cart" },
     },
     // Shopify's checkout inside the app (`useStartCheckout` opens it); Order Confirmed replaces it.
     Checkout,
     // Nothing behind it but a spent checkout, so no swipe back; Android's back goes Home (`useOrderConfirmedPage`).
     OrderConfirmed: { screen: OrderConfirmed, options: { gestureEnabled: false } },
-    Search,
-    Account,
+    // Shopify's `/search?q=` arrives as `query` (`shopifyPathForApp`).
+    Search: { screen: Search, linking: { path: "search" } },
+    Account: { screen: Account, linking: { path: "account" } },
     // Account's rows. Editing the profile is a sheet in Account's AccountProfile01 (§6.2 rule 13,
     // decided 2026-10-04), so there is no EditProfile route.
     OrderHistory,
@@ -211,6 +218,16 @@ const linking: Omit<LinkingOptions<RootStackParamList>, "config"> = {
    * React Navigation's own `getStateFromPath` turns `live` into the Live tab. The wait is capped, so a
    * phone that never answers still opens.
    */
+  /**
+   * A store link (decided 2026-10-08, src/core/storeLinks.ts): Shopify's search arrives as the Search
+   * screen's `query`, and a page the app has no screen for (`/pages/about`, a blog post) opens in the
+   * in-app browser over the screen the shopper is on. Not on the web, where the path is the preview's.
+   */
+  getStateFromPath: (path, options) => {
+    const state = getStateFromPath(shopifyPathForApp(path), options);
+    if (!state && Platform.OS !== "web") openStorePage(path);
+    return state;
+  },
   getInitialURL: () =>
     Promise.race([
       Linking.getInitialURL(),

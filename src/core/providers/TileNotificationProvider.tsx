@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { PUSH } from "@/config";
 import { DefaultEvents } from "@tiledev/sdk-analytics-core";
 import { useAnalytics } from "./AnalyticsProvider";
+import { asAppLink } from "@/core/storeLinks";
 
 /**
  * Production's Notifications switch saved this on the phone but never stopped pushes (bug B1). A
@@ -60,8 +61,10 @@ export function TileNotificationProvider({ children }: { children: ReactNode }) 
           // push-to-start token, nothing more. A card shows only when the backend starts one through
           // OneSignal (iOS 17.2+); the app never starts one itself. No notification permission needed.
           liveActivities: true,
+          // A link to the store's website goes as the app's own link, so it opens its screen (and its
+          // tags are saved) without the phone's browser in between (src/core/storeLinks.ts).
           onDeeplink: (url) => {
-            Promise.resolve(Linking.openURL(url)).catch(() => {});
+            Promise.resolve(Linking.openURL(asAppLink(url))).catch(() => {});
           },
           // `apptile_notification_open` / `_foreground`, including notifications without a link.
           onNotification: (event) => {

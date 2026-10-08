@@ -104,9 +104,17 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
 - [ ] `WaitlistGrid01`
 
 ### Publish and ship
+- [ ] **Publish `@tiledev/sdk-shopify` 0.11.0** (link tags on the cart, `linkTags`; 2026-10-08), then pin it in amore-v2, check the installed `dist` matches, and run the six checks. Until then amore-v2 runs it from a local build in `node_modules`.
 - [ ] **Recreate Amber from amore-v2** (ARCHITECTURE "Order of work"): a plain copy, then its Live Layer updated (Amber's look and store), once amore-v2's device checks below pass (decided 2026-10-06, Head of Engineering: "After the device checks"). amber-v2 isn't patched by hand meanwhile.
 
 ### Verify on a device (the web preview can't show these)
+- [ ] **Store links and link tags** (built 2026-10-08, ARCHITECTURE §9; a **new native build**: app.json's associated domain and Android app link). iOS signing needs the Associated Domains capability on the signing team's App ID (Xcode's automatic signing adds it; a cloud build's provisioning profile must already have it). An https link only opens a build the store's domain names (Shopify's `MobilePlatformApplication`): the test store's names `com.amorefashion.app` without a team ID and only Apptile's preview app on Android (2026-10-08), so on test builds check the https part where the domain names the build, and the tags with `amorefashion://` links:
+  1. **Tags on the cart:** open `amorefashion://collections/new-drops?ref=brandi10&utm_source=instagram&utm_medium=influencer&utm_campaign=fall_drop` (Notes, or `xcrun simctl openurl`/`adb shell am start`); add something; at checkout the order's additional details list `ref`, `utm_source`, `utm_medium`, `utm_campaign`, beside `source_name`.
+  2. **Last link wins:** then open `amorefashion://home?utm_source=tiktok`: the cart's tags are only `utm_source=tiktok`. A link with no tags changes nothing.
+  3. **Days:** set Link Tracking (days) to 0 in the Live Layer: a tagged link saves nothing. Back to empty (7).
+  4. **https:** where the domain names the build, a store link in Notes or Messages opens the app on its screen: `/`, a product, a product in a collection, a collection, `/search?q=`, `/cart`, `/account`; `/pages/contact` opens the page in the in-app browser over the screen, once.
+  5. **Account's links** (App Policy, Contact Us, Shipping, Returns) open in the in-app browser, on Android too, and don't come back into the app.
+  6. **A push** whose link is a store page opens its screen in the app, its tags saved.
 - [ ] **The 14 fixes of 2026-10-08** (on a new build with the three SDK fixes; iOS and Android unless it says one):
   1. **Custom bid:** with the next bid $10, type 10 in the custom bid sheet: "Medium chance of winning" and Bid is on; 9.99 says "Oops! Your bid must be at least the next bid".
   2. **iOS keyboard:** the custom bid and Apply Store Credit sheets show no "Done" bar over the number pad, and the sheet sits right above the keyboard.

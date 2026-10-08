@@ -261,6 +261,14 @@ const APP_GROUPS = [
         maxLength: 60,
         help: "Applied to every cart in the app, once per cart. Leave empty for none.",
       },
+      {
+        id: "settings.cart.linkTrackingDays",
+        label: "Link Tracking (days)",
+        type: "number",
+        min: 0,
+        max: 90,
+        help: "How many days the ref and utm_ tags of a link that opened the app go on new carts, so orders say which link the shopper came from. 0 turns it off. Leave empty for 7.",
+      },
     ],
   },
   {

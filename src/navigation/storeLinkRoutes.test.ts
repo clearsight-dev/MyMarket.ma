@@ -1,0 +1,59 @@
+import { describe, expect, jest, test } from "@jest/globals";
+import { createPathConfigForStaticNavigation, getStateFromPath, type NavigationState, type PartialState } from "@react-navigation/native";
+
+jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn(async () => ({ type: "opened" })) }));
+
+import { shopifyPathForApp } from "@/core/storeLinks";
+import { RootStack } from "./index";
+
+type AnyState = PartialState<NavigationState> | NavigationState;
+const config = { screens: createPathConfigForStaticNavigation(RootStack) ?? {} };
+
+/** The screen a link path opens, and its params; null when the app has no screen for it. */
+function screenFor(path: string): { name: string; params?: object } | null {
+  let state = getStateFromPath(shopifyPathForApp(path), config) as AnyState | undefined;
+  if (!state) return null;
+  for (;;) {
+    const route = state.routes[state.index ?? state.routes.length - 1] as { name: string; params?: object; state?: AnyState };
+    if (!route.state) return { name: route.name, params: route.params };
+    state = route.state;
+  }
+}
+
+// Decided 2026-10-08 by the Head of Engineering: the store's web links open the app's screens (as
+// sparklbands.com's do), and a page with no screen opens in the in-app browser (the navigator's getStateFromPath).
+describe("a store link opens its screen", () => {
+  test("the store's home page is Home", () => {
+    expect(screenFor("")?.name).toBe("Home");
+    expect(screenFor("/")?.name).toBe("Home");
+    expect(screenFor("/?ref=brandi10&utm_source=instagram")?.name).toBe("Home");
+  });
+
+  test("a product, on its own or in a collection, is the product page; the influencer's collection link is the collection", () => {
+    expect(screenFor("/products/navy-dress?variant=1")).toEqual({ name: "Product", params: { handle: "navy-dress", variant: "1" } });
+    expect(screenFor("/collections/tops/products/navy-dress")).toEqual({ name: "Product", params: { collection: "tops", handle: "navy-dress" } });
+    expect(screenFor("/collections/new-drops?ref=brandi10&utm_source=instagram&utm_medium=influencer&utm_campaign=fall_drop")).toMatchObject({
+      name: "Collection",
+      params: { handle: "new-drops" },
+    });
+  });
+
+  test("search with its query, the cart and the account", () => {
+    expect(screenFor("/search?q=linen")).toEqual({ name: "Search", params: { query: "linen" } });
+    expect(screenFor("/cart")?.name).toBe("Cart");
+    expect(screenFor("/account")?.name).toBe("Account");
+  });
+
+  test("the app's own links still open what they did", () => {
+    expect(screenFor("live")?.name).toBe("LiveTab");
+    expect(screenFor("live-selling/abc")).toEqual({ name: "Live", params: { streamId: "abc" } });
+    expect(screenFor("home")?.name).toBe("Home");
+  });
+
+  test("a page the app has no screen for has none: the in-app browser opens it", () => {
+    expect(screenFor("/pages/about")).toBeNull();
+    expect(screenFor("/blogs/news/fall-drop")).toBeNull();
+    expect(screenFor("/policies/privacy-policy")).toBeNull();
+    expect(screenFor("/account/orders/123")).toBeNull();
+  });
+});

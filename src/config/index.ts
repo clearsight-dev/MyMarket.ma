@@ -102,8 +102,28 @@ export const WAITLIST = {
 /** Sent-push history: a static JSON per shop at `<historyCdnUrl><storeDomain>.json`. */
 export const NOTIFICATION_HISTORY_URL = `${extra.notifications.historyCdnUrl}${extra.shopify.storeDomain}.json`;
 
-/** Deep-link prefixes for every scheme the binary registers, including Shopify's `shop.<id>.app`. */
-export const LINK_PREFIXES = app.expo.scheme.map((scheme) => `${scheme}://`);
+/**
+ * The store's web domains whose links open the app (iOS universal links, Android app links), from
+ * app.json's `ios.associatedDomains`, so each domain is written once; app.json's Android
+ * `intentFilters` list the same hosts. The domain itself must name this app: Shopify serves both files
+ * from the store's registered mobile apps (`MobilePlatformApplication`; sparklbands.com is the model,
+ * decided 2026-10-08). The test store's domain for now; the production store's comes with it.
+ */
+export const STORE_WEB_HOSTS: string[] = (app.expo.ios.associatedDomains ?? [])
+  .filter((entry) => entry.startsWith("applinks:"))
+  .map((entry) => entry.slice("applinks:".length).toLowerCase());
+
+/** The app's own link scheme (`amorefashion`), for a store page the app opens as its own link. */
+export const APP_SCHEME = app.expo.scheme[0];
+
+/**
+ * Deep-link prefixes: every scheme the binary registers, including Shopify's `shop.<id>.app`, and the
+ * store's web domains (`STORE_WEB_HOSTS`).
+ */
+export const LINK_PREFIXES = [
+  ...app.expo.scheme.map((scheme) => `${scheme}://`),
+  ...STORE_WEB_HOSTS.map((host) => `https://${host}`),
+];
 
 export const ANALYTICS = {
   // Only prod store builds on a device report. Dev builds and the web preview never

@@ -285,6 +285,13 @@ The web preview doesn't show any of these. All three were found on Amore's phone
 - **No `top: "50%"` with a negative margin on an absolutely placed view.** Yoga on the phone resolves the percentage against the parent's content box (errata), not the padded box the web uses, so a close button centred that way sat above its sheet on Android (the waitlist's "Success!" sheet; the same style was in four other headers). Leave the vertical inset off and let the header's `justifyContent: "center"` place it (Yoga places an absolute child with no inset by its parent's alignment), or give it a fixed `top`.
 - **Android draws edge to edge** (Expo SDK 54, React Native 0.81): the app runs under the navigation bar at the bottom, not above it. A screen whose content reaches the bottom (a scrolling grid, a web view) pads by `useSafeAreaInsets().bottom`; a tab screen is covered by the tab bar already. Missed on Collection, Search and Checkout.
 
+### A store's website opening the app (universal links, app links; 2026-10-08)
+
+- **Shopify serves both files** from the store's registered mobile apps (Admin API `MobilePlatformApplication`): `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` on the store's domains, every path but admin and checkout. sparklbands.com is the model (`ZVWCUY9775.com.CSsparkl.CSsparklIOS`; `com.sparklbands.app` with one SHA-256), on the bare domain and `www.`.
+- **iOS needs the team ID in front of the bundle id** (`<TEAMID>.<bundle id>`). An entry without it is ignored: the test store's (`skandi-apparel.apptile.io`) names `com.amorefashion.app` alone, so no Amore build opens from it. Android needs the package and the SHA-256 of the key the installed build is signed with (Play's app signing key for a Play install).
+- **The build** lists each host: `ios.associatedDomains` (`applinks:<host>`) and an Android `intentFilters` entry with `autoVerify`. Both are native: a new build. The App ID needs the Associated Domains capability for the team that signs it.
+- **Once the app owns the domain, its own store pages come back to it:** on Android `Linking.openURL` on a store page opens the app, not the page. Open the app's own store pages in the in-app browser (amore-v2's `openWebPage`).
+
 ### Keychain keys: letters, digits, `.`, `-` and `_` only
 
 expo-secure-store throws on any other character in a key ("Invalid key provided to SecureStore"). sdk-shopify's first auth build kept the password token under its old AsyncStorage key, `shopify:customer-token:v1`, and the colons failed the session restore on the iPhone's first launch (2026-10-02). The unit tests passed because their fake storage took any key.

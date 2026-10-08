@@ -1,7 +1,7 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { formatMoney, useCart, useCustomer, useStoreCredit } from "@tiledev/sdk-shopify";
 import { useCallback, useState } from "react";
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AccountProfile01,
@@ -28,6 +28,7 @@ import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { useEditProfile } from "@/core/hooks/useEditProfile";
 import { useSignIn } from "@/core/hooks/useSignIn";
+import { openWebPage } from "@/core/storeLinks";
 import { usePushNotifications } from "@/core/notifications";
 
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
@@ -56,9 +57,9 @@ const REWARDS_LINK: MenuLink01Props = { label: "WIN A CAR!", url: BRAND.rewardsU
 const LOGOUT_BUTTON: LogoutButton01Props = {};
 const VERSION: AppVersion01Props = {};
 
-const openLink = (url: string) => {
-  Linking.openURL(url).catch(() => undefined);
-};
+// The store's own pages (policies, contact) in the in-app browser: the app owns the store's domain, so
+// the phone would hand them back to the app (src/core/storeLinks.ts). Other sites in the phone's browser.
+const openLink = openWebPage;
 
 /**
  * Account: who is signed in (or Sign In), the account, settings and link rows, and Logout.

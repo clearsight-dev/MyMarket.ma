@@ -31,6 +31,7 @@ import { ReplayBubble } from "@/core/replayBubble";
 import { ReplayPlayerProvider } from "@/core/replayPlayer";
 import { BuildInfoPanel } from "@/core/providers/BuildInfoPanel";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
+import { useLinkTagOptions } from "@/core/storeLinks";
 import { useEffect } from "react";
 import { LogBox } from "react-native";
 
@@ -150,6 +151,7 @@ const SHOPIFY_CONFIG = { ...SHOPIFY, imageTransforms: { wishlist: CARD_IMAGE, wa
 function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   const { messages, cartPolicy, onEvent } = useShopifyAlerts();
   const auth = useShopifyAuth();
+  const linkTags = useLinkTagOptions();
   // Reads the hold duration now, so the first add-to-cart doesn't wait for it.
   useEffect(() => cartHold.prime(), []);
   return (
@@ -172,6 +174,8 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
       attribution={ATTRIBUTION}
+      // A link's ref and utm_ tags on the cart, for order attribution (sdk-shopify 0.11.0; src/core/storeLinks.ts).
+      linkTags={linkTags}
     >
       {children}
     </ShopifyProvider>
