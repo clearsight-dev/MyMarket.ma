@@ -243,6 +243,9 @@ export function GridToolbar({
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            // With the search box's keyboard up, a chip's ✕ takes the first tap (platform doc, "Traps found building
+            // the listing"): every scroller around a control needs this, the grid's too.
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={[styles.chips, { paddingLeft: edgeLeft, paddingRight: edgeRight }]}
             onLayout={(event: LayoutChangeEvent) => setRowWidth(event.nativeEvent.layout.width)}
             onContentSizeChange={(width) => setContentWidth(width)}

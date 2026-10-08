@@ -146,6 +146,23 @@ describe("CollectionHeader01, a chip per filter applied", () => {
   });
 });
 
+describe("CollectionHeader01, with a keyboard up", () => {
+  test("a chip, a filter or an order takes the first tap, not the keyboard (the search box's or the price fields')", async () => {
+    const scrollers: HostElement[] = [];
+    const visit = (element: HostElement) => {
+      if (element.type === "RCTScrollView") scrollers.push(element);
+      for (const child of element.children) if (typeof child !== "string") visit(child);
+    };
+    for (const shown of [fixtures.chips, fixtures.filterSheetSomePicked, fixtures.sortSheetOpen]) {
+      await renderTile(<CollectionHeader01 {...shown} />);
+      scrollers.length = 0;
+      visit(screen.container);
+      expect(scrollers.length).toBeGreaterThan(0);
+      for (const scroller of scrollers) expect(scroller.props.keyboardShouldPersistTaps).toBe("handled");
+    }
+  });
+});
+
 describe("CollectionHeader01, the filter sheet", () => {
   /** The sheet itself: the panel that holds the title's row. */
   const sheetTitled = (title: string) => screen.getByRole("header", { name: title }).parent?.parent;

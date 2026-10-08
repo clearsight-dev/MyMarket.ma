@@ -747,6 +747,14 @@ export default function ProductGrid01({
       contentContainerStyle={{ paddingBottom: clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0) }}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
+      // FlashList 2 keeps the first product on screen where it was when the list changes. A filter, a sort or a
+      // chip's ✕ replaces the products, so it scrolled the bar and the chips out of sight to follow a product
+      // now further down (found on the iPhone, 2026-10-08). Paging only adds at the end, which needs no anchor.
+      maintainVisibleContentPosition={{ disabled: true }}
+      // The header's filter sheet is a Modal, but touches follow the React tree, so this list caught the first tap
+      // while the price keyboard was up: Apply Filters only closed the keyboard and needed a second tap (found on
+      // the iPhone, 2026-10-08). Here a control takes the first tap.
+      keyboardShouldPersistTaps="handled"
       refreshControl={
         onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined
       }

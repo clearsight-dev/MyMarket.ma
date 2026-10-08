@@ -89,6 +89,9 @@ export function CardPhotos({
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           decelerationRate="fast"
+          // With the search box's keyboard up, a photo opens the product on the first tap, as a card with one photo
+          // (no scroller) does.
+          keyboardShouldPersistTaps="handled"
           onMomentumScrollEnd={onSwiped}
           // The web's scroll events have no momentum end.
           onScrollEndDrag={onSwiped}

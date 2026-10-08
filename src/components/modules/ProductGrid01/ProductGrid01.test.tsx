@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
-import { drawnByTile, insideAnotherControl, renderTile, waitForFrame } from "@/test/renderTile";
+import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
 import ProductGrid01 from "./index";
 
@@ -287,6 +287,20 @@ describe("ProductGrid01", () => {
       expect(sources).toContain("https://cdn.shopify.com/s/files/1/dress-front.jpg?width=660");
       expect(sources).toContain("https://cdn.shopify.com/s/files/1/dress-back.jpg?width=660");
       expect(sources).not.toContain("https://cdn.shopify.com/s/files/1/dress-side.jpg?width=660");
+    });
+
+    test("with a keyboard up (the search box's, a sheet's), a photo, a card or a sheet's Apply takes the first tap", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.swipePhotos} />);
+      await layOutPhotos();
+      const scrollers: HostElement[] = [];
+      const visit = (element: HostElement) => {
+        if (element.type === "RCTScrollView") scrollers.push(element);
+        for (const child of element.children) if (typeof child !== "string") visit(child);
+      };
+      visit(screen.container);
+      // The grid, and Linen Dress's photos.
+      expect(scrollers).toHaveLength(2);
+      for (const scroller of scrollers) expect(scroller.props.keyboardShouldPersistTaps).toBe("handled");
     });
 
     test("the PM can keep a card to one photo", async () => {

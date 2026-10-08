@@ -112,7 +112,8 @@ export function SortSheet({
               {title}
             </Text>
           </View>
-          <ScrollView accessibilityRole="radiogroup" contentContainerStyle={styles.rows}>
+          {/* Opened with the search box's keyboard up, an order takes the first tap, not the keyboard. */}
+          <ScrollView accessibilityRole="radiogroup" contentContainerStyle={styles.rows} keyboardShouldPersistTaps="handled">
             {options.map((option) => {
               const isChosen = option.id === chosen;
               return (
