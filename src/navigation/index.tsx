@@ -13,7 +13,6 @@ import { isBuildInfoLink } from "@/core/providers/BuildInfoPanel";
 import { openStorePage, shopifyPathForApp } from "@/core/storeLinks";
 import Account from "@/screens/Account";
 import CartItems from "@/screens/CartItems";
-import CartLayout from "@/screens/CartLayout";
 import Checkout from "@/screens/Checkout";
 import Accessibility from "@/screens/Accessibility";
 import Activewear from "@/screens/Activewear";
@@ -43,6 +42,7 @@ import VariantSelector from "@/screens/VariantSelector";
 import Waitlist from "@/screens/Waitlist";
 import { navigationRef } from "./navigationRef";
 import { TabBar } from "./TabBar";
+import { CartTabBar } from "./CartTabBar";
 import { TopTabBar } from "./TopTabBar";
 
 /**
@@ -64,13 +64,14 @@ const HomeTopTabs = createMaterialTopTabNavigator({
 });
 
 /**
- * The Cart's two tabs under one header (`CartLayout`): the shopping cart and what the shopper won in
- * live shows (decided 2026-10-04). A top-tab navigator, as Home's, so each tab is a screen the dashboard
- * can edit; production drew its strip itself. Labels are code. No swipe, as production.
+ * The Cart's two tabs: the shopping cart and what the shopper won in live shows (decided 2026-10-04). A
+ * top-tab navigator, as Home's, so each tab is a screen the dashboard can edit; production drew its strip
+ * itself. Labels are code. The bar is back and the tabs in one row (`CartTabBar`, decided 2026-10-08):
+ * there is no title row above it.
  */
 const CartTopTabs = createMaterialTopTabNavigator({
-  // Two tabs, half the width each.
-  tabBar: (props) => <TopTabBar {...props} equalWidths />,
+  // Back, then two tabs, half the rest each.
+  tabBar: (props) => <CartTabBar {...props} />,
   screenOptions: { swipeEnabled: true },
   screens: {
     CartItems: { screen: CartItems, options: { title: "Cart" } },
@@ -129,7 +130,6 @@ export const RootStack = createNativeStackNavigator({
     Collection: { screen: Collection, linking: { path: "collections/:handle" } },
     Cart: {
       screen: CartTopTabs,
-      layout: CartLayout,
       // Slides up, but as a card: a modal presentation would hide the live picture-in-picture bubble.
       options: { animation: "slide_from_bottom", gestureDirection: "vertical" },
       linking: { path: "cart" },

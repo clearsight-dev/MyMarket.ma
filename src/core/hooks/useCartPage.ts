@@ -57,8 +57,9 @@ const isGiveawayLine = (line: CartLine) => isGiveawayPrizeLine(line, { keys: [GI
  * - **The app's discount code** (`settings.cart.appDiscountCode`) is applied once per cart, kept with
  *   the codes already on it (`applyDiscountCodes` replaces the set): sdk-shopify's `useAppDiscountCode`
  *   (SDK move 6). A write that fails is logged.
- * - **The summary** shows the discount as subtotal minus total, when there's no tax in the total (the
- *   SDK has no per-line discount figures yet), named by the codes that applied.
+ * - **The summary** (decided 2026-10-08, Head of Engineering, Option A): the subtotal; then what comes off
+ *   it, each from what Shopify says it is (sdk-shopify 0.12's `cart.discounts`, not one off shipping, named
+ *   by its codes; the store credit's gift cards on its own row); and the total, before tax, on Checkout.
  * - **Checkout** waits for a note still saving, reports `initiateCheckout` (and `streamCheckout` beside it
  *   when the cart's `_apptile_attribution` holds a show's units: sdk-shopify's `showsInCart`, Freckled
  *   Poppy's event, SDK move 7), then `useStartCheckout` (its expired-hold check sends the shopper back
@@ -158,16 +159,24 @@ export function useCartPage(options: { expired?: boolean } = {}) {
   const lines = cart?.lines ?? [];
   const empty = !loading && lines.length === 0;
   const subtotal = cart?.cost.subtotalAmount;
-  const total = cart?.cost.totalAmount;
-  const taxed = Number(cart?.cost.totalTaxAmount?.amount ?? 0) > 0;
-  const discountAmount = subtotal && total && !taxed ? Number(subtotal.amount) - Number(total.amount) : 0;
   // The summary counts what checkout charges now: a pre-order (Pre-authorize) line is charged nothing until
   // it ships, so a cart of only those shows $0.00 (decided 2026-10-08, Head of Engineering: "its amount
   // should show 0 ... as they are charged 0 at that moment"). Shopify's subtotal and total count it in full.
   const deferred = amountChargedWhenShipped(cart);
   const subtotalNow = lessDeferred(subtotal, deferred);
-  const totalNow = lessDeferred(total, deferred);
-  const appliedCodes = (cart?.discountCodes ?? []).filter((entry) => entry.applicable).map((entry) => entry.code);
+  // What comes off after the subtotal, each from what Shopify says it is (decided 2026-10-08 with the footer's
+  // store credit row, Head of Engineering): the whole cart's discounts (a line's own are already off the
+  // subtotal) but not one off shipping (the store's automatic FREESHIP sits on every cart before any shipping
+  // is charged), and the store credit's gift cards. The total is never Shopify's `totalAmount`, which may or
+  // may not count a gift card (old Amore saw both); it is before tax, as the ⓘ's note says.
+  const orderDiscounts = (cart?.discounts ?? []).filter((discount) => !discount.onShipping);
+  const orderDiscountCents = orderDiscounts.reduce((sum, discount) => sum + centsOf(discount.amount), 0);
+  const creditCents = (cart?.appliedGiftCards ?? []).reduce((sum, card) => sum + centsOf(card.presentmentAmountUsed), 0);
+  const currencyCode = subtotalNow?.currencyCode;
+  const asMoney = (cents: number) => (currencyCode ? formatMoney({ amount: (cents / 100).toFixed(2), currencyCode }) : null);
+  const totalNow = subtotalNow ? asMoney(Math.max(0, centsOf(subtotalNow) - orderDiscountCents - creditCents)) : null;
+  // The codes behind the order discount, by name; an automatic one has none.
+  const orderDiscountCodes = [...new Set(orderDiscounts.map((discount) => discount.code).filter((code): code is string => !!code))];
   // Every prize is paid for when the cart's giveaway codes cover their full price, wherever Shopify put them.
   const prizesPaidByCodes = prizesCoveredByGiveawayCodes(lines, { keys: [GIVEAWAY_PRIZE_KEY] });
 
@@ -217,9 +226,10 @@ export function useCartPage(options: { expired?: boolean } = {}) {
     summary: {
       hidden: lines.length === 0,
       subtotal: subtotalNow ? formatMoney(subtotalNow) : "",
-      discount: discountAmount > 0.004 && subtotal ? formatMoney({ amount: discountAmount.toFixed(2), currencyCode: subtotal.currencyCode }) : null,
-      discountCodes: appliedCodes,
-      total: totalNow ? formatMoney(totalNow) : undefined,
+      discount: orderDiscountCents > 0 ? asMoney(orderDiscountCents) : null,
+      discountCodes: orderDiscountCodes,
+      credit: creditCents > 0 ? asMoney(creditCents) : null,
+      total: totalNow ?? undefined,
       checkingOut: startCheckout.checkingOut,
       checkoutDisabled: lines.length === 0,
       onCheckout: () => void checkout(),
@@ -255,6 +265,12 @@ export function amountChargedWhenShipped(cart: Cart | null | undefined): number 
 }
 
 /** An amount less what's charged later, never below zero; unchanged when that isn't known. */
+/** An amount in cents, counted whole so $0.10 three times is $0.30; nothing for a missing or unreadable one. */
+function centsOf(money: Money | null | undefined): number {
+  const cents = Math.round(Number(money?.amount ?? 0) * 100);
+  return Number.isFinite(cents) ? cents : 0;
+}
+
 function lessDeferred(money: Money | undefined, deferred: number | null): Money | undefined {
   if (!money || deferred === null || deferred <= 0) return money;
   return { amount: Math.max(0, Number(money.amount) - deferred).toFixed(2), currencyCode: money.currencyCode };

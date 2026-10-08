@@ -14,6 +14,8 @@ import { useTheme } from "@/core/providers";
  *
  * `activeColor` is the active label's and underline's colour, a theme token or a colour: the brand
  * colour by default; ink on Home's strip, as Amore's (decided 2026-10-05, Head of Engineering).
+ * `labelOf` changes a tab's words (the Cart's count, "Cart (2)"); `bordered` off leaves the line under
+ * the strip to whatever holds it (the Cart's bar, whose line runs under its back button too).
  */
 export function TopTabBar({
   state,
@@ -21,7 +23,14 @@ export function TopTabBar({
   navigation,
   equalWidths = false,
   activeColor = "colors.primary",
-}: MaterialTopTabBarProps & { equalWidths?: boolean; activeColor?: string }) {
+  labelOf,
+  bordered = true,
+}: MaterialTopTabBarProps & {
+  equalWidths?: boolean;
+  activeColor?: string;
+  labelOf?: (routeName: string, title: string) => string;
+  bordered?: boolean;
+}) {
   const { theme, font, fontScaling, getThemeValue } = useTheme();
   const active = getThemeValue(activeColor);
   const scroll = useRef<ScrollView>(null);
@@ -38,12 +47,13 @@ export function TopTabBar({
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.bar, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}
+      style={[bordered && styles.bar, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}
     >
       <TabRow equalWidths={equalWidths} scroll={scroll}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
-          const label = descriptors[route.key]?.options.title ?? route.name;
+          const title = descriptors[route.key]?.options.title ?? route.name;
+          const label = labelOf ? labelOf(route.name, title) : title;
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);

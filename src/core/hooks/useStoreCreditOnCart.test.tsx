@@ -69,7 +69,7 @@ describe("store credit on the cart: the words", () => {
   test("old Amore's words by default", () => {
     expect(storeCreditCopy(undefined)).toEqual(STORE_CREDIT_COPY);
     expect(STORE_CREDIT_COPY.insufficientBalance).toBe("That is more than your available credit.");
-    expect(STORE_CREDIT_COPY.preOrder).toBe("Store credit isn't applicable for pre-order items.");
+    expect(STORE_CREDIT_COPY.preOrder).toBe("Can't be applied: your cart has a pre-order item");
   });
 
   test("published words win; an empty toast is no toast, an empty error or note keeps the default", () => {
@@ -179,14 +179,14 @@ describe("store credit on the cart: pre-orders (old Amore's rule)", () => {
     const cart = cartWith({ lines: [line("1"), line("2", "gid://shopify/SellingPlan/1")] });
     expect(holdsPreOrder(cart)).toBe(true);
     const panel = storeCreditPanel({ status: "ready", balance: usd("50.00"), applied: null, errorCode: null, cart, copy: STORE_CREDIT_COPY });
-    expect(panel.disabledNote).toBe("Store credit isn't applicable for pre-order items.");
+    expect(panel.disabledNote).toBe("Can't be applied: your cart has a pre-order item");
     expect(holdsPreOrder(cartWith())).toBe(false);
   });
 
   test("the hook won't apply on a pre-order cart, whatever is typed", async () => {
     const cart = cartWith({ lines: [line("2", "gid://shopify/SellingPlan/1")] });
     const { result } = await renderHook(() => useStoreCreditOnCart(cart));
-    expect(result.current.disabledNote).toBe("Store credit isn't applicable for pre-order items.");
+    expect(result.current.disabledNote).toBe("Can't be applied: your cart has a pre-order item");
     await act(async () => result.current.onApply?.("20.00"));
     expect(mockApply).not.toHaveBeenCalled();
   });

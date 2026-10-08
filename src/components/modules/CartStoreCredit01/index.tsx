@@ -43,7 +43,7 @@ export interface CartStoreCredit01Props {
   applied?: string | null;
   /** Why the last read, Apply or Remove didn't work, in the shopper's words. Shown as an alert. */
   errorText?: string | null;
-  /** Why credit can't go on this cart now (a pre-order line): Apply stays, turned off, with this under it. */
+  /** Why credit can't go on this cart now (a pre-order line): the row becomes a tinted strip with a lock and these words. */
   disabledNote?: string | null;
   /** What the amount sheet opens with, as a plain number ("20.00"): what this cart can take. */
   prefillAmount?: string | null;
@@ -87,23 +87,26 @@ export interface CartStoreCredit01Props {
   /** An Ionicons name, before the label. An unknown name falls back to the default. */
   icon?: TText;
   backgroundColor?: TColor;
+  /** The line along the row's top, where the pinned footer starts. */
   borderColor?: TColor;
-  /** The card's corner radius, 0–24. */
+  /** The tinted strip's corner radius, 0–24 (credit that can't go on: a pre-order line). */
   borderRadius?: TNumber;
+  /** The tinted strip's colour. */
+  blockedBackgroundColor?: TColor;
   /** The label and the icon. */
   labelColor?: TColor;
   labelTypography?: TTypography;
   /** The balance and the applied amount. */
   balanceColor?: TColor;
   balanceTypography?: TTypography;
-  /** Apply and the sheet's button. */
+  /** Apply, the applied amount, the strip's lock and the sheet's button. */
   accentColor?: TColor;
-  /** The words on Apply and on the sheet's button. */
+  /** The words on the sheet's button. */
   accentTextColor?: TColor;
   /** "available", the notes and Remove. */
   noteColor?: TColor;
   errorColor?: TColor;
-  /** Padding and margin. Default: 14 inside; 16 at the sides and 12 below. */
+  /** Padding and margin. Default: 16 at the sides, 4 above and below; no margin. */
   spacing?: TSpacing;
   sheetBackgroundColor?: TColor;
   sheetFieldBorderColor?: TColor;
@@ -136,10 +139,7 @@ const STATES: readonly CartStoreCredit01State[] = [
   "loading", "ready", "nothingToApply", "applying", "applied", "removing", "useAtCheckout", "couldNotLoad",
 ];
 
-const SPACING: TSpacing = {
-  paddingTop: 14, paddingRight: 14, paddingBottom: 14, paddingLeft: 14,
-  marginRight: 16, marginBottom: 12, marginLeft: 16,
-};
+const SPACING: TSpacing = { paddingTop: 4, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -178,11 +178,13 @@ const knownIcon = (name: unknown, fallback: string) => (typeof name === "string"
 const fill = (template: string, key: string, value: string) => template.split(`{${key}}`).join(value);
 
 /**
- * The shopper's store credit on the cart: the wallet, "Store Credit" and the balance on the left; on the
- * right, Apply (a spinner while it works), then "−$20.00 applied" with Remove. Apply opens the amount
- * sheet, part of this tile (§6.2 rule 13): the amount, prefilled with what this cart can take, and
- * "Apply to Cart". The screen decides everything else (`state`, the amounts, the words of an error or of
- * why Apply is off, as `disabledNote`), and does the applying; the tile draws.
+ * The shopper's store credit, as the first row of the cart's pinned footer (Option A, decided 2026-10-08,
+ * Head of Engineering): the wallet, "Store Credit · $50.00 available" and Apply ›; with credit on, "Store
+ * Credit · −$20.00 applied" and Remove. Apply opens the amount sheet, part of this tile (§6.2 rule 13): the
+ * amount, prefilled with what this cart can take, and "Apply to Cart". Credit that can't go on this cart
+ * (`disabledNote`: a pre-order line) turns the row into a tinted strip with a lock, the balance and the
+ * reason ("Tinted status strip works well", the same day), rather than a turned-off Apply. The screen
+ * decides everything else (`state`, the amounts, the words) and does the applying; the tile draws.
  *
  * Credit that only Shopify's checkout can take (`useAtCheckout`) shows its balance and says so, with no
  * actions. An error shows under the row, or in the sheet while it is open, as an alert.
@@ -215,9 +217,10 @@ export default function CartStoreCredit01({
   applyingLabel,
   removingLabel,
   icon,
-  backgroundColor = "colors.surface",
+  backgroundColor = "colors.background",
   borderColor = "colors.border",
   borderRadius,
+  blockedBackgroundColor = "colors.brandSoft",
   labelColor = "colors.text",
   labelTypography,
   balanceColor = "colors.text",
@@ -249,8 +252,8 @@ export default function CartStoreCredit01({
     setSheetOpen(true);
   };
 
-  // The credit went on (or the panel went away): the sheet's work is done. While applying it stays,
-  // and an Apply that didn't work leaves it open with the error.
+  // The credit went on (or the row went away): the sheet's work is done. While applying it stays, and
+  // an Apply that didn't work leaves it open with the error.
   useEffect(() => {
     if (!visible || (shownState !== "ready" && shownState !== "applying")) setSheetOpen(false);
   }, [visible, shownState]);
@@ -275,109 +278,118 @@ export default function CartStoreCredit01({
     label: getThemeValue(labelColor),
     balance: getThemeValue(balanceColor),
     accent: getThemeValue(accentColor),
-    onAccent: getThemeValue(accentTextColor),
     note: getThemeValue(noteColor),
     error: getThemeValue(errorColor),
   };
   const small = text("body", { size: 12.25, lineHeight: 17.5 });
+  const rowWords = text("body", { size: 14 });
   const showsBalance = balanceWords !== "" && shownState !== "loading" && shownState !== "couldNotLoad";
   const appliedSide = (shownState === "applied" || shownState === "removing") && appliedWords !== "";
+  // A pre-order line: the strip instead of the row.
+  const blocked = shownState === "ready" && !!onApply && whyOff !== "";
 
   // "$50.00 available", with the balance itself set apart from the words around it.
   const [beforeBalance, ...afterBalance] = textOr(balanceLabel, DEFAULTS.balanceLabel).split("{balance}");
-  const notes: { key: string; icon: IconName; words: string }[] = [];
-  if (shownState === "ready" && onApply && whyOff) notes.push({ key: "off", icon: "information-circle-outline", words: whyOff });
-  if (shownState === "useAtCheckout") notes.push({ key: "checkout", icon: "information-circle-outline", words: textOr(atCheckoutNote, DEFAULTS.atCheckoutNote) });
+  const spoken = appliedSide ? `${words.label}, ${words.applied}` : showsBalance ? `${words.label}, ${words.balance}` : words.label;
 
   return (
     <Fragment>
       <View
         style={[
-          styles.card,
+          styles.footerTop,
           spacingStyle(spacing, SPACING),
-          { backgroundColor: getThemeValue(backgroundColor), borderColor: getThemeValue(borderColor), borderRadius: clamp(borderRadius, 0, 24, 12) },
+          { backgroundColor: getThemeValue(backgroundColor), borderTopColor: getThemeValue(borderColor) },
         ]}
       >
-        <View style={styles.head}>
-          {/* The icon, the label and the balance read as one element; the controls beside them are their own. */}
-          <View accessible accessibilityLabel={showsBalance ? `${words.label}, ${words.balance}` : words.label} style={styles.left}>
-            <Ionicons name={knownIcon(icon, DEFAULTS.icon)} size={20} color={colors.label} />
-            <View style={styles.leftWords}>
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.label }, text("body", { size: 14, weight: "600" }, labelTypography)]}>
-                {words.label}
+        {blocked ? (
+          // One element for a screen reader: the balance and why it can't go on.
+          <View
+            accessible
+            accessibilityLabel={`${words.label}, ${balanceWords}. ${whyOff}`}
+            style={[styles.strip, { backgroundColor: getThemeValue(blockedBackgroundColor), borderRadius: clamp(borderRadius, 0, 24, 12) }]}
+          >
+            <Ionicons name="lock-closed-outline" size={20} color={colors.accent} />
+            <View style={styles.stripWords}>
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.label }, text("body", { size: 14, weight: "600" }, labelTypography)]}>
+                {`${words.label} · ${balanceWords}`}
               </Text>
-              {showsBalance ? (
-                // One line, never shrunk: a balance that wraps reads as two numbers.
-                <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.note }, small]}>
-                  {beforeBalance}
-                  <Text allowFontScaling={fontScaling} style={[{ color: colors.balance }, text("body", { size: 12.25, weight: "700", lineHeight: 17.5 }, balanceTypography)]}>
-                    {balanceWords}
-                  </Text>
-                  {afterBalance.join(balanceWords)}
-                </Text>
-              ) : null}
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.label }, small]}>{whyOff}</Text>
             </View>
           </View>
+        ) : (
+          <View style={styles.row}>
+            {/* The icon, the label and the amount read as one element; the controls beside them are their own. */}
+            <View accessible accessibilityLabel={spoken} style={styles.left}>
+              <Ionicons name={knownIcon(icon, DEFAULTS.icon)} size={20} color={appliedSide ? colors.accent : colors.label} />
+              {/* One line, never shrunk past it: a balance that wraps reads as two numbers. */}
+              <Text
+                allowFontScaling={fontScaling}
+                numberOfLines={1}
+                style={[styles.leftWords, { color: colors.label }, text("body", { size: 14, weight: "600" }, labelTypography)]}
+              >
+                {words.label}
+                {appliedSide ? (
+                  <Text allowFontScaling={fontScaling} style={[{ color: colors.accent }, text("body", { size: 14, weight: "600" }, balanceTypography)]}>
+                    {` · ${words.applied}`}
+                  </Text>
+                ) : showsBalance ? (
+                  <Text allowFontScaling={fontScaling} style={[{ color: colors.note }, rowWords]}>
+                    {` · ${beforeBalance}`}
+                    <Text allowFontScaling={fontScaling} style={[{ color: colors.balance }, text("body", { size: 14, weight: "700" }, balanceTypography)]}>
+                      {balanceWords}
+                    </Text>
+                    {afterBalance.join(balanceWords)}
+                  </Text>
+                ) : null}
+              </Text>
+            </View>
 
-          {shownState === "loading" ? (
-            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)} color={colors.accent} />
-          ) : null}
+            {shownState === "loading" ? (
+              <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)} color={colors.accent} />
+            ) : null}
 
-          {(shownState === "ready" || applying) && onApply ? (
-            applying ? (
-              <View style={styles.pillSpace}>
+            {applying && onApply ? (
+              <View style={styles.controlSpace}>
                 <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(applyingLabel, DEFAULTS.applyingLabel)} color={colors.accent} />
               </View>
-            ) : (
+            ) : null}
+
+            {canApply ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={words.apply}
-                accessibilityState={{ disabled: !canApply }}
-                disabled={!canApply}
+                hitSlop={8}
                 onPress={openSheet}
-                style={({ pressed }) => [
-                  styles.pill,
-                  canApply ? { backgroundColor: colors.accent, borderColor: colors.accent } : [styles.pillOff, { borderColor: getThemeValue("colors.control") }],
-                  canApply && pressed && styles.pressed,
-                ]}
+                style={({ pressed }) => [styles.apply, pressed && styles.pressed]}
               >
-                <Text allowFontScaling={fontScaling} style={[{ color: canApply ? colors.onAccent : colors.note }, text("body", { size: 12.25, weight: "600" })]}>
-                  {words.apply}
-                </Text>
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.accent }, text("body", { size: 14, weight: "600" })]}>{words.apply}</Text>
+                <Ionicons name="chevron-forward" size={16} color={colors.accent} />
               </Pressable>
-            )
-          ) : null}
+            ) : null}
 
-          {appliedSide ? (
-            // Text only, and never shrunk: in the room the left side leaves, an icon would push the amount
-            // onto a second line.
-            <View style={styles.appliedSide}>
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.balance }, text("body", { size: 14, weight: "700" }, balanceTypography)]}>
-                {words.applied}
-              </Text>
-              {shownState === "removing" ? (
-                <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(removingLabel, DEFAULTS.removingLabel)} color={colors.note} size="small" />
+            {appliedSide ? (
+              shownState === "removing" ? (
+                <View style={styles.controlSpace}>
+                  <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(removingLabel, DEFAULTS.removingLabel)} color={colors.note} size="small" />
+                </View>
               ) : onRemove ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={words.remove}
                   hitSlop={8}
                   onPress={onRemove}
-                  style={({ pressed }) => pressed && styles.pressed}
+                  style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
                 >
-                  <Text allowFontScaling={fontScaling} style={[styles.remove, { color: colors.note }, small]}>{words.remove}</Text>
+                  <Text allowFontScaling={fontScaling} style={[styles.underline, { color: colors.label }, small]}>{words.remove}</Text>
                 </Pressable>
-              ) : null}
-            </View>
-          ) : null}
-        </View>
+              ) : null
+            ) : null}
 
-        {notes.map((note) => (
-          <View key={note.key} style={styles.noteRow}>
-            <Ionicons name={note.icon} size={16} color={colors.note} />
-            <Text allowFontScaling={fontScaling} style={[styles.noteText, { color: colors.note }, small]}>{note.words}</Text>
+            {shownState === "useAtCheckout" ? (
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.note }, small]}>{textOr(atCheckoutNote, DEFAULTS.atCheckoutNote)}</Text>
+            ) : null}
           </View>
-        ))}
+        )}
 
         {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
         {errorUnderRow ? (
@@ -427,17 +439,19 @@ export default function CartStoreCredit01({
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, overflow: "hidden", gap: 10 },
-  head: { flexDirection: "row", alignItems: "center", gap: 12 },
-  left: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
-  leftWords: { flex: 1, gap: 2 },
-  pill: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 7 },
-  pillOff: { opacity: 0.6 },
-  // Apply's place while it works, so the row doesn't jump.
-  pillSpace: { minWidth: 64, alignItems: "center" },
-  appliedSide: { flexShrink: 0, alignItems: "flex-end", gap: 2 },
-  remove: { textDecorationLine: "underline" },
-  noteRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  // The pinned footer starts here: the line along its top.
+  footerTop: { borderTopWidth: 1, gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48 },
+  left: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
+  leftWords: { flex: 1 },
+  apply: { flexDirection: "row", alignItems: "center", gap: 2, minHeight: 44 },
+  remove: { minHeight: 44, justifyContent: "center" },
+  underline: { textDecorationLine: "underline" },
+  // A spinner in a control's place, so the row doesn't jump.
+  controlSpace: { minWidth: 56, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  strip: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10, marginVertical: 8 },
+  stripWords: { flex: 1, gap: 1 },
+  noteRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingBottom: 8 },
   noteText: { flex: 1 },
   pressed: { opacity: 0.6 },
 });

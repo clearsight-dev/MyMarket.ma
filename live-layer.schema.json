@@ -413,7 +413,7 @@
       },
       {
         "id": "settings.alerts.storeCredit.preOrder",
-        "label": "Why Apply Is Off (pre-order items)",
+        "label": "Why Store Credit Is Off (pre-order items)",
         "type": "text",
         "maxLength": 200,
         "advanced": false
@@ -14556,257 +14556,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "cartLayout.tile1.header.basic",
-    "label": "Header",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.title",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "cartLayout.tile1.header.settings",
-    "label": "Header",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.titleAlign",
-        "label": "Title Alignment",
-        "type": "enum",
-        "options": [
-          {
-            "value": "center",
-            "label": "Centre"
-          },
-          {
-            "value": "left",
-            "label": "Left"
-          }
-        ],
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.backIcon",
-        "label": "Back Button Icon",
-        "type": "enum",
-        "options": [
-          {
-            "value": "chevron-back",
-            "label": "Back Arrow"
-          },
-          {
-            "value": "close",
-            "label": "Close (✕)"
-          }
-        ],
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.showCart",
-        "label": "Show Cart Button",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.showFavorites",
-        "label": "Show Favorites Button",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.showDivider",
-        "label": "Show Bottom Divider",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "cartLayout.tile1.header.style",
-    "label": "Header",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.backgroundColor",
-        "label": "Background Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.titleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.titleTypography",
-        "label": "Title Font & Size",
-        "type": "typography",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.cartIcon",
-        "label": "Cart Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.favoritesIcon",
-        "label": "Favorites Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.iconColor",
-        "label": "Cart Icon Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.buttonBorderColor",
-        "label": "Cart Button Outline Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.borderColor",
-        "label": "Divider Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "cartLayout.tile1.badge.style",
-    "label": "Badges",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.badgeColor",
-        "label": "Badge Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.badgeTextColor",
-        "label": "Badge Text Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "cartLayout.tile1.secureBadge.basic",
-    "label": "Secure Badge",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.secureBadgeLabel",
-        "label": "Secure Badge Text",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "cartLayout.tile1.secureBadge.settings",
-    "label": "Secure Badge",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.showSecureBadge",
-        "label": "Show Secure Badge (when the cart button is hidden)",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "cartLayout.tile1.secureBadge.style",
-    "label": "Secure Badge",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.secureBadgeIcon",
-        "label": "Secure Badge Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "cartLayout.tile1.secureBadgeColor",
-        "label": "Secure Badge Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "cartLayout.tile1.a11y.settings",
-    "label": "Screen Reader Labels",
-    "screens": [
-      "Cart"
-    ],
-    "fields": [
-      {
-        "id": "cartLayout.tile1.backLabel",
-        "label": "Back Button",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "cartLayout.tile1.cartLabel",
-        "label": "Cart Button",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "cartLayout.tile1.favoritesLabel",
-        "label": "Favorites Button",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "cartItems.tile1.message.basic",
     "label": "Message",
     "screens": [
@@ -15604,23 +15353,29 @@
       },
       {
         "id": "cartItems.tile4.backgroundColor",
-        "label": "Card Color",
+        "label": "Row Color",
         "type": "color",
         "advanced": false
       },
       {
         "id": "cartItems.tile4.borderColor",
-        "label": "Card Outline Color",
+        "label": "Top Line Color",
         "type": "color",
         "advanced": false
       },
       {
         "id": "cartItems.tile4.borderRadius",
-        "label": "Card Rounded Corners",
+        "label": "Pre-Order Strip Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile4.blockedBackgroundColor",
+        "label": "Pre-Order Strip Color",
+        "type": "color",
         "advanced": false
       },
       {
@@ -15649,13 +15404,13 @@
       },
       {
         "id": "cartItems.tile4.accentColor",
-        "label": "Apply Button Color",
+        "label": "Apply, Applied Amount & Lock Color",
         "type": "color",
         "advanced": false
       },
       {
         "id": "cartItems.tile4.accentTextColor",
-        "label": "Apply Button Text Color",
+        "label": "Sheet Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -15845,6 +15600,13 @@
         "advanced": false
       },
       {
+        "id": "cartItems.tile5.creditLabel",
+        "label": "Store Credit",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile5.totalLabel",
         "label": "Total",
         "type": "text",
@@ -15853,7 +15615,7 @@
       },
       {
         "id": "cartItems.tile5.discountAmountLabel",
-        "label": "Amount Taken Off ({amount} = the discount)",
+        "label": "Amount Taken Off ({amount} = the discount or credit)",
         "type": "text",
         "maxLength": 20,
         "advanced": true
@@ -15900,6 +15662,12 @@
         "advanced": false
       },
       {
+        "id": "cartItems.tile5.creditColor",
+        "label": "Store Credit Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile5.amountTypography",
         "label": "Amount to Pay Font & Size",
         "type": "typography",
@@ -15925,7 +15693,7 @@
       },
       {
         "id": "cartItems.tile5.footnote",
-        "label": "Note Under the Button",
+        "label": "Note Behind the ⓘ",
         "type": "text",
         "maxLength": 80,
         "advanced": false
@@ -15942,8 +15710,14 @@
     ],
     "fields": [
       {
+        "id": "cartItems.tile5.showAmountOnButton",
+        "label": "Show the Amount on the Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile5.showFootnote",
-        "label": "Show Note Under the Button",
+        "label": "Show the ⓘ and Its Note",
         "type": "boolean",
         "advanced": false
       },
@@ -16003,7 +15777,19 @@
       },
       {
         "id": "cartItems.tile5.footnoteColor",
-        "label": "Note Color",
+        "label": "ⓘ Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.footnoteBubbleColor",
+        "label": "Note Bubble Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.footnoteBubbleTextColor",
+        "label": "Note Bubble Text Color",
         "type": "color",
         "advanced": false
       }
@@ -16747,6 +16533,13 @@
         "advanced": false
       },
       {
+        "id": "itemsYouWon.tile4.creditLabel",
+        "label": "Store Credit",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
         "id": "itemsYouWon.tile4.totalLabel",
         "label": "Total",
         "type": "text",
@@ -16755,7 +16548,7 @@
       },
       {
         "id": "itemsYouWon.tile4.discountAmountLabel",
-        "label": "Amount Taken Off ({amount} = the discount)",
+        "label": "Amount Taken Off ({amount} = the discount or credit)",
         "type": "text",
         "maxLength": 20,
         "advanced": true
@@ -16802,6 +16595,12 @@
         "advanced": false
       },
       {
+        "id": "itemsYouWon.tile4.creditColor",
+        "label": "Store Credit Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "itemsYouWon.tile4.amountTypography",
         "label": "Amount to Pay Font & Size",
         "type": "typography",
@@ -16827,7 +16626,7 @@
       },
       {
         "id": "itemsYouWon.tile4.footnote",
-        "label": "Note Under the Button",
+        "label": "Note Behind the ⓘ",
         "type": "text",
         "maxLength": 80,
         "advanced": false
@@ -16844,8 +16643,14 @@
     ],
     "fields": [
       {
+        "id": "itemsYouWon.tile4.showAmountOnButton",
+        "label": "Show the Amount on the Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "itemsYouWon.tile4.showFootnote",
-        "label": "Show Note Under the Button",
+        "label": "Show the ⓘ and Its Note",
         "type": "boolean",
         "advanced": false
       },
@@ -16905,7 +16710,19 @@
       },
       {
         "id": "itemsYouWon.tile4.footnoteColor",
-        "label": "Note Color",
+        "label": "ⓘ Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.footnoteBubbleColor",
+        "label": "Note Bubble Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.footnoteBubbleTextColor",
+        "label": "Note Bubble Text Color",
         "type": "color",
         "advanced": false
       }

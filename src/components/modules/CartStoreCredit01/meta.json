@@ -1,6 +1,6 @@
 {
   "name": "CartStoreCredit01",
-  "description": "The shopper's store credit on the cart: the balance, Apply with its amount sheet, and the credit applied with Remove.",
+  "description": "Store credit as the cart footer's first row: balance and Apply, the applied credit with Remove, or a tinted strip when a pre-order item keeps it off.",
   "categories": [
     "cart",
     "storeCredit"
@@ -58,21 +58,26 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Card Color",
+          "label": "Row Color",
           "type": "color"
         },
         {
           "prop": "borderColor",
-          "label": "Card Outline Color",
+          "label": "Top Line Color",
           "type": "color"
         },
         {
           "prop": "borderRadius",
-          "label": "Card Rounded Corners",
+          "label": "Pre-Order Strip Rounded Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
           "help": "0–24"
+        },
+        {
+          "prop": "blockedBackgroundColor",
+          "label": "Pre-Order Strip Color",
+          "type": "color"
         },
         {
           "prop": "labelColor",
@@ -96,12 +101,12 @@
         },
         {
           "prop": "accentColor",
-          "label": "Apply Button Color",
+          "label": "Apply, Applied Amount & Lock Color",
           "type": "color"
         },
         {
           "prop": "accentTextColor",
-          "label": "Apply Button Text Color",
+          "label": "Sheet Button Text Color",
           "type": "color"
         },
         {

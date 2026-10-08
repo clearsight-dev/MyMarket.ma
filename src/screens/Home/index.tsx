@@ -25,7 +25,9 @@ const LIVE_SALES: LiveSalesRail01Props = {
 };
 const GRID: ProductGrid01Props = { collectionHandle: "all" };
 // The grid is only a grid: its heading and filter button are this tile, the grid's child.
-const HEADER: CollectionHeader01Props = { title: "Featured" };
+// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
+// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
+const HEADER: CollectionHeader01Props = { title: "Featured", showTitle: false };
 
 /** The first Home tab, Featured: recorded and live shows, then the collection grid. */
 export default function Home() {

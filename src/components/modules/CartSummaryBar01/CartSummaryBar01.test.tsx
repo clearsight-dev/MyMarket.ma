@@ -1,5 +1,5 @@
-import { describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
@@ -8,6 +8,7 @@ import { fixtures } from "./fixtures";
 import CartSummaryBar01 from "./index";
 
 const { colors } = THEME;
+const NOTE = "Shipping and taxes calculated at checkout";
 const EXPIRED_MESSAGE =
   "Some items are no longer reserved, so they cannot be checked out. Remove them from your cart and add them again to reserve them.";
 
@@ -24,7 +25,19 @@ const dialog = () => {
   if (!window) throw new Error("the dialog isn't open");
   return within(window);
 };
-const checkout = (name = "Checkout") => screen.getByRole("button", { name });
+const checkout = (name: string | RegExp = /^Checkout/) => screen.getByRole("button", { name });
+/** The ⓘ beside the amount to pay; it is named by its note. */
+const info = (name: string = NOTE) => screen.getByRole("button", { name });
+/** The amount to pay's row: its label (named "Subtotal, $6.99") sits in a label group inside it. */
+const payRowOf = (label: string) => {
+  const row = screen.getByLabelText(label).parent?.parent;
+  if (!row) throw new Error(`no row for ${label}`);
+  return row;
+};
+
+/** Text on screen, the amount to pay included: a screen reader hears it with its label, so it is hidden from it. */
+const shown = (words: string) => screen.getByText(words, { includeHiddenElements: true });
+const notShown = (words: string) => expect(screen.queryByText(words, { includeHiddenElements: true })).not.toBeOnTheScreen();
 
 /** Every Text drawn. */
 function textsDrawn(element: HostElement = screen.container): HostElement[] {
@@ -32,42 +45,89 @@ function textsDrawn(element: HostElement = screen.container): HostElement[] {
   return [...own, ...element.children.flatMap((child) => (typeof child === "string" ? [] : textsDrawn(child)))];
 }
 
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+// Option A, decided 2026-10-08 by the Head of Engineering: the amount to pay on Checkout, the shipping note
+// behind an ⓘ, and store credit in the breakdown.
 describe("CartSummaryBar01", () => {
-  test("with no discount, production's bar: Subtotal and the amount, Checkout, and the shipping note", async () => {
+  test("with nothing off: Subtotal with its ⓘ, the amount, and Checkout with the amount on it", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.subtotalOnly} />);
     expect(bar()).toHaveStyle({ borderTopWidth: 1, borderTopColor: colors.border.light, backgroundColor: colors.background.light, paddingBottom: 16 });
     expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 14, color: colors.muted.light });
-    expect(screen.getByText("$6.99")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.text.light });
-    expect(screen.getByLabelText("Subtotal, $6.99")).toHaveStyle({ paddingHorizontal: 16, paddingVertical: 16 });
-    expect(checkout()).toHaveStyle({ height: 52, borderRadius: 26, backgroundColor: colors.primary.light });
+    expect(shown("$6.99")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.text.light });
+    expect(payRowOf("Subtotal, $6.99")).toHaveStyle({ paddingHorizontal: 16, paddingVertical: 14 });
+    expect(checkout("Checkout · $6.99")).toHaveStyle({ height: 52, borderRadius: 26, backgroundColor: colors.primary.light });
     expect(checkout()).toBeEnabled();
-    expect(screen.getByText("Checkout")).toHaveStyle({ fontSize: 14, fontWeight: "600", color: colors.onPrimary.light });
-    const note = screen.getByText("Shipping and taxes calculated at checkout");
-    expect(note).toHaveStyle({ fontSize: 10.5, color: colors.muted.light, textAlign: "center" });
-    expect(screen.queryByText(/Discount|Total/)).not.toBeOnTheScreen();
+    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ fontSize: 14, fontWeight: "600", color: colors.onPrimary.light });
+    expect(screen.queryByText(NOTE)).not.toBeOnTheScreen();
+    expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", colors.muted.light);
+    expect(screen.queryByText(/Discount|Total|Store Credit/)).not.toBeOnTheScreen();
     expect(findDialog()).toBeUndefined();
   });
 
-  test("with a discount, the breakdown: Subtotal, the discount with its code in green, a hairline, and Total", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.discounted} />);
-    expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Total$52.20CheckoutShipping and taxes calculated at checkout");
-    expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 12.25, color: colors.muted.light });
-    expect(screen.getByText("$58.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.text.light });
-    expect(screen.getByText("Discount (SAVE10)")).toHaveProp("numberOfLines", 1);
-    expect(screen.getByText("−$5.80")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.success.light });
-    const totalLine = screen.getByLabelText("Total, $52.20");
-    expect(totalLine).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border.light });
-    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, color: colors.muted.light });
-    expect(screen.getByText("$52.20")).toHaveStyle({ fontSize: 17.5, fontWeight: "700" });
+  test("the ⓘ shows the shipping note in a bubble; a second tap, or a few seconds, hides it", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.subtotalOnly} />);
+    jest.useFakeTimers();
+    expect(info()).toBeCollapsed();
+    await fireEvent.press(info());
+    const note = screen.getByText(NOTE);
+    expect(note).toHaveStyle({ fontSize: 12.25, color: colors.background.light });
+    // It stands on a line with no height along the label's top, so it clears the row whatever its height
+    // (a percentage left it over the row on an iPhone, 2026-10-08).
+    const bubble = note.parent!;
+    expect(bubble).toHaveStyle({ position: "absolute", bottom: 10, backgroundColor: colors.text.light });
+    expect(bubble.parent).toHaveStyle({ position: "absolute", top: 0, height: 0 });
+    expect(info()).toBeExpanded();
+    await fireEvent.press(info());
+    expect(screen.queryByText(NOTE)).not.toBeOnTheScreen();
+    await fireEvent.press(info());
+    expect(screen.getByText(NOTE)).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTime(5000));
+    expect(screen.queryByText(NOTE)).not.toBeOnTheScreen();
   });
 
-  test("a screen reader reads each line as one element", async () => {
+  test("the bubble's tip points at the ⓘ, wherever the label's length puts it", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.subtotalOnly} />);
+    await fireEvent(info(), "layout", { nativeEvent: { layout: { x: 60, y: 0, width: 21, height: 21 } } });
+    await fireEvent.press(info());
+    const tip = screen.getByText(NOTE).parent!.children[1];
+    expect(tip).toHaveStyle({ left: 65.5, width: 10 });
+  });
+
+  test("with a discount, the breakdown: Subtotal, the discount with its code, a hairline, Total with its ⓘ", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.discounted} />);
-    for (const name of ["Subtotal, $58.00", "Discount (SAVE10), −$5.80", "Total, $52.20"]) {
+    expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Total$52.20Checkout · $52.20");
+    expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 12.25, color: colors.muted.light });
+    expect(shown("$58.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.text.light });
+    expect(screen.getByText("Discount (SAVE10)")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("−$5.80")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.success.light });
+    expect(payRowOf("Total, $52.20")).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border.light });
+    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, color: colors.muted.light });
+    expect(shown("$52.20")).toHaveStyle({ fontSize: 17.5, fontWeight: "700" });
+    expect(info()).toBeOnTheScreen();
+  });
+
+  test("store credit has its own row in the brand colour; with a discount too, both come off", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.credited} />);
+    expect(bar()).toHaveTextContent("Subtotal$49.00Store Credit−$20.00Total$29.00Checkout · $29.00");
+    expect(screen.getByText("−$20.00")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByLabelText("Store Credit, −$20.00")).toHaveProp("accessible", true);
+    await renderTile(<CartSummaryBar01 {...fixtures.discountAndCredit} />);
+    expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Store Credit−$20.00Total$32.20Checkout · $32.20");
+  });
+
+  test("a screen reader reads each line as one element, and the ⓘ by its note", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.discounted} />);
+    for (const name of ["Subtotal, $58.00", "Discount (SAVE10), −$5.80"]) {
       expect(screen.getByLabelText(name)).toHaveProp("accessible", true);
     }
+    expect(screen.getByLabelText("Total, $52.20")).toBeOnTheScreen();
+    expect(shown("$52.20")).toHaveProp("accessibilityElementsHidden", true);
+    expect(insideAnotherControl(info())).toBe(false);
     await renderTile(<CartSummaryBar01 {...fixtures.subtotalOnly} />);
-    expect(screen.getByLabelText("Subtotal, $6.99")).toHaveProp("accessible", true);
+    expect(screen.getByLabelText("Subtotal, $6.99")).toBeOnTheScreen();
   });
 
   test("a discount with no code says just Discount; several codes are listed", async () => {
@@ -78,13 +138,15 @@ describe("CartSummaryBar01", () => {
     expect(screen.getByText("−$11.60")).toBeOnTheScreen();
   });
 
-  test("a discount without a total, or a total without a discount, shows the subtotal alone", async () => {
+  test("something off without a total, or a total with nothing off, shows the subtotal alone", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.discountWithoutTotal} />);
-    expect(bar()).toHaveTextContent("Subtotal$58.00Checkout", { exact: false });
+    expect(bar()).toHaveTextContent("Subtotal$58.00Checkout · $58.00");
     expect(screen.queryByText(/Discount|Total/)).not.toBeOnTheScreen();
+    await renderTile(<CartSummaryBar01 {...fixtures.creditWithoutTotal} />);
+    expect(screen.queryByText("Store Credit")).not.toBeOnTheScreen();
     await renderTile(<CartSummaryBar01 {...fixtures.totalWithoutDiscount} />);
-    expect(screen.queryByText("$52.20")).not.toBeOnTheScreen();
-    expect(screen.getByText("$58.00")).toHaveStyle({ fontSize: 17.5 });
+    notShown("$52.20");
+    expect(shown("$58.00")).toHaveStyle({ fontSize: 17.5 });
   });
 
   test("Checkout asks the screen to open checkout", async () => {
@@ -104,7 +166,7 @@ describe("CartSummaryBar01", () => {
     expect(checkout()).toContainElement(spinner);
     expect(checkout()).toBeDisabled();
     expect(checkout()).toBeBusy();
-    expect(screen.queryByText("Checkout")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^Checkout/)).not.toBeOnTheScreen();
     await user.press(checkout());
     expect(onCheckout).not.toHaveBeenCalled();
   });
@@ -120,9 +182,12 @@ describe("CartSummaryBar01", () => {
     expect(onCheckout).not.toHaveBeenCalled();
   });
 
-  test("the PM can hide the shipping note", async () => {
+  test("the PM can hide the ⓘ and its note, and the amount on the button", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.footnoteHidden} />);
-    expect(screen.queryByText("Shipping and taxes calculated at checkout")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: NOTE })).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:information-circle-outline")).not.toBeOnTheScreen();
+    await renderTile(<CartSummaryBar01 {...fixtures.amountOffTheButton} />);
+    expect(checkout("Checkout")).toHaveTextContent("Checkout");
   });
 
   test("leaves the screen's bottom inset under the bar, and 16 at least", async () => {
@@ -134,7 +199,7 @@ describe("CartSummaryBar01", () => {
     await renderTile(<CartSummaryBar01 {...fixtures.hidden} />);
     expect(drawnByTile()).toHaveLength(0);
     await renderTile(<CartSummaryBar01 {...fixtures.expiredWhileHidden} />);
-    expect(screen.queryByRole("button", { name: "Checkout" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Checkout/ })).not.toBeOnTheScreen();
     expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toBeOnTheScreen();
   });
 
@@ -188,17 +253,18 @@ describe("CartSummaryBar01", () => {
   test("Items You Won uses it with its own words, the sum of the bids as its subtotal", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.itemsYouWon} />);
     expect(screen.getByLabelText("Total Bids, $85.00")).toBeOnTheScreen();
-    expect(checkout("Pay for My Wins")).toHaveTextContent("Pay for My Wins");
+    expect(checkout("Pay for My Wins · $85.00")).toHaveTextContent("Pay for My Wins · $85.00");
   });
 
   test("the PM's words replace every word, on screen and to screen readers", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.relabelled} checkingOut expiredVisible />);
     expect(screen.getByLabelText("Items, $58.00")).toBeOnTheScreen();
     expect(screen.getByLabelText("Codes used: SAVE10, minus $5.80")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Wallet, minus $10.00")).toBeOnTheScreen();
     expect(screen.getByLabelText("To pay, $52.20")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Pay now" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pay now · $52.20" })).toBeOnTheScreen();
     expect(screen.getByRole("progressbar", { name: "Getting checkout ready" })).toBeOnTheScreen();
-    expect(screen.getByText("Delivery is added next")).toBeOnTheScreen();
+    expect(info("Delivery is added next")).toBeOnTheScreen();
     expect(dialog().getByRole("header", { name: "Some holds ran out" })).toBeOnTheScreen();
     expect(dialog().getByText("Add those items again to hold them.")).toBeOnTheScreen();
     expect(dialog().getByRole("button", { name: "OK" })).toBeOnTheScreen();
@@ -206,28 +272,33 @@ describe("CartSummaryBar01", () => {
     expect(screen.getByText("Savings")).toBeOnTheScreen();
   });
 
-  test("a PM who empties the words gets the defaults back: no blank line, button or dialog", async () => {
+  test("a PM who empties the words gets the defaults back: no blank line, button, note or dialog", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} expiredVisible />);
-    expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Total$52.20CheckoutShipping and taxes calculated at checkout");
-    expect(checkout()).toBeOnTheScreen();
+    expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Total$52.20Checkout · $52.20");
+    expect(info()).toBeOnTheScreen();
     expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toBeOnTheScreen();
     expect(dialog().getByText(EXPIRED_MESSAGE)).toBeOnTheScreen();
     expect(dialog().getByRole("button", { name: "Got it" })).toBeOnTheScreen();
-    await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} discountCodes={[]} checkingOut />);
+    await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} credit="$1.00" discountCodes={[]} checkingOut />);
     expect(screen.getByText("Discount")).toBeOnTheScreen();
+    expect(screen.getByText("Store Credit")).toBeOnTheScreen();
     expect(screen.getByRole("progressbar", { name: "Opening checkout" })).toBeOnTheScreen();
   });
 
   test("the PM can colour and size every part", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.pmLook} expiredVisible />);
     expect(bar()).toHaveStyle({ backgroundColor: "#111111", borderTopColor: "#222222" });
-    expect(screen.getByLabelText("Total, $52.20")).toHaveStyle({ borderTopColor: "#222222" });
+    expect(payRowOf("Total, $52.20")).toHaveStyle({ borderTopColor: "#222222" });
     expect(screen.getByText("Subtotal")).toHaveStyle({ color: "#333333" });
-    expect(screen.getByText("$52.20")).toHaveStyle({ color: "#444444", fontSize: 20 });
+    expect(shown("$52.20")).toHaveStyle({ color: "#444444", fontSize: 20 });
     expect(screen.getByText("−$5.80")).toHaveStyle({ color: "#555555" });
-    expect(screen.getByText("Shipping and taxes calculated at checkout")).toHaveStyle({ color: "#666666" });
+    expect(screen.getByText("−$1.00")).toHaveStyle({ color: "#BBBBBB" });
+    expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", "#666666");
+    await fireEvent.press(info());
+    expect(screen.getByText(NOTE)).toHaveStyle({ color: "#DDDDDD" });
+    expect(screen.getByText(NOTE).parent).toHaveStyle({ backgroundColor: "#CCCCCC" });
     expect(checkout()).toHaveStyle({ backgroundColor: "#777777", borderRadius: 8, height: 48 });
-    expect(screen.getByText("Checkout")).toHaveStyle({ color: "#888888", fontSize: 16 });
+    expect(screen.getByText("Checkout · $52.20")).toHaveStyle({ color: "#888888", fontSize: 16 });
     const header = dialog().getByRole("header", { name: "Expired items in your cart" });
     expect(header.parent).toHaveStyle({ backgroundColor: "#999999" });
     expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: "#AAAAAA" });
@@ -236,19 +307,21 @@ describe("CartSummaryBar01", () => {
   test("a bad publish still draws the bar, with its own sizes and words for what it got wrong", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.badLiveLayerValues} />);
     expect(checkout()).toHaveStyle({ height: 60, borderRadius: 26 });
-    expect(checkout()).toHaveTextContent("Checkout");
+    expect(checkout()).toHaveTextContent("Checkout · $6.99");
     expect(bar()).toHaveStyle({ paddingBottom: 16 });
-    expect(screen.getByText("Shipping and taxes calculated at checkout")).toBeOnTheScreen();
-    expect(screen.getByText("$6.99")).toBeOnTheScreen();
+    expect(info()).toBeOnTheScreen();
+    expect(shown("$6.99")).toBeOnTheScreen();
   });
 
   test("every Text follows the Accessibility screen's font-size switch: off by default, on when it's on", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.discounted} expiredVisible />);
+    await fireEvent.press(info());
     expect(textsDrawn().length).toBeGreaterThanOrEqual(11);
     for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", false);
     saveFontScaling(true);
     try {
       await renderTile(<CartSummaryBar01 {...fixtures.discounted} expiredVisible />);
+      await fireEvent.press(info());
       for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", true);
     } finally {
       saveFontScaling(false);

@@ -15,7 +15,9 @@ import { useLLGroup, useTheme } from "@/core/providers";
 // Live Layer defaults, one per tile instance (`tops.tile<N>`).
 const GRID: ProductGrid01Props = { collectionHandle: "tops" };
 // The grid is only a grid: its heading and filter button are this tile, the grid's child.
-const HEADER: CollectionHeader01Props = { title: "Tops" };
+// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
+// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
+const HEADER: CollectionHeader01Props = { title: "Tops", showTitle: false };
 // Amore's shelves above the tab's products, each card the collection's photo in Shopify (2026-10-05).
 const SHELVES: CollectionsGrid01Props = {
   title: "Tops",

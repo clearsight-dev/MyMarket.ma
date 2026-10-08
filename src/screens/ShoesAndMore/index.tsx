@@ -12,7 +12,9 @@ import { useLLGroup, useTheme } from "@/core/providers";
 // Live Layer defaults, one per tile instance (`shoesAndMore.tile<N>`).
 const GRID: ProductGrid01Props = { collectionHandle: "shoes-accessories" };
 // The grid is only a grid: its heading and filter button are this tile, the grid's child.
-const HEADER: CollectionHeader01Props = { title: "Shoes & More" };
+// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
+// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
+const HEADER: CollectionHeader01Props = { title: "Shoes & More", showTitle: false };
 
 /** Home tab: Shoes & More. */
 export default function ShoesAndMore() {

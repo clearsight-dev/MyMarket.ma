@@ -9,12 +9,14 @@ import CartStoreCredit01, { type CartStoreCredit01Props } from "./index";
 
 const { colors } = THEME;
 
-/** The card: the first view the tile draws (the sheet's window comes after it). */
-const card = () => {
+/** The footer's first row: the first view the tile draws (the sheet's window comes after it). */
+const row = () => {
   const [drawn] = drawnByTile();
-  if (!drawn || typeof drawn === "string") throw new Error("the card isn't drawn");
+  if (!drawn || typeof drawn === "string") throw new Error("the row isn't drawn");
   return drawn;
 };
+/** The tinted strip a pre-order line shows: named by the balance and why. */
+const strip = (why = "Can't be applied: your cart has a pre-order item") => screen.getByLabelText(`Store Credit, $50.00. ${why}`);
 
 /** The amount sheet's window; undefined while it's closed. */
 const findSheet = () =>
@@ -51,26 +53,29 @@ beforeEach(() => {
 });
 
 describe("CartStoreCredit01, the panel", () => {
-  test("ready: the wallet, Store Credit and the balance on the left, Apply on the right, in the cart's card", async () => {
+  // Option A, decided 2026-10-08 by the Head of Engineering: the footer's first row, not a card.
+  test("ready: the footer's first row, the wallet, \"Store Credit · $50.00 available\" on one line, and Apply ›", async () => {
     await renderCredit(fixtures.ready);
-    expect(card()).toHaveStyle({
-      backgroundColor: colors.surface.light,
-      borderColor: colors.border.light,
-      borderWidth: 1,
-      borderRadius: 12,
-      paddingTop: 14,
-      paddingLeft: 14,
-      marginLeft: 16,
-      marginRight: 16,
-      marginBottom: 12,
+    expect(row()).toHaveStyle({
+      backgroundColor: colors.background.light,
+      borderTopColor: colors.border.light,
+      borderTopWidth: 1,
+      paddingTop: 4,
+      paddingBottom: 4,
+      paddingLeft: 16,
+      paddingRight: 16,
     });
+    expect(row()).not.toHaveStyle({ borderRadius: 12 });
     expect(screen.getByTestId("icon:wallet-outline")).toHaveProp("size", 20);
-    expect(screen.getByText("Store Credit")).toHaveStyle({ fontSize: 14, fontWeight: "600", color: colors.text.light });
+    const words = screen.getByText("Store Credit · $50.00 available");
+    expect(words).toHaveStyle({ fontSize: 14, fontWeight: "600", color: colors.text.light });
+    expect(words).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("· $50.00 available")).toHaveStyle({ color: colors.muted.light });
     expect(screen.getByText("$50.00")).toHaveStyle({ fontWeight: "700", color: colors.text.light });
-    expect(screen.getByText("$50.00 available")).toHaveProp("numberOfLines", 1);
     const apply = screen.getByRole("button", { name: "Apply" });
-    expect(apply).toHaveStyle({ backgroundColor: colors.primary.light, borderRadius: 18 });
-    expect(within(apply).getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(apply).toHaveStyle({ minHeight: 44 });
+    expect(within(apply).getByText("Apply")).toHaveStyle({ color: colors.primary.light, fontWeight: "600" });
+    expect(within(apply).getByTestId("icon:chevron-forward")).toHaveProp("color", colors.primary.light);
   });
 
   test("a screen reader reads the wallet, label and balance as one element, and Apply as a button of its own", async () => {
@@ -92,7 +97,7 @@ describe("CartStoreCredit01, the panel", () => {
 
   test("nothing to apply: a zero balance shows, with no Apply", async () => {
     await renderCredit(fixtures.nothingToApply);
-    expect(screen.getByText("$0.00 available")).toBeOnTheScreen();
+    expect(screen.getByText("Store Credit · $0.00 available")).toBeOnTheScreen();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -102,10 +107,13 @@ describe("CartStoreCredit01, the panel", () => {
     expect(spinners().map((s) => s.props.accessibilityLabel)).toEqual(["Applying your store credit"]);
   });
 
-  test("applied: −$20.00 applied, and Remove calls the screen", async () => {
+  test("applied: \"Store Credit · −$20.00 applied\" in the brand colour, and Remove calls the screen", async () => {
     const user = userEvent.setup();
     const { onRemove } = await renderCredit(fixtures.applied);
-    expect(screen.getByText("−$20.00 applied")).toHaveStyle({ fontWeight: "700", color: colors.text.light });
+    expect(screen.getByText("· −$20.00 applied")).toHaveStyle({ fontWeight: "600", color: colors.primary.light });
+    expect(screen.getByTestId("icon:wallet-outline")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByLabelText("Store Credit, −$20.00 applied")).toHaveProp("accessible", true);
+    expect(screen.getByText("Remove")).toHaveStyle({ textDecorationLine: "underline" });
     expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
     await user.press(screen.getByRole("button", { name: "Remove" }));
     expect(onRemove).toHaveBeenCalledTimes(1);
@@ -113,26 +121,28 @@ describe("CartStoreCredit01, the panel", () => {
 
   test("removing: the amount stays, with a named spinner where Remove was", async () => {
     await renderCredit(fixtures.removing);
-    expect(screen.getByText("−$20.00 applied")).toBeOnTheScreen();
+    expect(screen.getByText("· −$20.00 applied")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
     expect(spinners().map((s) => s.props.accessibilityLabel)).toEqual(["Removing your store credit"]);
   });
 
   test("Shopify's store credit: the balance and “Use it at checkout”, nothing to press", async () => {
     await renderCredit(fixtures.useAtCheckout);
-    expect(screen.getByText("$12.50 available")).toBeOnTheScreen();
+    expect(screen.getByText("Store Credit · $12.50 available")).toBeOnTheScreen();
     expect(screen.getByText("Use it at checkout")).toHaveStyle({ color: colors.muted.light });
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  test("a pre-order on the cart: Apply stays, turned off, and the note says why", async () => {
-    const user = userEvent.setup();
+  // "Tinted status strip works well" (2026-10-08, Head of Engineering): no Apply turned off.
+  test("a pre-order on the cart: a tinted strip with a lock, the balance and why, and nothing to press", async () => {
     await renderCredit(fixtures.preOrder);
-    const apply = screen.getByRole("button", { name: "Apply" });
-    expect(apply).toBeDisabled();
-    expect(screen.getByText("Store credit isn't applicable for pre-order items.")).toBeOnTheScreen();
-    expect(screen.getByTestId("icon:information-circle-outline")).toBeOnTheScreen();
-    await user.press(apply);
+    expect(strip()).toHaveProp("accessible", true);
+    expect(strip()).toHaveStyle({ backgroundColor: colors.brandSoft.light, borderRadius: 12 });
+    expect(screen.getByTestId("icon:lock-closed-outline")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByText("Store Credit · $50.00")).toHaveStyle({ fontWeight: "600", color: colors.text.light });
+    expect(screen.getByText("Can't be applied: your cart has a pre-order item")).toHaveStyle({ color: colors.text.light, fontSize: 12.25 });
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByTestId("icon:wallet-outline")).toBeNull();
     expect(findSheet()).toBeUndefined();
   });
 
@@ -155,7 +165,7 @@ describe("CartStoreCredit01, the panel", () => {
 
   test("only a balance (no Apply wired): the balance, nothing to press", async () => {
     await renderTile(<CartStoreCredit01 {...fixtures.balanceOnly} />);
-    expect(screen.getByText("$12.50 available")).toBeOnTheScreen();
+    expect(screen.getByText("Store Credit · $12.50 available")).toBeOnTheScreen();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -266,7 +276,7 @@ describe("CartStoreCredit01, the amount sheet", () => {
     await rerender(fixtures.applying);
     await rerender(fixtures.applied);
     expect(findSheet()).toBeUndefined();
-    expect(screen.getByText("−$20.00 applied")).toBeOnTheScreen();
+    expect(screen.getByText("· −$20.00 applied")).toBeOnTheScreen();
   });
 
   test("an Apply that failed: the sheet stays open with the error and the amount, for another try", async () => {
@@ -331,7 +341,7 @@ describe("CartStoreCredit01, the PM's fields", () => {
     expect(amountSheet.getByText("We only take what you spend.")).toBeOnTheScreen();
     expect(amountSheet.getByRole("button", { name: "Use Credit" })).toBeOnTheScreen();
     await renderCredit(fixtures.pmWordsApplied);
-    expect(screen.getByText("$20.00 off")).toBeOnTheScreen();
+    expect(screen.getByText("· $20.00 off")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Take off" })).toBeOnTheScreen();
   });
 
@@ -349,7 +359,7 @@ describe("CartStoreCredit01, the PM's fields", () => {
     await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "abc");
     expect(amountSheet.getByText("Enter an amount, like 25.00")).toBeOnTheScreen();
     await renderCredit({ ...fixtures.labelsCleared, state: "applied", applied: "$20.00" });
-    expect(screen.getByText("−$20.00 applied")).toBeOnTheScreen();
+    expect(screen.getByText("· −$20.00 applied")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Remove" })).toBeOnTheScreen();
     await renderCredit({ ...fixtures.labelsCleared, state: "useAtCheckout" });
     expect(screen.getByText("Use it at checkout")).toBeOnTheScreen();
@@ -360,29 +370,37 @@ describe("CartStoreCredit01, the PM's fields", () => {
   test("the PM can pick the icon, colours, fonts, corners and spacing, the sheet's included", async () => {
     const user = userEvent.setup();
     await renderCredit(fixtures.pmLook);
-    expect(card()).toHaveStyle({ backgroundColor: "#111111", borderColor: "#222222", borderRadius: 20, marginTop: 8, marginBottom: 0, marginLeft: 16 });
+    expect(row()).toHaveStyle({ backgroundColor: "#111111", borderTopColor: "#222222", marginTop: 8, marginBottom: 0, paddingLeft: 16 });
     expect(screen.getByTestId("icon:gift-outline")).toHaveProp("color", "#333333");
-    expect(screen.getByText("Store Credit")).toHaveStyle({ color: "#333333", fontSize: 16 });
+    expect(screen.getByText("Store Credit · $50.00 available")).toHaveStyle({ color: "#333333", fontSize: 16 });
     expect(screen.getByText("$50.00")).toHaveStyle({ color: "#444444", fontSize: 14 });
-    expect(screen.getByRole("button", { name: "Apply" })).toHaveStyle({ backgroundColor: "#555555" });
-    expect(screen.getByText("Apply")).toHaveStyle({ color: "#666666" });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: "#555555" });
     const amountSheet = await openSheet(user);
     expect(amountSheet.getByRole("button", { name: "Apply to Cart" })).toHaveStyle({ backgroundColor: "#555555" });
+    expect(amountSheet.getByText("Apply to Cart")).toHaveStyle({ color: "#666666" });
     expect(amountSheet.getByText("Only what your order uses comes off your balance.")).toHaveStyle({ color: "#777777" });
     await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "abc");
     expect(amountSheet.getByText("Enter an amount, like 25.00")).toHaveStyle({ color: "#888888" });
   });
 
-  test("a bad publish still draws the panel: its own corners, icon, label, state and spacing for what it got wrong", async () => {
+  test("the pre-order strip takes the PM's corners and colours", async () => {
+    await renderCredit(fixtures.preOrderLook);
+    expect(strip("Not with a pre-order.")).toHaveStyle({ backgroundColor: "#BBBBBB", borderRadius: 20 });
+    expect(screen.getByTestId("icon:lock-closed-outline")).toHaveProp("color", "#555555");
+    expect(screen.getByText("Not with a pre-order.")).toHaveStyle({ color: "#333333" });
+  });
+
+  test("a bad publish still draws the row: its own corners, icon, label, state and spacing for what it got wrong", async () => {
     const user = userEvent.setup();
     await renderCredit(fixtures.badLiveLayerValues);
-    expect(card()).toHaveStyle({ borderRadius: 12, paddingTop: 14, marginLeft: 16, marginTop: 6 });
+    expect(row()).toHaveStyle({ paddingTop: 4, paddingLeft: 16, marginTop: 6 });
+    expect(row()).not.toHaveStyle({ marginLeft: -4 });
     expect(screen.getByTestId("icon:wallet-outline")).toBeOnTheScreen();
-    expect(screen.getByText("Store Credit")).toBeOnTheScreen();
+    expect(screen.getByText("Store Credit · $50.00 available")).toBeOnTheScreen();
     const amountSheet = await openSheet(user, "Apply");
     expect(amountSheet.getByRole("header")).toBeOnTheScreen();
     await renderCredit(fixtures.radiusTooLarge);
-    expect(card()).toHaveStyle({ borderRadius: 24 });
+    expect(strip("Not with a pre-order.")).toHaveStyle({ borderRadius: 24 });
   });
 
   test("every Text follows the Accessibility screen's font-size switch, the sheet's too: off by default, on when it's on", async () => {

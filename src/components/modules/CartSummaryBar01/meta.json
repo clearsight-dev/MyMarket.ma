@@ -30,6 +30,12 @@
           "maxLength": 40
         },
         {
+          "prop": "creditLabel",
+          "label": "Store Credit",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
           "prop": "totalLabel",
           "label": "Total",
           "type": "text",
@@ -37,7 +43,7 @@
         },
         {
           "prop": "discountAmountLabel",
-          "label": "Amount Taken Off ({amount} = the discount)",
+          "label": "Amount Taken Off ({amount} = the discount or credit)",
           "type": "text",
           "maxLength": 20,
           "advanced": true
@@ -70,6 +76,11 @@
           "type": "color"
         },
         {
+          "prop": "creditColor",
+          "label": "Store Credit Color",
+          "type": "color"
+        },
+        {
           "prop": "amountTypography",
           "label": "Amount to Pay Font & Size",
           "type": "typography"
@@ -87,15 +98,20 @@
         },
         {
           "prop": "footnote",
-          "label": "Note Under the Button",
+          "label": "Note Behind the ⓘ",
           "type": "text",
           "maxLength": 80
         }
       ],
       "settings": [
         {
+          "prop": "showAmountOnButton",
+          "label": "Show the Amount on the Button",
+          "type": "boolean"
+        },
+        {
           "prop": "showFootnote",
-          "label": "Show Note Under the Button",
+          "label": "Show the ⓘ and Its Note",
           "type": "boolean"
         },
         {
@@ -140,7 +156,17 @@
         },
         {
           "prop": "footnoteColor",
-          "label": "Note Color",
+          "label": "ⓘ Color",
+          "type": "color"
+        },
+        {
+          "prop": "footnoteBubbleColor",
+          "label": "Note Bubble Color",
+          "type": "color"
+        },
+        {
+          "prop": "footnoteBubbleTextColor",
+          "label": "Note Bubble Text Color",
           "type": "color"
         }
       ]

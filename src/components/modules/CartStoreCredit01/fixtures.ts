@@ -16,8 +16,8 @@ export const fixtures = {
   // Shopify's store credit: only its checkout takes it.
   useAtCheckout: { balance: "$12.50", state: "useAtCheckout" },
   couldNotLoad: { state: "couldNotLoad", balance: null, errorText: "No connection. Check your network and try again." },
-  // A pre-order line on the cart: Apply off, and why.
-  preOrder: { ...credit, state: "ready", disabledNote: "Store credit isn't applicable for pre-order items." },
+  // A pre-order line on the cart: the tinted strip, and why.
+  preOrder: { ...credit, state: "ready", disabledNote: "Can't be applied: your cart has a pre-order item" },
   applyFailed: { ...credit, state: "ready", errorText: "That is more than your available credit." },
   // Only a balance, as the screen passed before Apply existed: shown, nothing to press.
   balanceOnly: { balance: "$12.50" },
@@ -36,6 +36,8 @@ export const fixtures = {
     sheetBalanceLabel: "You have {balance}",
     sheetNote: "We only take what you spend.",
   },
+  // The strip, in the PM's colours and corners.
+  preOrderLook: { ...credit, state: "ready", disabledNote: "Not with a pre-order.", borderRadius: 20, blockedBackgroundColor: "#BBBBBB", accentColor: "#555555", labelColor: "#333333" },
   pmWordsApplied: { ...credit, state: "applied", applied: "$20.00", appliedLabel: "{amount} off", removeLabel: "Take off" },
   // Every word cleared: each falls back to its default.
   labelsCleared: {
@@ -90,5 +92,5 @@ export const fixtures = {
     applyLabel: { words: "Apply" } as unknown as string,
     spacing: { paddingTop: "lots", marginLeft: -4, marginTop: "6" } as unknown as TSpacing,
   },
-  radiusTooLarge: { ...credit, borderRadius: 300 },
+  radiusTooLarge: { ...credit, borderRadius: 300, disabledNote: "Not with a pre-order." },
 } satisfies Record<string, CartStoreCredit01Props>;

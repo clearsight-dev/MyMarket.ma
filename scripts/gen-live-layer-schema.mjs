@@ -110,9 +110,8 @@ const INSTANCES = [
   ["accessibility.tile2", "MenuHeader01", ["Accessibility"]],
   // Font size has no "are you sure?": the confirmation's fields would change nothing here.
   ["accessibility.tile3", "SettingToggle01", ["Accessibility"], { omit: ["confirmation"] }],
-  // The Cart (2026-10-04): the header over both tabs (its title gets the item count), the shopping
-  // cart, and Items You Won with its own checkout bar.
-  ["cartLayout.tile1", "SettingsHeader01", ["Cart"]],
+  // The Cart (2026-10-04): the shopping cart, and Items You Won with its own checkout bar. Its top bar is
+  // back and the two tabs in one row, navigation code (CartTabBar, 2026-10-08): no header tile.
   ["cartItems.tile1", "EmptyState01", ["CartItems"]],
   ["cartItems.tile2", "CartLineList01", ["CartItems"]],
   ["cartItems.tile3", "CartOrderNote01", ["CartItems"]],
@@ -402,7 +401,7 @@ const APP_GROUPS = [
     fields: [
       { ...alert("storeCredit", "applied", "Store Credit Applied ({amount} = what it takes off)"), help: "A toast. Leave empty for none." },
       { ...alert("storeCredit", "removed", "Store Credit Removed"), help: "A toast. Leave empty for none." },
-      alert("storeCredit", "preOrder", "Why Apply Is Off (pre-order items)"),
+      alert("storeCredit", "preOrder", "Why Store Credit Is Off (pre-order items)"),
       { ...alert("storeCredit", "unauthorized", "Error: Sign In Again"), advanced: true },
       { ...alert("storeCredit", "forbidden", "Error: Not Available on This Account"), advanced: true },
       { ...alert("storeCredit", "notFound", "Error: Balance Not Found"), advanced: true },

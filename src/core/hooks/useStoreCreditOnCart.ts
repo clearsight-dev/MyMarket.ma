@@ -26,7 +26,9 @@ const MAX_COPY_LENGTH = 200;
 export const STORE_CREDIT_COPY = {
   applied: "{amount} store credit applied",
   removed: "Store credit removed",
-  preOrder: "Store credit isn't applicable for pre-order items.",
+  // The pre-order strip's reason (decided 2026-10-08, Head of Engineering, with the cart footer's Option A).
+  // Old Amore's "Store credit isn't applicable for pre-order items." didn't say it was this cart.
+  preOrder: "Can't be applied: your cart has a pre-order item",
   unauthorized: "Please sign in again to use your store credit.",
   forbidden: "Store credit is not available on this account.",
   notFound: "We could not find your store credit balance.",
@@ -150,8 +152,8 @@ export function storeCreditPanel({ status, balance, applied, errorCode, cart, co
  *
  * - **Read again each time the Cart shows** (old Amore's ENG-610), besides the SDK's own reads (mount,
  *   another shopper, the app coming back, after Apply and Remove).
- * - **A pre-order line turns Apply off** with "Store credit isn't applicable for pre-order items." (old
- *   Amore's rule: credit can't go on a cart that holds one). Remove stays.
+ * - **A pre-order line turns Apply off**: the tile shows a strip, "Can't be applied: your cart has a
+ *   pre-order item" (old Amore's rule: credit can't go on a cart that holds one). Remove stays.
  * - **The amount the shopper types** is read by `typedAmountToCents` (the same reader the sheet uses to
  *   turn Apply on), so "1,500.00" is 1500. No upper limit here: the service answers with its own.
  * - **The balance shown is the wallet's full balance,** credit on the cart or not ($50 with $20 applied
