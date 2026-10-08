@@ -79,14 +79,16 @@
     "zego-express-engine-reactnative": "3.22.0"
   },
   "devDependencies": {
+    "@hot-updater/expo": "^0.32.0",
     "@testing-library/react-native": "14.0.1",
+    "@tiledev/tile-push-cli": "^0.1.0",
     "@types/react": "~19.1.0",
     "babel-plugin-module-resolver": "^5.0.3",
     "babel-preset-expo": "~54.0.10",
     "jest": "29.7.0",
     "jest-expo": "~54.0.18",
     "onesignal-expo-plugin": "^2.7.1",
-    "test-renderer": "1.3.0",
+    "test-renderer": "1.1.0",
     "typescript": "~5.9.2"
   },
   "overrides": {
