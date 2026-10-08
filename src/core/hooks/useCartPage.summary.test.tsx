@@ -1,13 +1,15 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { renderHook } from "@testing-library/react-native";
+import { act, renderHook } from "@testing-library/react-native";
 import type { Cart, CartLine } from "@tiledev/sdk-shopify";
 import { useCartPage } from "./useCartPage";
 
 // Jest lets a mock factory read only names that start with "mock".
 let mockCart: Cart | null = null;
+/** What the cart's add answers: set per test. */
+let mockAddLine = jest.fn<(input: unknown) => Promise<unknown>>();
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
-  useCart: () => ({ cart: mockCart, loading: false, addLine: jest.fn(), updateLine: jest.fn(), removeLine: jest.fn(), updateNote: jest.fn(), refresh: jest.fn() }),
+  useCart: () => ({ cart: mockCart, loading: false, addLine: (input: unknown) => mockAddLine(input), updateLine: jest.fn(), removeLine: jest.fn(), updateNote: jest.fn(), refresh: jest.fn() }),
   useAppDiscountCode: () => undefined,
 }));
 jest.mock("@react-navigation/native", () => ({
@@ -106,5 +108,40 @@ describe("the cart's summary", () => {
     const summary = await summaryOf(cart);
     expect(summary.discount).toBeNull();
     expect(summary.total).toBe("$29.00");
+  });
+});
+
+// Decided 2026-10-09, Head of Engineering: "adding a line should add at bottom not at top", and the list
+// stays where it is. Shopify lists a cart's newest line first; the Cart shows the oldest first.
+describe("the cart's lines", () => {
+  test("show oldest first, so a line just added is the last", async () => {
+    const cart = cartOf("49.0");
+    // As Shopify sends them: the newest first.
+    (cart as { lines: CartLine[] }).lines = [line("3", "9.0"), line("2", "20.0"), line("1", "20.0")];
+    mockCart = cart;
+    const { result } = await renderHook(() => useCartPage());
+    expect(result.current.lines.items.map((item) => item.id)).toEqual(["1", "2", "3"]);
+  });
+});
+
+// Decided 2026-10-09, Head of Engineering: "Scroll to the new line at the bottom".
+describe("a line added from the cart", () => {
+  /** A line Cart Hold has reserved: + on it adds the unit as a line of its own. */
+  const reserved = (id: string) => ({ ...line(id, "20.0"), attributes: [{ key: "_cart_hold_expiry_time", value: String(Date.now() + 600_000) }] }) as CartLine;
+
+  test("the list scrolls to the new line once the add lands; a refused add scrolls nowhere", async () => {
+    const cart = cartOf("20.0");
+    (cart as { lines: CartLine[] }).lines = [reserved("1")];
+    mockCart = cart;
+    mockAddLine = jest.fn<(input: unknown) => Promise<unknown>>().mockResolvedValue({ ok: false, reason: "stock", cart });
+    const { result } = await renderHook(() => useCartPage());
+    expect(result.current.lines.scrollToLineId).toBeNull();
+    await act(async () => result.current.lines.onIncrease("1"));
+    expect(result.current.lines.scrollToLineId).toBeNull();
+    // Shopify answers with the new line first.
+    mockAddLine = jest.fn<(input: unknown) => Promise<unknown>>().mockResolvedValue({ ok: true, cart: { ...cart, lines: [reserved("2"), reserved("1")] } });
+    await act(async () => result.current.lines.onIncrease("1"));
+    expect(mockAddLine).toHaveBeenCalledWith(expect.objectContaining({ quantity: 1 }));
+    expect(result.current.lines.scrollToLineId).toBe("2");
   });
 });

@@ -11,6 +11,7 @@ import { ColorCircles, colorChoicesOf } from "./ColorCircles";
 type IconName = keyof typeof Ionicons.glyphMap;
 
 export interface ProductGrid01Props {
+  listTile?: string;
   llPath?: string;
   /** The collection this grid shows. The screen loads it and passes `products` in. */
   collectionHandle?: TShopifyCollection;

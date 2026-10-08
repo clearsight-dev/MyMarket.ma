@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, isHiddenFromAccessibility, screen, userEvent } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
@@ -498,5 +498,49 @@ describe("CartLineList01, left on screen while a reservation runs out", () => {
     const timer = setTimeoutSpy.mock.results[armed].value;
     await unmount();
     expect(clearTimeoutSpy).toHaveBeenCalledWith(timer);
+  });
+});
+
+// Decided 2026-10-09, Head of Engineering: "Scroll to the new line at the bottom". The cart shows lines
+// oldest first, so the new line is the last and the list scrolls to its end.
+describe("CartLineList01, a line just added from the cart", () => {
+  const scrollsToEnd = () => jest.spyOn(ScrollView.prototype as unknown as { scrollToEnd: (options?: { animated?: boolean }) => void }, "scrollToEnd");
+  const settle = async () => {
+    await act(async () => waitForFrame());
+    await act(async () => waitForFrame());
+  };
+
+  test("scrolls to the end once, animated; again only for another new line", async () => {
+    const scrollToEnd = scrollsToEnd();
+    const items = fixtures.lines.items;
+    const newest = items[items.length - 1];
+    await renderTile(<CartLineList01 {...fixtures.lines} />);
+    await settle();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await screen.rerender(<CartLineList01 {...fixtures.lines} scrollToLineId={newest.id} />);
+    await settle();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(scrollToEnd).toHaveBeenLastCalledWith({ animated: true });
+    // The same line again (a re-render, a new read of the cart): no second scroll.
+    await screen.rerender(<CartLineList01 items={[...items]} scrollToLineId={newest.id} />);
+    await settle();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    const another = { ...newest, id: "gid://shopify/CartLine/just-added" };
+    await screen.rerender(<CartLineList01 items={[...items, another]} scrollToLineId={another.id} />);
+    await settle();
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+    scrollToEnd.mockRestore();
+  });
+
+  test("waits for a line that isn't in the list yet", async () => {
+    const scrollToEnd = scrollsToEnd();
+    const coming = { ...fixtures.lines.items[0], id: "gid://shopify/CartLine/on-its-way" };
+    await renderTile(<CartLineList01 {...fixtures.lines} scrollToLineId={coming.id} />);
+    await settle();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+    await screen.rerender(<CartLineList01 items={[...fixtures.lines.items, coming]} scrollToLineId={coming.id} />);
+    await settle();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    scrollToEnd.mockRestore();
   });
 });

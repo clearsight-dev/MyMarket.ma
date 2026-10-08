@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
@@ -76,6 +76,12 @@ export interface CartLineList01Props {
   onPressItem?: (id: string) => void;
   /** Room the list leaves under its last row: the screen's bottom inset, when nothing is pinned below. */
   bottomInset?: number;
+  /**
+   * A line the shopper just added from the cart: the list scrolls to it once (decided 2026-10-09,
+   * Head of Engineering: "Scroll to the new line at the bottom"). It's the last line, so the list
+   * scrolls to its end. A new id scrolls again; a line not there yet waits until it is.
+   */
+  scrollToLineId?: string | null;
   /**
    * Tiles that scroll under the last line (the order note). The list is the cart's scroller, so what
    * scrolls with it has to be inside it: the documented exception to "no tile inside a tile". Passed as
@@ -566,6 +572,7 @@ export default function CartLineList01({
   onRemove,
   onPressItem,
   bottomInset = 0,
+  scrollToLineId = null,
   children,
   sizeLabel,
   preOrderLabel,
@@ -683,6 +690,23 @@ export default function CartLineList01({
   );
 
   // Rows get callbacks with one identity for the list's life, reading the screen's latest ones.
+  // The line just added from the cart, brought into view once (`scrollToLineId`), a frame later so the
+  // list has laid it out. The cart shows lines oldest first, so the new line is the last: the list
+  // scrolls to its end, the line just above the order note. Not `scrollToIndex` with the line at the
+  // bottom edge: with every line on screen that asks for a negative offset, which FlashList passes on
+  // as is (−400 in the tests), and an iPhone would leave a gap above the list.
+  const listRef = useRef<FlashListRef<CartLineListItem>>(null);
+  const scrolledToLineId = useRef<string | null>(null);
+  useEffect(() => {
+    if (!scrollToLineId || scrolledToLineId.current === scrollToLineId) return;
+    if (!items.some((item) => item.id === scrollToLineId)) return;
+    const frame = requestAnimationFrame(() => {
+      scrolledToLineId.current = scrollToLineId;
+      listRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [scrollToLineId, items]);
+
   const latestCallbacks = useRef({ onIncrease, onDecrease, onRemove, onPressItem });
   latestCallbacks.current = { onIncrease, onDecrease, onRemove, onPressItem };
   const increase = useCallback((id: string) => latestCallbacks.current.onIncrease?.(id), []);
@@ -724,6 +748,7 @@ export default function CartLineList01({
 
   return (
     <FlashList
+      ref={listRef}
       data={items}
       keyExtractor={(item) => item.id}
       renderItem={renderItem}

@@ -37,7 +37,8 @@ const isGiveawayLine = (line: CartLine) => isGiveawayPrizeLine(line, { keys: [GI
  * Store credit (Apply, Remove, the pre-order rule, its words) is `useStoreCreditOnCart`.
  *
  * - **+ on a reserved line adds the unit as a line of its own,** with its own reservation clock, as
- *   production did (Cart Hold's increase keeps the first line's clock). Otherwise + and − change the
+ *   production did (Cart Hold's increase keeps the first line's clock). Lines show oldest first, so it
+ *   lands at the bottom, and the list scrolls to it (`scrollToLineId`; 2026-10-09). Otherwise + and − change the
  *   line; − at 1 removes it. + is off at the stock limit, never for a pre-order.
  * - **A pre-order line** (bought on a selling plan) says what checkout takes for it now and what is
  *   charged when it ships: sdk-shopify's `line.sellingPlan`, both for the whole line (Shopify answers
@@ -107,14 +108,20 @@ export function useCartPage(options: { expired?: boolean } = {}) {
   }
 
   const lineById = (id: string) => cart?.lines.find((line) => line.id === id) ?? null;
+  // The line a + on a reserved line just added, which the list scrolls to.
+  const [justAddedLineId, setJustAddedLineId] = useState<string | null>(null);
 
   function increase(id: string) {
     const line = lineById(id);
     if (!line) return;
     if (isHeld(line) && !line.sellingPlanId) {
-      void withLineBusy(id, () =>
-        addLine({ merchandiseId: line.merchandise.id, quantity: 1, maxQuantity: stockCeiling(line.merchandise) }),
-      );
+      const linesBefore = new Set((cart?.lines ?? []).map((cartLine) => cartLine.id));
+      void withLineBusy(id, async () => {
+        const result = await addLine({ merchandiseId: line.merchandise.id, quantity: 1, maxQuantity: stockCeiling(line.merchandise) });
+        // The new line, at the bottom: the list scrolls to it (decided 2026-10-09, Head of Engineering).
+        const addedLine = result.ok ? result.cart?.lines.find((cartLine) => !linesBefore.has(cartLine.id)) : undefined;
+        if (addedLine) setJustAddedLineId(addedLine.id);
+      });
       return;
     }
     void withLineBusy(id, () => updateLine(id, line.quantity + 1));
@@ -157,6 +164,11 @@ export function useCartPage(options: { expired?: boolean } = {}) {
   }
 
   const lines = cart?.lines ?? [];
+  // Shown oldest first, so a line added here (+ on a reserved line adds one) lands at the bottom and
+  // the list stays where the shopper is (decided 2026-10-09, Head of Engineering: "adding a line
+  // should add at bottom not at top", "Stay where it is"). Shopify lists a cart's newest line first
+  // (seen on the iPhone that day: a product-page add landed at the top).
+  const linesOldestFirst = [...lines].reverse();
   const empty = !loading && lines.length === 0;
   const subtotal = cart?.cost.subtotalAmount;
   // The summary counts what checkout charges now: a pre-order (Pre-authorize) line is charged nothing until
@@ -186,7 +198,7 @@ export function useCartPage(options: { expired?: boolean } = {}) {
       // The list's own spinner while the cart is first read; hidden once it's known to be empty.
       hidden: !loading && lines.length === 0,
       loading: loading && lines.length === 0,
-      items: lines.map((line) => {
+      items: linesOldestFirst.map((line) => {
         const giveaway = isGiveawayLine(line);
         const preOrder = !!line.sellingPlanId;
         // What checkout takes for the line now and what is charged when it ships (the SDK's, for the
@@ -213,6 +225,7 @@ export function useCartPage(options: { expired?: boolean } = {}) {
           busy: busyLineIds.has(line.id),
         };
       }),
+      scrollToLineId: justAddedLineId,
       onIncrease: increase,
       onDecrease: decrease,
       onRemove: remove,
