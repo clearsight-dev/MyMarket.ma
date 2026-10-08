@@ -36,7 +36,7 @@ export default function Tops() {
   const grid = useLLGroup(["tops", "tile1"], GRID, commonButtons.productCards);
   const header = useLLGroup(["tops", "tile2"], HEADER);
   const shelves = useLLGroup(["tops", "tile3"], SHELVES);
-  const tab = useCollectionTab(grid.collectionHandle);
+  const tab = useCollectionTab(grid.collectionHandle, grid.columns);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

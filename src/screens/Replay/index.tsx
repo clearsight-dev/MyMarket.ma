@@ -57,7 +57,7 @@ export default function Replay() {
   const player = useLLGroup(["replay", "tile1"], PLAYER);
   const header = useLLGroup(["replay", "tile2"], HEADER, commonButtons.headers);
   const controls = useLLGroup(["replay", "tile3"], CONTROLS);
-  const nowCard = useLLGroup(["replay", "tile4"], NOW_CARD, commonButtons.favoriteStars);
+  const nowCard = useLLGroup(["replay", "tile4"], NOW_CARD, commonButtons.showProductCards);
   const comments = useLLGroup(["replay", "tile5"], COMMENTS);
   const shopBar = useLLGroup(["replay", "tile6"], SHOP_BAR, commonButtons.productCards);
   const missing = useLLGroup(["replay", "tile7"], MISSING);

@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native";
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
@@ -195,5 +196,28 @@ describe("ProductRecommendations01", () => {
       await renderTile(<ProductRecommendations01 {...fixtures.unknownCartIcon} />);
       expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(3);
     });
+  });
+});
+
+// Every product card's photo follows the app's Product Photos unless its own field says otherwise (2026-10-08):
+// the tile takes the fit and the shape.
+describe("ProductRecommendations01's product photos", () => {
+  /** How each product photo on screen fills its frame. */
+  const photoFits = () =>
+    screen.container
+      .queryAll((element) => typeof element.type === "string" && typeof element.props.resizeMode === "string" && !!element.props.source?.uri)
+      .map((element) => element.props.resizeMode as string);
+
+  test("cover by default; the fit it's given, and anything else as the default", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(photoFits().length).toBeGreaterThan(0);
+    expect(new Set(photoFits())).toEqual(new Set(["cover"]));
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} imageFit="contain" />);
+    expect(photoFits()).toContain("contain");
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} imageFit={"stretch" as "cover"} />);
+    expect(new Set(photoFits())).toEqual(new Set(["cover"]));
+    // The 2:3 shape, on the photo's frame.
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} imageAspectRatio="2:3" />);
+    expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
   });
 });

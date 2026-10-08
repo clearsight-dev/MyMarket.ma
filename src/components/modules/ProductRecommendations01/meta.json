@@ -74,6 +74,25 @@
             {
               "value": "3:4",
               "label": "3:4 Portrait"
+            },
+            {
+              "value": "2:3",
+              "label": "Portrait 2:3"
+            }
+          ]
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill the shape (crops the edges)"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
             }
           ]
         }

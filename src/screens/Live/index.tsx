@@ -108,7 +108,7 @@ export default function Live() {
   const reactionButton = useLLGroup(["live", "tile5"], REACTION_BUTTON);
   const reactions = useLLGroup(["live", "tile6"], REACTIONS);
   const pinnedComment = useLLGroup(["live", "tile7"], PINNED_COMMENT);
-  const productCard = useLLGroup(["live", "tile10"], PRODUCT_CARD, commonButtons.favoriteStars);
+  const productCard = useLLGroup(["live", "tile10"], PRODUCT_CARD, commonButtons.showProductCards);
   const shopButton = useLLGroup(["live", "tile11"], SHOP_BUTTON, commonButtons.productCards);
   const soldChips = useLLGroup(["live", "tile12"], SOLD_CHIPS);
   const cartChips = useLLGroup(["live", "tile13"], CART_CHIPS);

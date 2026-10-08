@@ -292,6 +292,11 @@ The web preview doesn't show any of these. All three were found on Amore's phone
 - **The build** lists each host: `ios.associatedDomains` (`applinks:<host>`) and an Android `intentFilters` entry with `autoVerify`. Both are native: a new build. The App ID needs the Associated Domains capability for the team that signs it.
 - **Once the app owns the domain, its own store pages come back to it:** on Android `Linking.openURL` on a store page opens the app, not the page. Open the app's own store pages in the in-app browser (amore-v2's `openWebPage`).
 
+### Two web-preview traps found building the listing (2026-10-08)
+
+- **A `tile shot` right after navigating can show a FlashList grid with stale row heights.** The headless renderer lays the app out at its own width (756 wide, by `tile inspect --bounds`), and the capture is a phone's (390): rows keep the heights measured at 756 until they're measured again, so the shot shows empty space between rows (and a card that measures its own width can show its photo too tall). `tile inspect --bounds` gives the renderer's real boxes; a shot taken after a layout change in the page (a tap) showed the rows right. Check rows on a phone, not on a first shot.
+- **react-native-web collapses a horizontal ScrollView's pages sized in percentages.** Pages of `width: "20%"` in a strip of `width: "500%"` (`contentContainerStyle`) drew at zero height in the preview. Measure the width instead (`onLayout`), as `ProductGrid01`'s `CardPhotos` does.
+
 ### Keychain keys: letters, digits, `.`, `-` and `_` only
 
 expo-secure-store throws on any other character in a key ("Invalid key provided to SecureStore"). sdk-shopify's first auth build kept the password token under its old AsyncStorage key, `shopify:customer-token:v1`, and the colons failed the session restore on the iPhone's first launch (2026-10-02). The unit tests passed because their fake storage took any key.

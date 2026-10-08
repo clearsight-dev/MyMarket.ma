@@ -1,3 +1,4 @@
+import { StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
@@ -396,5 +397,39 @@ describe("LiveShopButton01", () => {
       expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, Starting Bid: $20.00, Bidding Closed" })).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: "Everyday Crew Tee, Starting Bid: $10.00, Upcoming" })).toBeOnTheScreen();
     });
+  });
+});
+
+// Every product card's photo follows the app's Product Photos unless its own field says otherwise (2026-10-08):
+// the tile takes the fit and the shape.
+describe("LiveShopButton01's product photos", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ advanceTimers: true });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  /** How each product photo on screen fills its frame. */
+  const photoFits = () =>
+    screen.container
+      .queryAll((element) => typeof element.type === "string" && typeof element.props.resizeMode === "string" && !!element.props.source?.uri)
+      .map((element) => element.props.resizeMode as string);
+
+  test("contain by default; the fit it's given, and anything else as the default", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(photoFits().length).toBeGreaterThan(0);
+    expect(new Set(photoFits())).toEqual(new Set(["contain"]));
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} imageFit="cover" />);
+    await openSheet();
+    expect(photoFits()).toContain("cover");
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} imageFit={"stretch" as "cover"} />);
+    await openSheet();
+    expect(new Set(photoFits())).toEqual(new Set(["contain"]));
+    // The 2:3 shape, on the photo's frame.
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} imageAspectRatio="2:3" />);
+    await openSheet();
+    expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
   });
 });

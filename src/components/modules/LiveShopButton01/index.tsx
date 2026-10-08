@@ -1,6 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -75,6 +75,10 @@ export interface LiveShopButton01Props {
   showFavorites?: TBoolean;
   /** Each card's lot pill. */
   showLotNumbers?: TBoolean;
+  /** Each card's photo shape, width to height. Default: square. */
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  /** How a card's photo fills its shape: `contain` (the default) shows it whole; `cover` fills it, cropping the edges. */
+  imageFit?: TEnum<"cover" | "contain">;
   /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
   showQuickAdd?: TBoolean;
   addToCartLabel?: TText;
@@ -216,6 +220,9 @@ function useReduceMotion() {
   return reduceMotion;
 }
 
+/** A card photo's shape, width over height. */
+const PHOTO_ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+
 interface CardWords {
   onScreenLabel: string;
   lotLabel: string;
@@ -233,6 +240,9 @@ interface CardWords {
   showFavorites: boolean;
   showLotNumbers: boolean;
   showQuickAdd: boolean;
+  /** The card photo's width over its height, and how it fills that shape. */
+  photoAspect: number;
+  photoFit: "cover" | "contain";
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
 }
@@ -284,8 +294,8 @@ const Card = memo(function Card({ product, lotNumber, onScreen, favorite, beingA
         onPress={() => onPick(product)}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <View style={[styles.photo, { backgroundColor: colors.photo }]}>
-          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="contain" transition={0} /> : null}
+        <View style={[styles.photo, { aspectRatio: words.photoAspect, backgroundColor: colors.photo }]}>
+          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode={words.photoFit} transition={0} /> : null}
           {onScreen ? (
             <View style={[styles.badge, { backgroundColor: colors.badge }]}>
               <View style={[styles.badgeDot, { backgroundColor: colors.badgeText }]} />
@@ -488,6 +498,8 @@ export default function LiveShopButton01({
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   showFavorites = true,
   showLotNumbers = true,
+  imageAspectRatio = "1:1",
+  imageFit = "contain",
   showQuickAdd = false,
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
@@ -574,10 +586,13 @@ export default function LiveShopButton01({
       showFavorites: showFavorites !== false,
       showLotNumbers: showLotNumbers !== false,
       showQuickAdd: showQuickAdd === true,
+      photoAspect: PHOTO_ASPECT[String(imageAspectRatio)] ?? 1,
+      // Anything but "cover" (a bad publish included) shows the photo whole, as this sheet always has.
+      photoFit: imageFit === "cover" ? "cover" : "contain",
       productTitleTypography,
       priceTypography,
     }),
-    [onScreenLabel, lotLabel, lotAccessibilityLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, addToCartLabel,
+    [imageAspectRatio, imageFit, onScreenLabel, lotLabel, lotAccessibilityLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, addToCartLabel,
       addToCartAccessibilityLabel, soldOutLabel, auctionLabel, addingLabel, cartIcon, showFavorites, showLotNumbers, showQuickAdd, productTitleTypography, priceTypography],
   );
   const colors = useMemo<CardColors>(

@@ -1,34 +1,22 @@
-import { Ionicons } from "@expo/vector-icons";
 import type { Filter } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { useEffect, useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { FilterSheet } from "./FilterSheet";
+import { appliedFiltersOf, GridToolbar, type GridColumns } from "./GridToolbar";
 import { SortSheet } from "./SortSheet";
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
 /**
- * The orders the sort sheet offers, in its order. The screen turns one into Shopify's sort key;
- * `featured` is the collection's own order.
+ * The orders the sort sheet offers, in its order (the 2026-10-08 listing's: Recommended, What's New,
+ * Best Selling, and price both ways). The screen turns one into Shopify's sort key; `featured` is the
+ * collection's own order.
  */
-export const COLLECTION_SORT_IDS = [
-  "featured",
-  "best-selling",
-  "title-ascending",
-  "title-descending",
-  "price-ascending",
-  "price-descending",
-  "created-ascending",
-  "created-descending",
-] as const;
+export const COLLECTION_SORT_IDS = ["featured", "created-descending", "best-selling", "price-ascending", "price-descending"] as const;
 export type CollectionSortId = (typeof COLLECTION_SORT_IDS)[number];
 
 export interface CollectionHeader01Props {
   llPath?: string;
-  /** Draws the dot on the filter button: filters are applied. */
-  filterActive?: boolean;
   /** The filter button: the screen opens the filter sheet (`filterSheetVisible`). */
   onPressFilter?: () => void;
 
@@ -36,10 +24,12 @@ export interface CollectionHeader01Props {
   filterSheetVisible?: boolean;
   /** Shopify's facets for the collection (`availableFilters`). */
   filters?: Filter[];
-  /** The filters applied: Shopify's `FilterValue.input` strings. */
+  /** The filters applied: Shopify's `FilterValue.input` strings. Each is a chip under the buttons. */
   selectedFilters?: string[];
   /** Apply: every pick, the price range included. */
   onApplyFilters?: (selected: string[]) => void;
+  /** A chip's ✕: take that one filter off. */
+  onRemoveFilter?: (input: string) => void;
   /** The sheet's close button, a tap on its backdrop, or Android's back button. */
   onCloseFilterSheet?: () => void;
 
@@ -49,50 +39,65 @@ export interface CollectionHeader01Props {
   sortSheetVisible?: boolean;
   /** The order the products are in now. Default: "featured", the collection's own. */
   sortId?: CollectionSortId;
-  /** A row of the sort sheet: the order to put the products in. */
+  /** The sort sheet's Apply: the order to put the products in. */
   onSelectSort?: (id: CollectionSortId) => void;
   /** The sort sheet's close button, a tap on its backdrop, or Android's back button. */
   onCloseSortSheet?: () => void;
+
+  /** Products per row now: the switch shows it chosen. */
+  columns?: TEnum<"1" | "2" | "3">;
+  /** The switch: the shopper chose how many products per row. */
+  onChangeColumns?: (columns: "1" | "2" | "3") => void;
 
   /** The collection's heading, e.g. "New Arrivals". */
   title?: TText;
   showTitle?: TBoolean;
   showFilter?: TBoolean;
-  /** An Ionicons name. An unknown name falls back to the default. */
-  filterIcon?: TText;
-  filterLabel?: TText;
-  /** For screen readers, after the filter button's label when filters are applied. */
-  filtersAppliedLabel?: TText;
-  /** The sort button, to the left of the filter button. Default: off. */
   showSort?: TBoolean;
-  /** An Ionicons name. An unknown name falls back to the default. */
-  sortIcon?: TText;
-  /** The sort button's words. `{sort}` becomes the current order's. */
-  sortButtonLabel?: TText;
-  /** For screen readers: the sort button. `{sort}` becomes the current order's words. */
-  sortAccessibilityLabel?: TText;
+  /** The one, two or three products per row switch, at the bar's right. */
+  showLayoutSwitch?: TBoolean;
+  /** A chip under the buttons for each filter applied, whose ✕ takes it off. */
+  showAppliedFilters?: TBoolean;
+  filterLabel?: TText;
+  /** For screen readers, after the filter button's label when filters are applied. `{count}` becomes how many. */
+  filtersAppliedLabel?: TText;
+  sortLabel?: TText;
+  /** For screen readers: the switch, and each of its three choices. */
+  layoutSwitchLabel?: TText;
+  oneColumnLabel?: TText;
+  twoColumnsLabel?: TText;
+  threeColumnsLabel?: TText;
+  /** For screen readers: a chip. `{filter}` becomes its words. */
+  removeFilterLabel?: TText;
+  /** A price filter's chip. `{min}` and `{max}` become the amounts. */
+  priceChipBetweenLabel?: TText;
+  priceChipFromLabel?: TText;
+  priceChipUpToLabel?: TText;
+  /** The Sort and Filter buttons. Default: "colors.surface". */
+  toolbarButtonColor?: TColor;
+  /** Their words and arrows. Default: "colors.text". */
+  toolbarButtonTextColor?: TColor;
+  /** The chips. Default: "colors.text". */
+  appliedFilterColor?: TColor;
+  /** The chips' words and ✕ box. Default: "colors.background". */
+  appliedFilterTextColor?: TColor;
+  /** The switch's chosen layout; the other two are "colors.control". Default: "colors.text". */
+  layoutSwitchColor?: TColor;
+
   sortSheetTitle?: TText;
   /** For screen readers: the sort sheet's close button and its backdrop. */
   sortCloseLabel?: TText;
-  // The orders' words, as the sheet lists them and the button names the current one.
+  sortApplyLabel?: TText;
+  // The orders' words, as the sort sheet lists them.
   sortFeaturedLabel?: TText;
+  sortCreatedDescendingLabel?: TText;
   sortBestSellingLabel?: TText;
-  sortTitleAscendingLabel?: TText;
-  sortTitleDescendingLabel?: TText;
   sortPriceAscendingLabel?: TText;
   sortPriceDescendingLabel?: TText;
-  sortCreatedAscendingLabel?: TText;
-  sortCreatedDescendingLabel?: TText;
-  /** Default: "colors.control", as the filter button's. */
-  sortBorderColor?: TColor;
-  /** The sort button's icon and words. Default: "colors.text". */
-  sortColor?: TColor;
 
   titleColor?: TColor;
   titleTypography?: TTypography;
-  filterBorderColor?: TColor;
-  filterIconColor?: TColor;
-  /** Padding and margin. Default: 10.5 above and below, 14 at the sides. */
+  /** Padding and margin. Default: 12 above and below, 16 at the sides. */
   spacing?: TSpacing;
 
   // The filter sheet's words and look.
@@ -105,56 +110,59 @@ export interface CollectionHeader01Props {
   /** For screen readers: the sheet's close button and its backdrop. */
   closeLabel?: TText;
   showInStock?: TBoolean;
-  /** Show Shopify's list and boolean facets (vendor, type, colour, …) as chips. */
+  /** Show Shopify's list and boolean facets (vendor, type, colour, …), each a section of tick boxes. */
   showListFilters?: TBoolean;
   /** Show Shopify's price facet as min/max fields. */
   showPriceFilter?: TBoolean;
-  /** Show each value's product count on its chip. */
+  /** Show each value's product count beside it. */
   showFilterCounts?: TBoolean;
   priceMinLabel?: TText;
   priceMaxLabel?: TText;
   priceMinAccessibilityLabel?: TText;
   priceMaxAccessibilityLabel?: TText;
-  /** The sheet's background. */
+  /** The sheets' background. */
   filterSheetBackgroundColor?: TColor;
-  /** The sheet's ticks, picked chips and buttons. */
+  /** The sheets' ticks and buttons. Default: "colors.text". */
   filterSheetAccentColor?: TColor;
   filterSheetTitleTypography?: TTypography;
-  /** The sheet's top corner radius, 0–24. */
+  /** The sheets' top corner radius, 0–24. */
   filterSheetCornerRadius?: TNumber;
 }
 
 const DEFAULTS = {
   title: "",
-  filterIcon: "options-outline",
-  filterLabel: "Filter products",
-  filtersAppliedLabel: "filters applied",
-  filterSheetTitle: "Filters",
+  filterLabel: "Filter",
+  filtersAppliedLabel: "{count} applied",
+  sortLabel: "Sort",
+  layoutSwitchLabel: "Products per row",
+  oneColumnLabel: "One per row",
+  twoColumnsLabel: "Two per row",
+  threeColumnsLabel: "Three per row",
+  removeFilterLabel: "Remove filter: {filter}",
+  priceChipBetweenLabel: "{min} – {max}",
+  priceChipFromLabel: "{min} and up",
+  priceChipUpToLabel: "Up to {max}",
+  filterSheetTitle: "Filter",
   inStockLabel: "Show In Stock Only",
-  clearLabel: "Clear All",
-  applyLabel: "Apply",
+  clearLabel: "Clear",
+  applyLabel: "Apply Filters",
   emptyLabel: "No filters for these products.",
   closeLabel: "Close filters",
   priceMinLabel: "Min",
   priceMaxLabel: "Max",
   priceMinAccessibilityLabel: "Minimum price",
   priceMaxAccessibilityLabel: "Maximum price",
-  sortIcon: "swap-vertical-outline",
-  sortButtonLabel: "Sort: {sort}",
-  sortAccessibilityLabel: "Sort products, currently {sort}",
-  sortSheetTitle: "Sort by",
+  sortSheetTitle: "Sort",
   sortCloseLabel: "Close sort",
-  sortFeaturedLabel: "Featured",
-  sortBestSellingLabel: "Best selling",
-  sortTitleAscendingLabel: "Alphabetically, A-Z",
-  sortTitleDescendingLabel: "Alphabetically, Z-A",
-  sortPriceAscendingLabel: "Price, low to high",
-  sortPriceDescendingLabel: "Price, high to low",
-  sortCreatedAscendingLabel: "Date, old to new",
-  sortCreatedDescendingLabel: "Date, new to old",
+  sortApplyLabel: "Apply",
+  sortFeaturedLabel: "Recommended",
+  sortCreatedDescendingLabel: "What's New",
+  sortBestSellingLabel: "Best Selling",
+  sortPriceAscendingLabel: "Price: Low to High",
+  sortPriceDescendingLabel: "Price: High to Low",
 };
 
-const SPACING: TSpacing = { paddingTop: 10.5, paddingRight: 14, paddingBottom: 10.5, paddingLeft: 14 };
+const SPACING: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -176,48 +184,59 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 }
 
 /**
- * A collection's heading and its filter button, above the collection's grid, with the filter sheet
- * the button opens. The screen opens and closes the sheet and applies its picks; the tile draws it.
+ * Above a collection's grid (the 2026-10-08 listing, decided by the Head of Engineering from a
+ * recording of another store's app): the heading when shown, Sort and Filter as two rounded buttons,
+ * the one, two or three products per row switch, and a chip for each filter applied. With the sort
+ * and filter sheets the buttons open. The screen opens and closes the sheets, applies their picks and
+ * keeps the shopper's layout; the tile draws them.
  */
 export default function CollectionHeader01({
-  filterActive = false,
   onPressFilter,
   filterSheetVisible = false,
   filters = [],
   selectedFilters = [],
   onApplyFilters,
+  onRemoveFilter,
   onCloseFilterSheet,
   onPressSort,
   sortSheetVisible = false,
   sortId = "featured",
   onSelectSort,
   onCloseSortSheet,
+  columns = "2",
+  onChangeColumns,
   title = DEFAULTS.title,
   showTitle = true,
   showFilter = true,
-  filterIcon = DEFAULTS.filterIcon,
+  showSort = true,
+  showLayoutSwitch = true,
+  showAppliedFilters = true,
   filterLabel = DEFAULTS.filterLabel,
   filtersAppliedLabel = DEFAULTS.filtersAppliedLabel,
-  showSort = false,
-  sortIcon = DEFAULTS.sortIcon,
-  sortButtonLabel = DEFAULTS.sortButtonLabel,
-  sortAccessibilityLabel = DEFAULTS.sortAccessibilityLabel,
+  sortLabel = DEFAULTS.sortLabel,
+  layoutSwitchLabel = DEFAULTS.layoutSwitchLabel,
+  oneColumnLabel = DEFAULTS.oneColumnLabel,
+  twoColumnsLabel = DEFAULTS.twoColumnsLabel,
+  threeColumnsLabel = DEFAULTS.threeColumnsLabel,
+  removeFilterLabel = DEFAULTS.removeFilterLabel,
+  priceChipBetweenLabel = DEFAULTS.priceChipBetweenLabel,
+  priceChipFromLabel = DEFAULTS.priceChipFromLabel,
+  priceChipUpToLabel = DEFAULTS.priceChipUpToLabel,
+  toolbarButtonColor = "colors.surface",
+  toolbarButtonTextColor = "colors.text",
+  appliedFilterColor = "colors.text",
+  appliedFilterTextColor = "colors.background",
+  layoutSwitchColor = "colors.text",
   sortSheetTitle = DEFAULTS.sortSheetTitle,
   sortCloseLabel = DEFAULTS.sortCloseLabel,
+  sortApplyLabel = DEFAULTS.sortApplyLabel,
   sortFeaturedLabel = DEFAULTS.sortFeaturedLabel,
+  sortCreatedDescendingLabel = DEFAULTS.sortCreatedDescendingLabel,
   sortBestSellingLabel = DEFAULTS.sortBestSellingLabel,
-  sortTitleAscendingLabel = DEFAULTS.sortTitleAscendingLabel,
-  sortTitleDescendingLabel = DEFAULTS.sortTitleDescendingLabel,
   sortPriceAscendingLabel = DEFAULTS.sortPriceAscendingLabel,
   sortPriceDescendingLabel = DEFAULTS.sortPriceDescendingLabel,
-  sortCreatedAscendingLabel = DEFAULTS.sortCreatedAscendingLabel,
-  sortCreatedDescendingLabel = DEFAULTS.sortCreatedDescendingLabel,
-  sortBorderColor = "colors.control",
-  sortColor = "colors.text",
   titleColor = "colors.text",
   titleTypography,
-  filterBorderColor = "colors.control",
-  filterIconColor = "colors.text",
   spacing,
   filterSheetTitle = DEFAULTS.filterSheetTitle,
   inStockLabel = DEFAULTS.inStockLabel,
@@ -234,7 +253,7 @@ export default function CollectionHeader01({
   priceMinAccessibilityLabel = DEFAULTS.priceMinAccessibilityLabel,
   priceMaxAccessibilityLabel = DEFAULTS.priceMaxAccessibilityLabel,
   filterSheetBackgroundColor = "colors.elevated",
-  filterSheetAccentColor = "colors.primary",
+  filterSheetAccentColor = "colors.text",
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
 }: CollectionHeader01Props) {
@@ -252,16 +271,25 @@ export default function CollectionHeader01({
     if (sortSheetVisible) setSortSheetMounted(true);
   }, [sortSheetVisible]);
 
+  const priceWords = {
+    between: priceChipBetweenLabel || DEFAULTS.priceChipBetweenLabel,
+    from: priceChipFromLabel || DEFAULTS.priceChipFromLabel,
+    upTo: priceChipUpToLabel || DEFAULTS.priceChipUpToLabel,
+  };
+  const appliedFilters = useMemo(
+    () => appliedFiltersOf(filters, selectedFilters, priceWords),
+    // The words are three strings: compared by value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filters, selectedFilters, priceWords.between, priceWords.from, priceWords.upTo],
+  );
+
   // Each order's words; one a PM emptied falls back to the default.
   const sortWords: Record<CollectionSortId, string> = {
     featured: sortFeaturedLabel || DEFAULTS.sortFeaturedLabel,
+    "created-descending": sortCreatedDescendingLabel || DEFAULTS.sortCreatedDescendingLabel,
     "best-selling": sortBestSellingLabel || DEFAULTS.sortBestSellingLabel,
-    "title-ascending": sortTitleAscendingLabel || DEFAULTS.sortTitleAscendingLabel,
-    "title-descending": sortTitleDescendingLabel || DEFAULTS.sortTitleDescendingLabel,
     "price-ascending": sortPriceAscendingLabel || DEFAULTS.sortPriceAscendingLabel,
     "price-descending": sortPriceDescendingLabel || DEFAULTS.sortPriceDescendingLabel,
-    "created-ascending": sortCreatedAscendingLabel || DEFAULTS.sortCreatedAscendingLabel,
-    "created-descending": sortCreatedDescendingLabel || DEFAULTS.sortCreatedDescendingLabel,
   };
   const currentSort: CollectionSortId = COLLECTION_SORT_IDS.includes(sortId) ? sortId : "featured";
   const sortSheet = sortSheetMounted ? (
@@ -271,6 +299,7 @@ export default function CollectionHeader01({
       selected={currentSort}
       title={sortSheetTitle || DEFAULTS.sortSheetTitle}
       closeLabel={sortCloseLabel || DEFAULTS.sortCloseLabel}
+      applyLabel={sortApplyLabel || DEFAULTS.sortApplyLabel}
       backgroundColor={filterSheetBackgroundColor}
       accentColor={filterSheetAccentColor}
       titleTypography={filterSheetTitleTypography}
@@ -310,8 +339,9 @@ export default function CollectionHeader01({
   ) : null;
 
   const heading = showTitle && title ? title : "";
+  const chipsShown = showAppliedFilters && appliedFilters.length > 0;
   // After every hook, so hiding never changes the hook order. A hidden header keeps its sheets.
-  if (!heading && !showFilter && !showSort) {
+  if (!heading && !showFilter && !showSort && !showLayoutSwitch && !chipsShown) {
     return (
       <>
         {filterSheet}
@@ -319,50 +349,50 @@ export default function CollectionHeader01({
       </>
     );
   }
-  const iconName = (typeof filterIcon === "string" && filterIcon in Ionicons.glyphMap ? filterIcon : DEFAULTS.filterIcon) as IconName;
-  const sortIconName = (typeof sortIcon === "string" && sortIcon in Ionicons.glyphMap ? sortIcon : DEFAULTS.sortIcon) as IconName;
-  const sortInk = getThemeValue(sortColor);
+  const layout = spacingStyle(spacing, SPACING);
+  const chosenColumns: GridColumns = columns === "1" || columns === "3" ? columns : "2";
 
   return (
     <>
-      <View style={[styles.row, spacingStyle(spacing, SPACING)]}>
+      <View style={[styles.root, layout]}>
         {heading ? (
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
-            style={[styles.title, { color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+            style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
           >
             {heading}
           </Text>
         ) : null}
-        {showSort ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={(sortAccessibilityLabel || DEFAULTS.sortAccessibilityLabel).split("{sort}").join(sortWords[currentSort])}
-            onPress={onPressSort}
-            style={({ pressed }) => [styles.sort, { borderColor: getThemeValue(sortBorderColor) }, pressed && styles.pressed]}
-          >
-            <Ionicons name={sortIconName} size={15} color={sortInk} />
-            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.sortWords, { color: sortInk }, text("body", { size: 11.2 })]}>
-              {(sortButtonLabel || DEFAULTS.sortButtonLabel).split("{sort}").join(sortWords[currentSort])}
-            </Text>
-          </Pressable>
-        ) : null}
-        {showFilter ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              filterActive
-                ? `${filterLabel || DEFAULTS.filterLabel}, ${filtersAppliedLabel || DEFAULTS.filtersAppliedLabel}`
-                : filterLabel || DEFAULTS.filterLabel
-            }
-            onPress={onPressFilter}
-            style={({ pressed }) => [styles.filter, { borderColor: getThemeValue(filterBorderColor) }, pressed && styles.pressed]}
-          >
-            <Ionicons name={iconName} size={20} color={getThemeValue(filterIconColor)} />
-            {filterActive ? <View style={[styles.dot, { backgroundColor: getThemeValue("colors.primary") }]} /> : null}
-          </Pressable>
-        ) : null}
+        <GridToolbar
+          showSort={showSort}
+          showFilter={showFilter}
+          showLayoutSwitch={showLayoutSwitch}
+          showAppliedFilters={showAppliedFilters}
+          sortLabel={sortLabel || DEFAULTS.sortLabel}
+          filterLabel={filterLabel || DEFAULTS.filterLabel}
+          filterAppliedAccessibilityLabel={filtersAppliedLabel || DEFAULTS.filtersAppliedLabel}
+          onPressSort={onPressSort}
+          onPressFilter={onPressFilter}
+          columns={chosenColumns}
+          onChangeColumns={onChangeColumns}
+          layoutSwitchLabel={layoutSwitchLabel || DEFAULTS.layoutSwitchLabel}
+          oneColumnLabel={oneColumnLabel || DEFAULTS.oneColumnLabel}
+          twoColumnsLabel={twoColumnsLabel || DEFAULTS.twoColumnsLabel}
+          threeColumnsLabel={threeColumnsLabel || DEFAULTS.threeColumnsLabel}
+          appliedFilters={appliedFilters}
+          onRemoveFilter={onRemoveFilter}
+          removeFilterLabel={removeFilterLabel || DEFAULTS.removeFilterLabel}
+          backgroundColor={getThemeValue("colors.background")}
+          buttonColor={getThemeValue(toolbarButtonColor)}
+          buttonTextColor={getThemeValue(toolbarButtonTextColor)}
+          chipColor={getThemeValue(appliedFilterColor)}
+          chipTextColor={getThemeValue(appliedFilterTextColor)}
+          activeColor={getThemeValue(layoutSwitchColor)}
+          inactiveColor={getThemeValue("colors.control")}
+          edgeLeft={(layout.paddingLeft ?? 0) + (layout.marginLeft ?? 0)}
+          edgeRight={(layout.paddingRight ?? 0) + (layout.marginRight ?? 0)}
+        />
       </View>
       {filterSheet}
       {sortSheet}
@@ -371,13 +401,5 @@ export default function CollectionHeader01({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  title: { flex: 1 },
-  // On the right, with or without a heading beside it.
-  filter: { marginLeft: "auto", width: 36, height: 36, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  dot: { position: "absolute", top: -2, right: -2, width: 8, height: 8, borderRadius: 4 },
-  // The current order's words, so it shrinks before the filter button moves.
-  sort: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 5, height: 36, paddingHorizontal: 10, borderRadius: 6, borderWidth: 1 },
-  sortWords: { flexShrink: 1 },
-  pressed: { opacity: 0.7 },
+  root: { gap: 12 },
 });

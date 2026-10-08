@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -48,6 +48,10 @@ export interface ReplayShopBar01Props {
   /** An Ionicons name: the star on a product that isn't a favourite yet. */
   favoriteNotSavedIcon?: TText;
   showFavorites?: TBoolean;
+  /** Each card's photo shape, width to height. Default: portrait 4:5. */
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  /** How a card's photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
+  imageFit?: TEnum<"cover" | "contain">;
   /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
   showQuickAdd?: TBoolean;
   addToCartLabel?: TText;
@@ -166,9 +170,16 @@ interface CardWords {
   cartIcon: IconName;
   showFavorites: boolean;
   showQuickAdd: boolean;
+  /** The card photo's width over its height, and how it fills that shape. */
+  photoAspect: number;
+  photoFit: "cover" | "contain";
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
 }
+
+/** A card photo's shape, width over height. */
+const PHOTO_ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+
 type CardColors = Record<"surface" | "title" | "price" | "accent" | "muted" | "badge" | "badgeText" | "border", string>;
 
 interface CardProps {
@@ -200,8 +211,8 @@ const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, a
         onPress={() => onPick(product)}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <View style={[styles.photo, { backgroundColor: colors.surface }]}>
-          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
+        <View style={[styles.photo, { aspectRatio: words.photoAspect, backgroundColor: colors.surface }]}>
+          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode={words.photoFit} transition={0} /> : null}
           {onScreen ? (
             <View style={[styles.badge, { backgroundColor: colors.badge }]}>
               <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
@@ -283,6 +294,8 @@ export default function ReplayShopBar01({
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   showFavorites = true,
+  imageAspectRatio = "4:5",
+  imageFit = "cover",
   showQuickAdd = false,
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
@@ -358,10 +371,13 @@ export default function ReplayShopBar01({
       cartIcon: iconOr(cartIcon, DEFAULTS.cartIcon),
       showFavorites: showFavorites !== false,
       showQuickAdd: showQuickAdd === true,
+      photoAspect: PHOTO_ASPECT[String(imageAspectRatio)] ?? 4 / 5,
+      // Anything but "contain" (a bad publish included) fills the shape.
+      photoFit: imageFit === "contain" ? "contain" : "cover",
       productTitleTypography,
       priceTypography,
     }),
-    [onScreenLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, addToCartLabel, addToCartAccessibilityLabel,
+    [imageAspectRatio, imageFit, onScreenLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, addToCartLabel, addToCartAccessibilityLabel,
       soldOutLabel, auctionLabel, addingLabel, cartIcon, showFavorites, showQuickAdd, productTitleTypography, priceTypography],
   );
   const colors = useMemo<CardColors>(

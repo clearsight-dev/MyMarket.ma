@@ -1,5 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { Image as PictureFromCode, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -105,6 +105,8 @@ export interface LiveProductCard01Props {
   /** An Ionicons name: the share button's icon. */
   shareIcon?: TText;
   showBuyLabel?: TBoolean;
+  /** How the product's photo fills its square: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
+  imageFit?: TEnum<"cover" | "contain">;
   /** The lot chip, bottom right of the card, under the star and share. */
   showLotNumber?: TBoolean;
   showFavorite?: TBoolean;
@@ -295,6 +297,7 @@ export default function LiveProductCard01({
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   shareIcon = DEFAULTS.shareIcon,
   showBuyLabel = true,
+  imageFit = "cover",
   showLotNumber = true,
   showFavorite = true,
   showShare = true,
@@ -395,7 +398,13 @@ export default function LiveProductCard01({
     <Pressable accessibilityRole="button" accessibilityLabel={cardName} onPress={onOpenProduct} style={({ pressed }) => [styles.cardButton, pressed && styles.pressed]}>
       <View style={[styles.photo, { backgroundColor: getThemeValue("colors.background") }]}>
         {product.imageUrl ? (
-          <Image source={{ uri: product.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} />
+          <Image
+            source={{ uri: product.imageUrl }}
+            style={StyleSheet.absoluteFill}
+            // Anything but "contain" (a bad publish included) fills the square.
+            resizeMode={imageFit === "contain" ? "contain" : "cover"}
+            transition={0}
+          />
         ) : null}
         {buyable && showBuyLabel !== false ? (
           <View style={[styles.buyBar, { backgroundColor: getThemeValue(colorOr(buyStripColor, "colors.primary")), shadowColor: getThemeValue("colors.text") }]}>

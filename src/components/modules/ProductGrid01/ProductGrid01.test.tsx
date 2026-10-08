@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
@@ -234,9 +234,106 @@ describe("ProductGrid01", () => {
     });
   });
 
+  // The 2026-10-08 listing (decided by the Head of Engineering from a recording of another store's app).
+  describe("Add to Cart as a bar across the photo", () => {
+    test("is the default: the word alone, no cart icon, beside the photo's link rather than inside it", async () => {
+      const onQuickAdd = jest.fn();
+      const user = userEvent.setup();
+      await renderTile(<ProductGrid01 {...fixtures.quickAdd} onQuickAdd={onQuickAdd} />);
+      const bar = screen.getByRole("button", { name: "Add to Cart, Vintage Santa" });
+      expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
+      expect(insideAnotherControl(bar)).toBe(false);
+      await user.press(bar);
+      expect(onQuickAdd).toHaveBeenCalledWith(products.santa);
+      expect(screen.getByRole("button", { name: "Sold out, Brass Candlestick" })).toBeDisabled();
+    });
+
+    test("the PM can put it back under the price, as a button with the cart icon", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} />);
+      expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(4);
+      expect(screen.getByRole("button", { name: "Add to Cart, Vintage Santa" })).toBeEnabled();
+    });
+  });
+
+  describe("photos to swipe through", () => {
+    // Every photo page, those hidden from screen readers included.
+    const photosOf = () => screen.getAllByRole("imagebutton", { includeHiddenElements: true });
+    /** The test renderer lays nothing out: each card's photos are told their width, as a phone would. */
+    const layOutPhotos = async () => {
+      for (const photos of screen.getAllByTestId("card-photos")) {
+        await act(async () => fireEvent(photos, "layout", { nativeEvent: { layout: { width: 180, height: 180, x: 0, y: 0 } } }));
+      }
+    };
+    /** The address each photo page has asked for; pages not loaded yet have none. */
+    const loadedSources = () =>
+      photosOf().map((page) => {
+        const photo = page.children[0];
+        return typeof photo === "string" ? undefined : (photo.props.source as { uri: string } | undefined)?.uri;
+      });
+
+    test("a card with several photos has a page and a dot for each; only the first is offered to screen readers", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.swipePhotos} />);
+      await layOutPhotos();
+      // Linen Dress: three photos, its featured one not counted twice. Vintage Santa: one.
+      expect(photosOf()).toHaveLength(4);
+      expect(screen.getAllByRole("imagebutton")).toHaveLength(2);
+      expect(screen.getByRole("imagebutton", { name: "Linen Dress" })).toBeOnTheScreen();
+    });
+
+    test("only the photo shown and the next one load", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.swipePhotos} />);
+      await layOutPhotos();
+      const sources = loadedSources();
+      expect(sources).toContain("https://cdn.shopify.com/s/files/1/dress-front.jpg?width=660");
+      expect(sources).toContain("https://cdn.shopify.com/s/files/1/dress-back.jpg?width=660");
+      expect(sources).not.toContain("https://cdn.shopify.com/s/files/1/dress-side.jpg?width=660");
+    });
+
+    test("the PM can keep a card to one photo", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.onePhotoEach} />);
+      await layOutPhotos();
+      expect(photosOf()).toHaveLength(1);
+    });
+
+    test("one card a row asks for a larger photo, a sized one included", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.oneColumn} />);
+      const photoOf = (title: string) => screen.getByRole("imagebutton", { name: title }).children[0];
+      expect(photoOf("Linen Dress")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/dress-front.jpg?width=1080" });
+      expect(photoOf("Glass Pendant")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/pendant_1080x.jpg?v=2" });
+    });
+  });
+
+  describe("the colours a product comes in", () => {
+    test("up to three circles and +N, read as one line; a colour the phone can't name shows its photo", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.colors} />);
+      expect(screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine")).toBeOnTheScreen();
+      expect(screen.getByText("+2")).toBeOnTheScreen();
+      // An option called "Colour" counts too, and a product in one colour shows none.
+      expect(screen.getByLabelText("2 colors: Olive, Beige")).toBeOnTheScreen();
+      expect(screen.queryByLabelText(/^1 colors/)).not.toBeOnTheScreen();
+      // The circles in order: Navy and Sky Blue filled by name, Mustard by its photo.
+      const circles = screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine").children.filter((child) => typeof child !== "string");
+      const photoIn = (circle: (typeof circles)[number]) => {
+        const inside = typeof circle === "string" ? undefined : circle.children[0];
+        return typeof inside === "object" && inside ? (inside.props.source as { uri: string } | undefined)?.uri : undefined;
+      };
+      expect(circles[0]).toHaveStyle({ backgroundColor: "navy" });
+      expect(circles[1]).toHaveStyle({ backgroundColor: "skyblue" });
+      expect(photoIn(circles[2])).toBe("https://cdn.shopify.com/s/files/1/tee-mustard.jpg");
+    });
+
+    test("the PM can hide them, show fewer circles, and word the rest", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.colorsTwoCircles} />);
+      expect(screen.getByLabelText("In 5: Navy, Sky Blue, Mustard, Black, Tangerine")).toBeOnTheScreen();
+      expect(screen.getByText("and 3 more")).toBeOnTheScreen();
+      await renderTile(<ProductGrid01 {...fixtures.colorsHidden} />);
+      expect(screen.queryByLabelText(/colors:/)).not.toBeOnTheScreen();
+    });
+  });
+
   describe("icons", () => {
     test("the button starts with a cart, and the star is filled on a favourite", async () => {
-      await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd />);
+      await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd quickAddStyle="button" />);
       expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(4);
       expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
       expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);

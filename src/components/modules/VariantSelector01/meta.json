@@ -33,6 +33,36 @@
           "prop": "showStockCounts",
           "label": "Show Stock Counts",
           "type": "boolean"
+        },
+        {
+          "prop": "selectedStyle",
+          "label": "Chosen Value",
+          "type": "enum",
+          "options": [
+            {
+              "value": "filled",
+              "label": "Filled with the accent color"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined in the accent color"
+            }
+          ]
+        },
+        {
+          "prop": "soldOutStyle",
+          "label": "Sold-Out Value",
+          "type": "enum",
+          "options": [
+            {
+              "value": "note",
+              "label": "The waitlist word under it"
+            },
+            {
+              "value": "crossedOut",
+              "label": "Crossed out"
+            }
+          ]
         }
       ],
       "style": [

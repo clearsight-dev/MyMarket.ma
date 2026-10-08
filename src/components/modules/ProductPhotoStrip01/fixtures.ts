@@ -83,6 +83,7 @@ export const fixtures = {
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "8" } as unknown as TSpacing,
   },
   tooWide: { ...withZoom([strip.front, strip.back]), cardWidth: 999, cardRadius: 999 },
+  tallWithDots: { ...withZoom([strip.front, strip.back]), imageAspectRatio: "2:3", cardWidth: 180, cardRadius: 0, showDots: true },
 
   // The full-screen photo gallery.
   fivePhotos,

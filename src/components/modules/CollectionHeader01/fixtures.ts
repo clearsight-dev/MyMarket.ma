@@ -20,6 +20,10 @@ export const inputs = {
   sage: JSON.stringify({ variantOption: { name: "Color", value: "Sage" } }),
   handmade: JSON.stringify({ productMetafield: { namespace: "custom", key: "handmade", value: "true" } }),
   priceTwentyToEighty: JSON.stringify({ price: { min: 20, max: 80 } }),
+  priceFromTwenty: JSON.stringify({ price: { min: 20 } }),
+  priceUpToEighty: JSON.stringify({ price: { max: 80 } }),
+  // A colour applied earlier that the collection's facets no longer list.
+  yellow: JSON.stringify({ variantOption: { name: "Color", value: "Yellow" } }),
 };
 
 const availability: Filter = {
@@ -80,31 +84,66 @@ const sheetOpen = { title: "New Arrivals", filterSheetVisible: true, filters: ev
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   titled: { title: "New Arrivals" },
-  filtersApplied: { title: "New Arrivals", filterActive: true },
   titleHidden: { title: "New Arrivals", showTitle: false },
   noTitle: { title: "" },
-  filterHidden: { title: "Holiday Ornaments", showFilter: false },
-  nothingToShow: { title: "New Arrivals", showTitle: false, showFilter: false },
-  storeWording: { title: "Jewelry", filterIcon: "funnel-outline", filterLabel: "Filter jewelry" },
-  storeWordingFiltersApplied: { title: "Jewelry", filterActive: true, filterLabel: "Filter jewelry", filtersAppliedLabel: "some filters on" },
-  filtersAppliedLabelCleared: { title: "New Arrivals", filterActive: true, filtersAppliedLabel: "" },
-  filterLabelCleared: { title: "New Arrivals", filterLabel: "" },
-  filterLabelClearedFiltersApplied: { title: "New Arrivals", filterActive: true, filterLabel: "" },
-  unknownIcon: { title: "Jewelry", filterIcon: "not-an-icon" },
-
-  // What a bad publish could send: a number for the icon name, and words and negatives in the spacing.
+  buttonsHidden: { title: "Holiday Ornaments", showFilter: false, showSort: false, showLayoutSwitch: false },
+  nothingToShow: { title: "New Arrivals", showTitle: false, showFilter: false, showSort: false, showLayoutSwitch: false },
+  storeWording: {
+    title: "Jewelry",
+    sortLabel: "Order",
+    filterLabel: "Refine",
+    filtersAppliedLabel: "{count} on",
+    filters: everyFacet,
+    selectedFilters: [inputs.ivory],
+  },
+  // Every word a control or a screen reader needs, emptied by the PM.
+  toolbarLabelsCleared: {
+    sortLabel: "",
+    filterLabel: "",
+    filtersAppliedLabel: "",
+    layoutSwitchLabel: "",
+    oneColumnLabel: "",
+    twoColumnsLabel: "",
+    threeColumnsLabel: "",
+    removeFilterLabel: "",
+    filters: everyFacet,
+    selectedFilters: [inputs.ivory],
+  },
+  // What a bad publish could send: words and negatives in the spacing, and a layout the switch doesn't have.
   badLiveLayerValues: {
     title: "New Arrivals",
-    filterIcon: 7 as unknown as string,
+    columns: "4" as "2",
     spacing: { paddingTop: "abc", paddingRight: -2, marginTop: "6" } as unknown as TSpacing,
   },
+
+  // The products-per-row switch.
+  threePerRow: { columns: "3" },
+  switchRelabelled: { layoutSwitchLabel: "Layout", oneColumnLabel: "Big", twoColumnsLabel: "Medium", threeColumnsLabel: "Small" },
+  switchColored: { columns: "1", layoutSwitchColor: "#C2185B" },
+
+  // A chip per filter applied.
+  chips: {
+    filters: everyFacet,
+    selectedFilters: [inputs.inStock, inputs.ivory, inputs.priceTwentyToEighty, inputs.yellow],
+  },
+  chipsOpenEndedPrices: { filters: everyFacet, selectedFilters: [inputs.priceFromTwenty, inputs.priceUpToEighty] },
+  chipsHidden: { filters: everyFacet, selectedFilters: [inputs.ivory], showAppliedFilters: false },
+  chipsRelabelled: {
+    filters: everyFacet,
+    selectedFilters: [inputs.ivory, inputs.priceTwentyToEighty],
+    removeFilterLabel: "Take off {filter}",
+    priceChipBetweenLabel: "{min} to {max}",
+    appliedFilterColor: "#C2185B",
+    appliedFilterTextColor: "#FFF8E7",
+  },
+  chipsOnly: { showSort: false, showFilter: false, showLayoutSwitch: false, filters: everyFacet, selectedFilters: [inputs.ivory] },
 
   // The filter sheet.
   filterSheetNotOpenedYet: { title: "New Arrivals", filters: everyFacet, selectedFilters: [inputs.inStock] },
   filterSheetNothingPicked: { ...sheetOpen, selectedFilters: [] },
   filterSheetSomePicked: { ...sheetOpen, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
-  // Open while the PM hid both the heading and the filter button.
-  filterSheetOverHiddenHeader: { ...sheetOpen, showTitle: false, showFilter: false },
+  // Open while the PM hid the heading and every button.
+  filterSheetOverHiddenHeader: { ...sheetOpen, showTitle: false, showFilter: false, showSort: false, showLayoutSwitch: false },
   filterSheetNoFilters: { ...sheetOpen, filters: [] },
   filterSheetNoFiltersWithoutMessage: { ...sheetOpen, filters: [], emptyLabel: "" },
   filterSheetInStockToggleHidden: { ...sheetOpen, showInStock: false },
@@ -138,26 +177,17 @@ export const fixtures = {
   filterSheetBadCornerRadius: { ...sheetOpen, filterSheetCornerRadius: "round" as unknown as number },
   filterSheetCornerRadiusTooLarge: { ...sheetOpen, filterSheetCornerRadius: 99 },
 
-  // The sort button beside the filter, and its sheet.
-  sortShown: { showSort: true },
-  sortShownByNewest: { showSort: true, sortId: "created-descending" },
-  sortWithTitle: { title: "New Arrivals", showSort: true },
-  sortOnly: { showSort: true, showFilter: false },
-  sortSheetOpen: { showSort: true, sortId: "price-ascending", sortSheetVisible: true },
+  // The sort sheet.
+  sortSheetOpen: { sortId: "price-ascending", sortSheetVisible: true },
   sortRelabelled: {
-    showSort: true,
     sortId: "best-selling",
     sortSheetVisible: true,
-    sortButtonLabel: "Order: {sort}",
-    sortAccessibilityLabel: "Change order, now {sort}",
     sortSheetTitle: "Order by",
     sortCloseLabel: "Done",
+    sortApplyLabel: "Show",
     sortBestSellingLabel: "Top sellers",
-    sortIcon: "funnel-outline",
-    sortColor: "#C2185B",
-    sortBorderColor: "#D4A373",
   },
-  sortLabelsCleared: { showSort: true, sortSheetVisible: true, sortButtonLabel: "", sortAccessibilityLabel: "", sortSheetTitle: "", sortCloseLabel: "", sortFeaturedLabel: "" },
-  // What a bad publish could send: an order the sheet doesn't have, and an icon that isn't one.
-  sortUnknownOrder: { showSort: true, sortId: "random" as unknown as "featured", sortIcon: "not-an-icon" },
+  sortLabelsCleared: { sortSheetVisible: true, sortSheetTitle: "", sortCloseLabel: "", sortApplyLabel: "", sortFeaturedLabel: "" },
+  // What a bad publish could send: an order the sheet doesn't have.
+  sortUnknownOrder: { sortId: "random" as unknown as "featured", sortSheetVisible: true },
 } satisfies Record<string, CollectionHeader01Props>;

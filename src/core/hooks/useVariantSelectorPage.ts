@@ -1,4 +1,4 @@
-import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { StackActions, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import {
   sizedImageUrl,
   useProductPage,
@@ -7,14 +7,16 @@ import {
   type ProductLike,
   type ProductVariant,
 } from "@tiledev/sdk-shopify";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { InteractionManager } from "react-native";
 import type { StripPhoto, ZoomPhoto } from "@/components/modules";
 import { showAddToCartEvent, type AddedFromShow } from "@tiledev/sdk-analytics-core";
 import { announceAddToLiveRoom, type LiveRoomAnnouncement } from "@/core/liveRoom";
 import { useAnalytics } from "@/core/providers";
 import { isAuctioned } from "@/core/utils/auction";
-import { PRODUCT_PAGE_IMAGE } from "@/core/utils/images";
+import { CARD_IMAGE, PRODUCT_PAGE_IMAGE } from "@/core/utils/images";
 import { useProductPurchase } from "./useProductPurchase";
+import { useQuickAdd } from "./useQuickAdd";
 import { useStartCheckout } from "./useStartCheckout";
 
 /** The photo beside the title and the "Success!" sheet's: up to 96pt wide at 3×. */
@@ -97,6 +99,14 @@ export function useVariantSelectorPage({
   const analytics = useAnalytics();
   const [successSheetVisible, setSuccessSheetVisible] = useState(false);
   const close = useCallback(() => nav.goBack(), [nav]);
+  // "You May Also Like" is read once the sheet has slid up, so it costs the opening nothing.
+  const [sheetOpened, setSheetOpened] = useState(false);
+  useEffect(() => {
+    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));
+    return () => task.cancel();
+  }, []);
+  // Add to Cart on "You May Also Like" (when Common Buttons turns it on): this sheet, for that product.
+  const quickAdd = useQuickAdd();
   // What an add was of, for its show event: the add's callback is handed over before the page has it.
   const chosen = useRef<{ product: ProductLike | null; variant: ProductVariant | null }>({ product: null, variant: null });
 
@@ -105,6 +115,8 @@ export function useVariantSelectorPage({
     // The product page's auction rule (the `SEARCH-BLOCKED` tag); a lot on an auction show is always under auction.
     isBlocked: beingAuctioned ? () => true : isAuctioned,
     initialVariantId: variantId,
+    // Under the description (2026-10-08): the product page's "You May Also Like", in the grids' card size.
+    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },
     attributes: lineAttributes?.length ? lineAttributes : undefined,
     source: attributionSource,
     onAdded: () => {
@@ -126,8 +138,8 @@ export function useVariantSelectorPage({
   // The strip's photos and the same photos for its full-screen gallery: stills only, in the gallery's order.
   const stripPhotos = useMemo<{ photos: StripPhoto[]; zoomPhotos: ZoomPhoto[] }>(() => {
     const stills = productPage.media.items.flatMap((item) => (item.kind === "image" && item.posterUrl ? [{ item, posterUrl: item.posterUrl }] : []));
-    // The title's photo is the first: the strip shows only with two or more.
-    if (stills.length < 2) return { photos: [], zoomPhotos: [] };
+    // The strip leads the sheet (2026-10-08; the title's photo is off), so it shows one photo too.
+    if (stills.length < 1) return { photos: [], zoomPhotos: [] };
     return {
       photos: stills.map(({ item, posterUrl }) => ({ id: item.id, url: stripImageUrl(posterUrl), alt: item.alt })),
       zoomPhotos: stills.map(({ item, posterUrl }) => ({
@@ -163,6 +175,12 @@ export function useVariantSelectorPage({
     },
     variantPicker: { groups: selection.optionStates, onSelect: selection.setOption },
     description: { blocks: productPage.description.blocks },
+    recommendations: {
+      ...quickAdd,
+      products: productPage.recommendations.products,
+      // That product's page, in this sheet's place: back returns to the screen under the sheet.
+      onPressProduct: (product: { handle: string }) => nav.dispatch(StackActions.replace("Product", { handle: product.handle })),
+    },
     photoStrip: {
       photos: stripPhotos.photos,
       zoomPhotos: stripPhotos.zoomPhotos,

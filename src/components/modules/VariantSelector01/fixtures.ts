@@ -57,6 +57,8 @@ export const fixtures = {
     waitlistLabel: "Join waitlist",
     leftSuffix: "to go",
   },
+  // The 2026-10-08 Add to Bag sheet's look: square boxes, the chosen one outlined, sold-out ones crossed out.
+  boxes: { groups: [color, soldOutSize], chipRadius: 0, selectedStyle: "outlined", soldOutStyle: "crossedOut", accentColor: "#1C1714" },
   // A product with one variant has no options to choose.
   noOptions: { groups: [] },
   // What a bad publish could send: words and out-of-range numbers in the numeric fields.

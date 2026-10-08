@@ -35,7 +35,7 @@ export default function Activewear() {
   const grid = useLLGroup(["activewear", "tile1"], GRID, commonButtons.productCards);
   const header = useLLGroup(["activewear", "tile2"], HEADER);
   const shelves = useLLGroup(["activewear", "tile3"], SHELVES);
-  const tab = useCollectionTab(grid.collectionHandle);
+  const tab = useCollectionTab(grid.collectionHandle, grid.columns);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

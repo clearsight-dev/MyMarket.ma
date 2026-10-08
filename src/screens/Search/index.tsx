@@ -80,7 +80,7 @@ export default function Search() {
   const noMatch = useLLGroup(["search", "tile5"], NO_MATCH);
   const categories = useLLGroup(["search", "tile7"], CATEGORIES);
   const recommended = useLLGroup(["search", "tile8"], RECOMMENDED, commonButtons.productRecommendations);
-  const search = useSearchPage({ recommendedCollection: recommended.collectionHandle });
+  const search = useSearchPage({ recommendedCollection: recommended.collectionHandle, defaultColumns: grid.columns });
   const insets = useSafeAreaInsets();
 
   return (

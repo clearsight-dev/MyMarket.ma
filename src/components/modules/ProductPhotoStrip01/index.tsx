@@ -45,9 +45,14 @@ export interface ProductPhotoStrip01Props {
   loadingLabel?: TText;
 
   /** Each card's shape, width to height. */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
-  /** Card width, 96–160. */
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  /** Card width, 96–240 (240 since 2026-10-08: the Add to Bag sheet's tall photos, the next one peeking in). */
   cardWidth?: TNumber;
+  /**
+   * A dot per photo under the strip, the photo at the strip's start marked; with it, a swipe stops on a
+   * photo. Off by default.
+   */
+  showDots?: TBoolean;
   /** Card corner radius, 0–24. */
   cardRadius?: TNumber;
   /** Behind each photo while it loads, and the plain cards. */
@@ -90,7 +95,7 @@ const LOADING_CARDS = 3;
 /** Between two cards. */
 const CARD_GAP = 10;
 
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
 
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
 
@@ -194,6 +199,7 @@ export default function ProductPhotoStrip01({
   cardRadius,
   imageBackgroundColor,
   spacing,
+  showDots = false,
   showZoomThumbnails,
   showZoomCounter,
   zoomThumbnailSize,
@@ -209,6 +215,8 @@ export default function ProductPhotoStrip01({
   // (null while it is closed), and the card drawn blank while its photo is in the gallery.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: Rect | null } | null>(null);
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
+  // The photo at the strip's start, for the dots.
+  const [firstShown, setFirstShown] = useState(0);
   const listRef = useRef<FlatList<StripPhoto>>(null);
   // How far the strip has scrolled, how wide it is, and where its first card sits when unscrolled
   // (window coordinates, worked out from the tapped card). With the cards' fixed size and gap, they say
@@ -228,7 +236,7 @@ export default function ProductPhotoStrip01({
   const showLoading = loading && photos.length === 0;
   if (photos.length === 0 && !showLoading) return null;
 
-  const width = clamp(cardWidth, 96, 160, 135);
+  const width = clamp(cardWidth, 96, 240, 135);
   const look: CardLook = {
     width,
     height: Math.round(width / (ASPECT[String(imageAspectRatio)] ?? ASPECT["3:4"])),
@@ -326,6 +334,14 @@ export default function ProductPhotoStrip01({
             scrolledBy.current = event.nativeEvent.contentOffset.x;
           }}
           scrollEventThrottle={16}
+          // With dots, a swipe stops on a photo, and the dots follow the photo at the start.
+          snapToInterval={showDots ? cardStep : undefined}
+          decelerationRate={showDots ? "fast" : "normal"}
+          onMomentumScrollEnd={
+            showDots
+              ? (event) => setFirstShown(Math.min(photos.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / cardStep))))
+              : undefined
+          }
           renderItem={({ item, index }) => {
             const canZoom = zoomPhotoIds.has(item.id);
             return (
@@ -340,6 +356,17 @@ export default function ProductPhotoStrip01({
           }}
         />
       )}
+      {showDots && !showLoading && photos.length > 1 ? (
+        <View pointerEvents="none" style={styles.dots}>
+          {photos.map((photo, index) => (
+            <View
+              key={photo.id}
+              testID="strip-dot"
+              style={[styles.dot, { backgroundColor: getThemeValue(index === firstShown ? "colors.text" : "colors.control") }]}
+            />
+          ))}
+        </View>
+      ) : null}
 
       {/* Over the whole screen (a Modal of its own), above the sheet this strip sits in. */}
       {zoomEnabled && !!zoomedPhoto && (
@@ -371,5 +398,7 @@ export default function ProductPhotoStrip01({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: CARD_GAP },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6, paddingTop: 10 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
   hidden: { opacity: 0 },
 });

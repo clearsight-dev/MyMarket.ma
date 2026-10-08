@@ -21,7 +21,7 @@ export default function Sale() {
   const commonButtons = useCommonButtons();
   const grid = useLLGroup(["sale", "tile1"], GRID, commonButtons.productCards);
   const header = useLLGroup(["sale", "tile2"], HEADER);
-  const tab = useCollectionTab(grid.collectionHandle);
+  const tab = useCollectionTab(grid.collectionHandle, grid.columns);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

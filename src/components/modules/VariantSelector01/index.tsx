@@ -1,5 +1,5 @@
 import type { OptionState } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -17,6 +17,17 @@ export interface VariantSelector01Props {
   /** After the remaining count, e.g. "20 Left". */
   leftSuffix?: TText;
   showStockCounts?: TBoolean;
+  /**
+   * How the chosen value is drawn: `filled` with the accent color (the default), or `outlined`, a
+   * thicker accent outline on the plain chip (the 2026-10-08 Add to Bag sheet's).
+   */
+  selectedStyle?: TEnum<"filled" | "outlined">;
+  /**
+   * How a sold-out value is drawn: `note`, the waitlist word under it (the default), or `crossedOut`,
+   * its value struck through and dimmed (the 2026-10-08 Add to Bag sheet's). Either way it stays
+   * selectable, for the waitlist, and a screen reader hears the waitlist word.
+   */
+  soldOutStyle?: TEnum<"note" | "crossedOut">;
   /** "Select a size" before a choice; `{option}` is the option name, lower case. */
   promptTemplate?: TText;
 
@@ -74,6 +85,8 @@ export default function VariantSelector01({
   waitlistLabel = DEFAULTS.waitlistLabel,
   leftSuffix = DEFAULTS.leftSuffix,
   showStockCounts = true,
+  selectedStyle = "filled",
+  soldOutStyle = "note",
   promptTemplate = DEFAULTS.promptTemplate,
   accentColor,
   chipBorderColor,
@@ -90,6 +103,9 @@ export default function VariantSelector01({
   if (groups.length === 0) return null;
 
   const height = clamp(chipHeight, 32, 56, 44);
+  // Anything but the second choice (a bad publish included) is the default.
+  const outlined = selectedStyle === "outlined";
+  const crossedOut = soldOutStyle === "crossedOut";
   const radius = clamp(chipRadius, 0, 28, 28);
   const colors = {
     primary: getThemeValue(accentColor ?? "colors.primary"),
@@ -113,6 +129,9 @@ export default function VariantSelector01({
             {group.values.map(({ value, selected, available, quantityAvailable }) => {
               // Under the chip: Waitlist when sold out, else how many are left (nothing when the store doesn't track it).
               const stockNote = !available ? waitlistLabel : quantityAvailable != null ? `${quantityAvailable} ${leftSuffix}` : "";
+              // A crossed-out value says it on the chip, so nothing under it.
+              const crossed = crossedOut && !available;
+              const filled = selected && !outlined;
               // A screen reader hears the note with the chip ("Size M, 6 Left"), and Waitlist even with the counts hidden.
               const spokenNote = showStockCounts || !available ? stockNote : "";
               return (
@@ -129,7 +148,8 @@ export default function VariantSelector01({
                         height,
                         borderRadius: radius,
                         borderColor: selected ? colors.primary : colors.outline,
-                        backgroundColor: selected ? colors.primary : "transparent",
+                        borderWidth: selected && outlined ? 2 : 1,
+                        backgroundColor: filled ? colors.primary : "transparent",
                       },
                       pressed && styles.pressed,
                     ]}
@@ -137,14 +157,15 @@ export default function VariantSelector01({
                     <Text
                       allowFontScaling={fontScaling}
                       style={[
-                        { color: selected ? colors.textOnPrimary : colors.text },
-                        text("body", { size: 14, weight: selected ? "600" : "400" }, valueTypography),
+                        { color: filled ? colors.textOnPrimary : colors.text },
+                        crossed ? styles.crossedOut : null,
+                        text("body", { size: 14, weight: filled ? "600" : "400" }, valueTypography),
                       ]}
                     >
                       {value}
                     </Text>
                   </Pressable>
-                  {showStockCounts && (
+                  {showStockCounts && !crossed && (
                     // Already read with the chip, so not read again on its own.
                     <Text
                       allowFontScaling={fontScaling}
@@ -171,5 +192,6 @@ const styles = StyleSheet.create({
   chips: { gap: 10, paddingRight: 16 },
   chipColumn: { alignItems: "center", gap: 6 },
   chip: { alignItems: "center", justifyContent: "center", borderWidth: 1, paddingHorizontal: 14 },
+  crossedOut: { textDecorationLine: "line-through", opacity: 0.45 },
   pressed: { opacity: 0.7 },
 });

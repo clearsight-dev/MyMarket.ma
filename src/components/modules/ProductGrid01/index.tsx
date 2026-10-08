@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollection, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
-import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
+import { CardPhotos } from "./CardPhotos";
+import { ColorCircles, colorChoicesOf } from "./ColorCircles";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -37,8 +38,17 @@ export interface ProductGrid01Props {
   favoriteSavedIcon?: TText;
   /** An Ionicons name: the star on a product that isn't a favourite yet. */
   favoriteNotSavedIcon?: TText;
-  /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
+  /** Add to Cart on each card (the app's "Allow Quick Add to Cart" setting). */
   showQuickAdd?: TBoolean;
+  /**
+   * How Add to Cart is drawn: `bar`, a dark bar across the foot of the photo (the default since
+   * 2026-10-08), or `button`, an outlined button under the price, with the cart icon.
+   */
+  quickAddStyle?: TEnum<"bar" | "button">;
+  /** The bar's color. Default: "colors.text". */
+  quickAddBarColor?: TColor;
+  /** The bar's words. Default: "colors.background". */
+  quickAddBarTextColor?: TColor;
   addToCartLabel?: TText;
   /**
    * For screen readers: the Add to Cart button. `{addToCartLabel}` becomes the button's word (Add to
@@ -60,10 +70,25 @@ export interface ProductGrid01Props {
   showFavorites?: TBoolean;
   showVideoBadge?: TBoolean;
   showCompareAtPrice?: TBoolean;
+  /** Cards per row. A screen with the layout switch passes the shopper's choice. */
   columns?: TEnum<"1" | "2" | "3">;
+  /** Photos a card can be swiped through, 1–10 (1: no swiping). Default: 5. */
+  photosPerCard?: TNumber;
+  /** A dot per photo on a card with more than one. */
+  showPhotoDots?: TBoolean;
+  /** The colours a product comes in, as circles beside its price. */
+  showColors?: TBoolean;
+  /** Which option is the colour: its names, comma-separated, any case. Default: "Color, Colour". */
+  colorOptionNames?: TText;
+  /** Circles before "+N", 1–6. Default: 3. */
+  maxColorCircles?: TNumber;
+  /** After the circles when there are more colours. `{count}` becomes how many more. */
+  moreColorsLabel?: TText;
+  /** For screen readers: the circles. `{count}` becomes how many colours and `{names}` their names. */
+  colorsAccessibilityLabel?: TText;
   /** Lines of product title, 1–3. */
   titleLines?: TEnum<"1" | "2" | "3">;
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
   /**
@@ -126,6 +151,9 @@ const DEFAULTS = {
   soldOutLabel: "Sold out",
   addingLabel: "Adding to cart",
   cartIcon: "cart-outline",
+  colorOptionNames: "Color, Colour",
+  moreColorsLabel: "+{count}",
+  colorsAccessibilityLabel: "{count} colors: {names}",
 } as const;
 
 /** The PM's Ionicons name, or the default when the icon set has no icon by that name. */
@@ -140,7 +168,7 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
 
 const SPACING: TSpacing = { paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 
@@ -170,13 +198,46 @@ function sized(url: string, width: number) {
   return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
 }
 
+/** Photo width per card for each column count: a card a row wide wants a larger photo. */
+const PHOTO_WIDTH: Record<number, number> = { 1: 1080, 2: 660, 3: 660 };
+
+/**
+ * A photo at `width`: a URL the SDK already sized to a smaller width (`photo_660x.jpg`) is asked for at
+ * `width` instead; any other is sized as `sized` does.
+ */
+function photoAt(url: string, width: number) {
+  const sizedTo = /_(\d+)x(\.[a-z0-9]+)(\?|$)/i.exec(url);
+  if (sizedTo && Number(sizedTo[1]) < width) return url.replace(sizedTo[0], `_${width}x${sizedTo[2]}${sizedTo[3]}`);
+  return sized(url, width);
+}
+
+/** The card's photos: its own first, then the rest of the product's, each once, at most `max`. */
+function photoUrlsOf(product: Product, max: number, width: number): string[] {
+  const urls: string[] = [];
+  for (const url of [product.featuredImage?.url, ...product.images.map((image) => image.url)]) {
+    if (url && !urls.includes(url)) urls.push(url);
+    if (urls.length >= max) break;
+  }
+  return urls.map((url) => photoAt(url, width));
+}
+
 function hasDiscount(product: Product) {
   const compareAt = Number(product.compareAtPriceRange?.min.amount ?? 0);
   return compareAt > Number(product.priceRange.min.amount);
 }
 
 interface CardOptions {
+  columns: number;
   aspect: number;
+  photosPerCard: number;
+  photoWidth: number;
+  showPhotoDots: boolean;
+  quickAddStyle: "bar" | "button";
+  showColors: boolean;
+  colorOptionNames: string;
+  maxColorCircles: number;
+  moreColorsLabel: string;
+  colorsAccessibilityLabel: string;
   /** The photo's fit in its shape. */
   fit: "cover" | "contain";
   radius: number;
@@ -205,7 +266,8 @@ interface CardOptions {
 }
 
 type CardColors = Record<
-  "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary" | "disabledBorder",
+  | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
+  | "disabledBorder" | "bar" | "barText" | "otherDots",
   string
 >;
 
@@ -238,11 +300,24 @@ const Card = memo(function Card({
   onQuickAdd,
 }: CardProps) {
   const { text, fontScaling } = useTheme();
-  const image = product.featuredImage?.url ?? product.images[0]?.url;
+  const photoUrls = photoUrlsOf(product, cardOptions.photosPerCard, cardOptions.photoWidth);
   // Why the product can't be added from here, as the button's word; null when it can be.
   const notForSaleLabel = beingAuctioned ? cardOptions.auctionLabel : !product.availableForSale ? cardOptions.soldOutLabel : null;
   const buttonLabel = notForSaleLabel ?? cardOptions.addToCartLabel;
   const buttonContentColor = notForSaleLabel ? colors.secondaryText : colors.primary;
+  const quickAddName = cardOptions.addToCartAccessibilityLabel.split("{addToCartLabel}").join(buttonLabel).split("{title}").join(product.title);
+  const narrow = cardOptions.columns >= 3;
+  const bar = cardOptions.showQuickAdd && cardOptions.quickAddStyle === "bar";
+  const barHeight = narrow ? 30 : 36;
+  const colorChoices = cardOptions.showColors ? colorChoicesOf(product, cardOptions.colorOptionNames) : [];
+  const circleSize = narrow ? 12 : 16;
+  // Room kept beside the price for the circles, which sit over its line's right end: the circles,
+  // each overlapping the last by a third, and "+N".
+  const shownCircles = Math.min(colorChoices.length, cardOptions.maxColorCircles);
+  const circlesWidth =
+    colorChoices.length > 1
+      ? circleSize + (shownCircles - 1) * ((circleSize * 2) / 3) + (colorChoices.length > shownCircles ? 20 : 0)
+      : 0;
   return (
     <View
       style={[
@@ -255,34 +330,34 @@ const Card = memo(function Card({
         },
       ]}
     >
-      <View>
-        <Pressable
-          accessibilityRole="imagebutton"
-          accessibilityLabel={product.hasVideo ? cardOptions.playVideoLabel.split("{title}").join(product.title) : product.title}
-          onPress={() => onPress(product, { playVideo: true })}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          {image ? (
-            <Image
-              source={{ uri: sized(image, 660) }}
-              style={[styles.image, { aspectRatio: cardOptions.aspect, backgroundColor: colors.lightBackground }]}
-              resizeMode={cardOptions.fit}
-              // Stays in memory under this URL: the product page draws it as its first frame
-              // (`placeholder={{ memoryCacheKey }}`) while its own larger image loads.
-              transition={0}
-            />
-          ) : (
-            <View style={[styles.image, { aspectRatio: cardOptions.aspect, backgroundColor: colors.lightBackground }]} />
-          )}
-        </Pressable>
+      <CardPhotos
+        // A reused cell starts on the next product's first photo.
+        key={product.id}
+        photoUrls={photoUrls}
+        aspect={cardOptions.aspect}
+        fit={cardOptions.fit}
+        placeholderColor={colors.lightBackground}
+        accessibilityLabel={product.hasVideo ? cardOptions.playVideoLabel.split("{title}").join(product.title) : product.title}
+        showDots={cardOptions.showPhotoDots}
+        dotColor={colors.title}
+        otherDotColor={colors.otherDots}
+        dotsBottom={(bar ? barHeight : 0) + 8}
+        onPress={() => onPress(product, { playVideo: true })}
+      >
         {cardOptions.showFlag && beingAuctioned ? (
-          <View pointerEvents="none" style={[styles.flag, { backgroundColor: colors.warning }]}>
+          // Three a row, the badge's words may wrap rather than run under the star (2026-10-08).
+          <View pointerEvents="none" style={[styles.flag, narrow && styles.flagNarrow, { backgroundColor: colors.warning }]}>
             <View style={[styles.flagDot, { backgroundColor: colors.textOnPrimary }]} />
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.textOnPrimary }, text("body", { size: 10, weight: "700" })]}>{cardOptions.flagLabel}</Text>
+            <Text
+              allowFontScaling={fontScaling}
+              style={[styles.flagLabel, { color: colors.textOnPrimary }, text("body", { size: narrow ? 8.5 : 10, weight: "700" })]}
+            >
+              {cardOptions.flagLabel}
+            </Text>
           </View>
         ) : null}
         {cardOptions.showVideoBadge && product.hasVideo ? (
-          <View pointerEvents="none" style={[styles.video, { backgroundColor: colors.overlay }]}>
+          <View pointerEvents="none" style={[styles.video, { backgroundColor: colors.overlay, bottom: (bar ? barHeight : 0) + 5.25 }]}>
             <Ionicons name="play" size={16} color={colors.textOnPrimary} />
           </View>
         ) : null}
@@ -295,41 +370,84 @@ const Card = memo(function Card({
             onPress={() => onToggleFavorite(product)}
             style={styles.favorite}
           >
-            <Ionicons name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon} size={22} color={colors.primary} />
+            <Ionicons name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon} size={narrow ? 18 : 22} color={colors.primary} />
           </Pressable>
+        ) : null}
+        {/* Across the photo's foot, beside the photo's link, never inside it. */}
+        {bar ? (
+          adding ? (
+            <View style={[styles.bar, { height: barHeight, backgroundColor: colors.bar }]}>
+              <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={cardOptions.addingLabel} color={colors.barText} />
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={quickAddName}
+              accessibilityState={{ disabled: notForSaleLabel !== null }}
+              disabled={notForSaleLabel !== null}
+              onPress={() => onQuickAdd(product)}
+              style={({ pressed }) => [styles.bar, { height: barHeight, backgroundColor: colors.bar }, pressed && styles.pressed]}
+            >
+              <Text
+                allowFontScaling={fontScaling}
+                numberOfLines={1}
+                style={[styles.barLabel, { color: colors.barText }, notForSaleLabel ? styles.barLabelOff : null, text("body", { size: narrow ? 11.5 : 14 })]}
+              >
+                {buttonLabel}
+              </Text>
+            </Pressable>
+          )
+        ) : null}
+      </CardPhotos>
+
+      <View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={product.title}
+          onPress={() => onPress(product, { playVideo: false })}
+          style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+        >
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={cardOptions.titleLines}
+            style={[{ color: colors.title }, text("body", { size: narrow ? 12 : 14 }, cardOptions.productTitleTypography)]}
+          >
+            {product.title}
+          </Text>
+          <View style={[styles.priceRow, { paddingRight: circlesWidth ? circlesWidth + 4 : 0 }]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}>
+              {formatMoney(product.priceRange.min)}
+            </Text>
+            {cardOptions.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
+              <Text
+                allowFontScaling={fontScaling}
+                style={[styles.strike, { color: colors.secondaryText }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}
+              >
+                {formatMoney(product.compareAtPriceRange.min)}
+              </Text>
+            ) : null}
+          </View>
+        </Pressable>
+        {/* Over the price line's right end, beside the card's link rather than inside it, so a screen reader
+            reads the colours on their own. */}
+        {circlesWidth ? (
+          <View style={styles.colors}>
+            <ColorCircles
+              choices={colorChoices}
+              maxCircles={cardOptions.maxColorCircles}
+              moreLabel={cardOptions.moreColorsLabel}
+              accessibilityLabel={cardOptions.colorsAccessibilityLabel}
+              size={circleSize}
+              borderColor={colors.border}
+              emptyColor={colors.lightBackground}
+              textColor={colors.title}
+            />
+          </View>
         ) : null}
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={product.title}
-        onPress={() => onPress(product, { playVideo: false })}
-        style={({ pressed }) => [styles.body, pressed && styles.pressed]}
-      >
-        <Text
-          allowFontScaling={fontScaling}
-          numberOfLines={cardOptions.titleLines}
-          style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, cardOptions.productTitleTypography)]}
-        >
-          {product.title}
-        </Text>
-        <View style={styles.priceRow}>
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, cardOptions.priceTypography)]}>
-            {formatMoney(product.priceRange.min)}
-          </Text>
-          {cardOptions.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
-            <Text
-              allowFontScaling={fontScaling}
-              style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 12.25, weight: "500" }, cardOptions.priceTypography)]}
-            >
-              {formatMoney(product.compareAtPriceRange.min)}
-            </Text>
-          ) : null}
-        </View>
-      </Pressable>
-
       {/* Beside the card's links, never inside one; at the card's foot, so a row's buttons line up. */}
-      {cardOptions.showQuickAdd ? (
+      {cardOptions.showQuickAdd && cardOptions.quickAddStyle === "button" ? (
         adding ? (
           <View style={[styles.quickAdd, { backgroundColor: colors.card, borderColor: colors.primary }]}>
             <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={cardOptions.addingLabel} color={colors.primary} />
@@ -337,11 +455,7 @@ const Card = memo(function Card({
         ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={cardOptions.addToCartAccessibilityLabel
-              .split("{addToCartLabel}")
-              .join(buttonLabel)
-              .split("{title}")
-              .join(product.title)}
+            accessibilityLabel={quickAddName}
             accessibilityState={{ disabled: notForSaleLabel !== null }}
             disabled={notForSaleLabel !== null}
             onPress={() => onQuickAdd(product)}
@@ -400,6 +514,9 @@ export default function ProductGrid01({
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   showQuickAdd = false,
+  quickAddStyle = "bar",
+  quickAddBarColor = "colors.text",
+  quickAddBarTextColor = "colors.background",
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,
@@ -413,14 +530,22 @@ export default function ProductGrid01({
   showVideoBadge = true,
   showCompareAtPrice = true,
   columns = "2",
+  photosPerCard = 5,
+  showPhotoDots = true,
+  showColors = true,
+  colorOptionNames = DEFAULTS.colorOptionNames,
+  maxColorCircles = 3,
+  moreColorsLabel = DEFAULTS.moreColorsLabel,
+  colorsAccessibilityLabel = DEFAULTS.colorsAccessibilityLabel,
   titleLines = "2",
   imageAspectRatio = "1:1",
   imageFit = "cover",
   spacing,
   gap = 8,
-  cardRadius = 8,
-  showCardBorder = true,
-  cardColor = "colors.elevated",
+  // The 2026-10-08 card: no border or corners, on the page's own color (a fashion store's listing).
+  cardRadius = 0,
+  showCardBorder = false,
+  cardColor = "colors.background",
   accentColor = "colors.primary",
   productTitleColor = "colors.text",
   priceColor = "colors.text",
@@ -450,8 +575,11 @@ export default function ProductGrid01({
       overlay: getThemeValue("colors.overlay"),
       textOnPrimary: getThemeValue("colors.onPrimary"),
       disabledBorder: getThemeValue("colors.control"),
+      bar: getThemeValue(quickAddBarColor),
+      barText: getThemeValue(quickAddBarTextColor),
+      otherDots: getThemeValue("colors.control"),
     }),
-    [getThemeValue, cardColor, productTitleColor, priceColor, accentColor],
+    [getThemeValue, cardColor, productTitleColor, priceColor, accentColor, quickAddBarColor, quickAddBarTextColor],
   );
   const columnCount = Math.round(clamp(columns, 1, 3, 2));
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -468,9 +596,22 @@ export default function ProductGrid01({
   const aspect = ASPECT[imageAspectRatio] ?? 1;
   const radius = clamp(cardRadius, 0, 16, 8);
   const lines = Math.round(clamp(titleLines, 1, 3, 2));
+  const photos = Math.round(clamp(photosPerCard, 1, 10, 5));
+  const circles = Math.round(clamp(maxColorCircles, 1, 6, 3));
   const options = useMemo<CardOptions>(
     () => ({
+      columns: columnCount,
       aspect,
+      photosPerCard: photos,
+      photoWidth: PHOTO_WIDTH[columnCount] ?? 660,
+      showPhotoDots,
+      // Anything but "button" (a bad publish included) is the bar.
+      quickAddStyle: quickAddStyle === "button" ? "button" : "bar",
+      showColors,
+      colorOptionNames: colorOptionNames || DEFAULTS.colorOptionNames,
+      maxColorCircles: circles,
+      moreColorsLabel: moreColorsLabel || DEFAULTS.moreColorsLabel,
+      colorsAccessibilityLabel: colorsAccessibilityLabel || DEFAULTS.colorsAccessibilityLabel,
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
       radius,
@@ -498,7 +639,8 @@ export default function ProductGrid01({
       productTitleTypography,
       priceTypography,
     }),
-    [aspect, imageFit, radius, showCardBorder, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
+    [columnCount, aspect, photos, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
+      imageFit, radius, showCardBorder, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
       playVideoLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, showQuickAdd,
       addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon, productTitleTypography, priceTypography],
   );
@@ -630,6 +772,9 @@ const styles = StyleSheet.create({
     paddingLeft: 6,
     paddingRight: 7,
   },
+  // Clear of the star at the top right; the words wrap inside it.
+  flagNarrow: { maxWidth: "64%", borderRadius: 8, paddingLeft: 5, paddingRight: 6 },
+  flagLabel: { flexShrink: 1 },
   flagDot: { width: 5, height: 5, borderRadius: 2.5 },
   video: {
     position: "absolute",
@@ -642,8 +787,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   favorite: { position: "absolute", right: 7, top: 7 },
-  body: { padding: 8, gap: 3.5 },
-  priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
+  // Across the foot of the photo, the full width of the card.
+  bar: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  barLabel: { textAlign: "center" },
+  barLabelOff: { opacity: 0.6 },
+  body: { paddingHorizontal: 8, paddingTop: 10, paddingBottom: 8, gap: 6 },
+  priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, minHeight: 18 },
+  // On the price line's right end (its `paddingRight` keeps the room).
+  colors: { position: "absolute", right: 8, bottom: 9 },
   strike: { textDecorationLine: "line-through" },
   // The product page's outlined Add to Cart, card-sized. `marginTop: "auto"` puts it at the card's
   // foot, which the cell stretches to the row's tallest card.

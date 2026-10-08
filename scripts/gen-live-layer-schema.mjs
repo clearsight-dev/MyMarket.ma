@@ -224,6 +224,8 @@ const INSTANCES = [
   // tile5 and tile6 were the sign-in sheets; signing in is the Sign In page since 2026-10-04.
   ["variantSelector.tile7", "EmptyState01", ["VariantSelector"]],
   ["variantSelector.tile8", "ProductPhotoStrip01", ["VariantSelector"]],
+  // "You May Also Like" under the description (2026-10-08): this product's recommendations, so no collection field.
+  ["variantSelector.tile9", "ProductRecommendations01", ["VariantSelector"], { omitFields: ["collectionHandle"] }],
   // The Sign In page: one of the two shows, by the app's sign-in method.
   ["signIn.tile1", "PasswordSignIn01", ["SignIn"]],
   ["signIn.tile2", "ShopifySignIn01", ["SignIn"]],
@@ -308,7 +310,38 @@ const APP_GROUPS = [
       { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
       { id: "app.buttons.wishlistSavedIcon", label: "Wishlist Icon (saved)", type: "icon", help: "The star on cards and the product page, and the Favorites tab while it's open." },
       { id: "app.buttons.wishlistNotSavedIcon", label: "Wishlist Icon (not saved)", type: "icon" },
-      { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add to Cart", type: "boolean", help: "An Add to Cart button under the price on every product card." },
+      { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add to Cart", type: "boolean", help: "Add to Cart on every product card: a bar across its photo, or a button under its price." },
+    ],
+  },
+  {
+    // Read by src/core/hooks/useCommonButtons.ts with the buttons, and passed the same way: each product
+    // card's default, which its own field can override. Asked for by the Head of Engineering, 2026-10-08.
+    category: "Common Buttons",
+    id: "app.productPhotos",
+    label: "Product Photos",
+    fields: [
+      {
+        id: "app.productPhotos.aspectRatio",
+        label: "Photo Shape",
+        type: "enum",
+        options: [
+          { value: "1:1", label: "Square" },
+          { value: "4:5", label: "Portrait 4:5" },
+          { value: "3:4", label: "Portrait 3:4" },
+          { value: "2:3", label: "Portrait 2:3" },
+        ],
+        help: "Every product card's photo: the grids, You May Also Like, the waitlist and the shows' shop sheets. Leave empty for each card's own.",
+      },
+      {
+        id: "app.productPhotos.fit",
+        label: "Photo Fit",
+        type: "enum",
+        options: [
+          { value: "cover", label: "Fill the shape (crops the edges)" },
+          { value: "contain", label: "Whole photo" },
+        ],
+        help: "Every product card's photo, the shows' product cards included. Leave empty for each card's own.",
+      },
     ],
   },
   {

@@ -41,7 +41,7 @@ export default function Home() {
   const liveSales = useLLGroup(["home", "tile1"], LIVE_SALES);
   const grid = useLLGroup(["home", "tile2"], GRID, commonButtons.productCards);
   const header = useLLGroup(["home", "tile4"], HEADER);
-  const tab = useCollectionTab(grid.collectionHandle);
+  const tab = useCollectionTab(grid.collectionHandle, grid.columns);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

@@ -121,3 +121,23 @@ describe("ReplayNowCard01", () => {
     expect(card()).toHaveStyle({ borderRadius: 24 });
   });
 });
+
+// Every product card's photo follows the app's Product Photos unless its own field says otherwise (2026-10-08):
+// the tile takes the fit.
+describe("ReplayNowCard01's product photos", () => {
+  /** How each product photo on screen fills its frame. */
+  const photoFits = () =>
+    screen.container
+      .queryAll((element) => typeof element.type === "string" && typeof element.props.resizeMode === "string" && !!element.props.source?.uri)
+      .map((element) => element.props.resizeMode as string);
+
+  test("cover by default; the fit it's given, and anything else as the default", async () => {
+    await renderTile(<ReplayNowCard01 {...fixtures.showing} />);
+    expect(photoFits().length).toBeGreaterThan(0);
+    expect(new Set(photoFits())).toEqual(new Set(["cover"]));
+    await renderTile(<ReplayNowCard01 {...fixtures.showing} imageFit="contain" />);
+    expect(photoFits()).toContain("contain");
+    await renderTile(<ReplayNowCard01 {...fixtures.showing} imageFit={"stretch" as "cover"} />);
+    expect(new Set(photoFits())).toEqual(new Set(["cover"]));
+  });
+});

@@ -21,7 +21,7 @@ export default function MostPopular() {
   const commonButtons = useCommonButtons();
   const grid = useLLGroup(["mostPopular", "tile1"], GRID, commonButtons.productCards);
   const header = useLLGroup(["mostPopular", "tile2"], HEADER);
-  const tab = useCollectionTab(grid.collectionHandle);
+  const tab = useCollectionTab(grid.collectionHandle, grid.columns);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

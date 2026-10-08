@@ -208,6 +208,21 @@
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing"
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill the square (crops the edges)"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
         }
       ]
     },

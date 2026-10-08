@@ -47,7 +47,9 @@ export interface ProductRecommendations01Props {
   spacing?: TSpacing;
   /** Card width as a share of the screen, 0.3–0.6. */
   cardWidthFraction?: TNumber;
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
+  imageFit?: TEnum<"cover" | "contain">;
   /** Lines of product title, 1–3. */
   titleLines?: TEnum<"1" | "2" | "3">;
   showCompareAtPrice?: TBoolean;
@@ -91,7 +93,7 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
@@ -109,6 +111,7 @@ function iconOrDefault(name: string | undefined, fallback: IconName): IconName {
 interface CardStyle {
   width: number;
   aspect: number;
+  fit: "cover" | "contain";
   radius: number;
   border: boolean;
   lines: number;
@@ -180,7 +183,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress,
           <Image
             source={{ uri: image }}
             style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: cardStyle.colors.lightBackground }]}
-            resizeMode="cover"
+            resizeMode={cardStyle.fit}
             transition={0}
           />
         ) : (
@@ -257,6 +260,7 @@ export default function ProductRecommendations01({
   spacing,
   cardWidthFraction,
   imageAspectRatio = "1:1",
+  imageFit = "cover",
   titleLines = "2",
   showCompareAtPrice = true,
   cardRadius,
@@ -276,6 +280,8 @@ export default function ProductRecommendations01({
     () => ({
       width: Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42)),
       aspect: ASPECT[imageAspectRatio] ?? 1,
+      // Anything but "contain" (a bad publish included) fills the shape.
+      fit: imageFit === "contain" ? "contain" : "cover",
       radius: clamp(cardRadius, 0, 16, 8),
       border: showCardBorder,
       lines: Math.round(clamp(titleLines, 1, 3, 2)),
@@ -297,6 +303,7 @@ export default function ProductRecommendations01({
       screenWidth,
       cardWidthFraction,
       imageAspectRatio,
+      imageFit,
       cardRadius,
       showCardBorder,
       titleLines,

@@ -73,6 +73,21 @@ describe("VariantSelector01", () => {
     expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toBeSelected();
   });
 
+  // The 2026-10-08 Add to Bag sheet's look (decided by the Head of Engineering, from a recording of another store's app).
+  test("can draw the chosen value outlined, and a sold-out one crossed out with no note, still choosable and still read as Waitlist", async () => {
+    const onSelect = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<VariantSelector01 {...fixtures.boxes} onSelect={onSelect} />);
+    const chosen = screen.getByRole("button", { name: "Size L, Waitlist" });
+    expect(chosen).toBeSelected();
+    expect(chosen).toHaveStyle({ borderWidth: 2, borderColor: "#1C1714", backgroundColor: "transparent", borderRadius: 0 });
+    expect(screen.getByText("L")).toHaveStyle({ textDecorationLine: "line-through" });
+    expect(screen.getByText("S")).not.toHaveStyle({ textDecorationLine: "line-through" });
+    expect(screen.queryByText("Waitlist", includingHiddenFromScreenReaders)).toBeNull();
+    await user.press(chosen);
+    expect(onSelect).toHaveBeenCalledWith("Size", "L");
+  });
+
   test("asks for a choice, by the option's name in lower case, before one is made", async () => {
     await renderTile(<VariantSelector01 {...fixtures.nothingChosenYet} />);
     expect(screen.getByText("Select a color")).toBeOnTheScreen();

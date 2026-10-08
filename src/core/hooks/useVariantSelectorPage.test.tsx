@@ -1,18 +1,27 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen } from "@testing-library/react-native";
+import { act, renderHook, screen } from "@testing-library/react-native";
+import { StackActions } from "@react-navigation/native";
 import type { Product, ProductLike, ProductMedia } from "@tiledev/sdk-shopify";
 import { ProductPageBottomBar01, ProductPhotoStrip01, ProductTitle01, type ProductPageBottomBar01Props } from "@/components/modules";
 import { renderTile } from "@/test/renderTile";
 import { useVariantSelectorPage } from "./useVariantSelectorPage";
 
 // Jest lets a mock factory read only names that start with "mock".
-const mockNav = { navigate: jest.fn(), goBack: jest.fn() };
+const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn() };
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
 }));
 /** What the page gave `useProductPage`: its auction rule is `isBlocked`. */
-let mockProductPageOptions: { isBlocked?: (product: ProductLike) => boolean; attributes?: unknown; source?: unknown; onAdded?: () => void } = {};
+let mockProductPageOptions: {
+  isBlocked?: (product: ProductLike) => boolean;
+  attributes?: unknown;
+  source?: unknown;
+  onAdded?: () => void;
+  recommendations?: { enabled: boolean };
+} = {};
+/** "You May Also Like", as the SDK reads it for the product. */
+let mockRecommended: Product[] = [];
 const mockTrack = jest.fn();
 let mockProduct: Product;
 /** The product's gallery, as the full product brings it. */
@@ -41,6 +50,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       cart: { add: jest.fn(), adding: false, inCart: 0, canAddMore: true },
       media: { items: mockMediaItems, firstImageUrl: null },
       description: { blocks: [] },
+      recommendations: { products: mockRecommended, loading: false },
       favorite: { isFavorite: false, toggle: jest.fn() },
     };
   },
@@ -250,11 +260,37 @@ describe("the variant page's photo strip and its full-screen photo gallery", () 
     expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toBeOnTheScreen();
   });
 
-  test("with one photo there is no strip, and nothing for the gallery: the title's photo is that one", async () => {
+  // Since 2026-10-08 the strip leads the sheet and the title shows no photo, so one photo is a strip of one.
+  test("with one photo the strip shows that one, and the gallery has it; a video is never in either", async () => {
     mockMediaItems = [stylingVideo, still("front")];
     await renderTile(<PhotoStripOfThePage />);
+    expect(photoStrip?.photos).toHaveLength(1);
+    expect(photoStrip?.zoomPhotos).toHaveLength(1);
+    expect(screen.getAllByRole("imagebutton")).toHaveLength(1);
+  });
+
+  test("with no photo at all there is no strip", async () => {
+    mockMediaItems = [stylingVideo];
+    await renderTile(<PhotoStripOfThePage />);
     expect(photoStrip?.photos).toEqual([]);
-    expect(photoStrip?.zoomPhotos).toEqual([]);
     expect(screen.queryByRole("imagebutton")).not.toBeOnTheScreen();
+  });
+});
+
+// The Add to Bag sheet of 2026-10-08 keeps this page's description and adds "You May Also Like" under it.
+describe("the variant page's \"You May Also Like\"", () => {
+  test("is read once the sheet has slid up, and lists the product's recommendations", async () => {
+    mockRecommended = [{ ...mockProduct, id: "gid://shopify/Product/99", handle: "linen-shirt", title: "Linen Shirt" }];
+    const { result } = await renderHook(() => useVariantSelectorPage({ handle: "navy-dress", showSuccessSheet: false }));
+    await act(async () => undefined);
+    expect(mockProductPageOptions.recommendations).toMatchObject({ enabled: true });
+    expect(result.current.recommendations.products.map((product) => product.handle)).toEqual(["linen-shirt"]);
+    mockRecommended = [];
+  });
+
+  test("a product tapped opens its page in the sheet's place, so back returns to the screen under the sheet", async () => {
+    const { result } = await renderHook(() => useVariantSelectorPage({ handle: "navy-dress", showSuccessSheet: false }));
+    await act(async () => result.current.recommendations.onPressProduct({ handle: "linen-shirt" }));
+    expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Product", { handle: "linen-shirt" }));
   });
 });

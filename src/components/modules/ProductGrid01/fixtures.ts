@@ -4,6 +4,26 @@ import type { ProductGrid01Props } from "./index";
 
 const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
 
+/** A photo on the CDN, by name. */
+function photo(name: string) {
+  return { url: `https://cdn.shopify.com/s/files/1/${name}.jpg`, altText: null, width: 1200, height: 1800 };
+}
+
+/** A variant in one colour, with a photo when `photoName` is given. */
+function variant(id: number, color: string, photoName?: string, optionName = "Color"): Product["variants"][number] {
+  return {
+    id: `gid://shopify/ProductVariant/${id}`,
+    title: color,
+    sku: null,
+    availableForSale: true,
+    quantityAvailable: 5,
+    price: dollars("42.99"),
+    compareAtPrice: null,
+    selectedOptions: [{ name: optionName, value: color }],
+    image: photoName ? photo(photoName) : null,
+  } as unknown as Product["variants"][number];
+}
+
 /** A product as the store sends it; only what a card reads has a value. */
 function product(id: number, title: string, overrides: Partial<Product> = {}): Product {
   return {
@@ -48,6 +68,28 @@ export const products = {
   }),
   noPhoto: product(6, "Mystery Box", { featuredImage: null }),
   soldOut: product(7, "Brass Candlestick", { availableForSale: false }),
+  // Three photos, the featured one also first in the list.
+  threePhotos: product(8, "Linen Dress", {
+    featuredImage: photo("dress-front"),
+    images: [photo("dress-front"), photo("dress-back"), photo("dress-side")],
+  }),
+  // Five colours: three the phone knows by name, Mustard and Tangerine only by their photos.
+  fiveColors: product(9, "Cotton Tee", {
+    options: [
+      { id: "o1", name: "Color", values: ["Navy", "Sky Blue", "Mustard", "Black", "Tangerine"] },
+      { id: "o2", name: "Size", values: ["S", "M"] },
+    ],
+    variants: [variant(91, "Navy"), variant(92, "Sky Blue"), variant(93, "Mustard", "tee-mustard"), variant(94, "Black"), variant(95, "Tangerine")],
+  }),
+  // A shop that calls the option "Colour".
+  twoColours: product(10, "Wool Scarf", {
+    options: [{ id: "o3", name: "Colour", values: ["Olive", "Beige"] }],
+    variants: [variant(101, "Olive", undefined, "Colour"), variant(102, "Beige", undefined, "Colour")],
+  }),
+  oneColor: product(11, "Plain Cap", {
+    options: [{ id: "o4", name: "Color", values: ["Red"] }],
+    variants: [variant(111, "Red")],
+  }),
 };
 
 const cards = [products.santa, products.onSale, products.withVideo, products.inAuction];
@@ -110,6 +152,7 @@ export const fixtures = {
     products: cards,
     favoriteIds: [products.onSale.id],
     showQuickAdd: true,
+    quickAddStyle: "button",
     cartIcon: "bag-outline",
     favoriteSavedIcon: "heart",
     favoriteNotSavedIcon: "heart-outline",
@@ -119,6 +162,7 @@ export const fixtures = {
     products: cards,
     favoriteIds: [products.onSale.id],
     showQuickAdd: true,
+    quickAddStyle: "button",
     cartIcon: "trolley",
     favoriteSavedIcon: "gold-star",
     favoriteNotSavedIcon: "",
@@ -135,5 +179,13 @@ export const fixtures = {
 
   // Whole photos rather than cropped; and a fit the grid doesn't know, from a bad publish.
   photosWhole: { products: [products.santa], imageFit: "contain" },
+  // The 2026-10-08 card: photos to swipe through, the colours, and Add to Cart as a bar on the photo.
+  swipePhotos: { products: [products.threePhotos, products.santa] },
+  onePhotoEach: { products: [products.threePhotos], photosPerCard: 1 },
+  oneColumn: { products: [products.threePhotos, products.sizedPhoto], columns: "1" },
+  colors: { products: [products.fiveColors, products.twoColours, products.oneColor] },
+  colorsHidden: { products: [products.fiveColors], showColors: false },
+  colorsTwoCircles: { products: [products.fiveColors], maxColorCircles: 2, moreColorsLabel: "and {count} more", colorsAccessibilityLabel: "In {count}: {names}" },
+  quickAddAsButton: { products: quickAddCards, showQuickAdd: true, quickAddStyle: "button" },
   photosBadFit: { products: [products.santa], imageFit: "stretch" as unknown as "cover" },
 } satisfies Record<string, ProductGrid01Props>;

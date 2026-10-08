@@ -66,7 +66,9 @@ export interface WaitlistGrid01Props {
   showVariant?: TBoolean;
   showAddedOn?: TBoolean;
   columns?: TEnum<"1" | "2">;
-  imageAspectRatio?: TEnum<"4:5" | "1:1" | "3:4">;
+  imageAspectRatio?: TEnum<"4:5" | "1:1" | "3:4" | "2:3">;
+  /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
+  imageFit?: TEnum<"cover" | "contain">;
   /**
    * Padding and margin of the cards. Left and right are the grid's edges, top and bottom the space
    * above and below each row; margins go around all the cards, not the tiles in `children`.
@@ -161,7 +163,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 /** Shopify's title for a product with no real options: never worth showing. */
 const DEFAULT_VARIANT_TITLE = "Default Title";
-const ASPECT: Record<string, number> = { "4:5": 4 / 5, "1:1": 1, "3:4": 3 / 4 };
+const ASPECT: Record<string, number> = { "4:5": 4 / 5, "1:1": 1, "3:4": 3 / 4, "2:3": 2 / 3 };
 const SPACING: TSpacing = { paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 
 const SPACING_SIDES = [
@@ -207,6 +209,7 @@ function cellPadding(column: number, columnCount: number, left: number, right: n
 
 interface CardOptions {
   aspect: number;
+  fit: "cover" | "contain";
   radius: number;
   border: boolean;
   showFavorites: boolean;
@@ -266,7 +269,7 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
             <Image
               source={{ uri: sized(item.imageUrl, 660) }}
               style={[styles.image, { aspectRatio: cardOptions.aspect, backgroundColor: colors.lightBackground }]}
-              resizeMode="cover"
+              resizeMode={cardOptions.fit}
               transition={0}
             />
           ) : (
@@ -391,6 +394,7 @@ export default function WaitlistGrid01({
   showAddedOn = true,
   columns = "2",
   imageAspectRatio = "4:5",
+  imageFit = "cover",
   spacing,
   gap = 8,
   cardRadius = 16,
@@ -468,6 +472,8 @@ export default function WaitlistGrid01({
   const options = useMemo<CardOptions>(
     () => ({
       aspect: ASPECT[imageAspectRatio] ?? ASPECT["4:5"],
+      // Anything but "contain" (a bad publish included) fills the shape.
+      fit: imageFit === "contain" ? "contain" : "cover",
       radius: clamp(cardRadius, 0, 24, 16),
       border: showCardBorder,
       showFavorites,
@@ -500,7 +506,7 @@ export default function WaitlistGrid01({
       titleTypography,
       priceTypography,
     }),
-    [imageAspectRatio, cardRadius, showCardBorder, showFavorites, showVideoBadge, showRemove, showVariant, showAddedOn,
+    [imageAspectRatio, imageFit, cardRadius, showCardBorder, showFavorites, showVideoBadge, showRemove, showVariant, showAddedOn,
       favoriteSavedIcon, favoriteNotSavedIcon, addedOnLabel, preorderLabel, addToCartLabel, waitingLabel, inCartLabel, auctionedLabel, removeLabel, playVideoLabel, addFavoriteLabel, removeFavoriteLabel,
       errorLabel, retryLabel, loadingLabel, titleTypography, priceTypography],
   );

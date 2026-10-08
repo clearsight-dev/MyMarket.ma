@@ -81,7 +81,7 @@ export { default as ReplayPlayer01, type ReplayPlayer01Props, type ReplayShow } 
 export { default as ReplayShopBar01, type ReplayShopBar01Props } from "./ReplayShopBar01";
 export { default as RewardsBubble01, type RewardsBubble01Props } from "./RewardsBubble01";
 export { default as SearchHeader01, type SearchHeader01Props } from "./SearchHeader01";
-export { default as SearchResultsHeader01, type SearchResultsHeader01Props } from "./SearchResultsHeader01";
+export { default as SearchResultsHeader01, type SearchResultsHeader01Props, type SearchSortId, SEARCH_SORT_IDS } from "./SearchResultsHeader01";
 export { default as SettingsHeader01, type SettingsHeader01Props } from "./SettingsHeader01";
 export { default as SettingToggle01, type SettingToggle01Props } from "./SettingToggle01";
 export { default as ShopifySignIn01, type ShopifySignIn01Props } from "./ShopifySignIn01";

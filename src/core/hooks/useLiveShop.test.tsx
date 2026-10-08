@@ -95,6 +95,7 @@ const mockProductPage = {
   selection: { variant: tee.variants[0], optionStates: [], setOption: jest.fn(), lowStock: false, price: { price: usd("58.00") } },
   media: { items: [], firstImageUrl: null },
   description: { blocks: [] },
+  recommendations: { products: [], loading: false },
   favorite: { isFavorite: false, toggle: jest.fn() },
 } as unknown as ProductPage;
 

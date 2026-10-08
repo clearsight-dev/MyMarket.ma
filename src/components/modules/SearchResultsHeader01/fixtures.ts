@@ -86,69 +86,36 @@ export const fixtures = {
   countOfZero: { ...searched, count: 0 },
   countOfOne: { ...searched, count: 1 },
   countNotKnownYet: { ...searched, count: null },
-  filtersApplied: { ...searched, count: 6, filterActive: true },
   countHidden: { ...searched, count: 24, showCount: false },
-  filterHidden: { ...searched, count: 24, showFilter: false },
+  buttonsHidden: { ...searched, count: 24, showFilter: false, showSort: false, showLayoutSwitch: false },
   noResults: { visible: false, query: "linen", count: 0 },
   storeWording: {
     ...searched,
     count: 24,
     title: "Results for {query}",
     countLabel: "{count} pieces found",
-    filterIcon: "funnel-outline",
-    filterLabel: "Narrow these results",
+    sortLabel: "Order",
+    filterLabel: "Refine",
   },
   storeWordingOneFound: { ...searched, count: 1, countLabel: "{count} pieces found", countLabelOne: "{count} piece found" },
-  storeWordingFiltersApplied: { ...searched, count: 6, filterActive: true, filterLabel: "Narrow these results", filtersAppliedLabel: "some filters on" },
-  filtersAppliedLabelCleared: { ...searched, count: 6, filterActive: true, filtersAppliedLabel: "" },
-  filterLabelCleared: { ...searched, count: 6, filterLabel: "" },
-  filterLabelClearedFiltersApplied: { ...searched, count: 6, filterActive: true, filterLabel: "" },
-  unknownIcon: { ...searched, count: 24, filterIcon: "not-an-icon" },
-
-  // What a bad publish could send: a number for the icon name, and words and negatives in the spacing.
+  // What a bad publish could send: words and negatives in the spacing.
   badLiveLayerValues: {
     ...searched,
     count: 24,
-    filterIcon: 42 as unknown as string,
     spacing: { paddingTop: "lots", paddingLeft: -8, marginBottom: "12" } as unknown as TSpacing,
   },
+  threePerRow: { ...searched, count: 24, columns: "3" },
+  chips: { ...searched, count: 6, filters: everyFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
 
-  // The filter sheet.
+  // The sort sheet: Shopify's search sorts by relevance or price only.
+  sortSheetOpen: { ...searched, count: 24, sortId: "price-descending", sortSheetVisible: true },
+  sortRelabelled: { ...searched, count: 24, sortSheetVisible: true, sortRelevanceLabel: "Best matches", sortApplyLabel: "Show" },
+  sortUnknownOrder: { ...searched, count: 24, sortId: "best-selling" as unknown as "relevance", sortSheetVisible: true },
+
+  // The filter sheet (the same file as CollectionHeader01's, whose tests cover it all).
   filterSheetNotOpenedYet: { ...searched, count: 24, filters: everyFacet, selectedFilters: [inputs.inStock] },
   filterSheetNothingPicked: { ...sheetOpen, selectedFilters: [] },
   filterSheetSomePicked: { ...sheetOpen, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
   // Open while there are no results to head: the filters applied left none.
   filterSheetOverHiddenHeader: { ...sheetOpen, visible: false, count: 0 },
-  filterSheetNoFilters: { ...sheetOpen, filters: [] },
-  filterSheetNoFiltersWithoutMessage: { ...sheetOpen, filters: [], emptyLabel: "" },
-  filterSheetInStockToggleHidden: { ...sheetOpen, showInStock: false },
-  filterSheetListFiltersHidden: { ...sheetOpen, showListFilters: false },
-  filterSheetPriceHidden: { ...sheetOpen, showPriceFilter: false },
-  filterSheetCountsHidden: { ...sheetOpen, showFilterCounts: false },
-  filterSheetRelabelled: {
-    ...sheetOpen,
-    filterSheetTitle: "Refine",
-    inStockLabel: "Ready to Ship",
-    clearLabel: "Reset",
-    applyLabel: "Show Results",
-    closeLabel: "Close",
-    priceMinLabel: "From",
-    priceMaxLabel: "To",
-    priceMinAccessibilityLabel: "Lowest price",
-    priceMaxAccessibilityLabel: "Highest price",
-  },
-  // Every word a control or a screen reader needs, emptied by the PM.
-  filterSheetLabelsCleared: {
-    ...sheetOpen,
-    filterSheetTitle: "",
-    inStockLabel: "",
-    clearLabel: "",
-    applyLabel: "",
-    closeLabel: "",
-    priceMinAccessibilityLabel: "",
-    priceMaxAccessibilityLabel: "",
-  },
-  // What a bad publish could send: a word, or a number past the 0–24 range, for the corner radius.
-  filterSheetBadCornerRadius: { ...sheetOpen, filterSheetCornerRadius: "round" as unknown as number },
-  filterSheetCornerRadiusTooLarge: { ...sheetOpen, filterSheetCornerRadius: 99 },
 } satisfies Record<string, SearchResultsHeader01Props>;

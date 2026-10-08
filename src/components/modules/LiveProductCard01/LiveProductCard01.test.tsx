@@ -460,3 +460,23 @@ describe("LiveProductCard01", () => {
     });
   });
 });
+
+// Every product card's photo follows the app's Product Photos unless its own field says otherwise (2026-10-08):
+// the tile takes the fit.
+describe("LiveProductCard01's product photos", () => {
+  /** How each product photo on screen fills its frame. */
+  const photoFits = () =>
+    screen.container
+      .queryAll((element) => typeof element.type === "string" && typeof element.props.resizeMode === "string" && !!element.props.source?.uri)
+      .map((element) => element.props.resizeMode as string);
+
+  test("cover by default; the fit it's given, and anything else as the default", async () => {
+    await renderTile(<LiveProductCard01 {...fixtures.featured} />);
+    expect(photoFits().length).toBeGreaterThan(0);
+    expect(new Set(photoFits())).toEqual(new Set(["cover"]));
+    await renderTile(<LiveProductCard01 {...fixtures.featured} imageFit="contain" />);
+    expect(photoFits()).toContain("contain");
+    await renderTile(<LiveProductCard01 {...fixtures.featured} imageFit={"stretch" as "cover"} />);
+    expect(new Set(photoFits())).toEqual(new Set(["cover"]));
+  });
+});

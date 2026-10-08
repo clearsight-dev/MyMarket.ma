@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -43,6 +43,8 @@ export interface ReplayNowCard01Props {
   /** An Ionicons name: the star on a product that isn't a favourite yet. */
   favoriteNotSavedIcon?: TText;
   showBuyLabel?: TBoolean;
+  /** How the product's photo fills its square: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
+  imageFit?: TEnum<"cover" | "contain">;
   showFavorite?: TBoolean;
   showShare?: TBoolean;
 
@@ -125,6 +127,7 @@ export default function ReplayNowCard01({
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   showBuyLabel = true,
+  imageFit = "cover",
   showFavorite = true,
   showShare = true,
   cardColor = "colors.scrim",
@@ -159,7 +162,13 @@ export default function ReplayNowCard01({
       >
         <View style={[styles.thumb, { backgroundColor: getThemeValue("colors.surface") }]}>
           {product.imageUrl ? (
-            <Image source={{ uri: product.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} />
+            <Image
+            source={{ uri: product.imageUrl }}
+            style={StyleSheet.absoluteFill}
+            // Anything but "contain" (a bad publish included) fills the square.
+            resizeMode={imageFit === "contain" ? "contain" : "cover"}
+            transition={0}
+          />
           ) : null}
           {showBuyLabel !== false ? (
             <View style={[styles.buyStrip, { backgroundColor: getThemeValue(colorOr(buyStripColor, "rgba(255,255,255,0.9)")) }]}>

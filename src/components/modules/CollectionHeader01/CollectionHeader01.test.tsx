@@ -21,102 +21,145 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   },
 }));
 
-describe("CollectionHeader01", () => {
-  test("shows the collection's title as a heading, and the filter button opens the filters", async () => {
+// The 2026-10-08 listing (decided by the Head of Engineering, from a recording of another store's app).
+describe("CollectionHeader01, the bar over the grid", () => {
+  test("Sort and Filter buttons and the products-per-row switch; the heading when it has one", async () => {
+    const onPressSort = jest.fn();
     const onPressFilter = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<CollectionHeader01 {...fixtures.titled} onPressFilter={onPressFilter} />);
+    await renderTile(<CollectionHeader01 {...fixtures.titled} onPressSort={onPressSort} onPressFilter={onPressFilter} />);
     expect(screen.getByRole("header", { name: "New Arrivals" })).toBeOnTheScreen();
-    const filter = screen.getByRole("button", { name: "Filter products" });
-    expect(filter.children).toHaveLength(1); // the icon, no dot
-    await user.press(filter);
+    await user.press(screen.getByRole("button", { name: "Sort" }));
+    await user.press(screen.getByRole("button", { name: "Filter" }));
+    expect(onPressSort).toHaveBeenCalledTimes(1);
     expect(onPressFilter).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByTestId("icon:chevron-down")).toHaveLength(2);
+    expect(screen.getByLabelText("Products per row")).toBeOnTheScreen();
   });
 
-  test("with filters applied, the filter button shows a dot and says so", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.filtersApplied} />);
-    const filter = screen.getByRole("button", { name: "Filter products, filters applied" });
-    expect(filter.children).toHaveLength(2); // the icon and the dot
+  test("the switch shows the layout chosen and reports the shopper's pick", async () => {
+    const onChangeColumns = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CollectionHeader01 onChangeColumns={onChangeColumns} />);
+    expect(screen.getAllByRole("radio").map((choice) => choice.props.accessibilityLabel)).toEqual(["One per row", "Two per row", "Three per row"]);
+    expect(screen.getByRole("radio", { name: "Two per row" })).toBeSelected();
+    await user.press(screen.getByRole("radio", { name: "Three per row" }));
+    expect(onChangeColumns).toHaveBeenCalledWith("3");
+    await renderTile(<CollectionHeader01 {...fixtures.threePerRow} />);
+    expect(screen.getByRole("radio", { name: "Three per row" })).toBeSelected();
+    expect(screen.getByRole("radio", { name: "Two per row" })).not.toBeSelected();
   });
 
-  test("the filter button sits on the right, beside the heading", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.titled} />);
-    const filter = screen.getByRole("button", { name: "Filter products" });
-    expect(filter).toHaveStyle({ marginLeft: "auto" });
-    expect(filter.parent?.children).toHaveLength(2); // the heading and the filter button
+  test("the switch's chosen layout is drawn in its color, the others in the control color", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.switchColored} />);
+    const squaresOf = (name: string) => screen.getByRole("radio", { name }).children[0] as HostElement;
+    expect(squaresOf("One per row").children[0]).toHaveStyle({ backgroundColor: "#C2185B" });
+    expect(squaresOf("Two per row").children[0]).not.toHaveStyle({ backgroundColor: "#C2185B" });
   });
 
-  test("the PM can hide the title: no empty heading, and the filter button stays on the right", async () => {
+  test("the filter button says how many filters are applied", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.chips} />);
+    expect(screen.getByRole("button", { name: "Filter, 4 applied" })).toBeOnTheScreen();
+  });
+
+  test("the PM can hide the heading, each button and the switch; with nothing left it draws nothing", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.titleHidden} />);
-    expect(screen.queryByText("New Arrivals")).not.toBeOnTheScreen();
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
-    const filter = screen.getByRole("button", { name: "Filter products" });
-    expect(filter).toHaveStyle({ marginLeft: "auto" });
-    expect(filter.parent?.children).toHaveLength(1);
-  });
-
-  test("with no title, the filter button stands alone on the right, with no empty heading", async () => {
+    expect(screen.getByRole("button", { name: "Filter" })).toBeOnTheScreen();
     await renderTile(<CollectionHeader01 {...fixtures.noTitle} />);
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
-    const filter = screen.getByRole("button", { name: "Filter products" });
-    expect(filter).toHaveStyle({ marginLeft: "auto" });
-    expect(filter.parent?.children).toHaveLength(1);
-  });
-
-  test("the PM can hide the filter button", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.filterHidden} />);
+    await renderTile(<CollectionHeader01 {...fixtures.buttonsHidden} />);
     expect(screen.getByRole("header", { name: "Holiday Ornaments" })).toBeOnTheScreen();
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
-  });
-
-  test("renders nothing with neither a title nor a filter button", async () => {
+    expect(screen.queryByLabelText("Products per row")).not.toBeOnTheScreen();
     await renderTile(<CollectionHeader01 {...fixtures.nothingToShow} />);
     expect(drawnByTile()).toHaveLength(0);
   });
 
-  test("the PM's icon and screen-reader labels replace the defaults", async () => {
+  test("the PM's words replace the buttons' and the switch's", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.storeWording} />);
-    expect(screen.getByRole("button", { name: "Filter jewelry" })).toBeOnTheScreen();
-    expect(screen.getByTestId("icon:funnel-outline")).toBeOnTheScreen();
-    await renderTile(<CollectionHeader01 {...fixtures.storeWordingFiltersApplied} />);
-    expect(screen.getByRole("button", { name: "Filter jewelry, some filters on" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Order" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Refine, 1 on" })).toBeOnTheScreen();
+    await renderTile(<CollectionHeader01 {...fixtures.switchRelabelled} />);
+    expect(screen.getByLabelText("Layout")).toBeOnTheScreen();
+    expect(screen.getAllByRole("radio").map((choice) => choice.props.accessibilityLabel)).toEqual(["Big", "Medium", "Small"]);
   });
 
-  test("a cleared \"filters applied\" label falls back to the default", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.filtersAppliedLabelCleared} />);
-    expect(screen.getByRole("button", { name: "Filter products, filters applied" })).toBeOnTheScreen();
+  test("words a PM emptied fall back to the defaults, so every control keeps a name", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.toolbarLabelsCleared} />);
+    expect(screen.getByRole("button", { name: "Sort" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Filter, 1 applied" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Products per row")).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "One per row" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove filter: Ivory" })).toBeOnTheScreen();
   });
 
-  test("an icon name that doesn't exist falls back to the default", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.unknownIcon} />);
-    expect(screen.getByTestId("icon:options-outline")).toBeOnTheScreen();
-  });
-
-  test("still draws when a bad publish sends a number for the icon and words for the spacing", async () => {
+  test("still draws when a bad publish sends words for the spacing and a layout the switch doesn't have", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.badLiveLayerValues} />);
-    expect(screen.getByTestId("icon:options-outline")).toBeOnTheScreen();
-    const row = screen.getByRole("header", { name: "New Arrivals" }).parent;
-    expect(row).toHaveStyle({ paddingTop: 10.5, paddingRight: 14, marginTop: 6 });
+    const tile = screen.getByRole("header", { name: "New Arrivals" }).parent;
+    expect(tile).toHaveStyle({ paddingTop: 12, paddingRight: 16, marginTop: 6 });
+    expect(screen.getByRole("radio", { name: "Two per row" })).toBeSelected();
+  });
+});
+
+describe("CollectionHeader01, a chip per filter applied", () => {
+  test("names each filter: its value's label, a price range by its amounts, one the facets no longer list by its own words", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.chips} />);
+    expect(screen.getAllByRole("button", { name: /^Remove filter: / }).map((chip) => chip.props.accessibilityLabel)).toEqual([
+      "Remove filter: In stock",
+      "Remove filter: Ivory",
+      "Remove filter: $20.00 – $80.00",
+      "Remove filter: Yellow",
+    ]);
+    expect(screen.getAllByTestId("icon:close")).toHaveLength(4);
   });
 
-  test("a filter button whose label a PM cleared keeps its default name", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.filterLabelCleared} />);
-    expect(screen.getByRole("button", { name: "Filter products" })).toBeOnTheScreen();
-    await renderTile(<CollectionHeader01 {...fixtures.filterLabelClearedFiltersApplied} />);
-    expect(screen.getByRole("button", { name: "Filter products, filters applied" })).toBeOnTheScreen();
+  test("a price with one end reads from or up to", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.chipsOpenEndedPrices} />);
+    expect(screen.getByText("$20.00 and up")).toBeOnTheScreen();
+    expect(screen.getByText("Up to $80.00")).toBeOnTheScreen();
+  });
+
+  test("a chip's tap takes that filter off, through the screen", async () => {
+    const onRemoveFilter = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CollectionHeader01 {...fixtures.chips} onRemoveFilter={onRemoveFilter} />);
+    await user.press(screen.getByRole("button", { name: "Remove filter: Ivory" }));
+    expect(onRemoveFilter).toHaveBeenCalledWith(inputs.ivory);
+    for (const chip of screen.getAllByRole("button", { name: /^Remove filter: / })) expect(insideAnotherControl(chip)).toBe(false);
+  });
+
+  test("none without filters; the PM can hide them, word them and color them", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.titled} />);
+    expect(screen.queryByRole("button", { name: /^Remove filter/ })).not.toBeOnTheScreen();
+    await renderTile(<CollectionHeader01 {...fixtures.chipsHidden} />);
+    expect(screen.queryByRole("button", { name: /^Remove filter/ })).not.toBeOnTheScreen();
+    await renderTile(<CollectionHeader01 {...fixtures.chipsRelabelled} />);
+    expect(screen.getByRole("button", { name: "Take off Ivory" })).toHaveStyle({ backgroundColor: "#C2185B" });
+    expect(screen.getByText("$20.00 to $80.00")).toHaveStyle({ color: "#FFF8E7" });
+  });
+
+  test("the chips show even with every button hidden", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.chipsOnly} />);
+    expect(screen.getByRole("button", { name: "Remove filter: Ivory" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Filter" })).not.toBeOnTheScreen();
   });
 });
 
 describe("CollectionHeader01, the filter sheet", () => {
-  /** The sheet itself: the panel that holds the title. */
+  /** The sheet itself: the panel that holds the title's row. */
   const sheetTitled = (title: string) => screen.getByRole("header", { name: title }).parent?.parent;
   /** The sheet's window, which Android's back button reaches: the Modal holding the title. */
   function sheetWindow() {
-    let element: HostElement | null = screen.getByRole("header", { name: "Filters" });
+    let element: HostElement | null = screen.getByRole("header", { name: "Filter" });
     while (element && element.type !== "Modal") element = element.parent;
     if (!element) throw new Error("the sheet isn't open");
     return element;
   }
+  /** Opens a facet's section, as a shopper taps its row. */
+  const open = async (user: ReturnType<typeof userEvent.setup>, section: string) => {
+    await user.press(screen.getByRole("button", { name: section }));
+  };
 
   /** A screen's part: the filter button opens the sheet, and Apply or a close shuts it. */
   function ScreenWithTheHeader({ onApplyFilters, ...props }: CollectionHeader01Props) {
@@ -138,60 +181,62 @@ describe("CollectionHeader01, the filter sheet", () => {
   test("isn't there until the screen opens it, then opens on the filters applied", async () => {
     mockCurrencyLookups = 0;
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNotOpenedYet} />);
-    expect(screen.queryByRole("header", { name: "Filters" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
     expect(screen.queryByText("Show In Stock Only")).not.toBeOnTheScreen();
-    expect(drawnByTile()).toHaveLength(1); // the heading's row, and no sheet
-    expect(mockCurrencyLookups).toBe(0); // the sheet isn't mounted: it costs the header's first frame nothing
+    expect(drawnByTile()).toHaveLength(1); // the bar, and no sheet
+    const lookupsWithoutSheet = mockCurrencyLookups;
     await screen.rerender(<CollectionHeader01 {...fixtures.filterSheetNotOpenedYet} filterSheetVisible />);
-    expect(screen.getByRole("header", { name: "Filters" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeChecked();
+    expect(mockCurrencyLookups).toBeGreaterThan(lookupsWithoutSheet);
   });
 
-  test("the filter button opens it through the screen; Apply and the close button shut it", async () => {
+  test("the filter button opens it through the screen; Apply Filters and the close button shut it", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ScreenWithTheHeader {...fixtures.filterSheetNotOpenedYet} onApplyFilters={onApplyFilters} />);
-    await user.press(screen.getByRole("button", { name: "Filter products" }));
-    expect(screen.getByRole("header", { name: "Filters" })).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Filter, 1 applied" }));
+    expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Close filters" }));
-    expect(screen.queryByRole("header", { name: "Filters" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
     expect(onApplyFilters).not.toHaveBeenCalled();
-    await user.press(screen.getByRole("button", { name: "Filter products" }));
+    await user.press(screen.getByRole("button", { name: "Filter, 1 applied" }));
+    await open(user, "Product type (3)");
     await user.press(screen.getByRole("checkbox", { name: "Tops (8)" }));
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.inStock, inputs.tops]);
-    expect(screen.queryByRole("header", { name: "Filters" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
   });
 
-  test("stays up when the PM hid both the heading and the filter button", async () => {
+  test("stays up when the PM hid the heading and every button", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetOverHiddenHeader} />);
-    expect(screen.getByRole("header", { name: "Filters" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     expect(screen.queryByText("New Arrivals")).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Filter products" })).not.toBeOnTheScreen();
   });
 
-  test("shows every facet the collection has: the in-stock toggle, the price range, and chips with counts", async () => {
+  test("a section per facet, named with its count of values, all closed; one opens at a time to tick boxes with product counts", async () => {
+    const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
-    expect(screen.getByRole("header", { name: "Filters" })).toBeOnTheScreen();
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).not.toBeChecked();
-    expect(screen.getByText("Price")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Minimum price")).toHaveDisplayValue("");
-    expect(screen.getByLabelText("Maximum price")).toHaveDisplayValue("");
-    expect(screen.getByText("Min")).toBeOnTheScreen();
-    expect(screen.getByText("Max")).toBeOnTheScreen();
-    for (const group of ["Product type", "Color", "Handmade"]) expect(screen.getByText(group)).toBeOnTheScreen();
-    for (const chip of ["Dresses (12)", "Tops (8)", "Ivory (9)", "Sage (4)", "Yes (5)"]) {
-      expect(screen.getByRole("checkbox", { name: chip })).not.toBeChecked();
+    for (const section of ["Price", "Product type (3)", "Color (2)", "Handmade (1)"]) {
+      expect(screen.getByRole("button", { name: section })).toBeCollapsed();
     }
-    expect(screen.getByRole("button", { name: "Clear All" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Apply" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Close filters" })).toBeOnTheScreen();
+    expect(screen.queryByRole("checkbox", { name: "Dresses (12)" })).not.toBeOnTheScreen();
+    await open(user, "Product type (3)");
+    expect(screen.getByRole("button", { name: "Product type (3)" })).toBeExpanded();
+    for (const value of ["Dresses (12)", "Tops (8)"]) expect(screen.getByRole("checkbox", { name: value })).not.toBeChecked();
+    await open(user, "Color (2)");
+    expect(screen.queryByRole("checkbox", { name: "Dresses (12)" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("checkbox", { name: "Ivory (9)" })).toBeOnTheScreen();
+    await open(user, "Color (2)");
+    expect(screen.queryByRole("checkbox", { name: "Ivory (9)" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Apply Filters" })).toBeOnTheScreen();
   });
 
-  test("leaves out Availability while it is the toggle, and a facet with no values", async () => {
+  test("leaves out Availability while it is the tick box above, and a facet with no values", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
-    expect(screen.queryByText("Availability")).not.toBeOnTheScreen();
-    expect(screen.queryByRole("checkbox", { name: "In stock (24)" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Availability/ })).not.toBeOnTheScreen();
     expect(screen.queryByText("Material")).not.toBeOnTheScreen();
   });
 
@@ -199,26 +244,28 @@ describe("CollectionHeader01, the filter sheet", () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    await open(user, "Product type (3)");
     expect(screen.getByRole("checkbox", { name: "Ornaments (0)" })).toBeDisabled();
     await user.press(screen.getByRole("checkbox", { name: "Ornaments (0)" }));
     expect(screen.getByRole("checkbox", { name: "Ornaments (0)" })).not.toBeChecked();
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([]);
   });
 
-  test("picks are a draft: nothing is applied until Apply, which sends every pick", async () => {
+  test("picks are a draft across sections: nothing is applied until Apply Filters, which sends every pick", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
     await user.press(screen.getByRole("checkbox", { name: "Show In Stock Only" }));
+    await open(user, "Product type (3)");
     await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
+    await open(user, "Color (2)");
     await user.press(screen.getByRole("checkbox", { name: "Ivory (9)" }));
-    expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Ivory (9)" })).toBeChecked();
-    expect(screen.getByTestId("icon:checkmark")).toBeOnTheScreen();
+    await open(user, "Product type (3)");
+    expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).toBeChecked();
     expect(onApplyFilters).not.toHaveBeenCalled();
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledTimes(1);
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.inStock, inputs.dresses, inputs.ivory]);
   });
@@ -227,32 +274,38 @@ describe("CollectionHeader01, the filter sheet", () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    await open(user, "Product type (3)");
     await user.press(screen.getByRole("checkbox", { name: "Tops (8)" }));
-    await user.press(screen.getByRole("checkbox", { name: "Sage (4)" }));
     await user.press(screen.getByRole("checkbox", { name: "Tops (8)" }));
     expect(screen.getByRole("checkbox", { name: "Tops (8)" })).not.toBeChecked();
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await open(user, "Color (2)");
+    await user.press(screen.getByRole("checkbox", { name: "Sage (4)" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.sage]);
   });
 
-  test("the typed price range joins the picks on Apply, symbols ignored", async () => {
+  test("the price section's typed range joins the picks on Apply Filters, symbols ignored", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    await open(user, "Handmade (1)");
     await user.press(screen.getByRole("checkbox", { name: "Yes (5)" }));
+    await open(user, "Price");
+    expect(screen.getByText("Min")).toBeOnTheScreen();
+    expect(screen.getByText("Max")).toBeOnTheScreen();
     await user.type(screen.getByLabelText("Minimum price"), "25");
     await user.type(screen.getByLabelText("Maximum price"), "$80");
     expect(screen.getByLabelText("Maximum price")).toHaveDisplayValue("$80");
-    expect(onApplyFilters).not.toHaveBeenCalled();
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.handmade, JSON.stringify({ price: { min: 25, max: 80 } })]);
   });
 
   test("each price field's hint is that end of the range, once the shop's currency is known", async () => {
+    const user = userEvent.setup();
     mockShopCurrency = null;
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await open(user, "Price");
     expect(screen.getByLabelText("Minimum price")).not.toHaveProp("placeholder", expect.anything());
-    expect(screen.getByLabelText("Maximum price")).not.toHaveProp("placeholder", expect.anything());
     mockShopCurrency = "USD";
     await screen.rerender(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
     expect(screen.getByLabelText("Minimum price")).toHaveProp("placeholder", "$0.00");
@@ -264,9 +317,10 @@ describe("CollectionHeader01, the filter sheet", () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    await open(user, "Price");
     await user.type(screen.getByLabelText("Minimum price"), "0");
     await user.type(screen.getByLabelText("Maximum price"), "120");
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([]);
   });
 
@@ -275,49 +329,54 @@ describe("CollectionHeader01, the filter sheet", () => {
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetSomePicked} onApplyFilters={onApplyFilters} />);
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeChecked();
+    await open(user, "Product type (3)");
     expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Tops (8)" })).not.toBeChecked();
+    await open(user, "Price");
     expect(screen.getByLabelText("Minimum price")).toHaveDisplayValue("20");
     expect(screen.getByLabelText("Maximum price")).toHaveDisplayValue("80");
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty]);
   });
 
-  test("Clear All empties the draft and the price fields, and applies nothing until Apply", async () => {
+  test("Clear empties the draft and the price fields, and applies nothing until Apply Filters", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetSomePicked} onApplyFilters={onApplyFilters} />);
-    await user.press(screen.getByRole("button", { name: "Clear All" }));
+    await user.press(screen.getByRole("button", { name: "Clear" }));
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).not.toBeChecked();
+    await open(user, "Product type (3)");
     expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).not.toBeChecked();
+    await open(user, "Price");
     expect(screen.getByLabelText("Minimum price")).toHaveDisplayValue("");
-    expect(screen.getByLabelText("Maximum price")).toHaveDisplayValue("");
     expect(onApplyFilters).not.toHaveBeenCalled();
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([]);
   });
 
-  test("closing throws the draft away: the sheet reopens on the picks already applied", async () => {
+  test("closing throws the draft away: the sheet reopens on the picks already applied, every section closed", async () => {
     const onApplyFilters = jest.fn();
     const onCloseFilterSheet = jest.fn();
     const user = userEvent.setup();
     const handlers = { onApplyFilters, onCloseFilterSheet };
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetSomePicked} {...handlers} />);
+    await open(user, "Product type (3)");
     await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
-    await user.clear(screen.getByLabelText("Minimum price"));
     await user.press(screen.getByRole("button", { name: "Close filters" }));
     expect(onCloseFilterSheet).toHaveBeenCalledTimes(1);
     await screen.rerender(<CollectionHeader01 {...fixtures.filterSheetSomePicked} {...handlers} filterSheetVisible={false} />);
-    expect(screen.queryByRole("header", { name: "Filters" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
     await screen.rerender(<CollectionHeader01 {...fixtures.filterSheetSomePicked} {...handlers} />);
+    expect(screen.getByRole("button", { name: "Product type (3)" })).toBeCollapsed();
+    await open(user, "Product type (3)");
     expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).toBeChecked();
-    expect(screen.getByLabelText("Minimum price")).toHaveDisplayValue("20");
     expect(onApplyFilters).not.toHaveBeenCalled();
   });
 
   test("a screen re-render while the sheet is open keeps the shopper's edits", async () => {
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await open(user, "Product type (3)");
     await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
     await screen.rerender(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} selectedFilters={[]} />);
     expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).toBeChecked();
@@ -335,7 +394,7 @@ describe("CollectionHeader01, the filter sheet", () => {
 
   test("screen readers reach each of the sheet's controls on its own; the backdrop is a close button beside the sheet", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
-    for (const name of ["Close filters", "Clear All", "Apply"]) {
+    for (const name of ["Close filters", "Clear", "Apply Filters", "Price", "Color (2)"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
     expect(backdrop("Close filters")).toBeEmptyElement();
@@ -347,47 +406,47 @@ describe("CollectionHeader01, the filter sheet", () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNoFilters} onApplyFilters={onApplyFilters} />);
     expect(screen.getByText("No filters for these products.")).toBeOnTheScreen();
     expect(screen.queryByRole("checkbox")).not.toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([]);
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNoFiltersWithoutMessage} />);
     expect(screen.queryByText("No filters for these products.")).not.toBeOnTheScreen();
   });
 
-  test("with the toggle hidden, Availability is chips like any other facet", async () => {
+  test("with the tick box hidden, Availability is a section like any other facet", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetInStockToggleHidden} onApplyFilters={onApplyFilters} />);
     expect(screen.queryByRole("checkbox", { name: "Show In Stock Only" })).not.toBeOnTheScreen();
-    expect(screen.getByText("Availability")).toBeOnTheScreen();
+    await open(user, "Availability (2)");
     await user.press(screen.getByRole("checkbox", { name: "Out of stock (6)" }));
-    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.outOfStock]);
   });
 
-  test("the PM can hide the chips, keeping the toggle and the price range", async () => {
+  test("the PM can hide the other facets, keeping the in-stock tick box and the price", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetListFiltersHidden} />);
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
-    expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeOnTheScreen();
-    expect(screen.getByLabelText("Minimum price")).toBeOnTheScreen();
-    expect(screen.queryByText("Product type")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Price" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Product type (3)" })).not.toBeOnTheScreen();
   });
 
-  test("the price range can be hidden, keeping the toggle and the chips", async () => {
+  test("the price can be hidden, keeping the tick box and the other facets", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetPriceHidden} />);
-    expect(screen.queryByLabelText("Minimum price")).not.toBeOnTheScreen();
-    expect(screen.queryByLabelText("Maximum price")).not.toBeOnTheScreen();
-    expect(screen.queryByText("Price")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Price" })).not.toBeOnTheScreen();
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeOnTheScreen();
-    expect(screen.getByRole("checkbox", { name: "Dresses (12)" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Product type (3)" })).toBeOnTheScreen();
   });
 
-  test("the counts can be hidden, leaving each chip's name", async () => {
+  test("the products' counts can be hidden, leaving each value's name", async () => {
+    const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetCountsHidden} />);
+    await open(user, "Product type (3)");
     expect(screen.getByRole("checkbox", { name: "Dresses" })).toBeOnTheScreen();
-    expect(screen.queryByText("Dresses (12)")).not.toBeOnTheScreen();
+    expect(screen.queryByText("(12)", { exact: false })).not.toBeOnTheScreen();
   });
 
   test("shows the PM's words, and reads them to screen readers", async () => {
+    const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetRelabelled} />);
     expect(screen.getByRole("header", { name: "Refine" })).toBeOnTheScreen();
     expect(screen.getByRole("checkbox", { name: "Ready to Ship" })).toBeOnTheScreen();
@@ -395,6 +454,7 @@ describe("CollectionHeader01, the filter sheet", () => {
     expect(screen.getByRole("button", { name: "Show Results" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
     expect(backdrop("Close")).toBeOnTheScreen();
+    await open(user, "Price");
     expect(screen.getByText("From")).toBeOnTheScreen();
     expect(screen.getByText("To")).toBeOnTheScreen();
     expect(screen.getByLabelText("Lowest price")).toBeOnTheScreen();
@@ -402,115 +462,81 @@ describe("CollectionHeader01, the filter sheet", () => {
   });
 
   test("a title, control word or screen-reader label the PM emptied keeps its default", async () => {
+    const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetLabelsCleared} />);
-    expect(screen.getByRole("header", { name: "Filters" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Clear All" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Apply" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Apply Filters" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Close filters" })).toBeOnTheScreen();
     expect(backdrop("Close filters")).toBeOnTheScreen();
+    await open(user, "Price");
     expect(screen.getByLabelText("Minimum price")).toBeOnTheScreen();
     expect(screen.getByLabelText("Maximum price")).toBeOnTheScreen();
   });
 
   test("still draws when a bad publish sends a word or too large a number for the corners", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetBadCornerRadius} />);
-    expect(sheetTitled("Filters")).toHaveStyle({ borderTopLeftRadius: 16, borderTopRightRadius: 16 });
-    expect(screen.getByRole("button", { name: "Apply" })).toBeOnTheScreen();
+    expect(sheetTitled("Filter")).toHaveStyle({ borderTopLeftRadius: 16, borderTopRightRadius: 16 });
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetCornerRadiusTooLarge} />);
-    expect(sheetTitled("Filters")).toHaveStyle({ borderTopLeftRadius: 24, borderTopRightRadius: 24 });
+    expect(sheetTitled("Filter")).toHaveStyle({ borderTopLeftRadius: 24, borderTopRightRadius: 24 });
   });
 
   test("keeps clear of the home indicator", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
-    expect(sheetTitled("Filters")).toHaveStyle({ paddingBottom: 16 + 34 });
+    expect(sheetTitled("Filter")).toHaveStyle({ paddingBottom: 12 + 34 });
   });
 });
 
-describe("CollectionHeader01, the sort button and sheet", () => {
-  test("is off unless the PM turns it on", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.titled} />);
-    expect(screen.queryByText(/^Sort:/)).not.toBeOnTheScreen();
-  });
-
-  test("names the current order, the collection's own by default, and opens the sheet", async () => {
-    const onPressSort = jest.fn();
-    const user = userEvent.setup();
-    await renderTile(<CollectionHeader01 {...fixtures.sortShown} onPressSort={onPressSort} />);
-    const sort = screen.getByRole("button", { name: "Sort products, currently Featured" });
-    expect(screen.getByText("Sort: Featured")).toHaveStyle({ fontSize: 11.2 });
-    expect(screen.getByTestId("icon:swap-vertical-outline")).toHaveProp("size", 15);
-    expect(sort).toHaveStyle({ height: 36, borderRadius: 6, borderWidth: 1 });
-    await user.press(sort);
-    expect(onPressSort).toHaveBeenCalledTimes(1);
-    await renderTile(<CollectionHeader01 {...fixtures.sortShownByNewest} />);
-    expect(screen.getByText("Sort: Date, new to old")).toBeOnTheScreen();
-  });
-
-  test("sits beside the heading and the filter, or alone", async () => {
-    await renderTile(<CollectionHeader01 {...fixtures.sortWithTitle} />);
-    expect(screen.getByRole("header", { name: "New Arrivals" })).toBeOnTheScreen();
-    expect(screen.getByText("Sort: Featured")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Filter products" })).toBeOnTheScreen();
-    await renderTile(<CollectionHeader01 {...fixtures.sortOnly} />);
-    expect(screen.getByText("Sort: Featured")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Filter products" })).not.toBeOnTheScreen();
-  });
-
-  test("the sheet lists every order, ticks the current one, and a row reports its order", async () => {
+describe("CollectionHeader01, the sort sheet", () => {
+  test("lists the five orders with the current one chosen; a row only chooses, Apply reports the order", async () => {
     const onSelectSort = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.sortSheetOpen} onSelectSort={onSelectSort} />);
-    expect(screen.getByRole("header", { name: "Sort by" })).toBeOnTheScreen();
-    expect(screen.getAllByRole("radio").map((row) => row.props.accessibilityLabel)).toEqual([
-      "Featured",
-      "Best selling",
-      "Alphabetically, A-Z",
-      "Alphabetically, Z-A",
-      "Price, low to high",
-      "Price, high to low",
-      "Date, old to new",
-      "Date, new to old",
+    expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("radio", { name: /^(?!One|Two|Three)/ }).map((row) => row.props.accessibilityLabel)).toEqual([
+      "Recommended",
+      "What's New",
+      "Best Selling",
+      "Price: Low to High",
+      "Price: High to Low",
     ]);
-    expect(screen.getByRole("radio", { name: "Price, low to high" })).toBeSelected();
-    expect(screen.getByRole("radio", { name: "Featured" })).not.toBeSelected();
-    expect(screen.getByText("Price, low to high")).toHaveStyle({ fontWeight: "600" });
-    expect(screen.getAllByTestId("icon:checkmark")).toHaveLength(1);
-    await user.press(screen.getByRole("radio", { name: "Best selling" }));
+    expect(screen.getByRole("radio", { name: "Price: Low to High" })).toBeSelected();
+    await user.press(screen.getByRole("radio", { name: "Best Selling" }));
+    expect(screen.getByRole("radio", { name: "Best Selling" })).toBeSelected();
+    expect(screen.getByRole("radio", { name: "Price: Low to High" })).not.toBeSelected();
+    expect(onSelectSort).not.toHaveBeenCalled();
+    await user.press(screen.getByRole("button", { name: "Apply" }));
     expect(onSelectSort).toHaveBeenCalledWith("best-selling");
   });
 
-  test("the sheet's close button and its backdrop close it", async () => {
+  test("the close button and the backdrop close it, choosing nothing", async () => {
     const onCloseSortSheet = jest.fn();
+    const onSelectSort = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<CollectionHeader01 {...fixtures.sortSheetOpen} onCloseSortSheet={onCloseSortSheet} />);
-    const closers = screen.getAllByRole("button", { name: "Close sort", hidden: true });
+    await renderTile(<CollectionHeader01 {...fixtures.sortSheetOpen} onCloseSortSheet={onCloseSortSheet} onSelectSort={onSelectSort} />);
+    const closers = screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true });
     expect(closers).toHaveLength(2);
     for (const closer of closers) await user.press(closer);
     expect(onCloseSortSheet).toHaveBeenCalledTimes(2);
+    expect(onSelectSort).not.toHaveBeenCalled();
   });
 
-  test("the PM's words, icon and colours replace the defaults", async () => {
+  test("the PM's words replace the defaults; words a PM emptied fall back to them", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.sortRelabelled} />);
-    expect(screen.getByRole("button", { name: "Change order, now Top sellers" })).toHaveStyle({ borderColor: "#D4A373" });
-    expect(screen.getByText("Order: Top sellers")).toHaveStyle({ color: "#C2185B" });
-    expect(screen.getByTestId("icon:funnel-outline")).toHaveProp("color", "#C2185B");
     expect(screen.getByRole("header", { name: "Order by" })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Top sellers" })).toBeSelected();
-    expect(screen.getAllByRole("button", { name: "Done", hidden: true })).toHaveLength(2);
-  });
-
-  test("words a PM emptied fall back to the defaults", async () => {
+    expect(screen.getByRole("button", { name: "Show" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Done", includeHiddenElements: true })).toHaveLength(2);
     await renderTile(<CollectionHeader01 {...fixtures.sortLabelsCleared} />);
-    expect(screen.getByRole("button", { name: "Sort products, currently Featured" })).toBeOnTheScreen();
-    expect(screen.getByText("Sort: Featured")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Sort by" })).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Close sort", hidden: true })).toHaveLength(2);
+    expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Recommended" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Apply" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(2);
   });
 
-  test("an order the sheet doesn't have reads as the collection's own, and an unknown icon as the default", async () => {
+  test("an order the sheet doesn't have reads as Recommended", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.sortUnknownOrder} />);
-    expect(screen.getByText("Sort: Featured")).toBeOnTheScreen();
-    expect(screen.getByTestId("icon:swap-vertical-outline")).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Recommended" })).toBeSelected();
   });
 });

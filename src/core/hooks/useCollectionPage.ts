@@ -17,12 +17,12 @@ import { useCollectionTab } from "./useCollectionTab";
  *   production sent (`listId`, `listName`, `currency`, `items`). `listName` falls back to the handle
  *   while there is no title; production meant to but never did (`title ?? handle` on an empty string).
  */
-export function useCollectionPage(handle: string | undefined) {
+export function useCollectionPage(handle: string | undefined, defaultColumns?: unknown) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const analytics = useAnalytics();
   const { itemCount } = useCart();
   const wishlist = useWishlist();
-  const tab = useCollectionTab(handle);
+  const tab = useCollectionTab(handle, defaultColumns);
   const title = tab.title ?? "";
   const { products, loading } = tab.grid;
 

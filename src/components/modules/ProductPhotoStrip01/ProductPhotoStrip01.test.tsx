@@ -75,7 +75,18 @@ describe("ProductPhotoStrip01, the strip", () => {
 
   test("keeps the width and corners inside their bounds", async () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.tooWide} />);
-    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toHaveStyle({ width: 160, height: 213, borderRadius: 24 });
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 2, tap to zoom" })).toHaveStyle({ width: 240, height: 320, borderRadius: 24 });
+  });
+
+  // The 2026-10-08 Add to Bag sheet: tall photos, the next one peeking in, and a dot per photo.
+  test("can draw tall 2:3 photos with a dot per photo, the first marked; no dots by default", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.tallWithDots} />);
+    expect(screen.getByRole("imagebutton", { name: "Ivory dress, front, tap to zoom" })).toHaveStyle({ width: 180, height: 270 });
+    const dots = screen.getAllByTestId("strip-dot").map((dot) => StyleSheet.flatten(dot.props.style).backgroundColor);
+    expect(dots).toHaveLength(2);
+    expect(dots[0]).not.toBe(dots[1]);
+    await renderTile(<ProductPhotoStrip01 {...fixtures.square} />);
+    expect(screen.queryAllByTestId("strip-dot")).toHaveLength(0);
   });
 });
 
