@@ -11,7 +11,8 @@
  * - `useAuctionCountdown` and `useShowClock`: the package's own (plain React timers, from its
  *   `dist/react/clocks`), so a tile that keeps its own clock counts in its tests as it does in the app.
  * - The Shopify helpers and the cart's prize helpers (`createShopifyLiveCommerce`,
- *   `createShopifyLiveIdentity`, `isGiveawayPrizeLine`, `prizeLinePrice`, `GIVEAWAY_PRIZE_KEYS`): the
+ *   `createShopifyLiveIdentity`, `isGiveawayPrizeLine`, `prizeLinePrice`, `GIVEAWAY_PRIZE_KEYS`, and since
+ *   0.9.3 `prizesCoveredByGiveawayCodes`, `isGiveawayCode`, `GIVEAWAY_CODE_PREFIX`): the
  *   package's own, plain functions from its `dist` (SDK move 4, 2026-10-06), so the cart and the
  *   provider's config work in tests as in the app.
  * - The live show helpers (SDK move 5, 2026-10-06), the package's own plain functions from its `dist`:
@@ -145,9 +146,13 @@ export const { useAuctionCountdown, useShowClock } = jest.requireActual<{
 }>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/clocks");
 
 /** The package's own Shopify helpers and the cart's prize helpers: plain functions. No native code, no React. */
-export const { isGiveawayPrizeLine, prizeLinePrice, GIVEAWAY_PRIZE_KEYS } = jest.requireActual<
-  Pick<LiveSellingPackage, "isGiveawayPrizeLine" | "prizeLinePrice" | "GIVEAWAY_PRIZE_KEYS">
->("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/giveawayPrizeLines");
+export const { isGiveawayPrizeLine, prizeLinePrice, GIVEAWAY_PRIZE_KEYS, prizesCoveredByGiveawayCodes, isGiveawayCode, GIVEAWAY_CODE_PREFIX } =
+  jest.requireActual<
+    Pick<
+      LiveSellingPackage,
+      "isGiveawayPrizeLine" | "prizeLinePrice" | "GIVEAWAY_PRIZE_KEYS" | "prizesCoveredByGiveawayCodes" | "isGiveawayCode" | "GIVEAWAY_CODE_PREFIX"
+    >
+  >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/giveawayPrizeLines");
 export const { createShopifyLiveCommerce } = jest.requireActual<Pick<LiveSellingPackage, "createShopifyLiveCommerce">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/shopifyCommerce",
 );

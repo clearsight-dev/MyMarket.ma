@@ -16,7 +16,7 @@ import {
 import { useCallback, useRef, useState } from "react";
 import { cartHasShows, checkoutParams, DefaultEvents, streamCheckoutParams } from "@tiledev/sdk-analytics-core";
 import { useAnalytics, useLL } from "@/core/providers";
-import { isGiveawayPrizeLine, prizeLinePrice } from "@tiledev/sdk-apptile-live-selling";
+import { isGiveawayPrizeLine, prizeLinePrice, prizesCoveredByGiveawayCodes } from "@tiledev/sdk-apptile-live-selling";
 import { GIVEAWAY_PRIZE_KEY } from "@/core/liveSelling";
 import { captureError } from "@/core/utils/log";
 import { useStartCheckout } from "./useStartCheckout";
@@ -42,12 +42,15 @@ const isGiveawayLine = (line: CartLine) => isGiveawayPrizeLine(line, { keys: [GI
  * - **A pre-order line** (bought on a selling plan) says what checkout takes for it now and what is
  *   charged when it ships: sdk-shopify's `line.sellingPlan`, both for the whole line (Shopify answers
  *   per unit; the SDK multiplies). Its price stays the unit price, as on every line.
- * - **A giveaway prize** (stamped `_isGiveawayItem`, or a variant the wins ledger lists as a prize) has the
- *   gift badge, no controls and no reservation. Its price is what the line costs now: "FREE" with the
- *   full price struck through once the store has repriced it, and the real price if it hasn't (the stamp
- *   proves a prize, never a price). A $0 line is no longer one by price alone (production's B9, which
- *   caught a line a 100% code had zeroed). Both checks and the price are sdk-apptile-live-selling's
- *   (`isGiveawayPrizeLine`, `prizeLinePrice`).
+ * - **A giveaway prize** (stamped `_isGiveawayItem`) has the gift badge, no controls and no reservation.
+ *   It reads "FREE", with the full price struck through, once it is paid for: the store has repriced
+ *   the line to nothing, or the cart's giveaway codes cover the prizes' full price wherever Shopify put
+ *   them. Otherwise it shows what the line costs (the stamp proves a prize, never a price). Shopify
+ *   spreads a giveaway's code over every line of its size, so a paid line of the prize's size took $10
+ *   of a $20 code and the prize line read $10 (found 2026-10-08; decided the same day, Head of
+ *   Engineering: "Giveaway codes cover all prizes"). A $0 line is no longer one by price alone
+ *   (production's B9, which caught a line a 100% code had zeroed). The checks and the price are
+ *   sdk-apptile-live-selling's (`isGiveawayPrizeLine`, `prizeLinePrice`, `prizesCoveredByGiveawayCodes`).
  * - **When a reservation runs out** the cart is read again at 1, 30, 60, 90, 120 and 150 seconds, as
  *   production, so the swept line goes: sdk-apptile-cart-hold's `useRefreshAfterHoldExpiry` (SDK move 6,
  *   2026-10-06).
@@ -165,6 +168,8 @@ export function useCartPage(options: { expired?: boolean } = {}) {
   const subtotalNow = lessDeferred(subtotal, deferred);
   const totalNow = lessDeferred(total, deferred);
   const appliedCodes = (cart?.discountCodes ?? []).filter((entry) => entry.applicable).map((entry) => entry.code);
+  // Every prize is paid for when the cart's giveaway codes cover their full price, wherever Shopify put them.
+  const prizesPaidByCodes = prizesCoveredByGiveawayCodes(lines, { keys: [GIVEAWAY_PRIZE_KEY] });
 
   return {
     empty: { visible: empty, onAction: () => nav.navigate("Tabs", { screen: "Home" }) },
@@ -187,8 +192,8 @@ export function useCartPage(options: { expired?: boolean } = {}) {
           imageUrl: line.merchandise.image?.url ?? null,
           // A prize costs what the store repriced it to (usually nothing); every other line, its unit price.
           price: formatMoney(giveaway ? prize.nowPerUnit : line.merchandise.price),
-          costsNothing: giveaway && prize.costsNothing,
-          fullPrice: giveaway && prize.repriced ? formatMoney(line.merchandise.price) : null,
+          costsNothing: giveaway && (prize.costsNothing || prizesPaidByCodes),
+          fullPrice: giveaway && (prize.repriced || prizesPaidByCodes) ? formatMoney(line.merchandise.price) : null,
           quantity: line.quantity,
           canIncrease: preOrder || withinCeiling(stockCeiling(line.merchandise), quantityInCart(cart, line.merchandise.id)),
           preOrder,
