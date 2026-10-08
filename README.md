@@ -7,6 +7,7 @@ What differs from amber-v2:
 - **Tile app:** `ed7b925eae1a0a72d76fb0ed` (the "UI Kit Amore" app), in `tile.json`.
 - **Look:** Amore's colours, fonts, wordmark, icon and splash.
 - **Home's tabs:** old Amore's six (Featured, Most Popular, Sale, Activewear, Tops, Shoes & More); see `docs/ARCHITECTURE.md` "Home today".
+- **App links:** none (decided 2026-10-08): the store's https links open in the browser. Its website domain is `extra.shopify.webDomains`. **Every app made from this one decides and sets up its own** for its production domain: `docs/00-platform-context.md`, "App links: set up per app" (`npm run check:app-links` checks the setup).
 
 The rest of the docs describe amber-v2 and still say Amber; read "Amber" as "this app" unless a section names Amber's store or client.
 

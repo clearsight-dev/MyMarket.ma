@@ -12,8 +12,9 @@
     "schema:check": "node scripts/gen-live-layer-schema.mjs --check",
     "check:screens": "node scripts/check-screens.mjs",
     "check:tiles": "node scripts/check-tiles.mjs",
+    "check:app-links": "node scripts/check-app-links.mjs",
     "tile:check": "tile check",
-    "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run schema:check && npm run tile:check && npm test",
+    "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run check:app-links && npm run schema:check && npm run tile:check && npm test",
     "ota:deploy": "tile ota deploy && node scripts/upload-ota-sourcemaps.mjs"
   },
   "dependencies": {

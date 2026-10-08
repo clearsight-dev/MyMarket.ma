@@ -291,6 +291,18 @@ The web preview doesn't show any of these. All three were found on Amore's phone
 - **iOS needs the team ID in front of the bundle id** (`<TEAMID>.<bundle id>`). An entry without it is ignored: the test store's (`skandi-apparel.apptile.io`) names `com.amorefashion.app` alone, so no Amore build opens from it. Android needs the package and the SHA-256 of the key the installed build is signed with (Play's app signing key for a Play install).
 - **The build** lists each host: `ios.associatedDomains` (`applinks:<host>`) and an Android `intentFilters` entry with `autoVerify`. Both are native: a new build. The App ID needs the Associated Domains capability for the team that signs it.
 - **Once the app owns the domain, its own store pages come back to it:** on Android `Linking.openURL` on a store page opens the app, not the page. Open the app's own store pages in the in-app browser (amore-v2's `openWebPage`).
+- **App links are native; the rest is JavaScript.** The phone decides whether an https link opens the app before any JavaScript runs, from the entitlement (iOS) and the manifest (Android) compiled into the build. The app's linking prefixes (`LINK_PREFIXES`) only route a link the phone has already handed over. A push's store link (turned into the app's own link), the store's pages in the in-app browser and the link tags need no app links: they read the store's web domains from `extra.shopify.webDomains`, a separate list (split 2026-10-08).
+
+### App links: set up per app
+
+Every app made from this one decides whether its store's https links open the app, and sets it up for **its production domain** (decided 2026-10-08, Head of Engineering: "add that as a check and in md files to do that for each app made"). Amore has none for now ("ignore applinks for amore", the same day): its https links open in the browser. `npm run check:app-links` (in `verify`) fails when the setup below is half done, and reminds you when an app has none.
+
+1. **The store's website:** `extra.shopify.webDomains` in app.json lists its production domains (`["amorefashion.com"]`, with `www.` if the store serves it). Always, app links or not.
+2. **The build:** `ios.associatedDomains: ["applinks:<domain>"]` and an Android `intentFilters` entry (`"action": "VIEW"`, `"autoVerify": true`, `data` `{ "scheme": "https", "host": "<domain>" }`, `category` `BROWSABLE` and `DEFAULT`), the same hosts on both, each one of the web domains. `LINK_PREFIXES` follows the iOS list.
+3. **The domain names the app:** the store's registered mobile apps (`MobilePlatformApplication`, above) give the iOS app as `<TEAMID>.<bundle id>` and the Android package with the SHA-256 of its signing key (Play's app signing key for a Play install). Fetch `https://<domain>/.well-known/apple-app-site-association` and `assetlinks.json` and check both name this app.
+4. **Signing:** the App ID has the Associated Domains capability for the team that signs it (Xcode's automatic signing adds it; a cloud build's provisioning profile must already have it).
+5. **A new native build:** app links never arrive by an over-the-air update.
+6. **On a phone:** a store link in Notes or Messages opens the app on its screen (a product, a collection, `/search?q=`, `/cart`); a store page the app has no screen for opens in the in-app browser, once.
 
 ### Traps found building the listing (2026-10-08)
 

@@ -13,9 +13,11 @@ import { useLL } from "@/core/providers";
  *   `/collections/…/products/…`, `/collections/…`, `/search?q=`, `/cart`, `/account`). **A page the
  *   app has no screen for** (`/pages/about`, a blog post, `/policies/…`) opens in the in-app browser
  *   (decided the same day: "That page in the in-app browser"); `openStorePage`.
- * - **The app's own store pages stay pages** (`openWebPage`): once the app owns the domain, Android
- *   hands a store link opened with `Linking.openURL` straight back to the app, so Account's App Policy,
- *   Contact Us, Shipping and Returns open in the in-app browser instead.
+ * - **The app's own store pages stay pages** (`openWebPage`): once the app owns the domain (app links,
+ *   set up per app; none for Amore), Android hands a store link opened with `Linking.openURL` straight
+ *   back to the app, so Account's App Policy, Contact Us, Shipping and Returns open in the in-app browser.
+ * - **The store's website** is app.json's `extra.shopify.webDomains` (`STORE_WEB_HOSTS`), separate from
+ *   the app-link domains (`APP_LINK_HOSTS`): everything here works without app links.
  * - **A push's store link** is turned into the app's own link (`asAppLink`), so it reaches the same
  *   screens without the phone's browser in between.
  * - **Link tags:** every link's `ref` and `utm…` tags are saved and put on the cart by sdk-shopify's

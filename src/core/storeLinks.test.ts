@@ -26,7 +26,7 @@ beforeEach(() => {
 // Decided 2026-10-08 by the Head of Engineering: the store's web links open the app, a page it has no screen
 // for opens in the in-app browser, and a link's ref and utm_ tags go on the cart for the Live Layer's days.
 describe("the store's web links", () => {
-  test("the store's domain is app.json's associated domain, and only an https link on it is the store's", () => {
+  test("the store's domain is app.json's web domain, and only an https link on it is the store's", () => {
     expect(STORE).toBe("skandi-apparel.apptile.io");
     expect(isStoreWebLink(`https://${STORE}/collections/tops?ref=a`)).toBe(true);
     expect(isStoreWebLink(`HTTPS://SKANDI-APPAREL.APPTILE.IO/`)).toBe(true);

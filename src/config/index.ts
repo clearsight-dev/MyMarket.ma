@@ -103,13 +103,20 @@ export const WAITLIST = {
 export const NOTIFICATION_HISTORY_URL = `${extra.notifications.historyCdnUrl}${extra.shopify.storeDomain}.json`;
 
 /**
- * The store's web domains whose links open the app (iOS universal links, Android app links), from
- * app.json's `ios.associatedDomains`, so each domain is written once; app.json's Android
- * `intentFilters` list the same hosts. The domain itself must name this app: Shopify serves both files
- * from the store's registered mobile apps (`MobilePlatformApplication`; sparklbands.com is the model,
- * decided 2026-10-08). The test store's domain for now; the production store's comes with it.
+ * The store's own website (app.json's `extra.shopify.webDomains`): a push's link to it opens the app's
+ * screen, and its pages (Account's App Policy, Contact Us…) open in the in-app browser. JavaScript only,
+ * so it works with or without app links.
  */
-export const STORE_WEB_HOSTS: string[] = (app.expo.ios.associatedDomains ?? [])
+export const STORE_WEB_HOSTS: string[] = extra.shopify.webDomains.map((host) => host.toLowerCase());
+
+/**
+ * The store domains whose https links the phone hands to this app (iOS universal links, Android app
+ * links), from app.json's `ios.associatedDomains`; its Android `intentFilters` list the same hosts
+ * (`npm run check:app-links`). Native: each app sets them up for its production domain, with a new
+ * build (docs/00-platform-context.md, "App links: set up per app"). None for Amore (decided 2026-10-08,
+ * Head of Engineering: "ignore applinks for amore"), so its https links open in the browser.
+ */
+export const APP_LINK_HOSTS: string[] = ((app.expo.ios as { associatedDomains?: string[] }).associatedDomains ?? [])
   .filter((entry) => entry.startsWith("applinks:"))
   .map((entry) => entry.slice("applinks:".length).toLowerCase());
 
@@ -118,11 +125,11 @@ export const APP_SCHEME = app.expo.scheme[0];
 
 /**
  * Deep-link prefixes: every scheme the binary registers, including Shopify's `shop.<id>.app`, and the
- * store's web domains (`STORE_WEB_HOSTS`).
+ * app-link domains (`APP_LINK_HOSTS`), the only https links the phone hands to the app.
  */
 export const LINK_PREFIXES = [
   ...app.expo.scheme.map((scheme) => `${scheme}://`),
-  ...STORE_WEB_HOSTS.map((host) => `https://${host}`),
+  ...APP_LINK_HOSTS.map((host) => `https://${host}`),
 ];
 
 export const ANALYTICS = {

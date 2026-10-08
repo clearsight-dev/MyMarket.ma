@@ -18,30 +18,11 @@
       "bundleIdentifier": "com.amorefashion.app",
       "buildNumber": "200",
       "appleTeamId": "8SQ493N52G",
-      "supportsTablet": true,
-      "associatedDomains": [
-        "applinks:skandi-apparel.apptile.io"
-      ]
+      "supportsTablet": true
     },
     "android": {
       "package": "com.amorefashion.app",
       "versionCode": 200,
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "autoVerify": true,
-          "data": [
-            {
-              "scheme": "https",
-              "host": "skandi-apparel.apptile.io"
-            }
-          ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
-        }
-      ],
       "icon": "./assets/android-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -152,6 +133,7 @@
       },
       "shopify": {
         "storeDomain": "skandi-apparel.myshopify.com",
+        "webDomains": ["skandi-apparel.apptile.io"],
         "storefrontAccessToken": "c58780e5ae7e09f4f01753db56de9ba6",
         "apiVersion": "2026-07",
         "country": "US",
