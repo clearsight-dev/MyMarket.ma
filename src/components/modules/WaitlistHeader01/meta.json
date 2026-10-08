@@ -1,0 +1,264 @@
+{
+  "name": "WaitlistHeader01",
+  "description": "The Waitlist's Filter button, how many sizes show, and applied-filter chips above its grid, with the filter sheet (Status and Price) the button opens.",
+  "categories": [
+    "PLP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "react-native-safe-area-context": "~5.6.0",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "toolbar": {
+      "label": "Filter Button & Count",
+      "basic": [
+        {
+          "prop": "filterLabel",
+          "label": "Filter Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "countLabel",
+          "label": "Count ({count} = how many)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "countLabelOne",
+          "label": "Count When There Is One",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "filteredCountLabel",
+          "label": "Count While Filtered ({shown} of {count})",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showFilter",
+          "label": "Show Filter Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCount",
+          "label": "Show Count",
+          "type": "boolean"
+        },
+        {
+          "prop": "filtersAppliedLabel",
+          "label": "Filters Applied ({count} = how many; screen reader)",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "toolbarButtonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "toolbarButtonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "countColor",
+          "label": "Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "appliedFilters": {
+      "label": "Applied Filter Chips",
+      "basic": [
+        {
+          "prop": "priceChipBetweenLabel",
+          "label": "Price Range ({min}, {max} = the amounts)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "priceChipFromLabel",
+          "label": "Price From ({min} = the amount)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "priceChipUpToLabel",
+          "label": "Price Up To ({max} = the amount)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showAppliedFilters",
+          "label": "Show a Chip per Filter Applied",
+          "type": "boolean"
+        },
+        {
+          "prop": "removeFilterLabel",
+          "label": "Chip ({filter} = its words; screen reader)",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "appliedFilterColor",
+          "label": "Chip Color",
+          "type": "color"
+        },
+        {
+          "prop": "appliedFilterTextColor",
+          "label": "Chip Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "filterSheet": {
+      "label": "Filters Sheet",
+      "basic": [
+        {
+          "prop": "filterSheetTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "statusFilterLabel",
+          "label": "Status Section",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "readyFilterLabel",
+          "label": "Ready for You Option",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "waitingFilterLabel",
+          "label": "Waiting Option",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "priceFilterLabel",
+          "label": "Price Section",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "priceMinLabel",
+          "label": "Min Price Field",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "priceMaxLabel",
+          "label": "Max Price Field",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "Message When No Filters",
+          "type": "text",
+          "maxLength": 80
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showStatusFilter",
+          "label": "Show Status Filter",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPriceFilter",
+          "label": "Show Price Filter",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFilterCounts",
+          "label": "Show How Many Sizes Each Option Has",
+          "type": "boolean"
+        },
+        {
+          "prop": "closeLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "priceMinAccessibilityLabel",
+          "label": "Min Price Field (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "priceMaxAccessibilityLabel",
+          "label": "Max Price Field (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "filterSheetBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetAccentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetTitleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "filterSheetCornerRadius",
+          "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        }
+      ]
+    },
+    "filterSheetButtons": {
+      "label": "Filters Sheet Buttons",
+      "basic": [
+        {
+          "prop": "clearLabel",
+          "label": "Clear Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "applyLabel",
+          "label": "Apply Button",
+          "type": "text",
+          "maxLength": 20
+        }
+      ]
+    }
+  }
+}

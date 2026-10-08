@@ -70,6 +70,8 @@ const justAdded = {
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   cards: { items: cards },
+  // The date added, which the C6 card leaves out unless the PM asks for it.
+  cardsWithDates: { items: cards, showAddedOn: true },
   busy: { items: [{ ...items.preorder, busy: true }, { ...items.backInStock, busy: true }] },
   loading: { loading: true },
   error: { error: true },
@@ -78,6 +80,7 @@ export const fixtures = {
   extrasHidden: { items: cards, showFavorites: false, showVideoBadge: false, showRemove: false, showVariant: false, showAddedOn: false },
   relabelled: {
     items: cards,
+    showAddedOn: true,
     addedOnLabel: "Saved {date}",
     preorderLabel: "Pre-order",
     addToCartLabel: "Back! Add to Bag",
@@ -96,6 +99,15 @@ export const fixtures = {
   // Favourite icons Ionicons doesn't have, and ones cleared: the stars stand in.
   badFavoriteIcons: { items: cards, favoriteSavedIcon: "love-heart", favoriteNotSavedIcon: "love-heart-outline" },
   favoriteIconsCleared: { items: cards, favoriteSavedIcon: "", favoriteNotSavedIcon: "" },
+  // The flags: hidden by the PM (Being auctioned still shows), worded and coloured by the PM.
+  flagsHidden: { items: [...cards, items.auctioned], showStatusFlag: false },
+  flagsRelabelled: { items: cards, preorderFlagLabel: "Pre-order open", backInStockFlagLabel: "It's back" },
+  flagsColored: { items: cards, readyFlagColor: "#2E7D32", readyFlagTextColor: "#FAFAFA", plainFlagColor: "#ECEFF1", plainFlagTextColor: "#37474F" },
+  inCartColored: { items: [items.inCart], inCartButtonColor: "#ECEFF1", inCartButtonTextColor: "#37474F" },
+  // The shopper's filters leave nothing (the header, in children, stays).
+  noMatch: { items: [], noMatch: true },
+  noMatchRelabelled: { items: [], noMatch: true, noMatchLabel: "No sizes like that yet." },
+  noMatchLabelCleared: { items: [], noMatch: true, noMatchLabel: "  " },
   // A size whose product is being auctioned, beside one still waiting.
   auctioned: { items: [items.auctioned, items.waiting] },
   auctionedRelabelled: { items: [items.auctioned, items.waiting], auctionedLabel: "On the auction block" },

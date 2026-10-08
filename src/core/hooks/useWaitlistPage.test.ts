@@ -1,6 +1,7 @@
 import { describe, expect, test } from "@jest/globals";
 import type { Cart, StandaloneVariant } from "@tiledev/sdk-shopify";
-import { cardActionFor } from "./useWaitlistPage";
+import { WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER } from "@/components/modules";
+import { cardActionFor, filterWaitlist, isReady, readyFirst } from "./useWaitlistPage";
 
 const PLAN = { id: "gid://shopify/SellingPlan/9970811195", name: "Pre-authorize", remainingBalance: null, currencyCode: null };
 
@@ -53,5 +54,46 @@ describe("the Waitlist card's footer (sdk-shopify's waitlistActionFor, the produ
 
   test("a size stored before its product's tags were read is judged on its stock, until the visit's read brings them", () => {
     expect(cardActionFor(size({}, undefined), null)).toBe("preorder");
+  });
+});
+
+// The C6 layout (decided 2026-10-08, Head of Engineering): ready sizes first, and the header's filters
+// applied on the phone.
+describe("the Waitlist's order and filters", () => {
+  const card = (id: string, action: Parameters<typeof isReady>[0], priceAmount: number | null) => ({ id, action, priceAmount });
+  const boots = card("boots", "preorder", 175);
+  const hoodie = card("hoodie", "addToCart", 56);
+  const blouse = card("blouse", "inCart", 20);
+  const top = card("top", "waiting", 29);
+  const ring = card("ring", "auctioned", 40);
+  const waitlist = [top, boots, ring, hoodie, blouse];
+  const price = (min?: number, max?: number) => JSON.stringify({ price: { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) } });
+  const ids = (cards: { id: string }[]) => cards.map((one) => one.id);
+
+  test("ready for you: a pre-order, one back in stock, and one already in the cart; a size auctioned still waits", () => {
+    expect(["preorder", "addToCart", "inCart", "waiting", "auctioned"].map((action) => isReady(action as Parameters<typeof isReady>[0]))).toEqual([true, true, true, false, false]);
+  });
+
+  test("ready sizes come first, each group in the waitlist's own order", () => {
+    expect(ids(readyFirst(waitlist))).toEqual(["boots", "hoodie", "blouse", "top", "ring"]);
+  });
+
+  test("no filters keep every size; Status keeps the group ticked, both ticked keep both", () => {
+    expect(ids(filterWaitlist(waitlist, []))).toEqual(ids(waitlist));
+    expect(ids(filterWaitlist(waitlist, [WAITLIST_READY_FILTER]))).toEqual(["boots", "hoodie", "blouse"]);
+    expect(ids(filterWaitlist(waitlist, [WAITLIST_WAITING_FILTER]))).toEqual(["top", "ring"]);
+    expect(ids(filterWaitlist(waitlist, [WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER]))).toEqual(ids(waitlist));
+  });
+
+  test("price keeps a size within the range, either end open, the ends included", () => {
+    expect(ids(filterWaitlist(waitlist, [price(20, 56)]))).toEqual(["top", "ring", "hoodie", "blouse"]);
+    expect(ids(filterWaitlist(waitlist, [price(41)]))).toEqual(["boots", "hoodie"]);
+    expect(ids(filterWaitlist(waitlist, [price(undefined, 29)]))).toEqual(["top", "blouse"]);
+  });
+
+  test("Status and price together; a size whose price isn't known stays; a filter it doesn't know changes nothing", () => {
+    expect(ids(filterWaitlist(waitlist, [WAITLIST_READY_FILTER, price(20, 60)]))).toEqual(["hoodie", "blouse"]);
+    expect(ids(filterWaitlist([card("gift", "waiting", null)], [price(20, 60)]))).toEqual(["gift"]);
+    expect(ids(filterWaitlist(waitlist, [JSON.stringify({ available: true })]))).toEqual(ids(waitlist));
   });
 });

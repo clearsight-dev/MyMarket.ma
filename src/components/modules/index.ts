@@ -96,3 +96,4 @@ export { default as StoreHeader01, type StoreHeader01Props } from "./StoreHeader
 export { default as SuggestionPills01, type SuggestionPill, type SuggestionPills01Props } from "./SuggestionPills01";
 export { default as VariantSelector01, type VariantSelector01Props } from "./VariantSelector01";
 export { default as WaitlistGrid01, type WaitlistGrid01Props, type WaitlistGridItem } from "./WaitlistGrid01";
+export { default as WaitlistHeader01, type WaitlistHeader01Props, WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER } from "./WaitlistHeader01";

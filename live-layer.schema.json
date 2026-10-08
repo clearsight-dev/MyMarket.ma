@@ -22090,6 +22090,12 @@
         "advanced": false
       },
       {
+        "id": "waitlist.tile2.showStatusFlag",
+        "label": "Show Status Flag on the Photo",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "waitlist.tile2.showRemove",
         "label": "Show Remove Button",
         "type": "boolean",
@@ -22124,12 +22130,12 @@
         "type": "enum",
         "options": [
           {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
             "value": "1:1",
             "label": "Square"
+          },
+          {
+            "value": "4:5",
+            "label": "Portrait 4:5"
           },
           {
             "value": "3:4",
@@ -22294,6 +22300,80 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "waitlist.tile2.flag.basic",
+    "label": "Status Flag",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile2.preorderFlagLabel",
+        "label": "Pre-order Flag",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.backInStockFlagLabel",
+        "label": "Back in Stock Flag",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.waitingLabel",
+        "label": "Waiting Flag",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.auctionedLabel",
+        "label": "Being Auctioned Flag",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "waitlist.tile2.flag.style",
+    "label": "Status Flag",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile2.readyFlagColor",
+        "label": "Ready Flag Color (Pre-order, Back in Stock)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.readyFlagTextColor",
+        "label": "Ready Flag Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.plainFlagColor",
+        "label": "Plain Flag Color (Waiting, In Your Cart)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.plainFlagTextColor",
+        "label": "Plain Flag Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "waitlist.tile2.footer.basic",
     "label": "Card Button",
     "screens": [
@@ -22315,22 +22395,8 @@
         "advanced": false
       },
       {
-        "id": "waitlist.tile2.waitingLabel",
-        "label": "Waiting Message",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
         "id": "waitlist.tile2.inCartLabel",
-        "label": "Already in Cart Message",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile2.auctionedLabel",
-        "label": "Being Auctioned Message",
+        "label": "Already in Cart (the flag and the greyed button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -22359,14 +22425,14 @@
         "advanced": false
       },
       {
-        "id": "waitlist.tile2.waitingColor",
-        "label": "Waiting Background",
+        "id": "waitlist.tile2.inCartButtonColor",
+        "label": "Greyed Button Color (already in cart)",
         "type": "color",
         "advanced": false
       },
       {
-        "id": "waitlist.tile2.waitingTextColor",
-        "label": "Waiting Text Color",
+        "id": "waitlist.tile2.inCartButtonTextColor",
+        "label": "Greyed Button Text Color",
         "type": "color",
         "advanced": false
       }
@@ -22394,6 +22460,13 @@
         "type": "text",
         "maxLength": 20,
         "advanced": true
+      },
+      {
+        "id": "waitlist.tile2.noMatchLabel",
+        "label": "No Match Message (filters leave nothing)",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
       }
     ]
   },
@@ -22524,108 +22597,6 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "waitlist.tile3.heading.basic",
-    "label": "List Heading",
-    "screens": [
-      "Waitlist"
-    ],
-    "fields": [
-      {
-        "id": "waitlist.tile3.title",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.countLabel",
-        "label": "Count ({count} is the number of items)",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.subtitle",
-        "label": "Line Under the Title (empty: none)",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "waitlist.tile3.heading.settings",
-    "label": "List Heading",
-    "screens": [
-      "Waitlist"
-    ],
-    "fields": [
-      {
-        "id": "waitlist.tile3.showCount",
-        "label": "Show Count",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "waitlist.tile3.heading.style",
-    "label": "List Heading",
-    "screens": [
-      "Waitlist"
-    ],
-    "fields": [
-      {
-        "id": "waitlist.tile3.titleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.titleTypography",
-        "label": "Title Font & Size",
-        "type": "typography",
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.countColor",
-        "label": "Count Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.countTypography",
-        "label": "Count Font & Size",
-        "type": "typography",
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.subtitleColor",
-        "label": "Line Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.subtitleTypography",
-        "label": "Line Font & Size",
-        "type": "typography",
-        "advanced": false
-      },
-      {
-        "id": "waitlist.tile3.spacing",
-        "label": "Spacing",
-        "type": "spacing",
         "advanced": false
       }
     ]
@@ -22811,6 +22782,369 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "waitlist.tile6.toolbar.basic",
+    "label": "Filter Button & Count",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.filterLabel",
+        "label": "Filter Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.countLabel",
+        "label": "Count ({count} = how many)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.countLabelOne",
+        "label": "Count When There Is One",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filteredCountLabel",
+        "label": "Count While Filtered ({shown} of {count})",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "waitlist.tile6.toolbar.settings",
+    "label": "Filter Button & Count",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.showFilter",
+        "label": "Show Filter Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.showCount",
+        "label": "Show Count",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filtersAppliedLabel",
+        "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "waitlist.tile6.toolbar.style",
+    "label": "Filter Button & Count",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.toolbarButtonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.toolbarButtonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.countColor",
+        "label": "Count Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "waitlist.tile6.appliedFilters.basic",
+    "label": "Applied Filter Chips",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.priceChipBetweenLabel",
+        "label": "Price Range ({min}, {max} = the amounts)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.priceChipFromLabel",
+        "label": "Price From ({min} = the amount)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.priceChipUpToLabel",
+        "label": "Price Up To ({max} = the amount)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "waitlist.tile6.appliedFilters.settings",
+    "label": "Applied Filter Chips",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.showAppliedFilters",
+        "label": "Show a Chip per Filter Applied",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.removeFilterLabel",
+        "label": "Chip ({filter} = its words; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "waitlist.tile6.appliedFilters.style",
+    "label": "Applied Filter Chips",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.appliedFilterColor",
+        "label": "Chip Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.appliedFilterTextColor",
+        "label": "Chip Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "waitlist.tile6.filterSheet.basic",
+    "label": "Filters Sheet",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.filterSheetTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.statusFilterLabel",
+        "label": "Status Section",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.readyFilterLabel",
+        "label": "Ready for You Option",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.waitingFilterLabel",
+        "label": "Waiting Option",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.priceFilterLabel",
+        "label": "Price Section",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.emptyLabel",
+        "label": "Message When No Filters",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "waitlist.tile6.filterSheet.settings",
+    "label": "Filters Sheet",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.showStatusFilter",
+        "label": "Show Status Filter",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.showPriceFilter",
+        "label": "Show Price Filter",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.showFilterCounts",
+        "label": "Show How Many Sizes Each Option Has",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.closeLabel",
+        "label": "Close Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "waitlist.tile6.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "waitlist.tile6.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "waitlist.tile6.filterSheet.style",
+    "label": "Filters Sheet",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.filterSheetBackgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filterSheetAccentColor",
+        "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filterSheetTitleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filterSheetCornerRadius",
+        "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "waitlist.tile6.filterSheetButtons.basic",
+    "label": "Filters Sheet Buttons",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile6.clearLabel",
+        "label": "Clear Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.applyLabel",
+        "label": "Apply Button",
+        "type": "text",
+        "maxLength": 20,
         "advanced": false
       }
     ]

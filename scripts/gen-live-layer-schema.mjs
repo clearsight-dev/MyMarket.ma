@@ -153,9 +153,10 @@ const INSTANCES = [
   ["favorites.tile4", "EmptyState01", ["Favorites"]],
   ["waitlist.tile1", "StoreHeader01", ["Waitlist"]],
   ["waitlist.tile2", "WaitlistGrid01", ["Waitlist"]],
-  ["waitlist.tile3", "ListHeader01", ["Waitlist"]],
+  // waitlist.tile3 was the "Waitlist · 3 waiting" heading (ListHeader01); WaitlistHeader01 replaced it (2026-10-08).
   ["waitlist.tile4", "EmptyState01", ["Waitlist"]],
   // waitlist.tile5 was the "Success!" sheet as a tile of its own; it's part of WaitlistGrid01 since 2026-10-04.
+  ["waitlist.tile6", "WaitlistHeader01", ["Waitlist"]],
   // The Shop tab (2026-10-04): the store header, then one row per collection (§6.2 rule 12).
   ["shop.tile1", "StoreHeader01", ["Shop"]],
   // Amore's shop menu (2026-10-05): its tree laid flat, headings over rows. tile2–12 were Amber's rows.

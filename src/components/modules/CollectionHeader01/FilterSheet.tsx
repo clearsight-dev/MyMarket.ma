@@ -79,8 +79,8 @@ function priceFromText(value: string): number | undefined {
  * that opens to a tick box per value with its product count. One section is open at a time. Price is
  * a section with min/max fields; availability is the "Show In Stock Only" tick box above them. Clear
  * and Apply Filters at the foot. Edits are a draft until Apply. Part of the header, the tile whose
- * filter button opens it (docs/ARCHITECTURE.md §6.2 rule 13); SearchResultsHeader01 and
- * CollectionHeader01 each hold a copy.
+ * filter button opens it (docs/ARCHITECTURE.md §6.2 rule 13); SearchResultsHeader01,
+ * CollectionHeader01 and WaitlistHeader01 each hold a copy.
  */
 export function FilterSheet({
   visible,

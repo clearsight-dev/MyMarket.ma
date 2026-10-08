@@ -1,6 +1,6 @@
 {
   "name": "WaitlistGrid01",
-  "description": "A grid of the sizes the shopper is waiting on, with what each can do now: pre-order, add to cart or wait (or, for a product being auctioned, nothing).",
+  "description": "A grid of the sizes the shopper is waiting on: each card's flag says where it stands, with a button to pre-order or add it when it can be bought.",
   "categories": [
     "products"
   ],
@@ -38,6 +38,11 @@
           "type": "boolean"
         },
         {
+          "prop": "showStatusFlag",
+          "label": "Show Status Flag on the Photo",
+          "type": "boolean"
+        },
+        {
           "prop": "showRemove",
           "label": "Show Remove Button",
           "type": "boolean"
@@ -60,12 +65,12 @@
           "type": "enum",
           "options": [
             {
-              "value": "4:5",
-              "label": "Portrait 4:5"
-            },
-            {
               "value": "1:1",
               "label": "Square"
+            },
+            {
+              "value": "4:5",
+              "label": "Portrait 4:5"
             },
             {
               "value": "3:4",
@@ -187,6 +192,57 @@
         }
       ]
     },
+    "flag": {
+      "label": "Status Flag",
+      "basic": [
+        {
+          "prop": "preorderFlagLabel",
+          "label": "Pre-order Flag",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "backInStockFlagLabel",
+          "label": "Back in Stock Flag",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "waitingLabel",
+          "label": "Waiting Flag",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "auctionedLabel",
+          "label": "Being Auctioned Flag",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "style": [
+        {
+          "prop": "readyFlagColor",
+          "label": "Ready Flag Color (Pre-order, Back in Stock)",
+          "type": "color"
+        },
+        {
+          "prop": "readyFlagTextColor",
+          "label": "Ready Flag Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "plainFlagColor",
+          "label": "Plain Flag Color (Waiting, In Your Cart)",
+          "type": "color"
+        },
+        {
+          "prop": "plainFlagTextColor",
+          "label": "Plain Flag Text Color",
+          "type": "color"
+        }
+      ]
+    },
     "footer": {
       "label": "Card Button",
       "basic": [
@@ -203,20 +259,8 @@
           "maxLength": 30
         },
         {
-          "prop": "waitingLabel",
-          "label": "Waiting Message",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
           "prop": "inCartLabel",
-          "label": "Already in Cart Message",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "auctionedLabel",
-          "label": "Being Auctioned Message",
+          "label": "Already in Cart (the flag and the greyed button)",
           "type": "text",
           "maxLength": 40
         }
@@ -233,13 +277,13 @@
           "type": "color"
         },
         {
-          "prop": "waitingColor",
-          "label": "Waiting Background",
+          "prop": "inCartButtonColor",
+          "label": "Greyed Button Color (already in cart)",
           "type": "color"
         },
         {
-          "prop": "waitingTextColor",
-          "label": "Waiting Text Color",
+          "prop": "inCartButtonTextColor",
+          "label": "Greyed Button Text Color",
           "type": "color"
         }
       ]
@@ -260,6 +304,12 @@
           "type": "text",
           "maxLength": 20,
           "advanced": true
+        },
+        {
+          "prop": "noMatchLabel",
+          "label": "No Match Message (filters leave nothing)",
+          "type": "text",
+          "maxLength": 80
         }
       ]
     },

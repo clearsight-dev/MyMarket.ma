@@ -21,9 +21,9 @@ export interface WaitlistGridItem {
   /** Already formatted, e.g. "Jul 27, 2026". None for an entry an earlier app stored without a date. */
   addedOn?: string | null;
   /**
-   * The footer: pre-order it, add it now it's back, say the cart already holds every unit, say its
-   * product is being auctioned (it can't be bought from here: decided 2026-10-06, Head of Engineering),
-   * or wait.
+   * What the card offers: pre-order it, add it now it's back, say the cart already holds every unit,
+   * say its product is being auctioned (it can't be bought from here: decided 2026-10-06, Head of
+   * Engineering), or wait. The flag on the photo says which; the button is only for the first two.
    */
   action: "preorder" | "addToCart" | "inCart" | "auctioned" | "waiting";
   favorite?: boolean;
@@ -40,16 +40,26 @@ export interface WaitlistGrid01Props {
   error?: boolean;
   errorLabel?: TText;
   retryLabel?: TText;
+  /** The shopper's filters leave nothing to show: the grid says so, under its children. */
+  noMatch?: boolean;
+  noMatchLabel?: TText;
 
   /** `{date}` becomes the date the size was added. */
   addedOnLabel?: TText;
+  /** The pre-order button. */
   preorderLabel?: TText;
+  /** The button on a size back in stock. */
   addToCartLabel?: TText;
+  /** The flag on a size still sold out. */
   waitingLabel?: TText;
-  /** When the shopper's cart already holds every unit. */
+  /** When the shopper's cart already holds every unit: the flag, and the greyed button. */
   inCartLabel?: TText;
-  /** When the product is being auctioned: no button. Cleared, the tile's own words show. */
+  /** The flag when the product is being auctioned (no button). Cleared, the tile's own words show. */
   auctionedLabel?: TText;
+  /** The flag on a size open for pre-order. */
+  preorderFlagLabel?: TText;
+  /** The flag on a size back in stock. */
+  backInStockFlagLabel?: TText;
   /** `{title}` becomes the product. For screen readers. */
   removeLabel?: TText;
   /** For screen readers: a photo that plays a video. `{title}` becomes the product. */
@@ -62,6 +72,8 @@ export interface WaitlistGrid01Props {
   loadingLabel?: TText;
   showFavorites?: TBoolean;
   showVideoBadge?: TBoolean;
+  /** The flag on each photo saying where the size stands. Being auctioned shows whatever this says. */
+  showStatusFlag?: TBoolean;
   showRemove?: TBoolean;
   showVariant?: TBoolean;
   showAddedOn?: TBoolean;
@@ -86,8 +98,15 @@ export interface WaitlistGrid01Props {
   /** The pre-order and Add to Cart button. */
   buttonColor?: TColor;
   buttonTextColor?: TColor;
-  waitingColor?: TColor;
-  waitingTextColor?: TColor;
+  /** The greyed button on a size the cart already holds. */
+  inCartButtonColor?: TColor;
+  inCartButtonTextColor?: TColor;
+  /** The flag on a size you can buy now: Pre-order, Back in stock. */
+  readyFlagColor?: TColor;
+  readyFlagTextColor?: TColor;
+  /** The flag on a size still waiting, or already in the cart. */
+  plainFlagColor?: TColor;
+  plainFlagTextColor?: TColor;
   starColor?: TColor;
   /** The star on a favourite. An Ionicons name; a name Ionicons doesn't have draws the default. */
   favoriteSavedIcon?: TText;
@@ -144,12 +163,15 @@ const DEFAULTS = {
   waitingLabel: "Waiting for restock",
   inCartLabel: "In your cart",
   auctionedLabel: "Being auctioned",
+  preorderFlagLabel: "Pre-order",
+  backInStockFlagLabel: "Back in stock",
   removeLabel: "Remove {title} from waitlist",
   playVideoLabel: "{title}, play video",
   addFavoriteLabel: "Add to favorites",
   removeFavoriteLabel: "Remove from favorites",
   errorLabel: "Couldn't load your waitlist",
   retryLabel: "Retry",
+  noMatchLabel: "Nothing on your waitlist matches these filters.",
   loadingLabel: "Loading your waitlist",
   sheetHeading: "Success!",
   checkoutLabel: "Proceed to Checkout",
@@ -214,6 +236,7 @@ interface CardOptions {
   border: boolean;
   showFavorites: boolean;
   showVideoBadge: boolean;
+  showStatusFlag: boolean;
   showRemove: boolean;
   showVariant: boolean;
   showAddedOn: boolean;
@@ -221,13 +244,14 @@ interface CardOptions {
   favoriteSavedIcon: IconName;
   favoriteNotSavedIcon: IconName;
   /** The cards' words (the sheet has its own). */
-  labels: Omit<typeof DEFAULTS, "sheetHeading" | "checkoutLabel" | "continueLabel" | "closeLabel" | "favoriteSavedIcon" | "favoriteNotSavedIcon">;
+  labels: Omit<typeof DEFAULTS, "sheetHeading" | "checkoutLabel" | "continueLabel" | "closeLabel" | "favoriteSavedIcon" | "favoriteNotSavedIcon" | "noMatchLabel">;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
 }
 
 type CardColors = Record<
-  "card" | "border" | "lightBackground" | "title" | "price" | "button" | "buttonText" | "waiting" | "waitingText" | "star" | "remove" | "overlay" | "textOnOverlay",
+  | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "button" | "buttonText" | "inCartButton" | "inCartButtonText"
+  | "readyFlag" | "readyFlagText" | "plainFlag" | "plainFlagText" | "auctionFlag" | "auctionFlagText" | "star" | "remove" | "overlay" | "textOnOverlay",
   string
 >;
 
@@ -241,16 +265,31 @@ interface CardProps {
   onAction: (item: WaitlistGridItem) => void;
 }
 
+/** The flag's words and look for a card, or none (the PM hid the flags; being auctioned always shows). */
+function flagOf(item: WaitlistGridItem, options: CardOptions, colors: CardColors): { words: string; color: string; textColor: string } | null {
+  const { labels } = options;
+  if (item.action === "auctioned") return { words: labels.auctionedLabel, color: colors.auctionFlag, textColor: colors.auctionFlagText };
+  if (!options.showStatusFlag) return null;
+  if (item.action === "preorder") return { words: labels.preorderFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
+  if (item.action === "addToCart") return { words: labels.backInStockFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
+  if (item.action === "inCart") return { words: labels.inCartLabel, color: colors.plainFlag, textColor: colors.plainFlagText };
+  return { words: labels.waitingLabel, color: colors.plainFlag, textColor: colors.plainFlagText };
+}
+
 /**
- * Production's waitlist card: the photo, the star and the video badge; the title with the bin; the
- * price, the size waited on and when; and a full-width footer to pre-order, add or wait. Every control
- * is a sibling of the photo's link, never inside it, so each stays reachable to screen readers.
+ * The waitlist card, the Favorites card's shape (decided 2026-10-08, Head of Engineering, "C6"): the
+ * photo with a flag saying where the size stands, the star and the video badge; the title; the price
+ * and the size on one line, with the bin; then a button only when there's something to do: pre-order
+ * it, add it now it's back, or a greyed "In your cart". Every control is a sibling of the photo's
+ * link, never inside it, so each stays reachable to screen readers.
  */
 const Card = memo(function Card({ item, options: cardOptions, colors, onPress, onToggleFavorite, onRemove, onAction }: CardProps) {
   const { text, fontScaling } = useTheme();
-  const footerRadius = { borderBottomLeftRadius: Math.max(0, cardOptions.radius - 1), borderBottomRightRadius: Math.max(0, cardOptions.radius - 1) };
   const showVariant = cardOptions.showVariant && !!item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE;
   const label = item.action === "preorder" ? cardOptions.labels.preorderLabel : cardOptions.labels.addToCartLabel;
+  const flag = flagOf(item, cardOptions, colors);
+  // Inside a border the words keep off it; without one they line up with the photo's edges.
+  const inset = cardOptions.border ? 10 : 0;
   return (
     <View
       style={[
@@ -276,6 +315,14 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
             <View style={[styles.image, { aspectRatio: cardOptions.aspect, backgroundColor: colors.lightBackground }]} />
           )}
         </Pressable>
+        {flag ? (
+          <View pointerEvents="none" style={[styles.flag, { backgroundColor: flag.color }]}>
+            <View style={[styles.flagDot, { backgroundColor: flag.textColor }]} />
+            <Text allowFontScaling={fontScaling} style={[styles.flagLabel, { color: flag.textColor }, text("body", { size: 10, weight: "700" })]}>
+              {flag.words}
+            </Text>
+          </View>
+        ) : null}
         {cardOptions.showVideoBadge && item.hasVideo ? (
           <View pointerEvents="none" style={[styles.video, { backgroundColor: colors.overlay }]}>
             <Ionicons name="play" size={16} color={colors.textOnOverlay} />
@@ -295,50 +342,46 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
         ) : null}
       </View>
 
-      <View style={styles.body}>
-        <View style={styles.titleRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={item.title}
-            onPress={() => onPress(item, { playVideo: false })}
-            style={({ pressed }) => [styles.titleLink, pressed && styles.pressed]}
-          >
-            <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 17, lineHeight: 23 }, cardOptions.titleTypography)]}>
-              {item.title}
-            </Text>
-          </Pressable>
+      <View style={[styles.body, { paddingHorizontal: inset }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={item.title}
+          onPress={() => onPress(item, { playVideo: false })}
+          style={({ pressed }) => pressed && styles.pressed}
+        >
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 14, lineHeight: 19 }, cardOptions.titleTypography)]}>
+            {item.title}
+          </Text>
+        </Pressable>
+        <View style={styles.priceRow}>
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.price, { color: colors.price }, text("body", { size: 14, weight: "600" }, cardOptions.priceTypography)]}>
+            {item.price}
+            {showVariant ? (
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
+                {` · ${item.variantTitle}`}
+              </Text>
+            ) : null}
+          </Text>
           {cardOptions.showRemove ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={cardOptions.labels.removeLabel.split("{title}").join(item.title)}
-              hitSlop={8}
+              hitSlop={12}
               onPress={() => onRemove(item)}
               style={({ pressed }) => pressed && styles.pressedSoft}
             >
-              <Ionicons name="trash-outline" size={20} color={colors.remove} />
+              <Ionicons name="trash-outline" size={18} color={colors.remove} />
             </Pressable>
           ) : null}
         </View>
-        <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 17.5, weight: "700" }, cardOptions.priceTypography)]}>{item.price}</Text>
-        {showVariant ? <Text allowFontScaling={fontScaling} style={[{ color: colors.title }, text("body", { size: 17 })]}>{item.variantTitle}</Text> : null}
         {cardOptions.showAddedOn && item.addedOn ? (
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.title }, text("body", { size: 15 })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12 })]}>
             {cardOptions.labels.addedOnLabel.split("{date}").join(item.addedOn)}
           </Text>
         ) : null}
       </View>
 
-      {item.action === "waiting" || item.action === "inCart" || item.action === "auctioned" ? (
-        <View style={[styles.footer, footerRadius, { backgroundColor: colors.waiting }]}>
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.waitingText }, text("body", { size: 14 })]}>
-            {item.action === "inCart"
-              ? cardOptions.labels.inCartLabel
-              : item.action === "auctioned"
-                ? cardOptions.labels.auctionedLabel
-                : cardOptions.labels.waitingLabel}
-          </Text>
-        </View>
-      ) : (
+      {item.action === "preorder" || item.action === "addToCart" ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
@@ -346,9 +389,8 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
           disabled={!!item.busy}
           onPress={() => onAction(item)}
           style={({ pressed }) => [
-            styles.footer,
-            footerRadius,
-            { backgroundColor: colors.button },
+            styles.button,
+            { backgroundColor: colors.button, marginHorizontal: inset, marginBottom: inset },
             item.busy && styles.busy,
             pressed && styles.pressed,
           ]}
@@ -356,17 +398,30 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
           {item.busy ? (
             <ActivityIndicator color={colors.buttonText} />
           ) : (
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonText }, text("body", { size: 14, weight: "600" })]}>{label}</Text>
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.buttonText }, text("body", { size: 13.5, weight: "600" })]}>{label}</Text>
           )}
         </Pressable>
-      )}
+      ) : item.action === "inCart" ? (
+        // Greyed: the cart already holds every unit, so there's nothing more to add (decided 2026-10-08).
+        <View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={cardOptions.labels.inCartLabel}
+          accessibilityState={{ disabled: true }}
+          style={[styles.button, { backgroundColor: colors.inCartButton, marginHorizontal: inset, marginBottom: inset }]}
+        >
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.inCartButtonText }, text("body", { size: 13.5 })]}>
+            {cardOptions.labels.inCartLabel}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 });
 
 /**
  * The waitlist's grid, and only that: one card per size waited on, with the loading and error
- * states. A FlashList, the screen's scroller, so a long waitlist costs about one screen of cards; the
+ * states, and a line when the shopper's filters leave nothing (the filters are WaitlistHeader01's). A FlashList, the screen's scroller, so a long waitlist costs about one screen of cards; the
  * list's heading scrolls above the cards as its child. The screen passes the items in, formatted.
  */
 export default function WaitlistGrid01({
@@ -376,12 +431,16 @@ export default function WaitlistGrid01({
   error = false,
   errorLabel = DEFAULTS.errorLabel,
   retryLabel = DEFAULTS.retryLabel,
+  noMatch = false,
+  noMatchLabel = DEFAULTS.noMatchLabel,
   addedOnLabel = DEFAULTS.addedOnLabel,
   preorderLabel = DEFAULTS.preorderLabel,
   addToCartLabel = DEFAULTS.addToCartLabel,
   waitingLabel = DEFAULTS.waitingLabel,
   inCartLabel = DEFAULTS.inCartLabel,
   auctionedLabel,
+  preorderFlagLabel = DEFAULTS.preorderFlagLabel,
+  backInStockFlagLabel = DEFAULTS.backInStockFlagLabel,
   removeLabel = DEFAULTS.removeLabel,
   playVideoLabel = DEFAULTS.playVideoLabel,
   addFavoriteLabel = DEFAULTS.addFavoriteLabel,
@@ -389,27 +448,33 @@ export default function WaitlistGrid01({
   loadingLabel = DEFAULTS.loadingLabel,
   showFavorites = true,
   showVideoBadge = true,
+  showStatusFlag = true,
   showRemove = true,
   showVariant = true,
-  showAddedOn = true,
+  // The C6 card (2026-10-08) is the Favorites card: square photo, no border, no date unless asked.
+  showAddedOn = false,
   columns = "2",
-  imageAspectRatio = "4:5",
+  imageAspectRatio = "1:1",
   imageFit = "cover",
   spacing,
   gap = 8,
-  cardRadius = 16,
-  showCardBorder = true,
-  cardColor = "colors.elevated",
+  cardRadius = 0,
+  showCardBorder = false,
+  cardColor = "colors.background",
   titleColor = "colors.text",
   priceColor = "colors.text",
   buttonColor = "colors.primary",
   buttonTextColor = "colors.onPrimary",
-  waitingColor = "colors.surface",
-  waitingTextColor = "colors.muted",
+  inCartButtonColor = "colors.surface",
+  inCartButtonTextColor = "colors.muted",
+  readyFlagColor = "colors.primary",
+  readyFlagTextColor = "colors.onPrimary",
+  plainFlagColor = "colors.background",
+  plainFlagTextColor = "colors.muted",
   starColor = "colors.primary",
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
-  removeColor = "colors.logout",
+  removeColor = "colors.muted",
   titleTypography,
   priceTypography,
   onPressItem,
@@ -446,16 +511,25 @@ export default function WaitlistGrid01({
       lightBackground: getThemeValue("colors.surface"),
       title: getThemeValue(titleColor),
       price: getThemeValue(priceColor),
+      secondaryText: getThemeValue("colors.muted"),
       button: getThemeValue(buttonColor),
       buttonText: getThemeValue(buttonTextColor),
-      waiting: getThemeValue(waitingColor),
-      waitingText: getThemeValue(waitingTextColor),
+      inCartButton: getThemeValue(inCartButtonColor),
+      inCartButtonText: getThemeValue(inCartButtonTextColor),
+      readyFlag: getThemeValue(readyFlagColor),
+      readyFlagText: getThemeValue(readyFlagTextColor),
+      plainFlag: getThemeValue(plainFlagColor),
+      plainFlagText: getThemeValue(plainFlagTextColor),
+      // The product card's "Being auctioned" flag (ProductGrid01): the same look for the same news.
+      auctionFlag: getThemeValue("colors.warning"),
+      auctionFlagText: getThemeValue("colors.onPrimary"),
       star: getThemeValue(starColor),
       remove: getThemeValue(removeColor),
       overlay: getThemeValue("colors.overlay"),
       textOnOverlay: getThemeValue("colors.onPrimary"),
     }),
-    [getThemeValue, cardColor, titleColor, priceColor, buttonColor, buttonTextColor, waitingColor, waitingTextColor, starColor, removeColor],
+    [getThemeValue, cardColor, titleColor, priceColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
+      readyFlagColor, readyFlagTextColor, plainFlagColor, plainFlagTextColor, starColor, removeColor],
   );
   const columnCount = columns === "1" ? 1 : 2;
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -471,13 +545,14 @@ export default function WaitlistGrid01({
   const gapBetweenCards = clamp(gap, 4, 16, 8);
   const options = useMemo<CardOptions>(
     () => ({
-      aspect: ASPECT[imageAspectRatio] ?? ASPECT["4:5"],
+      aspect: ASPECT[imageAspectRatio] ?? ASPECT["1:1"],
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
-      radius: clamp(cardRadius, 0, 24, 16),
-      border: showCardBorder,
+      radius: clamp(cardRadius, 0, 24, 0),
+      border: showCardBorder === true,
       showFavorites,
       showVideoBadge,
+      showStatusFlag: showStatusFlag !== false,
       showRemove,
       showVariant,
       showAddedOn,
@@ -495,6 +570,8 @@ export default function WaitlistGrid01({
         inCartLabel,
         // A cleared field, or a bad publish that isn't words, shows the tile's own: the card always says why.
         auctionedLabel: typeof auctionedLabel === "string" && auctionedLabel.trim() !== "" ? auctionedLabel : DEFAULTS.auctionedLabel,
+        preorderFlagLabel,
+        backInStockFlagLabel,
         removeLabel,
         playVideoLabel,
         addFavoriteLabel,
@@ -506,8 +583,9 @@ export default function WaitlistGrid01({
       titleTypography,
       priceTypography,
     }),
-    [imageAspectRatio, imageFit, cardRadius, showCardBorder, showFavorites, showVideoBadge, showRemove, showVariant, showAddedOn,
-      favoriteSavedIcon, favoriteNotSavedIcon, addedOnLabel, preorderLabel, addToCartLabel, waitingLabel, inCartLabel, auctionedLabel, removeLabel, playVideoLabel, addFavoriteLabel, removeFavoriteLabel,
+    [imageAspectRatio, imageFit, cardRadius, showCardBorder, showFavorites, showVideoBadge, showStatusFlag, showRemove, showVariant, showAddedOn,
+      favoriteSavedIcon, favoriteNotSavedIcon, addedOnLabel, preorderLabel, addToCartLabel, waitingLabel, inCartLabel, auctionedLabel,
+      preorderFlagLabel, backInStockFlagLabel, removeLabel, playVideoLabel, addFavoriteLabel, removeFavoriteLabel,
       errorLabel, retryLabel, loadingLabel, titleTypography, priceTypography],
   );
 
@@ -555,6 +633,10 @@ export default function WaitlistGrid01({
         <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonText }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
       </Pressable>
     </View>
+  ) : noMatch ? (
+    <Text allowFontScaling={fontScaling} style={[styles.center, styles.state, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>
+      {typeof noMatchLabel === "string" && noMatchLabel.trim() !== "" ? noMatchLabel : DEFAULTS.noMatchLabel}
+    </Text>
   ) : null;
 
   // The sheet mounts the first time it opens, so it costs the grid's first frame nothing.
@@ -616,6 +698,22 @@ const styles = StyleSheet.create({
   cell: { flex: 1 },
   card: { flex: 1, overflow: "hidden" },
   image: { width: "100%" },
+  // The product card's flag (ProductGrid01), clear of the star at the top right; its words may wrap.
+  flag: {
+    position: "absolute",
+    left: 5.25,
+    top: 5.25,
+    maxWidth: "72%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3.5,
+    borderRadius: 999,
+    paddingVertical: 3,
+    paddingLeft: 6,
+    paddingRight: 7,
+  },
+  flagDot: { width: 5, height: 5, borderRadius: 2.5 },
+  flagLabel: { flexShrink: 1 },
   video: {
     position: "absolute",
     left: 5.25,
@@ -627,11 +725,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   favorite: { position: "absolute", right: 7, top: 7 },
-  // Grows so every footer in a row sits at the same height.
-  body: { flex: 1, gap: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 14 },
-  titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  titleLink: { flex: 1 },
-  footer: { height: 50, alignItems: "center", justifyContent: "center" },
+  // Grows so every button in a row sits at the same height.
+  body: { flex: 1, gap: 3, paddingTop: 8 },
+  priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  price: { flexShrink: 1 },
+  button: { height: 36, borderRadius: 18, marginTop: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
   center: { textAlign: "center" },
   state: { padding: 32, alignItems: "center" },
   retry: { marginTop: 12, borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },

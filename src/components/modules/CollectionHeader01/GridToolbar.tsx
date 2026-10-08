@@ -104,6 +104,9 @@ export interface GridToolbarProps {
   /** The tile's side padding: the chip row runs under it, to the screen's edges. */
   edgeLeft: number;
   edgeRight: number;
+  /** Words at the bar's right, where the switch goes when it's hidden: the Waitlist's "5 items". */
+  note?: string;
+  noteColor?: string;
 }
 
 /**
@@ -171,6 +174,8 @@ export function GridToolbar({
   inactiveColor,
   edgeLeft,
   edgeRight,
+  note,
+  noteColor,
 }: GridToolbarProps) {
   const { text, fontScaling } = useTheme();
   // Which ends of the chip row have more chips beyond them: those ends fade.
@@ -203,7 +208,7 @@ export function GridToolbar({
 
   return (
     <View style={styles.root}>
-      {showSort || showFilter || showLayoutSwitch ? (
+      {showSort || showFilter || showLayoutSwitch || note ? (
         <View style={styles.bar}>
           {showSort ? button(sortLabel, sortLabel, onPressSort) : null}
           {showFilter
@@ -215,6 +220,11 @@ export function GridToolbar({
                 onPressFilter,
               )
             : null}
+          {note ? (
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.note, { color: noteColor }, text("body", { size: 13 })]}>
+              {note}
+            </Text>
+          ) : null}
           {showLayoutSwitch ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={layoutSwitchLabel} style={styles.layouts}>
               {layouts.map((layout) => {
@@ -298,6 +308,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: "row", alignItems: "center", gap: 8 },
   button: { flexDirection: "row", alignItems: "center", gap: 10, height: 34, paddingLeft: 16, paddingRight: 12, borderRadius: 17, flexShrink: 1 },
   // At the bar's right end.
+  note: { marginLeft: "auto", flexShrink: 0 },
   layouts: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 10 },
   layout: { padding: 2 },
   picture: { width: 20, height: 20, justifyContent: "center", alignItems: "center" },

@@ -2,10 +2,12 @@ import { StyleSheet } from "react-native";
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
-import { showToast } from "@/core/providers";
+import { showToast, THEME } from "@/core/providers";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures, items } from "./fixtures";
 import WaitlistGrid01 from "./index";
+
+const { colors } = THEME;
 
 /** A card's photo link, found by the product it shows. */
 const photoLinkOf = (title: string) => screen.getByRole("imagebutton", { name: new RegExp(`^${title}`) });
@@ -14,23 +16,35 @@ const cardOf = (title: string) => photoLinkOf(title).parent?.parent;
 const cellOf = (title: string) => cardOf(title)?.parent;
 
 describe("WaitlistGrid01", () => {
-  test("draws a card per size: photo, title, price, size and the date it was added", async () => {
+  test("draws a card per size: photo, title, and the price and size on one line; no date unless the PM asks", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
     for (const item of fixtures.cards.items) {
       expect(photoLinkOf(item.title)).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: item.title })).toBeOnTheScreen();
-      expect(screen.getByText(item.price)).toBeOnTheScreen();
     }
-    expect(screen.getByText("Burgundy / M")).toBeOnTheScreen();
-    expect(screen.getByText("Oatmeal / L")).toBeOnTheScreen();
+    expect(screen.getByText("$68.00 · Burgundy / M")).toBeOnTheScreen();
+    expect(screen.getByText("$54.00 · Oatmeal / L")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Added on/)).not.toBeOnTheScreen();
+    await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} />);
     expect(screen.getByText("Added on Sep 28, 2026")).toBeOnTheScreen();
     expect(screen.getByText("Added on Oct 1, 2026")).toBeOnTheScreen();
   });
 
-  test("leaves out Shopify's \"Default Title\" and a date the entry doesn't have", async () => {
+  // Decided 2026-10-08, Head of Engineering ("C6"): the Favorites card's shape and sizes.
+  test("the Favorites card: a square photo, no border or rounding, 14-point title and price", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
-    expect(screen.queryByText("Default Title")).not.toBeOnTheScreen();
-    expect(screen.getByText("Red / S")).toBeOnTheScreen();
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderWidth: 0, borderRadius: 0, backgroundColor: colors.background.light });
+    expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveStyle({ aspectRatio: 1 });
+    expect(screen.getByText("Velvet Holiday Dress")).toHaveStyle({ fontSize: 14, lineHeight: 19 });
+    expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ fontSize: 14, fontWeight: "600" });
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ fontSize: 12.5, color: colors.muted.light });
+  });
+
+  test("leaves out Shopify's \"Default Title\" and a date the entry doesn't have", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} />);
+    expect(screen.queryByText(/Default Title/)).not.toBeOnTheScreen();
+    expect(screen.getByText("$45.00")).toBeOnTheScreen();
+    expect(screen.getByText("$49.00 · Red / S")).toBeOnTheScreen();
     expect(screen.getAllByText(/^Added on/)).toHaveLength(3);
   });
 
@@ -65,12 +79,61 @@ describe("WaitlistGrid01", () => {
     expect(onPreorder).not.toHaveBeenCalled();
   });
 
-  test("says In your cart, or Waiting for restock, with nothing to tap", async () => {
+  test("a flag on each photo says where the size stands; only a size to pre-order or add has a button", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
-    expect(screen.getByText("In your cart")).toBeOnTheScreen();
-    expect(screen.getByText("Waiting for restock")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "In your cart" })).not.toBeOnTheScreen();
+    for (const flag of ["Pre-order", "Back in stock", "Waiting for restock"]) expect(screen.getByText(flag)).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: /^(Preauthorize Now|Add to Cart)$/ })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Waiting for restock" })).not.toBeOnTheScreen();
+  });
+
+  test("a size the cart already holds: the In your cart flag, and a greyed In your cart that takes no tap", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
+    expect(screen.getAllByText("In your cart")).toHaveLength(2);
+    const greyed = screen.getByRole("button", { name: "In your cart" });
+    expect(greyed).toBeDisabled();
+    expect(greyed).toHaveStyle({ height: 36, borderRadius: 18, backgroundColor: colors.surface.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.inCartColored} />);
+    expect(screen.getByRole("button", { name: "In your cart" })).toHaveStyle({ backgroundColor: "#ECEFF1" });
+  });
+
+  test("the flags' colors: a size to buy in the brand's, the rest on the page's, Being auctioned in the product card's dark", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.auctioned} />);
+    expect(screen.getByText("Being auctioned").parent).toHaveStyle({ backgroundColor: colors.warning.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
+    expect(screen.getByText("Pre-order").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Pre-order")).toHaveStyle({ color: colors.onPrimary.light, fontSize: 10, fontWeight: "700" });
+    expect(screen.getByText("Waiting for restock").parent).toHaveStyle({ backgroundColor: colors.background.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.flagsColored} />);
+    expect(screen.getByText("Back in stock").parent).toHaveStyle({ backgroundColor: "#2E7D32" });
+    expect(screen.getByText("Back in stock")).toHaveStyle({ color: "#FAFAFA" });
+    expect(screen.getByText("Waiting for restock").parent).toHaveStyle({ backgroundColor: "#ECEFF1" });
+  });
+
+  test("the PM can hide the flags; Being auctioned still shows, so the card always says why it has no button", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.flagsHidden} />);
+    for (const flag of ["Pre-order", "Back in stock", "Waiting for restock"]) expect(screen.queryByText(flag)).not.toBeOnTheScreen();
+    expect(screen.getByText("Being auctioned")).toBeOnTheScreen();
+    expect(screen.getAllByText("In your cart")).toHaveLength(1);
+  });
+
+  test("the PM's words replace the flags'", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.flagsRelabelled} />);
+    expect(screen.getByText("Pre-order open")).toBeOnTheScreen();
+    expect(screen.getByText("It's back")).toBeOnTheScreen();
+  });
+
+  test("when the shopper's filters leave nothing, says so under the header", async () => {
+    await renderTile(
+      <WaitlistGrid01 {...fixtures.noMatch}>
+        <Text>Filter</Text>
+      </WaitlistGrid01>,
+    );
+    expect(screen.getByText("Filter")).toBeOnTheScreen();
+    expect(screen.getByText("Nothing on your waitlist matches these filters.")).toBeOnTheScreen();
+    await renderTile(<WaitlistGrid01 {...fixtures.noMatchRelabelled} />);
+    expect(screen.getByText("No sizes like that yet.")).toBeOnTheScreen();
+    await renderTile(<WaitlistGrid01 {...fixtures.noMatchLabelCleared} />);
+    expect(screen.getByText("Nothing on your waitlist matches these filters.")).toBeOnTheScreen();
   });
 
   test('a size whose product is being auctioned says "Being auctioned", with nothing to tap; its photo still opens the product', async () => {
@@ -190,7 +253,7 @@ describe("WaitlistGrid01", () => {
     await renderTile(<WaitlistGrid01 {...fixtures.relabelled} />);
     expect(screen.getByRole("button", { name: "Pre-order" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Back! Add to Bag" })).toBeOnTheScreen();
-    expect(screen.getByText("Already in your bag")).toBeOnTheScreen();
+    expect(screen.getAllByText("Already in your bag")).toHaveLength(2);
     expect(screen.getByText("Sold out for now")).toBeOnTheScreen();
     expect(screen.getByText("Saved Sep 28, 2026")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Stop waiting for Velvet Holiday Dress" })).toBeOnTheScreen();
@@ -278,11 +341,11 @@ describe("WaitlistGrid01", () => {
   test("still draws every card when a bad publish sends words and out-of-range numbers", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getAllByRole("imagebutton")).toHaveLength(4);
-    // Two columns, the gap at its 4 minimum, the left edge and the corners kept, the 4:5 photo.
+    // Two columns, the gap at its 4 minimum, the left edge and the square corners kept, the square photo.
     expect(cellOf("Velvet Holiday Dress")).toHaveStyle({ paddingLeft: 16, paddingRight: 2, paddingTop: 0 });
     expect(cellOf("Cable Knit Cardigan")).toHaveStyle({ paddingLeft: 2, paddingRight: 16 });
-    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderRadius: 16 });
-    expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveStyle({ aspectRatio: 4 / 5 });
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderRadius: 0 });
+    expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveStyle({ aspectRatio: 1 });
   });
 });
 
