@@ -30,6 +30,7 @@ import { LiveBubble } from "@/core/liveBubble";
 import { ReplayBubble } from "@/core/replayBubble";
 import { ReplayPlayerProvider } from "@/core/replayPlayer";
 import { BuildInfoPanel } from "@/core/providers/BuildInfoPanel";
+import { ShowPicturesForLiveActivities } from "@/core/showPicturesForLiveActivities";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/storeLinks";
 import { useEffect } from "react";
@@ -82,6 +83,8 @@ initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
  *   LiveBubble          the live show's floating bubble, the same; one of the two at a time
  *   ToastHost           the one toast surface, above every screen and the bubbles
  *   BuildInfoPanel      tile-updater's debug panel, hidden until the build-info link opens it
+ *   ShowPicturesForLiveActivities  saves each live or upcoming show's picture for the iOS Live
+ *                       Activity card, which can't fetch it (draws nothing)
  */
 function App() {
   return (
@@ -104,6 +107,7 @@ function App() {
                           <LiveBubble />
                           <ToastHost />
                           <BuildInfoPanel />
+                          <ShowPicturesForLiveActivities />
                         </ReplayPlayerProvider>
                       </AppLiveSessionProvider>
                     </AppLiveSellingProvider>
