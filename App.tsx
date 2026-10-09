@@ -1,3 +1,5 @@
+// First, before anything that can start analytics: Segment needs `crypto.getRandomValues` (see the file).
+import "@/core/randomValues";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ShopifyProvider } from "@tiledev/sdk-shopify";
 import { TileUpdater } from "@tiledev/tile-updater";
