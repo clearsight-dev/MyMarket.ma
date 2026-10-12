@@ -1,49 +1,60 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
-import type { Cart, CartLine } from "@tiledev/sdk-shopify";
+import type { Cart, CartLine, CartPage, UseCartPageOptions } from "@tiledev/sdk-shopify";
 import { useCartPage } from "./useCartPage";
 
 // Jest lets a mock factory read only names that start with "mock".
 let mockCart: Cart | null = null;
-/** What the cart's add answers: set per test. */
-let mockAddLine = jest.fn<(input: unknown) => Promise<unknown>>();
+/** Fields of sdk-shopify's page to set by hand (what its hook does on a write, tested in the SDK). */
+let mockModelOverrides: Partial<CartPage> = {};
+let mockOptions: UseCartPageOptions | null = null;
+let mockModel: CartPage | null = null;
+const mockNavigate = jest.fn();
+const mockGo = jest.fn<(preparation: unknown) => Promise<unknown>>(async () => "opened");
+const mockRequestCartSync = jest.fn();
+// sdk-shopify's page, built from its real rules and Amore's real cart extensions (src/test/cartPageModel).
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
-  useCart: () => ({ cart: mockCart, loading: false, addLine: (input: unknown) => mockAddLine(input), updateLine: jest.fn(), removeLine: jest.fn(), updateNote: jest.fn(), refresh: jest.fn() }),
-  useAppDiscountCode: () => undefined,
+  useCartPage: (options: UseCartPageOptions) => {
+    mockOptions = options;
+    const { cartPageModelFor } = jest.requireActual<typeof import("@/test/cartPageModel")>("@/test/cartPageModel");
+    const { CART_EXTENSIONS } = jest.requireActual<typeof import("@/core/cartExtensions")>("@/core/cartExtensions");
+    mockModel = cartPageModelFor(mockCart, CART_EXTENSIONS, options, mockModelOverrides);
+    return mockModel;
+  },
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
-  useNavigation: () => ({ navigate: jest.fn() }),
-  useFocusEffect: () => undefined,
+  useNavigation: () => ({ navigate: mockNavigate, setParams: jest.fn() }),
+  // Runs the visit's effect once, as a first focus does.
+  useFocusEffect: (effect: () => void) => {
+    const { useEffect } = jest.requireActual<typeof import("react")>("react");
+    useEffect(effect, [effect]);
+  },
 }));
-jest.mock("@tiledev/sdk-apptile-cart-hold", () => ({
-  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-apptile-cart-hold"),
-  useRefreshAfterHoldExpiry: () => undefined,
-}));
-jest.mock("@tiledev/sdk-apptile-cart-sync", () => ({ requestCartSync: jest.fn() }));
+jest.mock("@tiledev/sdk-apptile-cart-sync", () => ({ requestCartSync: () => mockRequestCartSync() }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useAnalytics: () => ({ track: jest.fn() }),
 }));
-jest.mock("./useStartCheckout", () => ({ useStartCheckout: () => ({ open: jest.fn(), checkingOut: false }) }));
+jest.mock("./useStartCheckout", () => ({ useStartCheckout: () => ({ go: mockGo, open: jest.fn(), checkingOut: false }) }));
 jest.mock("./useStoreCreditOnCart", () => ({ useStoreCreditOnCart: () => ({}) }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 
 /** A plain line, already at its price (its own discounts are off it, as Shopify's subtotal counts them). */
-function line(id: string, price: string): CartLine {
+function line(id: string, price: string, extra: Partial<CartLine> = {}): CartLine {
   return {
     id,
     quantity: 1,
-    merchandise: { id: `gid://shopify/ProductVariant/${id}`, title: "Brown / One Size", price: usd(price) },
+    merchandise: { id: `gid://shopify/ProductVariant/${id}`, title: "Brown / One Size", price: usd(price), availableForSale: true, quantityAvailable: 5 },
     product: { id: "gid://shopify/Product/277", title: "LOT #277 - Warm Winter Knit Beanie", handle: "warm-winter-knit-beanie" },
     attributes: [],
     sellingPlanId: null,
     sellingPlan: null,
     cost: { totalAmount: usd(price), amountPerQuantity: usd(price), compareAtAmountPerQuantity: null },
     discounts: [],
+    ...extra,
   } as unknown as CartLine;
 }
 
@@ -61,14 +72,16 @@ function cartOf(subtotal: string, { discounts = [], giftCards = [] }: { discount
   } as unknown as Cart;
 }
 
-const summaryOf = async (cart: Cart) => {
+const renderCart = async (cart: Cart | null, overrides: Partial<CartPage> = {}) => {
   mockCart = cart;
-  const { result } = await renderHook(() => useCartPage());
-  return result.current.summary;
+  mockModelOverrides = overrides;
+  return renderHook(() => useCartPage());
 };
+const summaryOf = async (cart: Cart) => (await renderCart(cart)).result.current.summary;
 
 // Decided 2026-10-08 by the Head of Engineering (the cart footer, Option A): store credit has its own row,
-// and what comes off the subtotal is read from what Shopify says each discount is.
+// and what comes off the subtotal is read from what Shopify says each discount is. The figures are
+// sdk-shopify's (`cartAmountsDueNow`); this checks Amore's text for them.
 describe("the cart's summary", () => {
   test("a free-shipping discount on the cart takes nothing off: the store's FREESHIP, $9.80 off shipping (2026-10-08)", async () => {
     const summary = await summaryOf(cartOf("29.0", { discounts: [{ amount: "9.8", title: "FREESHIP", onShipping: true }] }));
@@ -118,30 +131,69 @@ describe("the cart's lines", () => {
     const cart = cartOf("49.0");
     // As Shopify sends them: the newest first.
     (cart as { lines: CartLine[] }).lines = [line("3", "9.0"), line("2", "20.0"), line("1", "20.0")];
-    mockCart = cart;
-    const { result } = await renderHook(() => useCartPage());
+    const { result } = await renderCart(cart);
+    expect(mockOptions?.lineOrder).toBe("oldestFirst");
     expect(result.current.lines.items.map((item) => item.id)).toEqual(["1", "2", "3"]);
+  });
+
+  test("a reserved line shows when its reservation ends (Cart Hold's stamp), a pre-order its two amounts", async () => {
+    const until = Date.UTC(2026, 9, 12, 18, 30);
+    const cart = cartOf("20.0");
+    (cart as { lines: CartLine[] }).lines = [
+      line("held", "20.0", { attributes: [{ key: "_cart_hold_expiry_time", value: String(until) }] }),
+      line("pre", "250.0", {
+        sellingPlanId: "gid://shopify/SellingPlan/1",
+        sellingPlan: { id: "gid://shopify/SellingPlan/1", name: "Pre-authorize", checkoutCharge: usd("0.00"), remainingBalance: usd("250.00") },
+      } as Partial<CartLine>),
+    ];
+    const { result } = await renderCart(cart);
+    const byId = (id: string) => result.current.lines.items.find((item) => item.id === id)!;
+    const held = byId("held");
+    const pre = byId("pre");
+    expect(held.reservedUntil).toBe(new Date(until).toISOString());
+    expect(held.preOrder).toBe(false);
+    expect(pre.preOrder).toBe(true);
+    expect(pre.preOrderDueNow).toBe("$0.00");
+    expect(pre.preOrderDueLater).toBe("$250.00");
+    expect(pre.reservedUntil).toBeNull();
+  });
+
+  // Decided 2026-10-09, Head of Engineering: "Scroll to the new line at the bottom".
+  test("the list scrolls to the line + just added (the SDK names it once the add lands)", async () => {
+    const { result } = await renderCart(cartOf("20.0"), { justAddedLineId: "gid://line/2" });
+    expect(result.current.lines.scrollToLineId).toBe("gid://line/2");
+  });
+
+  test("+, − and remove are the SDK's; a tap on a line opens its product", async () => {
+    const { result } = await renderCart(cartOf("20.0"));
+    result.current.lines.onIncrease("1");
+    expect(mockModel?.increase).toHaveBeenCalledWith("1");
+    result.current.lines.onPressItem("1");
+    expect(mockNavigate).toHaveBeenCalledWith("Product", { handle: "warm-winter-knit-beanie" });
   });
 });
 
-// Decided 2026-10-09, Head of Engineering: "Scroll to the new line at the bottom".
-describe("a line added from the cart", () => {
-  /** A line Cart Hold has reserved: + on it adds the unit as a line of its own. */
-  const reserved = (id: string) => ({ ...line(id, "20.0"), attributes: [{ key: "_cart_hold_expiry_time", value: String(Date.now() + 600_000) }] }) as CartLine;
+describe("visits and checkout", () => {
+  test("each visit reports viewCart (the SDK's cart:viewed) and asks Cart Assist for the other devices' changes", async () => {
+    mockRequestCartSync.mockClear();
+    await renderCart(cartOf("20.0"));
+    expect(mockModel?.viewed).toHaveBeenCalledTimes(1);
+    expect(mockRequestCartSync).toHaveBeenCalledTimes(1);
+  });
 
-  test("the list scrolls to the new line once the add lands; a refused add scrolls nowhere", async () => {
-    const cart = cartOf("20.0");
-    (cart as { lines: CartLine[] }).lines = [reserved("1")];
-    mockCart = cart;
-    mockAddLine = jest.fn<(input: unknown) => Promise<unknown>>().mockResolvedValue({ ok: false, reason: "stock", cart });
-    const { result } = await renderHook(() => useCartPage());
-    expect(result.current.lines.scrollToLineId).toBeNull();
-    await act(async () => result.current.lines.onIncrease("1"));
-    expect(result.current.lines.scrollToLineId).toBeNull();
-    // Shopify answers with the new line first.
-    mockAddLine = jest.fn<(input: unknown) => Promise<unknown>>().mockResolvedValue({ ok: true, cart: { ...cart, lines: [reserved("2"), reserved("1")] } });
-    await act(async () => result.current.lines.onIncrease("1"));
-    expect(mockAddLine).toHaveBeenCalledWith(expect.objectContaining({ quantity: 1 }));
-    expect(result.current.lines.scrollToLineId).toBe("2");
+  test("Checkout starts through the SDK, then goes where its answer says", async () => {
+    const { result } = await renderCart(cartOf("20.0"));
+    await act(async () => result.current.summary.onCheckout());
+    expect(mockModel?.checkout.start).toHaveBeenCalledTimes(1);
+    expect(mockGo).toHaveBeenCalledTimes(1);
+  });
+
+  test("an empty cart: the empty state, no summary, no checkout", async () => {
+    const cart = cartOf("0.0");
+    (cart as { lines: CartLine[] }).lines = [];
+    const { result } = await renderCart(cart);
+    expect(result.current.empty.visible).toBe(true);
+    expect(result.current.summary.hidden).toBe(true);
+    expect(result.current.summary.checkoutDisabled).toBe(true);
   });
 });

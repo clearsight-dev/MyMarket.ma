@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
@@ -59,6 +59,23 @@ describe("ProductMediaSlider01, photos", () => {
     await user.press(screen.getByRole("button", { name: "Go to media 2" }));
     expect(screen.getByRole("button", { name: "Go to media 2" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Go to media 1" })).not.toBeSelected();
+  });
+
+  // Decided 2026-10-12, Head of Engineering: picking a variant shows its photo, "On every pick".
+  test("each variant picked moves to its photo, the same one again too; the opening and a pick with no photo move nothing", async () => {
+    const user = userEvent.setup();
+    const selected = () => dots().findIndex((dot) => dot.props.accessibilityState?.selected);
+    const { rerender } = await renderTile(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={0} />);
+    expect(selected()).toBe(0);
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={1} />));
+    expect(selected()).toBe(2);
+    await user.press(screen.getByRole("button", { name: "Go to media 1" }));
+    expect(selected()).toBe(0);
+    // A size of the same colour: the same photo, a new pick.
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={2} />));
+    expect(selected()).toBe(2);
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={null} pickCount={3} />));
+    expect(selected()).toBe(2);
   });
 
   test("a single photo has no dots", async () => {

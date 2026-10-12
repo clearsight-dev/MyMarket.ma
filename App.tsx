@@ -25,6 +25,7 @@ import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
 import { AppLiveSellingProvider } from "@/core/liveSelling";
+import { CART_EXTENSIONS } from "@/core/cartExtensions";
 import { AppLiveSessionProvider } from "@/core/liveSession";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
 import { cartSync, showCartSyncMessage } from "@/core/cartSync";
@@ -177,6 +178,7 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       storeCredit={STORE_CREDIT}
       // Cart Hold claims around every cart write (src/core/cartHold.ts).
       cartGuard={cartHoldGuard}
+      cartExtensions={CART_EXTENSIONS}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
       attribution={ATTRIBUTION}

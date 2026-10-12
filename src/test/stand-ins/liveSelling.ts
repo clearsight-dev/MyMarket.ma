@@ -12,7 +12,8 @@
  *   `dist/react/clocks`), so a tile that keeps its own clock counts in its tests as it does in the app.
  * - The Shopify helpers and the cart's prize helpers (`createShopifyLiveCommerce`,
  *   `createShopifyLiveIdentity`, `isGiveawayPrizeLine`, `prizeLinePrice`, `GIVEAWAY_PRIZE_KEYS`, and since
- *   0.9.3 `prizesCoveredByGiveawayCodes`, `isGiveawayCode`, `GIVEAWAY_CODE_PREFIX`): the
+ *   0.9.3 `prizesCoveredByGiveawayCodes`, `isGiveawayCode`, `GIVEAWAY_CODE_PREFIX`; since 0.10.0 the cart
+ *   page's `giveawayPrizeExtension`): the
  *   package's own, plain functions from its `dist` (SDK move 4, 2026-10-06), so the cart and the
  *   provider's config work in tests as in the app.
  * - The live show helpers (SDK move 5, 2026-10-06), the package's own plain functions from its `dist`:
@@ -153,6 +154,10 @@ export const { isGiveawayPrizeLine, prizeLinePrice, GIVEAWAY_PRIZE_KEYS, prizesC
       "isGiveawayPrizeLine" | "prizeLinePrice" | "GIVEAWAY_PRIZE_KEYS" | "prizesCoveredByGiveawayCodes" | "isGiveawayCode" | "GIVEAWAY_CODE_PREFIX"
     >
   >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/giveawayPrizeLines");
+/** The cart page's prize extension (0.10.0), the package's own: plain functions over the helpers above. */
+export const { giveawayPrizeExtension } = jest.requireActual<Pick<LiveSellingPackage, "giveawayPrizeExtension">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/cartExtension",
+);
 export const { createShopifyLiveCommerce } = jest.requireActual<Pick<LiveSellingPackage, "createShopifyLiveCommerce">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/shopifyCommerce",
 );

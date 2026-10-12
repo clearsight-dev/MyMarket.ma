@@ -5,27 +5,27 @@ import { useCartPage } from "./useCartPage";
 
 // Jest lets a mock factory read only names that start with "mock".
 let mockCart: Cart | null = null;
+// sdk-shopify's page from its real rules and Amore's real cart extensions (src/test/cartPageModel): the
+// prize prices are live selling's `giveawayPrizeExtension`, keyed on `_isGiveawayItem` as in App.tsx.
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
-  useCart: () => ({ cart: mockCart, loading: false, addLine: jest.fn(), updateLine: jest.fn(), removeLine: jest.fn(), updateNote: jest.fn(), refresh: jest.fn() }),
-  useAppDiscountCode: () => undefined,
+  useCartPage: (options: import("@tiledev/sdk-shopify").UseCartPageOptions) => {
+    const { cartPageModelFor } = jest.requireActual<typeof import("@/test/cartPageModel")>("@/test/cartPageModel");
+    const { CART_EXTENSIONS } = jest.requireActual<typeof import("@/core/cartExtensions")>("@/core/cartExtensions");
+    return cartPageModelFor(mockCart, CART_EXTENSIONS, options);
+  },
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => ({ navigate: jest.fn() }),
   useFocusEffect: () => undefined,
 }));
-jest.mock("@tiledev/sdk-apptile-cart-hold", () => ({
-  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-apptile-cart-hold"),
-  useRefreshAfterHoldExpiry: () => undefined,
-}));
 jest.mock("@tiledev/sdk-apptile-cart-sync", () => ({ requestCartSync: jest.fn() }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useAnalytics: () => ({ track: jest.fn() }),
 }));
-jest.mock("./useStartCheckout", () => ({ useStartCheckout: () => ({ open: jest.fn(), checkingOut: false }) }));
+jest.mock("./useStartCheckout", () => ({ useStartCheckout: () => ({ go: jest.fn(), open: jest.fn(), checkingOut: false }) }));
 jest.mock("./useStoreCreditOnCart", () => ({ useStoreCreditOnCart: () => ({}) }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });

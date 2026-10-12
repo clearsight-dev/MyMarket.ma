@@ -198,6 +198,9 @@ export default function Product() {
           {...slider}
           media={productPage.media.items}
           initialIndex={productPage.media.initialIndex}
+          // Each variant picked shows its photo (sdk-shopify 0.14's selection; "On every pick", 2026-10-12).
+          pickedIndex={selection.mediaIndex}
+          pickCount={selection.pickCount}
           // Always the card's own size, even when the stored preview already has the gallery's:
           // that is the copy in the image cache.
           placeholderUrl={cardImageUrl(productPage.media.previewImageUrl)}

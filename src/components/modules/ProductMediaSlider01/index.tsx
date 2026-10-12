@@ -46,6 +46,17 @@ export interface ProductMediaSlider01Props {
   /** Slide to open on. The screen derives it from the `playVideo` route param. */
   initialIndex?: TNumber;
   /**
+   * The slide showing the variant the shopper just picked (sdk-shopify's `selection.mediaIndex`); null
+   * when it has no photo in the gallery. The gallery moves there, animated, on each new `pickCount`.
+   */
+  pickedIndex?: number | null;
+  /**
+   * How many times the shopper has picked a variant (sdk-shopify's `selection.pickCount`). Each new count
+   * moves the gallery to `pickedIndex`, the same variant again included; 0, the page's opening, moves
+   * nothing (decided 2026-10-12, Head of Engineering: "On every pick").
+   */
+  pickCount?: number;
+  /**
    * An image already on the device (the card that was tapped), drawn under the opening slide until
    * its own image arrives, so the gallery is never an empty square.
    */
@@ -351,6 +362,8 @@ function MediaDots({
 export default function ProductMediaSlider01({
   media = [],
   initialIndex = 0,
+  pickedIndex,
+  pickCount = 0,
   placeholderUrl,
   playVideos = true,
   zoomPhotos = [],
@@ -490,6 +503,17 @@ export default function ProductMediaSlider01({
     },
     [width],
   );
+
+  // A variant picked: its photo's slide, animated, as a dot's tap moves there. On the count, not the
+  // index, so picking a size whose photo is already somewhere else in view still brings it back.
+  const latestPicked = useRef(pickedIndex);
+  latestPicked.current = pickedIndex;
+  useEffect(() => {
+    const index = latestPicked.current;
+    if (!pickCount || index == null || index < 0 || index >= media.length) return;
+    goToIndex(index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new pick moves it, not a new list or width
+  }, [pickCount]);
 
   // onScroll as well as the settle events: react-native-web never fires the momentum events.
   const syncActiveIndex = useCallback(

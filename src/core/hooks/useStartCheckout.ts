@@ -1,6 +1,6 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { hasLapsedHold } from "@tiledev/sdk-apptile-cart-hold";
-import { useCheckout } from "@tiledev/sdk-shopify";
+import { useCheckout, type CheckoutPreparation } from "@tiledev/sdk-shopify";
 import { useCallback } from "react";
 import { showToast } from "@/core/providers";
 
@@ -41,8 +41,12 @@ export function useStartCheckout() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { prepare, preparing } = useCheckout();
 
-  const open = useCallback(async (): Promise<CheckoutResult> => {
-    const result = await prepare({ hasLapsedHold });
+  /**
+   * Where a prepared checkout goes: the Checkout page, the cart (an expired hold), or a toast. For a
+   * caller that prepared the cart itself (the Cart: sdk-shopify `useCartPage().checkout.start()`).
+   */
+  const go = useCallback(async (preparation: Promise<CheckoutPreparation> | CheckoutPreparation): Promise<CheckoutResult> => {
+    const result = await preparation;
     try {
       if (result === "ready") {
         nav.navigate("Checkout");
@@ -58,7 +62,9 @@ export function useStartCheckout() {
     }
     showToast(result === "empty" ? COPY.reservationExpired : COPY.failed, "error");
     return "none";
-  }, [prepare, nav]);
+  }, [nav]);
 
-  return { checkingOut: preparing, open };
+  const open = useCallback(() => go(prepare({ hasLapsedHold })), [go, prepare]);
+
+  return { checkingOut: preparing, open, go };
 }
