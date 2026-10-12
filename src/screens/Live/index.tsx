@@ -19,6 +19,7 @@ import {
   LiveReactions01,
   LiveShopButton01,
   LiveSoldChips01,
+  reactionChoicesOf,
   type LiveAuctionWin01Props,
   type LiveBidBar01Props,
   type LiveBiddingWar01Props,
@@ -131,7 +132,7 @@ export default function Live() {
       {page.inSystemWindow ? null : (
         <>
         {/* Reactions rise over the picture, under every control. */}
-        <LiveReactions01 llPath="live.tile6" {...reactions} {...page.chat.reactions} />
+        <LiveReactions01 llPath="live.tile6" {...reactions} {...page.chat.reactions} choices={reactionChoicesOf(reactionButton)} />
         {/* With the comment box's keyboard up, a tap on the video puts it away (iOS has no key for that). */}
         {page.chat.keyboardUp && <Pressable accessible={false} onPress={Keyboard.dismiss} style={StyleSheet.absoluteFill} />}
         <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top }]}>

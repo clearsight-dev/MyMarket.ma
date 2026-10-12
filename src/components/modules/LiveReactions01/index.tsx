@@ -5,6 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Dimensions, Easing, Platform, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTheme } from "@/core/providers";
 
+/** A reaction this app sends: the picture the room gets, and the emoji drawn for it. */
+export interface LiveReactionEmoji {
+  emoji: string;
+  reactionUrl: string;
+}
+
 export interface LiveReactions01Props {
   llPath?: string;
   /** The screen shows reactions now (the show is on air). Nothing renders otherwise. */
@@ -17,10 +23,11 @@ export interface LiveReactions01Props {
    */
   reactionStyle?: ReactionStyle;
   /**
-   * The emoji for each reaction picture this app sends (`reactionUrl` → emoji), drawn as text with
-   * nothing to download. A reaction from elsewhere (the host's dashboard, the web) draws its picture.
+   * The reactions this app sends (the Live screen passes `LiveReactionButton01`'s, from
+   * `reactionChoicesOf`): one whose picture is among them is drawn as its emoji, as text with nothing
+   * to download. A reaction from elsewhere (the host's dashboard, the web) draws its picture.
    */
-  emojiByUrl?: Readonly<Record<string, string>>;
+  choices?: TList<LiveReactionEmoji>;
   /** How big an emoji is, 20–48. */
   emojiSize?: TNumber;
 }
@@ -167,7 +174,7 @@ export default function LiveReactions01({
   visible = true,
   reactions = [],
   reactionStyle = "single",
-  emojiByUrl = {},
+  choices = [],
   emojiSize,
 }: LiveReactions01Props) {
   const { fontScaling } = useTheme();
@@ -192,7 +199,10 @@ export default function LiveReactions01({
 
   if (!visible) return null;
   const size = clamp(emojiSize, 20, 48, DEFAULTS.emojiSize);
-  const lookup = emojiByUrl && typeof emojiByUrl === "object" ? emojiByUrl : {};
+  const lookup: Record<string, string> = {};
+  for (const choice of Array.isArray(choices) ? choices : []) {
+    if (typeof choice?.reactionUrl === "string" && typeof choice.emoji === "string" && choice.emoji) lookup[choice.reactionUrl] = choice.emoji;
+  }
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;

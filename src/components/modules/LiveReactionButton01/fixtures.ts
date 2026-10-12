@@ -1,26 +1,55 @@
 import type { TSpacing } from "@tiledev/types";
-import type { LiveReactionButton01Props, LiveReactionChoice } from "./index";
+import type { LiveReactionButton01Props } from "./index";
 
-/** The app's reaction set (src/core/liveReactions.ts): Freckled Poppy's and old Amore's four. */
-const reactions: LiveReactionChoice[] = [
-  { id: "heart", emoji: "❤️", label: "Love it", reactionUrl: "https://cdn.example.com/heart.png" },
-  { id: "fire", emoji: "🔥", label: "Fire", reactionUrl: "https://cdn.example.com/fire.png" },
-  { id: "heartEyes", emoji: "😍", label: "Heart eyes", reactionUrl: "https://cdn.example.com/heart-eyes.png" },
-  { id: "mindBlown", emoji: "🤯", label: "Mind blown", reactionUrl: "https://cdn.example.com/mind-blown.png" },
-];
+/** Freckled Poppy's and old Amore's four in slots 1–4, with test pictures. */
+const reactions: LiveReactionButton01Props = {
+  reaction1Emoji: "❤️",
+  reaction1Label: "Love it",
+  reaction1PictureUrl: "https://cdn.example.com/heart.png",
+  reaction2Emoji: "🔥",
+  reaction2Label: "Fire",
+  reaction2PictureUrl: "https://cdn.example.com/fire.png",
+  reaction3Emoji: "😍",
+  reaction3Label: "Heart eyes",
+  reaction3PictureUrl: "https://cdn.example.com/heart-eyes.png",
+  reaction4Emoji: "🤯",
+  reaction4Label: "Mind blown",
+  reaction4PictureUrl: "https://cdn.example.com/mind-blown.png",
+};
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  ready: { choices: reactions },
-  // Nothing to send: no button.
-  noReactions: { choices: [] },
+  ready: { ...reactions },
+  // Nothing published: the four built-in reactions and their pictures on Apptile's CDN.
+  defaults: {},
+  // Every reaction's emoji cleared: nothing to send, no button.
+  noReactions: { reaction1Emoji: "", reaction2Emoji: "", reaction3Emoji: "", reaction4Emoji: "" },
   // The show isn't on air: nothing.
-  hidden: { visible: false, choices: reactions },
-  relabelled: { choices: reactions, buttonLabel: "React", closeLabel: "Done reacting", icon: "heart-outline" },
+  hidden: { visible: false, ...reactions },
+  // A PM's edits: Fire removed (its emoji cleared), a fifth added, a sixth left out for its http picture.
+  editedSlots: {
+    ...reactions,
+    reaction2Emoji: "",
+    reaction5Emoji: "👏",
+    reaction5Label: "Clap",
+    reaction5PictureUrl: "https://cdn.example.com/clap.png",
+    reaction6Emoji: "😂",
+    reaction6PictureUrl: "http://cdn.example.com/laugh.png",
+  },
+  relabelled: { ...reactions, buttonLabel: "React", closeLabel: "Done reacting", icon: "heart-outline" },
   // Every word field cleared, and the reactions' own names: each falls back (the emoji speaks for itself).
-  wordsCleared: { choices: reactions.map((choice) => ({ ...choice, label: "" })), buttonLabel: "", closeLabel: "", icon: "" },
+  wordsCleared: {
+    ...reactions,
+    reaction1Label: "",
+    reaction2Label: "",
+    reaction3Label: "",
+    reaction4Label: "",
+    buttonLabel: "",
+    closeLabel: "",
+    icon: "",
+  },
   restyled: {
-    choices: reactions,
+    ...reactions,
     buttonColor: "colors.scrim",
     openButtonColor: "colors.primary",
     iconColor: "colors.accent",
@@ -28,9 +57,11 @@ export const fixtures = {
     trayColor: "#00000099",
     spacing: { marginLeft: 6 } as TSpacing,
   },
-  // What a bad publish could send: an icon Ionicons doesn't have, numbers where colours go, a broken spacing.
+  // What a bad publish could send: an icon Ionicons doesn't have, numbers where colours and an emoji
+  // go, a broken spacing.
   badLiveLayerValues: {
-    choices: reactions,
+    ...reactions,
+    reaction3Emoji: 7 as unknown as string,
     icon: "not-an-icon",
     openIcon: "constructor",
     iconColor: 5 as unknown as string,

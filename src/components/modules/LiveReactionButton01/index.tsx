@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TList, TSpacing, TText } from "@tiledev/types";
+import type { TColor, TSpacing, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
@@ -21,10 +21,35 @@ export interface LiveReactionButton01Props {
   llPath?: string;
   /** The screen shows the button now (the show is on air and takes reactions). Nothing renders otherwise. */
   visible?: boolean;
-  /** The reactions in the tray, top to bottom. None: no button. */
-  choices?: TList<LiveReactionChoice>;
   /** A reaction chosen: the screen sends it to the room. */
   onReact?: (reactionUrl: string) => void;
+
+  /*
+   * The tray's reactions, top to bottom: six slots, each an emoji (what the tray draws), a name for
+   * screen readers (the emoji when empty) and a picture's https address (what the room is sent: the
+   * host's dashboard and the web viewer draw it). A slot shows when it has both an emoji and a
+   * picture, so clearing its emoji removes it. Slots 1–4 default to Freckled Poppy's and old Amore's
+   * four (`DEFAULT_REACTIONS`); 5 and 6 are empty. No reaction at all: no button.
+   * `reactionChoicesOf` turns these into the list, for this tile and for `LiveReactions01`.
+   */
+  reaction1Emoji?: TText;
+  reaction1Label?: TText;
+  reaction1PictureUrl?: TText;
+  reaction2Emoji?: TText;
+  reaction2Label?: TText;
+  reaction2PictureUrl?: TText;
+  reaction3Emoji?: TText;
+  reaction3Label?: TText;
+  reaction3PictureUrl?: TText;
+  reaction4Emoji?: TText;
+  reaction4Label?: TText;
+  reaction4PictureUrl?: TText;
+  reaction5Emoji?: TText;
+  reaction5Label?: TText;
+  reaction5PictureUrl?: TText;
+  reaction6Emoji?: TText;
+  reaction6Label?: TText;
+  reaction6PictureUrl?: TText;
 
   /** An Ionicons name: the button's icon. None, or one Ionicons doesn't have: the smiley. */
   icon?: TText;
@@ -53,6 +78,54 @@ const DEFAULTS = {
   buttonLabel: "Reactions",
   closeLabel: "Close reactions",
 };
+
+/**
+ * Where the default pictures live: Apptile's CDN, under old Amore's Apptile app (`c6a46a39-…`).
+ * Freckled Poppy, production Amber and K-Marie send these same addresses, so every app shares them.
+ */
+const REACTIONS_CDN = "https://cdn.apptile.io/c6a46a39-83b1-4306-871a-fd2050d9c641";
+
+/** Freckled Poppy's and old Amore's four (moved here from the app's `src/core/liveReactions.ts`, 2026-10-11). */
+const DEFAULT_REACTIONS: Partial<LiveReactionButton01Props> = {
+  reaction1Emoji: "❤️",
+  reaction1Label: "Love it",
+  reaction1PictureUrl: `${REACTIONS_CDN}/64d4af30-bbd0-4f5a-b7e7-ef1f4505eca6/original-480x480.png`,
+  reaction2Emoji: "🔥",
+  reaction2Label: "Fire",
+  reaction2PictureUrl: `${REACTIONS_CDN}/c85b09fe-6923-4a6e-8b9a-54a64a8ec564/original-480x480.png`,
+  reaction3Emoji: "😍",
+  reaction3Label: "Heart eyes",
+  reaction3PictureUrl: `${REACTIONS_CDN}/73392450-b147-481e-a67d-66c92904b233/original-480x480.png`,
+  reaction4Emoji: "🤯",
+  reaction4Label: "Mind blown",
+  reaction4PictureUrl: `${REACTIONS_CDN}/c3dd1799-84cf-44e6-80b4-3792579b6f1d/original.png`,
+};
+
+const SLOTS = [1, 2, 3, 4, 5, 6] as const;
+
+/**
+ * A slot's field: the PM's text when there is some (an empty one included: that's how a reaction is
+ * removed), else the default, for a field never set or a bad publish (a number, an object).
+ */
+function slotValue(props: LiveReactionButton01Props, slot: number, field: "Emoji" | "Label" | "PictureUrl"): string {
+  const key = `reaction${slot}${field}` as keyof LiveReactionButton01Props;
+  const value = typeof props[key] === "string" ? props[key] : DEFAULT_REACTIONS[key];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * The reactions the tray offers, top to bottom, from the six slots: each with an emoji and an https
+ * picture. The Live screen passes the same list to `LiveReactions01`, so a reaction this app sends
+ * floats up as its emoji.
+ */
+export function reactionChoicesOf(props: LiveReactionButton01Props): LiveReactionChoice[] {
+  return SLOTS.flatMap((slot) => {
+    const emoji = slotValue(props, slot, "Emoji");
+    const reactionUrl = slotValue(props, slot, "PictureUrl");
+    if (!emoji || !/^https:\/\//i.test(reactionUrl)) return [];
+    return [{ id: `reaction${slot}`, emoji, label: slotValue(props, slot, "Label") || undefined, reactionUrl }];
+  });
+}
 
 /** The button, and each reaction in the tray: a thumb's width, so the tray lines up over the button. */
 const SIZE = 44;
@@ -128,27 +201,27 @@ interface ButtonPlace {
  * Old Amore's look: the smiley in the page's light colour on the video, filled on a faint disc while
  * the tray is open; the tray a column in the page's ink at 55%.
  */
-export default function LiveReactionButton01({
-  visible = true,
-  choices = [],
-  onReact,
-  icon,
-  openIcon,
-  buttonLabel,
-  closeLabel,
-  buttonColor = "transparent",
-  openButtonColor,
-  iconColor = "colors.background",
-  trayColor,
-  spacing,
-}: LiveReactionButton01Props) {
+export default function LiveReactionButton01(props: LiveReactionButton01Props) {
+  const {
+    visible = true,
+    onReact,
+    icon,
+    openIcon,
+    buttonLabel,
+    closeLabel,
+    buttonColor = "transparent",
+    openButtonColor,
+    iconColor = "colors.background",
+    trayColor,
+    spacing,
+  } = props;
   const { getThemeValue, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
   const button = useRef<View>(null);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<ButtonPlace | null>(null);
 
-  const reactions = Array.isArray(choices) ? choices.filter((choice) => !!choice?.emoji && !!choice?.reactionUrl) : [];
+  const reactions = reactionChoicesOf(props);
   if (!visible || reactions.length === 0) return null;
 
   // Where the button is, read when it is laid out and again as the tray opens: the bar moves up with

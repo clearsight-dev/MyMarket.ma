@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
 import { Keyboard } from "react-native";
 import type { LiveComment, LiveSession } from "@tiledev/sdk-apptile-live-selling";
-import { EMOJI_BY_REACTION_URL, LIVE_REACTIONS } from "@/core/liveReactions";
 import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
 import { useLiveChat, type LiveChatShow } from "./useLiveChat";
 
@@ -47,8 +46,10 @@ describe("the Live screen's chat", () => {
     const { chat } = await renderChat(ON_AIR);
     expect(chat().comments).toMatchObject({ visible: true, comments: COMMENTS, hidden: false });
     expect(chat().commentBox.visible).toBe(true);
-    expect(chat().reactionButton).toMatchObject({ visible: true, choices: LIVE_REACTIONS });
-    expect(chat().reactions).toMatchObject({ visible: true, reactionStyle: "multiple", emojiByUrl: EMOJI_BY_REACTION_URL });
+    // The reactions themselves are the button tile's Live Layer slots: the Live screen passes them.
+    expect(chat().reactionButton).toMatchObject({ visible: true });
+    expect(chat().reactionButton).not.toHaveProperty("choices");
+    expect(chat().reactions).toMatchObject({ visible: true, reactionStyle: "multiple" });
     expect(chat().pinnedComment).toEqual({ visible: true, pinnedComment: PIN });
   });
 
@@ -135,8 +136,8 @@ describe("the Live screen's chat", () => {
 
   test("a reaction goes to the SDK, which shows it at once and tells the room", async () => {
     const { actions, chat } = await renderChat(ON_AIR);
-    chat().reactionButton.onReact(LIVE_REACTIONS[1].reactionUrl);
-    expect(actions.sendReaction).toHaveBeenCalledWith(LIVE_REACTIONS[1].reactionUrl);
+    chat().reactionButton.onReact("https://cdn.example.com/fire.png");
+    expect(actions.sendReaction).toHaveBeenCalledWith("https://cdn.example.com/fire.png");
   });
 
   test("the host's reaction setting, live; one emoji when the session has none", async () => {

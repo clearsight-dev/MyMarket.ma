@@ -3,7 +3,6 @@ import { useCustomer } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 import type { LiveCommentMention } from "@/components/modules";
-import { EMOJI_BY_REACTION_URL, LIVE_REACTIONS } from "@/core/liveReactions";
 
 /** What the Live screen knows about the show, which decides what the chat shows. */
 export interface LiveChatShow {
@@ -32,7 +31,8 @@ export interface LiveChatShow {
  *   it (`chooseViewerName`) before the comment goes out. A signed-in shopper comments under their
  *   account's name (`AppLiveSessionProvider`'s `viewerName`); while it loads, Send waits, as the SDK
  *   only holds a comment for a shopper it can already name as a bidder.
- * - **Reactions** need no sign-in: the tray's four (src/core/liveReactions.ts).
+ * - **Reactions** need no sign-in. Which ones is the button tile's (its Live Layer slots); the Live
+ *   screen hands the same list to the floating reactions.
  * - **A tap on a name** in the chat puts "@name" in the comment box.
  * - **Hide Comments** is the shopper's, for this visit to the screen.
  * - **`keyboardUp`**: the comment box's keyboard is up, so the screen lets a tap on the video put it
@@ -123,14 +123,12 @@ export function useLiveChat({ onAir, canComment, canReact }: LiveChatShow) {
     },
     reactionButton: {
       visible: onAir && canReact,
-      choices: LIVE_REACTIONS,
       onReact: react,
     },
     reactions: {
       visible: onAir,
       reactions: session.reactions ?? [],
       reactionStyle: session.reactionStyle ?? "single",
-      emojiByUrl: EMOJI_BY_REACTION_URL,
     },
     pinnedComment: {
       visible: onAir,

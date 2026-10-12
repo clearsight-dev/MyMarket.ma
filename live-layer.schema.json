@@ -27973,6 +27973,160 @@
   },
   {
     "type": "tile",
+    "category": "basic",
+    "id": "live.tile5.reactions.basic",
+    "label": "Reactions",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile5.reaction1Emoji",
+        "label": "Reaction 1: Emoji (empty: no reaction 1)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction1PictureUrl",
+        "label": "Reaction 1: Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction2Emoji",
+        "label": "Reaction 2: Emoji (empty: no reaction 2)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction2PictureUrl",
+        "label": "Reaction 2: Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction3Emoji",
+        "label": "Reaction 3: Emoji (empty: no reaction 3)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction3PictureUrl",
+        "label": "Reaction 3: Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction4Emoji",
+        "label": "Reaction 4: Emoji (empty: no reaction 4)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction4PictureUrl",
+        "label": "Reaction 4: Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction5Emoji",
+        "label": "Reaction 5: Emoji (empty: no reaction 5)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction5PictureUrl",
+        "label": "Reaction 5: Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction6Emoji",
+        "label": "Reaction 6: Emoji (empty: no reaction 6)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.reaction6PictureUrl",
+        "label": "Reaction 6: Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "live.tile5.reactions.settings",
+    "label": "Reactions",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile5.reaction1Label",
+        "label": "Reaction 1: Name for Screen Readers (empty: the emoji)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "live.tile5.reaction2Label",
+        "label": "Reaction 2: Name for Screen Readers (empty: the emoji)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "live.tile5.reaction3Label",
+        "label": "Reaction 3: Name for Screen Readers (empty: the emoji)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "live.tile5.reaction4Label",
+        "label": "Reaction 4: Name for Screen Readers (empty: the emoji)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "live.tile5.reaction5Label",
+        "label": "Reaction 5: Name for Screen Readers (empty: the emoji)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "live.tile5.reaction6Label",
+        "label": "Reaction 6: Name for Screen Readers (empty: the emoji)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "settings",
     "id": "live.tile5.a11y.settings",
     "label": "Screen Reader Labels",

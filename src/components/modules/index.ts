@@ -38,8 +38,8 @@ export { default as LivePinnedComment01, type LivePinnedComment01Props } from ".
 export { default as LivePlayer01, type LivePlayer01Props, type LivePlayerStatus } from "./LivePlayer01";
 export { default as LivePollButton01, type LivePollButton01Props } from "./LivePollButton01";
 export { default as LiveProductCard01, type LiveAuctionRound, type LiveFeaturedProduct, type LiveProductCard01Props } from "./LiveProductCard01";
-export { default as LiveReactionButton01, type LiveReactionButton01Props, type LiveReactionChoice } from "./LiveReactionButton01";
-export { default as LiveReactions01, type LiveReactions01Props } from "./LiveReactions01";
+export { default as LiveReactionButton01, reactionChoicesOf, type LiveReactionButton01Props, type LiveReactionChoice } from "./LiveReactionButton01";
+export { default as LiveReactions01, type LiveReactionEmoji, type LiveReactions01Props } from "./LiveReactions01";
 export {
   default as LiveSalesRail01,
   type LiveSalesLive,
