@@ -7,6 +7,37 @@ scrolled grids, and switches that ran the replaced libraries in the same build. 
 removed on 2026-10-03** (Head of Engineering: "remove perf files"); it is in git at commit `fd2d649`
 (`perf/` and `src/core/perf/`) if a decision needs measuring again.
 
+## performant-image 0.2.1: new source in the same native view, 2026-10-11
+
+The change: the image's `key` holds only the retry count, so a recycled grid cell gives its TurboImage
+a new `source` instead of a new native view (the old one's load is cancelled, not left to finish after
+its view is gone, the likely cause of the Nuke SIGSEGVs), and iOS sends the load event only when
+someone listens (`onLoad`, or after a failure). Asked first (Head of Engineering): "WIll this hurt perf
+at all?"
+
+How: one local Release build of `com.clearsight.amore.v2` (dev channel, so no analytics, no OTA
+waiting) built twice, identical but for the SDK in `node_modules` (0.2.0 published / 0.2.1 local). iPhone
+14, iOS 26.6. Each run opens `collections/all` (two-column FlashList, a photo strip per card) and Maestro
+flings 12 down and 12 up, twice (48 flings, ~3 min). One unmeasured warm-up run first fills the image
+disk cache; then before, after, before, after. xctrace recorded 165 s from the first fling:
+`--template "Activity Monitor" --instrument Hitches`, attached to the app (pair 1) or all processes
+filtered to the app's pid (pair 2; see the platform doc's xctrace notes). Hitches: Instruments' own
+(every one here was a single 16.7 ms frame). Late frames: frame lifetimes over 34 ms. Memory: physical
+footprint, sampled each second.
+
+| Run | Hitches | Hitch ms/s | Late frames | Memory mean / peak | CPU mean |
+| --- | --- | --- | --- | --- | --- |
+| before 1 (0.2.0) | 30 | 3.03 | 0.89% | 378 / 396 MB | 37.0% |
+| after 1 (0.2.1) | 25 | 2.53 | 0.66% | 380 / 397 MB | 37.5% |
+| before 2 (0.2.0) | 27 | 2.73 | 0.76% | 379 / 398 MB | 37.1% |
+| after 2 (0.2.1) | 27 | 2.73 | 0.72% | 375 / 392 MB | 36.9% |
+
+Result: no cost. Hitches 28.5 → 26 a run and late frames 0.83% → 0.69% on average, memory and CPU the
+same; the differences are within run-to-run spread. No crash in either build: the phone's crash logs
+(`devicectl device info files --domain-type systemCrashLogs`) have none for the app that day, over 12
+completed fling runs (8 on 0.2.0, 4 on 0.2.1; 576 flings). Android was not measured: amore-v2 has no local Android project, and the emulator's
+app is the production-signed 13.0.2.
+
 Product page marks, ms from the tap:
 
 | Mark | Meaning |
