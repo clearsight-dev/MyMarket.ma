@@ -1,21 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
+import { formatMoney, type Money, type OrderLine } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** One line of an order, ready to draw: the screen formats the money. */
-export interface OrderLineItem {
-  /** The row's key. */
-  id: string;
+/** One line as its row draws it: built by `rowOf` from sdk-shopify's `OrderLine`, the money formatted. */
+interface LineRow {
+  /** The row's key: the variant (or the title) and the line's place, as two lines can be the same variant. */
+  key: string;
   title: string;
   /** "S / Blush". Left out when empty, or when it is Shopify's placeholder, "Default Title". */
-  variantTitle?: string | null;
+  variantTitle: string;
   quantity: number;
-  imageUrl?: string | null;
-  /** One unit's price, already formatted: "$10.00", drawn as "$10.00/ea". */
-  unitPrice?: string | null;
-  /** The line's total, already formatted: "$20.00". */
+  imageUrl: string | null;
+  /** One unit's price, formatted: "$10.00", drawn as "$10.00/ea". Empty: left out. */
+  unitPrice: string;
+  /** The line's total, formatted: "$20.00". Empty: left out. */
   total: string;
 }
 
@@ -23,7 +24,12 @@ export interface OrderLineItems01Props {
   llPath?: string;
   /** The order isn't loaded yet. Nothing renders. */
   hidden?: boolean;
-  items?: TList<OrderLineItem>;
+  /**
+   * The order's lines, from sdk-shopify's `useOrder().order.lineItems` (`OrderLine`s), in the order to
+   * show them. The tile formats the money (`formatMoney`): `unitPrice` as the price of one (left out
+   * when null), `totalPrice` as the line's total.
+   */
+  lines?: TList<OrderLine>;
 
   /** `{price}` becomes one unit's price. */
   unitPriceLabel?: TText;
@@ -101,6 +107,30 @@ function cornerStyle(rounded: unknown, radius: number) {
   return { borderTopLeftRadius: top, borderTopRightRadius: top, borderBottomLeftRadius: bottom, borderBottomRightRadius: bottom };
 }
 
+/** Money as the shop writes it ("$29.00"); empty for none, or for a value that isn't money. */
+function moneyWords(money: Money | null | undefined): string {
+  if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
+  return Number.isFinite(Number(money.amount)) ? formatMoney(money) : "";
+}
+
+/** Words from the SDK, or empty for a value that isn't words. */
+const wordsOf = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** A line as its row draws it; null for one that isn't a line at all (a bad value), which is skipped. */
+function rowOf(line: OrderLine, index: number): LineRow | null {
+  if (!line || typeof line !== "object") return null;
+  const title = wordsOf(line.title);
+  return {
+    key: `${line.variantId ?? title}-${index}`,
+    title,
+    variantTitle: wordsOf(line.variantTitle),
+    quantity: Number.isFinite(line.quantity) ? line.quantity : 0,
+    imageUrl: typeof line.imageUrl === "string" && line.imageUrl ? line.imageUrl : null,
+    unitPrice: moneyWords(line.unitPrice),
+    total: moneyWords(line.totalPrice),
+  };
+}
+
 /** An already-sized Shopify URL (`photo_660x.jpg`, from the SDK's imageTransform) is used as is. */
 const SIZE_SUFFIX = /_\d*x\d*(@\dx)?(_crop_[a-z]+)?\.[a-z0-9]+(\?|$)/i;
 function sized(url: string, width: number) {
@@ -111,11 +141,12 @@ function sized(url: string, width: number) {
 /**
  * The lines of an order, in production's card: each a photo with how many on its corner, the title,
  * the variant and the price of one, and the line's total on the right. A screen reader reads each
- * line as one element. It has no scroll of its own: it sits in the order page's ScrollView.
+ * line as one element. It has no scroll of its own: it sits in the order page's ScrollView. The screen
+ * passes sdk-shopify's lines as they are; the tile formats the money (2026-10-13, "Way 1").
  */
 export default function OrderLineItems01({
   hidden = false,
-  items = [],
+  lines = [],
   unitPriceLabel,
   quantityLabel,
   showVariant = true,
@@ -134,7 +165,8 @@ export default function OrderLineItems01({
   badgeTextColor = "colors.onPrimary",
 }: OrderLineItems01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  if (hidden || items.length === 0) return null;
+  const rows = Array.isArray(lines) ? lines.map(rowOf).filter((row): row is LineRow => row !== null) : [];
+  if (hidden || rows.length === 0) return null;
 
   const card = getThemeValue(cardColor);
   const colors = {
@@ -153,22 +185,22 @@ export default function OrderLineItems01({
 
   return (
     <View style={[styles.card, spacingStyle(spacing, SPACING), { backgroundColor: card }, cornerStyle(roundedCorners, clamp(cardRadius, 0, 24, 16))]}>
-      {items.map((item) => {
-        const variant = showVariant !== false && item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? item.variantTitle : "";
-        const unitPrice = showUnitPrice !== false && item.unitPrice ? unitPriceWords.split("{price}").join(item.unitPrice) : "";
-        const quantity = quantityWords.split("{count}").join(String(item.quantity));
+      {rows.map((row) => {
+        const variant = showVariant !== false && row.variantTitle && row.variantTitle !== DEFAULT_VARIANT_TITLE ? row.variantTitle : "";
+        const unitPrice = showUnitPrice !== false && row.unitPrice ? unitPriceWords.split("{price}").join(row.unitPrice) : "";
+        const quantity = quantityWords.split("{count}").join(String(row.quantity));
         return (
           <View
-            key={item.id}
+            key={row.key}
             accessible
-            accessibilityLabel={[item.title, variant, quantity, unitPrice, item.total].filter(Boolean).join(", ")}
+            accessibilityLabel={[row.title, variant, quantity, unitPrice, row.total].filter(Boolean).join(", ")}
             style={styles.row}
           >
             {/* Not clipped, so the badge can sit over the photo's corner; only the photo is rounded. */}
             <View style={{ width: size, height: size }}>
               <View style={[styles.photo, { backgroundColor: colors.photoBackground, borderRadius: photoRadius }]}>
-                {item.imageUrl ? (
-                  <Image source={{ uri: sized(item.imageUrl, size * 3) }} style={styles.fill} resizeMode="cover" transition={0} />
+                {row.imageUrl ? (
+                  <Image source={{ uri: sized(row.imageUrl, size * 3) }} style={styles.fill} resizeMode="cover" transition={0} />
                 ) : (
                   <View style={styles.placeholder}>
                     <Ionicons name="image-outline" size={22} color={colors.placeholder} />
@@ -178,13 +210,13 @@ export default function OrderLineItems01({
               {/* Ringed in the card's colour, so it reads as sitting on top of the photo. */}
               <View style={[styles.badge, { backgroundColor: colors.badge, borderColor: card }]}>
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10.5, weight: "600" })]}>
-                  {item.quantity}
+                  {row.quantity}
                 </Text>
               </View>
             </View>
             <View style={styles.words}>
               <Text allowFontScaling={fontScaling} style={[{ color: colors.title }, text("body", { size: 14 }, titleTypography)]}>
-                {item.title}
+                {row.title}
               </Text>
               {variant ? (
                 <Text allowFontScaling={fontScaling} style={[styles.detail, { color: colors.details }, text("body", { size: 12.25 })]}>{variant}</Text>
@@ -193,8 +225,8 @@ export default function OrderLineItems01({
                 <Text allowFontScaling={fontScaling} style={[styles.detail, { color: colors.details }, text("body", { size: 12.25 })]}>{unitPrice}</Text>
               ) : null}
             </View>
-            {item.total ? (
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.total }, text("body", { size: 14 })]}>{item.total}</Text>
+            {row.total ? (
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.total }, text("body", { size: 14 })]}>{row.total}</Text>
             ) : null}
           </View>
         );

@@ -1,4 +1,5 @@
-import { useRoute, type RouteProp } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -13,8 +14,9 @@ import {
   type CartSummaryBar01Props,
   type EmptyState01Props,
 } from "@/components/modules";
-import { useCartPage } from "@/core/hooks/useCartPage";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useLL, useLLGroup, useTheme } from "@/core/providers";
+import { captureError } from "@/core/utils/log";
+import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 
 // Live Layer defaults, one per tile instance (`cartItems.tile<N>`).
 // Amore's empty cart: the icon in its circle, a title and a line, a rounded button (2026-10-05).
@@ -38,29 +40,90 @@ const SUMMARY: Partial<CartSummaryBar01Props> = {};
 type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
 
 /**
- * The Cart tab: the lines (the scroller), with the order note under the last one; store credit and the
- * summary bar pinned below. `useCartPage` wires it; `expired` (from checkout's expired-hold check)
- * opens the bar's "Expired items in your cart".
+ * The Cart tab: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
+ * straight to the tiles, which take the SDK's types and format them ("Way 1", decided 2026-10-13, Head
+ * of Engineering). The cart's rules (oldest-first lines, + on a reserved line adding a line of its own,
+ * prizes, pre-orders, the summary's figures, the reservation re-reads, checkout's checks and its events)
+ * are the SDK's, with Cart Hold's and live selling's cart extensions (src/core/cartExtensions.ts,
+ * App.tsx); so is store credit (Tile Credit: the balance read again each visit, a pre-order line
+ * blocking it, the amount it opens with, its words and toasts, `settings.alerts.storeCredit`). Cart
+ * Assist syncs on each visit by itself (sdk-apptile-cart-sync 0.7's `cart:viewed`). Here: the Live
+ * Layer and the routes (`checkoutRoutes`).
  */
 export default function CartItems() {
-  const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { expired } = useRoute<CartItemsRoute>().params ?? {};
-  const page = useCartPage({ expired });
+  const insets = useSafeAreaInsets();
+  const { theme } = useTheme();
+
+  const cart = useCartPage({
+    // Shopify lists the newest line first; the Cart shows the oldest first, so a line added here lands at
+    // the bottom and the list stays where the shopper is (decided 2026-10-09, Head of Engineering).
+    lineOrder: "oldestFirst",
+    appDiscountCode: useLL<string>(["settings", "cart", "appDiscountCode"]),
+    onError: captureError,
+  });
+  // viewCart (and Cart Assist's sync) on every visit.
+  useFocusEffect(cart.viewed);
+  const credit = useCartStoreCredit();
+  // The balance read again on every visit (old Amore's ENG-610).
+  useFocusEffect(credit.viewed);
+  const checkout = useCheckout(checkoutRoutes(nav));
+
   const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
   const lines = useLLGroup(["cartItems", "tile2"], LINES);
   const note = useLLGroup(["cartItems", "tile3"], NOTE);
   const storeCredit = useLLGroup(["cartItems", "tile4"], STORE_CREDIT);
   const summary = useLLGroup(["cartItems", "tile5"], SUMMARY);
+  const hasLines = cart.lines.length > 0;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <EmptyState01 llPath="cartItems.tile1" {...empty} {...page.empty} />
-      <CartLineList01 llPath="cartItems.tile2" {...lines} {...page.lines}>
-        <CartOrderNote01 llPath="cartItems.tile3" {...note} {...page.note} />
+      <EmptyState01
+        llPath="cartItems.tile1"
+        {...empty}
+        visible={cart.status === "empty"}
+        onAction={() => nav.navigate("Tabs", { screen: "Home" })}
+      />
+      <CartLineList01
+        llPath="cartItems.tile2"
+        {...lines}
+        lines={cart.lines}
+        loading={cart.status === "loading"}
+        hidden={cart.status === "empty"}
+        scrollToLineId={cart.justAddedLineId}
+        onIncrease={cart.increase}
+        onDecrease={cart.decrease}
+        onRemove={cart.remove}
+        onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+      >
+        <CartOrderNote01 llPath="cartItems.tile3" {...note} hidden={!hasLines} note={cart.note.value} onSave={cart.note.save} />
       </CartLineList01>
-      <CartStoreCredit01 llPath="cartItems.tile4" {...storeCredit} {...page.storeCredit} />
-      <CartSummaryBar01 llPath="cartItems.tile5" {...summary} {...page.summary} bottomInset={insets.bottom} />
+      <CartStoreCredit01
+        llPath="cartItems.tile4"
+        {...storeCredit}
+        hidden={!hasLines}
+        status={credit.status}
+        balance={credit.balance}
+        applied={credit.applied}
+        errorText={credit.errorMessage}
+        disabledNote={credit.blockedMessage}
+        suggestedAmount={credit.suggestedAmount}
+        onApply={credit.apply}
+        onRemove={credit.remove}
+      />
+      <CartSummaryBar01
+        llPath="cartItems.tile5"
+        {...summary}
+        hidden={!hasLines}
+        amounts={cart.amounts}
+        checkingOut={cart.checkout.starting}
+        checkoutDisabled={!hasLines}
+        onCheckout={() => void checkout.follow(cart.checkout.start())}
+        expiredVisible={!!expired}
+        onCloseExpired={() => nav.setParams({ expired: undefined })}
+        bottomInset={insets.bottom}
+      />
     </View>
   );
 }

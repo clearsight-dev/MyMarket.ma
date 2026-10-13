@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { backdrop, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import ProductPageBottomBar01 from "./index";
+
+/** The line just added in the sheet: its photo first, then its title and price. */
+const addedLine = () => screen.getByText("Linen Shirt Dress").parent?.parent;
 
 /** The sheet's window, which Android's back button reaches: the Modal holding the heading. */
 function sheetWindow() {
@@ -255,6 +258,25 @@ describe("ProductPageBottomBar01, the Success! sheet", () => {
     expect(backdrop("Close")).toBeEmptyElement();
   });
 
+  test("shows the bar's price for the line just added", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} />);
+    expect(within(sheetWindow()).getByText("$58.00")).toBeOnTheScreen();
+  });
+
+  test("asks Shopify for the photo at the thumbnail's size, 288 px", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} />);
+    expect(addedLine()?.children[0]).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/dress_288x.jpg" });
+    // A file without a size in its name is asked for by width.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheetPlainPhoto} />);
+    expect(addedLine()?.children[0]).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/dress.jpg?v=1712345678&width=288" });
+  });
+
+  test("without a photo, a plain box holds its place", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheetWithoutPhoto} />);
+    expect(addedLine()?.children[0]).not.toHaveProp("source");
+    expect(addedLine()?.children[0]).toHaveStyle({ width: 96, height: 96 });
+  });
+
   test("while checkout opens, both buttons wait", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.checkingOut} />);
     expect(screen.getByRole("button", { name: "Proceed to Checkout" })).toBeBusy();
@@ -336,6 +358,13 @@ test("ProductPageBottomBar01 still draws when a bad publish sends words and out-
   await renderTile(<ProductPageBottomBar01 {...fixtures.badLiveLayerValues} />);
   expect(screen.getByRole("button", { name: "Add to Cart" })).toBeOnTheScreen();
   expect(screen.getByRole("header", { name: "Success!" })).toBeOnTheScreen();
+});
+
+test("ProductPageBottomBar01: a price that can't be read shows nothing, and a photo that isn't an address a plain box", async () => {
+  await renderTile(<ProductPageBottomBar01 {...fixtures.unreadableValues} />);
+  expect(screen.queryByText(/\$|free|72/)).not.toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Add to Cart" })).toBeOnTheScreen();
+  expect(addedLine()?.children[0]).not.toHaveProp("source");
 });
 
 describe("ProductPageBottomBar01, a filled button", () => {

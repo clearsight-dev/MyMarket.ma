@@ -8,12 +8,13 @@ import {
   useLiveShow,
   type LiveStream,
 } from "@tiledev/sdk-apptile-live-selling";
-import { formatMoney, productShareUrl, useWishlist, type Product } from "@tiledev/sdk-shopify";
+import { formatMoney, productShareUrl, useQuickAdd, useWishlist, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useMemo } from "react";
 import { Platform, Share } from "react-native";
 import type { LiveCartChip, LiveFeaturedProduct, LiveSoldChip } from "@/components/modules";
+import { useAnalytics } from "@/core/providers";
 import { isAuctioned } from "@/core/utils/auction";
-import { useQuickAdd, variantPageParams, type ShowCredit } from "./useQuickAdd";
+import { quickAddRoutes, variantPageParams, type ShowCredit } from "@/navigation/variantPage";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
 
@@ -124,7 +125,8 @@ export function useLiveShop() {
 
   // ─── Buying ────────────────────────────────────────────────────────────────────────────────────
   const creditFor = useCallback((product: Product) => liveShowCredit(show, lotNumbers[product.id] ?? null), [show, lotNumbers]);
-  const quickAdd = useQuickAdd(creditFor);
+  const analytics = useAnalytics();
+  const quickAdd = useQuickAdd(quickAddRoutes(nav, { credit: creditFor, track: analytics.track }));
   const openVariantPage = useCallback(
     (product: Product) => nav.navigate("VariantSelector", variantPageParams(product, creditFor(product))),
     [nav, creditFor],
@@ -199,7 +201,7 @@ export function useLiveShop() {
       auctionProductIds,
       onPressProduct: openProduct,
       onToggleFavorite: (product: Product) => void wishlist.toggle(product),
-      onQuickAdd: quickAdd.onQuickAdd,
+      onQuickAdd: quickAdd.add,
       addingProductIds: quickAdd.addingProductIds,
     },
     soldChips: { visible: !hidden, chips: soldChips },

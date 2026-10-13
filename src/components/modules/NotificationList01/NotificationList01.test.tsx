@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { AccessibilityInfo, StyleSheet, type RefreshControlProps } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { fixtures, notifications } from "./fixtures";
 import NotificationList01 from "./index";
 
 /** What a screen reader says for each row of the default list: title, text and how long ago. */
@@ -74,26 +74,55 @@ describe("NotificationList01", () => {
     expect(insideSeparator(DISCOUNT_CODE)).toHaveStyle({ borderBottomWidth: 0 });
   });
 
-  test("a notification that can open is a button that tells the screen which one was tapped", async () => {
-    const onPressItem = jest.fn();
+  test("a notification that can open is a button that hands the screen the notification tapped", async () => {
+    const onOpen = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<NotificationList01 {...fixtures.sent} onPressItem={onPressItem} />);
+    await renderTile(<NotificationList01 {...fixtures.sent} onOpen={onOpen} />);
     expect(screen.getAllByRole("button")).toHaveLength(2);
     await user.press(screen.getByRole("button", { name: LIVE_SHOW }));
     await user.press(screen.getByRole("button", { name: NEW_ARRIVALS }));
-    expect(onPressItem).toHaveBeenNthCalledWith(1, "sent-301");
-    expect(onPressItem).toHaveBeenNthCalledWith(2, "sent-302");
+    expect(onOpen).toHaveBeenNthCalledWith(1, notifications.liveShow);
+    expect(onOpen).toHaveBeenNthCalledWith(2, notifications.newArrival);
   });
 
   test("a notification that can't open isn't a button, and a tap does nothing; a screen reader still reads it as one", async () => {
-    const onPressItem = jest.fn();
+    const onOpen = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<NotificationList01 {...fixtures.sent} onPressItem={onPressItem} />);
+    await renderTile(<NotificationList01 {...fixtures.sent} onOpen={onOpen} />);
     expect(screen.queryByRole("button", { name: DISCOUNT_CODE })).not.toBeOnTheScreen();
     expect(row(DISCOUNT_CODE)).not.toHaveProp("accessibilityRole");
     expect(row(DISCOUNT_CODE)).toHaveProp("accessible", true);
     await user.press(screen.getByText("Code: FALL"));
-    expect(onPressItem).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  test("asks the screen which notifications open; without its answer, or with a bad one, none does", async () => {
+    const canOpen = jest.fn((notification: { link: string | null }) => notification.link !== null);
+    await renderTile(<NotificationList01 {...fixtures.sent} canOpen={canOpen} />);
+    expect(canOpen).toHaveBeenCalledWith(notifications.discountCode);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    const onOpen = jest.fn();
+    const user = userEvent.setup();
+    for (const props of [fixtures.sentWithoutCanOpen, fixtures.badCanOpen]) {
+      await renderTile(<NotificationList01 {...props} onOpen={onOpen} />);
+      expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+      expect(row(LIVE_SHOW)).toHaveProp("accessible", true);
+      await user.press(screen.getByText("Thursday Live Show"));
+    }
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  test("a bad feed still draws: a notification that isn't one, or has no id or words, is skipped; an image or date that isn't words is left out", async () => {
+    await renderTile(<NotificationList01 {...fixtures.badNotifications} />);
+    expect(allOfType("Text").map((text) => text.props.children)).toEqual([
+      "Don't forget: 20% off",
+      "Code: FALL",
+      "Thursday Live Show",
+      "Live Show for Thursday at 6pm CT",
+      "18 hours ago",
+    ]);
+    expect(imageIn("Don't forget: 20% off, Code: FALL")).toBeUndefined();
+    expect(screen.getByRole("button", { name: LIVE_SHOW })).toBeOnTheScreen();
   });
 
   test("says how long ago each was sent, in production's words", async () => {
@@ -121,9 +150,9 @@ describe("NotificationList01", () => {
   });
 
   test("draws a row with only a title or only text, skips one with neither, and leaves out a date it can't read", async () => {
-    const onPressItem = jest.fn();
+    const onOpen = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<NotificationList01 {...fixtures.partlyEmpty} onPressItem={onPressItem} />);
+    await renderTile(<NotificationList01 {...fixtures.partlyEmpty} onOpen={onOpen} />);
     expect(screen.getByRole("button", { name: "Only a title, 2 hours ago" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Only some text, 3 hours ago" })).toBeOnTheScreen();
     expect(screen.queryByText("4 hours ago")).not.toBeOnTheScreen();
@@ -131,7 +160,7 @@ describe("NotificationList01", () => {
     expect(row("No link, Nothing to open, 5 hours ago")).toBeOnTheScreen();
     expect(screen.getAllByRole("button")).toHaveLength(2);
     await user.press(screen.getByText("Nothing to open"));
-    expect(onPressItem).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
     expect(insideSeparator("No link, Nothing to open, 5 hours ago")).toHaveStyle({ borderBottomWidth: 0 });
   });
 

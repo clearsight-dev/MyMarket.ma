@@ -201,4 +201,21 @@ describe("LiveNowCard01", () => {
     expect(screen.queryByTestId("icon:shopping-outline")).not.toBeOnTheScreen();
     expect(screen.queryByText(/NaN/)).not.toBeOnTheScreen();
   });
+
+  test("the viewer pill appears once the session's count is known, beside the show's own products", async () => {
+    const { rerender } = await renderTile(<LiveNowCard01 {...fixtures.noViewerCount} />);
+    expect(screen.queryByTestId("icon:people-outline")).not.toBeOnTheScreen();
+    await rerender(<LiveNowCard01 {...fixtures.noViewerCount} viewerCount={37} />);
+    expect(screen.getByText("37")).toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Sunday Restock, 37 watching, 1 Product, 1 hour ago");
+  });
+
+  test("a show whose fields aren't the right shape still draws: the fallback title, no poster, time, AUCTION or viewers", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.badShowFields} />);
+    expect(screen.getByText("Live now")).toBeOnTheScreen();
+    expect(allOfType("Image")).toHaveLength(0);
+    for (const gone of ["AUCTION", "-5"]) expect(screen.queryByText(gone)).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:people-outline")).not.toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Live now, 8 Products");
+  });
 });

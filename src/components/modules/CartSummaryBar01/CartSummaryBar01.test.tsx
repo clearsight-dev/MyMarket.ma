@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { amountsOf, figures, fixtures } from "./fixtures";
 import CartSummaryBar01 from "./index";
 
 const { colors } = THEME;
@@ -279,7 +279,7 @@ describe("CartSummaryBar01", () => {
     expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toBeOnTheScreen();
     expect(dialog().getByText(EXPIRED_MESSAGE)).toBeOnTheScreen();
     expect(dialog().getByRole("button", { name: "Got it" })).toBeOnTheScreen();
-    await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} credit="$1.00" discountCodes={[]} checkingOut />);
+    await renderTile(<CartSummaryBar01 {...fixtures.wordsCleared} amounts={amountsOf({ ...figures.wordsCleared, credit: "$1.00", discountCodes: [] })} checkingOut />);
     expect(screen.getByText("Discount")).toBeOnTheScreen();
     expect(screen.getByText("Store Credit")).toBeOnTheScreen();
     expect(screen.getByRole("progressbar", { name: "Opening checkout" })).toBeOnTheScreen();

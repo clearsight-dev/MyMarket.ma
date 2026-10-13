@@ -5,7 +5,7 @@ import { AccessibilityInfo, StyleSheet, type RefreshControlProps } from "react-n
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { entry, fixtures, onDay, usd } from "./fixtures";
 import StoreCreditLedger01 from "./index";
 
 /** What a screen reader says for each line of the default list: words, date, order, signed amount. */
@@ -102,6 +102,21 @@ describe("StoreCreditLedger01", () => {
     expect(screen.getByTestId("icon:arrow-up-outline")).toBeOnTheScreen();
   });
 
+  test("a time that can't be read shows no day and starts no month, never \"Invalid Date\"; money that isn't money is left out; an entry that isn't one is skipped", async () => {
+    await renderTile(<StoreCreditLedger01 {...fixtures.unreadable} />);
+    expect(line("Welcome bonus, +$5.00")).toBeOnTheScreen();
+    expect(allOfType("Text", line("Welcome bonus, +$5.00"))).toHaveLength(2);
+    expect(line("Applied to an order, Oct 2")).toBeOnTheScreen();
+    // Only the readable line's month gets a heading.
+    expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["October 2026"]);
+    expect(screen.queryByText(/Invalid|NaN|some/)).not.toBeOnTheScreen();
+  });
+
+  test("the amount is written the shop's way, grouped as it groups it", async () => {
+    await renderTile(<StoreCreditLedger01 {...fixtures.bigAmount} />);
+    expect(screen.getByText("+$1,500.00")).toBeOnTheScreen();
+  });
+
   test("the PM's words replace the defaults, and the order's number goes where {name} is", async () => {
     await renderTile(<StoreCreditLedger01 {...fixtures.relabelled} />);
     expect(line("Thanks for joining, Oct 5, +$5.00")).toBeOnTheScreen();
@@ -113,7 +128,7 @@ describe("StoreCreditLedger01", () => {
   test("a PM who empties the words gets the defaults back, so no line loses its name", async () => {
     await renderTile(<StoreCreditLedger01 {...fixtures.wordsCleared} />);
     for (const label of ["Welcome bonus", "Credit from the team", "Refunded", "Redeemed"]) expect(screen.getByText(label)).toBeOnTheScreen();
-    await renderTile(<StoreCreditLedger01 entries={[{ id: "x", kind: "spent", isCredit: false, amount: "$1.00", date: "Oct 1", month: "October 2026", orderName: "#7" }]} orderLabel="" />);
+    await renderTile(<StoreCreditLedger01 entries={[entry("x", "spent", false, usd("1.00"), onDay(2026, 10, 1), { orderName: "#7" })]} orderLabel="" />);
     expect(screen.getByText("Oct 1 · Order #7")).toBeOnTheScreen();
   });
 

@@ -1,17 +1,10 @@
-import type { Filter } from "@tiledev/sdk-shopify";
+import { WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER, type Filter } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { FilterSheet } from "./FilterSheet";
 import { appliedFiltersOf, GridToolbar } from "./GridToolbar";
-
-/**
- * The Status filter's two values, as the screen reads them back: Shopify's filter-input shape (a JSON
- * string), so the filter sheet and the chips treat them as any other filter.
- */
-export const WAITLIST_READY_FILTER = JSON.stringify({ waitlistStatus: "ready" });
-export const WAITLIST_WAITING_FILTER = JSON.stringify({ waitlistStatus: "waiting" });
 
 export interface WaitlistHeader01Props {
   llPath?: string;
@@ -25,18 +18,16 @@ export interface WaitlistHeader01Props {
   /** The lowest and highest price on the waitlist: the price filter's range. None while unknown. */
   lowestPrice?: number | null;
   highestPrice?: number | null;
-  /** The filters applied, in the filter sheet's input shape. Each is a chip under the button. */
+  /**
+   * The filters applied, in the filter sheet's input shape (`useWaitlistPage().selectedFilters`): the
+   * Status values are sdk-shopify's `WAITLIST_READY_FILTER` and `WAITLIST_WAITING_FILTER`. Each is a
+   * chip under the button. The filter button opens the sheet, part of this tile (§6.2 rule 13).
+   */
   selectedFilters?: string[];
-  /** The filter button: the screen opens the filter sheet (`filterSheetVisible`). */
-  onPressFilter?: () => void;
-  /** The filter sheet, part of this tile (§6.2 rule 13). The screen decides when it is open. */
-  filterSheetVisible?: boolean;
-  /** Apply: every pick, the price range included. */
+  /** The filter sheet's Apply: every pick, the price range included. The sheet closes after it. */
   onApplyFilters?: (selected: string[]) => void;
   /** A chip's ✕: take that one filter off. */
   onRemoveFilter?: (input: string) => void;
-  /** The sheet's close button, a tap on its backdrop, or Android's back button. */
-  onCloseFilterSheet?: () => void;
 
   showFilter?: TBoolean;
   /** "5 items" at the bar's right; "2 of 5" while filters are applied. */
@@ -154,9 +145,10 @@ const countOf = (value: unknown) => (typeof value === "number" && Number.isFinit
  * Above the Waitlist's grid (decided 2026-10-08, Head of Engineering, "C6": "a filter tab which has
  * these filters and with price filter doing it in local"): the Filter button, how many sizes show, and
  * a chip for each filter applied; the button opens the collection pages' filter sheet with two
- * sections, Status (Ready for you, Waiting) and Price. The screen filters the waitlist on the phone;
- * this tile only draws. Its filters take Shopify's filter shape, so the sheet and the chips are the
- * collection header's own (GridToolbar.tsx and FilterSheet.tsx, byte-identical copies).
+ * sections, Status (Ready for you, Waiting) and Price, and the tile opens and closes it itself. The
+ * screen filters the waitlist on the phone (sdk-shopify's `useWaitlistPage`); this tile only draws.
+ * Its filters take Shopify's filter shape, so the sheet and the chips are the collection header's own
+ * (GridToolbar.tsx and FilterSheet.tsx, byte-identical copies).
  */
 export default function WaitlistHeader01({
   count = 0,
@@ -166,11 +158,8 @@ export default function WaitlistHeader01({
   lowestPrice = null,
   highestPrice = null,
   selectedFilters = [],
-  onPressFilter,
-  filterSheetVisible = false,
   onApplyFilters,
   onRemoveFilter,
-  onCloseFilterSheet,
   showFilter = true,
   showCount = true,
   showAppliedFilters = true,
@@ -212,11 +201,14 @@ export default function WaitlistHeader01({
 }: WaitlistHeader01Props) {
   const { getThemeValue } = useTheme();
 
-  // The sheet mounts the first time it opens, so it costs the header's first frame nothing.
-  const [filterSheetMounted, setFilterSheetMounted] = useState(filterSheetVisible);
-  useEffect(() => {
-    if (filterSheetVisible) setFilterSheetMounted(true);
-  }, [filterSheetVisible]);
+  // The sheet mounts the first time the filter button opens it, so it costs the header's first frame
+  // nothing, and stays mounted after, so it slides away when it closes.
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [filterSheetMounted, setFilterSheetMounted] = useState(false);
+  const openFilterSheet = () => {
+    setFilterSheetMounted(true);
+    setFilterSheetOpen(true);
+  };
 
   // Words a PM emptied fall back to the default.
   const statusWords = statusFilterLabel || DEFAULTS.statusFilterLabel;
@@ -261,7 +253,7 @@ export default function WaitlistHeader01({
 
   const filterSheet = filterSheetMounted ? (
     <FilterSheet
-      visible={filterSheetVisible}
+      visible={filterSheetOpen}
       filters={filters}
       selected={selectedFilters}
       title={filterSheetTitle || DEFAULTS.filterSheetTitle}
@@ -282,8 +274,11 @@ export default function WaitlistHeader01({
       accentColor={filterSheetAccentColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
-      onApply={onApplyFilters}
-      onClose={onCloseFilterSheet}
+      onApply={(selected) => {
+        onApplyFilters?.(selected);
+        setFilterSheetOpen(false);
+      }}
+      onClose={() => setFilterSheetOpen(false)}
     />
   ) : null;
 
@@ -312,7 +307,7 @@ export default function WaitlistHeader01({
           sortLabel=""
           filterLabel={filterLabel || DEFAULTS.filterLabel}
           filterAppliedAccessibilityLabel={filtersAppliedLabel || DEFAULTS.filtersAppliedLabel}
-          onPressFilter={onPressFilter}
+          onPressFilter={openFilterSheet}
           columns="2"
           layoutSwitchLabel=""
           oneColumnLabel=""

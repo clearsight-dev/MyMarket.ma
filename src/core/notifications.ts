@@ -14,8 +14,13 @@ export const useUnreadNotificationCount: typeof NotificationSdk.useUnreadNotific
   typeof NotificationSdk.useUnreadNotificationCount === "function" ? NotificationSdk.useUnreadNotificationCount : noBadge;
 
 /**
- * The push switch and the sent-notification history (sdk-tile-notification 0.4): the Notifications
- * settings screen, Account's pill and the NotificationHistory screen. On web the push hook reports
+ * The push switch and the sent-notification history (sdk-tile-notification 0.4; the history page's model,
+ * 0.5): the Notifications settings screen, Account's pill and the NotificationHistory screen. On web the push hook reports
  * nothing (`permission: null`), and the history reads the store's file as on a phone.
  */
-export { useNotificationHistory, usePushNotifications, type SentNotification } from "@tiledev/sdk-tile-notification";
+export {
+  useNotificationHistory,
+  useNotificationHistoryPage,
+  usePushNotifications,
+  type SentNotification,
+} from "@tiledev/sdk-tile-notification";

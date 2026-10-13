@@ -1,3 +1,5 @@
+import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { useCheckout, useWaitlistPage, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -13,8 +15,10 @@ import {
 import { APP_NAME } from "@/config";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useStoreHeader } from "@/core/hooks/useStoreHeader";
-import { useWaitlistPage } from "@/core/hooks/useWaitlistPage";
 import { useLLGroup, useTheme } from "@/core/providers";
+import { isAuctioned } from "@/core/utils/auction";
+import { checkoutRoutes } from "@/navigation/checkoutRoutes";
+import { openProductPage } from "@/navigation/productPage";
 
 // Live Layer defaults, one per tile instance (`waitlist.tile<N>`).
 // Amore's Waitlist header has the search button, as the other tabs' (2026-10-05).
@@ -33,15 +37,28 @@ const EMPTY: EmptyState01Props = {
 /**
  * The Waitlist tab: every size the shopper is waiting on, the ones ready to buy first, each card
  * flagged with where it stands (pre-order it, add it now it's back, or wait), with a filter for Status
- * and Price; the empty state when there are none. Wiring is `useWaitlistPage`; the list is sdk-shopify's waitlist. A card's add opens the grid's
- * own "Success!" sheet; waitlist.tile5 was that sheet as a tile of its own until 2026-10-04 (§6.2 rule
- * 13), and its number isn't reused.
+ * and Price; the empty state when there are none. A card's add opens the grid's own "Success!" sheet;
+ * waitlist.tile5 was that sheet as a tile of its own until 2026-10-04 (§6.2 rule 13), and its number
+ * isn't reused.
+ *
+ * sdk-shopify's `useWaitlistPage` (0.15, "Way 1"): kept on the device with each size's details, so the
+ * tab draws offline (photos prefetched: the grid's `prefetchPhotos`); every visit fetches stock again,
+ * with the stored cards on screen meanwhile (production blanked the tab, B13). A card's footer is the
+ * product page's rule (`waitlistActionFor`), with the product page's auction rule (`isAuctioned`: "Being
+ * auctioned", no button). Only an add that landed opens "Success!" (B5). The photo opens the product
+ * with its video playing (B12). Ready first, then the Status and Price filters, on the phone (C6,
+ * 2026-10-08). Remove takes a size off at once.
  */
 export default function Waitlist() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
   const storeHeader = useStoreHeader();
-  const waitlistPage = useWaitlistPage();
+  const waitlist = useWaitlistPage({ isBlocked: isAuctioned });
+  useFocusEffect(waitlist.viewed);
+  const wishlist = useWishlist();
+  // "Success!"'s Checkout: the sheet closes once the shopper is on their way.
+  const checkout = useCheckout(checkoutRoutes(nav, waitlist.dismissAdded));
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
@@ -54,10 +71,48 @@ export default function Waitlist() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <StoreHeader01 llPath="waitlist.tile1" {...header} {...storeHeader} />
-      <EmptyState01 llPath="waitlist.tile4" {...empty} {...waitlistPage.empty} />
+      <EmptyState01
+        llPath="waitlist.tile4"
+        {...empty}
+        visible={waitlist.status === "empty"}
+        onAction={() => nav.navigate("Tabs", { screen: "Home" })}
+      />
       {/* The grid is the scroller (FlashList); the filter bar scrolls above it as its child. */}
-      <WaitlistGrid01 llPath="waitlist.tile2" {...grid} {...waitlistPage.grid} bottomInset={insets.bottom}>
-        <WaitlistHeader01 llPath="waitlist.tile6" {...filters} {...waitlistPage.header} />
+      <WaitlistGrid01
+        llPath="waitlist.tile2"
+        {...grid}
+        hidden={waitlist.status === "empty"}
+        items={waitlist.items}
+        favoriteIds={wishlist.ids}
+        loading={waitlist.status === "loading"}
+        error={waitlist.status === "failed"}
+        noMatch={waitlist.noMatch}
+        onRetry={waitlist.retry}
+        prefetchPhotos
+        onPressItem={(item, { playVideo }) => openProductPage(nav, item.variant.product.handle, { playVideo })}
+        onToggleFavorite={(item) => void wishlist.toggle(item.variant.product.id)}
+        onRemove={(item) => waitlist.remove(item.id)}
+        onPreorder={(item) => waitlist.preorder(item.id)}
+        onAddToCart={(item) => waitlist.addToCart(item.id)}
+        addedVariant={waitlist.justAdded}
+        checkingOut={checkout.preparing}
+        onCloseSheet={waitlist.dismissAdded}
+        onCheckout={() => void checkout.start()}
+        bottomInset={insets.bottom}
+      >
+        <WaitlistHeader01
+          llPath="waitlist.tile6"
+          {...filters}
+          count={waitlist.allItems.length}
+          shownCount={waitlist.items.length}
+          readyCount={waitlist.readyCount}
+          waitingCount={waitlist.waitingCount}
+          lowestPrice={waitlist.lowestPrice}
+          highestPrice={waitlist.highestPrice}
+          selectedFilters={waitlist.selectedFilters}
+          onApplyFilters={waitlist.setFilters}
+          onRemoveFilter={waitlist.removeFilter}
+        />
       </WaitlistGrid01>
     </View>
   );

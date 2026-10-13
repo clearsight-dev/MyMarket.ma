@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { ProductMedia } from "@tiledev/sdk-shopify";
+import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -20,8 +20,6 @@ import { useTheme } from "@/core/providers";
 import type { ZoomPhoto } from "./shared";
 import ZoomGallery from "./ZoomGallery";
 
-export type { ZoomPhoto } from "./shared";
-
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const MUTE_SIZE = 40;
@@ -30,6 +28,10 @@ const DOT_SIZE = 8;
 const DOT_GAP = 6;
 const PILL_HEIGHT = 32;
 const VISIBLE_DOTS = 7;
+/** The full-screen gallery's photo to zoom into: Shopify never upscales, so this is the original wherever that is smaller. */
+const ZOOM_PIXELS = 2048;
+/** The full-screen gallery's thumbnail bar: up to 80 pt at 3×. */
+const ZOOM_THUMBNAIL_PIXELS = 240;
 
 /** Where the page's gallery sits on screen, in window coordinates: the box a zoomed photo grows out of. */
 export interface MediaFrame {
@@ -41,7 +43,11 @@ export interface MediaFrame {
 
 export interface ProductMediaSlider01Props {
   llPath?: string;
-  /** Images and videos, in the SDK's order (videos first). */
+  /**
+   * Images and videos: sdk-shopify's `ProductMedia`, in its order, videos first (`useProductPage().media.items`).
+   * Its stills (`kind: "image"` with a photo) are also the full-screen photo gallery's: while there is one,
+   * a tap on a still or the zoom control opens the gallery on that photo.
+   */
   media?: ProductMedia[];
   /** Slide to open on. The screen derives it from the `playVideo` route param. */
   initialIndex?: TNumber;
@@ -63,11 +69,6 @@ export interface ProductMediaSlider01Props {
   placeholderUrl?: string | null;
   /** Video players start only once this is true. The screen sets it after the first paint. */
   playVideos?: boolean;
-  /**
-   * The stills for the full-screen photo gallery (videos stay on the page), with the sizes the screen
-   * chose. While it has photos, a tap on a still or the zoom control opens the gallery on that photo.
-   */
-  zoomPhotos?: ZoomPhoto[];
   /**
    * The full-screen gallery is mounted only while a photo is open, and never before this is true. The
    * screen sets it once the page has finished opening; a photo tapped before then opens at that point.
@@ -346,6 +347,33 @@ function MediaDots({
   );
 }
 
+/** A photo's size in px, or null for one that isn't a size. */
+const sizeOf = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
+
+/**
+ * The full-screen gallery's photos, from the page's media: its stills (`kind: "image"` with a photo), in
+ * order. Each grows out of the page's own copy (`posterUrl`, already in memory), loads a 2048 px copy to
+ * zoom into, and has a 240 px thumbnail. Anything else (a video, which stays on the page, a 3D model's
+ * poster, an item that isn't one) is left out.
+ */
+function zoomPhotosOf(media: ProductMedia[]): ZoomPhoto[] {
+  return (Array.isArray(media) ? media : []).flatMap((item: ProductMedia | null | undefined) =>
+    item?.kind === "image" && typeof item.id === "string" && typeof item.posterUrl === "string" && item.posterUrl
+      ? [
+          {
+            id: item.id,
+            previewUrl: item.posterUrl,
+            url: sizedImageUrl(item.posterUrl, ZOOM_PIXELS) ?? item.posterUrl,
+            thumbUrl: sizedImageUrl(item.posterUrl, ZOOM_THUMBNAIL_PIXELS) ?? item.posterUrl,
+            width: sizeOf(item.width),
+            height: sizeOf(item.height),
+            alt: typeof item.alt === "string" ? item.alt : null,
+          },
+        ]
+      : [],
+  );
+}
+
 /**
  * The PDP's square media pager: images and videos, a dots pill, a "Play Videos" shortcut while an
  * image shows, mute / pause / fullscreen while a video does, and a zoom control on stills.
@@ -354,6 +382,9 @@ function MediaDots({
  * (`ZoomGallery.native.tsx`, `ZoomGallery.tsx` on web): the photo grows out of the page's square and
  * shrinks back into it on close. The page's copy is hidden only once the flying copy has drawn, and the
  * pager moves to the photo the gallery closes on before it lands.
+ *
+ * It takes the product's media as sdk-shopify gives it, and builds the gallery's photos and their sizes
+ * itself.
  *
  * Built to open fast: it lays out at the window width on its first render (no wait for onLayout),
  * draws the caller's `placeholderUrl` from memory as the opening slide's placeholder, renders one
@@ -366,7 +397,6 @@ export default function ProductMediaSlider01({
   pickCount = 0,
   placeholderUrl,
   playVideos = true,
-  zoomPhotos = [],
   zoomEnabled = true,
   topInset,
   bottomInset,
@@ -423,6 +453,7 @@ export default function ProductMediaSlider01({
   const rootRef = useRef<View>(null);
   const listRef = useRef<FlatList<ProductMedia>>(null);
   const videoViewRef = useRef<VideoView | null>(null);
+  const zoomPhotos = useMemo(() => zoomPhotosOf(media), [media]);
   const canZoom = zoomPhotos.length > 0;
 
   // A different gallery (the full product replacing the preview) opens on its own index.

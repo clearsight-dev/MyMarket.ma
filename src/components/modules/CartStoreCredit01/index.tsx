@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { currencySymbolOf, formatMoney, type CartStoreCreditStatus, type Money } from "@tiledev/sdk-shopify";
 import type { TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Fragment, useEffect, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -8,49 +9,39 @@ import { AmountSheet } from "./AmountSheet";
 type IconName = keyof typeof Ionicons.glyphMap;
 
 /**
- * Where the shopper's store credit stands on this cart; the screen decides it.
+ * How the row draws each of sdk-shopify's statuses (`CartStoreCreditStatus`), with the balance:
  * - `loading`: the balance is being read (a spinner on the right).
  * - `ready`: Apply, which opens the amount sheet.
- * - `nothingToApply`: the balance shows and there is nothing to offer (a zero balance).
+ * - `nothingToApply`: `ready` with a zero balance: the balance shows and there is nothing to offer.
  * - `applying`: a spinner where Apply was; the sheet's button spins too.
  * - `applied`: "−$20.00 applied" with Remove.
  * - `removing`: the applied amount, with a spinner where Remove was.
- * - `useAtCheckout`: the balance and "Use it at checkout": credit only Shopify's checkout can take.
- * - `couldNotLoad`: the balance couldn't be read; `errorText` says so in its place.
+ * - `useAtCheckout` (`atCheckout`): the balance and "Use it at checkout": credit only Shopify's checkout can take.
+ * - `couldNotLoad` (`error`): the balance couldn't be read; `errorText` says so in its place.
  */
-export type CartStoreCredit01State =
-  | "loading"
-  | "ready"
-  | "nothingToApply"
-  | "applying"
-  | "applied"
-  | "removing"
-  | "useAtCheckout"
-  | "couldNotLoad";
+type RowState = "loading" | "ready" | "nothingToApply" | "applying" | "applied" | "removing" | "useAtCheckout" | "couldNotLoad";
 
 export interface CartStoreCredit01Props {
   llPath?: string;
-  /** The screen is showing something else (the empty cart), or there is no store credit to show. Nothing renders. */
+  /** The screen is showing something else (the empty cart). Nothing renders. */
   hidden?: boolean;
-  /** Where the credit stands. Default `ready`. */
-  state?: CartStoreCredit01State;
+  /** Where the credit stands: sdk-shopify's `useCartStoreCredit().status`. `hidden` draws nothing. Default `ready`. */
+  status?: CartStoreCreditStatus;
   /**
-   * The shopper's balance, already formatted by the screen: "$12.50". Zero is a balance too ("$0.00").
-   * Null while it isn't known: nothing renders, unless the state is `loading` or `couldNotLoad`.
+   * The shopper's balance (`useCartStoreCredit().balance`), formatted here. Zero is a balance too.
+   * Null while it isn't known: nothing renders, unless the status is `loading` or `error`.
    */
-  balance?: string | null;
-  /** What the credit takes off this cart, formatted and unsigned ("$20.00"); the tile adds the minus. */
-  applied?: string | null;
-  /** Why the last read, Apply or Remove didn't work, in the shopper's words. Shown as an alert. */
+  balance?: Money | null;
+  /** What the credit takes off this cart (`applied`), formatted here with a minus in front. */
+  applied?: Money | null;
+  /** Why the last read, Apply or Remove didn't work, in the shopper's words (`errorMessage`). Shown as an alert. */
   errorText?: string | null;
-  /** Why credit can't go on this cart now (a pre-order line): the row becomes a tinted strip with a lock and these words. */
+  /** Why credit can't go on this cart now (`blockedMessage`: a pre-order line): the row becomes a tinted strip with a lock and these words. */
   disabledNote?: string | null;
-  /** What the amount sheet opens with, as a plain number ("20.00"): what this cart can take. */
-  prefillAmount?: string | null;
-  /** Before the amount in the sheet: "$". */
-  currencySymbol?: string | null;
-  /** The sheet's Apply, with what the shopper typed (it reads as an amount above zero). */
-  onApply?: (amountText: string) => void;
+  /** What the amount sheet opens with (`suggestedAmount`): what this cart can take. Its currency's sign sits before the field. */
+  suggestedAmount?: Money | null;
+  /** The sheet's Apply, with what the shopper typed in whole cents (always above zero). */
+  onApply?: (amountCents: number) => void;
   /** Remove, beside the applied amount. */
   onRemove?: () => void;
 
@@ -135,9 +126,30 @@ const DEFAULTS = {
   icon: "wallet-outline",
 };
 
-const STATES: readonly CartStoreCredit01State[] = [
-  "loading", "ready", "nothingToApply", "applying", "applied", "removing", "useAtCheckout", "couldNotLoad",
-];
+/** sdk-shopify's status as the row draws it, with the balance; null draws nothing. Anything else is `ready`. */
+function rowStateFor(status: unknown, balance: Money | null): RowState | null {
+  switch (status) {
+    case "hidden":
+      return null;
+    case "loading":
+    case "applying":
+    case "applied":
+    case "removing":
+      return status;
+    case "atCheckout":
+      return "useAtCheckout";
+    case "error":
+      return "couldNotLoad";
+    default:
+      return balance && (Number.parseFloat(balance.amount) || 0) > 0 ? "ready" : balance ? "nothingToApply" : "ready";
+  }
+}
+
+/** A money value as the shop writes it; nothing for one whose amount isn't a number. */
+const moneyWords = (money: Money | null | undefined) =>
+  money && typeof money === "object" && typeof money.amount === "string" && money.amount.trim() !== "" && Number.isFinite(Number(money.amount))
+    ? formatMoney(money)
+    : "";
 
 const SPACING: TSpacing = { paddingTop: 4, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 };
 
@@ -184,20 +196,20 @@ const fill = (template: string, key: string, value: string) => template.split(`{
  * amount, prefilled with what this cart can take, and "Apply to Cart". Credit that can't go on this cart
  * (`disabledNote`: a pre-order line) turns the row into a tinted strip with a lock, the balance and the
  * reason ("Tinted status strip works well", the same day), rather than a turned-off Apply. The screen
- * decides everything else (`state`, the amounts, the words) and does the applying; the tile draws.
+ * passes sdk-shopify's `useCartStoreCredit` (`status`, `balance`, `applied`, `suggestedAmount`, the words
+ * it resolves) and its `apply`; the tile formats the money and draws (2026-10-13, "Way 1").
  *
  * Credit that only Shopify's checkout can take (`useAtCheckout`) shows its balance and says so, with no
  * actions. An error shows under the row, or in the sheet while it is open, as an alert.
  */
 export default function CartStoreCredit01({
   hidden = false,
-  state,
+  status,
   balance,
   applied,
   errorText,
   disabledNote,
-  prefillAmount,
-  currencySymbol,
+  suggestedAmount,
   onApply,
   onRemove,
   label,
@@ -235,12 +247,15 @@ export default function CartStoreCredit01({
   sheetCornerRadius,
 }: CartStoreCredit01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  const shownState: CartStoreCredit01State = typeof state === "string" && STATES.includes(state) ? state : "ready";
-  const balanceWords = typeof balance === "string" ? balance : "";
-  const appliedWords = typeof applied === "string" ? applied : "";
+  const balanceWords = moneyWords(balance);
+  const rowState = rowStateFor(status, balanceWords ? (balance as Money) : null);
+  const shownState: RowState = rowState ?? "ready";
+  const appliedWords = moneyWords(applied);
   const error = wordsOrNothing(errorText);
   const whyOff = wordsOrNothing(disabledNote);
-  const visible = !hidden && (balanceWords !== "" || shownState === "loading" || shownState === "couldNotLoad");
+  const visible = !hidden && rowState !== null && (balanceWords !== "" || shownState === "loading" || shownState === "couldNotLoad");
+  const prefillAmount = suggestedAmount && typeof suggestedAmount.amount === "string" ? suggestedAmount.amount : "";
+  const currencySymbol = currencySymbolOf(suggestedAmount?.currencyCode ?? balance?.currencyCode ?? null);
   const applying = shownState === "applying";
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -412,8 +427,8 @@ export default function CartStoreCredit01({
           key={sheetOpenings}
           visible={sheetOpen}
           applying={applying}
-          prefillAmount={wordsOrNothing(prefillAmount)}
-          currencySymbol={wordsOrNothing(currencySymbol)}
+          prefillAmount={prefillAmount}
+          currencySymbol={currencySymbol}
           balanceLine={balanceWords ? fill(textOr(sheetBalanceLabel, DEFAULTS.sheetBalanceLabel), "balance", balanceWords) : ""}
           errorText={error}
           onApply={onApply}

@@ -1,6 +1,6 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { sizedImageUrl, useCart, useProductPage } from "@tiledev/sdk-shopify";
-import { useEffect, useMemo, useState } from "react";
+import { useCart, useCheckout, useCustomer, useProductPage, useQuickAdd, useSignIn } from "@tiledev/sdk-shopify";
+import { useEffect, useState } from "react";
 import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -18,16 +18,14 @@ import {
   type ProductRecommendations01Props,
   type ProductTitle01Props,
   type VariantSelector01Props,
-  type ZoomPhoto,
 } from "@/components/modules";
-import { DefaultEvents, productParams } from "@tiledev/sdk-analytics-core";
+import { DefaultEvents, productParams, waitlistSubscriptionEvent } from "@tiledev/sdk-analytics-core";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useProductPurchase } from "@/core/hooks/useProductPurchase";
-import { useQuickAdd } from "@/core/hooks/useQuickAdd";
-import { useStartCheckout } from "@/core/hooks/useStartCheckout";
 import { useAnalytics, useLLGroup, useTheme } from "@/core/providers";
 import { isAuctioned } from "@/core/utils/auction";
 import { CARD_IMAGE, cardImageUrl, PRODUCT_PAGE_IMAGE } from "@/core/utils/images";
+import { checkoutRoutes } from "@/navigation/checkoutRoutes";
+import { quickAddRoutes } from "@/navigation/variantPage";
 
 const SLIDER: Partial<ProductMediaSlider01Props> = {};
 const TITLE: Partial<ProductTitle01Props> = {};
@@ -48,12 +46,6 @@ const BOTTOM_BAR: Partial<ProductPageBottomBar01Props> = {
 };
 const RECOMMENDATIONS: Partial<ProductRecommendations01Props> = {};
 
-/** The photo gallery: Shopify never upscales, so this is the original wherever that is smaller. */
-const ZOOM_PIXELS = 2048;
-const THUMB_PIXELS = 288;
-/** The photo gallery's thumbnail bar: up to 80pt at 3×. */
-const STRIP_PIXELS = 240;
-
 const COPY = {
   errorLabel: "Couldn't load this product",
   backLabel: "Go back",
@@ -65,13 +57,16 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * Product page. sdk-shopify's `useProductPage` owns the product logic: the cache-first product (its
  * preview carries the variants, so the picker and Add to Cart work in the first frame), the variant
  * selection and price, stock and the pre-write stock ceiling (its refusal toasts through the SDK's
- * alerts), the gallery's opening slide, the description and the share link.
+ * alerts), the gallery's opening slide, the description, the share link, and buying (`purchase`, 0.15,
+ * "Way 1": what the bottom bar offers, with Cart Hold's held-out sizes through the cart extensions, and
+ * what its buttons do, the stepper and the waitlist included).
  *
  * This screen keeps what is Amber's: the Live Layer per tile, the auction rule, navigation, the share
- * sheet and checkout. What the bottom bar shows and does (Add to Cart, View Cart, the waitlist) is
- * `useProductPurchase`, shared with the variant page. The video players, the description and the photo
- * gallery start after the push animation, not in the first frame; the bottom bar's "Success!" sheet
- * mounts the first time it opens.
+ * sheet, analytics and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
+ * signal the platform's push automation selects on, then opens the Waitlist tab; signed out, it signs in
+ * first (the shopper then taps again). The video players, the description and the photo gallery start
+ * after the push animation, not in the first frame; the bottom bar's "Success!" sheet mounts the first
+ * time it opens.
  */
 export default function Product() {
   const insets = useSafeAreaInsets();
@@ -97,6 +92,10 @@ export default function Product() {
   const commonButtons = useCommonButtons();
   const bottomBar = useLLGroup(["product", "tile12"], BOTTOM_BAR, commonButtons.productPageBottomBar);
 
+  const customer = useCustomer();
+  // Signed out, Add to Waitlist signs in here, as production does; a sheet that can't reach the store says so.
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }), alertOnFailure: true });
+
   const productPage = useProductPage(handle, {
     imageTransform: PRODUCT_PAGE_IMAGE,
     playVideo: playVideo === "1",
@@ -110,11 +109,17 @@ export default function Product() {
     },
     // "You May Also Like": below the fold, read after the push animation, in the grids' card size.
     recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },
+    onSignInNeeded: () => void signIn.start(),
+    onJoinedWaitlist: (joined) => {
+      // What gets the shopper a push when it's back: the platform's automation selects on this event.
+      if (joined.added) {
+        const subscribed = waitlistSubscriptionEvent(joined);
+        analytics.track(subscribed.name, subscribed.properties);
+      }
+      nav.navigate("Tabs", { screen: "Waitlist" });
+    },
   });
-  const { shown: displayedProduct, selection, status } = productPage;
-  const purchase = useProductPurchase(productPage, {
-    onJoinedWaitlist: () => nav.navigate("Tabs", { screen: "Waitlist" }),
-  });
+  const { shown: displayedProduct, selection, status, purchase } = productPage;
 
   const slider = useLLGroup(["product", "tile1"], SLIDER);
   const title = useLLGroup(["product", "tile2"], TITLE);
@@ -123,31 +128,11 @@ export default function Product() {
   const controls = useLLGroup(["product", "tile5"], CONTROLS, commonButtons.productPageControls);
   const recommended = useLLGroup(["product", "tile9"], RECOMMENDATIONS, commonButtons.productRecommendations);
 
-  // The slider's photo gallery: stills only, as videos stay in the page's gallery.
-  const photos = useMemo<ZoomPhoto[]>(
-    () =>
-      productPage.media.items.flatMap((item) =>
-        item.kind === "image" && item.posterUrl
-          ? [
-              {
-                id: item.id,
-                previewUrl: item.posterUrl,
-                url: sizedImageUrl(item.posterUrl, ZOOM_PIXELS) ?? item.posterUrl,
-                thumbUrl: sizedImageUrl(item.posterUrl, STRIP_PIXELS) ?? item.posterUrl,
-                width: item.width,
-                height: item.height,
-                alt: item.alt,
-              },
-            ]
-          : [],
-      ),
-    [productPage.media.items],
-  );
-
   const { itemCount } = useCart();
   // Quick Add to Cart on "You May Also Like", when Common Buttons turns it on.
-  const quickAdd = useQuickAdd();
-  const startCheckout = useStartCheckout();
+  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  // "Success!"'s Checkout: the sheet closes once the shopper is on their way.
+  const checkout = useCheckout(checkoutRoutes(nav, () => setSheetVisible(false)));
 
   const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }));
 
@@ -179,10 +164,6 @@ export default function Product() {
     }
   }
 
-  async function checkout() {
-    if ((await startCheckout.open()) !== "none") setSheetVisible(false);
-  }
-
   return (
     <View style={[styles.root, { backgroundColor: getThemeValue("colors.background") }]}>
       <ScrollView
@@ -205,7 +186,6 @@ export default function Product() {
           // that is the copy in the image cache.
           placeholderUrl={cardImageUrl(productPage.media.previewImageUrl)}
           playVideos={pageFinishedOpening}
-          zoomPhotos={photos}
           zoomEnabled={pageFinishedOpening}
           topInset={insets.top}
           bottomInset={insets.bottom}
@@ -224,7 +204,8 @@ export default function Product() {
           llPath="product.tile9"
           {...recommended}
           products={productPage.recommendations.products}
-          {...quickAdd}
+          onQuickAdd={quickAdd.add}
+          addingProductIds={quickAdd.addingProductIds}
           onPressProduct={(product) => {
             // A new page on top, so back returns here.
             nav.dispatch(StackActions.push("Product", { handle: product.handle }));
@@ -247,16 +228,29 @@ export default function Product() {
       <ProductPageBottomBar01
         llPath="product.tile12"
         {...bottomBar}
-        {...purchase.bottomBar}
+        mode={purchase.mode}
+        inCartCount={purchase.inCartCount}
+        updating={purchase.updating}
+        price={selection.price.price}
+        compareAtPrice={selection.price.compareAtPrice}
+        selectionLabel={selection.label}
+        pending={!selection.known}
+        adding={productPage.cart.adding}
+        soldOut={selection.known && !selection.variant}
+        signedIn={customer.loggedIn}
+        onAddToCart={purchase.add}
+        onPreorder={purchase.preorder}
+        onAddToWaitlist={purchase.joinWaitlist}
+        onIncrease={purchase.increase}
+        onDecrease={purchase.removeOne}
         bottomInset={insets.bottom}
         onViewCart={() => nav.navigate("Cart")}
         sheetVisible={sheetVisible}
         sheetTitle={displayedProduct?.title}
-        sheetPrice={purchase.price}
-        sheetImageUrl={sizedImageUrl(selection.variant?.image?.url ?? productPage.media.firstImageUrl, THUMB_PIXELS)}
-        checkingOut={startCheckout.checkingOut}
+        sheetImageUrl={selection.variant?.image?.url ?? productPage.media.firstImageUrl}
+        checkingOut={checkout.preparing}
         onCloseSheet={() => setSheetVisible(false)}
-        onCheckout={() => void checkout()}
+        onCheckout={() => void checkout.start()}
       />
     </View>
   );

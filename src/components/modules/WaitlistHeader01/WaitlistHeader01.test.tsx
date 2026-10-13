@@ -1,9 +1,8 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { useState } from "react";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile } from "@/test/renderTile";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures, inputs } from "./fixtures";
-import WaitlistHeader01, { type WaitlistHeader01Props } from "./index";
+import WaitlistHeader01 from "./index";
 
 /** The shop's currency as the SDK reports it (Jest only lets a stand-in read a name starting "mock"). */
 let mockShopCurrency: string | null = "USD";
@@ -13,41 +12,35 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   getCurrencyCode: () => mockShopCurrency,
 }));
 
+type Shopper = ReturnType<typeof userEvent.setup>;
+
 /** Opens a section of the sheet, as a shopper taps its row. */
-const open = async (user: ReturnType<typeof userEvent.setup>, section: string) => {
+const open = async (user: Shopper, section: string) => {
   await user.press(screen.getByRole("button", { name: section }));
 };
 
-/** A screen's part: the filter button opens the sheet, and Apply or a close shuts it. */
-function ScreenWithTheHeader({ onApplyFilters, ...props }: WaitlistHeader01Props) {
-  const [filterSheetVisible, setFilterSheetVisible] = useState(false);
-  return (
-    <WaitlistHeader01
-      {...props}
-      filterSheetVisible={filterSheetVisible}
-      onPressFilter={() => setFilterSheetVisible(true)}
-      onApplyFilters={(selected) => {
-        onApplyFilters?.(selected);
-        setFilterSheetVisible(false);
-      }}
-      onCloseFilterSheet={() => setFilterSheetVisible(false)}
-    />
-  );
+/** The filter button opens the sheet: "Filter", or "Filter, 2 applied" (or the PM's word for it). */
+const openFilterSheet = (user: Shopper, filterLabel = "Filter") =>
+  user.press(screen.getByRole("button", { name: new RegExp(`^${filterLabel}(,|$)`) }));
+
+/** Renders the header and opens its filter sheet, as a shopper taps the filter button. */
+async function renderWithSheetOpen(tile: Parameters<typeof renderTile>[0], user: Shopper, filterLabel?: string) {
+  await renderTile(tile);
+  await openFilterSheet(user, filterLabel);
 }
 
 // The C6 layout (decided 2026-10-08, Head of Engineering): the collection pages' Filter button and sheet,
 // with Status and Price, filtering on the phone.
 describe("WaitlistHeader01, the bar over the Waitlist", () => {
   test("the Filter button and how many sizes there are; no Sort and no products-per-row switch", async () => {
-    const onPressFilter = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.fiveSizes} onPressFilter={onPressFilter} />);
+    await renderTile(<WaitlistHeader01 {...fixtures.fiveSizes} />);
     expect(screen.getByText("5 items")).toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Filter" }));
-    expect(onPressFilter).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Sort" })).not.toBeOnTheScreen();
     expect(screen.queryByRole("radio")).not.toBeOnTheScreen();
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Filter" }));
+    expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
   });
 
   test("one size reads 1 item", async () => {
@@ -88,11 +81,12 @@ describe("WaitlistHeader01, the bar over the Waitlist", () => {
 });
 
 describe("WaitlistHeader01, the filter sheet", () => {
-  test("isn't there until the screen opens it; Apply Filters and the close button shut it", async () => {
+  test("isn't there until the filter button opens it; Apply Filters and the close button shut it", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<ScreenWithTheHeader {...fixtures.fiveSizes} onApplyFilters={onApplyFilters} />);
+    await renderTile(<WaitlistHeader01 {...fixtures.fiveSizes} onApplyFilters={onApplyFilters} />);
     expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
+    expect(drawnByTile()).toHaveLength(1); // the bar, and no sheet
     await user.press(screen.getByRole("button", { name: "Filter" }));
     expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Close filters" }));
@@ -108,7 +102,7 @@ describe("WaitlistHeader01, the filter sheet", () => {
 
   test("two sections, Status and Price, closed; Status ticks Ready for you and Waiting with their counts", async () => {
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpen} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
     expect(screen.getByRole("button", { name: "Status (2)" })).toBeCollapsed();
     expect(screen.getByRole("button", { name: "Price" })).toBeCollapsed();
     // Nothing about stock: the waitlist has its own Status.
@@ -121,7 +115,7 @@ describe("WaitlistHeader01, the filter sheet", () => {
   test("the typed price range joins Status on Apply Filters", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpen} onApplyFilters={onApplyFilters} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} onApplyFilters={onApplyFilters} />, user);
     await open(user, "Status (2)");
     await user.press(screen.getByRole("checkbox", { name: "Waiting (2)" }));
     await open(user, "Price");
@@ -136,7 +130,7 @@ describe("WaitlistHeader01, the filter sheet", () => {
 
   test("opens on the filters applied, the price range in its fields", async () => {
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpenFiltered} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.filtered} />, user);
     await open(user, "Status (2)");
     expect(screen.getByRole("checkbox", { name: "Ready for you (3)" })).toBeChecked();
     await open(user, "Price");
@@ -146,13 +140,14 @@ describe("WaitlistHeader01, the filter sheet", () => {
 
   test("an option no size has is shown, but can't be picked", async () => {
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.nothingReady} filterSheetVisible />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.nothingReady} />, user);
     await open(user, "Status (2)");
     expect(screen.getByRole("checkbox", { name: "Ready for you (0)" })).toBeDisabled();
   });
 
   test("with one price on the whole waitlist there's no price section: it has nothing to narrow", async () => {
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpenOnePrice} />);
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.onePrice} />, user);
     expect(screen.getByRole("button", { name: "Status (2)" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Price" })).not.toBeOnTheScreen();
   });
@@ -160,54 +155,70 @@ describe("WaitlistHeader01, the filter sheet", () => {
   test("Clear empties the picks, and applies nothing until Apply Filters", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpenFiltered} onApplyFilters={onApplyFilters} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.filtered} onApplyFilters={onApplyFilters} />, user);
     await user.press(screen.getByRole("button", { name: "Clear" }));
     expect(onApplyFilters).not.toHaveBeenCalled();
     await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([]);
   });
 
-  test("the close button, a tap on the backdrop and Android's back button all close it", async () => {
-    const onCloseFilterSheet = jest.fn();
+  test("the close button, a tap on the backdrop and Android's back button all close it, applying nothing", async () => {
+    const onApplyFilters = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpen} onCloseFilterSheet={onCloseFilterSheet} />);
-    await user.press(screen.getByRole("button", { name: "Close filters" }));
-    await user.press(backdrop("Close filters"));
-    let element = screen.getByRole("header", { name: "Filter" }).parent;
-    while (element && element.type !== "Modal") element = element.parent;
-    if (element) await fireEvent(element, "requestClose");
-    expect(onCloseFilterSheet).toHaveBeenCalledTimes(3);
+    await renderTile(<WaitlistHeader01 {...fixtures.fiveSizes} onApplyFilters={onApplyFilters} />);
+    /** The sheet's window, which Android's back button reaches: the Modal holding the title. */
+    const sheetWindow = () => {
+      let element: HostElement | null = screen.getByRole("header", { name: "Filter" });
+      while (element && element.type !== "Modal") element = element.parent;
+      if (!element) throw new Error("the sheet isn't open");
+      return element;
+    };
+    const closers = [
+      () => user.press(screen.getByRole("button", { name: "Close filters" })),
+      () => user.press(backdrop("Close filters")),
+      () => fireEvent(sheetWindow(), "requestClose"),
+    ];
+    for (const close of closers) {
+      await openFilterSheet(user);
+      expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
+      await close();
+      expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
+    }
+    expect(onApplyFilters).not.toHaveBeenCalled();
   });
 
   test("screen readers reach each of the sheet's controls on its own", async () => {
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOpen} />);
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
     for (const name of ["Close filters", "Status (2)", "Price", "Clear", "Apply Filters"]) {
       expect(insideAnotherControl(screen.getAllByRole("button", { name })[0])).toBe(false);
     }
   });
 
   test("stays up when the PM hid the button and the count", async () => {
-    await renderTile(<WaitlistHeader01 {...fixtures.sheetOverHiddenBar} />);
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
+    await screen.rerender(<WaitlistHeader01 {...fixtures.everythingHidden} />);
     expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     expect(screen.queryByText("5 items")).not.toBeOnTheScreen();
   });
 
   test("the PM can hide Status, Price or the counts", async () => {
-    await renderTile(<WaitlistHeader01 {...fixtures.statusOnly} />);
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.statusOnly} />, user);
     expect(screen.getByRole("button", { name: "Status (2)" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Price" })).not.toBeOnTheScreen();
-    await renderTile(<WaitlistHeader01 {...fixtures.priceOnly} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.priceOnly} />, user);
     expect(screen.queryByRole("button", { name: "Status (2)" })).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Price" })).toBeOnTheScreen();
-    const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.countsHidden} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.countsHidden} />, user);
     await open(user, "Status (2)");
     expect(screen.getByRole("checkbox", { name: "Ready for you" })).toBeOnTheScreen();
   });
 
   test("shows the PM's words: the button, the count, the sheet, its sections, its options and the chips", async () => {
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.relabelled} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.relabelled} />, user, "Narrow");
     expect(screen.getByRole("button", { name: "Narrow, 1 applied" })).toBeOnTheScreen();
     expect(screen.getByText("Showing 2 / 5")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Remove filter: Buy now" })).toBeOnTheScreen();
@@ -220,7 +231,7 @@ describe("WaitlistHeader01, the filter sheet", () => {
 
   test("words a PM emptied keep their defaults, so every control keeps a name", async () => {
     const user = userEvent.setup();
-    await renderTile(<WaitlistHeader01 {...fixtures.wordsCleared} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.wordsCleared} />, user);
     expect(screen.getByRole("button", { name: "Filter, 1 applied" })).toBeOnTheScreen();
     expect(screen.getByText("5 of 5")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Remove filter: Waiting" })).toBeOnTheScreen();
@@ -231,8 +242,9 @@ describe("WaitlistHeader01, the filter sheet", () => {
   });
 
   test("still draws when a bad publish sends words for the spacing, corners and counts", async () => {
+    const user = userEvent.setup();
     mockShopCurrency = "USD";
-    await renderTile(<WaitlistHeader01 {...fixtures.badLiveLayerValues} />);
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.badLiveLayerValues} />, user);
     expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     expect(screen.getByText("0 items")).toBeOnTheScreen();
     // A price range with an end that isn't a number offers no price section.

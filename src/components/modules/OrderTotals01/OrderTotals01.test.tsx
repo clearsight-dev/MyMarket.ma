@@ -1,8 +1,9 @@
 import { describe, expect, test } from "@jest/globals";
 import { screen } from "@testing-library/react-native";
+import { formatMoney } from "@tiledev/sdk-shopify";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { fixtures, orderWithEveryRow, usd } from "./fixtures";
 import OrderTotals01 from "./index";
 
 /** Every host element of a type under `root` (the whole screen by default). */
@@ -81,7 +82,7 @@ describe("OrderTotals01", () => {
     expect(screen.getByText("Subtotal · 1 item")).toBeOnTheScreen();
     await renderTile(<OrderTotals01 {...fixtures.everyRow} />);
     expect(screen.getByText("Subtotal · 3 items")).toBeOnTheScreen();
-    await renderTile(<OrderTotals01 {...fixtures.everyRow} itemCount={2} />);
+    await renderTile(<OrderTotals01 order={{ ...orderWithEveryRow, itemCount: 2 }} />);
     expect(screen.getByText("Subtotal · 2 items")).toBeOnTheScreen();
   });
 
@@ -146,7 +147,7 @@ describe("OrderTotals01", () => {
       "Paid, USD, $106.43",
       "You saved $10.00",
     ]);
-    await renderTile(<OrderTotals01 {...fixtures.relabelled} itemCount={1} shippingIsFree />);
+    await renderTile(<OrderTotals01 {...fixtures.relabelled} order={{ ...orderWithEveryRow, itemCount: 1, totalShipping: usd("0.00") }} />);
     expect(screen.getByText("Item (1)")).toBeOnTheScreen();
     expect(screen.getByLabelText("Delivery, On us")).toBeOnTheScreen();
   });
@@ -162,7 +163,7 @@ describe("OrderTotals01", () => {
       "Total, USD, $106.43",
       "TOTAL SAVINGS $10.00",
     ]);
-    await renderTile(<OrderTotals01 {...fixtures.wordsCleared} itemCount={1} />);
+    await renderTile(<OrderTotals01 {...fixtures.wordsCleared} order={{ ...fixtures.wordsCleared.order, itemCount: 1 }} />);
     expect(screen.getByText("Subtotal · 1 item")).toBeOnTheScreen();
   });
 
@@ -193,9 +194,38 @@ describe("OrderTotals01", () => {
   });
 
   test("an order without a currency code shows the total alone", async () => {
-    await renderTile(<OrderTotals01 {...fixtures.everyRow} currencyCode="" />);
-    expect(screen.getByLabelText("Total, $106.43")).toBeOnTheScreen();
-    expect(allOfType("Text", screen.getByLabelText("Total, $106.43"))).toHaveLength(2);
+    // Without a code the SDK can't put a sign on it either (the shop's own way, once loaded, would).
+    const total = { amount: "106.43", currencyCode: "" };
+    await renderTile(<OrderTotals01 order={{ ...orderWithEveryRow, totalPrice: total }} />);
+    expect(screen.getByLabelText(`Total, ${formatMoney(total)}`)).toBeOnTheScreen();
+    expect(allOfType("Text", screen.getByLabelText(`Total, ${formatMoney(total)}`))).toHaveLength(2);
+    expect(screen.queryByText("USD")).not.toBeOnTheScreen();
+  });
+
+  test("the code beside the total is the total's own currency", async () => {
+    await renderTile(<OrderTotals01 {...fixtures.inCanadianDollars} />);
+    expect(spokenRows().at(-1)).toBe("Total, CAD, $106.43");
+    expect(screen.getByText("CAD")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
+  });
+
+  test("the money is written the shop's way, grouped as it groups it", async () => {
+    await renderTile(<OrderTotals01 order={{ ...orderWithEveryRow, subtotal: usd("1500"), totalPrice: usd("1496.43") }} />);
+    expect(screen.getByLabelText("Subtotal · 3 items, $1,500.00")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Total, USD, $1,496.43")).toBeOnTheScreen();
+  });
+
+  test("shipping Shopify didn't send has no row; shipping that cost nothing says Free", async () => {
+    await renderTile(<OrderTotals01 {...fixtures.withoutShipping} />);
+    expect(screen.queryByText("Shipping")).not.toBeOnTheScreen();
+    await renderTile(<OrderTotals01 order={{ ...orderWithEveryRow, totalShipping: usd("0") }} />);
+    expect(screen.getByLabelText("Shipping, Free")).toBeOnTheScreen();
+  });
+
+  test("money that isn't money leaves its row out rather than drawing junk, and codes that aren't a list are left out", async () => {
+    await renderTile(<OrderTotals01 {...fixtures.badMoney} />);
+    expect(spokenRows()).toEqual(["Subtotal · 3 items, $106.00", "Order discount, -$10.00", "Total, USD, $106.43"]);
+    expect(screen.queryByText(/lots|NaN|undefined/)).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:pricetag-outline")).not.toBeOnTheScreen();
   });
 
   test("a bad publish still draws every row, with its own corners, words and spacing for what it got wrong", async () => {

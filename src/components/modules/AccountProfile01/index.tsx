@@ -1,3 +1,4 @@
+import type { Customer, ProfileChanges } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TNumber, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
@@ -6,21 +7,6 @@ import { EditProfileSheet } from "./EditProfileSheet";
 
 export type AccountProfileStatus = "restoring" | "signedOut" | "signedIn";
 
-/** The signed-in shopper's details, as the store has them. A value the store doesn't have is null. */
-export interface ProfileDetails {
-  firstName: string | null;
-  lastName: string | null;
-  email: string | null;
-  acceptsMarketing: boolean | null;
-}
-
-/** What Update Profile sends: only the values the shopper changed, the names trimmed. */
-export interface ProfileChanges {
-  firstName?: string;
-  lastName?: string;
-  acceptsMarketing?: boolean;
-}
-
 export interface AccountProfile01Props {
   llPath?: string;
   /**
@@ -28,8 +14,13 @@ export interface AccountProfile01Props {
    * shopper never sees "You are not signed in." flash before their name.
    */
   status?: AccountProfileStatus;
-  /** The signed-in shopper's name, or email. */
-  name?: string | null;
+  /**
+   * The signed-in shopper, from sdk-shopify's `useCustomer().customer` (null until it has loaded). Signed
+   * in, the tile shows their first and last name, or their email when the store has no name, or
+   * `welcomeTitle` when it has neither. Edit Profile's sheet starts from their names, email and
+   * email-marketing consent (`acceptsMarketing`).
+   */
+  customer?: Customer | null;
   /** Sign-in is in progress (the sheet is open, or the code is being exchanged). */
   busy?: boolean;
   /** The last sign-in couldn't reach the store. */
@@ -56,12 +47,9 @@ export interface AccountProfile01Props {
   onPressSignIn?: () => void;
 
   /**
-   * The Edit Profile sheet, part of this tile (§6.2 rule 13): Edit Profile opens it, and each opening
-   * starts from these details.
-   */
-  profile?: ProfileDetails | null;
-  /**
-   * Update Profile, with only the values the shopper changed. Resolve true when the store took them
+   * The Edit Profile sheet's Update Profile (the sheet is part of this tile, §6.2 rule 13; each opening
+   * starts from `customer` as it is then), with only the values the shopper changed: sdk-shopify's
+   * `ProfileChanges`, for `useCustomer().updateProfile`. Resolve true when the store took them
    * (the sheet closes; the screen shows the success toast), false when it didn't (the sheet stays open
    * and says so). Without it there's no Edit Profile button.
    */
@@ -119,13 +107,26 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/** Words from the store, or empty for a value that isn't words. */
+const wordsOf = (value: unknown) => (typeof value === "string" ? value : "");
+
+/**
+ * The name the account shows: the first and last name, or the email when the store has no name; null
+ * for neither (or no shopper yet). A name or email that isn't words counts as none.
+ */
+function nameOf(customer: Customer | null | undefined): string | null {
+  if (!customer || typeof customer !== "object") return null;
+  return [wordsOf(customer.firstName), wordsOf(customer.lastName)].filter(Boolean).join(" ") || wordsOf(customer.email) || null;
+}
+
 /**
  * The top of the account screen: who is signed in, or the way to sign in. Signed in, Edit Profile opens
  * the Edit Profile sheet, which is part of this tile; the screen saves what it sends (`onSaveProfile`).
+ * The screen passes sdk-shopify's customer as it is; the tile works out the name (2026-10-13, "Way 1").
  */
 export default function AccountProfile01({
   status = "signedOut",
-  name,
+  customer = null,
   busy = false,
   error = false,
   signedOutTitle = DEFAULTS.signedOutTitle,
@@ -142,7 +143,6 @@ export default function AccountProfile01({
   titleTypography,
   buttonRadius,
   onPressSignIn,
-  profile = null,
   onSaveProfile,
   editProfileTitle,
   informationTitle,
@@ -160,6 +160,7 @@ export default function AccountProfile01({
   editProfileSheetCornerRadius = 16,
 }: AccountProfile01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  const name = nameOf(customer);
   // No button without a label: it would be a blank button. No button without a way to save either.
   const canEditProfile = status === "signedIn" && Boolean(showEditProfile) && Boolean(editProfileLabel) && Boolean(onSaveProfile);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -219,7 +220,7 @@ export default function AccountProfile01({
           <EditProfileSheet
             key={editProfileOpenings}
             visible={editProfileOpen}
-            profile={profile}
+            customer={customer && typeof customer === "object" ? customer : null}
             onSave={onSaveProfile}
             onClose={() => setEditProfileOpen(false)}
             title={textOr(editProfileTitle, DEFAULTS.editProfileTitle)}

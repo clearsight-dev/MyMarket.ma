@@ -5,6 +5,16 @@ import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostE
 import { fixtures, products } from "./fixtures";
 import ProductGrid01 from "./index";
 
+/**
+ * Each list of photos the grid sent to the image cache. The native image views are React Native's
+ * Image here, as in every test. (Jest only lets a stand-in read a name starting "mock".)
+ */
+const mockPrefetchImages = jest.fn<(urls: ReadonlyArray<string | null | undefined>) => void>();
+jest.mock("@tiledev/react-native-performant-image", () => {
+  const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
+  return { Image, default: Image, usePrefetchImages: (urls: ReadonlyArray<string | null | undefined>) => mockPrefetchImages(urls) };
+});
+
 describe("ProductGrid01", () => {
   test("draws a card per product: photo, title and price", async () => {
     await renderTile(<ProductGrid01 {...fixtures.cards} />);
@@ -377,5 +387,56 @@ describe("ProductGrid01", () => {
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(3);
     await renderTile(<ProductGrid01 {...fixtures.loadingLabelsCleared} />);
     expect(screen.getByRole("progressbar", { name: "Loading products" })).toBeOnTheScreen();
+  });
+});
+
+describe("ProductGrid01, photos to the image cache", () => {
+  /** The URL each card's first photo loads, in the cards' order. */
+  const cardPhotoUrls = () =>
+    screen.getAllByRole("imagebutton").flatMap((photoLink) => {
+      const uri = (photoLink.children[0] as HostElement).props.source?.uri;
+      return typeof uri === "string" ? [uri] : [];
+    });
+
+  test("sends nothing unless asked", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<ProductGrid01 {...fixtures.photos} />);
+    expect(mockPrefetchImages).toHaveBeenCalled();
+    for (const [urls] of mockPrefetchImages.mock.calls) expect(urls).toEqual([]);
+  });
+
+  test("asked, sends each card's photo, exactly the URL the card loads", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<ProductGrid01 {...fixtures.prefetching} />);
+    const [sent] = mockPrefetchImages.mock.lastCall ?? [];
+    expect(sent).toEqual([
+      "https://cdn.shopify.com/s/files/1/product-1.jpg?width=660",
+      "https://cdn.shopify.com/s/files/1/pendant_660x.jpg?v=2",
+      "https://cdn.shopify.com/s/files/1/dress-front.jpg?width=660",
+    ]);
+    expect(sent).toEqual(cardPhotoUrls());
+  });
+
+  test("one card a row sends the larger photo the card loads", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<ProductGrid01 {...fixtures.prefetching} columns="1" />);
+    const [sent] = mockPrefetchImages.mock.lastCall ?? [];
+    expect(sent).toEqual([
+      "https://cdn.shopify.com/s/files/1/product-1.jpg?width=1080",
+      "https://cdn.shopify.com/s/files/1/pendant_1080x.jpg?v=2",
+      "https://cdn.shopify.com/s/files/1/dress-front.jpg?width=1080",
+    ]);
+    expect(sent).toEqual(cardPhotoUrls());
+  });
+
+  test("a new list only when the products change", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<ProductGrid01 {...fixtures.prefetching} />);
+    const [first] = mockPrefetchImages.mock.lastCall ?? [];
+    await screen.rerender(<ProductGrid01 {...fixtures.prefetching} showFavorites={false} />);
+    expect(mockPrefetchImages.mock.lastCall?.[0]).toBe(first);
+    await screen.rerender(<ProductGrid01 {...fixtures.prefetching} products={[products.santa]} />);
+    expect(mockPrefetchImages.mock.lastCall?.[0]).not.toBe(first);
+    expect(mockPrefetchImages.mock.lastCall?.[0]).toEqual(["https://cdn.shopify.com/s/files/1/product-1.jpg?width=660"]);
   });
 });

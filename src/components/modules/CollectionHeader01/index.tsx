@@ -1,6 +1,6 @@
-import type { Filter } from "@tiledev/sdk-shopify";
+import type { CollectionSortId, Filter } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { FilterSheet } from "./FilterSheet";
@@ -9,40 +9,37 @@ import { SortSheet } from "./SortSheet";
 
 /**
  * The orders the sort sheet offers, in its order (the 2026-10-08 listing's: Recommended, What's New,
- * Best Selling, and price both ways). The screen turns one into Shopify's sort key; `featured` is the
+ * Best Selling, and price both ways): sdk-shopify's `CollectionSortId`s. `featured` is the
  * collection's own order.
  */
-export const COLLECTION_SORT_IDS = ["featured", "created-descending", "best-selling", "price-ascending", "price-descending"] as const;
-export type CollectionSortId = (typeof COLLECTION_SORT_IDS)[number];
+const SORT_CHOICES = [
+  "featured", "created-descending", "best-selling", "price-ascending", "price-descending",
+] as const satisfies readonly CollectionSortId[];
 
 export interface CollectionHeader01Props {
   llPath?: string;
-  /** The filter button: the screen opens the filter sheet (`filterSheetVisible`). */
-  onPressFilter?: () => void;
-
-  /** The filter sheet, part of this tile (§6.2 rule 13). The screen decides when it is open. */
-  filterSheetVisible?: boolean;
-  /** Shopify's facets for the collection (`availableFilters`). */
+  /**
+   * Shopify's facets for the collection (`useCollectionPage().availableFilters`): what the filter
+   * sheet offers. The filter button opens the sheet, part of this tile (§6.2 rule 13).
+   */
   filters?: Filter[];
-  /** The filters applied: Shopify's `FilterValue.input` strings. Each is a chip under the buttons. */
+  /**
+   * The filters applied: Shopify's `FilterValue.input` strings (`useCollectionPage().selectedFilters`).
+   * Each is a chip under the buttons.
+   */
   selectedFilters?: string[];
-  /** Apply: every pick, the price range included. */
+  /** The filter sheet's Apply: every pick, the price range included. The sheet closes after it. */
   onApplyFilters?: (selected: string[]) => void;
   /** A chip's ✕: take that one filter off. */
   onRemoveFilter?: (input: string) => void;
-  /** The sheet's close button, a tap on its backdrop, or Android's back button. */
-  onCloseFilterSheet?: () => void;
 
-  /** The sort button: the screen opens the sort sheet (`sortSheetVisible`). */
-  onPressSort?: () => void;
-  /** The sort sheet, part of this tile (§6.2 rule 13). The screen decides when it is open. */
-  sortSheetVisible?: boolean;
-  /** The order the products are in now. Default: "featured", the collection's own. */
+  /**
+   * The order the products are in now: sdk-shopify's `CollectionSortId` (`useCollectionPage().sortId`).
+   * Default: "featured", the collection's own. The sort button opens the sort sheet, part of this tile.
+   */
   sortId?: CollectionSortId;
-  /** The sort sheet's Apply: the order to put the products in. */
+  /** The sort sheet's Apply: the order to put the products in. The sheet closes after it. */
   onSelectSort?: (id: CollectionSortId) => void;
-  /** The sort sheet's close button, a tap on its backdrop, or Android's back button. */
-  onCloseSortSheet?: () => void;
 
   /** Products per row now: the switch shows it chosen. */
   columns?: TEnum<"1" | "2" | "3">;
@@ -187,22 +184,16 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
  * Above a collection's grid (the 2026-10-08 listing, decided by the Head of Engineering from a
  * recording of another store's app): the heading when shown, Sort and Filter as two rounded buttons,
  * the one, two or three products per row switch, and a chip for each filter applied. With the sort
- * and filter sheets the buttons open. The screen opens and closes the sheets, applies their picks and
- * keeps the shopper's layout; the tile draws them.
+ * and filter sheets the buttons open: the tile opens and closes them itself (a sheet is part of the
+ * tile that opens it, §6.2 rule 13). The screen applies their picks and keeps the shopper's layout.
  */
 export default function CollectionHeader01({
-  onPressFilter,
-  filterSheetVisible = false,
   filters = [],
   selectedFilters = [],
   onApplyFilters,
   onRemoveFilter,
-  onCloseFilterSheet,
-  onPressSort,
-  sortSheetVisible = false,
   sortId = "featured",
   onSelectSort,
-  onCloseSortSheet,
   columns = "2",
   onChangeColumns,
   title = DEFAULTS.title,
@@ -259,17 +250,20 @@ export default function CollectionHeader01({
 }: CollectionHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
 
-  // The sheet mounts the first time it opens, so it costs the header's first frame nothing.
-  const [filterSheetMounted, setFilterSheetMounted] = useState(filterSheetVisible);
-  useEffect(() => {
-    if (filterSheetVisible) setFilterSheetMounted(true);
-  }, [filterSheetVisible]);
-
-  // The sort sheet likewise mounts the first time it opens.
-  const [sortSheetMounted, setSortSheetMounted] = useState(sortSheetVisible);
-  useEffect(() => {
-    if (sortSheetVisible) setSortSheetMounted(true);
-  }, [sortSheetVisible]);
+  // Each sheet mounts the first time its button opens it, so it costs the header's first frame
+  // nothing, and stays mounted after, so it slides away when it closes.
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [filterSheetMounted, setFilterSheetMounted] = useState(false);
+  const openFilterSheet = () => {
+    setFilterSheetMounted(true);
+    setFilterSheetOpen(true);
+  };
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
+  const [sortSheetMounted, setSortSheetMounted] = useState(false);
+  const openSortSheet = () => {
+    setSortSheetMounted(true);
+    setSortSheetOpen(true);
+  };
 
   const priceWords = {
     between: priceChipBetweenLabel || DEFAULTS.priceChipBetweenLabel,
@@ -291,11 +285,11 @@ export default function CollectionHeader01({
     "price-ascending": sortPriceAscendingLabel || DEFAULTS.sortPriceAscendingLabel,
     "price-descending": sortPriceDescendingLabel || DEFAULTS.sortPriceDescendingLabel,
   };
-  const currentSort: CollectionSortId = COLLECTION_SORT_IDS.includes(sortId) ? sortId : "featured";
+  const currentSort: CollectionSortId = SORT_CHOICES.includes(sortId) ? sortId : "featured";
   const sortSheet = sortSheetMounted ? (
     <SortSheet
-      visible={sortSheetVisible}
-      options={COLLECTION_SORT_IDS.map((id) => ({ id, label: sortWords[id] }))}
+      visible={sortSheetOpen}
+      options={SORT_CHOICES.map((id) => ({ id, label: sortWords[id] }))}
       selected={currentSort}
       title={sortSheetTitle || DEFAULTS.sortSheetTitle}
       closeLabel={sortCloseLabel || DEFAULTS.sortCloseLabel}
@@ -304,15 +298,18 @@ export default function CollectionHeader01({
       accentColor={filterSheetAccentColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
-      onSelect={(id) => onSelectSort?.(id as CollectionSortId)}
-      onClose={onCloseSortSheet}
+      onSelect={(id) => {
+        onSelectSort?.(id as CollectionSortId);
+        setSortSheetOpen(false);
+      }}
+      onClose={() => setSortSheetOpen(false)}
     />
   ) : null;
 
   // A heading, a control's words and a screen-reader label a PM emptied fall back to the default.
   const filterSheet = filterSheetMounted ? (
     <FilterSheet
-      visible={filterSheetVisible}
+      visible={filterSheetOpen}
       filters={filters}
       selected={selectedFilters}
       title={filterSheetTitle || DEFAULTS.filterSheetTitle}
@@ -333,8 +330,11 @@ export default function CollectionHeader01({
       accentColor={filterSheetAccentColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
-      onApply={onApplyFilters}
-      onClose={onCloseFilterSheet}
+      onApply={(selected) => {
+        onApplyFilters?.(selected);
+        setFilterSheetOpen(false);
+      }}
+      onClose={() => setFilterSheetOpen(false)}
     />
   ) : null;
 
@@ -372,8 +372,8 @@ export default function CollectionHeader01({
           sortLabel={sortLabel || DEFAULTS.sortLabel}
           filterLabel={filterLabel || DEFAULTS.filterLabel}
           filterAppliedAccessibilityLabel={filtersAppliedLabel || DEFAULTS.filtersAppliedLabel}
-          onPressSort={onPressSort}
-          onPressFilter={onPressFilter}
+          onPressSort={openSortSheet}
+          onPressFilter={openFilterSheet}
           columns={chosenColumns}
           onChangeColumns={onChangeColumns}
           layoutSwitchLabel={layoutSwitchLabel || DEFAULTS.layoutSwitchLabel}

@@ -1,66 +1,128 @@
+import type { AuctionWinRow } from "@tiledev/sdk-apptile-live-selling";
 import type { TSpacing } from "@tiledev/types";
-import type { AuctionWinItem, AuctionWinsList01Props } from "./index";
+import type { AuctionWinsList01Props } from "./index";
 
-/** Wins as the screen passes them, the money formatted. */
+/** What a test says about a win; the rest of sdk-apptile-live-selling's `AuctionWinRow` is filled in. */
+interface WinSpec {
+  id: string;
+  title: string;
+  /** The variant's title; Shopify's placeholder when the product has no real options. */
+  variantTitle?: string;
+  /** The variant's usual price, as the catalogue writes it ("32.99"), or null when it isn't known. */
+  variantPrice?: string | null;
+  imageUrl?: string | null;
+  winningBid: number;
+  isGiveaway?: boolean;
+  /** The product's currency. Null: the catalogue didn't say. */
+  currencyCode?: string | null;
+}
+
+/** A win as `useAuctionWins().rows` hands it over: the product and variant resolved, its ledger entry beside it. */
+export function winRow({ id, title, variantTitle = "Default Title", variantPrice = null, imageUrl = null, winningBid, isGiveaway = false, currencyCode = "USD" }: WinSpec): AuctionWinRow {
+  const number = id.replace(/\D/g, "") || "0";
+  const variant = { id: `gid://shopify/ProductVariant/${number}0`, title: variantTitle, price: variantPrice, available: true };
+  const discountCode = isGiveaway ? `GIVEAWAY-${number}` : null;
+  return {
+    id,
+    product: {
+      id: `gid://shopify/Product/${number}`,
+      storeProductId: number,
+      title,
+      price: variantPrice,
+      currencyCode,
+      imageUrl,
+      variants: [variant],
+    },
+    variant,
+    winningBid,
+    isGiveaway,
+    discountCode,
+    imageUrl,
+    item: { productGid: `gid://shopify/Product/${number}`, variantId: variant.id, winningBid, isGiveaway, discountCode, streamingId: "stream-501" },
+  };
+}
+
+/** Wins as the SDK hands them over: the tile formats the money. */
 export const wins = {
-  santa: {
+  santa: winRow({
     id: "win-1",
     title: "Vintage Santa Figurine",
     variantTitle: "Large",
     imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/santa.jpg",
-    bid: "$25.00",
-  },
+    winningBid: 25,
+  }),
   // A product with no real options, and no photo.
-  candle: {
+  candle: winRow({
     id: "win-2",
     title: "Cinnamon Candle",
     variantTitle: "Default Title",
     imageUrl: null,
-    bid: "$12.00",
-  },
+    winningBid: 12,
+  }),
   // Won in a giveaway: free, its usual price struck through.
-  earrings: {
+  earrings: winRow({
     id: "win-3",
     title: "Pearl Drop Earrings",
     variantTitle: "Gold",
+    variantPrice: "32.99",
     imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/pearl-drop_660x.jpg",
-    bid: "$0.00",
-    giveaway: true,
-    retailPrice: "$32.99",
-  },
+    winningBid: 0,
+    isGiveaway: true,
+  }),
   // A giveaway whose usual price isn't known.
-  mug: {
+  mug: winRow({
     id: "win-4",
     title: "Holiday Mug",
-    bid: "$0.00",
-    giveaway: true,
-    retailPrice: null,
-  },
-} satisfies Record<string, AuctionWinItem>;
+    winningBid: 0,
+    isGiveaway: true,
+    variantPrice: null,
+  }),
+} satisfies Record<string, AuctionWinRow>;
 
-const won: AuctionWinItem[] = [wins.santa, wins.candle, wins.earrings, wins.mug];
+const won: AuctionWinRow[] = [wins.santa, wins.candle, wins.earrings, wins.mug];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  won: { items: won },
+  won: { rows: won },
+  // Wins in other currencies: a euro bid in the thousands, a prize priced in pounds, and a product whose
+  // currency the catalogue didn't say (dollars).
+  otherCurrencies: {
+    rows: [
+      winRow({ id: "win-11", title: "Silk Scarf", variantTitle: "Rose", winningBid: 1500, currencyCode: "EUR" }),
+      winRow({ id: "win-12", title: "Wool Beret", variantPrice: "1234.5", winningBid: 0, isGiveaway: true, currencyCode: "GBP" }),
+      winRow({ id: "win-13", title: "Linen Tote", winningBid: 8.5, currencyCode: null }),
+    ],
+  },
+  // What a bad feed could send: a gap, a win with no id, one with no product, a bid that isn't a number,
+  // and a prize whose usual price isn't one.
+  badRows: {
+    rows: [
+      null,
+      { ...wins.santa, id: undefined },
+      { ...wins.candle, id: "win-21", product: null },
+      { ...wins.santa, id: "win-22", winningBid: Number.NaN },
+      { ...wins.earrings, id: "win-23", variant: { ...wins.earrings.variant, price: "ask us" } },
+      wins.candle,
+    ] as unknown as AuctionWinRow[],
+  },
   loading: { loading: true },
   loadingRelabelled: { loading: true, loadingLabel: "Finding your wins" },
   loadingLabelCleared: { loading: true, loadingLabel: "" },
   // A refetch while items are showing keeps them.
-  reloadingWithItems: { items: won, loading: true },
+  reloadingWithItems: { rows: won, loading: true },
   error: { error: true },
   errorRelabelled: { error: true, errorLabel: "No wins to show right now", retryLabel: "Try Again" },
   errorWordsCleared: { error: true, errorLabel: "", retryLabel: "" },
   // A failed refresh keeps the items already shown.
-  errorWithItems: { items: won, error: true },
-  empty: { items: [] },
-  hidden: { items: won, hidden: true },
+  errorWithItems: { rows: won, error: true },
+  empty: { rows: [] },
+  hidden: { rows: won, hidden: true },
   hiddenWhileLoading: { hidden: true, loading: true },
-  refreshing: { items: won, refreshing: true },
-  withBottomInset: { items: won, bottomInset: 34 },
-  bannerHidden: { items: won, showBanner: false },
+  refreshing: { rows: won, refreshing: true },
+  withBottomInset: { rows: won, bottomInset: 34 },
+  bannerHidden: { rows: won, showBanner: false },
   relabelled: {
-    items: won,
+    rows: won,
     bannerTitle: "Your Wins",
     bannerSubtitle: "Pay before Friday",
     bidLabel: "Won at {bid}",
@@ -70,7 +132,7 @@ export const fixtures = {
   },
   // A PM who empties every word: each falls back to its default.
   wordsCleared: {
-    items: won,
+    rows: won,
     bannerTitle: "",
     bannerSubtitle: "",
     bidLabel: "",
@@ -79,7 +141,7 @@ export const fixtures = {
     giveawayLabel: "",
   },
   pmLook: {
-    items: won,
+    rows: won,
     showDividers: false,
     bannerTitleColor: "#111111",
     bannerTitleTypography: { fontSize: 18 },
@@ -97,11 +159,11 @@ export const fixtures = {
     accentColor: "#888888",
     spacing: { paddingTop: 8, paddingBottom: 8, marginLeft: 4 },
   },
-  pmDividerColor: { items: won, dividerColor: "#999999" },
+  pmDividerColor: { rows: won, dividerColor: "#999999" },
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.
   badLiveLayerValues: {
-    items: won,
+    rows: won,
     imageSize: "big" as unknown as number,
     imageRadius: -3,
     bottomInset: "tall" as unknown as number,

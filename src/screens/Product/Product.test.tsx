@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent } from "@testing-library/react-native";
+import type { JoinedWaitlist, Product, ProductPurchase } from "@tiledev/sdk-shopify";
+import { renderTile } from "@/test/renderTile";
+import ProductScreen from "./index";
+
+// The product page on sdk-shopify's `useProductPage` (0.15, "Way 1"): what this screen wires itself,
+// moved from `useProductPurchase.test.tsx` (the bar's rules are sdk-shopify's `useProductPurchase` and
+// `purchaseModeFor`, tested there): the bar's buttons reach the SDK, joining the waitlist sends the
+// signal the platform's push automation selects on and opens the Waitlist tab, and signed out it signs in.
+
+// Jest lets a mock factory read only names that start with "mock".
+const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn(), canGoBack: () => true };
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => mockNav,
+  useRoute: () => ({ params: { handle: "everyday-crew-tee" } }),
+}));
+
+let mockOptions: { onSignInNeeded?: () => void; onJoinedWaitlist?: (joined: JoinedWaitlist) => void; isBlocked?: unknown } = {};
+let mockPurchase: ProductPurchase;
+let mockProduct: Product;
+const mockSignInStart = jest.fn();
+let mockSignInOptions: { alertOnFailure?: boolean } = {};
+const mockTrack = jest.fn();
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useProductPage: (_handle: string, options: typeof mockOptions) => {
+    mockOptions = options;
+    const variant = mockProduct.variants[0];
+    return {
+      shown: mockProduct,
+      product: mockProduct,
+      status: "available",
+      notFound: false,
+      error: null,
+      selection: {
+        variant,
+        known: true,
+        label: "Default Title",
+        lowStock: false,
+        optionStates: [],
+        setOption: jest.fn(),
+        price: { price: variant.price, compareAtPrice: null },
+        mediaIndex: null,
+        pickCount: 0,
+      },
+      cart: { add: jest.fn(), adding: false, inCart: 0, canAddMore: true },
+      purchase: mockPurchase,
+      media: { items: [], initialIndex: 0, firstImageUrl: null, previewImageUrl: null },
+      description: { blocks: [] },
+      recommendations: { products: [], loading: false },
+      favorite: { isFavorite: false, toggle: jest.fn() },
+      shareUrl: null,
+    };
+  },
+  useCart: () => ({ itemCount: 0 }),
+  useCustomer: () => ({ loggedIn: true, customer: null }),
+  useSignIn: (options: typeof mockSignInOptions) => {
+    mockSignInOptions = options;
+    return { start: mockSignInStart, signingIn: false, failed: false };
+  },
+  useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
+  useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+}));
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useAnalytics: () => ({ track: mockTrack }),
+  useLL: () => undefined,
+  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+}));
+
+const usd = (amount: string) => ({ amount, currencyCode: "USD" });
+const VARIANT = { id: "gid://shopify/ProductVariant/20", title: "M", availableForSale: true, quantityAvailable: 5, price: usd("24.00"), compareAtPrice: null };
+
+function purchase(mode: ProductPurchase["mode"]): ProductPurchase {
+  return { mode, inCartCount: 0, updating: false, add: jest.fn(), preorder: jest.fn(), increase: jest.fn(), removeOne: jest.fn(), joinWaitlist: jest.fn() };
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockOptions = {};
+  mockProduct = {
+    id: "gid://shopify/Product/2",
+    handle: "everyday-crew-tee",
+    title: "Everyday Crew Tee",
+    featuredImage: { url: "https://cdn.shopify.com/tee.jpg" },
+    images: [],
+    tags: [],
+    availableForSale: true,
+    priceRange: { min: usd("24.00"), max: usd("24.00") },
+    variants: [VARIANT],
+  } as unknown as Product;
+  mockPurchase = purchase("buy");
+});
+
+/** What `purchase.joinWaitlist` hands the page once it joined. */
+const joined = (overrides: Partial<JoinedWaitlist> = {}): JoinedWaitlist =>
+  ({ product: mockProduct, variant: VARIANT, added: true, waitingFor: "restock", customer: { id: "gid://shopify/Customer/7", email: "a@b.co" }, ...overrides }) as JoinedWaitlist;
+
+describe("the product page's bottom bar, on sdk-shopify's purchase", () => {
+  test("Add to Cart is the SDK's add; the price is the chosen size's", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductScreen />);
+    expect(screen.getAllByText("$24.00").length).toBeGreaterThan(0);
+    await user.press(screen.getByRole("button", { name: /Add to Cart/i }));
+    expect(mockPurchase.add).toHaveBeenCalledTimes(1);
+  });
+
+  test("a sold-out size: the waitlist button joins through the SDK", async () => {
+    const user = userEvent.setup();
+    mockPurchase = purchase("soldOut");
+    await renderTile(<ProductScreen />);
+    await user.press(screen.getByRole("button", { name: /Notify Me|Waitlist/i }));
+    expect(mockPurchase.joinWaitlist).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("joining the waitlist", () => {
+  test("a size waiting for a restock sends backInStockSubscription, then opens the Waitlist tab", async () => {
+    await renderTile(<ProductScreen />);
+    await act(async () => mockOptions.onJoinedWaitlist?.(joined()));
+    expect(mockTrack).toHaveBeenCalledWith("backInStockSubscription", expect.objectContaining({ variantId: VARIANT.id, productHandle: "everyday-crew-tee", customerEmail: "a@b.co" }));
+    expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", { screen: "Waitlist" });
+  });
+
+  test("a size Cart Hold refused (every unit in other carts) sends cartHoldWaitlistSubscription", async () => {
+    await renderTile(<ProductScreen />);
+    await act(async () => mockOptions.onJoinedWaitlist?.(joined({ waitingFor: "otherCarts" })));
+    expect(mockTrack).toHaveBeenCalledWith("cartHoldWaitlistSubscription", expect.any(Object));
+  });
+
+  test("already on the waitlist: no signal again, but the Waitlist tab still opens", async () => {
+    await renderTile(<ProductScreen />);
+    await act(async () => mockOptions.onJoinedWaitlist?.(joined({ added: false })));
+    expect(mockTrack).not.toHaveBeenCalledWith("backInStockSubscription", expect.anything());
+    expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", { screen: "Waitlist" });
+  });
+
+  test("signed out: the app's sign-in starts, and a sheet that can't reach the store says so (the SDK's alert)", async () => {
+    await renderTile(<ProductScreen />);
+    await act(async () => mockOptions.onSignInNeeded?.());
+    expect(mockSignInStart).toHaveBeenCalledTimes(1);
+    expect(mockSignInOptions.alertOnFailure).toBe(true);
+  });
+});

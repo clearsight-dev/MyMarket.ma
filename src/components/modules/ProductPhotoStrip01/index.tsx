@@ -1,4 +1,5 @@
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev/types";
+import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
@@ -6,28 +7,24 @@ import { useTheme } from "@/core/providers";
 import type { Rect, ZoomPhoto } from "./shared";
 import ZoomGallery from "./ZoomGallery";
 
-export type { ZoomPhoto } from "./shared";
-
-/** One photo in the strip, at the size the screen chose. */
-export interface StripPhoto {
+/** One photo in the strip: a still from the product's gallery, at the strip's size. */
+interface StripPhoto {
   id: string;
   url: string;
   /** The store's alt text. Without it, a screen reader hears `photoLabel`. */
-  alt?: string | null;
+  alt: string | null;
 }
 
 export interface ProductPhotoStrip01Props {
   llPath?: string;
-  /** The product's photos, in the gallery's order. None: the tile draws nothing. */
-  photos?: StripPhoto[];
+  /**
+   * The product's gallery: sdk-shopify's `ProductMedia`, in its order (`useProductPage().media.items`).
+   * The strip shows its stills (videos are left out), each card a 480 px copy, and a tap on one opens the
+   * full-screen photo gallery on it. No stills: the tile draws nothing.
+   */
+  media?: TList<ProductMedia>;
   /** The photos are still on their way: plain cards hold their place, so the page doesn't jump. */
   loading?: boolean;
-  /**
-   * The photos for the full-screen photo gallery, with the sizes the screen chose. Each one's
-   * `previewUrl` is the strip's own copy (its `url` above), already in memory, which the photo grows out
-   * of. A card whose photo is here is a button that opens the gallery on that photo.
-   */
-  zoomPhotos?: ZoomPhoto[];
   /**
    * The full-screen gallery is mounted only while a photo is open, and never before this is true; a
    * photo tapped before then opens at that point. Its thumbnails are fetched once it is true.
@@ -97,6 +94,43 @@ const CARD_GAP = 10;
 
 const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
 
+/** The cards' photos, as the tile asks Shopify for them: up to 160 pt wide at 3×. */
+const CARD_PIXELS = 480;
+/** The full-screen gallery's photo to zoom into: Shopify never upscales, so this is the original wherever that is smaller. */
+const ZOOM_PIXELS = 2048;
+/** The full-screen gallery's thumbnail bar: up to 80 pt at 3×. */
+const ZOOM_THUMBNAIL_PIXELS = 240;
+
+/** A photo's size in px, or null for one that isn't a size. */
+const sizeOf = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
+
+/**
+ * The strip's photos and the same photos for its full-screen gallery, from the product's gallery: its
+ * stills (`kind: "image"` with a photo), in order. Each card loads a 480 px copy; the gallery's photo
+ * grows out of that copy, already in memory, loads a 2048 px copy to zoom into, and has a 240 px
+ * thumbnail. Anything else (a video, a 3D model, an item that isn't one) is left out.
+ */
+function photosOf(media: TList<ProductMedia> | null | undefined): { photos: StripPhoto[]; zoomPhotos: ZoomPhoto[] } {
+  const stills = (Array.isArray(media) ? media : []).flatMap((item: ProductMedia | null | undefined) =>
+    item?.kind === "image" && typeof item.id === "string" && typeof item.posterUrl === "string" && item.posterUrl
+      ? [{ item, posterUrl: item.posterUrl, cardUrl: sizedImageUrl(item.posterUrl, CARD_PIXELS) ?? item.posterUrl }]
+      : [],
+  );
+  const altOf = (item: ProductMedia) => (typeof item.alt === "string" ? item.alt : null);
+  return {
+    photos: stills.map(({ item, cardUrl }) => ({ id: item.id, url: cardUrl, alt: altOf(item) })),
+    zoomPhotos: stills.map(({ item, posterUrl, cardUrl }) => ({
+      id: item.id,
+      previewUrl: cardUrl,
+      url: sizedImageUrl(posterUrl, ZOOM_PIXELS) ?? posterUrl,
+      thumbUrl: sizedImageUrl(posterUrl, ZOOM_THUMBNAIL_PIXELS) ?? posterUrl,
+      width: sizeOf(item.width),
+      height: sizeOf(item.height),
+      alt: altOf(item),
+    })),
+  };
+}
+
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
 
 const SPACING_SIDES = [
@@ -126,9 +160,9 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 type CardLook = { width: number; height: number; borderRadius: number; backgroundColor: string };
 
 /**
- * One card. With `onOpen` it is a button that opens the full-screen gallery on its photo, handing over
- * its own view to be measured (the photo grows out of it); without, a photo to look at. `hidden` while
- * its photo is in the gallery, so it looks lifted out of the strip.
+ * One card: a button that opens the full-screen gallery on its photo, handing over its own view to be
+ * measured (the photo grows out of it). `hidden` while its photo is in the gallery, so it looks lifted
+ * out of the strip.
  */
 function StripCard({
   photo,
@@ -142,22 +176,9 @@ function StripCard({
   /** What a screen reader says for the card. */
   name: string;
   hidden: boolean;
-  onOpen?: (cardView: View | null) => void;
+  onOpen: (cardView: View | null) => void;
 }) {
   const cardRef = useRef<View>(null);
-  if (!onOpen) {
-    return (
-      <Image
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={name}
-        source={{ uri: photo.url }}
-        style={look}
-        resizeMode="cover"
-        transition={0}
-      />
-    );
-  }
   return (
     <Pressable
       ref={cardRef}
@@ -183,11 +204,13 @@ function StripCard({
  * another, rule 5; a fix to one must be made to both). The photo grows out of its card and shrinks back
  * into its own card: while the gallery is open the strip follows it underneath, keeping the card of the
  * photo on screen in view and blank, and hands the gallery that card's box to close into.
+ *
+ * It takes the product's gallery as sdk-shopify gives it and picks the photos and their sizes itself:
+ * the strip and the gallery show the same stills, so every card opens the gallery.
  */
 export default function ProductPhotoStrip01({
-  photos = [],
+  media,
   loading = false,
-  zoomPhotos = [],
   zoomEnabled = true,
   topInset,
   bottomInset,
@@ -211,6 +234,7 @@ export default function ProductPhotoStrip01({
   zoomPhotoNumberLabel,
 }: ProductPhotoStrip01Props) {
   const { getThemeValue } = useTheme();
+  const { photos, zoomPhotos } = useMemo(() => photosOf(media), [media]);
   // The full-screen gallery: the photo it opened on and the box its photo grows out of and closes into
   // (null while it is closed), and the card drawn blank while its photo is in the gallery.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: Rect | null } | null>(null);
@@ -224,7 +248,6 @@ export default function ProductPhotoStrip01({
   const scrolledBy = useRef(0);
   const stripWidth = useRef(0);
   const firstCardStart = useRef<{ x: number; y: number } | null>(null);
-  const zoomPhotoIds = useMemo(() => new Set(zoomPhotos.map((photo) => photo.id)), [zoomPhotos]);
 
   // The gallery's thumbnails are small: fetched once it is enabled, so its thumbnail bar is ready when a
   // photo opens.
@@ -342,18 +365,15 @@ export default function ProductPhotoStrip01({
               ? (event) => setFirstShown(Math.min(photos.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / cardStep))))
               : undefined
           }
-          renderItem={({ item, index }) => {
-            const canZoom = zoomPhotoIds.has(item.id);
-            return (
-              <StripCard
-                photo={item}
-                look={look}
-                name={canZoom ? tapToZoomTemplate.split("{name}").join(nameOf(item, index)) : nameOf(item, index)}
-                hidden={item.id === liftedPhotoId}
-                onOpen={canZoom ? (cardView) => openZoom(item, index, cardView) : undefined}
-              />
-            );
-          }}
+          renderItem={({ item, index }) => (
+            <StripCard
+              photo={item}
+              look={look}
+              name={tapToZoomTemplate.split("{name}").join(nameOf(item, index))}
+              hidden={item.id === liftedPhotoId}
+              onOpen={(cardView) => openZoom(item, index, cardView)}
+            />
+          )}
         />
       )}
       {showDots && !showLoading && photos.length > 1 ? (

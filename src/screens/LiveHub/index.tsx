@@ -1,3 +1,5 @@
+import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { useLiveHubPage } from "@tiledev/sdk-apptile-live-selling";
 import { StyleSheet, View } from "react-native";
 import {
   EmptyState01,
@@ -13,7 +15,6 @@ import {
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLiveHubPage } from "@/core/hooks/useLiveHubPage";
 import { useStoreHeader } from "@/core/hooks/useStoreHeader";
 import { useLLGroup, useTheme } from "@/core/providers";
 
@@ -44,13 +45,22 @@ const LOAD_FAILED: EmptyState01Props = {
  * The Live tab (route `LiveTab`, old Amore's LiveHub): the show on air, if any, then the store's
  * recorded shows two to a row, through the whole archive. The grid is the scroller, holding the
  * headings and the live card; "No shows yet" and "Couldn't load the shows" take its place when there is
- * nothing to list. Wiring is `useLiveHubPage`. Replaced the Clips tab (decided 2026-10-05, Head of
+ * nothing to list (never while a show is on air). Replaced the Clips tab (decided 2026-10-05, Head of
  * Engineering).
+ *
+ * sdk-apptile-live-selling's `useLiveHubPage` (0.11, "Way 1"): the show on air is the SDK's one
+ * app-wide read, playing muted on its card when the app's live session is in its room, this tab is on
+ * show and the show isn't in the bubble; the recordings page through the whole archive, one ask at a
+ * time; rehearsals are hidden by the SDK. Each visit reads the show on air again, and a return visit
+ * the recordings' first page unless the shopper scrolled past it; a pull reads both.
  */
 export default function LiveHub() {
   const { theme } = useTheme();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
   const storeHeader = useStoreHeader();
-  const page = useLiveHubPage();
+  const shows = useLiveHubPage({ screenOnShow: useIsFocused() });
+  useFocusEffect(shows.viewed);
+  const onAir = shows.onAir;
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
@@ -66,13 +76,36 @@ export default function LiveHub() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <StoreHeader01 llPath="liveHub.tile1" {...header} {...storeHeader} />
-      <EmptyState01 llPath="liveHub.tile6" {...noShows} {...page.noShows} />
-      <EmptyState01 llPath="liveHub.tile7" {...loadFailed} {...page.loadFailed} />
+      <EmptyState01
+        llPath="liveHub.tile6"
+        {...noShows}
+        visible={shows.status === "empty"}
+        onAction={() => nav.navigate("Tabs", { screen: "Home" })}
+      />
+      <EmptyState01 llPath="liveHub.tile7" {...loadFailed} visible={shows.status === "failed"} onAction={shows.refresh} />
       {/* The grid is the scroller (FlashList); the headings and the live show scroll above it as its children. */}
-      <ReplayGrid01 llPath="liveHub.tile5" {...grid} {...page.grid}>
-        <ListHeader01 llPath="liveHub.tile2" {...liveHeading} {...page.liveHeading} />
-        <LiveNowCard01 llPath="liveHub.tile3" {...liveCard} {...page.liveCard} />
-        <ListHeader01 llPath="liveHub.tile4" {...pastHeading} {...page.pastHeading} />
+      <ReplayGrid01
+        llPath="liveHub.tile5"
+        {...grid}
+        hidden={shows.status === "empty" || shows.status === "failed"}
+        replays={shows.replays}
+        loading={shows.status === "loading"}
+        loadingMore={shows.loadingMore}
+        refreshing={shows.refreshing}
+        onRefresh={shows.pullToRefresh}
+        onEndReached={shows.loadMore}
+        onPressReplay={(replay) => nav.navigate("Replay", { feedId: replay.id })}
+      >
+        <ListHeader01 llPath="liveHub.tile2" {...liveHeading} visible={!!onAir} />
+        <LiveNowCard01
+          llPath="liveHub.tile3"
+          {...liveCard}
+          live={onAir}
+          viewerCount={shows.viewerCount}
+          videoActive={shows.videoActive}
+          onPress={() => onAir && nav.navigate("Live", { streamId: onAir.streamingId })}
+        />
+        <ListHeader01 llPath="liveHub.tile4" {...pastHeading} visible={shows.replays.length > 0} />
       </ReplayGrid01>
     </View>
   );

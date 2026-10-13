@@ -1,30 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
+import type { Replay } from "@tiledev/sdk-apptile-live-selling";
 import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
-/** One recorded show, ready to draw. */
-export interface ReplayGridItem {
-  /** The recording's id: the card's key, and what a tap hands back. */
-  id: string;
-  title: string;
-  /** The recording's poster. None: the card's plain colour. */
-  thumbnailUrl: string | null;
-  /** How many times it was watched. */
-  viewCount: number;
-  /** When it was published, as an ISO date. None: no time under the title. */
-  publishedAt: string | null;
-}
-
 export interface ReplayGrid01Props {
   llPath?: string;
   /** The screen is showing its empty or error state instead. Nothing renders, children included. */
   hidden?: boolean;
-  /** Newest first, as the screen passes them. */
-  replays?: TList<ReplayGridItem>;
+  /**
+   * sdk-apptile-live-selling's `Replay`s, newest first (`useReplays().replays`). Each card draws its
+   * poster (`thumbnailUrl`; none: the card's plain colour), `title`, `viewCount` and how long ago it was
+   * `publishedAt` (none, or a date that can't be read: no time). One without an id is skipped.
+   */
+  replays?: TList<Replay>;
   /** The first load: a spinner under the children until there are cards. */
   loading?: boolean;
   /** The next page is loading: a spinner under the last row. */
@@ -35,8 +27,8 @@ export interface ReplayGrid01Props {
   onRefresh?: () => void;
   /** The shopper scrolled to half a screen from the end: the screen loads the next page. */
   onEndReached?: () => void;
-  /** A card was tapped: that recording. */
-  onPressReplay?: (replay: ReplayGridItem) => void;
+  /** A card was tapped: that recording, the SDK's `Replay` as it was given. */
+  onPressReplay?: (replay: Replay) => void;
   /**
    * Tiles that scroll above the cards (the Live tab's headings and its live show). The grid is the
    * screen's scroller, so what scrolls with it has to be inside it: the documented exception to "no
@@ -154,8 +146,8 @@ const withCount = (template: string, count: number | string) => template.split("
 type Words = typeof DEFAULTS;
 
 /** "3 days ago": how long before `nowMs` a show was published. Empty without a usable date. */
-function timeAgo(publishedAt: string | null, nowMs: number, words: Words): string {
-  const fromMs = publishedAt ? Date.parse(publishedAt) : Number.NaN;
+function timeAgo(publishedAt: unknown, nowMs: number, words: Words): string {
+  const fromMs = typeof publishedAt === "string" && publishedAt ? Date.parse(publishedAt) : Number.NaN;
   if (!Number.isFinite(fromMs)) return "";
   const minutes = Math.floor((nowMs - fromMs) / MINUTE_MS);
   if (minutes < 1) return words.justNowLabel;
@@ -171,6 +163,16 @@ function shortCount(count: number, words: Words): string {
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}${words.millionsSuffix}`;
   if (count >= 1_000) return `${(count / 1_000).toFixed(1).replace(/\.0$/, "")}${words.thousandsSuffix}`;
   return String(count);
+}
+
+/** A recording's title, or nothing for one that isn't words. */
+const titleOf = (replay: Replay) => (typeof replay.title === "string" ? replay.title : "");
+
+/** Each recording that can be drawn: one that isn't a recording, or has no id to key its card, is skipped. */
+function drawableReplays(replays: TList<Replay> | null | undefined): Replay[] {
+  return (Array.isArray(replays) ? replays : []).filter(
+    (replay): replay is Replay => !!replay && typeof replay === "object" && typeof replay.id === "string" && replay.id !== "",
+  );
 }
 
 /**
@@ -201,14 +203,14 @@ interface CardLook {
 }
 
 interface CardProps {
-  replay: ReplayGridItem;
+  replay: Replay;
   /** Already worded: "3 days ago", or empty. */
   time: string;
   /** Already shortened: "1.2k", or empty for no pill. */
   views: string;
   accessibilityLabel: string;
   look: CardLook;
-  onPress: (replay: ReplayGridItem) => void;
+  onPress: (replay: Replay) => void;
 }
 
 /** A recording: its poster with a play button and its views, then its title and how long ago. */
@@ -222,7 +224,9 @@ const Card = memo(function Card({ replay, time, views, accessibilityLabel, look,
       style={({ pressed }) => pressed && styles.pressed}
     >
       <View style={[styles.poster, { borderRadius: look.radius, backgroundColor: look.colors.placeholder }]}>
-        {replay.thumbnailUrl ? <Image source={{ uri: replay.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
+        {typeof replay.thumbnailUrl === "string" && replay.thumbnailUrl ? (
+          <Image source={{ uri: replay.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} />
+        ) : null}
         {/* Ink washed over the photo and ringed in the page colour, so it reads on light and dark frames. */}
         <View style={[styles.playDisc, { backgroundColor: look.colors.playFill, borderColor: look.colors.playRing }]}>
           <Ionicons name="play" size={26} color={look.colors.play} style={styles.playGlyph} />
@@ -241,7 +245,7 @@ const Card = memo(function Card({ replay, time, views, accessibilityLabel, look,
         numberOfLines={2}
         style={[styles.title, { color: look.colors.title }, text("body", { size: 14, lineHeight: 18 }, look.titleTypography)]}
       >
-        {replay.title}
+        {titleOf(replay)}
       </Text>
       {time ? (
         <Text allowFontScaling={fontScaling} style={[styles.time, { color: look.colors.time }, text("caption", { size: 12 })]}>
@@ -257,11 +261,12 @@ const Card = memo(function Card({ replay, time, views, accessibilityLabel, look,
  * first-load spinner, pull-to-refresh, and the next page as the shopper nears the end. Each card is a
  * poster with its views, the title and how long ago; a tap opens that recording. Tiles that scroll above
  * the cards are its `children`. When there is nothing to list, the screen hides it (`hidden`) and shows
- * its own empty or error state instead.
+ * its own empty or error state instead. It takes sdk-apptile-live-selling's `Replay`s as they are and
+ * words them itself (2026-10-13, "Way 1").
  */
 export default function ReplayGrid01({
   hidden = false,
-  replays = [],
+  replays: givenReplays,
   loading = false,
   loadingMore = false,
   refreshing = false,
@@ -296,6 +301,7 @@ export default function ReplayGrid01({
   accentColor = "colors.primary",
 }: ReplayGrid01Props) {
   const { getThemeValue } = useTheme();
+  const replays = useMemo(() => drawableReplays(givenReplays), [givenReplays]);
 
   // "3 minutes ago" is worked out as the cards draw, so while the grid shows times it draws its cards
   // again every minute: a grid left on screen never says a show is older or newer than it is.
@@ -361,15 +367,15 @@ export default function ReplayGrid01({
   // Cards get a tap callback with one identity for the grid's life, reading the screen's latest one.
   const latestOnPressReplay = useRef(onPressReplay);
   latestOnPressReplay.current = onPressReplay;
-  const pressReplay = useCallback((replay: ReplayGridItem) => latestOnPressReplay.current?.(replay), []);
+  const pressReplay = useCallback((replay: Replay) => latestOnPressReplay.current?.(replay), []);
 
-  const renderItem = useCallback<ListRenderItem<ReplayGridItem>>(
+  const renderItem = useCallback<ListRenderItem<Replay>>(
     ({ item, index }) => {
       const time = showTime !== false ? timeAgo(item.publishedAt, Date.now(), words) : "";
-      const viewCount = Number.isFinite(item.viewCount) && item.viewCount >= 0 ? Math.floor(item.viewCount) : null;
+      const viewCount = typeof item.viewCount === "number" && Number.isFinite(item.viewCount) && item.viewCount >= 0 ? Math.floor(item.viewCount) : null;
       const shownViews = showViews !== false && viewCount !== null;
       const spokenViews = !shownViews ? "" : viewCount === 1 ? words.oneViewLabel : withCount(words.viewsLabel, viewCount);
-      const accessibilityLabel = [words.cardAccessibilityLabel.split("{title}").join(item.title), time, spokenViews]
+      const accessibilityLabel = [words.cardAccessibilityLabel.split("{title}").join(titleOf(item)), time, spokenViews]
         .filter(Boolean)
         .join(", ");
       return (

@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TList, TNumber, TText, TTypography } from "@tiledev/types";
+import { formatMoney, type CartAmountsDueNow, type Money } from "@tiledev/sdk-shopify";
+import type { TBoolean, TColor, TNumber, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -9,22 +10,13 @@ export interface CartSummaryBar01Props {
   llPath?: string;
   /** The screen is showing something else (the empty cart). The bar goes; its dialog can still open. */
   hidden?: boolean;
-  /** What the lines cost before any discount, already formatted: "$58.00". */
-  subtotal?: string;
   /**
-   * What the discounts took off, already formatted and without a sign: "$5.80". With `total`, the bar
-   * shows the breakdown (Subtotal, Discount, Total); without either, the subtotal alone.
+   * What the cart costs now, from sdk-shopify's `useCartPage().amounts` (`cartAmountsDueNow`), formatted
+   * here with the SDK's `formatMoney`: the subtotal; what the order discount took off (named by its codes)
+   * and what the store credit took off, each its own row; and the total, shown only with one of them.
+   * Without either, the subtotal alone. Another page's total (Items You Won) passes the same shape.
    */
-  discount?: string | null;
-  /** The codes that earned the discount, named in its row. None for a discount with no code. */
-  discountCodes?: TList<string>;
-  /**
-   * What the shopper's store credit takes off, already formatted and without a sign: "$20.00". With
-   * `total`, its own row in the breakdown.
-   */
-  credit?: string | null;
-  /** What is left to pay after the discount and the credit, already formatted. Shown only with one of them. */
-  total?: string | null;
+  amounts?: CartAmountsDueNow | null;
   /** Checkout is opening: a spinner in the button, and no second tap. */
   checkingOut?: boolean;
   /** Checkout can't open yet (a line is changing, or there's no checkout yet): the button is dimmed and off. */
@@ -138,11 +130,7 @@ const TIP_SIZE = 10;
  */
 export default function CartSummaryBar01({
   hidden = false,
-  subtotal = "",
-  discount,
-  discountCodes = [],
-  credit,
-  total,
+  amounts,
   checkingOut = false,
   checkoutDisabled = false,
   onCheckout,
@@ -182,6 +170,12 @@ export default function CartSummaryBar01({
   expiredAccentColor = "colors.primary",
 }: CartSummaryBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  // The SDK's figures as the bar shows them; a bad value shows nothing rather than "$NaN".
+  const subtotal = moneyText(amounts?.subtotalNow) ?? "";
+  const discount = moneyText(amounts?.orderDiscount);
+  const discountCodes = Array.isArray(amounts?.orderDiscountCodes) ? amounts.orderDiscountCodes : [];
+  const credit = moneyText(amounts?.storeCredit);
+  const total = moneyText(amounts?.totalNow);
   const [noteShown, setNoteShown] = useState(false);
   // Where the ⓘ's middle is, from the label's left edge, so the bubble's tip points at it.
   const [infoIconMiddle, setInfoIconMiddle] = useState<number | null>(null);
@@ -398,3 +392,9 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.6 },
   pressed: { opacity: 0.8 },
 });
+
+/** A `Money` as the shopper reads it ("$29.00"); null for none, or one whose amount isn't a number. */
+function moneyText(money: Money | null | undefined): string | null {
+  if (!money || typeof money.amount !== "string" || !Number.isFinite(Number(money.amount))) return null;
+  return formatMoney(money);
+}

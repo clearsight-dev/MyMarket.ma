@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
+import { formatMoney, type CartPageLine } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -8,10 +9,14 @@ import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-/** One line of the cart, ready to draw: the screen formats the money and works out what each line allows. */
-export interface CartLineListItem {
+/** One line as a row draws it: built by `viewOf` from sdk-shopify's `CartPageLine`, the money formatted. */
+interface CartLineView {
   /** The line's id: the row's key, and what every callback names. */
   id: string;
+  /** The product's handle, for `onOpenProduct`; null for a line without a product. */
+  handle: string | null;
+  /** A line an app adds itself (a protection fee): no `−`, `+` or bin. */
+  service?: boolean;
   /** The product's title. */
   title: string;
   /** The size, e.g. "S". Left out when empty, or when it is Shopify's placeholder, "Default Title". */
@@ -63,7 +68,12 @@ export interface CartLineList01Props {
   llPath?: string;
   /** The screen is showing something else (the empty cart). Nothing renders, children included. */
   hidden?: boolean;
-  items?: TList<CartLineListItem>;
+  /**
+   * The cart's lines, from sdk-shopify's `useCartPage().lines`, in the order to show them. The tile
+   * formats the money (`formatMoney`) and reads each line's facts: its reservation (`holdExpiresAt`), a
+   * giveaway prize (`prize`), a pre-order's amounts, a service line (no controls), `busy`, `canIncrease`.
+   */
+  lines?: TList<CartPageLine>;
   /** The cart's first load: a spinner in the middle until there are lines. */
   loading?: boolean;
   /** `+` on a line. */
@@ -72,8 +82,8 @@ export interface CartLineList01Props {
   onDecrease?: (id: string) => void;
   /** The bin on a line. */
   onRemove?: (id: string) => void;
-  /** A line's photo or words: open its product. */
-  onPressItem?: (id: string) => void;
+  /** A line's photo or words: open its product (by handle). A line without a product opens nothing. */
+  onOpenProduct?: (handle: string) => void;
   /** Room the list leaves under its last row: the screen's bottom inset, when nothing is pinned below. */
   bottomInset?: number;
   /**
@@ -238,7 +248,7 @@ function withAmount(template: string, amount: string | null | undefined): string
  * amounts (a cart read before the app asked for them), the pill has its words without one and the note
  * is left out.
  */
-function preOrderLines(item: CartLineListItem, words: Words): { pill: string; note: string } | null {
+function preOrderLines(item: CartLineView, words: Words): { pill: string; note: string } | null {
   if (item.preOrder !== true) return null;
   return {
     pill: withAmount(words.preOrderLabel, item.preOrderDueNow) ?? words.preOrderLabelWithoutAmount,
@@ -253,8 +263,43 @@ function sized(url: string, width: number) {
   return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
 }
 
+/**
+ * A line as its row draws it, from sdk-shopify's cart page: money formatted with the SDK's `formatMoney`,
+ * the reservation as a date, a prize's free word and struck price, a pre-order's two amounts. A prize or a
+ * service line has no reservation (the SDK says so too).
+ */
+function viewOf(cartLine: CartPageLine): CartLineView {
+  const { line, prize, preOrder } = cartLine;
+  return {
+    id: cartLine.id,
+    handle: line.product?.handle ?? null,
+    title: line.product?.title ?? line.merchandise.title,
+    variantTitle: line.merchandise.title,
+    imageUrl: line.merchandise.image?.url ?? null,
+    price: formatMoney(cartLine.unitPrice),
+    quantity: cartLine.quantity,
+    canIncrease: cartLine.canIncrease,
+    preOrder: !!preOrder,
+    preOrderDueNow: preOrder?.dueNow ? formatMoney(preOrder.dueNow) : null,
+    preOrderDueLater: preOrder?.dueLater ? formatMoney(preOrder.dueLater) : null,
+    reservedUntil: cartLine.holdExpiresAt && !prize && !cartLine.isServiceLine ? new Date(cartLine.holdExpiresAt).toISOString() : null,
+    giveaway: !!prize,
+    costsNothing: !!prize?.costsNothing,
+    fullPrice: prize?.fullPrice ? formatMoney(prize.fullPrice) : null,
+    busy: cartLine.busy === true,
+    service: cartLine.isServiceLine === true,
+  };
+}
+
+/** Each line that can be drawn: a bad publish or a half-read cart can't break the list. */
+function viewsOf(lines: TList<CartPageLine> | null | undefined): CartLineView[] {
+  return (Array.isArray(lines) ? lines : []).flatMap((cartLine) =>
+    cartLine?.line?.merchandise && cartLine.unitPrice ? [viewOf(cartLine)] : [],
+  );
+}
+
 /** When a line's reservation ends, in milliseconds; null for no reservation (a giveaway never has one), or a date that can't be read. */
-function reservationEnd(item: CartLineListItem): number | null {
+function reservationEnd(item: CartLineView): number | null {
   if (item.giveaway === true || typeof item.reservedUntil !== "string") return null;
   const endMs = Date.parse(item.reservedUntil);
   return Number.isFinite(endMs) ? endMs : null;
@@ -287,7 +332,7 @@ interface RowLook {
 }
 
 interface RowProps {
-  item: CartLineListItem;
+  item: CartLineView;
   /** When the line's reservation ends; null when it has none. */
   reservationEndsAt: number | null;
   /** Its reservation has ended. */
@@ -331,7 +376,7 @@ function StepperButton({ icon, label, disabled, onPress, look }: StepperButtonPr
 }
 
 /** The size line's words, or nothing for a line without a real size. */
-const sizeWords = (item: CartLineListItem, words: Words) =>
+const sizeWords = (item: CartLineView, words: Words) =>
   item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? fill(words.sizeLabel, "size", item.variantTitle) : "";
 
 /**
@@ -427,6 +472,7 @@ const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look,
           ) : null}
         </Pressable>
 
+        {item.service === true ? null : (
         <View style={styles.controls}>
           <StepperButton icon="remove" label={forTitle(words.decreaseLabel)} disabled={busy} onPress={() => onDecrease(item.id)} look={look} />
           <View style={styles.quantity}>
@@ -469,13 +515,14 @@ const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look,
             </Pressable>
           ) : null}
         </View>
+        )}
       </View>
     </View>
   );
 });
 
 interface PrizeRowProps {
-  item: CartLineListItem;
+  item: CartLineView;
   look: RowLook;
   words: Words;
   onPress: (id: string) => void;
@@ -560,17 +607,18 @@ const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: PrizeRow
  * reservation, a `−` n `+` stepper and a bin. It is a FlashList and the cart tab's scroller; tiles
  * that scroll under the last line (the order note) are its children. A reservation that runs out
  * while the cart is open turns to "Reservation expired" at that moment, from one timer for the whole
- * list, armed for the next reservation to end. The screen formats the money, decides what each tap
- * does (`−` at 1 takes the line out), and hides the list when the cart is empty.
+ * list, armed for the next reservation to end. It takes sdk-shopify's cart page lines as they are and
+ * formats them itself; the screen decides what each tap does (`−` at 1 takes the line out) and hides the
+ * list when the cart is empty.
  */
 export default function CartLineList01({
   hidden = false,
-  items = [],
+  lines = [],
   loading = false,
   onIncrease,
   onDecrease,
   onRemove,
-  onPressItem,
+  onOpenProduct,
   bottomInset = 0,
   scrollToLineId = null,
   children,
@@ -614,6 +662,7 @@ export default function CartLineList01({
   accentColor = "colors.primary",
   spacing,
 }: CartLineList01Props) {
+  const items = useMemo(() => viewsOf(lines), [lines]);
   const { getThemeValue } = useTheme();
 
   // A reservation's line changes once, when it ends: one timer for the list, armed for the next
@@ -695,7 +744,7 @@ export default function CartLineList01({
   // scrolls to its end, the line just above the order note. Not `scrollToIndex` with the line at the
   // bottom edge: with every line on screen that asks for a negative offset, which FlashList passes on
   // as is (−400 in the tests), and an iPhone would leave a gap above the list.
-  const listRef = useRef<FlashListRef<CartLineListItem>>(null);
+  const listRef = useRef<FlashListRef<CartLineView>>(null);
   const scrolledToLineId = useRef<string | null>(null);
   useEffect(() => {
     if (!scrollToLineId || scrolledToLineId.current === scrollToLineId) return;
@@ -707,12 +756,17 @@ export default function CartLineList01({
     return () => cancelAnimationFrame(frame);
   }, [scrollToLineId, items]);
 
-  const latestCallbacks = useRef({ onIncrease, onDecrease, onRemove, onPressItem });
-  latestCallbacks.current = { onIncrease, onDecrease, onRemove, onPressItem };
+  const latestCallbacks = useRef({ onIncrease, onDecrease, onRemove, onOpenProduct });
+  latestCallbacks.current = { onIncrease, onDecrease, onRemove, onOpenProduct };
+  const latestItems = useRef(items);
+  latestItems.current = items;
   const increase = useCallback((id: string) => latestCallbacks.current.onIncrease?.(id), []);
   const decrease = useCallback((id: string) => latestCallbacks.current.onDecrease?.(id), []);
   const remove = useCallback((id: string) => latestCallbacks.current.onRemove?.(id), []);
-  const pressItem = useCallback((id: string) => latestCallbacks.current.onPressItem?.(id), []);
+  const pressItem = useCallback((id: string) => {
+    const handle = latestItems.current.find((item) => item.id === id)?.handle;
+    if (handle) latestCallbacks.current.onOpenProduct?.(handle);
+  }, []);
 
   // What the list draws its rows again for: the clock reaching a reservation's end, or a new look or words.
   const redrawWhen = useMemo(() => ({ clockTick, look, words }), [clockTick, look, words]);
@@ -728,7 +782,7 @@ export default function CartLineList01({
     );
   }
 
-  const renderItem: ListRenderItem<CartLineListItem> = ({ item }) => {
+  const renderItem: ListRenderItem<CartLineView> = ({ item }) => {
     if (item.giveaway === true) return <PrizeRow item={item} look={look} words={words} onPress={pressItem} />;
     const endMs = reservationEnd(item);
     return (

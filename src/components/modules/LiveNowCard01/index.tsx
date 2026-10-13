@@ -1,5 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { LiveVideoTarget } from "@tiledev/sdk-apptile-live-selling";
+import { LiveVideoTarget, type LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
@@ -7,25 +7,20 @@ import { useEffect, useReducer, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** The show on air, ready to draw. */
-export interface LiveNowShow {
-  title: string;
-  /** The show's poster. None: the card's plain colour. */
-  thumbnailUrl: string | null;
-  /** When the host went live, in milliseconds since 1970. None: no time under the title. */
-  startedAtMs: number | null;
-  /** How many are watching. None while it isn't known: no viewer pill. */
-  viewerCount?: number | null;
-  /** How many products the host has lined up. None while it isn't known: no products pill. */
-  productCount?: number | null;
-  /** An auction show: the AUCTION pill. */
-  isAuction?: boolean;
-}
-
 export interface LiveNowCard01Props {
   llPath?: string;
-  /** The show on air right now. Nothing renders without one. */
-  live?: LiveNowShow | null;
+  /**
+   * The show on air right now: sdk-apptile-live-selling's `LiveStream` (`useOngoingLive().liveNow`).
+   * The card draws its `title`, poster (`thumbnailUrl`; none: the card's plain colour), how long ago it
+   * started (`startedAtMs`; none: no time), the AUCTION pill (`isAuction`) and how many products the host
+   * has lined up (`products.length`; not a list: no products pill). Nothing renders without one.
+   */
+  live?: LiveStream | null;
+  /**
+   * How many are watching: the app's live session's `viewerCount`, once its room has said it (the
+   * session is in this show's room). Null while it isn't known: no viewer pill.
+   */
+  viewerCount?: number | null;
   /** The card was tapped: open the show. */
   onPress?: () => void;
   /**
@@ -151,8 +146,8 @@ type TimeAgoWords = Pick<
 >;
 
 /** "12 minutes ago": how long before `nowMs` the show started. Empty without a time. */
-function timeAgo(fromMs: number | null, nowMs: number, words: TimeAgoWords): string {
-  if (!fromMs || !Number.isFinite(fromMs)) return "";
+function timeAgo(fromMs: unknown, nowMs: number, words: TimeAgoWords): string {
+  if (typeof fromMs !== "number" || !fromMs || !Number.isFinite(fromMs)) return "";
   const minutes = Math.floor((nowMs - fromMs) / MINUTE_MS);
   if (minutes < 1) return words.justNowLabel;
   if (minutes < 60) return minutes === 1 ? words.oneMinuteAgoLabel : withCount(words.minutesAgoLabel, minutes);
@@ -188,10 +183,12 @@ function Pill({ icon, label, fill, ink }: { icon: ReactNode; label: string; fill
  * show itself plays, muted, when the screen says so (`videoActive`, through the SDK's
  * `LiveVideoTarget`), over its poster; otherwise, and on the web, the poster (decided 2026-10-05, Head
  * of Engineering: "the Live tab's 'Live now' card plays the show muted"). The whole card is one button
- * that opens the show. Nothing renders when nothing is on air.
+ * that opens the show. Nothing renders when nothing is on air. It takes sdk-apptile-live-selling's
+ * `LiveStream` as it is, with the session's viewer count beside it (2026-10-13, "Way 1").
  */
 export default function LiveNowCard01({
   live = null,
+  viewerCount = null,
   onPress,
   videoActive = false,
   liveLabel,
@@ -225,7 +222,7 @@ export default function LiveNowCard01({
 
   // "12 minutes ago" is worked out as the card draws, so while it shows one it draws again every
   // minute: a card left on screen never says the show started longer ago than it did.
-  const showsATime = showTime !== false && !!live?.startedAtMs;
+  const showsATime = showTime !== false && typeof live?.startedAtMs === "number" && live.startedAtMs > 0;
   const [, drawAgain] = useReducer((minutesPassed: number) => minutesPassed + 1, 0);
   useEffect(() => {
     if (!showsATime) return;
@@ -234,7 +231,7 @@ export default function LiveNowCard01({
   }, [showsATime]);
 
   // After every hook, so hiding never changes the hook order.
-  if (!live) return null;
+  if (!live || typeof live !== "object") return null;
 
   const ink = getThemeValue(posterTextColor);
   const title = textOr(live.title, textOr(titleFallback, DEFAULTS.titleFallback));
@@ -249,15 +246,15 @@ export default function LiveNowCard01({
         daysAgoLabel: textOr(daysAgoLabel, DEFAULTS.daysAgoLabel),
       })
     : "";
-  const viewers = showViewerCount !== false ? knownCount(live.viewerCount) : null;
-  const products = showProductCount !== false ? knownCount(live.productCount) : null;
+  const viewers = showViewerCount !== false ? knownCount(viewerCount) : null;
+  const products = showProductCount !== false && Array.isArray(live.products) ? live.products.length : null;
   const productsWords =
     products === null
       ? ""
       : products === 1
         ? textOr(oneProductLabel, DEFAULTS.oneProductLabel)
         : withCount(textOr(productsLabel, DEFAULTS.productsLabel), products);
-  const auctionWords = showAuction !== false && live.isAuction ? textOr(auctionLabel, DEFAULTS.auctionLabel) : "";
+  const auctionWords = showAuction !== false && live.isAuction === true ? textOr(auctionLabel, DEFAULTS.auctionLabel) : "";
   const liveWords = textOr(liveLabel, DEFAULTS.liveLabel);
   const pillFill = getThemeValue(pillColor);
 
@@ -284,7 +281,9 @@ export default function LiveNowCard01({
           pressed && styles.pressed,
         ]}
       >
-        {live.thumbnailUrl ? <Image source={{ uri: live.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
+        {typeof live.thumbnailUrl === "string" && live.thumbnailUrl ? (
+          <Image source={{ uri: live.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} />
+        ) : null}
         {/* The show, over its poster: the first frame paints over it. Muted, as a card is a picture nobody
             asked to hear, without changing the shopper's own sound setting. Not touchable, or the native
             video view keeps the tap meant for the card. */}

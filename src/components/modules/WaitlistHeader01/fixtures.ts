@@ -1,7 +1,8 @@
+import { WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import { WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER, type WaitlistHeader01Props } from "./index";
+import type { WaitlistHeader01Props } from "./index";
 
-/** What the sheet hands back, so tests can say what was applied. */
+/** What the sheet hands back (sdk-shopify's Status values), so tests can say what was applied. */
 export const inputs = {
   ready: WAITLIST_READY_FILTER,
   waiting: WAITLIST_WAITING_FILTER,
@@ -19,12 +20,9 @@ export const fixtures = {
   filtered: { ...waitlist, shownCount: 2, selectedFilters: [inputs.ready, inputs.priceTwentyToSixty] },
   filteredFrom: { ...waitlist, shownCount: 3, selectedFilters: [inputs.priceFromThirty] },
   nothingReady: { ...waitlist, readyCount: 0, waitingCount: 5 },
-  sheetOpen: { ...waitlist, filterSheetVisible: true },
-  sheetOpenFiltered: { ...waitlist, shownCount: 2, filterSheetVisible: true, selectedFilters: [inputs.ready, inputs.priceTwentyToSixty] },
   // One price on the whole waitlist: nothing to narrow, so no price section.
-  sheetOpenOnePrice: { count: 2, readyCount: 1, waitingCount: 1, lowestPrice: 29, highestPrice: 29, filterSheetVisible: true },
+  onePrice: { count: 2, readyCount: 1, waitingCount: 1, lowestPrice: 29, highestPrice: 29 },
   everythingHidden: { ...waitlist, showFilter: false, showCount: false },
-  sheetOverHiddenBar: { ...waitlist, showFilter: false, showCount: false, filterSheetVisible: true },
   relabelled: {
     ...waitlist,
     shownCount: 2,
@@ -32,7 +30,6 @@ export const fixtures = {
     filterLabel: "Narrow",
     filteredCountLabel: "Showing {shown} / {count}",
     readyFilterLabel: "Buy now",
-    filterSheetVisible: true,
     filterSheetTitle: "Narrow your list",
     statusFilterLabel: "Where it stands",
     waitingFilterLabel: "Still sold out",
@@ -43,7 +40,6 @@ export const fixtures = {
   wordsCleared: {
     ...waitlist,
     selectedFilters: [inputs.waiting],
-    filterSheetVisible: true,
     filterLabel: "",
     countLabel: "",
     filteredCountLabel: "",
@@ -54,9 +50,9 @@ export const fixtures = {
     filterSheetTitle: "",
     applyLabel: "",
   },
-  statusOnly: { ...waitlist, filterSheetVisible: true, showPriceFilter: false },
-  priceOnly: { ...waitlist, filterSheetVisible: true, showStatusFilter: false },
-  countsHidden: { ...waitlist, filterSheetVisible: true, showFilterCounts: false },
+  statusOnly: { ...waitlist, showPriceFilter: false },
+  priceOnly: { ...waitlist, showStatusFilter: false },
+  countsHidden: { ...waitlist, showFilterCounts: false },
   // What a bad publish could send: words for the spacing and the corners, and counts that aren't counts.
   badLiveLayerValues: {
     count: "five" as unknown as number,
@@ -64,7 +60,6 @@ export const fixtures = {
     waitingCount: Number.NaN,
     lowestPrice: Number.POSITIVE_INFINITY,
     highestPrice: 175,
-    filterSheetVisible: true,
     spacing: { paddingLeft: "wide", marginTop: -10 } as unknown as TSpacing,
     filterSheetCornerRadius: "round" as unknown as number,
   },

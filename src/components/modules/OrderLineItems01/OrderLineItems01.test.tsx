@@ -168,6 +168,38 @@ describe("OrderLineItems01", () => {
     expect(line(DRESS)).toBeOnTheScreen();
   });
 
+  test("the money is written the shop's way, grouped as it groups it", async () => {
+    await renderTile(<OrderLineItems01 {...fixtures.bigTotal} />);
+    expect(line("Blush Wrap Dress, S / Blush, Quantity 50, $29.00/ea, $1,450.00")).toBeOnTheScreen();
+  });
+
+  test("a line Shopify sent without its total leaves the total out", async () => {
+    await renderTile(<OrderLineItems01 {...fixtures.withoutTotal} />);
+    expect(allOfType("Text", line("Blush Wrap Dress, S / Blush, Quantity 2, $29.00/ea")).map((element) => element.children.join(""))).toEqual([
+      "2",
+      "Blush Wrap Dress",
+      "S / Blush",
+      "$29.00/ea",
+    ]);
+  });
+
+  test("the same variant on two lines draws both, in the order given", async () => {
+    await renderTile(<OrderLineItems01 {...fixtures.sameVariantTwice} />);
+    expect(card().children.map((child) => (typeof child === "string" ? child : child.props.accessibilityLabel))).toEqual([
+      DRESS,
+      "Blush Wrap Dress, S / Blush, Quantity 1, $29.00/ea, $29.00",
+    ]);
+  });
+
+  test("money that isn't money is left out rather than drawn as junk, and a line that isn't one is skipped", async () => {
+    await renderTile(<OrderLineItems01 {...fixtures.badLines} />);
+    expect(card().children.map((child) => (typeof child === "string" ? child : child.props.accessibilityLabel))).toEqual([
+      "Blush Wrap Dress, S / Blush, Quantity 2",
+      GIFT_CARD,
+    ]);
+    expect(screen.queryByText(/lots|NaN|\/ea/)).not.toBeOnTheScreen();
+  });
+
   test("a bad publish still draws every line, with its own sizes, corners, words and spacing for what it got wrong", async () => {
     await renderTile(<OrderLineItems01 {...fixtures.badLiveLayerValues} />);
     expect(line(DRESS)).toBeOnTheScreen();

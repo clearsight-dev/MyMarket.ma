@@ -1,5 +1,5 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { StyleSheet, View } from "react-native";
+import { Alert, Linking, StyleSheet, View } from "react-native";
 import {
   MenuHeader01,
   NoticeCard01,
@@ -10,8 +10,8 @@ import {
   type SettingToggle01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useNotificationSettingsPage } from "@/core/hooks/useNotificationSettingsPage";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { usePushNotifications } from "@/core/notifications";
+import { showToast, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`notifications.tile<N>`), in production's words and look:
 // no cart and no line under the bar; a 21pt bold section title.
@@ -34,15 +34,38 @@ const PUSH_REFUSED: NoticeCard01Props = {
   actionLabel: "Open Settings",
 };
 
+const COPY = {
+  deniedTitle: "Notifications are off",
+  deniedMessage: "Notifications are turned off for this app in your device settings. Turn them on there to receive updates.",
+  openSettings: "Open Settings",
+  cancel: "Cancel",
+  turnOnFailed: "Couldn't turn on notifications. Try again later.",
+};
+
+const openPhoneSettings = () => void Linking.openSettings().catch(() => undefined);
+
 /**
  * Account's Notifications row: one switch that turns push on and off on this phone (Off asks first),
  * and a notice with the way to the phone's settings while they refuse push for the app.
- * `useNotificationSettingsPage` wires it to the notification SDK.
+ *
+ * sdk-tile-notification's `usePushNotifications` (0.5, "Way 1"; decided 2026-10-04, Head of
+ * Engineering): off opts this phone out of push, on opts it back in, asking for the permission first if
+ * it was never asked (production's switch only saved a preference: B1, B2). The switch stays disabled
+ * until the first check (always on web). Permission refused in the phone's settings: the system alert
+ * offers Open Settings, as production's did. Permission granted but the opt-in doesn't take after a
+ * moment's grace (no push token): a message says it couldn't turn on (2026-10-05).
  */
 export default function Notifications() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
-  const page = useNotificationSettingsPage();
+  const push = usePushNotifications({
+    onDenied: () =>
+      Alert.alert(COPY.deniedTitle, COPY.deniedMessage, [
+        { text: COPY.cancel, style: "cancel" },
+        { text: COPY.openSettings, onPress: openPhoneSettings },
+      ]),
+    onCouldNotTurnOn: () => showToast(COPY.turnOnFailed, "error"),
+  });
   const header = useLLGroup(["notifications", "tile1"], HEADER);
   const section = useLLGroup(["notifications", "tile2"], SECTION);
   const general = useLLGroup(["notifications", "tile3"], GENERAL);
@@ -56,8 +79,16 @@ export default function Notifications() {
         onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Account"))}
       />
       <MenuHeader01 llPath="notifications.tile2" {...section} />
-      <SettingToggle01 llPath="notifications.tile3" {...general} {...page.general} />
-      <NoticeCard01 llPath="notifications.tile4" {...pushRefused} {...page.pushRefused} />
+      <SettingToggle01
+        llPath="notifications.tile3"
+        {...general}
+        value={push.enabled}
+        disabled={push.permission === null}
+        turningOff={push.turningOff}
+        onChange={push.setEnabled}
+      />
+      {/* Amore's notice under the switch while the phone refuses push for the app (2026-10-05). */}
+      <NoticeCard01 llPath="notifications.tile4" {...pushRefused} visible={push.permission === "denied"} onPressAction={openPhoneSettings} />
     </View>
   );
 }

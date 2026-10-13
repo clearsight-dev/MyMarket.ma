@@ -11,8 +11,6 @@ import { useLL } from "./LiveLayerProvider";
 export const AUTH_METHOD_PATH = ["settings", "auth", "method"] as const;
 export const SIGN_IN_SURFACE_PATH = ["settings", "auth", "signInSurface"] as const;
 
-/** Where Shopify's sign-in page opens: the system browser sheet, or a web view inside the app. */
-export type SignInSurface = "sheet" | "webview";
 
 /** The keychain (iOS) / Keystore (Android): production's store for `auth.*`, never AsyncStorage. */
 const keychain: SecureStorageAdapter = {
@@ -33,14 +31,16 @@ const openAuthSession: AuthOptions["openAuthSession"] = (url, redirectUri) =>
  * `ShopifyProvider auth` for this app. The method is the Live Layer's `settings.auth.method`:
  * `password` while a build is in App Store review (email and password), otherwise `shopify`
  * (Shopify's web sign-in, as in production). Flipping it needs no release, and a shopper already
- * signed in stays signed in. App-level only (App.tsx): it pulls in native modules, so it is not in
- * the barrel tiles import.
+ * signed in stays signed in. Where Shopify's page opens is `settings.auth.signInSurface`: the system
+ * sheet unless it says `webview` (sdk-shopify 0.15's `useSignIn` reads it from here). App-level only
+ * (App.tsx): it pulls in native modules, so it is not in the barrel tiles import.
  *
  * Web (the Tile preview): no keychain, so tokens go to the provider's storage; Shopify's sign-in
  * can't return to the app's scheme there, so only the password sign-in completes in the preview.
  */
 export function useShopifyAuth(): AuthOptions {
   const method: AuthMethod = useLL<unknown>(AUTH_METHOD_PATH) === "password" ? "password" : "shopify";
+  const signInSurface = useLL<unknown>(SIGN_IN_SURFACE_PATH) === "webview" ? "webview" : "sheet";
   return useMemo(
     () => ({
       method,
@@ -48,12 +48,8 @@ export function useShopifyAuth(): AuthOptions {
       secureStorage: Platform.OS === "web" ? undefined : keychain,
       openAuthSession,
       random: Crypto.getRandomBytes,
+      signInSurface,
     }),
-    [method],
+    [method, signInSurface],
   );
-}
-
-/** `settings.auth.signInSurface`: the system sheet unless the Live Layer says `webview`. */
-export function useSignInSurface(): SignInSurface {
-  return useLL<unknown>(SIGN_IN_SURFACE_PATH) === "webview" ? "webview" : "sheet";
 }

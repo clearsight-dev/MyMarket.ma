@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import type { ProfileChanges } from "@tiledev/sdk-shopify";
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
-import AccountProfile01, { type ProfileChanges } from "./index";
+import AccountProfile01 from "./index";
 
 const CONSENT = "I agree to receive promotional e-mail communications for products, services, and offers.";
 
@@ -165,6 +166,21 @@ describe("AccountProfile01, signed in", () => {
     expect(screen.getByText("Welcome")).toBeOnTheScreen();
   });
 
+  test("the name is the first and last name the store has, or either one alone", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.signedIn} />);
+    expect(screen.getByText("Sarah Mitchell")).toBeOnTheScreen();
+    await renderTile(<AccountProfile01 {...fixtures.signedInFirstNameOnly} />);
+    expect(screen.getByText("Sarah")).toBeOnTheScreen();
+    await renderTile(<AccountProfile01 {...fixtures.signedInLastNameOnly} />);
+    expect(screen.getByText("Mitchell")).toBeOnTheScreen();
+  });
+
+  test("a shopper that isn't the right shape still draws: Welcome, never junk", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.signedInBadCustomer} />);
+    expect(screen.getByText("Welcome")).toBeOnTheScreen();
+    expect(screen.queryByText(/7|object/)).not.toBeOnTheScreen();
+  });
+
   test("shows the PM's own welcome and button text", async () => {
     await renderTile(<AccountProfile01 {...fixtures.signedInInPmWords} onSaveProfile={saveProfile()} />);
     expect(screen.getByText("Welcome back")).toBeOnTheScreen();
@@ -306,7 +322,7 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(editProfile.getByRole("button", { name: "Update Profile" })).toBeDisabled();
     await user.press(editProfile.getByRole("button", { name: "Close" }));
 
-    await rerender(<AccountProfile01 {...fixtures.withProfileSubscribed} name="Sally Mitchell" profile={{ ...fixtures.withProfileSubscribed.profile, firstName: "Sally" }} onSaveProfile={onSaveProfile} />);
+    await rerender(<AccountProfile01 {...fixtures.withProfileSubscribed} customer={{ ...fixtures.withProfileSubscribed.customer, firstName: "Sally" }} onSaveProfile={onSaveProfile} />);
     editProfile = await openSheet(user);
     expect(editProfile.getByLabelText("First Name")).toHaveDisplayValue("Sally");
     expect(editProfile.getByRole("switch", { name: CONSENT })).toBeChecked();

@@ -1,7 +1,30 @@
+import type { CartAmountsDueNow, Money } from "@tiledev/sdk-shopify";
 import type { CartSummaryBar01Props } from "./index";
 
-/** Props for each state the tile can be in: what its tests render. `onCheckout` and `onCloseExpired` are the tests' own. */
-export const fixtures = {
+/** The bar's figures as a test describes them, as the shopper reads them ("$58.00"). */
+export interface FiguresSpec {
+  subtotal?: string;
+  discount?: string | null;
+  discountCodes?: string[];
+  credit?: string | null;
+  total?: string | null;
+}
+
+const usd = (text: string | null | undefined): Money | null => (text ? { amount: text.replace(/[^0-9.]/g, ""), currencyCode: "USD" } : null);
+
+/** sdk-shopify's `CartAmountsDueNow` for a spec, as `useCartPage().amounts` hands it over: the tile formats it back. */
+export function amountsOf({ subtotal, discount, discountCodes = [], credit, total }: FiguresSpec): CartAmountsDueNow {
+  return { subtotalNow: usd(subtotal), orderDiscount: usd(discount), orderDiscountCodes: discountCodes, storeCredit: usd(credit), totalNow: usd(total) };
+}
+
+/** A fixture's figures turned into `amounts`; the rest of its props as they are. */
+function withAmounts<T extends FiguresSpec>(spec: T): Omit<T, keyof FiguresSpec> & Pick<CartSummaryBar01Props, "amounts"> {
+  const { subtotal, discount, discountCodes, credit, total, ...rest } = spec;
+  const figures = { subtotal, discount, discountCodes, credit, total };
+  return Object.values(figures).some((value) => value !== undefined) ? { ...rest, amounts: amountsOf(figures) } : rest;
+}
+
+const specs = {
   // No discount: the subtotal alone, as production's bar.
   subtotalOnly: { subtotal: "$6.99" },
   // A code came off: the breakdown.
@@ -99,4 +122,12 @@ export const fixtures = {
     showFootnote: "no" as unknown as boolean,
     showAmountOnButton: "no" as unknown as boolean,
   },
-} satisfies Record<string, CartSummaryBar01Props>;
+} satisfies Record<string, Omit<CartSummaryBar01Props, "amounts"> & FiguresSpec>;
+
+/** Props for each state the tile can be in: what its tests render. `onCheckout` and `onCloseExpired` are the tests' own. */
+export const fixtures = Object.fromEntries(Object.entries(specs).map(([name, spec]) => [name, withAmounts(spec)])) as {
+  [Name in keyof typeof specs]: CartSummaryBar01Props;
+};
+
+/** A fixture's own figures, for a test that changes one of them. */
+export const figures: { [Name in keyof typeof specs]: FiguresSpec } = specs;

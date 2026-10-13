@@ -42,11 +42,16 @@ const mockCart = {
   refresh: jest.fn(async () => null),
   reset: jest.fn(async () => undefined),
 };
+/** The host's listener for sdk-shopify's events (`cart:viewed` syncs, cart-sync 0.7). */
+let mockShopifyEventListener: ((event: { type: string }) => void) | null = null;
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
   useShopify: () => ({ ready: mockCartLoaded }),
   useCart: () => mockCart,
+  useShopifyEvents: (listener: (event: { type: string }) => void) => {
+    mockShopifyEventListener = listener;
+  },
 }));
 const mockShowToast = jest.fn();
 jest.mock("@/core/providers", () => ({ showToast: (...args: unknown[]) => mockShowToast(...args) }));
@@ -113,22 +118,29 @@ describe("Cart Assist, as App.tsx mounts it", () => {
     expect(sync).not.toHaveBeenCalled();
   });
 
-  test("syncs again each time the Cart asks and when the app comes back, and stops when unmounted", async () => {
+  test("syncs again each time the Cart shows and when the app comes back, and stops when unmounted", async () => {
     const { client, sync } = recordingClient();
     const { unmount } = await render(<ShopifyCartSyncHost client={client} />);
     expect(sync).toHaveBeenCalledTimes(1);
 
-    requestCartSync(); // the Cart, each time it shows
+    // The Cart, each time it shows: sdk-shopify's `cart:viewed` (cart-sync 0.7), or a screen's request.
+    await act(async () => mockShopifyEventListener?.({ type: "cart:viewed" }));
     expect(sync).toHaveBeenCalledTimes(2);
+    await act(async () => mockShopifyEventListener?.({ type: "cart:add" }));
+    expect(sync).toHaveBeenCalledTimes(2);
+    requestCartSync();
+    expect(sync).toHaveBeenCalledTimes(3);
+    await act(async () => mockShopifyEventListener?.({ type: "cart:viewed" }));
+    expect(sync).toHaveBeenCalledTimes(4);
 
     await act(async () => appStateListener()("background"));
-    expect(sync).toHaveBeenCalledTimes(2);
+    expect(sync).toHaveBeenCalledTimes(4);
     await act(async () => appStateListener()("active"));
-    expect(sync).toHaveBeenCalledTimes(3);
+    expect(sync).toHaveBeenCalledTimes(5);
 
     await unmount();
     requestCartSync();
-    expect(sync).toHaveBeenCalledTimes(3);
+    expect(sync).toHaveBeenCalledTimes(5);
   });
 
   test("the app's client reads the shared cart as the signed-in shopper and reports with their token", async () => {

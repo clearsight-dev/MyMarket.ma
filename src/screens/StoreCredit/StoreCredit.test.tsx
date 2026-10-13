@@ -1,0 +1,70 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import type { StoreCreditEntry, StoreCreditPage } from "@tiledev/sdk-shopify";
+import { renderTile } from "@/test/renderTile";
+import StoreCredit from "./index";
+
+// Store Credit on sdk-shopify's `useStoreCreditPage` (0.15, "Way 1"): the screen's wiring.
+
+// Jest lets a mock factory read only names that start with "mock".
+const mockNav = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => true };
+let mockFocusEffects: unknown[] = [];
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => mockNav,
+  useFocusEffect: (effect: unknown) => {
+    mockFocusEffects.push(effect);
+  },
+}));
+let mockPage: StoreCreditPage;
+const mockSignInStart = jest.fn();
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useStoreCreditPage: () => mockPage,
+  useSignIn: () => ({ start: mockSignInStart, signingIn: false, failed: false }),
+  useCart: () => ({ itemCount: 0 }),
+}));
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useLL: () => undefined,
+  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+}));
+
+const ENTRY = { id: "e1", kind: "credit", isCredit: true, amount: { amount: "20.00", currencyCode: "USD" }, createdAt: "2026-10-05T15:00:00Z", note: null, orderName: null } as unknown as StoreCreditEntry;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockFocusEffects = [];
+  mockPage = {
+    signedOut: false,
+    balance: { amount: "50.00", currencyCode: "USD" },
+    balanceLoading: false,
+    balanceFailed: false,
+    history: { source: "tile", available: true, entries: [ENTRY], loading: false, loadingMore: false, hasMore: false, error: null, loadMore: jest.fn(), refresh: jest.fn(async () => undefined) },
+    historyShown: true,
+    historyLoading: false,
+    historyFailed: false,
+    refreshing: false,
+    pullToRefresh: jest.fn(),
+    viewed: jest.fn(),
+  };
+});
+
+describe("Store Credit, on sdk-shopify's useStoreCreditPage", () => {
+  test("the balance and the activity, read again on each visit", async () => {
+    await renderTile(<StoreCredit />);
+    expect(mockFocusEffects).toContain(mockPage.viewed);
+    expect(screen.getByText("$50.00")).toBeOnTheScreen();
+    expect(screen.getByText("Activity")).toBeOnTheScreen();
+    expect(screen.getAllByText(/\$20\.00/).length).toBeGreaterThan(0);
+  });
+
+  test("signed out: the prompt, which signs in, and no activity", async () => {
+    const user = userEvent.setup();
+    mockPage = { ...mockPage, signedOut: true, balance: null, historyShown: false };
+    await renderTile(<StoreCredit />);
+    expect(screen.queryByText("Activity")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Sign In" }));
+    expect(mockSignInStart).toHaveBeenCalledTimes(1);
+  });
+});

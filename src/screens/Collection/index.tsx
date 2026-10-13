@@ -1,4 +1,6 @@
-import { useRoute, type RouteProp } from "@react-navigation/native";
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { collectionViewParams, DefaultEvents } from "@tiledev/sdk-analytics-core";
+import { useCart, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -9,9 +11,11 @@ import {
   type ProductGrid01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useCollectionPage } from "@/core/hooks/useCollectionPage";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAnalytics, useLLGroup, useTheme } from "@/core/providers";
+import { CARD_IMAGE } from "@/core/utils/images";
+import { openProductPage } from "@/navigation/productPage";
+import { quickAddRoutes } from "@/navigation/variantPage";
 
 // Live Layer defaults, one per tile instance (`collection.tile<N>`). Production's bar had no line under it;
 // Amore's has the favourites star before the cart, and its heading a Sort button beside the filter (2026-10-05).
@@ -30,27 +34,82 @@ type CollectionRoute = RouteProp<{ Collection: { handle?: string } }, "Collectio
 
 /**
  * One collection's products: a Shop card, a link (`collections/:handle`) or a push opens it. The bar
- * holds back, the collection's title, favourites and the cart; the grid pages, refreshes, sorts and
- * filters as on the Home tabs. The collection comes from the route, so it isn't a Live Layer field here.
+ * holds back, the collection's title (Shopify's, empty until the first page arrives), favourites and the
+ * cart; the grid pages, refreshes, sorts and filters as on the Home tabs (sdk-shopify's
+ * `useCollectionPage`, 0.15, "Way 1"). The collection comes from the route, so it isn't a Live Layer
+ * field here. Production's `collectionView` goes once per collection, when its first page has products
+ * (its `listName` falls back to the handle while there is no title: production meant to, but never did).
+ * Back returns to where the shopper came from, or the Shop tab from a link.
  */
 export default function Collection() {
   const { theme } = useTheme();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const analytics = useAnalytics();
   const { handle } = useRoute<CollectionRoute>().params ?? {};
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
   const header = useLLGroup(["collection", "tile1"], HEADER, commonButtons.headers);
   const grid = useLLGroup(["collection", "tile2"], GRID, { ...WHOLE_PHOTOS, ...commonButtons.productCards });
   const heading = useLLGroup(["collection", "tile3"], HEADING);
-  const page = useCollectionPage(handle, grid.columns);
+  const products = useCollectionPage({
+    handle,
+    imageTransform: CARD_IMAGE,
+    onView: (collection) => analytics.track(DefaultEvents.COLLECTION_VIEW, collectionViewParams(collection)),
+  });
+  const { columns, setColumns } = useGridColumns(grid.columns);
+  const wishlist = useWishlist();
+  const { itemCount } = useCart();
+  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const title = products.title ?? "";
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <SettingsHeader01 llPath="collection.tile1" {...header} {...page.headerBar} />
+      <SettingsHeader01
+        llPath="collection.tile1"
+        {...header}
+        title={title}
+        cartCount={itemCount}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Shop" }))}
+        onPressCart={() => nav.navigate("Cart")}
+        // The bar's favourites star (when its tile shows it): the saved count, and the Favorites tab.
+        favoritesCount={wishlist.ids.length}
+        onPressFavorites={() => nav.navigate("Tabs", { screen: "Favorites" })}
+      />
       {/* The grid is the scroller (FlashList): it pages and refreshes itself. The sort and filter
           buttons scroll with it, as its child. */}
-      <ProductGrid01 llPath="collection.tile2" {...grid} {...page.grid} bottomInset={insets.bottom}>
-        <CollectionHeader01 llPath="collection.tile3" {...heading} {...page.heading} />
+      <ProductGrid01
+        llPath="collection.tile2"
+        {...grid}
+        products={products.products}
+        columns={columns}
+        favoriteIds={wishlist.ids}
+        loading={products.loading}
+        loadingMore={products.loadingMore}
+        error={products.error}
+        onRetry={products.retry}
+        onEndReached={products.loadMore}
+        onRefresh={products.refresh}
+        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onToggleFavorite={(product) => void wishlist.toggle(product)}
+        onQuickAdd={quickAdd.add}
+        addingProductIds={quickAdd.addingProductIds}
+        bottomInset={insets.bottom}
+      >
+        {/* Shown only if a PM turns the heading on: the collection's title, as in the bar. */}
+        <CollectionHeader01
+          llPath="collection.tile3"
+          {...heading}
+          title={title}
+          filters={products.availableFilters}
+          selectedFilters={products.selectedFilters}
+          onApplyFilters={products.setFilters}
+          onRemoveFilter={products.removeFilter}
+          sortId={products.sortId}
+          onSelectSort={products.setSortId}
+          columns={columns}
+          onChangeColumns={setColumns}
+        />
       </ProductGrid01>
     </View>
   );

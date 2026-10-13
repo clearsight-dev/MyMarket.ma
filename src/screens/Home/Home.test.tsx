@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import type { RefreshControlProps } from "react-native";
+import { renderTile, type HostElement } from "@/test/renderTile";
+import Home from "./index";
+
+// Home's live rail on sdk-apptile-live-selling's `useLiveRail` (0.11, "Way 1"), moved from
+// `useHomeLiveRail.test.ts`: each visit reads the show on air (`viewed`), and the grid's pull reads the
+// rail with the grid (found 2026-10-05: the pull read only the grid).
+
+// Jest lets a mock factory read only names that start with "mock".
+const mockNav = { navigate: jest.fn() };
+let mockFocusEffects: (() => void)[] = [];
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => mockNav,
+  useIsFocused: () => true,
+  useFocusEffect: (effect: () => void) => {
+    mockFocusEffects.push(effect);
+  },
+}));
+const mockRail = { onAir: null, videoActive: false, replays: [], refresh: jest.fn(async () => undefined), viewed: jest.fn() };
+let mockRailOptions: { screenOnShow?: boolean } = {};
+jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
+  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
+  useLiveRail: (options: typeof mockRailOptions) => {
+    mockRailOptions = options;
+    return mockRail;
+  },
+}));
+const mockGridRefresh = jest.fn();
+let mockHandle: string | undefined;
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useCollectionPage: (options: { handle?: string }) => {
+    mockHandle = options.handle;
+    return {
+      title: null, products: [], availableFilters: [], selectedFilters: [], loading: false, loadingMore: false, error: false,
+      loadMore: jest.fn(), retry: jest.fn(), refresh: mockGridRefresh, setFilters: jest.fn(), sortId: "featured", setSortId: jest.fn(), removeFilter: jest.fn(),
+    };
+  },
+  useGridColumns: () => ({ columns: "2", setColumns: jest.fn() }),
+  useWishlist: () => ({ ids: [], toggle: jest.fn() }),
+  useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+}));
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useLL: () => undefined,
+  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+}));
+
+/** Every scroller drawn, as the host renders it. */
+function scrollers(): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === "RCTScrollView") found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockFocusEffects = [];
+});
+
+describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
+  test("the rail plays only while Home is on show, and each visit reads the show on air", async () => {
+    await renderTile(<Home />);
+    expect(mockRailOptions.screenOnShow).toBe(true);
+    expect(mockFocusEffects).toContain(mockRail.viewed);
+  });
+
+  test("the grid is the tab's collection (the tile's `collectionHandle`)", async () => {
+    await renderTile(<Home />);
+    expect(mockHandle).toBe("all");
+  });
+
+  test("one pull reads the grid and the live rail", async () => {
+    await renderTile(<Home />);
+    // The grid's scroller carries the pull (React Native's stand-in draws none of its props).
+    const pull = scrollers()[0].props.refreshControl as ReactElement<RefreshControlProps>;
+    await act(async () => pull.props.onRefresh?.());
+    expect(mockGridRefresh).toHaveBeenCalledTimes(1);
+    expect(mockRail.refresh).toHaveBeenCalledTimes(1);
+  });
+});

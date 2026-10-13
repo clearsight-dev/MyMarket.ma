@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import type { Customer, ProfileChanges } from "@tiledev/sdk-shopify";
 import type { TColor, TNumber } from "@tiledev/types";
 import { useEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 import {
@@ -17,14 +18,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
-import type { ProfileChanges, ProfileDetails } from "./index";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 export interface EditProfileSheetProps {
   visible: boolean;
-  /** The shopper's details when the sheet opened. The tile mounts a new sheet for every opening. */
-  profile: ProfileDetails | null;
+  /** The shopper (sdk-shopify's `Customer`) when the sheet opened. The tile mounts a new sheet for every opening. */
+  customer: Customer | null;
   onSave: (changes: ProfileChanges) => Promise<boolean>;
   /** The close button, a tap on the backdrop, or Android's back button. Never while saving. */
   onClose: () => void;
@@ -55,17 +55,20 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/** Words from the store, or empty for none or for a value that isn't words. */
+const wordsOf = (value: unknown) => (typeof value === "string" ? value : "");
+
 /** What the shopper changed from the profile: only the values that differ, the names trimmed. */
 function changedValues(
   firstName: string,
   lastName: string,
   acceptsMarketing: boolean,
-  profile: ProfileDetails | null,
+  customer: Customer | null,
 ): ProfileChanges {
   const changes: ProfileChanges = {};
-  if (firstName.trim() !== (profile?.firstName ?? "").trim()) changes.firstName = firstName.trim();
-  if (lastName.trim() !== (profile?.lastName ?? "").trim()) changes.lastName = lastName.trim();
-  if (acceptsMarketing !== (profile?.acceptsMarketing === true)) changes.acceptsMarketing = acceptsMarketing;
+  if (firstName.trim() !== wordsOf(customer?.firstName).trim()) changes.firstName = firstName.trim();
+  if (lastName.trim() !== wordsOf(customer?.lastName).trim()) changes.lastName = lastName.trim();
+  if (acceptsMarketing !== (customer?.acceptsMarketing === true)) changes.acceptsMarketing = acceptsMarketing;
   return changes;
 }
 
@@ -78,7 +81,7 @@ function changedValues(
  */
 export function EditProfileSheet({
   visible,
-  profile,
+  customer,
   onSave,
   onClose,
   title,
@@ -100,12 +103,12 @@ export function EditProfileSheet({
   const insets = useSafeAreaInsets();
   const lastNameInput = useRef<TextInput>(null);
 
-  // The profile as it was when the sheet opened: the edits are compared with it, so a profile that
+  // The shopper as they were when the sheet opened: the edits are compared with that, so a profile that
   // loads while the sheet is open can't turn an untouched field into a change.
-  const [profileAtOpening] = useState(profile);
-  const [firstName, setFirstName] = useState(profile?.firstName ?? "");
-  const [lastName, setLastName] = useState(profile?.lastName ?? "");
-  const [acceptsMarketing, setAcceptsMarketing] = useState(profile?.acceptsMarketing === true);
+  const [profileAtOpening] = useState(customer);
+  const [firstName, setFirstName] = useState(wordsOf(customer?.firstName));
+  const [lastName, setLastName] = useState(wordsOf(customer?.lastName));
+  const [acceptsMarketing, setAcceptsMarketing] = useState(customer?.acceptsMarketing === true);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -263,7 +266,7 @@ export function EditProfileSheet({
                   inputRef: lastNameInput,
                   inputProps: { autoCapitalize: "words", autoComplete: "family-name", textContentType: "familyName", returnKeyType: "done" },
                 })}
-                {field({ label: emailLabel, icon: "mail-outline", value: profileAtOpening?.email ?? "", locked: true })}
+                {field({ label: emailLabel, icon: "mail-outline", value: wordsOf(profileAtOpening?.email), locked: true })}
               </View>
 
               <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>

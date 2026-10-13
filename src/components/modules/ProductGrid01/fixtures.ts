@@ -188,4 +188,6 @@ export const fixtures = {
   colorsTwoCircles: { products: [products.fiveColors], maxColorCircles: 2, moreColorsLabel: "and {count} more", colorsAccessibilityLabel: "In {count}: {names}" },
   quickAddAsButton: { products: quickAddCards, showQuickAdd: true, quickAddStyle: "button" },
   photosBadFit: { products: [products.santa], imageFit: "stretch" as unknown as "cover" },
+  // Every card's photo to the image cache (a list kept on the device: Favorites).
+  prefetching: { products: [products.santa, products.sizedPhoto, products.noPhoto, products.threePhotos], prefetchPhotos: true },
 } satisfies Record<string, ProductGrid01Props>;

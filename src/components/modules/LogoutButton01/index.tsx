@@ -20,11 +20,12 @@ export interface LogoutButton01Props {
   spacing?: TSpacing;
 
   /**
-   * The shopper confirmed: the screen signs out. A tap on the button only opens the confirmation;
-   * Cancel, the backdrop and Android's back close it without calling this.
+   * The shopper confirmed: the screen signs out (sdk-shopify's `useCustomer().logout`). A tap on the
+   * button only opens the confirmation; Cancel, the backdrop and Android's back close it without
+   * calling this. While the promise it returns is on its way, Confirm spins (2026-10-13, "Way 1").
    */
-  onConfirmLogout?: () => void;
-  /** The screen is signing out: a spinner on Confirm, and the confirmation takes no tap. */
+  onConfirmLogout?: () => void | Promise<unknown>;
+  /** The screen says it is signing out: a spinner on Confirm, and the confirmation takes no tap. */
   loggingOut?: boolean;
 
   /** The confirmation's heading. Emptied, it draws no heading. */
@@ -117,6 +118,19 @@ export default function LogoutButton01({
 }: LogoutButton01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const [confirmationOpen, setConfirmationOpen] = useState(false);
+  // The sign-out `onConfirmLogout` started, until its promise settles.
+  const [signingOut, setSigningOut] = useState(false);
+  const confirm = onConfirmLogout
+    ? () => {
+        const signingOutNow = onConfirmLogout();
+        if (!signingOutNow || typeof signingOutNow.then !== "function") return;
+        setSigningOut(true);
+        signingOutNow.then(
+          () => setSigningOut(false),
+          () => setSigningOut(false),
+        );
+      }
+    : undefined;
 
   // Signed out, the confirmation goes with the tile, so signing in again doesn't bring it back open.
   useEffect(() => {
@@ -145,9 +159,9 @@ export default function LogoutButton01({
       </Pressable>
       <ConfirmDialog
         visible={confirmationOpen}
-        busy={loggingOut}
+        busy={loggingOut || signingOut}
         onCancel={() => setConfirmationOpen(false)}
-        onConfirm={onConfirmLogout}
+        onConfirm={confirm}
         title={confirmTitle}
         message={confirmMessage}
         confirmLabel={confirmLabel || DEFAULTS.confirmLabel}

@@ -169,6 +169,26 @@ describe("LiveSalesRail01", () => {
     await renderTile(<LiveSalesRail01 {...fixtures.replayCountBelowRange} />);
     expect(screen.getAllByRole("button")).toHaveLength(3);
   });
+
+  test("the live show's viewer count is the session's, beside the show: none until the room says it", async () => {
+    const { rerender } = await renderTile(<LiveSalesRail01 {...fixtures.liveWithoutViewerCountOrStart} />);
+    expect(screen.queryByTestId("icon:people")).not.toBeOnTheScreen();
+    await rerender(<LiveSalesRail01 {...fixtures.liveWithoutViewerCountOrStart} viewerCount={1_250} />);
+    expect(screen.getByText("1.3k")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Live: Live Q&A, 1250 watching" })).toBeOnTheScreen();
+  });
+
+  test("a bad feed still draws: recordings that aren't recordings or have no id are skipped, and what isn't the right shape is left out", async () => {
+    const onPressReplay = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveSalesRail01 {...fixtures.badFeedValues} onPressReplay={onPressReplay} />);
+    expect(cardNames()).toEqual(["Live: Live now", "Replay: Boots and Booties", SWEATERS_CARD]);
+    expect(screen.getByText("Live now")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:people")).toHaveLength(1);
+    expect(screen.queryByText(/NaN|-4/)).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: SWEATERS_CARD }));
+    expect(onPressReplay).toHaveBeenCalledWith(replays.sweaters);
+  });
 });
 
 describe("LiveSalesRail01, left on screen", () => {

@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollection, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { usePrefetchImages } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -19,6 +20,11 @@ export interface ProductGrid01Props {
   hidden?: boolean;
   products?: TList<Product>;
   favoriteIds?: TList<string>;
+  /**
+   * Send each card's photo to the image cache as soon as the list has it, scrolled to or not, so a
+   * list kept on the device (Favorites) draws its photos offline too. Default: false.
+   */
+  prefetchPhotos?: boolean;
   loading?: boolean;
   loadingMore?: boolean;
   error?: boolean;
@@ -221,6 +227,17 @@ function photoUrlsOf(product: Product, max: number, width: number): string[] {
   }
   return urls.map((url) => photoAt(url, width));
 }
+
+/**
+ * The photo a card shows first, exactly the URL it loads (`photoUrlsOf`): what `prefetchPhotos` sends
+ * to the image cache. None for a product with no photo, or one that isn't a product's shape.
+ */
+function firstPhotoOf(product: Product, width: number): string | null {
+  return product && Array.isArray(product.images) ? (photoUrlsOf(product, 1, width)[0] ?? null) : null;
+}
+
+/** What `usePrefetchImages` gets while the grid isn't prefetching: one empty list, so nothing runs again. */
+const NO_PHOTOS: string[] = [];
 
 function hasDiscount(product: Product) {
   const compareAt = Number(product.compareAtPriceRange?.min.amount ?? 0);
@@ -501,6 +518,7 @@ export default function ProductGrid01({
   hidden = false,
   products = [],
   favoriteIds = [],
+  prefetchPhotos = false,
   loading = false,
   loadingMore = false,
   error = false,
@@ -599,12 +617,27 @@ export default function ProductGrid01({
   const lines = Math.round(clamp(titleLines, 1, 3, 2));
   const photos = Math.round(clamp(photosPerCard, 1, 10, 5));
   const circles = Math.round(clamp(maxColorCircles, 1, 6, 3));
+  const photoWidth = PHOTO_WIDTH[columnCount] ?? 660;
+  // Each card's first photo, exactly as the card loads it, to the image cache: a new list only when the
+  // products change, or the photo width does (one per row asks for a larger photo).
+  usePrefetchImages(
+    useMemo(
+      () =>
+        prefetchPhotos === true && Array.isArray(products)
+          ? products.flatMap((product) => {
+              const url = firstPhotoOf(product, photoWidth);
+              return url ? [url] : [];
+            })
+          : NO_PHOTOS,
+      [prefetchPhotos, products, photoWidth],
+    ),
+  );
   const options = useMemo<CardOptions>(
     () => ({
       columns: columnCount,
       aspect,
       photosPerCard: photos,
-      photoWidth: PHOTO_WIDTH[columnCount] ?? 660,
+      photoWidth,
       showPhotoDots,
       // Anything but "button" (a bad publish included) is the bar.
       quickAddStyle: quickAddStyle === "button" ? "button" : "bar",
@@ -640,7 +673,7 @@ export default function ProductGrid01({
       productTitleTypography,
       priceTypography,
     }),
-    [columnCount, aspect, photos, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
+    [columnCount, aspect, photos, photoWidth, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
       imageFit, radius, showCardBorder, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
       playVideoLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, showQuickAdd,
       addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon, productTitleTypography, priceTypography],

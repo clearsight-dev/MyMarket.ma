@@ -4,7 +4,7 @@ import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { fixtures, usd } from "./fixtures";
 import CartStoreCredit01, { type CartStoreCredit01Props } from "./index";
 
 const { colors } = THEME;
@@ -35,7 +35,7 @@ function textsDrawn(element: HostElement = screen.container): HostElement[] {
 
 /** The tile with the screen's two callbacks, which the test watches. */
 async function renderCredit(props: CartStoreCredit01Props) {
-  const onApply = jest.fn<(amountText: string) => void>();
+  const onApply = jest.fn<(amountCents: number) => void>();
   const onRemove = jest.fn<() => void>();
   const view = await renderTile(<CartStoreCredit01 onApply={onApply} onRemove={onRemove} {...props} />);
   const rerender = (next: CartStoreCredit01Props) => view.rerender(<CartStoreCredit01 onApply={onApply} onRemove={onRemove} {...next} />);
@@ -177,6 +177,11 @@ describe("CartStoreCredit01, the panel", () => {
     await renderCredit(fixtures.hidden);
     expect(drawnByTile()).toHaveLength(0);
   });
+
+  test("sdk-shopify's `hidden` status (signed out, or no store credit in this app) draws nothing, whatever the balance", async () => {
+    await renderCredit({ ...fixtures.ready, status: "hidden" });
+    expect(drawnByTile()).toHaveLength(0);
+  });
 });
 
 describe("CartStoreCredit01, the amount sheet", () => {
@@ -194,22 +199,22 @@ describe("CartStoreCredit01, the amount sheet", () => {
     expect(amountSheet.getByRole("button", { name: "Apply to Cart" })).toBeEnabled();
   });
 
-  test("Apply to Cart sends the prefilled amount as typed", async () => {
+  test("Apply to Cart sends the prefilled amount, in cents", async () => {
     const user = userEvent.setup();
     const { onApply } = await renderCredit(fixtures.ready);
     const amountSheet = await openSheet(user);
     await user.press(amountSheet.getByRole("button", { name: "Apply to Cart" }));
-    expect(onApply).toHaveBeenCalledWith("20.00");
+    expect(onApply).toHaveBeenCalledWith(2000);
   });
 
   test.each([
-    ["1500", "1500"],
-    ["1,500", "1,500"],
-    ["1500.5", "1500.5"],
-    ["$1,500.00", "$1,500.00"],
-    ["  25 ", "25"],
-    ["12,50", "12,50"],
-  ])("an amount however it's written (%j) turns Apply to Cart on and goes to the screen as typed", async (typed, sent) => {
+    ["1500", 150000],
+    ["1,500", 150000],
+    ["1500.5", 150050],
+    ["$1,500.00", 150000],
+    ["  25 ", 2500],
+    ["12,50", 1250],
+  ])("an amount however it's written (%j) turns Apply to Cart on and goes to the screen in cents", async (typed, sent) => {
     const user = userEvent.setup();
     const { onApply } = await renderCredit(fixtures.ready);
     const amountSheet = await openSheet(user);
@@ -240,7 +245,7 @@ describe("CartStoreCredit01, the amount sheet", () => {
     const amountSheet = await openSheet(user);
     await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "999");
     await user.press(amountSheet.getByRole("button", { name: "Apply to Cart" }));
-    expect(onApply).toHaveBeenCalledWith("999");
+    expect(onApply).toHaveBeenCalledWith(99900);
   });
 
   test("the field clears when tapped (ENG-598), and gets the prefilled amount back if left empty", async () => {
@@ -323,7 +328,7 @@ describe("CartStoreCredit01, the amount sheet", () => {
     let amountSheet = await openSheet(user);
     await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "7");
     await user.press(amountSheet.getByRole("button", { name: "Close" }));
-    await rerender({ ...fixtures.ready, prefillAmount: "35.00" });
+    await rerender({ ...fixtures.ready, suggestedAmount: usd("35.00") });
     amountSheet = await openSheet(user);
     expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("value", "35.00");
   });
@@ -358,12 +363,12 @@ describe("CartStoreCredit01, the PM's fields", () => {
     expect(amountSheet.getByRole("button", { name: "Close" })).toBeOnTheScreen();
     await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "abc");
     expect(amountSheet.getByText("Enter an amount, like 25.00")).toBeOnTheScreen();
-    await renderCredit({ ...fixtures.labelsCleared, state: "applied", applied: "$20.00" });
+    await renderCredit({ ...fixtures.labelsCleared, status: "applied", applied: usd("20.00") });
     expect(screen.getByText("· −$20.00 applied")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Remove" })).toBeOnTheScreen();
-    await renderCredit({ ...fixtures.labelsCleared, state: "useAtCheckout" });
+    await renderCredit({ ...fixtures.labelsCleared, status: "atCheckout" });
     expect(screen.getByText("Use it at checkout")).toBeOnTheScreen();
-    await renderCredit({ ...fixtures.labelsCleared, state: "loading", balance: null });
+    await renderCredit({ ...fixtures.labelsCleared, status: "loading", balance: null });
     expect(spinners()[0]).toHaveProp("accessibilityLabel", "Loading your store credit");
   });
 

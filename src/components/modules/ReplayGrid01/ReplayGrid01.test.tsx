@@ -239,4 +239,15 @@ describe("ReplayGrid01", () => {
     expect(screen.queryByText(/NaN/)).not.toBeOnTheScreen();
     expect(screen.queryByTestId("icon:eye-outline")).not.toBeOnTheScreen();
   });
+
+  test("a recording that isn't one, or has no id, is skipped; a poster or date that isn't words is left out", async () => {
+    const onPressReplay = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ReplayGrid01 {...fixtures.badRecordings} onPressReplay={onPressReplay} />);
+    expect(cardNames()).toEqual(["Replay: Boots and Booties, 87 views", SWEATERS]);
+    expect(allOfType("Image").map((image) => image.props.source)).toEqual([{ uri: replays.sweaters.thumbnailUrl }]);
+    // The tap still hands back the SDK's recording as it was given.
+    await user.press(card(SWEATERS));
+    expect(onPressReplay).toHaveBeenCalledWith(replays.sweaters);
+  });
 });

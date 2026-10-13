@@ -1,3 +1,4 @@
+import { formatMoney, type Money } from "@tiledev/sdk-shopify";
 import type { TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
@@ -7,8 +8,11 @@ export interface StoreCreditBalance01Props {
   llPath?: string;
   /** The screen is asking the shopper to sign in instead. Nothing renders. */
   hidden?: boolean;
-  /** The balance, already formatted by the screen, e.g. "$12.50". Zero is a balance too: "$0.00". */
-  balance?: string | null;
+  /**
+   * The balance, from sdk-shopify's `useStoreCredit().balance` (none while the screen has no balance to
+   * show), formatted here: "$12.50". Zero is a balance too: "$0.00".
+   */
+  balance?: Money | null;
   /** The first load: a spinner in place of the amount. A refresh behind a balance on screen keeps the balance. */
   loading?: boolean;
   /** The balance couldn't be loaded: the card says so, under the balance when there is one. */
@@ -73,12 +77,19 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** The PM's words, or the default when they're cleared (or aren't words at all). */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
+/** Money as the shop writes it ("$12.50"); empty for none, or for a value that isn't money. */
+function moneyWords(money: Money | null | undefined): string {
+  if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
+  return Number.isFinite(Number(money.amount)) ? formatMoney(money) : "";
+}
+
 /** The amount's line height at its designed size: the spinner keeps the same height, so the card doesn't jump. */
 const AMOUNT_LINE = 42;
 
 /**
  * The shopper's store-credit balance: a centred card with the label over the amount, as production's
- * StoreCreditBalance01. The screen formats the balance and decides when it is loading or failed.
+ * StoreCreditBalance01. The screen passes sdk-shopify's balance as it is, and decides when it is loading
+ * or failed; the tile formats it (2026-10-13, "Way 1").
  */
 export default function StoreCreditBalance01({
   hidden = false,
@@ -101,6 +112,7 @@ export default function StoreCreditBalance01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const message = textOr(errorText, DEFAULTS.errorText);
   const showError = !hidden && error;
+  const amount = moneyWords(balance);
 
   // Android reads the message out through its live region; iOS has no live regions, and React Native
   // gives the alert role no meaning there, so VoiceOver is told directly.
@@ -110,7 +122,7 @@ export default function StoreCreditBalance01({
 
   // After every hook, so hiding never changes the hook order. With no balance, no load and no error
   // there is nothing to say.
-  if (hidden || (!balance && !loading && !error)) return null;
+  if (hidden || (!amount && !loading && !error)) return null;
 
   return (
     <View
@@ -135,12 +147,12 @@ export default function StoreCreditBalance01({
           color={getThemeValue("colors.primary")}
           style={styles.spinner}
         />
-      ) : balance ? (
+      ) : amount ? (
         <Text
           allowFontScaling={fontScaling}
           style={[{ color: getThemeValue(balanceColor) }, text("body", { size: 35, weight: "700", lineHeight: AMOUNT_LINE }, balanceTypography)]}
         >
-          {balance}
+          {amount}
         </Text>
       ) : null}
       {/* In the card: the screen sends an error when there's no balance to show, so the message sits

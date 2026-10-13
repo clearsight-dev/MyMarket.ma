@@ -1,7 +1,22 @@
 import { describe, expect, test } from "@jest/globals";
-import type { Cart, StandaloneVariant } from "@tiledev/sdk-shopify";
-import { WAITLIST_READY_FILTER, WAITLIST_WAITING_FILTER } from "@/components/modules";
-import { cardActionFor, filterWaitlist, isReady, readyFirst } from "./useWaitlistPage";
+import {
+  filterWaitlist,
+  isWaitlistReady as isReady,
+  readyFirst,
+  waitlistActionFor,
+  WAITLIST_READY_FILTER,
+  WAITLIST_WAITING_FILTER,
+  type Cart,
+  type StandaloneVariant,
+  type WaitlistAction,
+} from "@tiledev/sdk-shopify";
+import { isAuctioned } from "@/core/utils/auction";
+
+// Amore's Waitlist rules (moved from `useWaitlistPage.test.ts`, 2026-10-13): sdk-shopify's
+// `useWaitlistPage` (0.15) with this screen's auction rule, `isBlocked: isAuctioned`.
+
+/** A card's footer as the Waitlist screen gets it: sdk-shopify's rule with the product page's auction rule. */
+const cardActionFor = (variant: StandaloneVariant, cart: Cart | null) => waitlistActionFor(variant, cart, { blocked: isAuctioned(variant.product) });
 
 const PLAN = { id: "gid://shopify/SellingPlan/9970811195", name: "Pre-authorize", remainingBalance: null, currencyCode: null };
 
@@ -36,10 +51,10 @@ describe("the Waitlist card's footer (sdk-shopify's waitlistActionFor, the produ
 
   test('decided 2026-10-06, "Auction notice wins", shown as "Being auctioned": a product under auction, whatever its stock or plan', () => {
     const auctioned = ["SEARCH-BLOCKED"];
-    expect(cardActionFor(size({}, auctioned), null)).toBe("auctioned");
+    expect(cardActionFor(size({}, auctioned), null)).toBe("blocked");
     expect(cardActionFor(size({ quantityAvailable: 5, sellingPlan: null }), null)).toBe("addToCart");
-    expect(cardActionFor(size({ quantityAvailable: 5, sellingPlan: null }, auctioned), null)).toBe("auctioned");
-    expect(cardActionFor(size({ quantityAvailable: null }, auctioned), null)).toBe("auctioned");
+    expect(cardActionFor(size({ quantityAvailable: 5, sellingPlan: null }, auctioned), null)).toBe("blocked");
+    expect(cardActionFor(size({ quantityAvailable: null }, auctioned), null)).toBe("blocked");
   });
 
   test("back in stock: Add to Cart with a unit to spare, In your cart once the cart holds every unit", () => {
@@ -60,18 +75,23 @@ describe("the Waitlist card's footer (sdk-shopify's waitlistActionFor, the produ
 // The C6 layout (decided 2026-10-08, Head of Engineering): ready sizes first, and the header's filters
 // applied on the phone.
 describe("the Waitlist's order and filters", () => {
-  const card = (id: string, action: Parameters<typeof isReady>[0], priceAmount: number | null) => ({ id, action, priceAmount });
+  const card = (id: string, action: WaitlistAction, priceAmount: number | null) =>
+    ({ id, action, variant: { price: { amount: priceAmount === null ? "" : String(priceAmount), currencyCode: "USD" } } }) as unknown as {
+      id: string;
+      action: WaitlistAction;
+      variant: StandaloneVariant;
+    };
   const boots = card("boots", "preorder", 175);
   const hoodie = card("hoodie", "addToCart", 56);
   const blouse = card("blouse", "inCart", 20);
   const top = card("top", "waiting", 29);
-  const ring = card("ring", "auctioned", 40);
+  const ring = card("ring", "blocked", 40);
   const waitlist = [top, boots, ring, hoodie, blouse];
   const price = (min?: number, max?: number) => JSON.stringify({ price: { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) } });
   const ids = (cards: { id: string }[]) => cards.map((one) => one.id);
 
   test("ready for you: a pre-order, one back in stock, and one already in the cart; a size auctioned still waits", () => {
-    expect(["preorder", "addToCart", "inCart", "waiting", "auctioned"].map((action) => isReady(action as Parameters<typeof isReady>[0]))).toEqual([true, true, true, false, false]);
+    expect((["preorder", "addToCart", "inCart", "waiting", "blocked"] as WaitlistAction[]).map((action) => isReady(action))).toEqual([true, true, true, false, false]);
   });
 
   test("ready sizes come first, each group in the waitlist's own order", () => {

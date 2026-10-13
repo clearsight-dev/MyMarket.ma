@@ -77,8 +77,8 @@ const everyFacet = [availability, price, productType, color, handmade, material]
 /** What every state shares: a search with matches. */
 const searched = { visible: true, query: "linen" };
 
-/** The heading with its filter sheet open on every facet. */
-const sheetOpen = { ...searched, count: 24, filterSheetVisible: true, filters: everyFacet };
+/** The heading over every facet: its filter button opens them in the sheet. */
+const withEveryFacet = { ...searched, count: 24, filters: everyFacet };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -107,15 +107,15 @@ export const fixtures = {
   threePerRow: { ...searched, count: 24, columns: "3" },
   chips: { ...searched, count: 6, filters: everyFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
 
-  // The sort sheet: Shopify's search sorts by relevance or price only.
-  sortSheetOpen: { ...searched, count: 24, sortId: "price-descending", sortSheetVisible: true },
-  sortRelabelled: { ...searched, count: 24, sortSheetVisible: true, sortRelevanceLabel: "Best matches", sortApplyLabel: "Show" },
-  sortUnknownOrder: { ...searched, count: 24, sortId: "best-selling" as unknown as "relevance", sortSheetVisible: true },
+  // The sort sheet, which the sort button opens: Shopify's search sorts by relevance or price only.
+  sortedHighToLow: { ...searched, count: 24, sortId: "price-descending" },
+  sortRelabelled: { ...searched, count: 24, sortRelevanceLabel: "Best matches", sortApplyLabel: "Show" },
+  sortUnknownOrder: { ...searched, count: 24, sortId: "best-selling" as unknown as "relevance" },
 
-  // The filter sheet (the same file as CollectionHeader01's, whose tests cover it all).
-  filterSheetNotOpenedYet: { ...searched, count: 24, filters: everyFacet, selectedFilters: [inputs.inStock] },
-  filterSheetNothingPicked: { ...sheetOpen, selectedFilters: [] },
-  filterSheetSomePicked: { ...sheetOpen, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
-  // Open while there are no results to head: the filters applied left none.
-  filterSheetOverHiddenHeader: { ...sheetOpen, visible: false, count: 0 },
+  // The filter sheet, which the filter button opens (the same file as CollectionHeader01's, whose tests cover it all).
+  filterSheetNotOpenedYet: { ...withEveryFacet, selectedFilters: [inputs.inStock] },
+  filterSheetNothingPicked: { ...withEveryFacet, selectedFilters: [] },
+  filterSheetSomePicked: { ...withEveryFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
+  // No results to head while the sheet is open: the filters applied left none.
+  filterSheetOverHiddenHeader: { ...withEveryFacet, visible: false, count: 0 },
 } satisfies Record<string, SearchResultsHeader01Props>;

@@ -1,32 +1,36 @@
+import type { CartStoreCreditStatus, Money } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
 import type { CartStoreCredit01Props } from "./index";
 
+/** sdk-shopify's money, as `useCartStoreCredit` hands it over. */
+export const usd = (amount: string): Money => ({ amount, currencyCode: "USD" });
+
 /** What every state shares: a balance and what the sheet opens with. The callbacks are the test's. */
-const credit = { balance: "$50.00", prefillAmount: "20.00", currencySymbol: "$" };
+const credit = { balance: usd("50.00"), suggestedAmount: usd("20.00") };
 
 /** Props for each state the tile can be in: what its tests render (with `onApply` / `onRemove` added). */
 export const fixtures = {
-  ready: { ...credit, state: "ready" },
-  loading: { state: "loading", balance: null },
+  ready: { ...credit, status: "ready" },
+  loading: { status: "loading", balance: null },
   // Zero is a balance too: shown, with nothing to apply.
-  nothingToApply: { balance: "$0.00", state: "nothingToApply" },
-  applying: { ...credit, state: "applying" },
-  applied: { ...credit, state: "applied", applied: "$20.00" },
-  removing: { ...credit, state: "removing", applied: "$20.00" },
+  nothingToApply: { balance: usd("0.00"), status: "ready" },
+  applying: { ...credit, status: "applying" },
+  applied: { ...credit, status: "applied", applied: usd("20.00") },
+  removing: { ...credit, status: "removing", applied: usd("20.00") },
   // Shopify's store credit: only its checkout takes it.
-  useAtCheckout: { balance: "$12.50", state: "useAtCheckout" },
-  couldNotLoad: { state: "couldNotLoad", balance: null, errorText: "No connection. Check your network and try again." },
+  useAtCheckout: { balance: usd("12.50"), status: "atCheckout" },
+  couldNotLoad: { status: "error", balance: null, errorText: "No connection. Check your network and try again." },
   // A pre-order line on the cart: the tinted strip, and why.
-  preOrder: { ...credit, state: "ready", disabledNote: "Can't be applied: your cart has a pre-order item" },
-  applyFailed: { ...credit, state: "ready", errorText: "That is more than your available credit." },
+  preOrder: { ...credit, status: "ready", disabledNote: "Can't be applied: your cart has a pre-order item" },
+  applyFailed: { ...credit, status: "ready", errorText: "That is more than your available credit." },
   // Only a balance, as the screen passed before Apply existed: shown, nothing to press.
-  balanceOnly: { balance: "$12.50" },
+  balanceOnly: { balance: usd("12.50") },
   noBalance: { balance: null },
-  emptyBalance: { balance: "" },
+  emptyBalance: { balance: { amount: "", currencyCode: "" } as unknown as Money },
   hidden: { ...credit, hidden: true },
   pmWords: {
     ...credit,
-    state: "ready",
+    status: "ready",
     label: "Your Credit",
     balanceLabel: "You have {balance}",
     applyLabel: "Use",
@@ -37,12 +41,12 @@ export const fixtures = {
     sheetNote: "We only take what you spend.",
   },
   // The strip, in the PM's colours and corners.
-  preOrderLook: { ...credit, state: "ready", disabledNote: "Not with a pre-order.", borderRadius: 20, blockedBackgroundColor: "#BBBBBB", accentColor: "#555555", labelColor: "#333333" },
-  pmWordsApplied: { ...credit, state: "applied", applied: "$20.00", appliedLabel: "{amount} off", removeLabel: "Take off" },
+  preOrderLook: { ...credit, status: "ready", disabledNote: "Not with a pre-order.", borderRadius: 20, blockedBackgroundColor: "#BBBBBB", accentColor: "#555555", labelColor: "#333333" },
+  pmWordsApplied: { ...credit, status: "applied", applied: usd("20.00"), appliedLabel: "{amount} off", removeLabel: "Take off" },
   // Every word cleared: each falls back to its default.
   labelsCleared: {
     ...credit,
-    state: "ready",
+    status: "ready",
     label: "",
     balanceLabel: "",
     applyLabel: "",
@@ -62,7 +66,7 @@ export const fixtures = {
   },
   pmLook: {
     ...credit,
-    state: "ready",
+    status: "ready",
     icon: "gift-outline",
     backgroundColor: "#111111",
     borderColor: "#222222",
@@ -80,11 +84,11 @@ export const fixtures = {
     sheetFieldBorderColor: "#AAAAAA",
     sheetCornerRadius: 8,
   },
-  // What a bad publish could send: words and out-of-range numbers, an icon and a state that don't exist,
+  // What a bad publish could send: words and out-of-range numbers, an icon and a status that don't exist,
   // and words and negatives in the spacing.
   badLiveLayerValues: {
     ...credit,
-    state: "sideways" as unknown as "ready",
+    status: "sideways" as unknown as CartStoreCreditStatus,
     borderRadius: "round" as unknown as number,
     sheetCornerRadius: -5,
     icon: "piggy-bank",

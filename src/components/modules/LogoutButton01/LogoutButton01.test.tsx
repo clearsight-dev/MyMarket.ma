@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -74,7 +74,7 @@ describe("LogoutButton01", () => {
   });
 
   test("Confirm asks the screen to sign out, and the confirmation waits for it", async () => {
-    const onConfirmLogout = jest.fn();
+    const onConfirmLogout = jest.fn<() => void>();
     const user = userEvent.setup();
     await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
     expect(onConfirmLogout).not.toHaveBeenCalled();
@@ -85,7 +85,7 @@ describe("LogoutButton01", () => {
   });
 
   test("Cancel, a tap on the backdrop and Android's back close it without signing out; a tap on the panel doesn't", async () => {
-    const onConfirmLogout = jest.fn();
+    const onConfirmLogout = jest.fn<() => void>();
     const user = userEvent.setup();
     await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
 
@@ -121,7 +121,7 @@ describe("LogoutButton01", () => {
   });
 
   test("while the screen signs out: a spinner on Confirm, and nothing takes a tap", async () => {
-    const onConfirmLogout = jest.fn();
+    const onConfirmLogout = jest.fn<() => void>();
     const user = userEvent.setup();
     const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
     await user.press((await openConfirmation(user)).getByRole("button", { name: "Logout" }));
@@ -139,6 +139,18 @@ describe("LogoutButton01", () => {
     await fireEvent(confirmation(), "requestClose");
     expect(onConfirmLogout).toHaveBeenCalledTimes(1);
     expect(within(confirmation()).getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
+  });
+
+  test("a sign-out that returns a promise: Confirm spins until it settles, with no `loggingOut` from the screen", async () => {
+    let finish: () => void = () => undefined;
+    const onConfirmLogout = jest.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} onConfirmLogout={onConfirmLogout} />);
+    await user.press((await openConfirmation(user)).getByRole("button", { name: "Logout" }));
+    expect(within(confirmation()).getByRole("button", { name: "Logout" })).toBeBusy();
+    await act(async () => finish());
+    expect(within(confirmation()).getByRole("button", { name: "Logout" })).not.toBeBusy();
+    expect(onConfirmLogout).toHaveBeenCalledTimes(1);
   });
 
   test("signed out, the confirmation goes with the tile, and signing in again doesn't bring it back", async () => {

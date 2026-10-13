@@ -1,15 +1,78 @@
+import type { CartLine, CartPageLine, Money } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import type { CartLineList01Props, CartLineListItem } from "./index";
+import type { CartLineList01Props } from "./index";
+
+/** A line as a test describes it: what the row should show, with prices as the shopper reads them. */
+export interface LineSpec {
+  id: string;
+  title: string;
+  handle?: string;
+  variantTitle?: string;
+  imageUrl?: string | null;
+  price: string;
+  quantity: number;
+  canIncrease: boolean;
+  preOrder?: boolean;
+  preOrderDueNow?: string | null;
+  preOrderDueLater?: string | null;
+  reservedUntil?: string | null;
+  giveaway?: boolean;
+  costsNothing?: boolean;
+  fullPrice?: string | null;
+  busy?: boolean;
+  service?: boolean;
+}
+
+const usd = (text: string): Money => ({ amount: text.replace(/[^0-9.]/g, ""), currencyCode: "USD" });
+
+/**
+ * sdk-shopify's `CartPageLine` for a spec, as `useCartPage` hands it over: the money as `Money`, the
+ * reservation as a time, a prize's price and a pre-order's amounts. The tile formats them back.
+ */
+export function cartLine(spec: LineSpec): CartPageLine {
+  const price = usd(spec.price);
+  const holdEndsAt = spec.reservedUntil ? Date.parse(spec.reservedUntil) : Number.NaN;
+  const line = {
+    id: spec.id,
+    quantity: spec.quantity,
+    merchandise: {
+      id: `gid://shopify/ProductVariant/${spec.id}`,
+      title: spec.variantTitle ?? "Default Title",
+      price,
+      image: spec.imageUrl ? { url: spec.imageUrl, altText: null, width: null, height: null } : null,
+    },
+    product: { id: `gid://shopify/Product/${spec.id}`, title: spec.title, handle: spec.handle ?? `product-${spec.id}` },
+    attributes: [],
+    sellingPlanId: spec.preOrder ? "gid://shopify/SellingPlan/1" : null,
+  } as unknown as CartLine;
+  return {
+    id: spec.id,
+    line,
+    quantity: spec.quantity,
+    unitPrice: price,
+    canIncrease: spec.canIncrease,
+    preOrder: spec.preOrder
+      ? { dueNow: spec.preOrderDueNow ? usd(spec.preOrderDueNow) : null, dueLater: spec.preOrderDueLater ? usd(spec.preOrderDueLater) : null }
+      : null,
+    busy: spec.busy === true,
+    holdExpiresAt: Number.isFinite(holdEndsAt) ? holdEndsAt : null,
+    prize: spec.giveaway ? { nowPerUnit: price, costsNothing: spec.costsNothing === true, fullPrice: spec.fullPrice ? usd(spec.fullPrice) : null } : null,
+    isServiceLine: spec.service === true,
+  };
+}
+
+export const cartLines = (specs: LineSpec[]): CartPageLine[] => specs.map(cartLine);
 
 const MINUTE = 60_000;
 /** A reservation ending `minutes` after the moment it's called (a negative number: already ended). */
 export const reservedForMinutes = (minutes: number) => new Date(Date.now() + minutes * MINUTE).toISOString();
 
-/** The cart's lines as the screen passes them, the money formatted. */
+/** The cart's lines, as specs (`cartLine` turns each into what the SDK hands the tile). */
 export const lines = {
   dress: {
     id: "line-1",
     title: "Blush Wrap Dress",
+    handle: "blush-wrap-dress",
     variantTitle: "S",
     imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/blush-wrap.jpg",
     price: "$29.00",
@@ -44,6 +107,7 @@ export const lines = {
   prizeEarrings: {
     id: "line-4",
     title: "Pearl Drop Earrings",
+    handle: "pearl-drop-earrings",
     variantTitle: "Gold",
     imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/pearl-drop.jpg",
     price: "$0.00",
@@ -62,46 +126,46 @@ export const lines = {
     quantity: 3,
     canIncrease: false,
   },
-} satisfies Record<string, CartLineListItem>;
+} satisfies Record<string, LineSpec>;
 
-const everyLine: CartLineListItem[] = [lines.dress, lines.candleAdhesive, lines.holidayMug, lines.prizeEarrings, lines.lastBowClips];
+export const everyLine: LineSpec[] = [lines.dress, lines.candleAdhesive, lines.holidayMug, lines.prizeEarrings, lines.lastBowClips];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  lines: { items: everyLine },
-  oneLine: { items: [lines.dress] },
+  lines: { lines: cartLines(everyLine) },
+  oneLine: { lines: cartLines([lines.dress]) },
   // A change to the dress is in flight.
-  dressUpdating: { items: [{ ...lines.dress, busy: true }, lines.lastBowClips] },
+  dressUpdating: { lines: cartLines([{ ...lines.dress, busy: true }, lines.lastBowClips]) },
   // The last one: `−` now means taking it out of the cart.
-  quantityOne: { items: [{ ...lines.dress, quantity: 1 }] },
-  reservationEnded: { items: [{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }] },
+  quantityOne: { lines: cartLines([{ ...lines.dress, quantity: 1 }]) },
+  reservationEnded: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }]) },
   // A reservation date that can't be read: no reservation line, the rest of the row as usual.
-  reservationUnreadable: { items: [{ ...lines.candleAdhesive, reservedUntil: "tonight" }] },
+  reservationUnreadable: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: "tonight" }]) },
   // Two of the mug on its plan: the note is for the whole line.
-  preOrderTwo: { items: [{ ...lines.holidayMug, quantity: 2, preOrderDueLater: "$36.00" }] },
+  preOrderTwo: { lines: cartLines([{ ...lines.holidayMug, quantity: 2, preOrderDueLater: "$36.00" }]) },
   // A cart read before the app asked for the amounts: neither is known.
-  preOrderAmountsUnknown: { items: [{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }] },
+  preOrderAmountsUnknown: { lines: cartLines([{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }]) },
   preOrderAmountsUnknownRelabelled: {
-    items: [{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }],
+    lines: cartLines([{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }]),
     preOrderLabelWithoutAmount: "Coming soon",
   },
   // A PM's words without {amount} need none: shown as they are, known or not.
   preOrderWordsWithoutAmount: {
-    items: [{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }],
+    lines: cartLines([{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }]),
     preOrderLabel: "Pre-order",
     preOrderNote: "Ships when it arrives",
   },
   loading: { loading: true },
   // A refetch while lines are showing keeps them.
-  reloadingWithLines: { items: [lines.dress], loading: true },
+  reloadingWithLines: { lines: cartLines([lines.dress]), loading: true },
   loadingRelabelled: { loading: true, loadingLabel: "Fetching your bag" },
   loadingLabelCleared: { loading: true, loadingLabel: "" },
-  empty: { items: [] },
-  hidden: { items: everyLine, hidden: true },
+  empty: { lines: cartLines([]) },
+  hidden: { lines: cartLines(everyLine), hidden: true },
   hiddenWhileLoading: { hidden: true, loading: true },
-  withBottomInset: { items: [lines.dress], bottomInset: 34 },
+  withBottomInset: { lines: cartLines([lines.dress]), bottomInset: 34 },
   relabelled: {
-    items: everyLine,
+    lines: cartLines(everyLine),
     sizeLabel: "{size} size",
     preOrderLabel: "Held for {amount}",
     preOrderNote: "{amount} when it lands",
@@ -117,11 +181,11 @@ export const fixtures = {
     quantityLabel: "{count} in the bag",
     updatingLabel: "Changing {title}",
   },
-  relabelledUpdating: { items: [{ ...lines.dress, busy: true }], updatingLabel: "Changing {title}" },
-  relabelledEnded: { items: [{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }], reservationExpiredLabel: "Hold ended" },
+  relabelledUpdating: { lines: cartLines([{ ...lines.dress, busy: true }]), updatingLabel: "Changing {title}" },
+  relabelledEnded: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }]), reservationExpiredLabel: "Hold ended" },
   // A prize card in other colours, from the Live Layer.
   prizeRestyled: {
-    items: [lines.prizeEarrings],
+    lines: cartLines([lines.prizeEarrings]),
     prizeCardColor: "colors.surface",
     prizeCardBorderColor: "colors.primary",
     prizeIconColor: "colors.accent",
@@ -129,7 +193,7 @@ export const fixtures = {
   },
   // A PM who empties every word: each falls back to its default.
   wordsCleared: {
-    items: everyLine,
+    lines: cartLines(everyLine),
     sizeLabel: "",
     preOrderLabel: "",
     preOrderNote: "",
@@ -146,15 +210,15 @@ export const fixtures = {
     quantityLabel: "",
     updatingLabel: "",
   },
-  wordsClearedEnded: { items: [{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }], reservationExpiredLabel: "" },
+  wordsClearedEnded: { lines: cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(-2) }]), reservationExpiredLabel: "" },
   wordsClearedAmountsUnknown: {
-    items: [{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }],
+    lines: cartLines([{ ...lines.holidayMug, preOrderDueNow: null, preOrderDueLater: null }]),
     preOrderLabelWithoutAmount: "",
   },
-  wordsClearedUpdating: { items: [{ ...lines.dress, busy: true }], updatingLabel: "" },
-  pmHidesRemoveAndDividers: { items: [lines.dress, lines.lastBowClips], showRemoveButton: false, showDividers: false },
+  wordsClearedUpdating: { lines: cartLines([{ ...lines.dress, busy: true }]), updatingLabel: "" },
+  pmHidesRemoveAndDividers: { lines: cartLines([lines.dress, lines.lastBowClips]), showRemoveButton: false, showDividers: false },
   pmLook: {
-    items: [lines.dress, lines.candleAdhesive, lines.holidayMug],
+    lines: cartLines([lines.dress, lines.candleAdhesive, lines.holidayMug]),
     imageSize: 80,
     imageRadius: 40,
     titleColor: "#111111",
@@ -171,11 +235,11 @@ export const fixtures = {
     dividerColor: "#AAAAAA",
     spacing: { paddingTop: 8, paddingBottom: 8, marginLeft: 4 },
   },
-  pmSpinnerColor: { items: [{ ...lines.dress, busy: true }], accentColor: "#BBBBBB" },
+  pmSpinnerColor: { lines: cartLines([{ ...lines.dress, busy: true }]), accentColor: "#BBBBBB" },
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.
   badLiveLayerValues: {
-    items: everyLine,
+    lines: cartLines(everyLine),
     imageSize: "big" as unknown as number,
     imageRadius: 300,
     bottomInset: "tall" as unknown as number,

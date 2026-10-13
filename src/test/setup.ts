@@ -7,7 +7,8 @@ import { jest } from "@jest/globals";
 // Native image views (Nuke/Coil): React Native's Image, which takes the same props.
 jest.mock("@tiledev/react-native-performant-image", () => {
   const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
-  return { Image, default: Image };
+  // `usePrefetchImages` (0.3.0): the grids' photos for offline lists; nothing to cache in a test.
+  return { Image, default: Image, usePrefetchImages: () => undefined };
 });
 
 // Icons are decoration here (tests find controls by their labels), and the real sets load fonts

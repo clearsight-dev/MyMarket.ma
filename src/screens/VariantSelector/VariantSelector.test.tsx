@@ -1,0 +1,180 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, screen, userEvent } from "@testing-library/react-native";
+import { StackActions } from "@react-navigation/native";
+import type { Product, ProductLike, ProductPageAdd } from "@tiledev/sdk-shopify";
+import { renderTile } from "@/test/renderTile";
+import VariantSelector from "./index";
+
+// The variant page on sdk-shopify's `useProductPage` (0.15, "Way 1"): what this screen wires itself
+// (the auction rule, a show's credit and its reports, "You May Also Like"), moved from
+// `useVariantSelectorPage.test.tsx` and `useLiveShop.test.tsx`. The bar's own rules are sdk-shopify's
+// (`useProductPurchase`) and the photo strip's are its tile's.
+
+// Jest lets a mock factory read only names that start with "mock".
+const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn() };
+let mockParams: Record<string, unknown> = {};
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => mockNav,
+  useRoute: () => ({ params: mockParams }),
+}));
+
+/** What the page gave `useProductPage`. */
+let mockOptions: {
+  isBlocked?: (product: ProductLike) => boolean;
+  attributes?: unknown;
+  source?: unknown;
+  onAdded?: (result: unknown, added: ProductPageAdd) => void;
+  recommendations?: { enabled: boolean };
+} = {};
+let mockProduct: Product;
+let mockRecommended: Product[] = [];
+const mockTrack = jest.fn();
+const mockAnnounce = jest.fn();
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  // The SDK's rule: a product its `isBlocked` says yes to is "blocked", and so is the bar.
+  useProductPage: (_handle: string, options: typeof mockOptions) => {
+    mockOptions = options;
+    const variant = mockProduct.variants[0];
+    const blocked = !!options.isBlocked?.(mockProduct);
+    return {
+      shown: mockProduct,
+      product: mockProduct,
+      status: blocked ? "blocked" : "available",
+      notFound: false,
+      error: null,
+      selection: { variant, known: true, label: "Default Title", lowStock: false, optionStates: [], setOption: jest.fn(), price: { price: variant.price, compareAtPrice: null } },
+      cart: { add: jest.fn(), adding: false, inCart: 0, canAddMore: true },
+      purchase: { mode: blocked ? "blocked" : "buy", inCartCount: 0, updating: false, add: jest.fn(), preorder: jest.fn(), increase: jest.fn(), removeOne: jest.fn(), joinWaitlist: jest.fn() },
+      media: { items: [], firstImageUrl: null },
+      description: { blocks: [] },
+      recommendations: { products: mockRecommended, loading: false },
+      favorite: { isFavorite: false, toggle: jest.fn() },
+    };
+  },
+  useCustomer: () => ({ loggedIn: false, customer: null }),
+  useSignIn: () => ({ start: jest.fn(), signingIn: false, failed: false }),
+  useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
+  useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+}));
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useAnalytics: () => ({ track: mockTrack }),
+  useLL: () => undefined,
+  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+}));
+jest.mock("@/core/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
+
+const usd = (amount: string) => ({ amount, currencyCode: "USD" });
+
+/** One size, in stock: on any other page it would offer Add to Cart. */
+function product(tags: string[] = []): Product {
+  return {
+    id: "gid://shopify/Product/2",
+    handle: "everyday-crew-tee",
+    title: "Everyday Crew Tee",
+    tags,
+    availableForSale: true,
+    featuredImage: null,
+    images: [],
+    priceRange: { min: usd("24.00"), max: usd("24.00") },
+    variants: [{ id: "gid://shopify/ProductVariant/20", title: "Default Title", availableForSale: true, quantityAvailable: 5, price: usd("24.00"), compareAtPrice: null }],
+  } as unknown as Product;
+}
+
+/** An add that landed, as the SDK tells the page: with what it was of. */
+async function addLands() {
+  await act(async () => mockOptions.onAdded?.({ ok: true }, { product: mockProduct, variant: mockProduct.variants[0] }));
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockOptions = {};
+  mockProduct = product();
+  mockRecommended = [];
+  mockParams = { handle: "everyday-crew-tee" };
+});
+
+describe("the variant page in auction mode (a lot on an auction show, opened by the Live screen)", () => {
+  test("shows the product page's auction notice, the title's badge and the bar's, and offers no add", async () => {
+    mockParams = { handle: "everyday-crew-tee", beingAuctioned: true };
+    await renderTile(<VariantSelector />);
+    expect(screen.getAllByText("This item is being auctioned")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: /Add to Cart|ADD TO CART|Preauthorize|Waitlist|Notify/i })).not.toBeOnTheScreen();
+  });
+
+  test("under auction whatever the product's tags say; without it, the product page's tag rule as before", async () => {
+    mockParams = { handle: "everyday-crew-tee", beingAuctioned: true };
+    await renderTile(<VariantSelector />);
+    expect(mockOptions.isBlocked?.(product())).toBe(true);
+    mockParams = { handle: "everyday-crew-tee" };
+    await renderTile(<VariantSelector />);
+    expect(mockOptions.isBlocked?.(product())).toBe(false);
+    expect(mockOptions.isBlocked?.(product(["SEARCH-BLOCKED"]))).toBe(true);
+    expect(screen.getByRole("button", { name: /Add to Cart/i })).toBeOnTheScreen();
+  });
+});
+
+describe("the variant page credited to a show", () => {
+  test("the show's line attributes and attribution source go with every add (SDK move 6)", async () => {
+    const live = { type: "live", showId: "s-1" };
+    mockParams = { handle: "everyday-crew-tee", attributionSource: live, lineAttributes: [{ key: "_stream_id", value: "s-1" }] };
+    await renderTile(<VariantSelector />);
+    expect(mockOptions.source).toEqual(live);
+    expect(mockOptions.attributes).toEqual([{ key: "_stream_id", value: "s-1" }]);
+  });
+
+  test("opened without one, the page's adds are the app's own: no source, no attributes, no show event, no room", async () => {
+    await renderTile(<VariantSelector />);
+    expect(mockOptions.source).toBeUndefined();
+    expect(mockOptions.attributes).toBeUndefined();
+    await addLands();
+    expect(mockTrack).not.toHaveBeenCalled();
+    expect(mockAnnounce).not.toHaveBeenCalled();
+  });
+
+  test("an add from a recording sends replayAddToCart, with streamItemParams' fields and streamType replay", async () => {
+    mockParams = { handle: "everyday-crew-tee", addedFromShow: { streamType: "replay", streamId: "replay-feed-1" } };
+    await renderTile(<VariantSelector />);
+    await addLands();
+    expect(mockTrack).toHaveBeenCalledTimes(1);
+    expect(mockTrack).toHaveBeenCalledWith("replayAddToCart", {
+      currency: "USD",
+      price: 24,
+      productId: "gid://shopify/Product/2",
+      quantity: 1,
+      title: "Everyday Crew Tee",
+      variantId: "gid://shopify/ProductVariant/20",
+      variantTitle: "Default Title",
+      streamId: "replay-feed-1",
+      streamType: "replay",
+    });
+  });
+
+  test("from the Live screen: streamAddToCart, and the room is told, only once an add lands", async () => {
+    mockParams = {
+      handle: "everyday-crew-tee",
+      lineAttributes: [{ key: "_stream_id", value: "s-1" }],
+      addedFromShow: { streamType: "live-stream", streamId: "s-1" },
+      announceToLiveRoom: { lotNumber: "104" },
+    };
+    await renderTile(<VariantSelector />);
+    expect(mockAnnounce).not.toHaveBeenCalled();
+    await addLands();
+    expect(mockAnnounce).toHaveBeenCalledWith("Everyday Crew Tee", { lotNumber: "104" });
+    expect(mockTrack).toHaveBeenCalledWith("streamAddToCart", expect.objectContaining({ streamId: "s-1", streamType: "live-stream" }));
+  });
+});
+
+describe("the variant page's \"You May Also Like\"", () => {
+  test("is read once the sheet has slid up, and a product tapped opens its page in the sheet's place", async () => {
+    const user = userEvent.setup();
+    mockRecommended = [{ ...product(), id: "gid://shopify/Product/99", handle: "linen-shirt", title: "Linen Shirt" } as Product];
+    await renderTile(<VariantSelector />);
+    await act(async () => undefined);
+    expect(mockOptions.recommendations).toMatchObject({ enabled: true });
+    await user.press(screen.getByRole("button", { name: /Linen Shirt/ }));
+    expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Product", { handle: "linen-shirt" }));
+  });
+});

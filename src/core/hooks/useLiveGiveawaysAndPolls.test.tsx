@@ -11,6 +11,7 @@ let mockFocused = true;
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useRoute: () => ({ key: "Live-1", name: "Live", params: { streamId: "h2rorgm7po" } }),
+  useNavigation: () => ({ navigate: jest.fn() }),
   useIsFocused: () => mockFocused,
 }));
 jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
@@ -27,9 +28,9 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
   useCart: () => ({ cart: { id: "gid://shopify/Cart/c-1" } }),
+  useSignIn: () => mockSignIn,
 }));
 const mockSignIn = { start: jest.fn(async () => undefined), signingIn: false, failed: false };
-jest.mock("./useSignIn", () => ({ useSignIn: () => mockSignIn }));
 jest.mock("@/core/utils/log", () => ({ captureWarning: jest.fn(), captureError: jest.fn() }));
 
 /**

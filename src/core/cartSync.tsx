@@ -13,13 +13,13 @@ import { captureError } from "@/core/utils/log";
  * Only Amore's settings and its toast live here. The rest is the SDK's `ShopifyCartSyncHost` (SDK move
  * 3, 2026-10-06), which App.tsx mounts with these two: when to sync (the stored cart, the session and
  * the profile all in), Shopify sign-ins only, the cart adapters, the app coming back to the
- * foreground, and `requestCartSync()` for the Cart. Checkout marks the cart spent with the SDK's
- * `useMarkCartCheckedOut(cartSync)`.
+ * foreground, each Cart visit (sdk-shopify's `cart:viewed`, 0.7), and marking the cart spent when the
+ * Checkout page sees its order placed (sdk-shopify 0.15's `checkout:completed`, 0.7).
  *
  * The Customer Account API is the shopper the host sees (`signedInShopifyCustomer`). `fetch` is left to
  * the SDK, which calls it unbound since 0.6.
  *
- * App-level: imported by App.tsx and the checkout hook, not through the `@/core/providers` barrel tiles use.
+ * App-level: imported by App.tsx, not through the `@/core/providers` barrel tiles use.
  */
 export const cartSync = configureCartSync({
   config: CART_SYNC,

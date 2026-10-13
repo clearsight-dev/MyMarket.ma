@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { renderTile } from "@/test/renderTile";
+import Account from "./index";
+
+// Account on sdk-shopify ("Way 1"): the profile tile takes the SDK's customer and its save
+// (`updateProfile`, whose "Profile updated" is the SDK's alert), sign-in is `useSignIn`, the store-credit
+// row the SDK's balance, Logout the SDK's `logout` (moved from `useEditProfile` and `useSignIn`).
+
+// Jest lets a mock factory read only names that start with "mock".
+const mockNav = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: () => true };
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => mockNav,
+  useFocusEffect: jest.fn(),
+}));
+let mockSignInOptions: { onOpenSignInPage?: (method: string) => void } = {};
+const mockLogout = jest.fn(async () => undefined);
+let mockLoggedIn = true;
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useCart: () => ({ itemCount: 0 }),
+  useCustomer: () => ({
+    loggedIn: mockLoggedIn,
+    restoring: false,
+    customer: mockLoggedIn ? { id: "gid://shopify/Customer/7", firstName: "Jess", lastName: "Marie", email: "jess@example.com", acceptsMarketing: false } : null,
+    logout: mockLogout,
+    updateProfile: jest.fn(async () => true),
+    refresh: jest.fn(async () => null),
+  }),
+  useStoreCredit: () => ({ balance: mockLoggedIn ? { amount: "50.00", currencyCode: "USD" } : null, available: mockLoggedIn, refresh: jest.fn(async () => undefined) }),
+  useSignIn: (options: typeof mockSignInOptions) => {
+    mockSignInOptions = options;
+    return { start: jest.fn(async () => undefined), signingIn: false, failed: false };
+  },
+}));
+jest.mock("@/core/notifications", () => ({ usePushNotifications: () => ({ permission: null, enabled: false }) }));
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useLL: () => undefined,
+  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+}));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockLoggedIn = true;
+});
+
+describe("Account, on sdk-shopify", () => {
+  test("who is signed in, by the SDK's customer; the store credit row shows the SDK's balance", async () => {
+    await renderTile(<Account />);
+    expect(screen.getByText(/Jess Marie/)).toBeOnTheScreen();
+    expect(screen.getByText("$50.00")).toBeOnTheScreen();
+  });
+
+  test("Logout asks first, then is the SDK's logout", async () => {
+    const user = userEvent.setup();
+    await renderTile(<Account />);
+    await user.press(screen.getAllByRole("button", { name: "Logout" })[0]);
+    await user.press(screen.getAllByRole("button", { name: "Logout" }).at(-1)!);
+    expect(mockLogout).toHaveBeenCalledTimes(1);
+  });
+
+  test("signing in on the app's own page goes to SignIn with the method", async () => {
+    await renderTile(<Account />);
+    mockSignInOptions.onOpenSignInPage?.("password");
+    expect(mockNav.navigate).toHaveBeenCalledWith("SignIn", { method: "password" });
+  });
+});

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { FlatList, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
-import { cardBox, fixtures, strip, zoomPhotoOf } from "./fixtures";
+import { cardBox, cardUrl, fixtures, plainPhoto, strip, thumbnailUrl, zoomUrl } from "./fixtures";
 import ProductPhotoStrip01 from "./index";
 
 // The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
@@ -20,19 +20,27 @@ describe("ProductPhotoStrip01, the strip", () => {
     expect(screen.getByRole("imagebutton", { name: "Photo 3 of 3, tap to zoom" })).toBeOnTheScreen();
   });
 
-  test("without photos for the gallery, the photos are to look at: none of them is a button", async () => {
-    await renderTile(<ProductPhotoStrip01 {...fixtures.threePhotosWithoutZoom} />);
-    expect(screen.getByRole("image", { name: "Ivory dress, front" })).toHaveStyle({ width: 135, height: 180, borderRadius: 12 });
-    expect(screen.getByRole("image", { name: "Photo 2 of 3" })).toBeOnTheScreen();
-    expect(screen.queryByRole("imagebutton")).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  test("shows the gallery's stills only, in its order: a video, a 3D model and a still without a photo are left out", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.stillsAmongOtherMedia} />);
+    const cards = screen.getAllByRole("imagebutton");
+    expect(cards.map((card) => card.props.accessibilityLabel)).toEqual(["Ivory dress, front, tap to zoom", "Photo 2 of 2, tap to zoom"]);
+    expect(screen.queryByRole("image")).not.toBeOnTheScreen();
   });
 
-  test("a photo the gallery wasn't given isn't a button: a tap couldn't open the gallery on it", async () => {
-    await renderTile(<ProductPhotoStrip01 {...fixtures.photoMissingFromZoom} />);
-    expect(screen.getByRole("image", { name: "Photo 2 of 3" })).toBeOnTheScreen();
-    expect(screen.getByRole("imagebutton", { name: "Ivory dress, front, tap to zoom" })).toBeOnTheScreen();
-    expect(screen.getByRole("imagebutton", { name: "Photo 3 of 3, tap to zoom" })).toBeOnTheScreen();
+  test("each card loads a 480 px copy of its photo; one without a size in its name is asked for by width", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.threePhotos} />);
+    const card = screen.getByRole("imagebutton", { name: "Photo 2 of 3, tap to zoom" });
+    expect(card.children[0]).toHaveProp("source", { uri: cardUrl(strip.back) });
+    expect(cardUrl(strip.back)).toBe("https://cdn.shopify.com/s/files/1/dress-back_480x.jpg");
+    await renderTile(<ProductPhotoStrip01 {...fixtures.plainPhoto} />);
+    expect(screen.getByRole("imagebutton").children[0]).toHaveProp("source", { uri: `${plainPhoto.posterUrl}&width=480` });
+  });
+
+  test("an item that isn't media is left out, never a crash, and a gallery that isn't a list draws nothing", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.unreadableMedia} />);
+    expect(screen.getAllByRole("imagebutton").map((card) => card.props.accessibilityLabel)).toEqual(["Ivory dress, front, tap to zoom"]);
+    await renderTile(<ProductPhotoStrip01 {...fixtures.mediaNotAList} />);
+    expect(drawnByTile()).toHaveLength(0);
   });
 
   test("holds its place with plain cards while the photos load, and says so to a screen reader", async () => {
@@ -44,6 +52,11 @@ describe("ProductPhotoStrip01, the strip", () => {
 
   test("draws nothing when there are no photos", async () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.noPhotos} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("draws nothing for a gallery of only a video", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.onlyAVideo} />);
     expect(drawnByTile()).toHaveLength(0);
   });
 
@@ -200,7 +213,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     const view = await renderTile(<ProductPhotoStrip01 {...fixtures.zoomNotEnabledYet} />);
     expect(prefetch).not.toHaveBeenCalled();
     await view.rerender(<ProductPhotoStrip01 {...fixtures.zoomNotEnabledYet} zoomEnabled />);
-    expect(prefetch.mock.calls.map(([url]) => url)).toEqual(fixtures.zoomNotEnabledYet.zoomPhotos.map((photo) => photo.thumbUrl));
+    expect(prefetch.mock.calls.map(([url]) => url)).toEqual(fixtures.zoomNotEnabledYet.media.map(thumbnailUrl));
     expect(gallery()).toBeNull();
   });
 
@@ -219,8 +232,22 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
     const front = inGallery().getByLabelText("Ivory dress, front");
-    expect(front).toHaveProp("source", { uri: zoomPhotoOf(strip.front).url });
-    expect(front).toHaveProp("placeholder", { memoryCacheKey: strip.front.url });
+    expect(front).toHaveProp("source", { uri: zoomUrl(strip.front) });
+    expect(front).toHaveProp("placeholder", { memoryCacheKey: cardUrl(strip.front) });
+  });
+
+  test("loads a 2048 px copy to zoom into and 240 px thumbnails; a photo without a size in its name by width", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(zoomUrl(strip.back)).toBe("https://cdn.shopify.com/s/files/1/dress-back_2048x.jpg");
+    const [thumbnailImage] = thumbnail("Photo 2 of 5").queryAll((element) => element.type === "Image");
+    expect(thumbnailImage).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/dress-back_240x.jpg" });
+    await renderTile(<ProductPhotoStrip01 {...fixtures.plainPhoto} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 1 of 1, tap to zoom" }));
+    const photo = inGallery().getByLabelText("Photo 1 of 1");
+    expect(photo).toHaveProp("source", { uri: `${plainPhoto.posterUrl}&width=2048` });
+    expect(photo).toHaveProp("placeholder", { memoryCacheKey: `${plainPhoto.posterUrl}&width=480` });
   });
 
   test("takes no taps while the photo flies in; once it lands, Close closes", async () => {
@@ -228,7 +255,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
     expect(gallery()).toHaveProp("pointerEvents", "box-only");
-    await photoLands(strip.back.url);
+    await photoLands(cardUrl(strip.back));
     await user.press(closeButton());
     await waitFor(() => expect(gallery()).toBeNull());
   });
@@ -238,12 +265,12 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
     expect(blankCards()).toHaveLength(0);
-    await photoLands(strip.back.url);
-    expect(card(strip.back.url)).toHaveStyle({ opacity: 0 });
+    await photoLands(cardUrl(strip.back));
+    expect(card(cardUrl(strip.back))).toHaveStyle({ opacity: 0 });
     expect(blankCards()).toHaveLength(1);
     await user.press(closeButton());
     // Still landing: the card stays blank under the photo flying back.
-    expect(card(strip.back.url)).toHaveStyle({ opacity: 0 });
+    expect(card(cardUrl(strip.back))).toHaveStyle({ opacity: 0 });
     await waitFor(() => expect(gallery()).toBeNull());
     expect(blankCards()).toHaveLength(0);
   });
@@ -252,7 +279,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     const user = userEvent.setup();
     await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
-    await photoLands(strip.back.url);
+    await photoLands(cardUrl(strip.back));
     await user.press(thumbnail("Photo 4 of 5"));
     expect(inGallery().getByText("4 / 5")).toBeOnTheScreen();
     expect(thumbnail("Photo 4 of 5")).toBeSelected();
@@ -265,32 +292,32 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     await stripIsLaidOut();
     const scrollToOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
-    await photoLands(strip.back.url);
+    await photoLands(cardUrl(strip.back));
     // The second card is in view (at 145 of 358): the strip stays put.
     expect(scrollToOffset).not.toHaveBeenCalled();
     // The fourth card starts at 435, past the strip's edge: the strip centres it (435 - (358 - 135) / 2).
     await user.press(thumbnail("Photo 4 of 5"));
     expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 323.5, animated: false });
-    expect(card(strip.side.url)).toHaveStyle({ opacity: 0 });
-    expect(card(strip.back.url)).not.toHaveStyle({ opacity: 0 });
+    expect(card(cardUrl(strip.side))).toHaveStyle({ opacity: 0 });
+    expect(card(cardUrl(strip.back))).not.toHaveStyle({ opacity: 0 });
     expect(blankCards()).toHaveLength(1);
     // Back to the first: the strip goes back to its start, as far as it can.
     await user.press(thumbnail("Photo 1 of 5"));
     expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: false });
-    expect(card(strip.front.url)).toHaveStyle({ opacity: 0 });
+    expect(card(cardUrl(strip.front))).toHaveStyle({ opacity: 0 });
   });
 
   test("closing on another photo keeps that photo's card blank until it lands, then shows every card", async () => {
     const user = userEvent.setup();
     await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
-    await photoLands(strip.back.url);
+    await photoLands(cardUrl(strip.back));
     await user.press(thumbnail("Photo 3 of 5"));
     await user.press(closeButton());
     // Closing, not yet landed: the third card is blank, the tapped one shows again.
     expect(gallery()).not.toBeNull();
-    expect(card(strip.detail.url)).toHaveStyle({ opacity: 0 });
-    expect(card(strip.back.url)).not.toHaveStyle({ opacity: 0 });
+    expect(card(cardUrl(strip.detail))).toHaveStyle({ opacity: 0 });
+    expect(card(cardUrl(strip.back))).not.toHaveStyle({ opacity: 0 });
     await waitFor(() => expect(gallery()).toBeNull());
     expect(blankCards()).toHaveLength(0);
   });
@@ -299,7 +326,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     const user = userEvent.setup();
     await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
-    await photoLands(strip.back.url);
+    await photoLands(cardUrl(strip.back));
     const [modal] = screen.container.queryAll((element) => element.type === "Modal");
     await fireEvent(modal, "requestClose");
     await waitFor(() => expect(gallery()).toBeNull());
@@ -321,7 +348,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     expect(inGallery().getByLabelText("Ivory dress, front")).toBeOnTheScreen();
     expect(inGallery().queryByText("1 / 1")).not.toBeOnTheScreen();
     expect(inGallery().getAllByRole("button")).toHaveLength(1);
-    await photoLands(strip.front.url);
+    await photoLands(cardUrl(strip.front));
     await user.press(closeButton());
     await waitFor(() => expect(gallery()).toBeNull());
   });
@@ -386,7 +413,7 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.zoomBadLiveLayerValues} />);
     await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
     expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 56, height: 56 });
-    await photoLands(strip.back.url);
+    await photoLands(cardUrl(strip.back));
     await user.press(closeButton());
     await waitFor(() => expect(gallery()).toBeNull());
   });

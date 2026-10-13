@@ -7,6 +7,16 @@ import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type
 import { fixtures, items } from "./fixtures";
 import WaitlistGrid01 from "./index";
 
+/**
+ * Each list of photos the grid sent to the image cache. The native image views are React Native's
+ * Image here, as in every test. (Jest only lets a stand-in read a name starting "mock".)
+ */
+const mockPrefetchImages = jest.fn<(urls: ReadonlyArray<string | null | undefined>) => void>();
+jest.mock("@tiledev/react-native-performant-image", () => {
+  const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
+  return { Image, default: Image, usePrefetchImages: (urls: ReadonlyArray<string | null | undefined>) => mockPrefetchImages(urls) };
+});
+
 const { colors } = THEME;
 
 /** A card's photo link, found by the product it shows. */
@@ -19,8 +29,8 @@ describe("WaitlistGrid01", () => {
   test("draws a card per size: photo, title, and the price and size on one line; no date unless the PM asks", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
     for (const item of fixtures.cards.items) {
-      expect(photoLinkOf(item.title)).toBeOnTheScreen();
-      expect(screen.getByRole("button", { name: item.title })).toBeOnTheScreen();
+      expect(photoLinkOf(item.variant.product.title)).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: item.variant.product.title })).toBeOnTheScreen();
     }
     expect(screen.getByText("$68.00 · Burgundy / M")).toBeOnTheScreen();
     expect(screen.getByText("$54.00 · Oatmeal / L")).toBeOnTheScreen();
@@ -48,6 +58,22 @@ describe("WaitlistGrid01", () => {
     expect(screen.getAllByText(/^Added on/)).toHaveLength(3);
   });
 
+  test("a date that can't be read shows nothing, never \"Invalid Date\"", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.unreadableDates} />);
+    expect(screen.getAllByRole("imagebutton")).toHaveLength(3);
+    expect(screen.queryByText(/^Added on/)).not.toBeOnTheScreen();
+    expect(screen.queryByText(/Invalid/)).not.toBeOnTheScreen();
+  });
+
+  test("a size it can't draw is left out, and a price that can't be read shows nothing; the rest still draw", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.badItems} />);
+    expect(screen.getAllByRole("imagebutton")).toHaveLength(2);
+    expect(photoLinkOf("Cable Knit Cardigan")).toBeOnTheScreen();
+    expect(screen.getByText("$68.00 · Burgundy / M")).toBeOnTheScreen();
+    expect(screen.getByText(" · Oatmeal / L")).toBeOnTheScreen();
+    expect(screen.queryByText(/lots|NaN/)).not.toBeOnTheScreen();
+  });
+
   test("asks for the card-sized photo, draws a sized one as it is, and a blank for none", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
     expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveProp("source", {
@@ -57,6 +83,17 @@ describe("WaitlistGrid01", () => {
       uri: "https://cdn.shopify.com/s/files/1/cable-knit-cardigan_660x.jpg?v=3",
     });
     expect(photoLinkOf("Plaid Flannel Shacket").children[0]).not.toHaveProp("source");
+  });
+
+  test("a size without a photo of its own shows its product's; its own wins when it has one", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
+    expect(photoLinkOf("Leather Crossbody Bag").children[0]).toHaveProp("source", {
+      uri: "https://cdn.shopify.com/s/files/1/leather-crossbody-bag.jpg?width=660",
+    });
+    // The dress's product has a photo of its own too (velvet-holiday-dress-front.jpg).
+    expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveProp("source", {
+      uri: "https://cdn.shopify.com/s/files/1/velvet-holiday-dress.jpg?width=660",
+    });
   });
 
   test("Preauthorize Now pre-orders a size enrolled in pre-order", async () => {
@@ -197,6 +234,12 @@ describe("WaitlistGrid01", () => {
     expect(onToggleFavorite).toHaveBeenCalledWith(items.preorder);
   });
 
+  test("favourites that aren't a list of ids star nothing", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.favoriteIdsNotAList} />);
+    expect(screen.queryByRole("button", { name: "Remove from favorites" })).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(4);
+  });
+
   test("the star is filled on a favourite and an outline on the rest", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
     expect(screen.getByRole("button", { name: "Remove from favorites" })).toContainElement(screen.getByTestId("icon:star"));
@@ -277,7 +320,7 @@ describe("WaitlistGrid01", () => {
   test("one column: every card spans the grid between its edges", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.oneColumn} />);
     for (const item of fixtures.oneColumn.items) {
-      expect(cellOf(item.title)).toHaveStyle({ paddingLeft: 16, paddingRight: 16 });
+      expect(cellOf(item.variant.product.title)).toHaveStyle({ paddingLeft: 16, paddingRight: 16 });
     }
   });
 
@@ -377,6 +420,18 @@ describe("WaitlistGrid01, the Success! sheet", () => {
   test("keeps a plain square where the photo goes when the line has none", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.successSheetWithoutPhoto} />);
     expect(addedLine()?.children[0]).not.toHaveProp("source");
+  });
+
+  test("shows the card's photo: a size with none of its own shows its product's, at the card size", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheetProductPhoto} />);
+    expect(addedLine()?.children[0]).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/linen-shirt-dress.jpg?width=660" });
+  });
+
+  test("goes once there's no size just added", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toBeOnTheScreen();
+    await screen.rerender(<WaitlistGrid01 {...fixtures.successSheet} addedVariant={null} />);
+    expect(screen.queryByRole("header", { name: "Success!" })).not.toBeOnTheScreen();
   });
 
   test("stays up when the grid is hidden behind it", async () => {
@@ -481,5 +536,44 @@ describe("WaitlistGrid01's product photos", () => {
     // The 2:3 shape, on the photo's frame.
     await renderTile(<WaitlistGrid01 {...fixtures.cards} imageAspectRatio="2:3" />);
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
+  });
+});
+
+describe("WaitlistGrid01, photos to the image cache", () => {
+  /** The URL each card's photo loads, in the cards' order. */
+  const cardPhotoUrls = () =>
+    screen.getAllByRole("imagebutton").flatMap((photoLink) => {
+      const uri = (photoLink.children[0] as HostElement).props.source?.uri;
+      return typeof uri === "string" ? [uri] : [];
+    });
+
+  test("sends nothing unless asked", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
+    expect(mockPrefetchImages).toHaveBeenCalled();
+    for (const [urls] of mockPrefetchImages.mock.calls) expect(urls).toEqual([]);
+  });
+
+  test("asked, sends every card's photo, exactly the URL the card loads", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<WaitlistGrid01 {...fixtures.prefetching} />);
+    const [sent] = mockPrefetchImages.mock.lastCall ?? [];
+    expect(sent).toEqual([
+      "https://cdn.shopify.com/s/files/1/velvet-holiday-dress.jpg?width=660",
+      "https://cdn.shopify.com/s/files/1/cable-knit-cardigan_660x.jpg?v=3",
+      "https://cdn.shopify.com/s/files/1/leather-crossbody-bag.jpg?width=660",
+    ]);
+    expect(sent).toEqual(cardPhotoUrls());
+  });
+
+  test("a new list only when the items change", async () => {
+    mockPrefetchImages.mockClear();
+    await renderTile(<WaitlistGrid01 {...fixtures.prefetching} />);
+    const [first] = mockPrefetchImages.mock.lastCall ?? [];
+    await screen.rerender(<WaitlistGrid01 {...fixtures.prefetching} columns="1" />);
+    expect(mockPrefetchImages.mock.lastCall?.[0]).toBe(first);
+    await screen.rerender(<WaitlistGrid01 {...fixtures.prefetching} items={[items.backInStock]} />);
+    expect(mockPrefetchImages.mock.lastCall?.[0]).not.toBe(first);
+    expect(mockPrefetchImages.mock.lastCall?.[0]).toEqual(["https://cdn.shopify.com/s/files/1/cable-knit-cardigan_660x.jpg?v=3"]);
   });
 });

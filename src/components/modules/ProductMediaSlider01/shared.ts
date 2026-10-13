@@ -5,7 +5,7 @@
 /** Shared by the full-screen photo gallery's native file and its web fallback. The geometry runs on the UI thread too. */
 import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
 
-/** One photo in the full-screen gallery. The screen builds the URLs: which sizes to load is its call. */
+/** One photo in the full-screen gallery. The slider builds it from the product's media, choosing the sizes. */
 export interface ZoomPhoto {
   id: string;
   /** The copy already on screen (the page gallery's size): drawn at once, and grown from. */

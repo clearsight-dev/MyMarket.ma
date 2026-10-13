@@ -1,32 +1,43 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
+import type { AuctionWinRow } from "@tiledev/sdk-apptile-live-selling";
+import { formatMoney } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** One item the shopper won in a live auction or giveaway and hasn't paid for, ready to draw. */
-export interface AuctionWinItem {
-  /** The row's key, and what `onPressItem` names. */
+/** One win as its row draws it: built by `viewOf` from sdk-apptile-live-selling's `AuctionWinRow`, the money formatted. */
+interface WinView {
+  /** The row's key. */
   id: string;
+  /** The SDK's row, handed back as it was given when the row is tapped. */
+  row: AuctionWinRow;
   title: string;
   /** The variant, e.g. "S / Blush". Left out when empty, or when it is Shopify's placeholder, "Default Title". */
-  variantTitle?: string | null;
-  imageUrl?: string | null;
-  /** The winning bid, already formatted: "$25.00". */
+  variantTitle: string;
+  imageUrl: string | null;
+  /** The winning bid, formatted: "$25.00". Empty for one that isn't a number: no bid line. */
   bid: string;
   /** Won in a giveaway: drawn as the prize card, the same as the cart's (CartLineList01). */
-  giveaway?: boolean;
-  /** A giveaway's usual price, already formatted, drawn struck through before the free word. */
-  retailPrice?: string | null;
+  giveaway: boolean;
+  /** A giveaway's usual price, formatted, drawn struck through before the free word. Empty when it isn't known. */
+  retailPrice: string;
 }
 
 export interface AuctionWinsList01Props {
   llPath?: string;
   /** The screen is showing something else (sign in, or nothing won). Nothing renders. */
   hidden?: boolean;
-  items?: TList<AuctionWinItem>;
+  /**
+   * sdk-apptile-live-selling's `AuctionWinRow`s (`useAuctionWins().rows`): what the shopper won and
+   * hasn't paid for. Each row draws `product.title`, the variant (`variant.title`), its photo
+   * (`imageUrl`) and the bid (`winningBid`), formatted here with sdk-shopify's `formatMoney` in the
+   * product's currency (`product.currencyCode`, else USD); a giveaway (`isGiveaway`) is the prize card,
+   * with the variant's usual price (`variant.price`) struck through. One without an id or a product is skipped.
+   */
+  rows?: TList<AuctionWinRow>;
   /** The first load: a spinner in the middle until there are items. */
   loading?: boolean;
   /** Loading failed: with nothing to show, says so and offers Retry. */
@@ -36,8 +47,8 @@ export interface AuctionWinsList01Props {
   refreshing?: boolean;
   /** Pull to refresh. Without it, the list can't be pulled. */
   onRefresh?: () => void;
-  /** An item was tapped: open its product. */
-  onPressItem?: (id: string) => void;
+  /** A row was tapped: open its product. The SDK's row, as it was given. */
+  onPressRow?: (row: AuctionWinRow) => void;
   /** Room the list leaves under its last row, and 16 more: the screen's bottom inset, when nothing is pinned below. */
   bottomInset?: number;
 
@@ -145,6 +156,44 @@ function sized(url: string, width: number) {
   return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
 }
 
+/** A bid or price in the win's currency, as the shop writes it ("$25.00"); empty for one that isn't a number. */
+function moneyWords(amount: unknown, currencyCode: string): string {
+  const asNumber = typeof amount === "string" && amount.trim() !== "" ? Number(amount) : amount;
+  return typeof asNumber === "number" && Number.isFinite(asNumber) ? formatMoney({ amount: asNumber.toFixed(2), currencyCode }) : "";
+}
+
+/** Words the SDK sent, or nothing for a value that isn't words. */
+const wordsOrNothing = (value: unknown) => (typeof value === "string" ? value : "");
+
+/**
+ * A win as its row draws it, from sdk-apptile-live-selling's `AuctionWinRow`: the bid and a giveaway's
+ * usual price formatted with sdk-shopify's `formatMoney` in the product's currency (USD when it has none),
+ * as the app's Items You Won page did before (2026-10-13, "Way 1").
+ */
+function viewOf(row: AuctionWinRow): WinView {
+  const variant = row.variant && typeof row.variant === "object" ? row.variant : null;
+  const currencyCode = typeof row.product.currencyCode === "string" && row.product.currencyCode ? row.product.currencyCode : "USD";
+  return {
+    id: row.id,
+    row,
+    title: wordsOrNothing(row.product.title),
+    variantTitle: wordsOrNothing(variant?.title),
+    imageUrl: typeof row.imageUrl === "string" && row.imageUrl ? row.imageUrl : null,
+    bid: moneyWords(row.winningBid, currencyCode),
+    giveaway: row.isGiveaway === true,
+    retailPrice: variant?.price ? moneyWords(variant.price, currencyCode) : "",
+  };
+}
+
+/** Each win that can be drawn: one that isn't a win, or has no id to key its row or no product, is skipped. */
+function viewsOf(rows: TList<AuctionWinRow> | null | undefined): WinView[] {
+  return (Array.isArray(rows) ? rows : []).flatMap((row: AuctionWinRow | null | undefined) =>
+    row && typeof row === "object" && typeof row.id === "string" && row.id !== "" && row.product && typeof row.product === "object"
+      ? [viewOf(row)]
+      : [],
+  );
+}
+
 interface RowLook {
   imageSize: number;
   imageRadius: number;
@@ -159,10 +208,10 @@ interface RowLook {
 }
 
 interface RowProps {
-  item: AuctionWinItem;
+  item: WinView;
   look: RowLook;
   words: Words;
-  onPress: (id: string) => void;
+  onPress: (row: AuctionWinRow) => void;
 }
 
 /**
@@ -172,14 +221,15 @@ interface RowProps {
 const Row = memo(function Row({ item, look, words, onPress }: RowProps) {
   const { text, fontScaling } = useTheme();
   const variant = variantWords(item);
-  const bid = words.bidLabel.split("{bid}").join(item.bid);
+  // A bid that can't be read leaves its line out, rather than "Your Bid: " with nothing after it.
+  const bid = item.bid ? words.bidLabel.split("{bid}").join(item.bid) : "";
   const spoken = [item.title, variant, bid].filter(Boolean).join(", ");
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={spoken}
-      onPress={() => onPress(item.id)}
+      onPress={() => onPress(item.row)}
       style={({ pressed }) => [
         styles.row,
         look.rowSpacing,
@@ -201,9 +251,11 @@ const Row = memo(function Row({ item, look, words, onPress }: RowProps) {
             {variant}
           </Text>
         ) : null}
-        <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
-          {bid}
-        </Text>
+        {bid ? (
+          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
+            {bid}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -226,7 +278,7 @@ const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: RowProps
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={spoken}
-        onPress={() => onPress(item.id)}
+        onPress={() => onPress(item.row)}
         style={({ pressed }) => [
           styles.prizeCard,
           { backgroundColor: look.colors.prizeCard, borderColor: look.colors.prizeCardBorder },
@@ -268,11 +320,11 @@ const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: RowProps
 });
 
 /** The variant line's words, or nothing for Shopify's placeholder. */
-const variantWords = (item: AuctionWinItem) =>
+const variantWords = (item: WinView) =>
   item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? item.variantTitle : "";
 
 /** A row's photo, the same on every row. */
-function Photo({ item, look }: { item: AuctionWinItem; look: RowLook }) {
+function Photo({ item, look }: { item: WinView; look: RowLook }) {
   return (
     <View
       style={[
@@ -292,17 +344,18 @@ function Photo({ item, look }: { item: AuctionWinItem; look: RowLook }) {
  * production's banner, in rows shaped like the cart's. A FlashList, the tab's scroller, with its
  * first-load spinner, its error with Retry, and pull-to-refresh. Paying is the checkout bar below it
  * (CartSummaryBar01, with the sum of the bids); when nothing was won, the screen hides this and shows
- * its empty state.
+ * its empty state. It takes sdk-apptile-live-selling's `AuctionWinRow`s as they are and formats their
+ * money itself (2026-10-13, "Way 1").
  */
 export default function AuctionWinsList01({
   hidden = false,
-  items = [],
+  rows,
   loading = false,
   error = false,
   onRetry,
   refreshing = false,
   onRefresh,
-  onPressItem,
+  onPressRow,
   bottomInset = 0,
   bannerTitle,
   bannerSubtitle,
@@ -335,6 +388,7 @@ export default function AuctionWinsList01({
   spacing,
 }: AuctionWinsList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  const items = useMemo(() => viewsOf(rows), [rows]);
   const errorWords = textOr(errorLabel, DEFAULTS.errorLabel);
   const errorShown = !hidden && error && !loading && items.length === 0;
 
@@ -386,9 +440,9 @@ export default function AuctionWinsList01({
   );
 
   // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
-  const latestOnPressItem = useRef(onPressItem);
-  latestOnPressItem.current = onPressItem;
-  const pressItem = useCallback((id: string) => latestOnPressItem.current?.(id), []);
+  const latestOnPressRow = useRef(onPressRow);
+  latestOnPressRow.current = onPressRow;
+  const pressRow = useCallback((row: AuctionWinRow) => latestOnPressRow.current?.(row), []);
   const redrawWhen = useMemo(() => ({ look, words }), [look, words]);
 
   // After every hook, so hiding never changes the hook order.
@@ -403,11 +457,11 @@ export default function AuctionWinsList01({
     );
   }
 
-  const renderItem: ListRenderItem<AuctionWinItem> = ({ item }) =>
-    item.giveaway === true ? (
-      <PrizeRow item={item} look={look} words={words} onPress={pressItem} />
+  const renderItem: ListRenderItem<WinView> = ({ item }) =>
+    item.giveaway ? (
+      <PrizeRow item={item} look={look} words={words} onPress={pressRow} />
     ) : (
-      <Row item={item} look={look} words={words} onPress={pressItem} />
+      <Row item={item} look={look} words={words} onPress={pressRow} />
     );
 
   return (

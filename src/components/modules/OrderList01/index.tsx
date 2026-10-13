@@ -1,23 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { formatMoney, type Money, type OrderProgress, type OrderSummary } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** Where an order stands. The same four words as the order's own page. */
-export type OrderProgress = "confirmed" | "partiallyFulfilled" | "fulfilled" | "cancelled";
-
-/** One past order, ready to draw: the screen formats the date and the money. */
-export interface OrderListItem {
+/** One past order as its row draws it: built by `rowOf` from sdk-shopify's `OrderSummary`, the date and money formatted. */
+interface OrderRow {
   /** The order's id: the row's key, and what a tap hands back. */
   id: string;
   /** As the store numbers it, e.g. "#1001". */
   name: string;
-  /** When it was placed, already formatted: "Jul 27, 2026". Empty for an order not processed yet: the line is left out. */
+  /** When it was placed: "Jul 27, 2026". Empty for an order not processed yet, or a date that can't be read: the line is left out. */
   date: string;
   progress: OrderProgress;
-  /** Already formatted, e.g. "$79.90". Empty: left out. */
+  /** "$79.90". Empty: left out. */
   total: string;
 }
 
@@ -25,8 +23,12 @@ export interface OrderList01Props {
   llPath?: string;
   /** The screen is showing its sign-in prompt or its empty state instead. Nothing renders. */
   hidden?: boolean;
-  /** Newest first, as the screen passes them. */
-  items?: TList<OrderListItem>;
+  /**
+   * sdk-shopify's `OrderSummary`s, newest first (`useOrders().orders`). Each row shows the order's
+   * `name`, the day it was placed (`processedAt`, "Jul 27, 2026" in the phone's time zone), its
+   * `progress` and its `totalPrice`, formatted here; a tap hands back its `id`.
+   */
+  orders?: TList<OrderSummary>;
   /** The first load: a spinner in the middle until there are rows. */
   loading?: boolean;
   /** The next page is loading: a spinner under the last row. */
@@ -117,6 +119,34 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
+/** Production's short date, "Jul 27, 2026", in the phone's time zone. */
+const SHORT_DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+/** A time from the order (ISO 8601) as its day, "Jul 27, 2026"; empty for one that can't be read. */
+function shortDate(time: unknown): string {
+  if (typeof time !== "string" || !time) return "";
+  const date = new Date(time);
+  return Number.isNaN(date.getTime()) ? "" : SHORT_DATE.format(date);
+}
+
+/** Money as the shop writes it ("$79.90"); empty for none, or for a value that isn't money. */
+function moneyWords(money: Money | null | undefined): string {
+  if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
+  return Number.isFinite(Number(money.amount)) ? formatMoney(money) : "";
+}
+
+/** An order as its row draws it; null for one that isn't an order at all (a bad value), which is skipped. */
+function rowOf(order: OrderSummary): OrderRow | null {
+  if (!order || typeof order !== "object" || typeof order.id !== "string") return null;
+  return {
+    id: order.id,
+    name: typeof order.name === "string" ? order.name : "",
+    date: shortDate(order.processedAt),
+    progress: order.progress,
+    total: moneyWords(order.totalPrice),
+  };
+}
+
 type StatusWords = Record<OrderProgress, string>;
 
 interface RowLook {
@@ -129,7 +159,7 @@ interface RowLook {
 }
 
 interface RowProps {
-  item: OrderListItem;
+  item: OrderRow;
   /** "Fulfilled", in the PM's words; empty for a status the tile doesn't know. */
   status: string;
   look: RowLook;
@@ -178,11 +208,12 @@ const Row = memo(function Row({ item, status, look, onPress }: RowProps) {
  * The signed-in customer's orders, newest first: a FlashList, the screen's scroller, with its
  * first-load spinner, its error with Retry, pull-to-refresh, and the next page as the shopper nears
  * the end. When there's nothing to list, the screen hides it (`hidden`) and shows its sign-in prompt
- * or empty state instead.
+ * or empty state instead. The screen passes sdk-shopify's orders as they are; the tile writes the dates
+ * and the money (2026-10-13, "Way 1").
  */
 export default function OrderList01({
   hidden = false,
-  items = [],
+  orders = [],
   loading = false,
   loadingMore = false,
   error = false,
@@ -213,8 +244,13 @@ export default function OrderList01({
   spacing,
 }: OrderList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  // Worked out once per change of the orders, not on every render: the rows redraw only when these do.
+  const rows = useMemo(
+    () => (Array.isArray(orders) ? orders.map(rowOf).filter((row): row is OrderRow => row !== null) : []),
+    [orders],
+  );
   const errorWords = textOr(errorLabel, DEFAULTS.errorLabel);
-  const errorShown = !hidden && error && !loading && items.length === 0;
+  const errorShown = !hidden && error && !loading && rows.length === 0;
 
   // Android reads the error out through its live region; iOS has no live regions, and React Native
   // gives the alert role no meaning there, so VoiceOver is told directly.
@@ -256,7 +292,7 @@ export default function OrderList01({
   latestOnPressOrder.current = onPressOrder;
   const pressOrder = useCallback((id: string) => latestOnPressOrder.current?.(id), []);
 
-  const renderItem = useCallback<ListRenderItem<OrderListItem>>(
+  const renderItem = useCallback<ListRenderItem<OrderRow>>(
     // A status the tile doesn't know draws no status line.
     ({ item }) => <Row item={item} status={statusWords[item.progress] ?? ""} look={look} onPress={pressOrder} />,
     [statusWords, look, pressOrder],
@@ -266,7 +302,7 @@ export default function OrderList01({
   if (hidden) return null;
 
   const accent = getThemeValue(accentColor);
-  if (loading && items.length === 0) {
+  if (loading && rows.length === 0) {
     return (
       <View style={styles.centred}>
         <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)} color={accent} />
@@ -301,7 +337,7 @@ export default function OrderList01({
 
   return (
     <FlashList
-      data={items}
+      data={rows}
       keyExtractor={(item) => item.id}
       renderItem={renderItem}
       extraData={look}

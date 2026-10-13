@@ -1,41 +1,62 @@
 import { Ionicons } from "@expo/vector-icons";
+import { formatMoney, type Money, type StandaloneVariant, type WaitlistAction, type WaitlistPageItem } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
-import { Image } from "@tiledev/react-native-performant-image";
+import { Image, usePrefetchImages } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { SuccessSheet } from "./SuccessSheet";
 
-/** One waited-on size, ready to draw: the screen formats the price and date. */
-export interface WaitlistGridItem {
+/** One waited-on size as its card draws it: built by `cardOf` from sdk-shopify's `WaitlistPageItem`. */
+interface WaitlistCard {
+  /** The size as the screen passed it: what every callback receives. */
+  item: WaitlistPageItem;
   /** The variant's id: the card's key. */
   id: string;
+  /** The product's id, for the star (`favoriteIds`). */
+  productId: string;
+  /** The product's title. */
   title: string;
   /** "Blue / S". Hidden when it is Shopify's placeholder, "Default Title". */
-  variantTitle?: string | null;
-  /** Already formatted, e.g. "$58.00". */
+  variantTitle: string;
+  /** The price as the shopper reads it, "$58.00"; empty for one that can't be read. */
   price: string;
-  imageUrl?: string | null;
-  hasVideo?: boolean;
-  /** Already formatted, e.g. "Jul 27, 2026". None for an entry an earlier app stored without a date. */
-  addedOn?: string | null;
+  /** The photo's URL as the card loads it (`cardPhotoOf`); none for a size and product with no photo. */
+  photoUrl: string | null;
+  hasVideo: boolean;
+  /** "Jul 27, 2026"; empty for an entry an earlier app stored without a date, or one that can't be read. */
+  addedOn: string;
   /**
-   * What the card offers: pre-order it, add it now it's back, say the cart already holds every unit,
-   * say its product is being auctioned (it can't be bought from here: decided 2026-10-06, Head of
-   * Engineering), or wait. The flag on the photo says which; the button is only for the first two.
+   * What the card offers (sdk-shopify's `waitlistActionFor`): pre-order it, add it now it's back, say the
+   * cart already holds every unit, say its product is being auctioned (`blocked`: it can't be bought from
+   * here, decided 2026-10-06, Head of Engineering), or wait. The flag on the photo says which; the button
+   * is only for the first two.
    */
-  action: "preorder" | "addToCart" | "inCart" | "auctioned" | "waiting";
-  favorite?: boolean;
+  action: WaitlistAction;
   /** A cart write for this card is in flight: a spinner on its button, and no second tap. */
-  busy?: boolean;
+  busy: boolean;
 }
 
 export interface WaitlistGrid01Props {
   llPath?: string;
   /** The screen is showing its empty state instead. Nothing renders, children included. */
   hidden?: boolean;
-  items?: TList<WaitlistGridItem>;
+  /**
+   * The sizes to draw, a card each: sdk-shopify's `WaitlistPageItem`s, ready ones first
+   * (`useWaitlistPage().items`, the shopper's filters applied). The tile formats the price and date.
+   */
+  items?: TList<WaitlistPageItem>;
+  /**
+   * The products the shopper starred, by id (`useWishlist().ids`): a card is a favourite when its
+   * size's product is here.
+   */
+  favoriteIds?: TList<string>;
+  /**
+   * Send every card's photo to the image cache as soon as the list has it, scrolled to or not, so a
+   * list kept on the device draws its photos offline too. Default: false.
+   */
+  prefetchPhotos?: boolean;
   loading?: boolean;
   error?: boolean;
   errorLabel?: TText;
@@ -116,12 +137,12 @@ export interface WaitlistGrid01Props {
   titleTypography?: TTypography;
   priceTypography?: TTypography;
 
-  /** `playVideo` is true when the photo (not the text) was tapped. */
-  onPressItem?: (item: WaitlistGridItem, options: { playVideo: boolean }) => void;
-  onToggleFavorite?: (item: WaitlistGridItem) => void;
-  onRemove?: (item: WaitlistGridItem) => void;
-  onPreorder?: (item: WaitlistGridItem) => void;
-  onAddToCart?: (item: WaitlistGridItem) => void;
+  /** `playVideo` is true when the photo (not the text) was tapped. Each callback gets the card's `WaitlistPageItem`. */
+  onPressItem?: (item: WaitlistPageItem, options: { playVideo: boolean }) => void;
+  onToggleFavorite?: (item: WaitlistPageItem) => void;
+  onRemove?: (item: WaitlistPageItem) => void;
+  onPreorder?: (item: WaitlistPageItem) => void;
+  onAddToCart?: (item: WaitlistPageItem) => void;
   onRetry?: () => void;
   /**
    * Tiles that scroll above the cards (the list's heading). The grid is the screen's scroller, so
@@ -130,12 +151,12 @@ export interface WaitlistGrid01Props {
    */
   children?: ReactNode;
 
-  /** The "Success!" sheet after a card's add landed (part of the grid: §6.2 rule 13). */
-  sheetVisible?: boolean;
-  /** The line just added: its product's title, formatted price and photo. */
-  sheetTitle?: string;
-  sheetPrice?: string;
-  sheetImageUrl?: string | null;
+  /**
+   * The size whose add just landed (`useWaitlistPage().justAdded`): the "Success!" sheet shows it while
+   * this isn't null, with its product's title, its price and the card's photo (part of the grid: §6.2
+   * rule 13).
+   */
+  addedVariant?: StandaloneVariant | null;
   /** Checkout is opening: spinner on that button, and both actions wait. */
   checkingOut?: boolean;
   /** Bottom safe-area inset, for the sheet (a Modal has none of its own). */
@@ -219,6 +240,68 @@ function sized(url: string, width: number) {
   return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
 }
 
+/** The width a card's photo is asked for. */
+const CARD_PHOTO_WIDTH = 660;
+
+/**
+ * The photo a card loads for a size, and the "Success!" sheet with it: the size's own, else its
+ * product's, at the card's width. None when neither has one.
+ */
+function cardPhotoOf(variant: StandaloneVariant | null | undefined): string | null {
+  const url = variant?.image?.url ?? variant?.product?.featuredImage?.url;
+  return typeof url === "string" && url ? sized(url, CARD_PHOTO_WIDTH) : null;
+}
+
+/** A price as the shopper reads it ("$58.00"); empty for one that can't be read, never "$NaN". */
+function priceText(money: Money | null | undefined): string {
+  if (!money || typeof money.amount !== "string" || !Number.isFinite(Number(money.amount))) return "";
+  return formatMoney(money);
+}
+
+/** "Sep 24, 2026", in the phone's time zone. */
+const SHORT_DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+/** When the shopper joined, as the card says it; empty for 0 (an earlier app's entry) or a date that can't be read. */
+function addedOnText(addedAt: unknown): string {
+  if (typeof addedAt !== "number" || !Number.isFinite(addedAt) || addedAt <= 0) return "";
+  try {
+    return SHORT_DATE.format(addedAt);
+  } catch {
+    // Past the dates a calendar can hold.
+    return "";
+  }
+}
+
+/** A size as its card draws it, from sdk-shopify's waitlist page: the price formatted, the date written out. */
+function cardOf(item: WaitlistPageItem): WaitlistCard {
+  const { variant } = item;
+  return {
+    item,
+    id: item.id,
+    productId: variant.product.id,
+    title: typeof variant.product.title === "string" ? variant.product.title : "",
+    variantTitle: typeof variant.title === "string" ? variant.title : "",
+    price: priceText(variant.price),
+    photoUrl: cardPhotoOf(variant),
+    hasVideo: variant.product.hasVideo === true,
+    addedOn: addedOnText(item.addedAt),
+    action: item.action,
+    busy: item.busy === true,
+  };
+}
+
+/** Each size that can be drawn: one without an id or its variant's product is left out, never a crash. */
+function cardsOf(items: TList<WaitlistPageItem> | null | undefined): WaitlistCard[] {
+  return (Array.isArray(items) ? items : []).flatMap((item) =>
+    typeof item?.id === "string" && item.variant?.product && typeof item.variant.product.id === "string" ? [cardOf(item)] : [],
+  );
+}
+
+/** What `usePrefetchImages` gets while the grid isn't prefetching: one empty list, so nothing runs again. */
+const NO_PHOTOS: string[] = [];
+/** No favourites: one list, so the cards aren't drawn again for a new empty one each time. */
+const NO_FAVORITES: string[] = [];
+
 /**
  * Cell padding that gives every card the same width: the edges' padding on the outer cells, `between`
  * across each inner seam, and the same total on every cell. Depends on the column only.
@@ -256,23 +339,25 @@ type CardColors = Record<
 >;
 
 interface CardProps {
-  item: WaitlistGridItem;
+  card: WaitlistCard;
+  /** Its product is one the shopper starred. */
+  favorite: boolean;
   options: CardOptions;
   colors: CardColors;
-  onPress: (item: WaitlistGridItem, options: { playVideo: boolean }) => void;
-  onToggleFavorite: (item: WaitlistGridItem) => void;
-  onRemove: (item: WaitlistGridItem) => void;
-  onAction: (item: WaitlistGridItem) => void;
+  onPress: (item: WaitlistPageItem, options: { playVideo: boolean }) => void;
+  onToggleFavorite: (item: WaitlistPageItem) => void;
+  onRemove: (item: WaitlistPageItem) => void;
+  onAction: (card: WaitlistCard) => void;
 }
 
 /** The flag's words and look for a card, or none (the PM hid the flags; being auctioned always shows). */
-function flagOf(item: WaitlistGridItem, options: CardOptions, colors: CardColors): { words: string; color: string; textColor: string } | null {
+function flagOf(card: WaitlistCard, options: CardOptions, colors: CardColors): { words: string; color: string; textColor: string } | null {
   const { labels } = options;
-  if (item.action === "auctioned") return { words: labels.auctionedLabel, color: colors.auctionFlag, textColor: colors.auctionFlagText };
+  if (card.action === "blocked") return { words: labels.auctionedLabel, color: colors.auctionFlag, textColor: colors.auctionFlagText };
   if (!options.showStatusFlag) return null;
-  if (item.action === "preorder") return { words: labels.preorderFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
-  if (item.action === "addToCart") return { words: labels.backInStockFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
-  if (item.action === "inCart") return { words: labels.inCartLabel, color: colors.plainFlag, textColor: colors.plainFlagText };
+  if (card.action === "preorder") return { words: labels.preorderFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
+  if (card.action === "addToCart") return { words: labels.backInStockFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
+  if (card.action === "inCart") return { words: labels.inCartLabel, color: colors.plainFlag, textColor: colors.plainFlagText };
   return { words: labels.waitingLabel, color: colors.plainFlag, textColor: colors.plainFlagText };
 }
 
@@ -283,11 +368,11 @@ function flagOf(item: WaitlistGridItem, options: CardOptions, colors: CardColors
  * it, add it now it's back, or a greyed "In your cart". Every control is a sibling of the photo's
  * link, never inside it, so each stays reachable to screen readers.
  */
-const Card = memo(function Card({ item, options: cardOptions, colors, onPress, onToggleFavorite, onRemove, onAction }: CardProps) {
+const Card = memo(function Card({ card, favorite, options: cardOptions, colors, onPress, onToggleFavorite, onRemove, onAction }: CardProps) {
   const { text, fontScaling } = useTheme();
-  const showVariant = cardOptions.showVariant && !!item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE;
-  const label = item.action === "preorder" ? cardOptions.labels.preorderLabel : cardOptions.labels.addToCartLabel;
-  const flag = flagOf(item, cardOptions, colors);
+  const showVariant = cardOptions.showVariant && !!card.variantTitle && card.variantTitle !== DEFAULT_VARIANT_TITLE;
+  const label = card.action === "preorder" ? cardOptions.labels.preorderLabel : cardOptions.labels.addToCartLabel;
+  const flag = flagOf(card, cardOptions, colors);
   // Inside a border the words keep off it; without one they line up with the photo's edges.
   const inset = cardOptions.border ? 10 : 0;
   return (
@@ -300,13 +385,13 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
       <View>
         <Pressable
           accessibilityRole="imagebutton"
-          accessibilityLabel={item.hasVideo ? cardOptions.labels.playVideoLabel.split("{title}").join(item.title) : item.title}
-          onPress={() => onPress(item, { playVideo: true })}
+          accessibilityLabel={card.hasVideo ? cardOptions.labels.playVideoLabel.split("{title}").join(card.title) : card.title}
+          onPress={() => onPress(card.item, { playVideo: true })}
           style={({ pressed }) => pressed && styles.pressed}
         >
-          {item.imageUrl ? (
+          {card.photoUrl ? (
             <Image
-              source={{ uri: sized(item.imageUrl, 660) }}
+              source={{ uri: card.photoUrl }}
               style={[styles.image, { aspectRatio: cardOptions.aspect, backgroundColor: colors.lightBackground }]}
               resizeMode={cardOptions.fit}
               transition={0}
@@ -323,7 +408,7 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
             </Text>
           </View>
         ) : null}
-        {cardOptions.showVideoBadge && item.hasVideo ? (
+        {cardOptions.showVideoBadge && card.hasVideo ? (
           <View pointerEvents="none" style={[styles.video, { backgroundColor: colors.overlay }]}>
             <Ionicons name="play" size={16} color={colors.textOnOverlay} />
           </View>
@@ -331,13 +416,13 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
         {cardOptions.showFavorites ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={item.favorite ? cardOptions.labels.removeFavoriteLabel : cardOptions.labels.addFavoriteLabel}
-            accessibilityState={{ selected: !!item.favorite }}
+            accessibilityLabel={favorite ? cardOptions.labels.removeFavoriteLabel : cardOptions.labels.addFavoriteLabel}
+            accessibilityState={{ selected: favorite }}
             hitSlop={8}
-            onPress={() => onToggleFavorite(item)}
+            onPress={() => onToggleFavorite(card.item)}
             style={styles.favorite}
           >
-            <Ionicons name={item.favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon} size={22} color={colors.star} />
+            <Ionicons name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon} size={22} color={colors.star} />
           </Pressable>
         ) : null}
       </View>
@@ -345,63 +430,63 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
       <View style={[styles.body, { paddingHorizontal: inset }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={item.title}
-          onPress={() => onPress(item, { playVideo: false })}
+          accessibilityLabel={card.title}
+          onPress={() => onPress(card.item, { playVideo: false })}
           style={({ pressed }) => pressed && styles.pressed}
         >
           <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 14, lineHeight: 19 }, cardOptions.titleTypography)]}>
-            {item.title}
+            {card.title}
           </Text>
         </Pressable>
         <View style={styles.priceRow}>
           <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.price, { color: colors.price }, text("body", { size: 14, weight: "600" }, cardOptions.priceTypography)]}>
-            {item.price}
+            {card.price}
             {showVariant ? (
               <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
-                {` · ${item.variantTitle}`}
+                {` · ${card.variantTitle}`}
               </Text>
             ) : null}
           </Text>
           {cardOptions.showRemove ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={cardOptions.labels.removeLabel.split("{title}").join(item.title)}
+              accessibilityLabel={cardOptions.labels.removeLabel.split("{title}").join(card.title)}
               hitSlop={12}
-              onPress={() => onRemove(item)}
+              onPress={() => onRemove(card.item)}
               style={({ pressed }) => pressed && styles.pressedSoft}
             >
               <Ionicons name="trash-outline" size={18} color={colors.remove} />
             </Pressable>
           ) : null}
         </View>
-        {cardOptions.showAddedOn && item.addedOn ? (
+        {cardOptions.showAddedOn && card.addedOn ? (
           <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12 })]}>
-            {cardOptions.labels.addedOnLabel.split("{date}").join(item.addedOn)}
+            {cardOptions.labels.addedOnLabel.split("{date}").join(card.addedOn)}
           </Text>
         ) : null}
       </View>
 
-      {item.action === "preorder" || item.action === "addToCart" ? (
+      {card.action === "preorder" || card.action === "addToCart" ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
-          accessibilityState={{ disabled: !!item.busy, busy: !!item.busy }}
-          disabled={!!item.busy}
-          onPress={() => onAction(item)}
+          accessibilityState={{ disabled: card.busy, busy: card.busy }}
+          disabled={card.busy}
+          onPress={() => onAction(card)}
           style={({ pressed }) => [
             styles.button,
             { backgroundColor: colors.button, marginHorizontal: inset, marginBottom: inset },
-            item.busy && styles.busy,
+            card.busy && styles.busy,
             pressed && styles.pressed,
           ]}
         >
-          {item.busy ? (
+          {card.busy ? (
             <ActivityIndicator color={colors.buttonText} />
           ) : (
             <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.buttonText }, text("body", { size: 13.5, weight: "600" })]}>{label}</Text>
           )}
         </Pressable>
-      ) : item.action === "inCart" ? (
+      ) : card.action === "inCart" ? (
         // Greyed: the cart already holds every unit, so there's nothing more to add (decided 2026-10-08).
         <View
           accessible
@@ -422,11 +507,14 @@ const Card = memo(function Card({ item, options: cardOptions, colors, onPress, o
 /**
  * The waitlist's grid, and only that: one card per size waited on, with the loading and error
  * states, and a line when the shopper's filters leave nothing (the filters are WaitlistHeader01's). A FlashList, the screen's scroller, so a long waitlist costs about one screen of cards; the
- * list's heading scrolls above the cards as its child. The screen passes the items in, formatted.
+ * list's heading scrolls above the cards as its child. The screen passes sdk-shopify's waitlist page in
+ * (`useWaitlistPage`); the tile formats each size's price and date.
  */
 export default function WaitlistGrid01({
   hidden = false,
   items = [],
+  favoriteIds = NO_FAVORITES,
+  prefetchPhotos = false,
   loading = false,
   error = false,
   errorLabel = DEFAULTS.errorLabel,
@@ -484,10 +572,7 @@ export default function WaitlistGrid01({
   onAddToCart,
   onRetry,
   children,
-  sheetVisible = false,
-  sheetTitle,
-  sheetPrice,
-  sheetImageUrl,
+  addedVariant = null,
   checkingOut = false,
   bottomInset = 16,
   onCloseSheet,
@@ -541,7 +626,13 @@ export default function WaitlistGrid01({
   // go on the cards: the edges' on every cell, the top's on the first row, the bottom's on the last.
   const marginTop = gridSpacing.marginTop ?? 0;
   const marginBottom = gridSpacing.marginBottom ?? 0;
-  const lastRow = Math.floor(Math.max(items.length - 1, 0) / columnCount) * columnCount;
+  const cards = useMemo(() => cardsOf(items), [items]);
+  const favorites = useMemo(() => new Set(Array.isArray(favoriteIds) ? favoriteIds : []), [favoriteIds]);
+  // Every card's photo, exactly as the card loads it, to the image cache: a new list only when the items change.
+  usePrefetchImages(
+    useMemo(() => (prefetchPhotos === true ? cards.flatMap((card) => (card.photoUrl ? [card.photoUrl] : [])) : NO_PHOTOS), [prefetchPhotos, cards]),
+  );
+  const lastRow = Math.floor(Math.max(cards.length - 1, 0) / columnCount) * columnCount;
   const gapBetweenCards = clamp(gap, 4, 16, 8);
   const options = useMemo<CardOptions>(
     () => ({
@@ -592,26 +683,36 @@ export default function WaitlistGrid01({
   // Cards get callbacks with one identity for the grid's life, reading the screen's latest ones.
   const latestCallbacks = useRef({ onPressItem, onToggleFavorite, onRemove, onPreorder, onAddToCart });
   latestCallbacks.current = { onPressItem, onToggleFavorite, onRemove, onPreorder, onAddToCart };
-  const press = useCallback((item: WaitlistGridItem, pressOptions: { playVideo: boolean }) => latestCallbacks.current.onPressItem?.(item, pressOptions), []);
-  const favorite = useCallback((item: WaitlistGridItem) => latestCallbacks.current.onToggleFavorite?.(item), []);
-  const remove = useCallback((item: WaitlistGridItem) => latestCallbacks.current.onRemove?.(item), []);
-  const pressCardButton = useCallback((item: WaitlistGridItem) => {
-    if (item.action === "preorder") latestCallbacks.current.onPreorder?.(item);
-    else if (item.action === "addToCart") latestCallbacks.current.onAddToCart?.(item);
+  const press = useCallback((item: WaitlistPageItem, pressOptions: { playVideo: boolean }) => latestCallbacks.current.onPressItem?.(item, pressOptions), []);
+  const favorite = useCallback((item: WaitlistPageItem) => latestCallbacks.current.onToggleFavorite?.(item), []);
+  const remove = useCallback((item: WaitlistPageItem) => latestCallbacks.current.onRemove?.(item), []);
+  const pressCardButton = useCallback((card: WaitlistCard) => {
+    if (card.action === "preorder") latestCallbacks.current.onPreorder?.(card.item);
+    else if (card.action === "addToCart") latestCallbacks.current.onAddToCart?.(card.item);
   }, []);
 
-  const renderItem = useCallback<ListRenderItem<WaitlistGridItem>>(
-    ({ item, index }) => (
+  const renderItem = useCallback<ListRenderItem<WaitlistCard>>(
+    ({ item: card, index }) => (
       <View
         style={[
           styles.cell,
           cellPadding(index % columnCount, columnCount, left, right, gapBetweenCards, top + (index < columnCount ? marginTop : 0), bottom + (index >= lastRow ? marginBottom : 0)),
         ]}
       >
-        <Card item={item} options={options} colors={colors} onPress={press} onToggleFavorite={favorite} onRemove={remove} onAction={pressCardButton} />
+        <Card
+          card={card}
+          favorite={favorites.has(card.productId)}
+          options={options}
+          colors={colors}
+          onPress={press}
+          onToggleFavorite={favorite}
+          onRemove={remove}
+          onAction={pressCardButton}
+        />
       </View>
     ),
-    [columnCount, left, right, gapBetweenCards, top, bottom, marginTop, marginBottom, lastRow, options, colors, press, favorite, remove, pressCardButton],
+    [columnCount, left, right, gapBetweenCards, top, bottom, marginTop, marginBottom, lastRow, favorites, options, colors, press, favorite, remove,
+      pressCardButton],
   );
 
   const empty = loading ? (
@@ -639,7 +740,9 @@ export default function WaitlistGrid01({
     </Text>
   ) : null;
 
-  // The sheet mounts the first time it opens, so it costs the grid's first frame nothing.
+  // "Success!" shows while there's a size just added. The sheet mounts the first time it opens, so it
+  // costs the grid's first frame nothing.
+  const sheetVisible = addedVariant != null;
   const [sheetMounted, setSheetMounted] = useState(sheetVisible);
   useEffect(() => {
     if (sheetVisible) setSheetMounted(true);
@@ -648,9 +751,10 @@ export default function WaitlistGrid01({
   const sheet = sheetMounted ? (
     <SuccessSheet
       visible={sheetVisible}
-      title={sheetTitle}
-      price={sheetPrice}
-      imageUrl={sheetImageUrl}
+      title={typeof addedVariant?.product?.title === "string" ? addedVariant.product.title : undefined}
+      price={addedVariant ? priceText(addedVariant.price) : undefined}
+      // The card's own photo, already in the cache.
+      imageUrl={cardPhotoOf(addedVariant)}
       checkingOut={checkingOut}
       bottomInset={bottomInset}
       onClose={onCloseSheet}
@@ -676,10 +780,12 @@ export default function WaitlistGrid01({
       <FlashList
         // A new column count lays the grid out again from scratch.
         key={columnCount}
-        data={items}
+        data={cards}
         numColumns={columnCount}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(card) => card.id}
         renderItem={renderItem}
+        // A star toggled redraws the cards: a card's own props say which of them changed.
+        extraData={favorites}
         ListHeaderComponent={children ? <>{children}</> : null}
         ListEmptyComponent={
           empty ? <View style={{ marginTop, marginBottom, marginLeft: gridSpacing.marginLeft, marginRight: gridSpacing.marginRight }}>{empty}</View> : null

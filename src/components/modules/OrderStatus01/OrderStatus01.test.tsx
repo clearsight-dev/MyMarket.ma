@@ -5,7 +5,7 @@ import { AccessibilityInfo, Linking, Platform, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures, statusPageUrl } from "./fixtures";
+import { fixtures, order, statusPageUrl } from "./fixtures";
 import OrderStatus01 from "./index";
 
 const CONFIRMED_CAPTION = "You'll receive an email when your order is ready.";
@@ -131,6 +131,39 @@ describe("OrderStatus01, the card", () => {
     expect(allOfType("Text")).toHaveLength(4);
   });
 
+  test("the day it was placed and the day it was cancelled are the order's own times, written as production did", async () => {
+    await renderTile(<OrderStatus01 {...fixtures.cancelled} />);
+    expect(screen.getByText("Placed Jul 23, 2026")).toBeOnTheScreen();
+    expect(screen.getByText(CANCELLED_CAPTION)).toBeOnTheScreen();
+  });
+
+  test("a date that can't be read shows nothing, never \"Invalid Date\", and the caption that names it is left out", async () => {
+    await renderTile(<OrderStatus01 {...fixtures.unreadableDates} />);
+    expect(screen.getByRole("header", { name: "Order #1043, Cancelled" })).toBeOnTheScreen();
+    expect(screen.queryByText(/Placed|Invalid|NaN|cancelled on/)).not.toBeOnTheScreen();
+    // The name, the status and the link.
+    expect(allOfType("Text")).toHaveLength(3);
+  });
+
+  test("with no order yet, the card says confirmed, with no name, date or link", async () => {
+    await renderTile(<OrderStatus01 {...fixtures.noOrder} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Confirmed")).toHaveProp("accessible", true);
+    expect(screen.getByText(CONFIRMED_CAPTION)).toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    await renderTile(<OrderStatus01 />);
+    expect(screen.getByLabelText("Confirmed")).toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("an order that isn't the right shape still draws: what can't be read is left out", async () => {
+    await renderTile(<OrderStatus01 {...fixtures.badOrder} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Confirmed")).toBeOnTheScreen();
+    expect(screen.getByText(CONFIRMED_CAPTION)).toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
   test("without the order's name there is no heading: the date and status are read as one, but not as a heading", async () => {
     await renderTile(<OrderStatus01 {...fixtures.withoutOrderName} />);
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
@@ -144,13 +177,13 @@ describe("OrderStatus01, the card", () => {
   test("the PM's words replace the heading, every status and caption", async () => {
     await renderTile(<OrderStatus01 {...fixtures.relabelledHeading} />);
     expect(screen.getByRole("header", { name: "Your order #1043, Ordered on Jul 23, 2026, Fulfilled" })).toBeOnTheScreen();
-    await renderTile(<OrderStatus01 {...fixtures.relabelledStatuses} progress="confirmed" />);
+    await renderTile(<OrderStatus01 {...fixtures.relabelledStatuses} order={order("confirmed")} />);
     expect(screen.getByRole("header", { name: "Order #1043, Placed Jul 23, 2026, Order placed" })).toBeOnTheScreen();
     expect(screen.getByText("We'll email you when it ships.")).toBeOnTheScreen();
-    await renderTile(<OrderStatus01 {...fixtures.relabelledStatuses} progress="partiallyFulfilled" />);
+    await renderTile(<OrderStatus01 {...fixtures.relabelledStatuses} order={order("partiallyFulfilled")} />);
     expect(screen.getByRole("header", { name: "Order #1043, Placed Jul 23, 2026, Partly shipped" })).toBeOnTheScreen();
     expect(screen.getByText("Some of it is on its way.")).toBeOnTheScreen();
-    await renderTile(<OrderStatus01 {...fixtures.relabelledStatuses} progress="fulfilled" />);
+    await renderTile(<OrderStatus01 {...fixtures.relabelledStatuses} order={order("fulfilled")} />);
     expect(screen.getByRole("header", { name: "Order #1043, Placed Jul 23, 2026, Shipped" })).toBeOnTheScreen();
     expect(screen.getByText("It's all on its way.")).toBeOnTheScreen();
     await renderTile(<OrderStatus01 {...fixtures.relabelled} />);
@@ -164,7 +197,7 @@ describe("OrderStatus01, the card", () => {
     expect(screen.getByText(CANCELLED_CAPTION)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "View on Shopify" })).toHaveTextContent("View on Shopify");
     for (const progress of ["confirmed", "partiallyFulfilled", "fulfilled"] as const) {
-      await renderTile(<OrderStatus01 {...fixtures.wordsCleared} progress={progress} />);
+      await renderTile(<OrderStatus01 {...fixtures.wordsCleared} order={order(progress)} />);
     }
     expect(screen.getByRole("header", { name: "Order #1043, Placed Jul 23, 2026, Fulfilled" })).toBeOnTheScreen();
     expect(screen.getByText(FULFILLED_CAPTION)).toBeOnTheScreen();

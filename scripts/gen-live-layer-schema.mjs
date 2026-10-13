@@ -364,6 +364,7 @@ const APP_GROUPS = [
       alert("cart", "removed", "Removed from Cart"),
       alert("cart", "limitExceeded", "Cart Limit Reached", "textarea"),
       alert("cart", "noMoreStock", "No More Stock (adding past what is left)"),
+      alert("cart", "updateFailed", "Cart Update Failed (the product page's −)"),
     ],
   },
   {
@@ -391,11 +392,14 @@ const APP_GROUPS = [
       alert("auth", "loginFailed", "Login Failed"),
       alert("auth", "loggedOut", "Logged Out"),
       alert("auth", "resetLinkSent", "Password Reset Link Sent"),
+      alert("auth", "profileUpdated", "Profile Updated"),
+      alert("auth", "couldNotReachStore", "Sign-in Couldn't Reach the Store"),
     ],
   },
   {
-    // Read by src/core/hooks/useStoreCreditOnCart.ts (the Cart's store credit). Toasts: empty turns one
-    // off. The note and the errors: empty keeps the default, so Apply turned off always says why.
+    // sdk-shopify's alerts since 0.15 (its `useCartStoreCredit`, the Cart's store credit), at the paths this
+    // app published them before. Toasts: empty turns one off. The note and the errors: empty keeps the
+    // default, so Apply turned off always says why.
     category: "Alerts & Toasts",
     id: "settings.alerts.storeCredit",
     label: "Store Credit Alerts",
@@ -424,6 +428,19 @@ const APP_GROUPS = [
       alert("checkout", "orderPlaced", "Order Placed"),
       alert("checkout", "paymentFailed", "Payment Failed"),
       alert("checkout", "outOfStock", "Out of Stock"),
+      alert("checkout", "reservationExpired", "Reservation Expired (the cart emptied before or during checkout)"),
+      alert("checkout", "couldNotStart", "Checkout Couldn't Open"),
+    ],
+  },
+  {
+    // sdk-shopify's `useOrder().buyAgain()` (0.15): one alert for the whole order.
+    category: "Alerts & Toasts",
+    id: "settings.alerts.orders",
+    label: "Order Alerts",
+    fields: [
+      alert("orders", "boughtAgain", "Buy Again: Everything Added"),
+      { ...alert("orders", "boughtAgainPartly", "Buy Again: Some Added"), help: "{added} and {skipped} are how many items went in and how many didn't." },
+      alert("orders", "nothingToBuyAgain", "Buy Again: Nothing Available"),
     ],
   },
 ];

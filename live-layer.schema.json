@@ -294,6 +294,13 @@
         "type": "text",
         "maxLength": 200,
         "advanced": false
+      },
+      {
+        "id": "settings.alerts.cart.updateFailed",
+        "label": "Cart Update Failed (the product page's −)",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
       }
     ]
   },
@@ -380,6 +387,20 @@
       {
         "id": "settings.alerts.auth.resetLinkSent",
         "label": "Password Reset Link Sent",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.auth.profileUpdated",
+        "label": "Profile Updated",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.auth.couldNotReachStore",
+        "label": "Sign-in Couldn't Reach the Store",
         "type": "text",
         "maxLength": 200,
         "advanced": false
@@ -523,6 +544,53 @@
       {
         "id": "settings.alerts.checkout.outOfStock",
         "label": "Out of Stock",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.checkout.reservationExpired",
+        "label": "Reservation Expired (the cart emptied before or during checkout)",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.checkout.couldNotStart",
+        "label": "Checkout Couldn't Open",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "app",
+    "category": "Alerts & Toasts",
+    "id": "settings.alerts.orders",
+    "label": "Order Alerts",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "settings.alerts.orders.boughtAgain",
+        "label": "Buy Again: Everything Added",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.orders.boughtAgainPartly",
+        "label": "Buy Again: Some Added",
+        "type": "text",
+        "maxLength": 200,
+        "help": "{added} and {skipped} are how many items went in and how many didn't.",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.orders.nothingToBuyAgain",
+        "label": "Buy Again: Nothing Available",
         "type": "text",
         "maxLength": 200,
         "advanced": false

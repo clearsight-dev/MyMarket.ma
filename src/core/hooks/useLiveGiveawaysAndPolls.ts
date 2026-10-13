@@ -1,10 +1,9 @@
-import { useIsFocused, useRoute, type RouteProp } from "@react-navigation/native";
+import { useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { IDLE_GIVEAWAY, MAX_VIEWER_NAME, useGiveawayEntry, useGiveawayPrize, useLiveSession, useLiveShow } from "@tiledev/sdk-apptile-live-selling";
-import { formatMoney, useCart, useCustomer, type Product } from "@tiledev/sdk-shopify";
+import { formatMoney, useCart, useCustomer, useSignIn, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LiveGiveawayPrize } from "@/components/modules";
 import { captureWarning } from "@/core/utils/log";
-import { useSignIn } from "./useSignIn";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
 
@@ -56,7 +55,8 @@ export function useLiveGiveawaysAndPolls() {
   const { voteInPoll } = session.actions;
   const { loggedIn, restoring, customer } = useCustomer();
   const cartId = useCart().cart?.id ?? null;
-  const signIn = useSignIn();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
 
   // ─── Which show ────────────────────────────────────────────────────────────────────────────────
   // The session's record once it is this show's: right after the pin it can still hold the last show's.

@@ -78,8 +78,8 @@ const material: Filter = { id: "filter.p.m.custom.material", label: "Material", 
 
 const everyFacet = [availability, price, productType, color, handmade, material];
 
-/** The heading with its filter sheet open on every facet. */
-const sheetOpen = { title: "New Arrivals", filterSheetVisible: true, filters: everyFacet };
+/** The heading over every facet: its filter button opens them in the sheet. */
+const withEveryFacet = { title: "New Arrivals", filters: everyFacet };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -138,20 +138,20 @@ export const fixtures = {
   },
   chipsOnly: { showSort: false, showFilter: false, showLayoutSwitch: false, filters: everyFacet, selectedFilters: [inputs.ivory] },
 
-  // The filter sheet.
-  filterSheetNotOpenedYet: { title: "New Arrivals", filters: everyFacet, selectedFilters: [inputs.inStock] },
-  filterSheetNothingPicked: { ...sheetOpen, selectedFilters: [] },
-  filterSheetSomePicked: { ...sheetOpen, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
-  // Open while the PM hid the heading and every button.
-  filterSheetOverHiddenHeader: { ...sheetOpen, showTitle: false, showFilter: false, showSort: false, showLayoutSwitch: false },
-  filterSheetNoFilters: { ...sheetOpen, filters: [] },
-  filterSheetNoFiltersWithoutMessage: { ...sheetOpen, filters: [], emptyLabel: "" },
-  filterSheetInStockToggleHidden: { ...sheetOpen, showInStock: false },
-  filterSheetListFiltersHidden: { ...sheetOpen, showListFilters: false },
-  filterSheetPriceHidden: { ...sheetOpen, showPriceFilter: false },
-  filterSheetCountsHidden: { ...sheetOpen, showFilterCounts: false },
+  // The filter sheet, which the filter button opens.
+  filterSheetNotOpenedYet: { ...withEveryFacet, selectedFilters: [inputs.inStock] },
+  filterSheetNothingPicked: { ...withEveryFacet, selectedFilters: [] },
+  filterSheetSomePicked: { ...withEveryFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
+  // The PM hid the heading and every button while the sheet was open.
+  filterSheetOverHiddenHeader: { ...withEveryFacet, showTitle: false, showFilter: false, showSort: false, showLayoutSwitch: false },
+  filterSheetNoFilters: { ...withEveryFacet, filters: [] },
+  filterSheetNoFiltersWithoutMessage: { ...withEveryFacet, filters: [], emptyLabel: "" },
+  filterSheetInStockToggleHidden: { ...withEveryFacet, showInStock: false },
+  filterSheetListFiltersHidden: { ...withEveryFacet, showListFilters: false },
+  filterSheetPriceHidden: { ...withEveryFacet, showPriceFilter: false },
+  filterSheetCountsHidden: { ...withEveryFacet, showFilterCounts: false },
   filterSheetRelabelled: {
-    ...sheetOpen,
+    ...withEveryFacet,
     filterSheetTitle: "Refine",
     inStockLabel: "Ready to Ship",
     clearLabel: "Reset",
@@ -164,7 +164,7 @@ export const fixtures = {
   },
   // Every word a control or a screen reader needs, emptied by the PM.
   filterSheetLabelsCleared: {
-    ...sheetOpen,
+    ...withEveryFacet,
     filterSheetTitle: "",
     inStockLabel: "",
     clearLabel: "",
@@ -174,20 +174,19 @@ export const fixtures = {
     priceMaxAccessibilityLabel: "",
   },
   // What a bad publish could send: a word, or a number past the 0–24 range, for the corner radius.
-  filterSheetBadCornerRadius: { ...sheetOpen, filterSheetCornerRadius: "round" as unknown as number },
-  filterSheetCornerRadiusTooLarge: { ...sheetOpen, filterSheetCornerRadius: 99 },
+  filterSheetBadCornerRadius: { ...withEveryFacet, filterSheetCornerRadius: "round" as unknown as number },
+  filterSheetCornerRadiusTooLarge: { ...withEveryFacet, filterSheetCornerRadius: 99 },
 
-  // The sort sheet.
-  sortSheetOpen: { sortId: "price-ascending", sortSheetVisible: true },
+  // The sort sheet, which the sort button opens.
+  sortedLowToHigh: { sortId: "price-ascending" },
   sortRelabelled: {
     sortId: "best-selling",
-    sortSheetVisible: true,
     sortSheetTitle: "Order by",
     sortCloseLabel: "Done",
     sortApplyLabel: "Show",
     sortBestSellingLabel: "Top sellers",
   },
-  sortLabelsCleared: { sortSheetVisible: true, sortSheetTitle: "", sortCloseLabel: "", sortApplyLabel: "", sortFeaturedLabel: "" },
+  sortLabelsCleared: { sortSheetTitle: "", sortCloseLabel: "", sortApplyLabel: "", sortFeaturedLabel: "" },
   // What a bad publish could send: an order the sheet doesn't have.
-  sortUnknownOrder: { sortId: "random" as unknown as "featured", sortSheetVisible: true },
+  sortUnknownOrder: { sortId: "random" as unknown as "featured" },
 } satisfies Record<string, CollectionHeader01Props>;

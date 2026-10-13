@@ -1,27 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList } from "@shopify/flash-list";
-import { LiveVideoTarget } from "@tiledev/sdk-apptile-live-selling";
+import { LiveVideoTarget, type LiveStream, type Replay } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useReducer, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, type ReactNode } from "react";
 import { Platform, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
-
-export interface LiveSalesLive {
-  title: string;
-  thumbnailUrl: string | null;
-  startedAtMs: number | null;
-  viewerCount?: number;
-}
-
-export interface LiveSalesReplay {
-  id: string;
-  title: string;
-  thumbnailUrl: string | null;
-  viewCount: number;
-  publishedAt: string | null;
-}
 
 export interface LiveSalesRail01Props {
   llPath?: string;
@@ -55,15 +40,28 @@ export interface LiveSalesRail01Props {
   amLabel?: TText;
   /** After a `date` time from noon. */
   pmLabel?: TText;
-  /** The show on air right now, if any. It leads the rail. */
-  live?: LiveSalesLive | null;
+  /**
+   * The show on air right now, if any: sdk-apptile-live-selling's `LiveStream`
+   * (`useOngoingLive().liveNow`). It leads the rail, drawn from its `title` (none: `liveTitleFallback`),
+   * poster (`thumbnailUrl`) and when it started (`startedAtMs`).
+   */
+  live?: LiveStream | null;
+  /**
+   * How many are watching the live show: the app's live session's `viewerCount`, once its room has said
+   * it. Shown on a live card with its words on the photo. Null while it isn't known: no count.
+   */
+  viewerCount?: number | null;
   /**
    * The live card plays the show, without sound, over its poster: the screen's live session is in this
    * show's room and playing, the screen is on show and the show isn't in the bubble. Off: the poster
    * alone. Never on the web, where there is no live video.
    */
   videoActive?: boolean;
-  replays?: TList<LiveSalesReplay>;
+  /**
+   * sdk-apptile-live-selling's `Replay`s, newest first (`useReplays().replays`): each card draws its
+   * `title`, poster (`thumbnailUrl`), `viewCount` and when it was `publishedAt`. One without an id is skipped.
+   */
+  replays?: TList<Replay>;
   /** How many recorded shows a horizontal rail shows, 3–20. A grid shows every show it is given. */
   maxReplays?: TNumber;
   showViewerCount?: TBoolean;
@@ -115,7 +113,8 @@ export interface LiveSalesRail01Props {
   replayPillColor?: TColor;
   replayPillTextColor?: TColor;
   onPressLive?: () => void;
-  onPressReplay?: (replay: LiveSalesReplay) => void;
+  /** A recorded show's card: that recording, the SDK's `Replay` as it was given. */
+  onPressReplay?: (replay: Replay) => void;
   /** The link beside the heading. */
   onPressAction?: () => void;
   /** Grid only: the pull-to-refresh spinner, while a refresh runs. */
@@ -178,8 +177,8 @@ type TimeAgoLabels = Pick<
 >;
 
 /** "5 minutes ago": how long before `nowMs` a show started or was published. Empty without a time. */
-function timeAgo(fromMs: number | null, nowMs: number, labels: TimeAgoLabels): string {
-  if (!fromMs) return "";
+function timeAgo(fromMs: unknown, nowMs: number, labels: TimeAgoLabels): string {
+  if (typeof fromMs !== "number" || !fromMs || !Number.isFinite(fromMs)) return "";
   const minutes = Math.floor((nowMs - fromMs) / MINUTE_MS);
   if (minutes < 1) return labels.justNowLabel;
   if (minutes < 60) return minutes === 1 ? labels.oneMinuteAgoLabel : withCount(labels.minutesAgoLabel, minutes);
@@ -192,8 +191,8 @@ function timeAgo(fromMs: number | null, nowMs: number, labels: TimeAgoLabels): s
 type DateLabels = Pick<typeof DEFAULTS, "monthNames" | "amLabel" | "pmLabel">;
 
 /** "23 Sep 2026, 03:44 pm": the day a show started or was published, and the time. Empty without a time. */
-function dateLabel(fromMs: number | null, labels: DateLabels): string {
-  if (!fromMs) return "";
+function dateLabel(fromMs: unknown, labels: DateLabels): string {
+  if (typeof fromMs !== "number" || !fromMs) return "";
   const date = new Date(fromMs);
   if (Number.isNaN(date.getTime())) return "";
   const givenMonths = String(labels.monthNames).trim().split(/\s+/);
@@ -202,6 +201,23 @@ function dateLabel(fromMs: number | null, labels: DateLabels): string {
   const hour = date.getHours();
   const meridiem = hour >= 12 ? labels.pmLabel : labels.amLabel;
   return `${twoDigits(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()}, ${twoDigits(hour % 12 || 12)}:${twoDigits(date.getMinutes())} ${meridiem}`;
+}
+
+/** A count that was sent, as a whole number of 0 or more; anything else isn't known. */
+const knownCount = (count: unknown) =>
+  typeof count === "number" && Number.isFinite(count) && count >= 0 ? Math.floor(count) : null;
+
+/** Words the SDK sent, or nothing for a value that isn't words. */
+const wordsOrNothing = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** A poster's address, or null for one that isn't words. */
+const posterOf = (url: unknown) => (typeof url === "string" && url ? url : null);
+
+/** Each recording that can be drawn: one that isn't a recording, or has no id to key its card, is skipped. */
+function drawableReplays(replays: TList<Replay> | null | undefined): Replay[] {
+  return (Array.isArray(replays) ? replays : []).filter(
+    (replay): replay is Replay => !!replay && typeof replay === "object" && typeof replay.id === "string" && replay.id !== "",
+  );
 }
 
 /**
@@ -365,7 +381,9 @@ function BelowCard({ width, radius, title, time, thumbnailUrl, playsLiveShow = f
  * muted, over its poster when the screen says so (`videoActive`, through the SDK's `LiveVideoTarget`),
  * as the Live tab's `LiveNowCard01` does; otherwise, and on the web, the poster (decided 2026-10-05,
  * Head of Engineering: Amore's posters are mostly the wide, transparent Apptile logo, which read as a
- * broken image). A word the PM cleared, or one that isn't words, falls back to its default.
+ * broken image). A word the PM cleared, or one that isn't words, falls back to its default. It takes
+ * sdk-apptile-live-selling's `LiveStream` and `Replay`s as they are, with the session's viewer count
+ * beside the show (2026-10-13, "Way 1").
  */
 export default function LiveSalesRail01({
   title = DEFAULTS.title,
@@ -382,8 +400,9 @@ export default function LiveSalesRail01({
   amLabel = DEFAULTS.amLabel,
   pmLabel = DEFAULTS.pmLabel,
   live = null,
+  viewerCount = null,
   videoActive = false,
-  replays = [],
+  replays: givenReplays,
   maxReplays = 20,
   showViewerCount = true,
   showTime = true,
@@ -425,12 +444,19 @@ export default function LiveSalesRail01({
   const { width: screenWidth } = useWindowDimensions();
   const isGrid = layout === "grid";
   const cardsBelow = cardStyle === "below";
+  const replays = useMemo(() => drawableReplays(givenReplays), [givenReplays]);
+  // The show on air, or none for a value that isn't a show.
+  const onAir = live && typeof live === "object" ? live : null;
   const visibleReplays = isGrid ? replays : replays.slice(0, Math.round(clamp(maxReplays, 3, 20, 20)));
 
   // "5 minutes ago" is worked out as the rail draws, so while it shows one it draws again every
   // minute: a rail left on screen never says a show started longer ago than it did. A date never moves.
   const showsATime =
-    !hide && showTime && timeFormat !== "date" && (!!live?.startedAtMs || visibleReplays.some((replay) => !!replay.publishedAt));
+    !hide &&
+    showTime &&
+    timeFormat !== "date" &&
+    ((typeof onAir?.startedAtMs === "number" && !!onAir.startedAtMs) ||
+      visibleReplays.some((replay) => typeof replay.publishedAt === "string" && !!replay.publishedAt));
   const [, drawAgain] = useReducer((minutesPassed: number) => minutesPassed + 1, 0);
   useEffect(() => {
     if (!showsATime) return;
@@ -439,7 +465,7 @@ export default function LiveSalesRail01({
   }, [showsATime]);
 
   // After every hook, so hiding never changes the hook order.
-  if (hide || (!live && visibleReplays.length === 0)) return null;
+  if (hide || (!onAir && visibleReplays.length === 0)) return null;
 
   const width = isGrid
     ? Math.floor((screenWidth - GRID.edge * 2 - GRID.gap * (GRID.columns - 1)) / GRID.columns)
@@ -472,7 +498,7 @@ export default function LiveSalesRail01({
   };
   const dateLabels = { monthNames, amLabel: textOr(amLabel, DEFAULTS.amLabel), pmLabel: textOr(pmLabel, DEFAULTS.pmLabel) };
   /** A show's time, written the way the PM chose: "5 minutes ago" or the date. */
-  const timeLabel = (fromMs: number | null) =>
+  const timeLabel = (fromMs: unknown) =>
     !showTime ? "" : timeFormat === "date" ? dateLabel(fromMs, dateLabels) : timeAgo(fromMs, nowMs, timeAgoLabels);
   const countSuffixes = {
     thousandsSuffix: textOr(thousandsSuffix, DEFAULTS.thousandsSuffix),
@@ -481,17 +507,17 @@ export default function LiveSalesRail01({
   /** What a screen reader says for a card: its badge and title, then the time and count it shows. */
   const cardLabel = (badge: string, cardTitle: string, time: string, spokenCount: string) =>
     [words.cardAccessibilityLabel.split("{badge}").join(badge).split("{title}").join(cardTitle), time, spokenCount].filter(Boolean).join(", ");
-  type RailItem = { kind: "live" } | { kind: "replay"; replay: LiveSalesReplay };
+  type RailItem = { kind: "live" } | { kind: "replay"; replay: Replay };
   const items: RailItem[] = [
-    ...(live ? [{ kind: "live" } as const] : []),
+    ...(onAir ? [{ kind: "live" } as const] : []),
     ...visibleReplays.map((replay) => ({ kind: "replay", replay }) as const),
   ];
   const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: "#fff" };
 
   const renderCard = (item: RailItem): ReactNode => {
-    if (item.kind === "live" && live) {
-      const liveTitle = live.title || words.liveTitleFallback;
-      const time = timeLabel(live.startedAtMs);
+    if (item.kind === "live" && onAir) {
+      const liveTitle = wordsOrNothing(onAir.title) || words.liveTitleFallback;
+      const time = timeLabel(onAir.startedAtMs);
       if (cardsBelow) {
         return (
           <BelowCard
@@ -499,7 +525,7 @@ export default function LiveSalesRail01({
             radius={radius}
             title={liveTitle}
             time={time}
-            thumbnailUrl={live.thumbnailUrl}
+            thumbnailUrl={posterOf(onAir.thumbnailUrl)}
             playsLiveShow={liveShowPlays}
             pill={livePill}
             placeholder={placeholder}
@@ -509,17 +535,17 @@ export default function LiveSalesRail01({
           />
         );
       }
-      const viewers = showViewerCount ? live.viewerCount : undefined;
-      const spokenViewers = viewers === undefined ? "" : withCount(words.watchingNowLabel, viewers);
+      const viewers = showViewerCount ? knownCount(viewerCount) : null;
+      const spokenViewers = viewers === null ? "" : withCount(words.watchingNowLabel, viewers);
       return (
         <Card
           width={width}
           radius={radius}
           title={liveTitle}
           subtitle={time}
-          thumbnailUrl={live.thumbnailUrl}
+          thumbnailUrl={posterOf(onAir.thumbnailUrl)}
           playsLiveShow={liveShowPlays}
-          count={viewers === undefined ? undefined : shortCount(viewers, countSuffixes)}
+          count={viewers === null ? undefined : shortCount(viewers, countSuffixes)}
           pill={livePill}
           placeholder={placeholder}
           titleTypography={cardTitleTypography}
@@ -530,32 +556,33 @@ export default function LiveSalesRail01({
     }
     if (item.kind === "replay") {
       const { replay } = item;
-      const time = timeLabel(replay.publishedAt ? Date.parse(replay.publishedAt) : null);
+      const replayTitle = wordsOrNothing(replay.title);
+      const time = timeLabel(typeof replay.publishedAt === "string" && replay.publishedAt ? Date.parse(replay.publishedAt) : null);
       if (cardsBelow) {
         return (
           <BelowCard
             width={width}
             radius={radius}
-            title={replay.title}
+            title={replayTitle}
             time={time}
-            thumbnailUrl={replay.thumbnailUrl}
+            thumbnailUrl={posterOf(replay.thumbnailUrl)}
             placeholder={placeholder}
             titleTypography={cardTitleTypography}
-            accessibilityLabel={cardLabel(words.replayLabel, replay.title, time, "")}
+            accessibilityLabel={cardLabel(words.replayLabel, replayTitle, time, "")}
             onPress={() => onPressReplay?.(replay)}
           />
         );
       }
-      const views = showViewerCount ? replay.viewCount : undefined;
-      const spokenViews = views === undefined ? "" : views === 1 ? words.oneViewLabel : withCount(words.viewsLabel, views);
+      const views = showViewerCount ? knownCount(replay.viewCount) : null;
+      const spokenViews = views === null ? "" : views === 1 ? words.oneViewLabel : withCount(words.viewsLabel, views);
       return (
         <Card
           width={width}
           radius={radius}
-          title={replay.title}
+          title={replayTitle}
           subtitle={time}
-          thumbnailUrl={replay.thumbnailUrl}
-          count={views === undefined ? undefined : shortCount(views, countSuffixes)}
+          thumbnailUrl={posterOf(replay.thumbnailUrl)}
+          count={views === null ? undefined : shortCount(views, countSuffixes)}
           pill={{
             label: words.replayLabel,
             icon: "play-outline",
@@ -564,7 +591,7 @@ export default function LiveSalesRail01({
           }}
           placeholder={placeholder}
           titleTypography={cardTitleTypography}
-          accessibilityLabel={cardLabel(words.replayLabel, replay.title, time, spokenViews)}
+          accessibilityLabel={cardLabel(words.replayLabel, replayTitle, time, spokenViews)}
           onPress={() => onPressReplay?.(replay)}
         />
       );

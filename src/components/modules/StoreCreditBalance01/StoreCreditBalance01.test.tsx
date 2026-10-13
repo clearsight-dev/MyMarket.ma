@@ -92,6 +92,19 @@ describe("StoreCreditBalance01", () => {
     expect(drawnByTile()).toHaveLength(0);
   });
 
+  test("the balance is written the shop's way, grouped as it groups it", async () => {
+    await renderTile(<StoreCreditBalance01 {...fixtures.bigBalance} />);
+    expect(screen.getByText("$1,500.00")).toHaveStyle({ fontSize: 35, fontWeight: "700" });
+  });
+
+  test("a balance that isn't money is no balance: nothing renders, or only the message when it failed", async () => {
+    await renderTile(<StoreCreditBalance01 {...fixtures.notMoney} />);
+    expect(drawnByTile()).toHaveLength(0);
+    await renderTile(<StoreCreditBalance01 {...fixtures.notMoneyWhileFailed} />);
+    expect(card()).toHaveTextContent(`${LABEL}${ERROR}`);
+    expect(screen.queryByText(/lots|NaN/)).not.toBeOnTheScreen();
+  });
+
   test("shows the PM's own words", async () => {
     await renderTile(<StoreCreditBalance01 {...fixtures.pmWords} />);
     expect(screen.getByText("Your credit")).toBeOnTheScreen();

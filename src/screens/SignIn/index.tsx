@@ -1,4 +1,5 @@
-import { useRoute, type RouteProp } from "@react-navigation/native";
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { useSignInPage, type AuthMethod } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -7,35 +8,62 @@ import {
   type PasswordSignIn01Props,
   type ShopifySignIn01Props,
 } from "@/components/modules";
-import { useSignInPage, type SignInMethod } from "@/core/hooks/useSignInPage";
 import { ToastHost, useLLGroup } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`signIn.tile<N>`).
 const PASSWORD_SIGN_IN: PasswordSignIn01Props = {};
 const SHOPIFY_SIGN_IN: ShopifySignIn01Props = {};
 
-type SignInRoute = RouteProp<{ SignIn: { method: SignInMethod } }, "SignIn">;
+type SignInRoute = RouteProp<{ SignIn: { method: AuthMethod } }, "SignIn">;
 
 /**
  * The Sign In page: email and password, or Shopify's sign-in page inside the app, whichever the app
  * uses (`settings.auth.method`, `settings.auth.signInSurface`), over the screen it opened from. One
- * page any screen opens with `useSignIn().start()` (decided 2026-10-04, Head of Engineering:
+ * page any screen opens through sdk-shopify's `useSignIn` (decided 2026-10-04, Head of Engineering:
  * docs/ARCHITECTURE.md §6.2 rule 13); it replaced the two sign-in sheet tiles each screen placed.
- * Both tiles are always in the JSX, the other method's hidden, so the dashboard lists both. Wiring is
- * `useSignInPage`.
+ * Both tiles are always in the JSX, the other method's hidden, so the dashboard lists both.
+ *
+ * sdk-shopify's `useSignInPage` (0.15, "Way 1"): signing in closes the page, back to where the shopper
+ * was, as do the close button, the backdrop and Android's back. The email and names last typed come
+ * back on the next opening (never the password). Shopify's page is one attempt per opening, cancelled
+ * if the page closes first; one that can't start says so (the SDK's `auth.couldNotReachStore`) and closes.
  */
 export default function SignIn() {
   const insets = useSafeAreaInsets();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { method } = useRoute<SignInRoute>().params;
-  const page = useSignInPage(method);
+  const close = () => nav.goBack();
+  const page = useSignInPage({ method, onDone: close });
 
   const passwordSignIn = useLLGroup(["signIn", "tile1"], PASSWORD_SIGN_IN);
   const shopifySignIn = useLLGroup(["signIn", "tile2"], SHOPIFY_SIGN_IN);
 
   return (
     <View style={styles.root}>
-      <PasswordSignIn01 llPath="signIn.tile1" {...passwordSignIn} {...page.password} bottomInset={insets.bottom} />
-      <ShopifySignIn01 llPath="signIn.tile2" {...shopifySignIn} {...page.shopify} topInset={insets.top} />
+      <PasswordSignIn01
+        llPath="signIn.tile1"
+        {...passwordSignIn}
+        hidden={method !== "password"}
+        busy={page.password.busy}
+        rememberedDetails={page.password.rememberedDetails}
+        onDetailsChange={page.password.rememberDetails}
+        onSignIn={page.password.signIn}
+        onSignUp={page.password.signUp}
+        onResetPassword={page.password.resetPassword}
+        onClose={close}
+        bottomInset={insets.bottom}
+      />
+      <ShopifySignIn01
+        llPath="signIn.tile2"
+        {...shopifySignIn}
+        hidden={method !== "shopify"}
+        url={page.shopify.url}
+        isCallback={page.shopify.isCallback}
+        callbackScheme={page.shopify.callbackScheme}
+        onCallback={page.shopify.finish}
+        onClose={close}
+        topInset={insets.top}
+      />
       {/* The page's own toast surface: the store's answers (a wrong password) land here. */}
       <ToastHost />
     </View>

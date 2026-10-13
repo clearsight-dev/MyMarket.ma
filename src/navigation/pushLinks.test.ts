@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { destinationOf } from "./useNotificationHistoryPage";
+import { pushLinkDestination as destinationOf } from "./pushLinks";
 
 describe("where a sent push's link leads", () => {
   test("a live show opens the Live screen for that show, on either scheme", () => {

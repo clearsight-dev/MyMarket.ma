@@ -1,48 +1,42 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import { formatMoney, type Money, type StoreCreditEntry, type StoreCreditEntryKind } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** What a line was: the screen passes the SDK's kind, and the tile words it. */
-export type StoreCreditLedgerKind =
-  | "signupBonus"
-  | "liveShowReward"
-  | "orderReward"
-  | "addedByStore"
-  | "removedByStore"
-  | "spent"
-  | "refunded"
-  | "expired"
-  | "added"
-  | "removed";
-
-/** One line of the shopper's store-credit activity, ready to draw: the screen formats the money and dates. */
-export interface StoreCreditLedgerEntry {
+/** One line of activity as its row draws it: built by `lineOf` from sdk-shopify's `StoreCreditEntry`, the money and dates formatted. */
+interface LedgerLine {
   /** The line's key. */
   id: string;
-  kind: StoreCreditLedgerKind;
+  /** What it was, worded by the tile (`signupBonusLabel`…). */
+  kind: StoreCreditEntryKind;
   /** True when it added to the balance (drawn "+" in the credit colour); false when it took from it ("-"). */
   isCredit: boolean;
-  /** Already formatted and unsigned: "$5.00". The tile adds the sign. */
+  /** Unsigned: "$5.00". The tile adds the sign. Empty: left out. */
   amount: string;
-  /** Already formatted: "Oct 5". Empty: left out. */
+  /** "Oct 5". Empty: left out. */
   date: string;
-  /** The heading of the month it's in, already formatted: "October 2026". Lines in a row with the same month share one heading. */
+  /** The heading of the month it's in: "October 2026". Lines in a row with the same month share one heading. */
   month: string;
   /** The store's own words for it. When there are some, they replace the kind's words. */
-  note?: string | null;
+  note: string | null;
   /** The order it came from, as the shopper knows it: "#1043". */
-  orderName?: string | null;
+  orderName: string | null;
 }
 
 export interface StoreCreditLedger01Props {
   llPath?: string;
   /** The screen is asking the shopper to sign in instead. Nothing renders. */
   hidden?: boolean;
-  /** Newest first, as the screen passes them. */
-  entries?: TList<StoreCreditLedgerEntry>;
+  /**
+   * sdk-shopify's `StoreCreditEntry`s, newest first (`useStoreCreditHistory().entries`). Each line shows
+   * its `kind` in the tile's words (or the store's own `note`), the day (`createdAt`, "Oct 5" under its
+   * month's heading, "October 2026", in the phone's time zone), the `orderName` it names, and its
+   * `amount`, formatted here and signed by `isCredit`.
+   */
+  entries?: TList<StoreCreditEntry>;
   /** The first load: a spinner until there are lines. */
   loading?: boolean;
   /** The next page is loading: a spinner under the last line. */
@@ -137,7 +131,7 @@ const DEFAULTS = {
 };
 
 /** What each kind of line shows in its circle: what happened, not which way the money went. */
-const ICONS: Record<StoreCreditLedgerKind, keyof typeof Ionicons.glyphMap> = {
+const ICONS: Record<StoreCreditEntryKind, keyof typeof Ionicons.glyphMap> = {
   signupBonus: "gift-outline",
   liveShowReward: "videocam-outline",
   orderReward: "bag-check-outline",
@@ -183,12 +177,49 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
-type KindWords = Record<StoreCreditLedgerKind, string>;
+/** "Oct 5": a day under its month's heading, which already says the year. In the phone's time zone. */
+const MONTH_AND_DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+/** "October 2026": a month's heading over the lines in it. In the phone's time zone. */
+const MONTH_AND_YEAR = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+
+/** A time from the history (ISO 8601) that can be read, or null. */
+function readDate(time: unknown): Date | null {
+  if (typeof time !== "string" || !time) return null;
+  const date = new Date(time);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Money as the shop writes it ("$5.00"); empty for none, or for a value that isn't money. */
+function moneyWords(money: Money | null | undefined): string {
+  if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
+  return Number.isFinite(Number(money.amount)) ? formatMoney(money) : "";
+}
+
+/**
+ * An entry as its line draws it; null for one that isn't an entry at all (a bad value), which is
+ * skipped. A date that can't be read leaves out the day and starts no month.
+ */
+function lineOf(entry: StoreCreditEntry): LedgerLine | null {
+  if (!entry || typeof entry !== "object" || typeof entry.id !== "string") return null;
+  const date = readDate(entry.createdAt);
+  return {
+    id: entry.id,
+    kind: entry.kind,
+    isCredit: entry.isCredit === true,
+    amount: moneyWords(entry.amount),
+    date: date ? MONTH_AND_DAY.format(date) : "",
+    month: date ? MONTH_AND_YEAR.format(date) : "",
+    note: entry.note,
+    orderName: entry.orderName,
+  };
+}
+
+type KindWords = Record<StoreCreditEntryKind, string>;
 
 /** What the list holds: a month's heading, or a line under it. */
 type ListItem =
   | { type: "month"; key: string; month: string; first: boolean }
-  | { type: "entry"; key: string; entry: StoreCreditLedgerEntry };
+  | { type: "entry"; key: string; entry: LedgerLine };
 
 interface RowLook {
   spacing: TSpacing;
@@ -205,7 +236,7 @@ interface RowLook {
  * signed amount in the credit or debit colour. The sign says which way as well as the colour, so the
  * direction never rests on colour alone. A screen reader reads it as one: "Welcome bonus, Oct 5, +$5.00".
  */
-const Row = memo(function Row({ entry, kindWords, look }: { entry: StoreCreditLedgerEntry; kindWords: KindWords; look: RowLook }) {
+const Row = memo(function Row({ entry, kindWords, look }: { entry: LedgerLine; kindWords: KindWords; look: RowLook }) {
   const { text, fontScaling } = useTheme();
   const note = typeof entry.note === "string" ? entry.note.trim() : "";
   const label = note || kindWords[entry.kind] || (entry.isCredit ? kindWords.added : kindWords.removed);
@@ -252,7 +283,8 @@ const Row = memo(function Row({ entry, kindWords, look }: { entry: StoreCreditLe
  * The shopper's store-credit activity, newest first and grouped by month, as old Amore's Store
  * Credit screen: each line's words, date, signed amount and an icon of what happened. A FlashList,
  * the screen's scroller, with its first-load spinner, its error with Retry, "No activity yet", pull
- * to refresh, and the next page as the shopper nears the end. The screen formats the money and dates.
+ * to refresh, and the next page as the shopper nears the end. The screen passes sdk-shopify's history as
+ * it is; the tile writes the money and the dates (2026-10-13, "Way 1").
  */
 export default function StoreCreditLedger01({
   hidden = false,
@@ -302,8 +334,13 @@ export default function StoreCreditLedger01({
   spacing,
 }: StoreCreditLedger01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  // Formatted once per change of the history, not on every render: the list redraws its lines only when these do.
+  const lines = useMemo(
+    () => (Array.isArray(entries) ? entries.map(lineOf).filter((line): line is LedgerLine => line !== null) : []),
+    [entries],
+  );
   const errorWords = textOr(errorText, DEFAULTS.errorText);
-  const errorShown = !hidden && error && !loading && entries.length === 0;
+  const errorShown = !hidden && error && !loading && lines.length === 0;
 
   // Android reads the error out through its live region; iOS has no live regions, and React Native
   // gives the alert role no meaning there, so VoiceOver is told directly.
@@ -354,15 +391,15 @@ export default function StoreCreditLedger01({
   const items = useMemo<ListItem[]>(() => {
     const list: ListItem[] = [];
     let month: string | null = null;
-    for (const entry of entries) {
-      if (headingsShown && entry.month && entry.month !== month) {
-        list.push({ type: "month", key: `month:${entry.month}:${list.length}`, month: entry.month, first: list.length === 0 });
+    for (const line of lines) {
+      if (headingsShown && line.month && line.month !== month) {
+        list.push({ type: "month", key: `month:${line.month}:${list.length}`, month: line.month, first: list.length === 0 });
       }
-      month = entry.month;
-      list.push({ type: "entry", key: entry.id, entry });
+      month = line.month;
+      list.push({ type: "entry", key: line.id, entry: line });
     }
     return list;
-  }, [entries, headingsShown]);
+  }, [lines, headingsShown]);
 
   const monthStyle = useMemo(
     () => [styles.month, { color: getThemeValue(monthColor) }, text("body", { size: 12, weight: "700" }, monthTypography)],
@@ -385,7 +422,7 @@ export default function StoreCreditLedger01({
   if (hidden) return null;
 
   const accent = getThemeValue(accentColor);
-  if (loading && entries.length === 0) {
+  if (loading && lines.length === 0) {
     return (
       <View style={styles.state}>
         <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)} color={accent} />
@@ -418,7 +455,7 @@ export default function StoreCreditLedger01({
     );
   }
 
-  if (entries.length === 0) {
+  if (lines.length === 0) {
     const actionWords = textOr(emptyActionLabel, DEFAULTS.emptyActionLabel);
     return (
       <View style={styles.state}>

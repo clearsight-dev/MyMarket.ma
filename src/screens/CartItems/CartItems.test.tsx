@@ -1,0 +1,195 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import type { Cart, CartLine, CartPage, UseCartPageOptions } from "@tiledev/sdk-shopify";
+import { renderTile } from "@/test/renderTile";
+import CartItems from "./index";
+
+// Jest lets a mock factory read only names that start with "mock".
+let mockCart: Cart | null = null;
+/** Fields of the SDK's page to set by hand (what its hook does on a write is the SDK's to test). */
+let mockOverrides: Partial<CartPage> = {};
+let mockModel: CartPage | null = null;
+let mockOptions: UseCartPageOptions | null = null;
+let mockRouteParams: { expired?: boolean } | undefined;
+const mockNavigate = jest.fn();
+const mockSetParams = jest.fn();
+const mockFollow = jest.fn<(preparation: unknown) => Promise<unknown>>(async () => "ready");
+let mockCheckoutOutcomes: { onReady?: () => void; onLapsedHold?: () => void } = {};
+/** sdk-shopify's store credit on the cart, as a test sets it. */
+let mockCredit: Record<string, unknown> = {};
+const mockCreditViewed = jest.fn();
+
+// sdk-shopify's page from its real rules and Amore's real cart extensions (src/test/cartPageModel): what
+// this screen shows is what the app ships, prizes keyed on `_isGiveawayItem` included.
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useCartPage: (options: UseCartPageOptions) => {
+    mockOptions = options;
+    const { cartPageModelFor } = jest.requireActual<typeof import("@/test/cartPageModel")>("@/test/cartPageModel");
+    const { CART_EXTENSIONS } = jest.requireActual<typeof import("@/core/cartExtensions")>("@/core/cartExtensions");
+    mockModel = cartPageModelFor(mockCart, CART_EXTENSIONS, options, mockOverrides);
+    return mockModel;
+  },
+  useCheckout: (outcomes: typeof mockCheckoutOutcomes) => {
+    mockCheckoutOutcomes = outcomes;
+    return { follow: mockFollow, start: jest.fn(), preparing: false };
+  },
+  useCartStoreCredit: () => ({ status: "hidden", balance: null, applied: null, viewed: mockCreditViewed, apply: jest.fn(), remove: jest.fn(), ...mockCredit }),
+}));
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => ({ navigate: mockNavigate, setParams: mockSetParams }),
+  useRoute: () => ({ params: mockRouteParams }),
+  // Runs the visit's effect once, as a first focus does.
+  useFocusEffect: (effect: () => void) => {
+    const { useEffect } = jest.requireActual<typeof import("react")>("react");
+    useEffect(effect, [effect]);
+  },
+}));
+// The tiles' Live Layer defaults, as published with nothing over them.
+jest.mock("@/core/providers", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
+  useLL: () => undefined,
+  useLLGroup: (_path: unknown, defaults: unknown) => defaults,
+}));
+
+const usd = (amount: string) => ({ amount, currencyCode: "USD" });
+
+/** A cart line as sdk-shopify reads it. */
+function line(id: string, title: string, price: string, extra: Partial<CartLine> & { total?: string } = {}): CartLine {
+  const { total = price, ...rest } = extra;
+  return {
+    id,
+    quantity: 1,
+    merchandise: { id: `gid://shopify/ProductVariant/${id}`, title: "Navy / L", price: usd(price), availableForSale: true, quantityAvailable: 5 },
+    product: { id: `gid://shopify/Product/${id}`, title, handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") },
+    attributes: [],
+    sellingPlanId: null,
+    sellingPlan: null,
+    cost: { totalAmount: usd(total), amountPerQuantity: usd(price), compareAtAmountPerQuantity: null },
+    discounts: [],
+    ...rest,
+  } as unknown as CartLine;
+}
+
+function cartOf(lines: CartLine[], subtotal: string, more: Partial<Cart> = {}): Cart {
+  return {
+    id: "gid://shopify/Cart/1",
+    lines,
+    note: null,
+    attributes: [],
+    discountCodes: [],
+    discounts: [],
+    appliedGiftCards: [],
+    cost: { subtotalAmount: usd(subtotal), totalAmount: usd(subtotal), totalTaxAmount: null, checkoutChargeAmount: null },
+    ...more,
+  } as unknown as Cart;
+}
+
+const blouse = line("blouse", "Flutter Sleeve Blouse", "20.00");
+const hoodie = line("hoodie", "Drop Shoulder Hoodie", "36.00");
+
+beforeEach(() => {
+  mockOverrides = {};
+  mockRouteParams = undefined;
+  mockNavigate.mockClear();
+  mockSetParams.mockClear();
+  mockFollow.mockClear();
+  mockCreditViewed.mockClear();
+  mockCredit = {};
+});
+
+describe("the Cart, on sdk-shopify's useCartPage", () => {
+  test("asks for the lines oldest first, so a line added here lands at the bottom (2026-10-09)", async () => {
+    // As Shopify sends them: the newest first.
+    mockCart = cartOf([hoodie, blouse], "56.00");
+    await renderTile(<CartItems />);
+    expect(mockOptions?.lineOrder).toBe("oldestFirst");
+    const titles = screen.getAllByText(/Flutter Sleeve Blouse|Drop Shoulder Hoodie/).map((node) => node.props.children);
+    expect(titles).toEqual(["Flutter Sleeve Blouse", "Drop Shoulder Hoodie"]);
+  });
+
+  test("a prize stamped with Amore's key is its own card, FREE with its full price struck (live selling's extension)", async () => {
+    const prize = line("prize", "Tie-Front Blouse", "20.00", { total: "0.00", attributes: [{ key: "_isGiveawayItem", value: "true" }] });
+    mockCart = cartOf([blouse, prize], "20.00");
+    await renderTile(<CartItems />);
+    expect(screen.getByText("FREE")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Increase quantity of Tie-Front Blouse" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Increase quantity of Flutter Sleeve Blouse" })).toBeOnTheScreen();
+  });
+
+  test("the summary: the discount named by its code, the store credit on its own row, the total on Checkout", async () => {
+    mockCart = cartOf([line("dress", "Wrap Dress", "58.00")], "58.00", {
+      discounts: [{ amount: usd("5.80"), code: "SAVE10", title: null, onShipping: false }],
+      appliedGiftCards: [{ id: "card", lastCharacters: "a1b2", presentmentAmountUsed: usd("20.00"), amountUsed: usd("20.00"), balance: usd("0.00") }],
+    } as Partial<Cart>);
+    await renderTile(<CartItems />);
+    expect(screen.getByText(/SAVE10/)).toBeOnTheScreen();
+    expect(screen.getAllByText(/\$32\.20/).length).toBeGreaterThan(0);
+  });
+
+  test("+ and a tap on a line are the SDK's and the route's; each visit reports the view", async () => {
+    const user = userEvent.setup();
+    mockCart = cartOf([blouse], "20.00");
+    await renderTile(<CartItems />);
+    expect(mockModel?.viewed).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole("button", { name: "Increase quantity of Flutter Sleeve Blouse" }));
+    expect(mockModel?.increase).toHaveBeenCalledWith("blouse");
+    await user.press(screen.getAllByRole("button", { name: /^Flutter Sleeve Blouse/ })[0]);
+    expect(mockNavigate).toHaveBeenCalledWith("Product", { handle: "flutter-sleeve-blouse" });
+  });
+
+  test("Checkout starts through the SDK, then goes where its answer says: the Checkout page, or the cart's expired dialog", async () => {
+    const user = userEvent.setup();
+    mockCart = cartOf([blouse], "20.00");
+    await renderTile(<CartItems />);
+    await user.press(screen.getByRole("button", { name: /^Checkout/ }));
+    expect(mockModel?.checkout.start).toHaveBeenCalledTimes(1);
+    expect(mockFollow).toHaveBeenCalledTimes(1);
+    mockCheckoutOutcomes.onReady?.();
+    expect(mockNavigate).toHaveBeenLastCalledWith("Checkout");
+    mockCheckoutOutcomes.onLapsedHold?.();
+    expect(mockNavigate).toHaveBeenLastCalledWith("Cart", { screen: "CartItems", params: { expired: true } });
+  });
+
+  test("store credit: the SDK's balance, words and Apply reach the panel, and each visit reads the balance again", async () => {
+    const user = userEvent.setup();
+    const apply = jest.fn();
+    mockCart = cartOf([blouse], "20.00");
+    mockCredit = { status: "ready", balance: usd("50.00"), suggestedAmount: usd("20.00"), apply };
+    await renderTile(<CartItems />);
+    expect(mockCreditViewed).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Store Credit · $50.00 available")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Apply" }));
+    await user.press(screen.getByRole("button", { name: "Apply to Cart" }));
+    expect(apply).toHaveBeenCalledWith(2000);
+  });
+
+  test("store credit with a pre-order line: the SDK's words in the strip, and no Apply", async () => {
+    mockCart = cartOf([blouse], "20.00");
+    mockCredit = { status: "ready", balance: usd("50.00"), blockedMessage: "Can't be applied: your cart has a pre-order item" };
+    await renderTile(<CartItems />);
+    expect(screen.getByText("Can't be applied: your cart has a pre-order item")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeOnTheScreen();
+  });
+
+  test("an empty cart: the empty state, no lines, no Checkout; its button goes Home", async () => {
+    const user = userEvent.setup();
+    mockCart = cartOf([], "0.00");
+    await renderTile(<CartItems />);
+    expect(screen.getByText("Your cart is empty")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Checkout/ })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Start Shopping" }));
+    expect(mockNavigate).toHaveBeenCalledWith("Tabs", { screen: "Home" });
+  });
+
+  test("the expired-items dialog opens from the route, and closing it clears the route's flag", async () => {
+    const user = userEvent.setup();
+    mockRouteParams = { expired: true };
+    mockCart = cartOf([blouse], "20.00");
+    await renderTile(<CartItems />);
+    expect(screen.getByText("Expired items in your cart")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Got it" }));
+    expect(mockSetParams).toHaveBeenCalledWith({ expired: undefined });
+  });
+});

@@ -1,103 +1,147 @@
-import type { LiveSalesLive, LiveSalesRail01Props, LiveSalesReplay } from "./index";
+import type { LiveStream, Replay } from "@tiledev/sdk-apptile-live-selling";
+import type { LiveSalesRail01Props } from "./index";
 
 const MINUTE = 60_000;
 /** Times are counted back from when the tests run, so "12 minutes ago" stays 12 minutes ago. */
 const minutesAgo = (minutes: number) => Date.now() - minutes * MINUTE;
 const publishedMinutesAgo = (minutes: number) => new Date(minutesAgo(minutes)).toISOString();
 
-const liveShow: LiveSalesLive = {
+/** What a test says about the show on air; the rest of sdk-apptile-live-selling's `LiveStream` is filled in. */
+type ShowSpec = Pick<LiveStream, "title" | "thumbnailUrl" | "startedAtMs">;
+
+/** The show on air as `useOngoingLive().liveNow` hands it over. */
+const liveStream = (spec: ShowSpec): LiveStream => ({
+  streamingId: "stream-501",
+  roomId: "room-501",
+  mixedStreamId: null,
+  description: null,
+  status: "live",
+  replayFeedId: "feed-501",
+  isAuction: false,
+  scheduledAtMs: null,
+  hostName: "Jess",
+  viewerMultiplier: 1,
+  reactionStyle: "single",
+  mutedDeviceIds: [],
+  hasActiveGuest: false,
+  products: [],
+  productSegments: [],
+  bidCap: null,
+  extendedBiddingMs: 0,
+  giveaways: [],
+  poll: null,
+  pollResults: null,
+  returnable: null,
+  pinnedComment: null,
+  ...spec,
+});
+
+/** What a test says about a recording; the rest of sdk-apptile-live-selling's `Replay` is filled in. */
+type ReplaySpec = Pick<Replay, "id" | "title" | "thumbnailUrl" | "viewCount" | "publishedAt">;
+
+/** A recording as `useReplays()` hands it over: its show, its playlist and its products too. */
+const replay = (spec: ReplaySpec): Replay => ({
+  streamingId: `stream-${spec.id}`,
+  videoUrl: `https://cdn.amber.example/replays/${spec.id}.m3u8`,
+  productIds: ["gid://shopify/Product/101"],
+  ...spec,
+});
+
+const liveShow = liveStream({
   title: "Fall Boutique Haul",
   thumbnailUrl: "https://cdn.amber.example/live/fall-haul.jpg",
   startedAtMs: minutesAgo(12),
-  viewerCount: 48,
-};
+});
+
+/** The show on air with the session's viewer count beside it, as the screen passes them. */
+const onAir = { live: liveShow, viewerCount: 48 };
 
 export const replays = {
-  sweaters: {
+  sweaters: replay({
     id: "replay-101",
     title: "Cozy Sweater Try-On",
     thumbnailUrl: "https://cdn.amber.example/replays/sweaters.jpg",
     viewCount: 1200,
     publishedAt: publishedMinutesAgo(60),
-  },
-  holiday: {
+  }),
+  holiday: replay({
     id: "replay-102",
     title: "Holiday Dresses Preview",
     thumbnailUrl: "https://cdn.amber.example/replays/holiday.jpg",
     viewCount: 2000,
     publishedAt: publishedMinutesAgo(3 * 24 * 60),
-  },
-  jewelry: {
+  }),
+  jewelry: replay({
     id: "replay-103",
     title: "Gold Jewelry Restock",
     thumbnailUrl: null,
     viewCount: 1_500_000,
     publishedAt: publishedMinutesAgo(0),
-  },
-  boots: {
+  }),
+  boots: replay({
     id: "replay-104",
     title: "Boots and Booties",
     thumbnailUrl: "https://cdn.amber.example/replays/boots.jpg",
     viewCount: 87,
     // A replay the server sent without a date.
     publishedAt: null,
-  },
-  denim: {
+  }),
+  denim: replay({
     id: "replay-105",
     title: "Denim Fit Guide",
     thumbnailUrl: "https://cdn.amber.example/replays/denim.jpg",
     viewCount: 320,
     publishedAt: publishedMinutesAgo(5),
-  },
+  }),
   // Shows that take the one-item words: 1 minute ago with 1 view, and 1 day ago; and 2 hours ago,
   // just past them.
-  firstLook: {
+  firstLook: replay({
     id: "replay-106",
     title: "First Look: Winter Coats",
     thumbnailUrl: "https://cdn.amber.example/replays/coats.jpg",
     viewCount: 1,
     publishedAt: publishedMinutesAgo(1),
-  },
-  scarves: {
+  }),
+  scarves: replay({
     id: "replay-107",
     title: "Scarves Five Ways",
     thumbnailUrl: "https://cdn.amber.example/replays/scarves.jpg",
     viewCount: 64,
     publishedAt: publishedMinutesAgo(2 * 60),
-  },
-  rainBoots: {
+  }),
+  rainBoots: replay({
     id: "replay-108",
     title: "Rain Boots Restock",
     thumbnailUrl: "https://cdn.amber.example/replays/rain-boots.jpg",
     viewCount: 15,
     publishedAt: publishedMinutesAgo(24 * 60),
-  },
-} satisfies Record<string, LiveSalesReplay>;
+  }),
+} satisfies Record<string, Replay>;
 
 /** Shows published at set local times, for the date format: an afternoon, a morning, just past midnight. */
 export const datedReplays = {
-  afternoon: {
+  afternoon: replay({
     id: "replay-201",
     title: "Wednesday Live Show",
     thumbnailUrl: "https://cdn.amber.example/replays/wednesday.jpg",
     viewCount: 40,
     publishedAt: new Date(2026, 8, 23, 15, 44).toISOString(),
-  },
-  morning: {
+  }),
+  morning: replay({
     id: "replay-202",
     title: "New Year Restock",
     thumbnailUrl: "https://cdn.amber.example/replays/new-year.jpg",
     viewCount: 12,
     publishedAt: new Date(2026, 0, 5, 9, 7).toISOString(),
-  },
-  pastMidnight: {
+  }),
+  pastMidnight: replay({
     id: "replay-203",
     title: "Late Night Drop",
     thumbnailUrl: null,
     viewCount: 3,
     publishedAt: new Date(2026, 11, 31, 0, 30).toISOString(),
-  },
-} satisfies Record<string, LiveSalesReplay>;
+  }),
+} satisfies Record<string, Replay>;
 
 const someReplays = [replays.sweaters, replays.holiday, replays.jewelry];
 const fiveReplays = [replays.sweaters, replays.holiday, replays.jewelry, replays.boots, replays.denim];
@@ -105,16 +149,17 @@ const singularAndPluralReplays = [replays.firstLook, replays.scarves, replays.ra
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  liveAndReplays: { live: liveShow, replays: someReplays },
-  liveOnly: { live: liveShow },
+  liveAndReplays: { ...onAir, replays: someReplays },
+  liveOnly: onAir,
   replaysOnly: { live: null, replays: someReplays },
-  liveWithoutTitle: { live: { ...liveShow, title: "" } },
-  liveWithoutViewerCountOrStart: { live: { title: "Live Q&A", thumbnailUrl: null, startedAtMs: null } },
+  liveWithoutTitle: { live: { ...liveShow, title: "" }, viewerCount: 48 },
+  // The room hasn't said how many are watching yet, and the show has no start time.
+  liveWithoutViewerCountOrStart: { live: liveStream({ title: "Live Q&A", thumbnailUrl: null, startedAtMs: null }), viewerCount: null },
   replayWithoutDate: { replays: [replays.boots] },
   fewerReplays: { replays: fiveReplays, maxReplays: 3 },
-  extrasHidden: { live: liveShow, replays: someReplays, showTitle: false, showViewerCount: false, showTime: false },
+  extrasHidden: { ...onAir, replays: someReplays, showTitle: false, showViewerCount: false, showTime: false },
   relabelled: {
-    live: liveShow,
+    ...onAir,
     replays: [replays.sweaters],
     title: "Shop With Amber",
     liveLabel: "On Air",
@@ -122,7 +167,7 @@ export const fixtures = {
   },
   singularAndPlural: { replays: singularAndPluralReplays },
   timesAndCountsRelabelled: {
-    live: liveShow,
+    ...onAir,
     replays: [...someReplays, ...singularAndPluralReplays],
     justNowLabel: "moments ago",
     oneMinuteAgoLabel: "a minute ago",
@@ -135,7 +180,7 @@ export const fixtures = {
     millionsSuffix: "m",
   },
   screenReaderRelabelled: {
-    live: liveShow,
+    ...onAir,
     replays: [replays.sweaters, replays.firstLook],
     cardAccessibilityLabel: "{title} ({badge})",
     watchingNowLabel: "{count} people watching",
@@ -143,10 +188,10 @@ export const fixtures = {
     viewsLabel: "watched {count} times",
   },
   nothingToShow: { live: null, replays: [] },
-  hidden: { hide: true, live: liveShow, replays: someReplays },
+  hidden: { hide: true, ...onAir, replays: someReplays },
   // What a bad publish could send: words and out-of-range numbers in the numeric fields.
   badLiveLayerValues: {
-    live: liveShow,
+    ...onAir,
     replays: fiveReplays,
     maxReplays: "all" as unknown as number,
     cardWidthFraction: 5,
@@ -156,7 +201,7 @@ export const fixtures = {
 
   // Words under the photo: a play button on each photo, the title and time below; the live show keeps its badge.
   cardsBelow: { replays: someReplays, cardStyle: "below" },
-  cardsBelowWithLive: { live: liveShow, replays: [replays.sweaters], cardStyle: "below" },
+  cardsBelowWithLive: { ...onAir, replays: [replays.sweaters], cardStyle: "below" },
 
   // The date instead of how long ago, with the default words and with the PM's.
   dates: { replays: [datedReplays.afternoon, datedReplays.morning, datedReplays.pastMidnight], timeFormat: "date" },
@@ -195,19 +240,20 @@ export const fixtures = {
 
   // The grid: two columns that scroll the page, every show it is given (no row limit).
   grid: { replays: fiveReplays, layout: "grid", cardStyle: "below", maxReplays: 3 },
-  gridOverlayCards: { live: liveShow, replays: someReplays, layout: "grid" },
+  gridOverlayCards: { ...onAir, replays: someReplays, layout: "grid" },
 
   // The live card playing the show (the screen says so), with the words on the photo and under it.
-  livePlaying: { live: liveShow, replays: [replays.sweaters], videoActive: true },
-  livePlayingBelow: { live: liveShow, replays: [replays.sweaters], cardStyle: "below", videoActive: true },
+  livePlaying: { ...onAir, replays: [replays.sweaters], videoActive: true },
+  livePlayingBelow: { ...onAir, replays: [replays.sweaters], cardStyle: "below", videoActive: true },
   // The screen says so, but nothing is on air: no card to play on.
   replaysOnlyPlaying: { replays: someReplays, videoActive: true },
   // A bad screen value: anything but true keeps the poster.
-  badVideoActive: { live: liveShow, replays: [replays.sweaters], videoActive: "yes" as unknown as boolean },
+  badVideoActive: { ...onAir, replays: [replays.sweaters], videoActive: "yes" as unknown as boolean },
 
   // Every word field cleared: each falls back to its default (a live show with no title takes the fallback's).
   wordsCleared: {
     live: { ...liveShow, title: "" },
+    viewerCount: 48,
     replays: [replays.sweaters, replays.firstLook, replays.jewelry],
     title: "",
     liveLabel: "",
@@ -230,7 +276,7 @@ export const fixtures = {
   datesWordsCleared: { replays: [datedReplays.afternoon, datedReplays.morning], timeFormat: "date", amLabel: "", pmLabel: " " },
   // What a bad publish could send in the word fields, with the live show playing: none of it is words.
   badWords: {
-    live: liveShow,
+    ...onAir,
     replays: [replays.sweaters],
     videoActive: true,
     title: 7 as unknown as string,
@@ -240,5 +286,18 @@ export const fixtures = {
     viewsLabel: {} as unknown as string,
     minutesAgoLabel: null as unknown as string,
     thousandsSuffix: 1 as unknown as string,
+  },
+  // What a bad feed could send: counts that aren't counts, recordings that aren't recordings or have no
+  // id, and a show and a recording whose words, posters and times aren't the right shape.
+  badFeedValues: {
+    live: { ...liveShow, title: 42, thumbnailUrl: {}, startedAtMs: "noon" } as unknown as LiveStream,
+    viewerCount: Number.NaN,
+    replays: [
+      null,
+      { ...replays.holiday, id: undefined },
+      "replay-999",
+      { ...replays.boots, viewCount: -4, thumbnailUrl: 7, publishedAt: 12 },
+      replays.sweaters,
+    ] as unknown as Replay[],
   },
 } satisfies Record<string, LiveSalesRail01Props>;

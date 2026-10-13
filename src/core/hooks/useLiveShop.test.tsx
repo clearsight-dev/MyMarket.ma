@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
 import { Platform, Share } from "react-native";
 import type { CartAnnouncement, LiveProduct, LiveStream, SoldCard } from "@tiledev/sdk-apptile-live-selling";
-import type { Product, ProductPage } from "@tiledev/sdk-shopify";
+import type { Product } from "@tiledev/sdk-shopify";
 import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
 import { auctionLotPageParams, liveShowCredit, shareProduct, useLiveShop } from "./useLiveShop";
-import { useVariantSelectorPage } from "./useVariantSelectorPage";
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), goBack: jest.fn() };
@@ -24,24 +23,21 @@ type AddLine = (input: Record<string, unknown>) => Promise<{ ok: boolean }>;
 const mockAddLine = jest.fn<AddLine>();
 const mockToggleFavorite = jest.fn();
 let mockCustomerEmail: string | null = null;
-/** What the variant page gave `useProductPage`: its `onAdded` is the SDK's landed add. */
-let mockProductPageOptions: { attributes?: unknown; onAdded?: (result: { ok: boolean }) => void } = {};
+// The cart's add, inside the SDK too: its `useQuickAdd` (0.15) reads the provider's module, not the root.
+jest.mock("../../../node_modules/@tiledev/sdk-shopify/dist/react/ShopifyProvider", () => ({
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-shopify/dist/react/ShopifyProvider"),
+  useCart: () => ({ addLine: mockAddLine }),
+}));
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCart: () => ({ addLine: mockAddLine }),
   useCustomer: () => ({ customer: mockCustomerEmail ? { email: mockCustomerEmail } : null }),
   useWishlist: () => ({ ids: ["gid://shopify/Product/2"], has: (id: string) => id === "gid://shopify/Product/2", toggle: mockToggleFavorite }),
-  useProductPage: (_handle: string, options: typeof mockProductPageOptions) => {
-    mockProductPageOptions = options;
-    return mockProductPage;
-  },
 }));
 const mockTrack = jest.fn();
 jest.mock("@/core/providers", () => ({ useAnalytics: () => ({ track: mockTrack }) }));
 const mockAnnounce = jest.fn();
 jest.mock("@/core/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
-jest.mock("./useProductPurchase", () => ({ useProductPurchase: () => ({ price: "$58.00", bottomBar: {} }) }));
-jest.mock("./useStartCheckout", () => ({ useStartCheckout: () => ({ open: jest.fn(), checkingOut: false }) }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 
@@ -86,19 +82,6 @@ const SHOW = {
   ],
 } as unknown as LiveStream;
 
-const mockProductPage = {
-  shown: tee,
-  product: tee,
-  status: "available",
-  notFound: false,
-  error: null,
-  selection: { variant: tee.variants[0], optionStates: [], setOption: jest.fn(), lowStock: false, price: { price: usd("58.00") } },
-  media: { items: [], firstImageUrl: null },
-  description: { blocks: [] },
-  recommendations: { products: [], loading: false },
-  favorite: { isFavorite: false, toggle: jest.fn() },
-} as unknown as ProductPage;
-
 /** The hook on a session in this show's room, with the tee featured, unless told otherwise. */
 async function renderShop(values: Parameters<typeof setTestLiveSession>[0] = {}) {
   setTestLiveSession({ status: "playing", stream: SHOW, products: LOTS, activeProduct: LOTS[1], sold: [], cartAnnouncements: [], ...values });
@@ -118,7 +101,6 @@ const TEE_PAGE = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockCustomerEmail = null;
-  mockProductPageOptions = {};
   mockAddLine.mockResolvedValue({ ok: true });
 });
 
@@ -274,37 +256,5 @@ describe("the Live screen's shop", () => {
     const shop = await renderShop({ stream: { ...SHOW, status: "ended" }, status: "ended" });
     shop().productCard.onOpenProduct();
     expect(mockNav.navigate).toHaveBeenCalledWith("VariantSelector", { handle: "everyday-crew-tee" });
-  });
-});
-
-describe("the variant page opened from the show", () => {
-  const LIVE_PAGE = {
-    handle: "everyday-crew-tee",
-    showSuccessSheet: true,
-    lineAttributes: TEE_PAGE.lineAttributes,
-    addedFromShow: { streamType: "live-stream" as const, streamId: "s-1" },
-    announceToLiveRoom: { lotNumber: "104" },
-  };
-
-  test("puts _stream_id on every line it adds", async () => {
-    await renderHook(() => useVariantSelectorPage(LIVE_PAGE));
-    expect(mockProductPageOptions.attributes).toEqual([{ key: "_stream_id", value: "s-1" }]);
-  });
-
-  test("tells the room, and reports streamAddToCart, only when an add lands", async () => {
-    await renderHook(() => useVariantSelectorPage(LIVE_PAGE));
-    // Nothing on opening, and a refusal is the SDK's `onRefused`, which the page doesn't announce.
-    expect(mockAnnounce).not.toHaveBeenCalled();
-    await act(async () => mockProductPageOptions.onAdded?.({ ok: true }));
-    expect(mockAnnounce).toHaveBeenCalledTimes(1);
-    expect(mockAnnounce).toHaveBeenCalledWith("Everyday Crew Tee", { lotNumber: "104" });
-    expect(mockTrack).toHaveBeenCalledWith("streamAddToCart", expect.objectContaining({ productId: tee.id, streamId: "s-1", streamType: "live-stream" }));
-  });
-
-  test("opened from anywhere else (a grid's quick add, a recording), it never tells a room", async () => {
-    await renderHook(() => useVariantSelectorPage({ handle: "everyday-crew-tee", showSuccessSheet: true }));
-    await act(async () => mockProductPageOptions.onAdded?.({ ok: true }));
-    expect(mockAnnounce).not.toHaveBeenCalled();
-    expect(mockTrack).not.toHaveBeenCalled();
   });
 });

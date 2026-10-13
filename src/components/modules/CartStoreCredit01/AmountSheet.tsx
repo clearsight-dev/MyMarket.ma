@@ -30,7 +30,8 @@ export interface AmountSheetProps {
   /** Why the last Apply didn't work, in the shopper's words; shown only after an Apply from this opening. */
   errorText: string;
   /** Called with what the shopper typed, once it reads as an amount above zero. */
-  onApply: (amountText: string) => void;
+  /** What the shopper typed, in whole cents: only an amount above zero. */
+  onApply: (amountCents: number) => void;
   /** The close button, a tap on the backdrop, or Android's back button. Never while applying. */
   onClose: () => void;
   // The sheet's words: the tile passes them, its DEFAULTS standing in for any the PM cleared.
@@ -117,10 +118,10 @@ export function AmountSheet({
 
   const close = applying ? undefined : onClose;
   const apply = () => {
-    if (!isAmount || applying) return;
+    if (!isAmount || cents === null || applying) return;
     input.current?.blur();
     setTriedApply(true);
-    onApply(amount.trim());
+    onApply(cents);
   };
 
   const colors = {

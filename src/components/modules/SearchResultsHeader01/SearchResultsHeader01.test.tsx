@@ -1,9 +1,8 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
-import { useState } from "react";
-import { drawnByTile, renderTile } from "@/test/renderTile";
+import { fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { backdrop, drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures, inputs } from "./fixtures";
-import SearchResultsHeader01, { type SearchResultsHeader01Props } from "./index";
+import SearchResultsHeader01 from "./index";
 
 /**
  * The shop's currency as the SDK reports it: null until the shop's settings load. (Jest only lets a
@@ -15,6 +14,19 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   __esModule: true,
   getCurrencyCode: () => mockShopCurrency,
 }));
+
+type Shopper = ReturnType<typeof userEvent.setup>;
+/** The filter button opens the filter sheet: "Filter", or "Filter, 2 applied". */
+const openFilterSheet = (user: Shopper) => user.press(screen.getByRole("button", { name: /^Filter(,|$)/ }));
+/** The sort button opens the sort sheet. */
+const openSortSheet = (user: Shopper) => user.press(screen.getByRole("button", { name: "Sort" }));
+/** A sheet's window, which Android's back button reaches: the Modal holding its title. */
+function sheetWindow(title: string) {
+  let element: HostElement | null = screen.getByRole("header", { name: title });
+  while (element && element.type !== "Modal") element = element.parent;
+  if (!element) throw new Error("the sheet isn't open");
+  return element;
+}
 
 describe("SearchResultsHeader01", () => {
   test("heads the results with the term searched, as a heading, and how many were found", async () => {
@@ -33,20 +45,18 @@ describe("SearchResultsHeader01", () => {
   });
 
   test("under them, the bar the collections have: Sort, Filter and the products-per-row switch", async () => {
-    const onPressSort = jest.fn();
-    const onPressFilter = jest.fn();
     const onChangeColumns = jest.fn();
     const user = userEvent.setup();
-    await renderTile(
-      <SearchResultsHeader01 {...fixtures.results} onPressSort={onPressSort} onPressFilter={onPressFilter} onChangeColumns={onChangeColumns} />,
-    );
-    await user.press(screen.getByRole("button", { name: "Sort" }));
-    await user.press(screen.getByRole("button", { name: "Filter" }));
+    await renderTile(<SearchResultsHeader01 {...fixtures.results} onChangeColumns={onChangeColumns} />);
     expect(screen.getByRole("radio", { name: "Two per row" })).toBeSelected();
     await user.press(screen.getByRole("radio", { name: "One per row" }));
-    expect(onPressSort).toHaveBeenCalledTimes(1);
-    expect(onPressFilter).toHaveBeenCalledTimes(1);
     expect(onChangeColumns).toHaveBeenCalledWith("1");
+    // Each button opens its own sheet.
+    await user.press(screen.getByRole("button", { name: "Sort" }));
+    expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Close sort" }));
+    await user.press(screen.getByRole("button", { name: "Filter" }));
+    expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     await renderTile(<SearchResultsHeader01 {...fixtures.threePerRow} />);
     expect(screen.getByRole("radio", { name: "Three per row" })).toBeSelected();
   });
@@ -97,10 +107,12 @@ describe("SearchResultsHeader01", () => {
 });
 
 describe("SearchResultsHeader01, the sort sheet", () => {
-  test("offers what Shopify's search can sort by, the current order chosen; Apply reports the order", async () => {
+  test("offers what Shopify's search can sort by, the current order chosen; Apply reports the order and closes it", async () => {
     const onSelectSort = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<SearchResultsHeader01 {...fixtures.sortSheetOpen} onSelectSort={onSelectSort} />);
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} onSelectSort={onSelectSort} />);
+    expect(screen.queryByRole("header", { name: "Sort" })).not.toBeOnTheScreen();
+    await openSortSheet(user);
     expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
     const orders = screen.getAllByRole("radio").map((row) => row.props.accessibilityLabel).filter((label) => !/per row$/.test(label));
     expect(orders).toEqual(["Recommended", "Price: Low to High", "Price: High to Low"]);
@@ -108,40 +120,45 @@ describe("SearchResultsHeader01, the sort sheet", () => {
     await user.press(screen.getByRole("radio", { name: "Recommended" }));
     await user.press(screen.getByRole("button", { name: "Apply" }));
     expect(onSelectSort).toHaveBeenCalledWith("relevance");
+    expect(screen.queryByRole("header", { name: "Sort" })).not.toBeOnTheScreen();
+  });
+
+  test("the close button, the backdrop and Android's back button close it, choosing nothing", async () => {
+    const onSelectSort = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} onSelectSort={onSelectSort} />);
+    const closers = [
+      () => user.press(screen.getByRole("button", { name: "Close sort" })),
+      () => user.press(backdrop("Close sort")),
+      () => fireEvent(sheetWindow("Sort"), "requestClose"),
+    ];
+    for (const close of closers) {
+      await openSortSheet(user);
+      expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
+      await close();
+      expect(screen.queryByRole("header", { name: "Sort" })).not.toBeOnTheScreen();
+    }
+    expect(onSelectSort).not.toHaveBeenCalled();
   });
 
   test("the PM's words replace the defaults; an order search doesn't have reads as Recommended", async () => {
+    const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.sortRelabelled} />);
+    await openSortSheet(user);
     expect(screen.getByRole("radio", { name: "Best matches" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Show" })).toBeOnTheScreen();
     await renderTile(<SearchResultsHeader01 {...fixtures.sortUnknownOrder} />);
+    await openSortSheet(user);
     expect(screen.getByRole("radio", { name: "Recommended" })).toBeSelected();
   });
 });
 
 // The sheet is the same file as CollectionHeader01's (byte for byte), whose tests cover every case.
 describe("SearchResultsHeader01, the filter sheet", () => {
-  /** A screen's part: the filter button opens the sheet, and Apply or a close shuts it. */
-  function ScreenWithTheHeader({ onApplyFilters, ...props }: SearchResultsHeader01Props) {
-    const [filterSheetVisible, setFilterSheetVisible] = useState(false);
-    return (
-      <SearchResultsHeader01
-        {...props}
-        filterSheetVisible={filterSheetVisible}
-        onPressFilter={() => setFilterSheetVisible(true)}
-        onApplyFilters={(selected) => {
-          onApplyFilters?.(selected);
-          setFilterSheetVisible(false);
-        }}
-        onCloseFilterSheet={() => setFilterSheetVisible(false)}
-      />
-    );
-  }
-
-  test("the filter button opens it through the screen on the filters applied; a section's pick and Apply Filters apply", async () => {
+  test("the filter button opens it on the filters applied; a section's pick and Apply Filters apply and close it", async () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<ScreenWithTheHeader {...fixtures.filterSheetNotOpenedYet} onApplyFilters={onApplyFilters} />);
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNotOpenedYet} onApplyFilters={onApplyFilters} />);
     expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Filter, 1 applied" }));
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeChecked();
@@ -152,10 +169,29 @@ describe("SearchResultsHeader01, the filter sheet", () => {
     expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
   });
 
+  test("the close button, the backdrop and Android's back button close it, applying nothing", async () => {
+    const onApplyFilters = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    const closers = [
+      () => user.press(screen.getByRole("button", { name: "Close filters" })),
+      () => user.press(backdrop("Close filters")),
+      () => fireEvent(sheetWindow("Filter"), "requestClose"),
+    ];
+    for (const close of closers) {
+      await openFilterSheet(user);
+      expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
+      await close();
+      expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
+    }
+    expect(onApplyFilters).not.toHaveBeenCalled();
+  });
+
   test("opens on the price range applied, in its section's fields", async () => {
     const user = userEvent.setup();
     mockShopCurrency = "USD";
     await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetSomePicked} />);
+    await openFilterSheet(user);
     await user.press(screen.getByRole("button", { name: "Price" }));
     expect(screen.getByLabelText("Minimum price")).toHaveDisplayValue("20");
     expect(screen.getByLabelText("Maximum price")).toHaveProp("placeholder", "$120.00");
@@ -163,7 +199,10 @@ describe("SearchResultsHeader01, the filter sheet", () => {
   });
 
   test("stays up when the results it heads are gone, as the filters applied can leave none", async () => {
-    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetOverHiddenHeader} />);
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await openFilterSheet(user);
+    await screen.rerender(<SearchResultsHeader01 {...fixtures.filterSheetOverHiddenHeader} />);
     expect(screen.getByRole("header", { name: "Filter" })).toBeOnTheScreen();
     expect(screen.queryByText(/Showing Results/)).not.toBeOnTheScreen();
   });

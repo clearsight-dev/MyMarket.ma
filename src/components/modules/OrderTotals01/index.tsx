@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { formatMoney, type Money, type OrderDetails } from "@tiledev/sdk-shopify";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -7,23 +8,21 @@ export interface OrderTotals01Props {
   llPath?: string;
   /** The order isn't loaded yet. Nothing renders. */
   hidden?: boolean;
-  /** How many units the order holds: "Subtotal · 3 items". */
-  itemCount?: number;
-  // The money, each already formatted ("$58.00"). A row whose amount is null or empty is left out.
-  subtotal?: string | null;
-  /** The order's discount, unsigned: drawn as "-$10.00". */
-  discount?: string | null;
-  /** The codes behind the discount, under it; none for an automatic discount. */
-  discountCodes?: TList<string>;
-  shipping?: string | null;
-  /** The shipping cost nothing: the Shipping row says `freeShippingLabel` instead of the amount. */
-  shippingIsFree?: boolean;
-  tax?: string | null;
-  /** Unsigned: drawn as "-$5.00". */
-  refunded?: string | null;
-  total?: string | null;
-  /** Beside the total: "USD". */
-  currencyCode?: string;
+  /**
+   * The order's money, from sdk-shopify's `useOrder().order` (`OrderDetails`), formatted here with the
+   * SDK's `formatMoney`. A row whose money is null is left out, so a zero-tax order has no Tax row.
+   * - `itemCount`: how many units the order holds, "Subtotal · 3 items".
+   * - `subtotal`; `totalDiscount`, drawn "-$10.00" with its `discountCodes` under it (none for an
+   *   automatic discount); `totalShipping`, which says `freeShippingLabel` when it is zero; `totalTax`;
+   *   `totalRefunded`, drawn "-$5.00".
+   * - `totalPrice`, with its currency code beside it ("USD").
+   *
+   * None yet (null): nothing renders.
+   */
+  order?: Pick<
+    OrderDetails,
+    "itemCount" | "subtotal" | "totalDiscount" | "discountCodes" | "totalShipping" | "totalTax" | "totalRefunded" | "totalPrice"
+  > | null;
 
   /** `{count}` becomes how many units. */
   subtotalLabel?: TText;
@@ -108,8 +107,11 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
-/** An amount worth a row: words that aren't empty. */
-const amountOr = (amount: unknown) => (typeof amount === "string" && amount ? amount : "");
+/** Money as the shop writes it ("$58.00"); empty for none, or for a value that isn't money: no row. */
+function moneyWords(money: Money | null | undefined): string {
+  if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
+  return Number.isFinite(Number(money.amount)) ? formatMoney(money) : "";
+}
 
 /** The card's corners: `radius` on the ones `rounded` names, square on the rest. */
 function cornerStyle(rounded: unknown, radius: number) {
@@ -123,20 +125,12 @@ function cornerStyle(rounded: unknown, radius: number) {
  * The money under an order's lines, in production's block: a line, then Subtotal with how many
  * items, the order's discount with its codes, Shipping, Tax, Refunded, and the total with its
  * currency. A row whose amount is missing is left out, so a zero-tax order has no Tax row. A screen
- * reader reads each row as one element: "Shipping, Free".
+ * reader reads each row as one element: "Shipping, Free". The screen passes sdk-shopify's order as it
+ * is; the tile formats the money (2026-10-13, "Way 1").
  */
 export default function OrderTotals01({
   hidden = false,
-  itemCount = 0,
-  subtotal,
-  discount,
-  discountCodes = [],
-  shipping,
-  shippingIsFree = false,
-  tax,
-  refunded,
-  total,
-  currencyCode,
+  order,
   subtotalLabel,
   subtotalOneItemLabel,
   discountLabel,
@@ -160,23 +154,31 @@ export default function OrderTotals01({
   spacing,
 }: OrderTotals01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  const units = Math.round(clamp(itemCount, 0, Number.MAX_SAFE_INTEGER, 0));
-  const shippingAmount = shippingIsFree === true ? textOr(freeShippingLabel, DEFAULTS.freeShippingLabel) : amountOr(shipping);
-  const discountAmount = amountOr(discount);
-  const totalAmount = amountOr(total);
+  // The order's figures as the rows show them. A value that isn't the right shape shows no row.
+  const figures = order && typeof order === "object" ? order : null;
+  const units = Math.round(clamp(figures?.itemCount ?? 0, 0, Number.MAX_SAFE_INTEGER, 0));
+  const shipping = moneyWords(figures?.totalShipping);
+  // Shipping that cost nothing (Shopify keeps the zero) is free.
+  const shippingIsFree = shipping !== "" && Number(figures?.totalShipping?.amount) === 0;
+  const shippingAmount = shippingIsFree ? textOr(freeShippingLabel, DEFAULTS.freeShippingLabel) : shipping;
+  const discountAmount = moneyWords(figures?.totalDiscount);
+  const refundedAmount = moneyWords(figures?.totalRefunded);
+  const totalAmount = moneyWords(figures?.totalPrice);
+  const currencyCode: unknown = figures?.totalPrice?.currencyCode;
   const currency = typeof currencyCode === "string" ? currencyCode : "";
-  const codes = showDiscountCodes !== false && Array.isArray(discountCodes) ? discountCodes.filter((code) => typeof code === "string" && code) : [];
+  const discountCodes: unknown = figures?.discountCodes;
+  const codes = showDiscountCodes !== false && Array.isArray(discountCodes) ? discountCodes.filter((code): code is string => typeof code === "string" && !!code) : [];
 
   const rows = [
     {
       key: "subtotal",
       label: units === 1 ? textOr(subtotalOneItemLabel, DEFAULTS.subtotalOneItemLabel) : textOr(subtotalLabel, DEFAULTS.subtotalLabel).split("{count}").join(String(units)),
-      amount: amountOr(subtotal),
+      amount: moneyWords(figures?.subtotal),
     },
     { key: "discount", label: textOr(discountLabel, DEFAULTS.discountLabel), amount: discountAmount ? `-${discountAmount}` : "" },
     { key: "shipping", label: textOr(shippingLabel, DEFAULTS.shippingLabel), amount: shippingAmount },
-    { key: "tax", label: textOr(taxLabel, DEFAULTS.taxLabel), amount: amountOr(tax) },
-    { key: "refunded", label: textOr(refundedLabel, DEFAULTS.refundedLabel), amount: amountOr(refunded) ? `-${amountOr(refunded)}` : "" },
+    { key: "tax", label: textOr(taxLabel, DEFAULTS.taxLabel), amount: moneyWords(figures?.totalTax) },
+    { key: "refunded", label: textOr(refundedLabel, DEFAULTS.refundedLabel), amount: refundedAmount ? `-${refundedAmount}` : "" },
   ].filter((row) => row.amount);
   const savingsShown = showSavings === true && !!discountAmount;
 

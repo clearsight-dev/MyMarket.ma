@@ -1,6 +1,6 @@
 import type { ProductMedia } from "@tiledev/sdk-shopify";
 import type { TNumber } from "@tiledev/types";
-import type { MediaFrame, ProductMediaSlider01Props, ZoomPhoto } from "./index";
+import type { MediaFrame, ProductMediaSlider01Props } from "./index";
 
 const CDN = "https://cdn.shopify.com/s/files/1/0640/5373/files";
 
@@ -79,24 +79,45 @@ export const media = {
     videoUrl: null,
     embeddedUrl: null,
   },
+  // A 3D model: Shopify gives its poster, which the page draws as a still; the full-screen gallery takes photos only.
+  dressModel: {
+    id: "gid://shopify/Model3d/61",
+    kind: "model-3d",
+    alt: null,
+    posterUrl: `${CDN}/linen-dress-model-poster_1080x.jpg`,
+    width: 1080,
+    height: 1080,
+    videoUrl: null,
+    embeddedUrl: null,
+  },
+  // A photo Shopify has no file for.
+  missingPhoto: {
+    id: "gid://shopify/MediaImage/46",
+    kind: "image",
+    alt: null,
+    posterUrl: null,
+    width: null,
+    height: null,
+    videoUrl: null,
+    embeddedUrl: null,
+  },
+  // A photo without a size in its name, as an uploaded file's.
+  plainPhoto: {
+    id: "gid://shopify/MediaImage/47",
+    kind: "image",
+    alt: "Linen Shirt Dress, folded",
+    posterUrl: `${CDN}/linen-dress-folded.jpg?v=1712345678`,
+    width: 1240,
+    height: 1240,
+    videoUrl: null,
+    embeddedUrl: null,
+  },
 } satisfies Record<string, ProductMedia>;
 
-/**
- * A still as the product page hands it to the full-screen gallery: the page's copy (1080), a sharper
- * copy to zoom into (2048) and the thumbnail (240).
- */
-export function zoomPhotoOf(item: ProductMedia): ZoomPhoto {
-  const pageCopy = item.posterUrl ?? "";
-  return {
-    id: item.id,
-    previewUrl: pageCopy,
-    url: pageCopy.replace("_1080x", "_2048x"),
-    thumbUrl: pageCopy.replace("_1080x", "_240x"),
-    width: item.width,
-    height: item.height,
-    alt: item.alt,
-  };
-}
+/** The full-screen gallery's sharper copy of a still to zoom into: 2048 px. */
+export const zoomUrl = (item: ProductMedia) => (item.posterUrl ?? "").replace("_1080x", "_2048x");
+/** The full-screen gallery's thumbnail of a still: 240 px. */
+export const thumbnailUrl = (item: ProductMedia) => (item.posterUrl ?? "").replace("_1080x", "_240x");
 
 const photos = [media.frontPhoto, media.backPhoto, media.buttonsPhoto];
 const videoAndPhotos = [media.stylingVideo, media.frontPhoto, media.backPhoto];
@@ -106,14 +127,8 @@ const fivePhotos = [media.frontPhoto, media.backPhoto, media.buttonsPhoto, media
 /** An iPhone 15's status bar and home indicator. */
 const insets = { topInset: 47, bottomInset: 34 };
 
-/**
- * What the product page passes besides the media: its stills for the full-screen gallery (videos stay
- * on the page), and the phone's safe area for the gallery's controls.
- */
-const zoomFor = (items: ProductMedia[]) => ({
-  zoomPhotos: items.filter((item) => item.kind === "image" && !!item.posterUrl).map(zoomPhotoOf),
-  ...insets,
-});
+/** What the product page passes: the product's media, and the phone's safe area for the full-screen gallery's controls. */
+const withInsets = (items: ProductMedia[]) => ({ media: items, ...insets });
 
 /** The page's square gallery at the top of an iPhone 15: the box a tapped photo grows out of. */
 export const pageGalleryBox: MediaFrame = { x: 0, y: 0, width: 390, height: 390 };
@@ -122,37 +137,37 @@ export const pageGalleryBox: MediaFrame = { x: 0, y: 0, width: 390, height: 390 
 export const cardImageUrl = `${CDN}/linen-dress-front_660x.jpg`;
 
 /** The page opened on the back photo, the second of five: the full-screen gallery's states start here. */
-const fivePhotosOpeningOnBack = { media: fivePhotos, initialIndex: 1, ...zoomFor(fivePhotos) };
+const fivePhotosOpeningOnBack = { ...withInsets(fivePhotos), initialIndex: 1 };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  photos: { media: photos, ...zoomFor(photos) },
-  // No stills for the full-screen gallery: nothing offers a zoom.
-  photosWithoutZoom: { media: photos },
-  photosOpeningOnSecond: { media: photos, initialIndex: 1, ...zoomFor(photos) },
-  onePhoto: { media: [media.frontPhoto], ...zoomFor([media.frontPhoto]) },
+  photos: withInsets(photos),
+  // A 3D model's poster alone: no still for the full-screen gallery, so nothing offers a zoom.
+  onlyA3dModel: withInsets([media.dressModel]),
+  photosOpeningOnSecond: { media: photos, initialIndex: 1, ...insets },
+  onePhoto: { media: [media.frontPhoto], ...insets },
   // The SDK opens on the first photo, or on the first video when the card's play badge was tapped.
-  videoOpeningOnPhoto: { media: videoAndPhotos, initialIndex: 1, ...zoomFor(videoAndPhotos) },
-  videoOpeningOnVideo: { media: videoAndPhotos, initialIndex: 0, ...zoomFor(videoAndPhotos) },
+  videoOpeningOnPhoto: { media: videoAndPhotos, initialIndex: 1, ...insets },
+  videoOpeningOnVideo: { media: videoAndPhotos, initialIndex: 0, ...insets },
   // The page hasn't finished opening: video players and the full-screen gallery wait.
-  videosNotStartedYet: { media: videoAndPhotos, initialIndex: 0, playVideos: false, zoomEnabled: false, ...zoomFor(videoAndPhotos) },
-  youTubeVideo: { media: [media.youTubeVideo, media.frontPhoto], initialIndex: 0, ...zoomFor([media.frontPhoto]) },
+  videosNotStartedYet: { media: videoAndPhotos, initialIndex: 0, playVideos: false, zoomEnabled: false, ...insets },
+  youTubeVideo: { media: [media.youTubeVideo, media.frontPhoto], initialIndex: 0, ...insets },
   // The product's only video is on YouTube: nothing the app can play.
   onlyYouTubeVideoOpeningOnPhoto: {
     media: [media.youTubeVideo, media.frontPhoto, media.backPhoto],
     initialIndex: 1,
-    ...zoomFor([media.frontPhoto, media.backPhoto]),
+    ...insets,
   },
   // A YouTube video first, then one the app can play.
   youTubeThenVideoOpeningOnPhoto: {
     media: [media.youTubeVideo, media.stylingVideo, media.frontPhoto],
     initialIndex: 2,
-    ...zoomFor([media.frontPhoto]),
+    ...insets,
   },
   // The card's image under the opening photo, until the photo's own arrives.
-  cardImageUnderOpeningPhoto: { media: photos, placeholderUrl: cardImageUrl, ...zoomFor(photos) },
+  cardImageUnderOpeningPhoto: { media: photos, placeholderUrl: cardImageUrl, ...insets },
   // The product's media hasn't arrived yet.
-  cardImageBeforeMedia: { media: [], placeholderUrl: cardImageUrl, ...zoomFor([]) },
+  cardImageBeforeMedia: { media: [], placeholderUrl: cardImageUrl, ...insets },
   nothingYet: { media: [] },
   photoControlsHidden: {
     media: videoAndPhotos,
@@ -160,7 +175,7 @@ export const fixtures = {
     showPlayVideosPill: false,
     showZoomButton: false,
     showDots: false,
-    ...zoomFor(videoAndPhotos),
+    ...insets,
   },
   videoControlsHidden: {
     media: videoAndPhotos,
@@ -168,7 +183,7 @@ export const fixtures = {
     showVideoCaption: false,
     showVideoControls: false,
     showDivider: false,
-    ...zoomFor(videoAndPhotos),
+    ...insets,
   },
   // The PM's own caption and button labels.
   ownLabelsOnVideo: {
@@ -180,27 +195,31 @@ export const fixtures = {
     pauseLabel: "Stop video",
     playLabel: "Start video",
     fullscreenLabel: "Full screen",
-    ...zoomFor(videoAndPhotos),
+    ...insets,
   },
-  ownLabelsOnPhoto: { media: videoAndPhotos, initialIndex: 1, playVideosLabel: "Watch", zoomLabel: "Enlarge photo", ...zoomFor(videoAndPhotos) },
+  ownLabelsOnPhoto: { media: videoAndPhotos, initialIndex: 1, playVideosLabel: "Watch", zoomLabel: "Enlarge photo", ...insets },
   // The PM's own screen-reader labels for a photo that zooms and for the dots.
   ownZoomAndDotLabels: {
     media: photos,
     tapToZoomLabel: "Zoom in",
     tapToZoomWithAltTextLabel: "Zoom in on {altText}",
     goToMediaLabel: "Show item {number}",
-    ...zoomFor(photos),
+    ...insets,
   },
   // What a bad publish could send: a word for the opening slide, and a number past the end.
-  badOpeningWord: { media: videoAndPhotos, initialIndex: "second" as unknown as TNumber, ...zoomFor(videoAndPhotos) },
-  badOpeningPastTheEnd: { media: videoAndPhotos, initialIndex: 99, ...zoomFor(videoAndPhotos) },
+  badOpeningWord: { media: videoAndPhotos, initialIndex: "second" as unknown as TNumber, ...insets },
+  badOpeningPastTheEnd: { media: videoAndPhotos, initialIndex: 99, ...insets },
 
   // The full-screen photo gallery.
   fivePhotosOpeningOnBack,
   // A photo tapped before the page has finished opening.
   zoomNotEnabledYet: { ...fivePhotosOpeningOnBack, zoomEnabled: false },
-  // The page shows a photo the gallery wasn't given.
-  photoMissingFromZoom: { media: photos, initialIndex: 1, zoomPhotos: [media.frontPhoto, media.buttonsPhoto].map(zoomPhotoOf), ...insets },
+  // The page shows a still the gallery isn't given: a 3D model's poster.
+  photoMissingFromZoom: { ...withInsets([media.frontPhoto, media.dressModel, media.buttonsPhoto]), initialIndex: 1 },
+  // A still Shopify has no photo for: on the page as an empty square, and not in the gallery.
+  stillWithoutPhoto: withInsets([media.frontPhoto, media.missingPhoto, media.buttonsPhoto]),
+  // A photo without a size in its name.
+  plainPhoto: withInsets([media.plainPhoto]),
   zoomCounterAndThumbnailsHidden: { ...fivePhotosOpeningOnBack, showZoomCounter: false, showZoomThumbnails: false },
   // The PM's own screen-reader labels.
   zoomOwnLabels: { ...fivePhotosOpeningOnBack, zoomCloseLabel: "Done", zoomPhotoLabel: "Image" },

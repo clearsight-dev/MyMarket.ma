@@ -98,6 +98,7 @@ jest.mock("@react-navigation/native", () => {
   return {
     ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
     useRoute: () => ({ key: "Live-1", name: "Live", params: { streamId: "s-1" } }),
+    useNavigation: () => ({ navigate: jest.fn() }),
     useIsFocused: () => true,
     useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(effect, [effect]),
   };
@@ -106,8 +107,8 @@ const mockCustomer = { loggedIn: true, restoring: false, sessionKind: "shopify",
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
+  useSignIn: () => ({ start: async () => undefined, signingIn: false, failed: false }),
 }));
-jest.mock("@/core/hooks/useSignIn", () => ({ useSignIn: () => ({ start: async () => undefined, signingIn: false, failed: false }) }));
 
 /** An auction show on air, as the gateway's record has it. */
 const SHOW = {

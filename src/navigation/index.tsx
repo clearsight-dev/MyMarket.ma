@@ -120,7 +120,7 @@ export const RootStack = createNativeStackNavigator({
       options: { presentation: "containedTransparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } },
     },
     /**
-     * Signing in with email and password, or on Shopify's page inside the app (`useSignIn`), over the
+     * Signing in with email and password, or on Shopify's page inside the app (sdk-shopify's `useSignIn`), over the
      * screen it opened from: presented like the variant page, for the same reason (§6.2 rule 13).
      */
     SignIn: {
@@ -134,9 +134,9 @@ export const RootStack = createNativeStackNavigator({
       options: { animation: "slide_from_bottom", gestureDirection: "vertical" },
       linking: { path: "cart" },
     },
-    // Shopify's checkout inside the app (`useStartCheckout` opens it); Order Confirmed replaces it.
+    // Shopify's checkout inside the app (`checkoutRoutes` opens it); Order Confirmed replaces it.
     Checkout,
-    // Nothing behind it but a spent checkout, so no swipe back; Android's back goes Home (`useOrderConfirmedPage`).
+    // Nothing behind it but a spent checkout, so no swipe back; Android's back goes Home (the screen's own).
     OrderConfirmed: { screen: OrderConfirmed, options: { gestureEnabled: false } },
     // Shopify's `/search?q=` arrives as `query` (`shopifyPathForApp`).
     Search: { screen: Search, linking: { path: "search" } },

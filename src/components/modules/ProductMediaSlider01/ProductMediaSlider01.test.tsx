@@ -3,7 +3,7 @@ import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-lib
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
-import { cardImageUrl, fixtures, media, pageGalleryBox, zoomPhotoOf } from "./fixtures";
+import { cardImageUrl, fixtures, media, pageGalleryBox, thumbnailUrl, zoomUrl } from "./fixtures";
 import ProductMediaSlider01 from "./index";
 
 // The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
@@ -46,7 +46,7 @@ describe("ProductMediaSlider01, photos", () => {
   });
 
   test("without photos for the full-screen gallery, nothing offers a zoom", async () => {
-    await renderTile(<ProductMediaSlider01 {...fixtures.photosWithoutZoom} />);
+    await renderTile(<ProductMediaSlider01 {...fixtures.onlyA3dModel} />);
     expect(screen.queryByRole("imagebutton")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Zoom photo" })).not.toBeOnTheScreen();
   });
@@ -367,7 +367,7 @@ describe("ProductMediaSlider01, the full-screen photo gallery", () => {
     const view = await renderTile(<ProductMediaSlider01 {...fixtures.zoomNotEnabledYet} />);
     expect(prefetch).not.toHaveBeenCalled();
     await view.rerender(<ProductMediaSlider01 {...fixtures.zoomNotEnabledYet} zoomEnabled />);
-    expect(prefetch.mock.calls.map(([url]) => url)).toEqual(fixtures.zoomNotEnabledYet.zoomPhotos.map((photo) => photo.thumbUrl));
+    expect(prefetch.mock.calls.map(([url]) => url)).toEqual(fixtures.zoomNotEnabledYet.media.map(thumbnailUrl));
     expect(gallery()).toBeNull();
   });
 
@@ -386,8 +386,31 @@ describe("ProductMediaSlider01, the full-screen photo gallery", () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.fivePhotosOpeningOnBack} />);
     await user.press(screen.getByRole("imagebutton", { name: "Tap to zoom" }));
     const front = inGallery().getByLabelText("Linen Shirt Dress, front");
-    expect(front).toHaveProp("source", { uri: zoomPhotoOf(media.frontPhoto).url });
+    expect(front).toHaveProp("source", { uri: zoomUrl(media.frontPhoto) });
     expect(front).toHaveProp("placeholder", { memoryCacheKey: media.frontPhoto.posterUrl });
+  });
+
+  test("loads a 2048 px copy to zoom into and 240 px thumbnails; a photo without a size in its name by width", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductMediaSlider01 {...fixtures.fivePhotosOpeningOnBack} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Tap to zoom" }));
+    expect(zoomUrl(media.frontPhoto)).toBe("https://cdn.shopify.com/s/files/1/0640/5373/files/linen-dress-front_2048x.jpg");
+    const [thumbnailImage] = thumbnail("Photo 2 of 5").queryAll((element) => element.type === "Image");
+    expect(thumbnailImage).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/0640/5373/files/linen-dress-back_240x.jpg" });
+    await renderTile(<ProductMediaSlider01 {...fixtures.plainPhoto} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Linen Shirt Dress, folded, tap to zoom" }));
+    const photo = inGallery().getByLabelText("Linen Shirt Dress, folded");
+    expect(photo).toHaveProp("source", { uri: `${media.plainPhoto.posterUrl}&width=2048` });
+    expect(photo).toHaveProp("placeholder", { memoryCacheKey: media.plainPhoto.posterUrl });
+  });
+
+  test("a still Shopify has no photo for isn't in it", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductMediaSlider01 {...fixtures.stillWithoutPhoto} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Linen Shirt Dress, front, tap to zoom" }));
+    expect(inGallery().getByText("1 / 2")).toBeOnTheScreen();
+    expect(thumbnail("Photo 2 of 2")).not.toBeSelected();
+    expect(inGallery().getByLabelText("Mother-of-pearl buttons")).toBeOnTheScreen();
   });
 
   test("takes no taps while the photo flies in; once it lands, Close closes", async () => {

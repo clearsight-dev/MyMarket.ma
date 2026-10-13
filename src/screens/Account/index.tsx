@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { formatMoney, useCart, useCustomer, useStoreCredit } from "@tiledev/sdk-shopify";
-import { useCallback, useState } from "react";
+import { useCart, useCustomer, useSignIn, useStoreCredit } from "@tiledev/sdk-shopify";
+import { useCallback } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -26,8 +26,6 @@ import {
 import { APP_VERSION, BRAND, REF_NUMBER } from "@/config";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
-import { useEditProfile } from "@/core/hooks/useEditProfile";
-import { useSignIn } from "@/core/hooks/useSignIn";
 import { openWebPage } from "@/core/storeLinks";
 import { usePushNotifications } from "@/core/notifications";
 
@@ -64,10 +62,11 @@ const openLink = openWebPage;
 /**
  * Account: who is signed in (or Sign In), the account, settings and link rows, and Logout.
  *
- * Signing in is sdk-shopify's (`useCustomer`). The app offers one sign-in at a time, chosen in the
- * Live Layer (`settings.auth.method`): Shopify's web sign-in for shoppers, as in production, in the
- * system sheet or, by `settings.auth.signInSurface`, inside the app; or email and password while a
- * build is in App Store review.
+ * Signing in is sdk-shopify's (`useCustomer`, `useSignIn`). The app offers one sign-in at a time, chosen
+ * in the Live Layer (`settings.auth.method`): Shopify's web sign-in for shoppers, as in production, in
+ * the system sheet or, by `settings.auth.signInSurface`, inside the app; or email and password while a
+ * build is in App Store review. The Edit Profile sheet in `AccountProfile01` saves through
+ * `updateProfile`, whose "Profile updated" is the SDK's alert (`auth.profileUpdated`).
  */
 export default function Account() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -78,20 +77,7 @@ export default function Account() {
   const credit = useStoreCredit();
   // The Notifications row's pill: push on or off on this phone, none until known (and never on web).
   const push = usePushNotifications();
-  // The Edit Profile sheet inside AccountProfile01: the profile it starts from, and the save.
-  const editProfile = useEditProfile();
-  const signIn = useSignIn();
-
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  async function logOut() {
-    setLoggingOut(true);
-    try {
-      await customer.logout();
-    } finally {
-      setLoggingOut(false);
-    }
-  }
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
 
@@ -123,8 +109,6 @@ export default function Account() {
     }, [loggedIn, refresh, refreshCredit]),
   );
 
-  const name =
-    [customer.customer?.firstName, customer.customer?.lastName].filter(Boolean).join(" ") || customer.customer?.email || null;
   const status = customer.restoring ? "restoring" : customer.loggedIn ? "signedIn" : "signedOut";
 
   return (
@@ -141,18 +125,18 @@ export default function Account() {
           llPath="account.tile2"
           {...profile}
           status={status}
-          name={name}
+          customer={customer.customer}
           busy={signIn.signingIn}
           error={signIn.failed}
           onPressSignIn={signIn.start}
-          {...editProfile}
+          onSaveProfile={customer.updateProfile}
         />
         <MenuHeader01 llPath="account.tile7" {...accountHeading} />
         <CustomerAccountDetails01
           llPath="account.tile8"
           {...accountDetails}
-          // Shopify's balance, so only for a Shopify sign-in; none while signed out.
-          storeCreditValue={credit.available && credit.balance ? formatMoney(credit.balance) : null}
+          // The balance the app's source can read for this shopper; none while signed out.
+          storeCredit={credit.balance}
           onPressRow={(row) => nav.navigate(ROUTES[row])}
         />
         <MenuHeader01 llPath="account.tile9" {...settingsHeading} />
@@ -173,8 +157,7 @@ export default function Account() {
           llPath="account.tile17"
           {...logoutButton}
           signedIn={customer.loggedIn}
-          loggingOut={loggingOut}
-          onConfirmLogout={() => void logOut()}
+          onConfirmLogout={customer.logout}
         />
         <AppVersion01 llPath="account.tile18" {...version} version={APP_VERSION} refNumber={REF_NUMBER} />
       </ScrollView>

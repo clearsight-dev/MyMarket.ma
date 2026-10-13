@@ -23,6 +23,7 @@ import {
   productShareUrl,
   shopify,
   useCart,
+  useQuickAdd,
   useWishlist,
   type CartLineAttribute,
   type Product,
@@ -36,7 +37,8 @@ import { useReplayPlayer } from "@/core/replayPlayer";
 import { isAuctioned } from "@/core/utils/auction";
 import { CARD_IMAGE } from "@/core/utils/images";
 import { captureWarning } from "@/core/utils/log";
-import { useQuickAdd, type ShowCredit } from "./useQuickAdd";
+import { useAnalytics } from "@/core/providers";
+import { quickAddRoutes, type ShowCredit } from "@/navigation/variantPage";
 
 /** Recordings per read: the gateway's own page size, as the Live tab. */
 const PAGE_SIZE = 20;
@@ -417,7 +419,8 @@ export function useReplayPage() {
         : {},
     [showId, streamingId],
   );
-  const quickAdd = useQuickAdd(credit);
+  const analytics = useAnalytics();
+  const quickAdd = useQuickAdd(quickAddRoutes(nav, { credit, track: analytics.track }));
   const openVariantPage = useCallback(
     (product: Product) => {
       if (!credit.lineAttributes) return;
@@ -585,7 +588,7 @@ export function useReplayPage() {
       auctionProductIds,
       onPressProduct: pickFromSheet,
       onToggleFavorite: (product: Product) => void wishlist.toggle(product),
-      onQuickAdd: quickAdd.onQuickAdd,
+      onQuickAdd: quickAdd.add,
       addingProductIds: quickAdd.addingProductIds,
     },
     missing: {

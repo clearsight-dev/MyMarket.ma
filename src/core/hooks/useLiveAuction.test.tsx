@@ -14,6 +14,7 @@ jest.mock("@react-navigation/native", () => {
   return {
     ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
     useRoute: () => ({ key: "Live-1", name: "Live", params: { streamId: "s-1" } }),
+    useNavigation: () => ({ navigate: jest.fn() }),
     useIsFocused: () => mockFocused,
     // On a screen that is on show, a focus effect runs as an effect does.
     useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(effect, [effect]),
@@ -32,9 +33,9 @@ const SIGNED_OUT = { loggedIn: false, restoring: false, sessionKind: null, custo
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
+  useSignIn: () => mockSignIn,
 }));
 const mockSignIn = { start: jest.fn(async () => undefined), signingIn: false, failed: false };
-jest.mock("@/core/hooks/useSignIn", () => ({ useSignIn: () => mockSignIn }));
 
 // The SDK's own bid gate (everything in front of a bid, the amount shown, the sign-in and back), on the
 // auction ledger these tests set: the rules accepted or not, the unpaid shows.

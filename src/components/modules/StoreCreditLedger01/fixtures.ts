@@ -1,38 +1,50 @@
+import type { Money, StoreCreditEntry, StoreCreditEntryKind } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import type { StoreCreditLedger01Props, StoreCreditLedgerEntry, StoreCreditLedgerKind } from "./index";
+import type { StoreCreditLedger01Props } from "./index";
+
+/** sdk-shopify's money, as `useStoreCreditHistory` hands it over. */
+export const usd = (amount: string): Money => ({ amount, currencyCode: "USD" });
+
+/**
+ * A time on a day in the phone's time zone (`month` 1–12), written as the history sends it (ISO 8601,
+ * UTC): the tile shows it as that day, under that month, wherever the test runs.
+ */
+export const onDay = (year: number, month: number, day: number) => new Date(year, month - 1, day, 15, 4).toISOString();
+
+/** One line of history as sdk-shopify's `useStoreCreditHistory().entries` hands it over. */
+export function entry(
+  id: string,
+  kind: StoreCreditEntryKind,
+  isCredit: boolean,
+  amount: Money,
+  createdAt: string,
+  more: Partial<StoreCreditEntry> = {},
+): StoreCreditEntry {
+  return { id, kind, isCredit, amount, createdAt, expiresAt: null, note: null, orderName: null, ...more };
+}
 
 /** Lines as the screen passes them, newest first: two in October, two in September. */
 export const lines = {
-  bonus: { id: "l4", kind: "signupBonus", isCredit: true, amount: "$5.00", date: "Oct 5", month: "October 2026" },
-  spent: { id: "l3", kind: "spent", isCredit: false, amount: "$3.00", date: "Oct 2", month: "October 2026", orderName: "#1043" },
-  liveShow: { id: "l2", kind: "liveShowReward", isCredit: true, amount: "$2.50", date: "Sep 28", month: "September 2026" },
-  expired: { id: "l1", kind: "expired", isCredit: false, amount: "$1.00", date: "Sep 1", month: "September 2026" },
-} satisfies Record<string, StoreCreditLedgerEntry>;
+  bonus: entry("l4", "signupBonus", true, usd("5.00"), onDay(2026, 10, 5)),
+  spent: entry("l3", "spent", false, usd("3.00"), onDay(2026, 10, 2), { orderName: "#1043" }),
+  liveShow: entry("l2", "liveShowReward", true, usd("2.50"), onDay(2026, 9, 28)),
+  expired: entry("l1", "expired", false, usd("1.00"), onDay(2026, 9, 1)),
+} satisfies Record<string, StoreCreditEntry>;
 
-const fourLines: StoreCreditLedgerEntry[] = [lines.bonus, lines.spent, lines.liveShow, lines.expired];
+const fourLines: StoreCreditEntry[] = [lines.bonus, lines.spent, lines.liveShow, lines.expired];
 
 /** One line of every kind, in one month. */
-const KINDS: StoreCreditLedgerKind[] = [
+const KINDS: StoreCreditEntryKind[] = [
   "signupBonus", "liveShowReward", "orderReward", "addedByStore", "removedByStore", "spent", "refunded", "expired", "added", "removed",
 ];
-export const everyKind: StoreCreditLedgerEntry[] = KINDS.map((kind, index) => ({
-  id: `kind-${kind}`,
-  kind,
-  isCredit: !["removedByStore", "spent", "expired", "removed"].includes(kind),
-  amount: `$${index + 1}.00`,
-  date: "Oct 1",
-  month: "October 2026",
-}));
+export const everyKind: StoreCreditEntry[] = KINDS.map((kind, index) =>
+  entry(`kind-${kind}`, kind, !["removedByStore", "spent", "expired", "removed"].includes(kind), usd(`${index + 1}.00`), onDay(2026, 10, 1)),
+);
 
 /** Enough lines to fill more than a screen: the next page loads near the end. */
-export const manyLines: StoreCreditLedgerEntry[] = Array.from({ length: 30 }, (_, index): StoreCreditLedgerEntry => ({
-  id: `many-${index}`,
-  kind: "orderReward",
-  isCredit: true,
-  amount: "$1.00",
-  date: "Aug 1",
-  month: "August 2026",
-}));
+export const manyLines: StoreCreditEntry[] = Array.from({ length: 30 }, (_, index) =>
+  entry(`many-${index}`, "orderReward", true, usd("1.00"), onDay(2026, 8, 1)),
+);
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -43,10 +55,22 @@ export const fixtures = {
   // A kind this tile doesn't know reads by which way it went, and a line with no date or amount leaves them out.
   partlyEmpty: {
     entries: [
-      { id: "new-kind-in", kind: "cashback" as StoreCreditLedgerKind, isCredit: true, amount: "$4.00", date: "Oct 3", month: "October 2026" },
-      { id: "new-kind-out", kind: "fee" as StoreCreditLedgerKind, isCredit: false, amount: "", date: "", month: "October 2026" },
+      entry("new-kind-in", "cashback" as StoreCreditEntryKind, true, usd("4.00"), onDay(2026, 10, 3)),
+      // An amount and a time the history didn't send (missing fields).
+      entry("new-kind-out", "fee" as StoreCreditEntryKind, false, null as unknown as Money, ""),
     ],
   },
+  // Times that can't be read: no day and no month heading, never "Invalid Date"; money that isn't money
+  // is left out; an entry that isn't one is skipped.
+  unreadable: {
+    entries: [
+      entry("bad-date", "signupBonus", true, usd("5.00"), "the day before yesterday"),
+      entry("bad-amount", "spent", false, { amount: "some", currencyCode: "USD" }, onDay(2026, 10, 2)),
+      null as unknown as StoreCreditEntry,
+    ],
+  },
+  // Money written the shop's way, grouped as it groups it.
+  bigAmount: { entries: [entry("big", "addedByStore", true, usd("1500"), onDay(2026, 10, 5))] },
   relabelled: {
     entries: fourLines,
     signupBonusLabel: "Thanks for joining",

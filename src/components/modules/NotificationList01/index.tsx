@@ -1,28 +1,21 @@
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
+import type { SentNotification } from "@tiledev/sdk-tile-notification";
 import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** One notification the store sent, ready to draw. */
-export interface NotificationListItem {
-  /** The row's key. */
-  id: string;
-  title: string | null;
-  body: string | null;
-  /** When it was sent, as an ISO 8601 date: drawn as how long ago ("18 hours ago"). */
-  sentAt: string;
-  imageUrl?: string | null;
-  /** The notification links somewhere the app can open. Only then is its row a button. */
-  canOpen?: boolean;
-}
-
 export interface NotificationList01Props {
   llPath?: string;
   /** The screen is showing its empty state instead. Nothing renders. */
   hidden?: boolean;
-  items?: TList<NotificationListItem>;
+  /**
+   * sdk-tile-notification's `SentNotification`s, newest first (`useNotificationHistory().notifications`).
+   * Each row draws its `imageUrl`, `title`, `body` and how long ago it was sent (`sentAt`; a date that
+   * can't be read: no time). One with neither a title nor a body, or without an id, isn't drawn.
+   */
+  notifications?: TList<SentNotification>;
   /** The first load: a spinner in the middle until there are rows. */
   loading?: boolean;
   /** Loading failed: with no rows to show, says so and offers Retry. */
@@ -32,8 +25,13 @@ export interface NotificationList01Props {
   /** Pull to refresh. Without it, the list can't be pulled. */
   onRefresh?: () => void;
   onRetry?: () => void;
-  /** A row that can open was tapped. */
-  onPressItem?: (id: string) => void;
+  /**
+   * Whether a notification opens somewhere in the app (the screen reads its `link`). Only then is its
+   * row a button. Without it, no row opens.
+   */
+  canOpen?: (notification: SentNotification) => boolean;
+  /** A row that can open was tapped: that notification, as it was given. */
+  onOpen?: (notification: SentNotification) => void;
   /** The screen's bottom safe-area inset. The list leaves it, and 16 more, under the last row. */
   bottomInset?: number;
 
@@ -143,6 +141,24 @@ function timeAgo(sentAt: unknown, nowMs: number, labels: TimeAgoLabels): string 
   return days === 1 ? labels.oneDayAgoLabel : withCount(labels.daysAgoLabel, days);
 }
 
+/** Words the SDK sent, or nothing for a value that isn't words. */
+const wordsOrNothing = (value: unknown) => (typeof value === "string" ? value : "");
+
+/**
+ * Each notification that can be drawn: one that isn't a notification, has no id to key its row, or has
+ * neither a title nor a body to read, isn't drawn.
+ */
+function drawableNotifications(notifications: TList<SentNotification> | null | undefined): SentNotification[] {
+  return (Array.isArray(notifications) ? notifications : []).filter(
+    (notification): notification is SentNotification =>
+      !!notification &&
+      typeof notification === "object" &&
+      typeof notification.id === "string" &&
+      notification.id !== "" &&
+      (!!wordsOrNothing(notification.title) || !!wordsOrNothing(notification.body)),
+  );
+}
+
 interface RowLook {
   showImages: boolean;
   bodyLines: number;
@@ -158,21 +174,26 @@ interface RowLook {
 }
 
 interface RowProps {
-  item: NotificationListItem;
+  item: SentNotification;
   /** Already worked out: "18 hours ago". */
   time: string;
+  /** The notification opens somewhere (`canOpen` said so): the row is a button. */
+  opens: boolean;
   showSeparator: boolean;
   look: RowLook;
-  onPress: (id: string) => void;
+  onPress: (notification: SentNotification) => void;
 }
 
 /**
  * Production's notification row: the image, then the title, the text and how long ago. A screen
  * reader reads the row as one element. Only a notification that can open is a button.
  */
-const Row = memo(function Row({ item, time, showSeparator, look, onPress }: RowProps) {
+const Row = memo(function Row({ item, time, opens, showSeparator, look, onPress }: RowProps) {
   const { text, fontScaling } = useTheme();
-  const spoken = [item.title, item.body, time].filter(Boolean).join(", ");
+  const title = wordsOrNothing(item.title);
+  const body = wordsOrNothing(item.body);
+  const imageUrl = wordsOrNothing(item.imageUrl);
+  const spoken = [title, body, time].filter(Boolean).join(", ");
   const content = (
     <View
       style={[
@@ -181,21 +202,21 @@ const Row = memo(function Row({ item, time, showSeparator, look, onPress }: RowP
         { borderBottomWidth: showSeparator ? StyleSheet.hairlineWidth : 0, borderBottomColor: look.colors.separator },
       ]}
     >
-      {look.showImages && item.imageUrl ? (
+      {look.showImages && imageUrl ? (
         <Image
-          source={{ uri: item.imageUrl }}
+          source={{ uri: imageUrl }}
           style={{ width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground }}
           resizeMode="cover"
           transition={0}
         />
       ) : null}
       <View style={styles.words}>
-        {item.title ? (
-          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.title }, text("body", { size: 14, weight: "600" }, look.titleTypography)]}>{item.title}</Text>
+        {title ? (
+          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.title }, text("body", { size: 14, weight: "600" }, look.titleTypography)]}>{title}</Text>
         ) : null}
-        {item.body ? (
+        {body ? (
           <Text allowFontScaling={fontScaling} numberOfLines={look.bodyLines} style={[{ color: look.colors.body }, text("body", { size: 12.25 }, look.bodyTypography)]}>
-            {item.body}
+            {body}
           </Text>
         ) : null}
         {time ? <Text allowFontScaling={fontScaling} style={[{ color: look.colors.time }, text("body", { size: 10.5 })]}>{time}</Text> : null}
@@ -203,7 +224,7 @@ const Row = memo(function Row({ item, time, showSeparator, look, onPress }: RowP
     </View>
   );
 
-  if (item.canOpen !== true) {
+  if (!opens) {
     return (
       <View accessible accessibilityLabel={spoken} style={look.outerSpacing}>
         {content}
@@ -214,7 +235,7 @@ const Row = memo(function Row({ item, time, showSeparator, look, onPress }: RowP
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={spoken}
-      onPress={() => onPress(item.id)}
+      onPress={() => onPress(item)}
       style={({ pressed }) => [look.outerSpacing, pressed && styles.pressed]}
     >
       {content}
@@ -225,17 +246,20 @@ const Row = memo(function Row({ item, time, showSeparator, look, onPress }: RowP
 /**
  * The notifications the store has sent, newest first as the screen passes them: a FlashList, the
  * screen's scroller, with its first-load spinner, its error with Retry, and pull-to-refresh. When
- * there's nothing to show, the screen hides it (`hidden`) and shows its empty state instead.
+ * there's nothing to show, the screen hides it (`hidden`) and shows its empty state instead. It takes
+ * sdk-tile-notification's `SentNotification`s as they are; the screen says which ones open (`canOpen`)
+ * and opens them (2026-10-13, "Way 1").
  */
 export default function NotificationList01({
   hidden = false,
-  items = [],
+  notifications,
   loading = false,
   error = false,
   refreshing = false,
   onRefresh,
   onRetry,
-  onPressItem,
+  canOpen,
+  onOpen,
   bottomInset = 0,
   errorLabel,
   retryLabel,
@@ -263,7 +287,7 @@ export default function NotificationList01({
 }: NotificationList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // A notification with neither a title nor a text has nothing to read, so it isn't drawn.
-  const shownItems = useMemo(() => items.filter((item) => !!item.title || !!item.body), [items]);
+  const shownItems = useMemo(() => drawableNotifications(notifications), [notifications]);
   const errorWords = textOr(errorLabel, DEFAULTS.errorLabel);
   const errorShown = !hidden && error && !loading && shownItems.length === 0;
 
@@ -306,9 +330,9 @@ export default function NotificationList01({
   }, [showImages, bodyLines, imageSize, imageRadius, spacing, titleTypography, bodyTypography, getThemeValue, titleColor, bodyColor, timeColor, separatorColor]);
 
   // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
-  const latestOnPressItem = useRef(onPressItem);
-  latestOnPressItem.current = onPressItem;
-  const pressItem = useCallback((id: string) => latestOnPressItem.current?.(id), []);
+  const latestOnOpen = useRef(onOpen);
+  latestOnOpen.current = onOpen;
+  const open = useCallback((notification: SentNotification) => latestOnOpen.current?.(notification), []);
 
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
@@ -334,8 +358,16 @@ export default function NotificationList01({
   };
   const lastIndex = shownItems.length - 1;
   // Separators go between rows, so the last row has none.
-  const renderItem: ListRenderItem<NotificationListItem> = ({ item, index }) => (
-    <Row item={item} time={timeAgo(item.sentAt, nowMs, timeLabels)} showSeparator={showSeparators && index < lastIndex} look={look} onPress={pressItem} />
+  const renderItem: ListRenderItem<SentNotification> = ({ item, index }) => (
+    <Row
+      item={item}
+      time={timeAgo(item.sentAt, nowMs, timeLabels)}
+      // Only a notification the screen says opens is a button; without `canOpen`, none is.
+      opens={typeof canOpen === "function" && canOpen(item) === true}
+      showSeparator={showSeparators && index < lastIndex}
+      look={look}
+      onPress={open}
+    />
   );
   const retryWords = textOr(retryLabel, DEFAULTS.retryLabel);
 

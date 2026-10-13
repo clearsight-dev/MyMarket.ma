@@ -1,13 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
+import type { OrderProgress, OrderSummary } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { DEFAULTS } from "./shared";
 import { ShopifyOrderPage } from "./ShopifyOrderPage";
-
-/** Where an order stands. The same four words as the order history's rows. */
-export type OrderProgress = "confirmed" | "partiallyFulfilled" | "fulfilled" | "cancelled";
 
 export interface OrderStatus01Props {
   llPath?: string;
@@ -16,16 +14,20 @@ export interface OrderStatus01Props {
   /** The order couldn't be read: the card says so and offers Retry, instead of its contents. */
   error?: boolean;
   onRetry?: () => void;
-  /** Where the order stands. One the tile doesn't know reads as confirmed, as in production. */
-  progress?: OrderProgress;
-  /** When the order was placed, already formatted: "Jul 23, 2026". Empty: left out. */
-  date?: string;
-  /** When it was cancelled, already formatted: `{date}` in the cancelled caption. Without it, that caption is left out. */
-  cancelledDate?: string;
-  /** Shopify's page for the order (tracking, returns and the rest). "View on Shopify" shows only with it. */
-  statusPageUrl?: string | null;
-  /** The order's name as the shopper knows it, "#1043": the card's heading. Empty: no heading. */
-  orderName?: string;
+  /**
+   * The order, from sdk-shopify's `useOrder().order` (an `OrderDetails`; any `OrderSummary` will do):
+   * - `name`, "#1043": the card's heading. Empty: no heading.
+   * - `processedAt`: the day it was placed, shown "Jul 23, 2026" in the phone's time zone. Empty or
+   *   unreadable: left out.
+   * - `progress`: where it stands. One the tile doesn't know reads as confirmed, as in production.
+   * - `cancelledAt`: the day it was cancelled, `{date}` in the cancelled caption. Without it, that caption
+   *   is left out.
+   * - `statusPageUrl`: Shopify's page for the order (tracking, returns and the rest). "View on Shopify"
+   *   shows only with it.
+   *
+   * None yet (null): confirmed, with no name, date or link.
+   */
+  order?: Pick<OrderSummary, "name" | "processedAt" | "progress" | "cancelledAt" | "statusPageUrl"> | null;
 
   /** The card's heading. `{name}` becomes the order's name. */
   orderNameLabel?: TText;
@@ -120,23 +122,30 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
+/** Production's short date, "Jul 23, 2026", in the phone's time zone. */
+const SHORT_DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+/** A time from the order (ISO 8601) as its day, "Jul 23, 2026"; empty for one that can't be read. */
+function shortDate(time: unknown): string {
+  if (typeof time !== "string" || !time) return "";
+  const date = new Date(time);
+  return Number.isNaN(date.getTime()) ? "" : SHORT_DATE.format(date);
+}
+
 /**
  * The order page's summary heading (redesigned 2026-10-05, Head of Engineering): the order's name and
  * the day it was placed, its status in a badge with a tick (a cross in the destructive colour once
  * cancelled), then, under a line, what the status means. "View on Shopify" opens Shopify's page for
  * the order, for tracking, returns and the rest, inside the app (a new tab on web). The card also
  * holds the order page's first load and its error with Retry, so the screen draws no spinner or error
- * of its own.
+ * of its own. The screen passes sdk-shopify's order as it is; the tile writes its dates (2026-10-13,
+ * "Way 1").
  */
 export default function OrderStatus01({
   loading = false,
   error = false,
   onRetry,
-  progress = "confirmed",
-  date,
-  cancelledDate,
-  statusPageUrl,
-  orderName,
+  order,
   orderNameLabel,
   placedLabel,
   confirmedLabel,
@@ -181,6 +190,13 @@ export default function OrderStatus01({
 }: OrderStatus01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const [pageOpen, setPageOpen] = useState(false);
+  // The order's facts as the card shows them. A value that isn't the right shape is left out.
+  const placedOrder = order && typeof order === "object" ? order : null;
+  const progress: OrderProgress = placedOrder?.progress ?? "confirmed";
+  const date = shortDate(placedOrder?.processedAt);
+  const cancelledDate = shortDate(placedOrder?.cancelledAt);
+  const statusPageUrl: unknown = placedOrder?.statusPageUrl;
+  const orderName: unknown = placedOrder?.name;
   const errorWords = textOr(errorText, DEFAULTS.errorText);
   const errorShown = error && !loading;
   const pageUrl = typeof statusPageUrl === "string" && statusPageUrl ? statusPageUrl : null;
@@ -261,10 +277,10 @@ export default function OrderStatus01({
     fulfilled: textOr(fulfilledCaption, DEFAULTS.fulfilledCaption),
     // Without the day it was cancelled, a caption that names it would read "cancelled on ." and is
     // left out.
-    cancelled: cancelledWords.includes("{date}") && !cancelledDate ? "" : cancelledWords.split("{date}").join(cancelledDate ?? ""),
+    cancelled: cancelledWords.includes("{date}") && !cancelledDate ? "" : cancelledWords.split("{date}").join(cancelledDate),
   }[shown];
   const dateShown = showDate !== false && !!date;
-  const placed = dateShown ? textOr(placedLabel, DEFAULTS.placedLabel).split("{date}").join(date ?? "") : "";
+  const placed = dateShown ? textOr(placedLabel, DEFAULTS.placedLabel).split("{date}").join(date) : "";
   const name = typeof orderName === "string" ? orderName.trim() : "";
   const heading = showOrderName !== false && name ? textOr(orderNameLabel, DEFAULTS.orderNameLabel).split("{name}").join(name) : "";
 

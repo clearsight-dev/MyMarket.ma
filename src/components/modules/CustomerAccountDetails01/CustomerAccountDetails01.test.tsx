@@ -31,6 +31,22 @@ describe("CustomerAccountDetails01", () => {
     expect(screen.queryByText(/\$/)).not.toBeOnTheScreen();
   });
 
+  test("zero is a balance: the pill says $0.00", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.zeroBalance} />);
+    expect(screen.getByRole("button", { name: "Store Credit, $0.00" })).toBeOnTheScreen();
+  });
+
+  test("the balance is written the shop's way, grouped as it groups it", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.bigBalance} />);
+    expect(screen.getByText("$1,500.00")).toBeOnTheScreen();
+  });
+
+  test("a balance that isn't money shows no pill, rather than junk", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.notMoney} />);
+    expect(screen.getByRole("button", { name: "Store Credit" })).toBeOnTheScreen();
+    expect(screen.queryByText(/lots|NaN|\$/)).not.toBeOnTheScreen();
+  });
+
   test("the PM can hide the balance", async () => {
     await renderTile(<CustomerAccountDetails01 {...fixtures.balanceHidden} />);
     expect(screen.getByRole("button", { name: "Store Credit" })).toBeOnTheScreen();

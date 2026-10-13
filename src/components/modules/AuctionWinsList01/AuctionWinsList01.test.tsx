@@ -5,7 +5,7 @@ import { AccessibilityInfo, type RefreshControlProps } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { fixtures, wins } from "./fixtures";
 import AuctionWinsList01 from "./index";
 
 const { colors } = THEME;
@@ -92,14 +92,33 @@ describe("AuctionWinsList01", () => {
     expect(row(MUG)).toHaveTextContent("Holiday MugPrice:FREE");
   });
 
-  test("a tap on an item asks the screen to open it", async () => {
-    const onPressItem = jest.fn();
+  test("a tap on an item asks the screen to open it, with the SDK's row as it was given", async () => {
+    const onPressRow = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<AuctionWinsList01 {...fixtures.won} onPressItem={onPressItem} />);
+    await renderTile(<AuctionWinsList01 {...fixtures.won} onPressRow={onPressRow} />);
     await user.press(row(SANTA));
     await user.press(row(EARRINGS));
-    expect(onPressItem).toHaveBeenNthCalledWith(1, "win-1");
-    expect(onPressItem).toHaveBeenNthCalledWith(2, "win-3");
+    expect(onPressRow).toHaveBeenNthCalledWith(1, wins.santa);
+    expect(onPressRow).toHaveBeenNthCalledWith(2, wins.earrings);
+  });
+
+  test("writes each bid and usual price in the win's own currency, and in dollars when the product names none", async () => {
+    await renderTile(<AuctionWinsList01 {...fixtures.otherCurrencies} />);
+    expect(row("Silk Scarf, Rose, Your Bid: €1,500.00")).toHaveTextContent("Silk ScarfRoseYour Bid: €1,500.00");
+    expect(row("Wool Beret, Won in a giveaway, FREE")).toHaveTextContent("Wool BeretPrice:£1,234.50FREE");
+    expect(row("Linen Tote, Your Bid: $8.50")).toBeOnTheScreen();
+  });
+
+  test("a bad feed still draws: a win with no id or product is skipped, and a bid or usual price that isn't a number is left out", async () => {
+    await renderTile(<AuctionWinsList01 {...fixtures.badRows} />);
+    expect(screen.getAllByRole("button").map((drawn) => drawn.props.accessibilityLabel)).toEqual([
+      "Vintage Santa Figurine, Large",
+      EARRINGS,
+      CANDLE,
+    ]);
+    expect(row("Vintage Santa Figurine, Large")).toHaveTextContent("Vintage Santa FigurineLarge");
+    expect(row(EARRINGS)).toHaveTextContent("Pearl Drop EarringsGoldPrice:FREE");
+    expect(screen.queryByText(/NaN|Your Bid: $/)).not.toBeOnTheScreen();
   });
 
   test("on the first load, a named spinner in the middle, and no banner or rows", async () => {

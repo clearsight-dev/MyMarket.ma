@@ -19,6 +19,7 @@ import {
   LiveLayerProvider,
   ThemeProvider,
   ToastHost,
+  useLL,
   useShopifyAlerts,
 } from "@/core/providers";
 import type { ReactNode } from "react";
@@ -149,6 +150,12 @@ const STORE_CREDIT = { source: "tile", tileCreditBaseUrl: "https://tile-credit.a
  */
 const SHOPIFY_CONFIG = { ...SHOPIFY, imageTransforms: { wishlist: CARD_IMAGE, waitlist: CARD_IMAGE } };
 
+/** The Settings panel's "Products Loaded Per Page" (`app.storefront.productsPerPage`, 6–24). */
+const PRODUCTS_PER_PAGE_PATH = ["app", "storefront", "productsPerPage"] as const;
+
+/** The shopper's products per row, where production's app kept it (the same `prefs.*` form as Dynamic Font Size's key). */
+const GRID_COLUMNS_KEY = "prefs.productGridColumns";
+
 /**
  * ShopifyProvider with its alert copy, cart rules and sign-in method read from the Live Layer, and
  * every SDK event raised as a toast. A wrapper because those hooks must run inside LiveLayerProvider.
@@ -159,6 +166,9 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   const { messages, cartPolicy, onEvent } = useShopifyAlerts();
   const auth = useShopifyAuth();
   const linkTags = useLinkTagOptions();
+  // Every collection's page size (sdk-shopify's `useCollectionPage`); a value that isn't a number keeps the SDK's 12.
+  const perPage = Number(useLL<number | string>(PRODUCTS_PER_PAGE_PATH));
+  const productsPerPage = Number.isFinite(perPage) ? Math.min(24, Math.max(6, Math.round(perPage))) : undefined;
   // Reads the hold duration now, so the first add-to-cart doesn't wait for it.
   useEffect(() => cartHold.prime(), []);
   return (
@@ -184,6 +194,8 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       attribution={ATTRIBUTION}
       // A link's ref and utm_ tags on the cart, for order attribution (sdk-shopify 0.11.0; src/core/storeLinks.ts).
       linkTags={linkTags}
+      productsPerPage={productsPerPage}
+      gridColumnsStorageKey={GRID_COLUMNS_KEY}
     >
       {children}
     </ShopifyProvider>

@@ -1,10 +1,9 @@
-import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { lotStateFor, useAuctionBidGate, useLiveSession, useLiveShow, type BidResult } from "@tiledev/sdk-apptile-live-selling";
-import { formatMoney, useCustomer, type Product } from "@tiledev/sdk-shopify";
+import { formatMoney, useCustomer, useSignIn, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LiveAuctionLot, LiveAuctionRound, LiveAuctionWinner, LiveBidRefusal, LiveBidStep } from "@/components/modules";
 import { APP_NAME } from "@/config";
-import { useSignIn } from "@/core/hooks/useSignIn";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
 
@@ -43,7 +42,7 @@ const moneyIn = (currencyCode: string) => (amount: number) => formatMoney({ amou
  *   unpaid from another show, the rules accepted once per phone, a variant chosen once a round; since
  *   "SDK move 8" also the rules below). Nothing here repeats them.
  * - **The bid gate's sheets are the bid bar's** (decided, Head of Engineering): `step` tells
- *   `LiveBidBar01` which one to show. Signing in is the app's own (`useSignIn`: Shopify's sheet or the
+ *   `LiveBidBar01` which one to show. Signing in is sdk-shopify's `useSignIn` (Shopify's sheet or the
  *   Sign In page), as bidding needs a Shopify sign-in (the win is written to the customer).
  * - **Back to the bid after signing in** (decided, Head of Engineering; the gate's `startSignIn`): the
  *   bid waits; once the shopper is a bidder, and if bidding on that lot is still open, it goes through
@@ -78,7 +77,8 @@ export function useLiveAuction({ openItemsYouWon }: LiveAuctionScreen) {
   const session = useLiveSession<Product>();
   const { placeBid, dismissAuctionWin } = session.actions;
   const customer = useCustomer();
-  const signIn = useSignIn();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
   const { auction } = session;
 
   // ─── Which show ────────────────────────────────────────────────────────────────────────────────

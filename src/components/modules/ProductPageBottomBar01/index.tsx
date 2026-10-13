@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { formatMoney, sizedImageUrl, type Money, type PurchaseMode } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TNumber, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useState } from "react";
@@ -19,21 +20,26 @@ export interface ProductPageBottomBar01Props {
    */
   layout?: TEnum<"oneButton" | "twoButtons">;
   /**
-   * `buy`: price + Add to Cart. `inCart`: the shopper's cart already holds every unit, so the price
-   * stays and the button opens the cart. `outOfStock`: the chosen combination can't be bought, so the
-   * price goes and the waitlist offer takes its place. `reserved`: every unit is in other shoppers'
-   * carts (Cart Hold); one button: the same as `outOfStock`. `auction`: the block without a waitlist.
-   * `preorder`: the size is sold out but the store takes pre-orders for it (a selling plan), so the
-   * price stays and the button is Preauthorize Now (`onPreorder`), with no stock limit on + either.
+   * What the bar offers for the chosen size: sdk-shopify's `PurchaseMode` (`useProductPage().purchase.mode`).
+   * `buy`: price + Add to Cart. `allInCart`: the shopper's cart already holds every unit, so the price
+   * stays and the button opens the cart. `soldOut`: the chosen combination can't be bought, so the
+   * price goes and the waitlist offer takes its place. `heldInOtherCarts`: every unit is in other
+   * shoppers' carts (Cart Hold); one button: the same as `soldOut`. `blocked` (an auction): the block
+   * without a waitlist. `preorder`: the size is sold out but the store takes pre-orders for it (a selling
+   * plan), so the price stays and the button is Preauthorize Now (`onPreorder`), with no stock limit on + either.
    */
-  mode?: "buy" | "inCart" | "outOfStock" | "reserved" | "auction" | "preorder";
-  /** How many of the size the cart holds (pre-order: on its plan): the `inCart` note, and the stepper's number. */
+  mode?: PurchaseMode;
+  /** How many of the size the cart holds (pre-order: on its plan): the `allInCart` note, and the stepper's number. */
   inCartCount?: number;
   /** A change from the stepper is in flight: a spinner in place of the number, and no second tap. */
   updating?: boolean;
-  /** Already formatted, e.g. "$58.00". */
-  price?: string;
-  compareAtPrice?: string | null;
+  /**
+   * The chosen size's price: sdk-shopify's `Money` (`useProductPage().selection.price.price`), formatted
+   * here with `formatMoney` ("$58.00"). The "Success!" sheet shows it too. One that can't be read shows nothing.
+   */
+  price?: Money | null;
+  /** What it cost before the sale, struck through beside it (`selection.price.compareAtPrice`); none for no sale. */
+  compareAtPrice?: Money | null;
   /** The chosen combination, e.g. "Ivory / L". */
   selectionLabel?: string;
   /** Add to Cart is waiting for the product's variants (the page opened from its preview). */
@@ -58,9 +64,13 @@ export interface ProductPageBottomBar01Props {
 
   /** The "Success!" sheet after an add landed. */
   sheetVisible?: boolean;
-  /** The line just added: its product's title, formatted price and photo. */
+  /** The line just added: its product's title. Its price is the bar's (`price`). */
   sheetTitle?: string;
-  sheetPrice?: string;
+  /**
+   * The line's photo as Shopify gives it (the chosen variant's, else the product's first:
+   * `selection.variant?.image?.url ?? media.firstImageUrl`). The tile asks Shopify for the thumbnail's
+   * size (`sizedImageUrl`, 288 px).
+   */
   sheetImageUrl?: string | null;
   /** Checkout is opening: spinner on that button, and both actions wait. */
   checkingOut?: boolean;
@@ -160,6 +170,8 @@ const DEFAULTS = {
 };
 
 const THUMB = 96;
+/** The sheet's photo as the tile asks Shopify for it: up to 96 pt wide at 3×. */
+const THUMB_PIXELS = THUMB * 3;
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
@@ -178,7 +190,7 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
  * beside a − n + stepper (+ off once the cart holds every unit, never for a pre-order); Notify Me or
  * Add to Waitlist beside a disabled "Out of Stock" or "Fully Reserved"; for a pre-order, Notify Me
  * beside Preauthorize Now (no cart icon, for room) until the cart holds it. The screen decides the mode
- * and does the adding; this draws.
+ * and does the adding; this draws, formatting the SDK's money and sizing the photo itself.
  */
 export default function ProductPageBottomBar01({
   layout = "oneButton",
@@ -201,7 +213,6 @@ export default function ProductPageBottomBar01({
   onDecrease,
   sheetVisible = false,
   sheetTitle,
-  sheetPrice,
   sheetImageUrl,
   checkingOut = false,
   onCloseSheet,
@@ -253,6 +264,8 @@ export default function ProductPageBottomBar01({
   thumbRadius,
 }: ProductPageBottomBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  const priceText = moneyText(price);
+  const compareAtPriceText = moneyText(compareAtPrice);
   const colors = {
     primary: getThemeValue(accentColor ?? "colors.primary"),
     buttonFill: getThemeValue(buttonColor ?? "colors.elevated"),
@@ -290,10 +303,10 @@ export default function ProductPageBottomBar01({
       </Text>
       <View style={styles.priceGroup}>
         <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(priceColor ?? "colors.text") }, text("heading", { size: 21, weight: "700" }, priceTypography)]}>
-          {price}
+          {priceText}
         </Text>
-        {!!compareAtPrice && (
-          <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 14 })]}>{compareAtPrice}</Text>
+        {!!compareAtPriceText && (
+          <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 14 })]}>{compareAtPriceText}</Text>
         )}
       </View>
     </View>
@@ -308,24 +321,24 @@ export default function ProductPageBottomBar01({
   const preorderNotInCart = mode === "preorder" && inCartCount <= 0;
   // Two buttons once the cart holds the size, when it can't be bought, and for a pre-order; Add to Cart
   // alone until the cart holds the size.
-  const showTwoButtons = layout === "twoButtons" && mode !== "auction" && (!buttonAdds || inCartCount > 0 || preorderNotInCart);
+  const showTwoButtons = layout === "twoButtons" && mode !== "blocked" && (!buttonAdds || inCartCount > 0 || preorderNotInCart);
   if (showTwoButtons) {
-    const unavailable = mode === "outOfStock" || mode === "reserved";
+    const unavailable = mode === "soldOut" || mode === "heldInOtherCarts";
     // The left button joins the waitlist: out of stock, fully reserved, and a pre-order not yet in the cart.
     const leftJoinsWaitlist = unavailable || preorderNotInCart;
     const leftLabel =
-      mode === "outOfStock" || preorderNotInCart
+      mode === "soldOut" || preorderNotInCart
         ? signedIn ? notifyMeLabel : loginToNotifyLabel
-        : mode === "reserved"
+        : mode === "heldInOtherCarts"
           ? signedIn ? waitlistLabel : loginToWaitlistLabel
           : viewCartLabel;
     const leftIcon: IconName =
-      mode === "outOfStock" || preorderNotInCart ? "notifications-outline" : mode === "reserved" ? "heart-outline" : (cartIcon as IconName);
+      mode === "soldOut" || preorderNotInCart ? "notifications-outline" : mode === "heldInOtherCarts" ? "heart-outline" : (cartIcon as IconName);
     const busy = adding || updating;
-    // + is off once the cart holds every unit (`inCart`), and while a change is in flight. A pre-order
+    // + is off once the cart holds every unit (`allInCart`), and while a change is in flight. A pre-order
     // has no stock to run out of, as in the cart.
     const canIncrease = buttonAdds && !busy;
-    const disabledLabel = mode === "outOfStock" ? outOfStockLabel : fullyReservedLabel;
+    const disabledLabel = mode === "soldOut" ? outOfStockLabel : fullyReservedLabel;
     const preorderButtonLabel = preorderLabel || DEFAULTS.preorderLabel;
     // Preauthorize Now waits, busy, for the product's sizes and while an add is in flight.
     const preorderInactive = adding || pending;
@@ -416,7 +429,7 @@ export default function ProductPageBottomBar01({
         </View>
       </View>
     );
-  } else if (mode === "auction") {
+  } else if (mode === "blocked") {
     /**
      * One slim line (decided 2026-10-05, Head of Engineering: "This item is being auctioned bottom bar
      * is really big make it smaller and put more details hidden under a ? icon"): the gavel, the title,
@@ -450,7 +463,7 @@ export default function ProductPageBottomBar01({
         ) : null}
       </View>
     );
-  } else if (mode === "outOfStock" || mode === "reserved") {
+  } else if (mode === "soldOut" || mode === "heldInOtherCarts") {
     const waitlistButtonLabel = signedIn ? waitlistLabel : loginToWaitlistLabel;
     bottomBar = (
       <View style={[styles.root, container]}>
@@ -482,7 +495,7 @@ export default function ProductPageBottomBar01({
       </View>
     );
   } else {
-    const inCart = mode === "inCart";
+    const inCart = mode === "allInCart";
     const preorder = mode === "preorder";
     const inactive = !inCart && (soldOut || adding || pending);
     const buttonContentColor = soldOut && !inCart ? colors.secondaryText : colors.buttonContent;
@@ -527,8 +540,9 @@ export default function ProductPageBottomBar01({
         <SuccessSheet
           visible={sheetVisible}
           title={sheetTitle}
-          price={sheetPrice}
-          imageUrl={sheetImageUrl}
+          price={priceText}
+          // Anything but an address is no photo: the plain box.
+          imageUrl={typeof sheetImageUrl === "string" ? sizedImageUrl(sheetImageUrl, THUMB_PIXELS) : null}
           checkingOut={checkingOut}
           bottomInset={bottomInset}
           onClose={onCloseSheet}
@@ -552,8 +566,10 @@ export default function ProductPageBottomBar01({
 interface SuccessSheetProps {
   visible: boolean;
   title?: string;
-  price?: string;
-  imageUrl?: string | null;
+  /** The bar's price, formatted. */
+  price: string;
+  /** The photo at the thumbnail's size. */
+  imageUrl: string | null;
   checkingOut: boolean;
   bottomInset: number;
   onClose?: () => void;
@@ -751,3 +767,10 @@ const styles = StyleSheet.create({
   outlined: { borderWidth: 1 },
   disabled: { opacity: 0.5 },
 });
+
+/** A `Money` as the shopper reads it ("$58.00"); nothing for none, or one whose amount isn't a number. */
+function moneyText(money: Money | null | undefined): string {
+  return money && typeof money === "object" && typeof money.amount === "string" && money.amount.trim() !== "" && Number.isFinite(Number(money.amount))
+    ? formatMoney(money)
+    : "";
+}

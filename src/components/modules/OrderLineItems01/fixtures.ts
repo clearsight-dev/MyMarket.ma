@@ -1,54 +1,73 @@
+import type { Money, OrderLine } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import type { OrderLineItem, OrderLineItems01Props } from "./index";
+import type { OrderLineItems01Props } from "./index";
 
-/** An order's lines as the screen passes them, the money formatted. */
+/** sdk-shopify's money, as `useOrder` hands it over. */
+export const usd = (amount: string): Money => ({ amount, currencyCode: "USD" });
+
+/** An order's lines as sdk-shopify's `useOrder().order.lineItems` hands them over: the tile formats the money. */
 export const lines = {
   dress: {
-    id: "line-1",
     title: "Blush Wrap Dress",
     variantTitle: "S / Blush",
     quantity: 2,
     imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/blush-wrap.jpg",
-    unitPrice: "$29.00",
-    total: "$58.00",
+    unitPrice: usd("29.00"),
+    totalPrice: usd("58.00"),
+    variantId: "gid://shopify/ProductVariant/101",
   },
   // A product with no real options, no photo and no price of one.
   giftCard: {
-    id: "line-2",
     title: "Gift Card",
     variantTitle: "Default Title",
     quantity: 1,
     imageUrl: null,
     unitPrice: null,
-    total: "$25.00",
+    totalPrice: usd("25.00"),
+    variantId: "gid://shopify/ProductVariant/102",
   },
-  // A photo already sized by the SDK, and no variant at all.
+  // A photo already sized by the SDK, no variant at all, and a variant that no longer exists.
   earrings: {
-    id: "line-3",
     title: "Pearl Drop Earrings",
+    variantTitle: null,
     quantity: 12,
     imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/pearl-drop_660x.jpg",
-    unitPrice: "$4.00",
-    total: "$48.00",
+    unitPrice: usd("4.00"),
+    totalPrice: usd("48.00"),
+    variantId: null,
   },
-} satisfies Record<string, OrderLineItem>;
+} satisfies Record<string, OrderLine>;
 
-const threeLines: OrderLineItem[] = [lines.dress, lines.giftCard, lines.earrings];
+const threeLines: OrderLine[] = [lines.dress, lines.giftCard, lines.earrings];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  lines: { items: threeLines },
-  oneLine: { items: [lines.dress] },
+  lines: { lines: threeLines },
+  oneLine: { lines: [lines.dress] },
   // The order isn't loaded yet.
-  hidden: { items: threeLines, hidden: true },
-  empty: { items: [] },
-  relabelled: { items: threeLines, unitPriceLabel: "{price} each", quantityLabel: "{count} bought" },
-  wordsCleared: { items: threeLines, unitPriceLabel: "", quantityLabel: "" },
-  pmHidesDetails: { items: threeLines, showVariant: false, showUnitPrice: false },
+  hidden: { lines: threeLines, hidden: true },
+  empty: { lines: [] },
+  // A line Shopify sent without its total: the total is left out.
+  withoutTotal: { lines: [{ ...lines.dress, totalPrice: null }] },
+  // The same variant on two lines: both are drawn.
+  sameVariantTwice: { lines: [lines.dress, { ...lines.dress, quantity: 1, totalPrice: usd("29.00") }] },
+  // Lines that aren't the right shape: money that isn't money is left out, and a line that isn't one is skipped.
+  badLines: {
+    lines: [
+      { ...lines.dress, unitPrice: { amount: "lots", currencyCode: "USD" }, totalPrice: { amount: "", currencyCode: "USD" } },
+      null as unknown as OrderLine,
+      lines.giftCard,
+    ],
+  },
+  // Grouped as the shop writes money.
+  bigTotal: { lines: [{ ...lines.dress, quantity: 50, unitPrice: usd("29.00"), totalPrice: usd("1450.00") }] },
+  relabelled: { lines: threeLines, unitPriceLabel: "{price} each", quantityLabel: "{count} bought" },
+  wordsCleared: { lines: threeLines, unitPriceLabel: "", quantityLabel: "" },
+  pmHidesDetails: { lines: threeLines, showVariant: false, showUnitPrice: false },
   // On its own, with the totals hidden: every corner round, and space under it.
-  allCornersRound: { items: threeLines, roundedCorners: "all", spacing: { marginBottom: 12 } },
+  allCornersRound: { lines: threeLines, roundedCorners: "all", spacing: { marginBottom: 12 } },
   pmLook: {
-    items: threeLines,
+    lines: threeLines,
     cardColor: "#101010",
     cardRadius: 8,
     roundedCorners: "bottom",
@@ -64,7 +83,7 @@ export const fixtures = {
   // What a bad publish could send: words and out-of-range numbers in the number fields, a corner
   // choice that doesn't exist, and words and negatives in the spacing.
   badLiveLayerValues: {
-    items: threeLines,
+    lines: threeLines,
     imageSize: "big" as unknown as number,
     imageRadius: 300,
     cardRadius: "round" as unknown as number,

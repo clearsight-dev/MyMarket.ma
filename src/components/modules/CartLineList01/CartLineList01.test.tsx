@@ -4,7 +4,8 @@ import { ScrollView, Text } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
-import { fixtures, lines, reservedForMinutes } from "./fixtures";
+import type { CartPageLine } from "@tiledev/sdk-shopify";
+import { cartLine, cartLines, everyLine, fixtures, lines, reservedForMinutes } from "./fixtures";
 import CartLineList01 from "./index";
 
 const { colors } = THEME;
@@ -105,22 +106,22 @@ describe("CartLineList01", () => {
   });
 
   test("a tap on a line's words or photo asks the screen to open it", async () => {
-    const onPressItem = jest.fn();
+    const onOpenProduct = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<CartLineList01 {...fixtures.lines} onPressItem={onPressItem} />);
+    await renderTile(<CartLineList01 {...fixtures.lines} onOpenProduct={onOpenProduct} />);
     await user.press(link(DRESS));
     await fireEvent.press(photoOf(PRIZE));
-    expect(onPressItem).toHaveBeenNthCalledWith(1, "line-1");
-    expect(onPressItem).toHaveBeenNthCalledWith(2, "line-4");
+    expect(onOpenProduct).toHaveBeenNthCalledWith(1, "blush-wrap-dress");
+    expect(onOpenProduct).toHaveBeenNthCalledWith(2, "pearl-drop-earrings");
   });
 
   test("−, + and the bin each tell the screen which line", async () => {
     const onIncrease = jest.fn();
     const onDecrease = jest.fn();
     const onRemove = jest.fn();
-    const onPressItem = jest.fn();
+    const onOpenProduct = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<CartLineList01 {...fixtures.lines} onIncrease={onIncrease} onDecrease={onDecrease} onRemove={onRemove} onPressItem={onPressItem} />);
+    await renderTile(<CartLineList01 {...fixtures.lines} onIncrease={onIncrease} onDecrease={onDecrease} onRemove={onRemove} onOpenProduct={onOpenProduct} />);
     await user.press(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" }));
     await user.press(screen.getByRole("button", { name: "Decrease quantity of Holiday Mug" }));
     await user.press(screen.getByRole("button", { name: "Remove Velvet Bow Clip" }));
@@ -130,7 +131,7 @@ describe("CartLineList01", () => {
     expect(onIncrease).toHaveBeenCalledTimes(1);
     expect(onDecrease).toHaveBeenCalledTimes(1);
     expect(onRemove).toHaveBeenCalledTimes(1);
-    expect(onPressItem).not.toHaveBeenCalled();
+    expect(onOpenProduct).not.toHaveBeenCalled();
   });
 
   test("at quantity 1, − still asks the screen (which takes the line out)", async () => {
@@ -163,10 +164,10 @@ describe("CartLineList01", () => {
     const onIncrease = jest.fn();
     const onDecrease = jest.fn();
     const onRemove = jest.fn();
-    const onPressItem = jest.fn();
+    const onOpenProduct = jest.fn();
     const user = userEvent.setup();
     await renderTile(
-      <CartLineList01 {...fixtures.dressUpdating} onIncrease={onIncrease} onDecrease={onDecrease} onRemove={onRemove} onPressItem={onPressItem} />,
+      <CartLineList01 {...fixtures.dressUpdating} onIncrease={onIncrease} onDecrease={onDecrease} onRemove={onRemove} onOpenProduct={onOpenProduct} />,
     );
     const spinner = screen.getByRole("progressbar", { name: "Updating Blush Wrap Dress" });
     expect(spinner).toHaveProp("color", colors.primary.light);
@@ -181,7 +182,7 @@ describe("CartLineList01", () => {
     expect(onDecrease).not.toHaveBeenCalled();
     expect(onRemove).not.toHaveBeenCalled();
     await user.press(link(DRESS));
-    expect(onPressItem).toHaveBeenCalledWith("line-1");
+    expect(onOpenProduct).toHaveBeenCalledWith("blush-wrap-dress");
     await user.press(screen.getByRole("button", { name: "Remove Velvet Bow Clip" }));
     expect(onRemove).toHaveBeenCalledWith("line-5");
   });
@@ -228,7 +229,7 @@ describe("CartLineList01", () => {
     const toLocaleTimeString = jest.spyOn(Date.prototype, "toLocaleTimeString");
     const end = new Date(Date.now() + 2 * 60 * MINUTE);
     end.setMinutes(30, 53, 0);
-    await renderTile(<CartLineList01 items={[{ ...lines.candleAdhesive, reservedUntil: end.toISOString() }]} />);
+    await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: end.toISOString() }])} />);
     const reserved = screen.getByText(`Reserved till ${minuteOf(end)}`);
     expect(reserved).toHaveStyle({ fontSize: 10.5, fontWeight: "600", color: colors.primary.light });
     // 9:30:53 is never rounded up to 9:31.
@@ -250,10 +251,35 @@ describe("CartLineList01", () => {
     expect(screen.queryByText(/Reserved till|Reservation expired/)).not.toBeOnTheScreen();
   });
 
-  test("a giveaway prize is its own card: Price:, its struck full price, FREE; no −, + or bin, and no reservation", async () => {
-    const onPressItem = jest.fn();
+  test("a service line (an app's own, e.g. a protection fee) has no −, + or bin and no reservation", async () => {
+    const fee = cartLine({ ...lines.candleAdhesive, id: "fee", title: "Shipping Protection", service: true });
+    await renderTile(<CartLineList01 lines={[fee, cartLine(lines.dress)]} />);
+    for (const control of ["Decrease quantity of", "Increase quantity of", "Remove"]) {
+      expect(screen.queryByRole("button", { name: `${control} Shipping Protection` })).not.toBeOnTheScreen();
+    }
+    expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toBeOnTheScreen();
+    expect(screen.queryByText(/^Reserved till/)).not.toBeOnTheScreen();
+  });
+
+  test("a line without a product opens nothing; an entry that isn't a cart line is left out", async () => {
     const user = userEvent.setup();
-    await renderTile(<CartLineList01 {...fixtures.lines} onPressItem={onPressItem} />);
+    const onOpenProduct = jest.fn();
+    // Without a product the row is named by the variant's own title.
+    const orphan = cartLine({ ...lines.dress, id: "orphan", title: "Gift wrap", variantTitle: "Gift wrap" });
+    (orphan.line as { product: unknown }).product = null;
+    const broken = { id: "broken" } as unknown as CartPageLine;
+    await renderTile(<CartLineList01 lines={[orphan, broken]} onOpenProduct={onOpenProduct} />);
+    const rows = screen.getAllByRole("button", { name: /^Gift wrap/ });
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) await user.press(row);
+    expect(onOpenProduct).not.toHaveBeenCalled();
+    expect(screen.queryAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
+  });
+
+  test("a giveaway prize is its own card: Price:, its struck full price, FREE; no −, + or bin, and no reservation", async () => {
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CartLineList01 {...fixtures.lines} onOpenProduct={onOpenProduct} />);
     const card = link(PRIZE);
     expect(card).toHaveTextContent("Pearl Drop EarringsGoldPrice:$32.99FREE");
     expect(card).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF", borderWidth: 1, borderRadius: 8 });
@@ -261,7 +287,7 @@ describe("CartLineList01", () => {
     expect(screen.getByText("FREE")).toHaveStyle({ fontSize: 12.25, fontWeight: "700" });
     expect(screen.getByText("$32.99")).toHaveStyle({ textDecorationLine: "line-through", color: "#B6B3B2" });
     await user.press(card);
-    expect(onPressItem).toHaveBeenCalledWith("line-4");
+    expect(onOpenProduct).toHaveBeenCalledWith("pearl-drop-earrings");
     for (const control of ["Decrease quantity of", "Increase quantity of", "Remove"]) {
       expect(screen.queryByRole("button", { name: `${control} Pearl Drop Earrings` })).not.toBeOnTheScreen();
     }
@@ -270,8 +296,8 @@ describe("CartLineList01", () => {
   });
 
   test("a prize the store hasn't made free shows what it costs, never FREE; two won show how many", async () => {
-    const notFree = { ...fixtures.lines.items[3], price: "$32.99", costsNothing: false, fullPrice: null, quantity: 2 };
-    await renderTile(<CartLineList01 items={[notFree]} />);
+    const notFree = { ...everyLine[3], price: "$32.99", costsNothing: false, fullPrice: null, quantity: 2 };
+    await renderTile(<CartLineList01 lines={cartLines([notFree])} />);
     expect(screen.getByText("Price:")).toBeOnTheScreen();
     expect(screen.queryByText("FREE")).not.toBeOnTheScreen();
     expect(screen.getByText("$32.99")).not.toHaveStyle({ textDecorationLine: "line-through" });
@@ -445,7 +471,7 @@ describe("CartLineList01, left on screen while a reservation runs out", () => {
     // The clock runs as usual (so the list still lays out) and the test moves it on.
     jest.useFakeTimers({ advanceTimers: true });
     const end = Date.now() + 5 * MINUTE;
-    await renderTile(<CartLineList01 items={[{ ...lines.candleAdhesive, reservedUntil: new Date(end).toISOString() }, lines.dress]} />);
+    await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: new Date(end).toISOString() }, lines.dress])} />);
     expect(screen.getByText(`Reserved till ${minuteOf(end)}`)).toHaveStyle({ color: colors.primary.light });
     await act(async () => {
       jest.advanceTimersByTime(end - Date.now() - 1_000);
@@ -470,7 +496,7 @@ describe("CartLineList01, left on screen while a reservation runs out", () => {
       // A giveaway never runs a timer.
       { ...lines.prizeEarrings, reservedUntil: reservedForMinutes(2) },
     ];
-    await renderTile(<CartLineList01 items={items} />);
+    await renderTile(<CartLineList01 lines={cartLines(items)} />);
     const armed = reservationTimers(setTimeoutSpy.mock.calls);
     expect(armed).toHaveLength(1);
     expect(setTimeoutSpy.mock.calls[armed[0]][1]).toBeGreaterThan(4 * MINUTE);
@@ -491,9 +517,9 @@ describe("CartLineList01, left on screen while a reservation runs out", () => {
     const clearTimeoutSpy = jest.spyOn(globalThis, "clearTimeout");
     await renderTile(<CartLineList01 {...fixtures.oneLine} />);
     await renderTile(<CartLineList01 {...fixtures.reservationEnded} />);
-    await renderTile(<CartLineList01 items={[{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(5) }]} hidden />);
+    await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(5) }])} hidden />);
     expect(reservationTimers(setTimeoutSpy.mock.calls)).toHaveLength(0);
-    const { unmount } = await renderTile(<CartLineList01 items={[{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(5) }]} />);
+    const { unmount } = await renderTile(<CartLineList01 lines={cartLines([{ ...lines.candleAdhesive, reservedUntil: reservedForMinutes(5) }])} />);
     const [armed] = reservationTimers(setTimeoutSpy.mock.calls);
     const timer = setTimeoutSpy.mock.results[armed].value;
     await unmount();
@@ -512,7 +538,7 @@ describe("CartLineList01, a line just added from the cart", () => {
 
   test("scrolls to the end once, animated; again only for another new line", async () => {
     const scrollToEnd = scrollsToEnd();
-    const items = fixtures.lines.items;
+    const items = everyLine;
     const newest = items[items.length - 1];
     await renderTile(<CartLineList01 {...fixtures.lines} />);
     await settle();
@@ -522,11 +548,11 @@ describe("CartLineList01, a line just added from the cart", () => {
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
     expect(scrollToEnd).toHaveBeenLastCalledWith({ animated: true });
     // The same line again (a re-render, a new read of the cart): no second scroll.
-    await screen.rerender(<CartLineList01 items={[...items]} scrollToLineId={newest.id} />);
+    await screen.rerender(<CartLineList01 lines={cartLines([...items])} scrollToLineId={newest.id} />);
     await settle();
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
     const another = { ...newest, id: "gid://shopify/CartLine/just-added" };
-    await screen.rerender(<CartLineList01 items={[...items, another]} scrollToLineId={another.id} />);
+    await screen.rerender(<CartLineList01 lines={cartLines([...items, another])} scrollToLineId={another.id} />);
     await settle();
     expect(scrollToEnd).toHaveBeenCalledTimes(2);
     scrollToEnd.mockRestore();
@@ -534,11 +560,11 @@ describe("CartLineList01, a line just added from the cart", () => {
 
   test("waits for a line that isn't in the list yet", async () => {
     const scrollToEnd = scrollsToEnd();
-    const coming = { ...fixtures.lines.items[0], id: "gid://shopify/CartLine/on-its-way" };
+    const coming = { ...everyLine[0], id: "gid://shopify/CartLine/on-its-way" };
     await renderTile(<CartLineList01 {...fixtures.lines} scrollToLineId={coming.id} />);
     await settle();
     expect(scrollToEnd).not.toHaveBeenCalled();
-    await screen.rerender(<CartLineList01 items={[...fixtures.lines.items, coming]} scrollToLineId={coming.id} />);
+    await screen.rerender(<CartLineList01 lines={cartLines([...everyLine, coming])} scrollToLineId={coming.id} />);
     await settle();
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
     scrollToEnd.mockRestore();

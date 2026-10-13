@@ -1,4 +1,5 @@
-import { useRoute, type RouteProp } from "@react-navigation/native";
+import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { useCheckoutPage } from "@tiledev/sdk-shopify";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -7,7 +8,6 @@ import {
   type CheckoutWebView01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useCheckoutPage } from "@/core/hooks/useCheckoutPage";
 import { useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`checkout.tile<N>`), in production's words and look: ✕ to
@@ -27,14 +27,25 @@ type CheckoutRoute = RouteProp<{ Checkout: { checkoutUrl?: string; source?: "auc
 
 /**
  * Shopify's checkout inside the app, for the cart, or for the auction wins on their own link
- * (`checkoutUrl`). `useCheckoutPage` wires what happens when the order lands.
+ * (`checkoutUrl`): sdk-shopify's `useCheckoutPage` (0.15, "Way 1"). When the order lands it raises
+ * `checkout:completed` with the cart as placed (`purchase`, and `streamPurchase` for a show's units,
+ * through the analytics bridge; Cart Assist marks the cart spent), then Order Confirmed replaces this
+ * page, so Back doesn't return to a finished checkout, and only then a fresh cart starts. The wins'
+ * checkout reports `purchase` with `source: "auctionWins"` and leaves the shopping cart alone. A cart
+ * that empties while checkout is open (Cart Hold's sweep) says the reservation ran out, and the page
+ * says the cart is empty.
  */
 export default function Checkout() {
   const { theme } = useTheme();
-  const params = useRoute<CheckoutRoute>().params;
-  const page = useCheckoutPage(params);
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const { checkoutUrl, source } = useRoute<CheckoutRoute>().params ?? {};
+  const checkout = useCheckoutPage({
+    checkoutUrl,
+    source,
+    onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace("OrderConfirmed", { checkoutOpenedAt })),
+  });
   const header = useLLGroup(["checkout", "tile1"], HEADER);
-  const checkout = useLLGroup(["checkout", "tile2"], CHECKOUT);
+  const webView = useLLGroup(["checkout", "tile2"], CHECKOUT);
   // Android draws edge to edge (Expo SDK 54): Shopify's Pay now sat under the navigation bar (fixed
   // 2026-10-08). iOS's web view keeps its own content clear of the home indicator.
   const insets = useSafeAreaInsets();
@@ -42,8 +53,12 @@ export default function Checkout() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background, paddingBottom: androidBottom }]}>
-      <SettingsHeader01 llPath="checkout.tile1" {...header} {...page.header} />
-      <CheckoutWebView01 llPath="checkout.tile2" {...checkout} {...page.webView} />
+      <SettingsHeader01
+        llPath="checkout.tile1"
+        {...header}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }))}
+      />
+      <CheckoutWebView01 llPath="checkout.tile2" {...webView} url={checkout.url} onOrderPlaced={checkout.orderPlaced} />
     </View>
   );
 }

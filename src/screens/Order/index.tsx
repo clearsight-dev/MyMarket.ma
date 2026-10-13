@@ -1,4 +1,5 @@
-import { useRoute, type RouteProp } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { useCart, useOrder } from "@tiledev/sdk-shopify";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -13,7 +14,6 @@ import {
   type OrderTotals01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useOrderPage } from "@/core/hooks/useOrderPage";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 
@@ -31,13 +31,23 @@ type OrderRoute = RouteProp<{ Order: { id?: string } }, "Order">;
  * One order, from Order History or the `orders/:id` link, read as an order summary (redesigned
  * 2026-10-05, Head of Engineering: Buy again sat on top, above the status): the order's name, date and
  * status with "View on Shopify" for tracking, returns and the rest; its items; its totals; and Buy again
- * on a bar pinned under the page, out of the scroll. `useOrderPage` wires it.
+ * on a bar pinned under the page, out of the scroll.
+ *
+ * sdk-shopify's `useOrder` (0.15, "Way 1"), for either sign-in: read again on each visit with the page
+ * kept; the status card holds the first load and its error (Retry), and the other tiles wait for the
+ * order. Buy again adds the items back through the cart's own stock rules and Cart Hold's (a size held
+ * in other carts is skipped), says what happened in one alert, and opens the cart once anything went in.
+ * Back returns to Order History, or there when the page opened straight from a link.
  */
 export default function Order() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { id } = useRoute<OrderRoute>().params ?? {};
-  const page = useOrderPage(id);
+  const order = useOrder(id, { onBoughtAgain: () => nav.navigate("Cart") });
+  useFocusEffect(order.viewed);
+  const { itemCount } = useCart();
+  const shown = order.order;
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
   const header = useLLGroup(["order", "tile1"], HEADER, commonButtons.headers);
@@ -48,13 +58,34 @@ export default function Order() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.surface }]}>
-      <SettingsHeader01 llPath="order.tile1" {...header} {...page.header} />
+      <SettingsHeader01
+        llPath="order.tile1"
+        {...header}
+        cartCount={itemCount}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("OrderHistory"))}
+        onPressCart={() => nav.navigate("Cart")}
+      />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <OrderStatus01 llPath="order.tile3" {...status} {...page.status} />
-        <OrderLineItems01 llPath="order.tile4" {...items} {...page.items} />
-        <OrderTotals01 llPath="order.tile5" {...totals} {...page.totals} />
+        <OrderStatus01
+          llPath="order.tile3"
+          {...status}
+          order={shown}
+          loading={order.status === "loading"}
+          error={order.status === "failed" || order.status === "notFound"}
+          onRetry={order.viewed}
+        />
+        <OrderLineItems01 llPath="order.tile4" {...items} hidden={!shown} lines={shown?.lineItems ?? []} />
+        <OrderTotals01 llPath="order.tile5" {...totals} hidden={!shown} order={shown} />
       </ScrollView>
-      <BuyAgainButton01 llPath="order.tile2" {...buyAgain} {...page.buyAgain} bottomInset={insets.bottom} />
+      <BuyAgainButton01
+        llPath="order.tile2"
+        {...buyAgain}
+        hidden={!shown}
+        disabled={!shown?.lineItems.length}
+        busy={order.buyingAgain}
+        onPress={() => void order.buyAgain()}
+        bottomInset={insets.bottom}
+      />
     </View>
   );
 }

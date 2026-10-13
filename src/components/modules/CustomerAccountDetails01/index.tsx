@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { formatMoney, type Money } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -9,8 +10,12 @@ export type CustomerAccountRow = "orderHistory" | "storeCredit";
 
 export interface CustomerAccountDetails01Props {
   llPath?: string;
-  /** The Store Credit pill, already formatted ("$19.75"). None while signed out. */
-  storeCreditValue?: string | null;
+  /**
+   * The shopper's store-credit balance, from sdk-shopify's `useStoreCredit().balance`, formatted here for
+   * the Store Credit pill ("$19.75"). None (null) while signed out, or when there's no balance to show:
+   * no pill.
+   */
+  storeCredit?: Money | null;
 
   orderHistoryLabel?: TText;
   storeCreditLabel?: TText;
@@ -63,15 +68,23 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
+
+/** Money as the shop writes it ("$19.75"); empty for none, or for a value that isn't money. */
+function moneyWords(money: Money | null | undefined): string {
+  if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
+  return Number.isFinite(Number(money.amount)) ? formatMoney(money) : "";
+}
+
 const icon = (name: unknown, fallback: string) =>
   (typeof name === "string" && name in Ionicons.glyphMap ? name : fallback) as IconName;
 
 /**
  * The shopper's own rows: Order History and Store Credit (with its balance). Either can be hidden, and
- * a row without a label isn't drawn. With neither row drawn, the tile renders nothing.
+ * a row without a label isn't drawn. With neither row drawn, the tile renders nothing. The screen passes
+ * sdk-shopify's balance as it is; the tile formats it (2026-10-13, "Way 1").
  */
 export default function CustomerAccountDetails01({
-  storeCreditValue,
+  storeCredit,
   orderHistoryLabel = DEFAULTS.orderHistoryLabel,
   storeCreditLabel = DEFAULTS.storeCreditLabel,
   orderHistoryIcon = DEFAULTS.orderHistoryIcon,
@@ -127,7 +140,7 @@ export default function CustomerAccountDetails01({
     <View>
       {orderHistoryRowVisible ? row("orderHistory", icon(orderHistoryIcon, DEFAULTS.orderHistoryIcon), orderHistoryLabel) : null}
       {storeCreditRowVisible
-        ? row("storeCredit", icon(storeCreditIcon, DEFAULTS.storeCreditIcon), storeCreditLabel, showStoreCreditBalance ? storeCreditValue : null)
+        ? row("storeCredit", icon(storeCreditIcon, DEFAULTS.storeCreditIcon), storeCreditLabel, showStoreCreditBalance ? moneyWords(storeCredit) : null)
         : null}
     </View>
   );

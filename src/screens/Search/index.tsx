@@ -1,3 +1,6 @@
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { DefaultEvents, searchParams } from "@tiledev/sdk-analytics-core";
+import { useCart, useGridColumns, useQuickAdd, useSearchPage, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -15,8 +18,10 @@ import {
   type SuggestionPills01Props,
 } from "@/components/modules";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useSearchPage } from "@/core/hooks/useSearchPage";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAnalytics, useLLGroup, useTheme } from "@/core/providers";
+import { CARD_IMAGE } from "@/core/utils/images";
+import { openProductPage } from "@/navigation/productPage";
+import { quickAddRoutes } from "@/navigation/variantPage";
 
 // Live Layer defaults, one per tile instance (`search.tile<N>`).
 const HEADER: SearchHeader01Props = {};
@@ -58,17 +63,25 @@ const NO_MATCH: EmptyState01Props = {
   fill: false,
 };
 
+type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, "Search">;
+
 /**
  * Search: the field, then one of four states. Before anything is typed, Amore's start page: category
  * pills (each opens its collection) and a row of one collection's products; the prompt only when a PM
- * hides both. With matches,
- * "Showing Results for …", the count and a filter, over the results. With none, "We couldn't find
- * any results" over a row of the store's products. The grid is the page's scroller, so the results
- * header and the no-match message are its children. Wiring is `useSearchPage`; the search is
- * sdk-shopify's `useSearch`.
+ * hides both. With matches, "Showing Results for …", the count and a filter, over the results. With
+ * none, "We couldn't find any results" over a row of the store's products. The grid is the page's
+ * scroller, so the results header and the no-match message are its children.
+ *
+ * sdk-shopify's `useSearchPage` (0.15, "Way 1"; the search itself is `useSearch`: debounced, cache
+ * first, paged, the store's filters): a search can open already typed (`Search` with `{ query }`: a deep
+ * link, a push), and a new `query` replaces what's typed; the shopper's order is kept from one term to
+ * the next, the filters per term. Production's `search` goes once per settled term, with every match.
  */
 export default function Search() {
   const { theme } = useTheme();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const analytics = useAnalytics();
+  const routeQuery = useRoute<SearchRoute>().params?.query;
 
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
@@ -80,36 +93,84 @@ export default function Search() {
   const noMatch = useLLGroup(["search", "tile5"], NO_MATCH);
   const categories = useLLGroup(["search", "tile7"], CATEGORIES);
   const recommended = useLLGroup(["search", "tile8"], RECOMMENDED, commonButtons.productRecommendations);
-  const search = useSearchPage({ recommendedCollection: recommended.collectionHandle, defaultColumns: grid.columns });
+  const search = useSearchPage({
+    query: routeQuery,
+    imageTransform: CARD_IMAGE,
+    recommendedCollection: recommended.collectionHandle,
+    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),
+  });
+  const { columns, setColumns } = useGridColumns(grid.columns);
+  const wishlist = useWishlist();
+  const { itemCount } = useCart();
+  // Quick Add to Cart on the cards, when Common Buttons turns it on.
+  const quickAdd = useQuickAdd(quickAddRoutes(nav));
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <SearchHeader01 llPath="search.tile1" {...header} {...search.header} />
+      <SearchHeader01
+        llPath="search.tile1"
+        {...header}
+        value={search.term}
+        onChangeText={search.setTerm}
+        cartCount={itemCount}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }))}
+        onPressCart={() => nav.navigate("Cart")}
+      />
+      {/* Before anything is typed: the category pills and the row, or the prompt when a PM hides both. */}
       <SuggestionPills01
         llPath="search.tile7"
         {...categories}
-        {...search.categories}
-        hide={!search.showStartPage || !!categories.hide}
+        onPress={(handle) => nav.navigate("Collection", { handle })}
+        hide={search.searching || !!categories.hide}
       />
       <ProductRecommendations01
         llPath="search.tile8"
         {...recommended}
-        {...search.recommended}
-        hide={!search.showStartPage || !!recommended.hide}
+        products={search.recommended}
+        onPressProduct={(product) => openProductPage(nav, product.handle)}
+        onQuickAdd={quickAdd.add}
+        addingProductIds={quickAdd.addingProductIds}
+        hide={search.searching || !!recommended.hide}
       />
-      <EmptyState01
-        llPath="search.tile2"
-        {...prompt}
-        {...search.prompt}
-        visible={search.prompt.visible && !!categories.hide && !!recommended.hide}
-      />
-      <ProductGrid01 llPath="search.tile3" {...grid} {...search.grid} bottomInset={insets.bottom}>
-        <SearchResultsHeader01 llPath="search.tile4" {...results} {...search.results} />
+      <EmptyState01 llPath="search.tile2" {...prompt} visible={!search.searching && !!categories.hide && !!recommended.hide} />
+      <ProductGrid01
+        llPath="search.tile3"
+        {...grid}
+        hidden={!search.searching}
+        products={search.products}
+        columns={columns}
+        favoriteIds={wishlist.ids}
+        loading={search.loading}
+        loadingMore={search.results.loadingMore}
+        error={search.results.error}
+        onRetry={search.results.retry}
+        onEndReached={search.loadMore}
+        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onToggleFavorite={(product) => void wishlist.toggle(product)}
+        onQuickAdd={quickAdd.add}
+        addingProductIds={quickAdd.addingProductIds}
+        bottomInset={insets.bottom}
+      >
+        <SearchResultsHeader01
+          llPath="search.tile4"
+          {...results}
+          visible={search.resultsShown}
+          query={search.query}
+          count={search.results.totalCount ?? null}
+          filters={search.results.availableFilters}
+          selectedFilters={search.results.selectedFilters}
+          onApplyFilters={search.results.setFilters}
+          onRemoveFilter={search.removeFilter}
+          sortId={search.sortId}
+          onSelectSort={search.setSortId}
+          columns={columns}
+          onChangeColumns={setColumns}
+        />
         <EmptyState01
           llPath="search.tile5"
           {...noMatch}
-          {...search.noMatch}
+          visible={search.noMatch}
           title={(noMatch.title ?? "").split("{query}").join(search.query)}
         />
       </ProductGrid01>

@@ -102,6 +102,18 @@ describe("OrderList01", () => {
     expect(allOfType("Text", row("#1012, Oct 2, 2026, $9.00"))).toHaveLength(3);
   });
 
+  test("a date that can't be read shows nothing, never \"Invalid Date\"; money that isn't money is left out; an entry that isn't an order is skipped", async () => {
+    await renderTile(<OrderList01 {...fixtures.unreadable} />);
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual(["#1013, Fulfilled, $9.00", "#1014, Oct 3, 2026, Fulfilled"]);
+    expect(screen.queryByText(/Invalid|NaN|free/)).not.toBeOnTheScreen();
+  });
+
+  test("the total is written the shop's way, grouped as it groups it", async () => {
+    await renderTile(<OrderList01 {...fixtures.bigTotal} />);
+    expect(row("#1015, Oct 4, 2026, Fulfilled, $1,500.00")).toBeOnTheScreen();
+  });
+
   test("on the first load, a spinner in the middle, named for screen readers, and no rows", async () => {
     await renderTile(<OrderList01 {...fixtures.loading} />);
     expect(screen.getAllByRole("progressbar")).toHaveLength(1);

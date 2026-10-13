@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { configureCartHold, DEFAULT_MESSAGES, useHeldOut } from "@tiledev/sdk-apptile-cart-hold";
+import { configureCartHold, DEFAULT_MESSAGES } from "@tiledev/sdk-apptile-cart-hold";
 import type { Customer } from "@tiledev/sdk-shopify";
 import { CART_HOLD, SHOPIFY } from "@/config";
 import { showToast } from "@/core/providers";
@@ -9,7 +9,9 @@ import { captureError } from "@/core/utils/log";
  * Cart Hold: reserves the stock behind a cart line for the merchant's window
  * (`@tiledev/sdk-apptile-cart-hold`). This is where the app's config, storage, customer, toast and
  * error reporting meet that SDK; no screen configures it. The client is handed to `ShopifyProvider` as
- * its `cartGuard` (App.tsx), so every cart write claims and releases through it.
+ * its `cartGuard` (App.tsx), so every cart write claims and releases through it, and to the cart
+ * extension (src/core/cartExtensions.ts), so the product page and Buy again know the sizes it just
+ * refused as sold out.
  */
 
 /** The signed-in customer, for the ledger rows the merchant's "Customer Carts" dashboard reads. */
@@ -41,15 +43,3 @@ export const cartHold = configureCartHold({
 /** For `ShopifyProvider cartGuard`. Read once: the client builds a fresh guard object per access. */
 export const cartHoldGuard = cartHold.guard;
 
-/**
- * Whether this variant was just refused as sold out by Cart Hold (every unit held in someone else's
- * cart). Shopify still reports it sellable, so the product page asks this too. Lapses after a minute.
- */
-export function useVariantHeldOut(variantId: string | null | undefined): boolean {
-  return useHeldOut(cartHold, variantId);
-}
-
-/** The same check outside a component: Buy again skips such a size before claiming anything. */
-export function isVariantHeldOut(variantId: string): boolean {
-  return cartHold.isHeldOut(variantId);
-}
