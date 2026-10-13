@@ -598,6 +598,88 @@
     ]
   },
   {
+    "type": "app",
+    "category": "Alerts & Toasts",
+    "id": "settings.alerts.appUpdate",
+    "label": "App Update Alerts",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "settings.alerts.appUpdate.downloading",
+        "label": "While an Update Downloads (under the bar)",
+        "type": "text",
+        "maxLength": 200,
+        "help": "Leave empty for the bar alone.",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.appUpdate.offline",
+        "label": "Update Failed: Offline",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.timeout",
+        "label": "Update Failed: Too Slow",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.serverError",
+        "label": "Update Failed: Our Side",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.downloadFailed",
+        "label": "Update Failed: Download Didn't Finish",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.diskFull",
+        "label": "Update Failed: Phone Out of Storage",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.damaged",
+        "label": "Update Failed: Arrived Damaged",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.notSaved",
+        "label": "Update Failed: Couldn't Save",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.heldBack",
+        "label": "Update Failed: Held Back",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "settings.alerts.appUpdate.unknownError",
+        "label": "Update Failed: Anything Else",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": true
+      }
+    ]
+  },
+  {
     "type": "tile",
     "category": "basic",
     "id": "homeLayout.tile1.header.basic",

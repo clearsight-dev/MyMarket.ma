@@ -59,6 +59,14 @@ Source: [01 §8.1](audit/01-current-amber.md).
 - **Not `@tiledev/tile-debug`,** which the plan named: it isn't on npm (git install only), it needs the old update SDK `@apptile/tile-push-react-native` beside tile-updater, it draws permanent floating buttons, and its Live Layer rows read setting names this app doesn't use.
 - **Never on web:** the preview stubs tile-updater, and rendering its panel there crashes the app.
 
+**App update screen** (2026-10-13, Head of Engineering: "update UI when there is a UI Update just like freckled poppy has"): Freckled Poppy's `OtaUpdateHost`, ported as `AppUpdateScreen` (src/core/providers), mounted once in `App.tsx` over the navigator and the bubbles, under the toast.
+- **While an update downloads, and only then,** it shows the launch splash (`assets/splash.png`, `contain` on `#6C5444`, as `app.json`) with "Getting latest updates" and a thin progress bar at its foot. Not while checking: a check runs on every return from the background.
+- **It blocks the app** until the download ends in a restart, so no checkout starts that the restart would lose. It can't cover an open sheet.
+- **A failed update is one error toast**, in words that say the app still works or that it will try again. The words are the Settings panel's App Update Alerts (§7.7).
+- **tile-updater draws nothing** (`updateUI: false`): its overlay is drawn instead of the app until the check answers, and its banner crashes in 0.5.1 (docs/00-platform-context.md).
+- **Failures go to Sentry** through `captureError` (`at: "appUpdate"`, the kind, stage, code and `stranded` for a bundle no retry will install). Freckled Poppy reports a stranded one as fatal and leaves a breadcrumb on success; sdk-app-monitoring 0.1 has neither a level nor breadcrumbs, so amore doesn't yet.
+- **Never on web,** where the preview's stand-in for tile-updater answers `useTileUpdater()` with nothing.
+
 **Dropped:**
 - The 6 stub routes: Register, Wishlist, CollectionsList, Menu, AboutUs, ContactUs. They are unreachable today.
 - The disabled demo live screen.
@@ -1147,6 +1155,8 @@ These are read once in the app, not per tile. The paths match velvet, so the das
 | Alerts & Toasts: Toast Style | `app.toast.{durationSeconds, backgroundColor, errorColor, textColor}` | `ToastHost` | 1.5–5 s; production look by default (dark pill, red for errors, 2.2 s) |
 | Alerts & Toasts: Cart / Wishlist / Login / Checkout Alerts | `settings.alerts.{cart,wishlist,auth,checkout}.*` | `useShopifyAlerts` → `ShopifyProvider messages` | ≤ 200 chars. Unset uses the SDK's copy. A published empty string hides that alert. |
 | Alerts & Toasts: Store Credit Alerts | `settings.alerts.storeCredit.*`: the two toasts (`applied` with `{amount}`, `removed`), the pre-order note, and one message per error code (advanced) | sdk-shopify's alerts (its `useCartStoreCredit`, 0.15) → `CartStoreCredit01` and the toast | ≤ 200 chars. Unset uses old Amore's words. An empty toast is no toast; an empty note or error keeps its default (an error always says something). |
+
+| Alerts & Toasts: App Update Alerts | `settings.alerts.appUpdate.{downloading, offline, timeout, serverError, downloadFailed, diskFull, damaged, notSaved, heldBack, unknownError}` | `AppUpdateScreen`: the words under the update screen's bar, and the toast for each cause of a failed update | ≤ 200 chars. Unset uses Freckled Poppy's words. Empty turns that toast, or the words under the bar, off. |
 
 | Common Buttons | `app.buttons.{addToCartLabel, addToWaitlistLabel, addToWishlistLabel, removeFromWishlistLabel, cartIcon, wishlistSavedIcon, wishlistNotSavedIcon, allowQuickAdd}` | `useCommonButtons` → each screen's `useLLGroup(…, commonButtons.<bundle>)`; the tab bar's Favorites icon | Words: empty means not set. Icons: only names the app can draw. Unset uses each tile's own default, so nothing changes until a PM sets one. A tile's own field still wins. |
 | Common Buttons: Product Photos | `app.productPhotos.{aspectRatio, fit}` (`1:1` \| `4:5` \| `3:4` \| `2:3`; `cover` \| `contain`) | `useCommonButtons` → the product-card bundles (`productCards`, `productRecommendations`, `waitlistCards`, and `showProductCards`, fit only) | Enums; empty or anything else = each card's own (2026-10-08) |

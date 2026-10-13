@@ -68,6 +68,8 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => require("./stand-ins/liveSe
 jest.mock("@tiledev/tile-updater", () => ({
   TileUpdater: { isSupported: false, getChannel: () => null, wrap: (options: unknown) => options, openDebug: () => undefined },
   TileUpdaterDebug: () => null,
+  // Nothing checking, downloading or failed. A test that needs one replaces `useTileUpdater` on the mock.
+  useTileUpdater: () => ({ isDownloading: false, progress: 0, error: null, dismissError: () => undefined }),
 }));
 
 jest.mock("@react-native-async-storage/async-storage", () =>

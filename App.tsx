@@ -2,7 +2,7 @@
 import "@/core/randomValues";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ShopifyProvider } from "@tiledev/sdk-shopify";
-import { TileUpdater } from "@tiledev/tile-updater";
+import { TileUpdater, TileUpdaterErrorCode } from "@tiledev/tile-updater";
 import type { ComponentType } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -33,10 +33,12 @@ import { cartSync, showCartSyncMessage } from "@/core/cartSync";
 import { LiveBubble } from "@/core/liveBubble";
 import { ReplayBubble } from "@/core/replayBubble";
 import { ReplayPlayerProvider } from "@/core/replayPlayer";
+import { AppUpdateScreen } from "@/core/providers/AppUpdateScreen";
 import { BuildInfoPanel } from "@/core/providers/BuildInfoPanel";
 import { ShowPicturesForLiveActivities } from "@/core/showPicturesForLiveActivities";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
 import { useLinkTagOptions } from "@/core/storeLinks";
+import { captureError } from "@/core/utils/log";
 import { useEffect } from "react";
 import { LogBox } from "react-native";
 
@@ -85,6 +87,8 @@ initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
  *   AppNavigator        the route table
  *   ReplayBubble        the replay's floating bubble, above every screen (an app overlay, not a tile)
  *   LiveBubble          the live show's floating bubble, the same; one of the two at a time
+ *   AppUpdateScreen     the splash and a progress bar while an app update downloads, over everything
+ *                       but the toast (Freckled Poppy's; tile-updater's own is off, `updateUI: false`)
  *   ToastHost           the one toast surface, above every screen and the bubbles
  *   BuildInfoPanel      tile-updater's debug panel, hidden until the build-info link opens it
  *   ShowPicturesForLiveActivities  saves each live or upcoming show's picture for the iOS Live
@@ -109,6 +113,7 @@ function App() {
                           <AppNavigator />
                           <ReplayBubble />
                           <LiveBubble />
+                          <AppUpdateScreen />
                           <ToastHost />
                           <BuildInfoPanel />
                           <ShowPicturesForLiveActivities />
@@ -202,6 +207,13 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   );
 }
 
+/** Update failures no retry clears: a damaged bundle, a bad signature, a bundle that crashed before. */
+const STRANDED_CODES = new Set<string>([
+  TileUpdaterErrorCode.INVALID_BUNDLE,
+  TileUpdaterErrorCode.SIGNATURE_VERIFICATION_FAILED,
+  TileUpdaterErrorCode.BUNDLE_IN_CRASHED_HISTORY,
+]);
+
 /**
  * OTA wraps the whole tree, and Sentry wraps OTA: anything outside Sentry's wrap can't be reported,
  * and the OTA layer is the one that can ship a broken bundle to every device at once.
@@ -213,6 +225,22 @@ const withUpdater = TileUpdater.wrap({
   apiUrl: TILE.otaApiUrl,
   updateStrategy: "fingerprint",
   checkOnForeground: true,
+  // tile-updater draws nothing: `AppUpdateScreen` is the update screen (its overlay would hold the
+  // whole app back until the check answers, and its banner crashes in 0.5.1). Silent is 0.5.1's
+  // default; written out so a version that changes it can't turn them on.
+  updateUI: false,
+  // Every failed check or download, to Sentry. One that can't install is marked `stranded`: the phones
+  // hitting it are the ones still carrying what the update fixes, and no retry will clear it
+  // (Freckled Poppy reports these as fatal; sdk-app-monitoring 0.1 has no level, so it's a detail).
+  onError: (error, info) =>
+    captureError(error, {
+      at: "appUpdate",
+      kind: info.kind,
+      stage: info.stage,
+      code: info.code,
+      retryable: info.retryable,
+      stranded: STRANDED_CODES.has(String(info.code)),
+    }),
 });
 
 export default withMonitoring(

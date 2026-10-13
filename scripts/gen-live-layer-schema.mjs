@@ -443,6 +443,25 @@ const APP_GROUPS = [
       alert("orders", "nothingToBuyAgain", "Buy Again: Nothing Available"),
     ],
   },
+  {
+    // Read by src/core/providers/AppUpdateScreen.tsx (the update screen, 2026-10-13). Unset uses
+    // Freckled Poppy's words; empty turns that toast, or the words under the bar, off.
+    category: "Alerts & Toasts",
+    id: "settings.alerts.appUpdate",
+    label: "App Update Alerts",
+    fields: [
+      { ...alert("appUpdate", "downloading", "While an Update Downloads (under the bar)"), help: "Leave empty for the bar alone." },
+      { ...alert("appUpdate", "offline", "Update Failed: Offline"), advanced: true },
+      { ...alert("appUpdate", "timeout", "Update Failed: Too Slow"), advanced: true },
+      { ...alert("appUpdate", "serverError", "Update Failed: Our Side"), advanced: true },
+      { ...alert("appUpdate", "downloadFailed", "Update Failed: Download Didn't Finish"), advanced: true },
+      { ...alert("appUpdate", "diskFull", "Update Failed: Phone Out of Storage"), advanced: true },
+      { ...alert("appUpdate", "damaged", "Update Failed: Arrived Damaged"), advanced: true },
+      { ...alert("appUpdate", "notSaved", "Update Failed: Couldn't Save"), advanced: true },
+      { ...alert("appUpdate", "heldBack", "Update Failed: Held Back"), advanced: true },
+      { ...alert("appUpdate", "unknownError", "Update Failed: Anything Else"), advanced: true },
+    ],
+  },
 ];
 
 // ─── Guards: a placement or app field that can't be built fails the build ───────────────────────────
