@@ -2,9 +2,9 @@ import { LiveVideoTarget, useLiveSession, type LivePipMode } from "@tiledev/sdk-
 import { Image } from "@tiledev/react-native-performant-image";
 import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
-import { BubbleFrame } from "@/core/bubbleFrame";
+import { BubbleFrame } from "@/core/overlays/bubbleFrame";
 import { useKeepScreenAwake } from "@/core/hooks/useKeepScreenAwake";
-import { backToTheLiveShow } from "@/core/liveSession";
+import { backToTheLiveShow } from "@/core/providers/liveSession";
 
 /** Screen-reader words, Freckled Poppy's. */
 const WORDS = {

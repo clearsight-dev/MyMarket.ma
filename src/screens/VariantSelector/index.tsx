@@ -29,7 +29,7 @@ import {
   type ProductTitle01Props,
   type VariantSelector01Props,
 } from "@/components/modules";
-import type { LiveRoomAnnouncement } from "@/core/liveRoom";
+import type { LiveRoomAnnouncement } from "@/core/services/liveRoom";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { SheetPage } from "@/core/layout/SheetPage";
 import { useAnalytics, useLLGroup } from "@/core/providers";

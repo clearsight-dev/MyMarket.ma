@@ -26,7 +26,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useCartPage: (options: UseCartPageOptions) => {
     mockOptions = options;
     const { cartPageModelFor } = jest.requireActual<typeof import("@/test/cartPageModel")>("@/test/cartPageModel");
-    const { CART_EXTENSIONS } = jest.requireActual<typeof import("@/core/cartExtensions")>("@/core/cartExtensions");
+    const { CART_EXTENSIONS } = jest.requireActual<typeof import("@/core/services/cartExtensions")>("@/core/services/cartExtensions");
     mockModel = cartPageModelFor(mockCart, CART_EXTENSIONS, options, mockOverrides);
     return mockModel;
   },

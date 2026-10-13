@@ -1,8 +1,8 @@
 import { CommonActions } from "@react-navigation/native";
 import { VideoView } from "expo-video";
 import { StyleSheet } from "react-native";
-import { BubbleFrame } from "@/core/bubbleFrame";
-import { useReplayPlayer } from "@/core/replayPlayer";
+import { BubbleFrame } from "@/core/overlays/bubbleFrame";
+import { useReplayPlayer } from "@/core/providers/replayPlayer";
 import { navigationRef } from "@/navigation/navigationRef";
 
 /** Screen-reader words, production Amber's. */

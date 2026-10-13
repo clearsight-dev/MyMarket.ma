@@ -3,7 +3,7 @@ import { useNavigation, type NavigationProp, type ParamListBase } from "@react-n
 import { useCart } from "@tiledev/sdk-shopify";
 import { NOTIFICATION_HISTORY_URL } from "@/config";
 import { WORDMARK_ASPECT_RATIO, WORDMARK_URI } from "@/config/wordmark";
-import { useUnreadNotificationCount } from "@/core/notifications";
+import { useUnreadNotificationCount } from "@/core/hooks/notifications";
 import { useBrandLogo } from "@/core/providers";
 
 /**

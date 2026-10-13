@@ -37,7 +37,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
 const mockTrack = jest.fn();
 jest.mock("@/core/providers", () => ({ useAnalytics: () => ({ track: mockTrack }) }));
 const mockAnnounce = jest.fn();
-jest.mock("@/core/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
+jest.mock("@/core/services/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 

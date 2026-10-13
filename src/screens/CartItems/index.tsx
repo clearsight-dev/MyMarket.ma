@@ -44,7 +44,7 @@ type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }
  * straight to the tiles, which take the SDK's types and format them ("Way 1", decided 2026-10-13, Head
  * of Engineering). The cart's rules (oldest-first lines, + on a reserved line adding a line of its own,
  * prizes, pre-orders, the summary's figures, the reservation re-reads, checkout's checks and its events)
- * are the SDK's, with Cart Hold's and live selling's cart extensions (src/core/cartExtensions.ts,
+ * are the SDK's, with Cart Hold's and live selling's cart extensions (src/core/services/cartExtensions.ts,
  * App.tsx); so is store credit (Tile Credit: the balance read again each visit, a pre-order line
  * blocking it, the amount it opens with, its words and toasts, `settings.alerts.storeCredit`). Cart
  * Assist syncs on each visit by itself (sdk-apptile-cart-sync 0.7's `cart:viewed`). Here: the Live

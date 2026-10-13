@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, render, screen } from "@testing-library/react-native";
 import { Platform } from "react-native";
 import { APP_UPDATE_WORDS, AppUpdateScreen } from "./AppUpdateScreen";
-import { ThemeProvider } from "./ThemeProvider";
+import { ThemeProvider } from "../providers/ThemeProvider";
 
 // The update screen (Freckled Poppy's, 2026-10-13): the splash while an update downloads, and a toast
 // when one fails. tile-updater's state is the stand-in's (src/test/setup.ts), replaced per test.
@@ -13,8 +13,8 @@ const updater = jest.requireMock<{ TileUpdater: { isSupported: boolean }; useTil
 // Jest lets a mock factory read only names that start with "mock".
 const mockShowToast = jest.fn();
 let mockPublished: Record<string, unknown> | undefined;
-jest.mock("./ToastProvider", () => ({ showToast: (...args: unknown[]) => mockShowToast(...args) }));
-jest.mock("./LiveLayerProvider", () => ({
+jest.mock("../providers/ToastProvider", () => ({ showToast: (...args: unknown[]) => mockShowToast(...args) }));
+jest.mock("../providers/LiveLayerProvider", () => ({
   useLL: (path: readonly string[]) => (path.join(".") === "settings.alerts.appUpdate" ? mockPublished : undefined),
 }));
 

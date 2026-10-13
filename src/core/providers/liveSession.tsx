@@ -23,7 +23,7 @@ export function backToTheLiveShow(streamId: string | undefined) {
  * same show: the Live tab's card, the Live screen and the bubble. Each binds to the picture with the
  * SDK's `LiveVideoTarget`; none owns the room. Nothing is joined while no show is on air; while one is,
  * every open app is in its room (and counted as a viewer), silent until a surface shows it. Never a
- * rehearsal's room for a shopper who isn't on the team (the SDK's `hiddenShows`, src/core/liveSelling.tsx).
+ * rehearsal's room for a shopper who isn't on the team (the SDK's `hiddenShows`, src/core/providers/liveSelling.tsx).
  *
  * - **`viewerName`** is the signed-in shopper's name (Freckled Poppy's `LiveSessionHost`), passed as a
  *   prop so a name edited on Account reaches the room without a restart: the SDK's `viewerNameFor`,

@@ -9,8 +9,8 @@ import {
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Linking, Platform } from "react-native";
 import { LINK_PREFIXES } from "@/config";
-import { isBuildInfoLink } from "@/core/providers/BuildInfoPanel";
-import { openStorePage, shopifyPathForApp } from "@/core/storeLinks";
+import { isBuildInfoLink } from "@/core/overlays/BuildInfoPanel";
+import { openStorePage, shopifyPathForApp } from "@/core/services/storeLinks";
 import Account from "@/screens/Account";
 import CartItems from "@/screens/CartItems";
 import Checkout from "@/screens/Checkout";
@@ -219,7 +219,7 @@ const linking: Omit<LinkingOptions<RootStackParamList>, "config"> = {
    * phone that never answers still opens.
    */
   /**
-   * A store link (decided 2026-10-08, src/core/storeLinks.ts): Shopify's search arrives as the Search
+   * A store link (decided 2026-10-08, src/core/services/storeLinks.ts): Shopify's search arrives as the Search
    * screen's `query`, and a page the app has no screen for (`/pages/about`, a blog post) opens in the
    * in-app browser over the screen the shopper is on. Not on the web, where the path is the preview's.
    */

@@ -119,7 +119,7 @@ export const { toProductGid } = jest.requireActual<Pick<LiveSellingPackage, "toP
 
 /**
  * `useLiveShow`, the package's rule over the session the test reads: the package's `useLiveSession` as
- * the test mocked it (this stand-in's, or the SDK's real session in src/core/liveSession.test.tsx).
+ * the test mocked it (this stand-in's, or the SDK's real session in src/core/providers/liveSession.test.tsx).
  */
 export function useLiveShow(streamingId: string | null | undefined) {
   const { useLiveSession: readSession } = jest.requireMock<{ useLiveSession: () => LiveSession }>("@tiledev/sdk-apptile-live-selling");

@@ -33,7 +33,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, Share } from "react-native";
 import type { ReplayCommentItem, ReplayNowProduct, ReplayShow } from "@/components/modules";
 import type { AddedFromShow } from "@tiledev/sdk-analytics-core";
-import { useReplayPlayer } from "@/core/replayPlayer";
+import { useReplayPlayer } from "@/core/providers/replayPlayer";
 import { isAuctioned } from "@/core/utils/auction";
 import { CARD_IMAGE } from "@/core/utils/images";
 import { captureWarning } from "@/core/utils/log";
@@ -79,7 +79,7 @@ interface ShowShopping {
  *   SDK (`hiddenShows`), as on the Live tab: one opened by its id reads the archive to its end, then
  *   "This show has ended".
  * - **One player** (expo-video) for the whole app, borrowed from `ReplayPlayerProvider`
- *   (src/core/replayPlayer.tsx), which owns it above the navigator so it outlives this screen: a new
+ *   (src/core/providers/replayPlayer.tsx), which owns it above the navigator so it outlives this screen: a new
  *   recording replaces the source, one source per recording, and its poster covers the picture until
  *   the video has a frame. It plays while the screen is on show, or only covered by a sheet (the
  *   variant page), or in the bubble, and pauses under anything else.
@@ -119,7 +119,7 @@ export function useReplayPage() {
   // The recordings this shopper may see: the SDK leaves out rehearsals they can't.
   const shows = archive.replays;
   const { itemCount } = useCart();
-  // The app's one replay player (src/core/replayPlayer.tsx): borrowed, as it outlives this screen for the bubble.
+  // The app's one replay player (src/core/providers/replayPlayer.tsx): borrowed, as it outlives this screen for the bubble.
   const replayPlayer = useReplayPlayer();
   const {
     player,

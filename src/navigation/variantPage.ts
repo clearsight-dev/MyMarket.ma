@@ -1,7 +1,7 @@
 import type { NavigationProp, ParamListBase } from "@react-navigation/native";
 import { showAddToCartEvent, type AddedFromShow, type EventProperties } from "@tiledev/sdk-analytics-core";
 import type { AttributionSource, CartLineAttribute, Product, ProductLike, ProductVariant, UseQuickAddOptions } from "@tiledev/sdk-shopify";
-import { announceAddToLiveRoom, type LiveRoomAnnouncement } from "@/core/liveRoom";
+import { announceAddToLiveRoom, type LiveRoomAnnouncement } from "@/core/services/liveRoom";
 
 /**
  * What credits an add to a show: the Replay screen's (`lineAttributes`, `addedFromShow`,

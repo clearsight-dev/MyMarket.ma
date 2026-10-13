@@ -26,8 +26,8 @@ import {
 import { APP_VERSION, BRAND, REF_NUMBER } from "@/config";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
-import { openWebPage } from "@/core/storeLinks";
-import { usePushNotifications } from "@/core/notifications";
+import { openWebPage } from "@/core/services/storeLinks";
+import { usePushNotifications } from "@/core/hooks/notifications";
 
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   orderHistory: "OrderHistory",
@@ -56,7 +56,7 @@ const LOGOUT_BUTTON: LogoutButton01Props = {};
 const VERSION: AppVersion01Props = {};
 
 // The store's own pages (policies, contact) in the in-app browser: the app owns the store's domain, so
-// the phone would hand them back to the app (src/core/storeLinks.ts). Other sites in the phone's browser.
+// the phone would hand them back to the app (src/core/services/storeLinks.ts). Other sites in the phone's browser.
 const openLink = openWebPage;
 
 /**

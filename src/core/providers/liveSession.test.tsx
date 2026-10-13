@@ -38,7 +38,7 @@ const mockAuctions = {
 
 // The SDK's client: the room (Zego's engine), the gateway's reads, this phone's viewer id. Everything
 // else in the session (the reducer, its timers, the memos) is the SDK's own.
-jest.mock("../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({
   liveSelling: {
     engine: {
       subscribe: (hear: (event: LiveEvent) => void) => {
@@ -72,7 +72,7 @@ jest.mock("../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling
   },
 }));
 // The gateway client is configured (`LiveSellingProvider`, App.tsx): the record can be read.
-jest.mock("../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider", () => ({
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider", () => ({
   useLiveSelling: () => ({ ready: true, error: null }),
 }));
 // No picture-in-picture module in the binary: nothing to arm.
@@ -82,9 +82,9 @@ jest.mock("@tiledev/sdk-apptile-live-selling-native", () => ({
 }));
 // The package as the app imports it: the SDK's real session and bid gate over the tests' stand-in.
 jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
-  ...jest.requireActual<Record<string, unknown>>("../test/stand-ins/liveSelling"),
-  ...jest.requireActual<Record<string, unknown>>("../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAuctionBidGate"),
-  ...jest.requireActual<Record<string, unknown>>("../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveSession"),
+  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAuctionBidGate"),
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveSession"),
   liveSelling: {
     get auctions() {
       return mockAuctions;

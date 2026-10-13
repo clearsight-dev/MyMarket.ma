@@ -64,7 +64,7 @@ jest.mock("@/core/providers", () => ({
   useLL: () => undefined,
   useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
 }));
-jest.mock("@/core/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
+jest.mock("@/core/services/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 

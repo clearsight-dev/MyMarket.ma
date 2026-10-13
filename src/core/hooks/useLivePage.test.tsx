@@ -44,7 +44,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
 const mockAnalytics = { track: jest.fn() };
 jest.mock("@/core/providers", () => ({ useAnalytics: () => mockAnalytics }));
 const mockReplayPlayer = { bubbleShown: false, stop: jest.fn() };
-jest.mock("@/core/replayPlayer", () => ({ useReplayPlayer: () => mockReplayPlayer }));
+jest.mock("@/core/providers/replayPlayer", () => ({ useReplayPlayer: () => mockReplayPlayer }));
 // Where a link lands is the SDK's `streams.destinationFor` (the stand-in answers "the live player").
 const mockCaptureWarning = jest.fn();
 jest.mock("@/core/utils/log", () => ({ captureWarning: (...args: unknown[]) => mockCaptureWarning(...args) }));

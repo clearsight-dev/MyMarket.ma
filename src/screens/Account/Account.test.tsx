@@ -34,7 +34,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     return { start: jest.fn(async () => undefined), signingIn: false, failed: false };
   },
 }));
-jest.mock("@/core/notifications", () => ({ usePushNotifications: () => ({ permission: null, enabled: false }) }));
+jest.mock("@/core/hooks/notifications", () => ({ usePushNotifications: () => ({ permission: null, enabled: false }) }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,

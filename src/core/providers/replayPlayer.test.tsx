@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Replay } from "@tiledev/sdk-apptile-live-selling";
 import { renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
-import { ReplayBubble } from "./replayBubble";
+import { ReplayBubble } from "../overlays/replayBubble";
 import { ReplayPlayerProvider, useReplayPlayer, type ReplayPlayerState } from "./replayPlayer";
 
 // Jest lets a mock factory read only names that start with "mock".

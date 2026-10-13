@@ -11,7 +11,7 @@ import {
   type SettingsHeader01Props,
 } from "@/components/modules";
 import { NOTIFICATION_HISTORY_URL } from "@/config";
-import { useNotificationHistoryPage } from "@/core/notifications";
+import { useNotificationHistoryPage } from "@/core/hooks/notifications";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { openPushLink, pushLinkDestination } from "@/navigation/pushLinks";
 

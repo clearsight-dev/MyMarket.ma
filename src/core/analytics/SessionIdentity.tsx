@@ -1,6 +1,6 @@
 import { useCustomer } from "@tiledev/sdk-shopify";
 import { useEffect, useRef } from "react";
-import { setCartHoldCustomer } from "@/core/cartHold";
+import { setCartHoldCustomer } from "@/core/services/cartHold";
 import { useAnalytics } from "@/core/providers/AnalyticsProvider";
 import { identifyUser, resetUser } from "@tiledev/sdk-app-monitoring";
 

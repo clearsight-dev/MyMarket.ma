@@ -10,7 +10,7 @@ import {
   type SettingToggle01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { usePushNotifications } from "@/core/notifications";
+import { usePushNotifications } from "@/core/hooks/notifications";
 import { showToast, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`notifications.tile<N>`), in production's words and look:

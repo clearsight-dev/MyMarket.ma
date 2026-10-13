@@ -1,9 +1,7 @@
 import { TileUpdater, useTileUpdater, type TileUpdaterErrorKind } from "@tiledev/tile-updater";
 import { useEffect, useMemo } from "react";
 import { Image, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { useLL } from "./LiveLayerProvider";
-import { useTheme } from "./ThemeProvider";
-import { showToast } from "./ToastProvider";
+import { showToast, useLL, useTheme } from "@/core/providers";
 
 /**
  * What the shopper sees while an app update downloads: the launch splash, with a line of words and a

@@ -10,7 +10,7 @@ import { captureError } from "@/core/utils/log";
  * (`@tiledev/sdk-apptile-cart-hold`). This is where the app's config, storage, customer, toast and
  * error reporting meet that SDK; no screen configures it. The client is handed to `ShopifyProvider` as
  * its `cartGuard` (App.tsx), so every cart write claims and releases through it, and to the cart
- * extension (src/core/cartExtensions.ts), so the product page and Buy again know the sizes it just
+ * extension (src/core/services/cartExtensions.ts), so the product page and Buy again know the sizes it just
  * refused as sold out.
  */
 

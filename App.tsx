@@ -1,5 +1,5 @@
 // First, before anything that can start analytics: Segment needs `crypto.getRandomValues` (see the file).
-import "@/core/randomValues";
+import "@/core/utils/randomValues";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ShopifyProvider } from "@tiledev/sdk-shopify";
 import { TileUpdater, TileUpdaterErrorCode } from "@tiledev/tile-updater";
@@ -9,7 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
 import { CART_SOURCE_NAME, ENV, LOGROCKET, SENTRY, SHOPIFY, TILE, WAITLIST, WISHLIST } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
-import { cartHold, cartHoldGuard } from "@/core/cartHold";
+import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
 import { CARD_IMAGE } from "@/core/utils/images";
 import AppNavigator from "@/navigation";
@@ -25,19 +25,19 @@ import {
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
-import { AppLiveSellingProvider } from "@/core/liveSelling";
-import { CART_EXTENSIONS } from "@/core/cartExtensions";
-import { AppLiveSessionProvider } from "@/core/liveSession";
+import { AppLiveSellingProvider } from "@/core/providers/liveSelling";
+import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
+import { AppLiveSessionProvider } from "@/core/providers/liveSession";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
-import { cartSync, showCartSyncMessage } from "@/core/cartSync";
-import { LiveBubble } from "@/core/liveBubble";
-import { ReplayBubble } from "@/core/replayBubble";
-import { ReplayPlayerProvider } from "@/core/replayPlayer";
-import { AppUpdateScreen } from "@/core/providers/AppUpdateScreen";
-import { BuildInfoPanel } from "@/core/providers/BuildInfoPanel";
-import { ShowPicturesForLiveActivities } from "@/core/showPicturesForLiveActivities";
+import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
+import { LiveBubble } from "@/core/overlays/liveBubble";
+import { ReplayBubble } from "@/core/overlays/replayBubble";
+import { ReplayPlayerProvider } from "@/core/providers/replayPlayer";
+import { AppUpdateScreen } from "@/core/overlays/AppUpdateScreen";
+import { BuildInfoPanel } from "@/core/overlays/BuildInfoPanel";
+import { ShowPicturesForLiveActivities } from "@/core/services/showPicturesForLiveActivities";
 import { useShopifyAuth } from "@/core/providers/useShopifyAuth";
-import { useLinkTagOptions } from "@/core/storeLinks";
+import { useLinkTagOptions } from "@/core/services/storeLinks";
 import { captureError } from "@/core/utils/log";
 import { useEffect } from "react";
 import { LogBox } from "react-native";
@@ -82,7 +82,7 @@ initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
  *                       outlives that screen for the bubble
  *   SessionIdentity     the signed-in customer on LogRocket and the push identity
  *   ShopifyCartSyncHost Cart Assist: one cart across the shopper's devices (the SDK's host, with the
- *                       app's client and toast from src/core/cartSync.tsx)
+ *                       app's client and toast from src/core/services/cartSync.tsx)
  *   AnalyticsBridge     cart, wishlist and sign-in events, from the SDK's own events (useShopifyEvents)
  *   AppNavigator        the route table
  *   ReplayBubble        the replay's floating bubble, above every screen (an app overlay, not a tile)
@@ -191,13 +191,13 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       onEvent={onEvent}
       auth={auth}
       storeCredit={STORE_CREDIT}
-      // Cart Hold claims around every cart write (src/core/cartHold.ts).
+      // Cart Hold claims around every cart write (src/core/services/cartHold.ts).
       cartGuard={cartHoldGuard}
       cartExtensions={CART_EXTENSIONS}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
       attribution={ATTRIBUTION}
-      // A link's ref and utm_ tags on the cart, for order attribution (sdk-shopify 0.11.0; src/core/storeLinks.ts).
+      // A link's ref and utm_ tags on the cart, for order attribution (sdk-shopify 0.11.0; src/core/services/storeLinks.ts).
       linkTags={linkTags}
       productsPerPage={productsPerPage}
       gridColumnsStorageKey={GRID_COLUMNS_KEY}

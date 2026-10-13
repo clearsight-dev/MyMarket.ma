@@ -24,9 +24,9 @@ import { BackHandler, Platform } from "react-native";
 import { DefaultEvents, liveJoinParams } from "@tiledev/sdk-analytics-core";
 import { useKeepScreenAwake } from "@/core/hooks/useKeepScreenAwake";
 import { useLiveChat } from "@/core/hooks/useLiveChat";
-import { REHEARSALS } from "@/core/liveSelling";
+import { REHEARSALS } from "@/core/providers/liveSelling";
 import { useAnalytics } from "@/core/providers";
-import { useReplayPlayer } from "@/core/replayPlayer";
+import { useReplayPlayer } from "@/core/providers/replayPlayer";
 import { captureWarning } from "@/core/utils/log";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
@@ -53,7 +53,7 @@ const SHEETS_OVER_THE_SCREEN = new Set(["VariantSelector", "SignIn"]);
  * Everything the Live screen wires, so the screen stays plain tiles (Freckled Poppy's Live, phase 1:
  * watching and the in-app bubble; docs/ARCHITECTURE.md "Live today").
  *
- * - **The session is the app's** (`AppLiveSessionProvider`, src/core/liveSession.tsx), joined above the
+ * - **The session is the app's** (`AppLiveSessionProvider`, src/core/providers/liveSession.tsx), joined above the
  *   navigator; this screen binds to its picture (`LivePlayer01`'s `LiveVideoTarget`) and never owns the room.
  * - **Pinned to the route's show** while watching (`holdStream(streamId)`, at every arrival), so a host
  *   restarting the broadcast can't swap the room underneath; released when the shopper closes the show
@@ -85,7 +85,7 @@ const SHEETS_OVER_THE_SCREEN = new Set(["VariantSelector", "SignIn"]);
  *   finds it here again.
  * - **`liveJoin`** once per show per app run, with old Amore's properties; never for a rehearsal (the
  *   team's own, `REHEARSALS`).
- * - **Rehearsals** (`apptiletest`) are hidden by the SDK (`hiddenShows`, src/core/liveSelling.tsx): for a
+ * - **Rehearsals** (`apptiletest`) are hidden by the SDK (`hiddenShows`, src/core/providers/liveSelling.tsx): for a
  *   shopper who isn't on the team the session never holds one, so it is never on air here (the link
  *   goes to the Live tab).
  * - **Chat and reactions** (phase 2) are `useLiveChat`'s, shown only while the show is on air.

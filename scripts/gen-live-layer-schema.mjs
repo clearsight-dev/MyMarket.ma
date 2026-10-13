@@ -444,7 +444,7 @@ const APP_GROUPS = [
     ],
   },
   {
-    // Read by src/core/providers/AppUpdateScreen.tsx (the update screen, 2026-10-13). Unset uses
+    // Read by src/core/overlays/AppUpdateScreen.tsx (the update screen, 2026-10-13). Unset uses
     // Freckled Poppy's words; empty turns that toast, or the words under the bar, off.
     category: "Alerts & Toasts",
     id: "settings.alerts.appUpdate",

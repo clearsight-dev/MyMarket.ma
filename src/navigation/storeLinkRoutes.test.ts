@@ -3,7 +3,7 @@ import { createPathConfigForStaticNavigation, getStateFromPath, type NavigationS
 
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn(async () => ({ type: "opened" })) }));
 
-import { shopifyPathForApp } from "@/core/storeLinks";
+import { shopifyPathForApp } from "@/core/services/storeLinks";
 import { RootStack } from "./index";
 
 type AnyState = PartialState<NavigationState> | NavigationState;
