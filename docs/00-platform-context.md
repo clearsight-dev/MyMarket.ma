@@ -340,6 +340,12 @@ expo-secure-store throws on any other character in a key ("Invalid key provided 
 - **Fix:** publish the package and depend on the npm version. For a one-off, a `.tileignore` replaces both the `.gitignore` files and the baseline, so it can keep `dist/`. It then has to list everything else that must stay out as well.
 - Found 2026-09-30 on Amore's TestFlight build, which vendored `@tiledev/sdk-tile-notification` 0.2.0 before it was published.
 
+### Build numbers: app.json carries the last one used
+
+- **Every store or preview build's version and build number go into `app.json` and are committed before the build** (`version`, `ios.buildNumber`, `android.versionCode`). Don't set them for one build only with `--version-name` / `--version-code`: the next person reads `app.json` and picks a number that is already taken.
+- **Before choosing the next number, read `tile build list`** (each build's version), not only `app.json`. TestFlight refuses a build number it already has for that version.
+- Found 2026-10-13: 13.0.3 (205) went to TestFlight on 2026-10-11 with its numbers set for those builds only, `app.json` still said 13.0.2 (204), and 205 was nearly picked again. The next build is 13.0.4 (206).
+
 ### Testing an unpublished SDK in the preview
 
 The preview is an Expo Snack player. It gets npm packages from Snack's CDN by the version in `package.json`, never from local `node_modules`. So the usual local-package tricks do nothing:
