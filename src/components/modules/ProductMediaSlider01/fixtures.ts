@@ -189,7 +189,7 @@ export const fixtures = {
   ownLabelsOnVideo: {
     media: videoAndPhotos,
     initialIndex: 0,
-    videoCaption: "As seen on Amber Live",
+    videoCaption: "As seen on Example Store Live",
     unmuteLabel: "Sound on",
     muteLabel: "Sound off",
     pauseLabel: "Stop video",

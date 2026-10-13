@@ -159,7 +159,7 @@ const INSTANCES = [
   ["waitlist.tile6", "WaitlistHeader01", ["Waitlist"]],
   // The Shop tab (2026-10-04): the store header, then one row per collection (§6.2 rule 12).
   ["shop.tile1", "StoreHeader01", ["Shop"]],
-  // Amore's shop menu (2026-10-05): its tree laid flat, headings over rows. tile2–12 were Amber's rows.
+  // Amore's shop menu (2026-10-05): its tree laid flat, headings over rows. tile2–12 are retired.
   // shop.tile13–37 were the flat list's rows, retired 2026-10-05 for Amore's landing (never reused).
   ["shop.tile38", "CollectionsGrid01", ["Shop"]],
   ["shop.tile39", "CollectionsCarousel01", ["Shop"]],

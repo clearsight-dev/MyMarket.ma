@@ -39,7 +39,7 @@ const MISSING: EmptyState01Props = {
 /**
  * Replay (old Amore's): a recorded live show full screen, the store's other recordings a swipe up or
  * down away. Over the video, at rest while the picture moves: the header (close, title, sound,
- * picture-in-picture and the cart, production Amber's) at the top; at the bottom the chat, the playback
+ * picture-in-picture and the cart, the old app's) at the top; at the bottom the chat, the playback
  * controls, the product on screen and "Shop this show". Picture-in-picture and the cart shrink the show
  * into the app's floating bubble (an app overlay, not a tile: `ReplayBubble` in App.tsx).
  * Products open the variant page over the show, and every add from there is credited to the recording.

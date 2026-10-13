@@ -41,7 +41,7 @@ export interface ReplayHeader01Props {
   showCart?: TBoolean;
   /** An Ionicons name: the close button's icon. */
   closeIcon?: TText;
-  /** An Ionicons name: the picture-in-picture button's icon. None, or one Ionicons doesn't have: production Amber's picture-in-picture mark. */
+  /** An Ionicons name: the picture-in-picture button's icon. None, or one Ionicons doesn't have: Material Icons' picture-in-picture mark. */
   pipIcon?: TText;
   /** An Ionicons name: the cart button's icon. None, or one Ionicons doesn't have: the cart. */
   cartIcon?: TText;
@@ -64,7 +64,7 @@ const DEFAULTS = {
   closeLabel: "Close",
   muteLabel: "Mute recording",
   unmuteLabel: "Unmute recording",
-  // Production Amber's words for its picture-in-picture button.
+  // The old app's words for its picture-in-picture button.
   pipLabel: "Shrink to mini player",
   cartLabel: "Cart",
   closeIcon: "close" as IconName,
@@ -72,7 +72,7 @@ const DEFAULTS = {
 };
 
 /**
- * Production Amber's picture-in-picture mark, from Material Icons: Ionicons has none (its
+ * The picture-in-picture mark, from Material Icons: Ionicons has none (its
  * `contract-outline` reads as leaving full screen). The PM's `pipIcon` is an Ionicons name.
  */
 const PIP_MARK = "picture-in-picture-alt" as const;
@@ -115,7 +115,7 @@ const colorOr = (value: unknown, fallback: string) => (typeof value === "string"
  * cart with its count. It sits on the video, so each button is a round chip of its own, and the cart
  * keeps the right edge, as on every header. The buttons stay while the playback controls fade:
  * silencing a show or shrinking it is wanted at any moment. Picture-in-picture and the cart are
- * production Amber's (decided 2026-10-05, Head of Engineering): the screen shrinks the show into a
+ * the old app's (decided 2026-10-05, Head of Engineering): the screen shrinks the show into a
  * floating bubble and goes back, or opens the cart under it.
  */
 export default function ReplayHeader01({

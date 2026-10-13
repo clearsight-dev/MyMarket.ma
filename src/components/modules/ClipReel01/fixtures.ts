@@ -5,8 +5,8 @@ export const clips = {
   // Cut from a longer live show: plays 0:12 to 0:27 of it, on a loop.
   cutFromShow: {
     id: "clip-201",
-    videoUrl: "https://stream.amber.example/shows/fall-preview/playlist.m3u8",
-    posterUrl: "https://cdn.amber.example/clips/velvet-dress-poster.jpg",
+    videoUrl: "https://stream.example.com/shows/fall-preview/playlist.m3u8",
+    posterUrl: "https://cdn.example.com/clips/velvet-dress-poster.jpg",
     startMs: 12_000,
     endMs: 27_000,
     product: { title: "Velvet Holiday Dress", price: "$68.00", imageUrl: "https://cdn.shopify.com/s/files/1/velvet-holiday-dress.jpg" },
@@ -14,21 +14,21 @@ export const clips = {
   // The whole video is the clip, looped by the player.
   wholeVideo: {
     id: "clip-202",
-    videoUrl: "https://stream.amber.example/clips/cardigan-try-on/playlist.m3u8",
-    posterUrl: "https://cdn.amber.example/clips/cardigan-poster.jpg",
+    videoUrl: "https://stream.example.com/clips/cardigan-try-on/playlist.m3u8",
+    posterUrl: "https://cdn.example.com/clips/cardigan-poster.jpg",
     product: { title: "Cable Knit Cardigan", price: "$54.00", imageUrl: null },
   },
   // A clip whose product the reel doesn't have, and no poster.
   withoutProduct: {
     id: "clip-203",
-    videoUrl: "https://stream.amber.example/clips/store-tour/playlist.m3u8",
+    videoUrl: "https://stream.example.com/clips/store-tour/playlist.m3u8",
     posterUrl: null,
     product: null,
   },
   // A cut with a start and no end: it runs to the end of the recording.
   cutToTheEnd: {
     id: "clip-204",
-    videoUrl: "https://stream.amber.example/shows/jewelry-restock/playlist.m3u8",
+    videoUrl: "https://stream.example.com/shows/jewelry-restock/playlist.m3u8",
     startMs: 45_000,
     endMs: null,
     product: { title: "Gold Hoop Earrings", price: "$28.00" },

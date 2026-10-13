@@ -42,14 +42,14 @@ type ReplaySpec = Pick<Replay, "id" | "title" | "thumbnailUrl" | "viewCount" | "
 /** A recording as `useReplays()` hands it over: its show, its playlist and its products too. */
 const replay = (spec: ReplaySpec): Replay => ({
   streamingId: `stream-${spec.id}`,
-  videoUrl: `https://cdn.amber.example/replays/${spec.id}.m3u8`,
+  videoUrl: `https://cdn.example.com/replays/${spec.id}.m3u8`,
   productIds: ["gid://shopify/Product/101"],
   ...spec,
 });
 
 const liveShow = liveStream({
   title: "Fall Boutique Haul",
-  thumbnailUrl: "https://cdn.amber.example/live/fall-haul.jpg",
+  thumbnailUrl: "https://cdn.example.com/live/fall-haul.jpg",
   startedAtMs: minutesAgo(12),
 });
 
@@ -60,14 +60,14 @@ export const replays = {
   sweaters: replay({
     id: "replay-101",
     title: "Cozy Sweater Try-On",
-    thumbnailUrl: "https://cdn.amber.example/replays/sweaters.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/sweaters.jpg",
     viewCount: 1200,
     publishedAt: publishedMinutesAgo(60),
   }),
   holiday: replay({
     id: "replay-102",
     title: "Holiday Dresses Preview",
-    thumbnailUrl: "https://cdn.amber.example/replays/holiday.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/holiday.jpg",
     viewCount: 2000,
     publishedAt: publishedMinutesAgo(3 * 24 * 60),
   }),
@@ -81,7 +81,7 @@ export const replays = {
   boots: replay({
     id: "replay-104",
     title: "Boots and Booties",
-    thumbnailUrl: "https://cdn.amber.example/replays/boots.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/boots.jpg",
     viewCount: 87,
     // A replay the server sent without a date.
     publishedAt: null,
@@ -89,7 +89,7 @@ export const replays = {
   denim: replay({
     id: "replay-105",
     title: "Denim Fit Guide",
-    thumbnailUrl: "https://cdn.amber.example/replays/denim.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/denim.jpg",
     viewCount: 320,
     publishedAt: publishedMinutesAgo(5),
   }),
@@ -98,21 +98,21 @@ export const replays = {
   firstLook: replay({
     id: "replay-106",
     title: "First Look: Winter Coats",
-    thumbnailUrl: "https://cdn.amber.example/replays/coats.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/coats.jpg",
     viewCount: 1,
     publishedAt: publishedMinutesAgo(1),
   }),
   scarves: replay({
     id: "replay-107",
     title: "Scarves Five Ways",
-    thumbnailUrl: "https://cdn.amber.example/replays/scarves.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/scarves.jpg",
     viewCount: 64,
     publishedAt: publishedMinutesAgo(2 * 60),
   }),
   rainBoots: replay({
     id: "replay-108",
     title: "Rain Boots Restock",
-    thumbnailUrl: "https://cdn.amber.example/replays/rain-boots.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/rain-boots.jpg",
     viewCount: 15,
     publishedAt: publishedMinutesAgo(24 * 60),
   }),
@@ -123,14 +123,14 @@ export const datedReplays = {
   afternoon: replay({
     id: "replay-201",
     title: "Wednesday Live Show",
-    thumbnailUrl: "https://cdn.amber.example/replays/wednesday.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/wednesday.jpg",
     viewCount: 40,
     publishedAt: new Date(2026, 8, 23, 15, 44).toISOString(),
   }),
   morning: replay({
     id: "replay-202",
     title: "New Year Restock",
-    thumbnailUrl: "https://cdn.amber.example/replays/new-year.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/new-year.jpg",
     viewCount: 12,
     publishedAt: new Date(2026, 0, 5, 9, 7).toISOString(),
   }),
@@ -161,7 +161,7 @@ export const fixtures = {
   relabelled: {
     ...onAir,
     replays: [replays.sweaters],
-    title: "Shop With Amber",
+    title: "Shop With Jamie",
     liveLabel: "On Air",
     replayLabel: "Watch Again",
   },

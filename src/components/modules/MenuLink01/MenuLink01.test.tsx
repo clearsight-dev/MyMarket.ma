@@ -15,7 +15,7 @@ describe("MenuLink01", () => {
     expect(screen.getByTestId("icon:chevron-forward")).toBeOnTheScreen();
     expect(link).toHaveStyle({ borderBottomWidth: 1 });
     await user.press(link);
-    expect(onPress).toHaveBeenCalledWith("https://ambermarieandcompany.com/policies/privacy-policy");
+    expect(onPress).toHaveBeenCalledWith("https://www.example.com/policies/privacy-policy");
   });
 
   test("opens the link without the spaces a PM typed around it", async () => {
@@ -23,7 +23,7 @@ describe("MenuLink01", () => {
     const user = userEvent.setup();
     await renderTile(<MenuLink01 {...fixtures.linkWithSpacesAround} onPress={onPress} />);
     await user.press(screen.getByRole("link", { name: "Shipping" }));
-    expect(onPress).toHaveBeenCalledWith("https://ambermarieandcompany.com/policies/shipping-policy");
+    expect(onPress).toHaveBeenCalledWith("https://www.example.com/policies/shipping-policy");
   });
 
   test("opens email and phone links, each with the PM's icon", async () => {
@@ -32,7 +32,7 @@ describe("MenuLink01", () => {
     await renderTile(<MenuLink01 {...fixtures.emailLink} onPress={onPress} />);
     expect(screen.getByTestId("icon:mail-outline")).toBeOnTheScreen();
     await user.press(screen.getByRole("link", { name: "Email Us" }));
-    expect(onPress).toHaveBeenLastCalledWith("mailto:hello@ambermarieandcompany.com");
+    expect(onPress).toHaveBeenLastCalledWith("mailto:hello@example.com");
 
     await renderTile(<MenuLink01 {...fixtures.phoneLink} onPress={onPress} />);
     expect(screen.getByTestId("icon:call-outline")).toBeOnTheScreen();

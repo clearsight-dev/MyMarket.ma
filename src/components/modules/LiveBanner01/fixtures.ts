@@ -8,8 +8,8 @@ export const fixtures = {
   notDismissible: { visible: true, dismissible: false },
   storeWording: {
     visible: true,
-    title: "Amber is live!",
-    message: "Shop the holiday ornaments drop with Marie.",
+    title: "Jamie is live!",
+    message: "Shop the holiday ornaments drop with Sam.",
     dismissLabel: "Close the live banner",
   },
   squareCorners: { visible: true, radius: 0 },

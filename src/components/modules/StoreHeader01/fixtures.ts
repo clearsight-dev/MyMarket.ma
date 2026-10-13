@@ -1,7 +1,7 @@
 import type { StoreHeader01Props } from "./index";
 
-const storeName = "Amber Marie and Company";
-const logo = "https://cdn.shopify.com/s/files/1/amber-marie-wordmark.png";
+const storeName = "Example Store";
+const logo = "https://cdn.shopify.com/s/files/1/store-wordmark.png";
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -22,7 +22,7 @@ export const fixtures = {
   storeNameRecoloured: { title: storeName, cartCount: 2, titleColor: "#1B5E20", badgeColor: "#C2185B" },
   // The logo with the store's name cleared: screen readers hear the logo's label instead.
   logoWithoutStoreName: { title: "", logo, logoAspectRatio: 4 },
-  logoWithoutStoreNameRelabelled: { title: "", logo, logoAspectRatio: 4, logoLabel: "Amber Marie wordmark" },
+  logoWithoutStoreNameRelabelled: { title: "", logo, logoAspectRatio: 4, logoLabel: "Example Store wordmark" },
   logoWithoutStoreNameLabelCleared: { title: "", logo, logoAspectRatio: 4, logoLabel: "" },
   // Neither a logo nor a name: nothing in the middle to hear.
   nothingInTheMiddle: { title: "" },

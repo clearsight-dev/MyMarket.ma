@@ -31,7 +31,7 @@ Scope: 22 modules in `@tiledev/live-shopify-ui-kit` (repo at `JOB2/tiledev/live-
    - More than 80 lines of "legacy", "source app" and "engine" wording
 7. **The API surface is incomplete.** No `*Props` type (or `BillDetailsRow`/`BillDetailsGroup`) is exported from the barrel. Consumers must deep-import `./modules/*`.
 
-## Bugs worth fixing before Amber depends on these
+## Bugs worth fixing before this app depends on these
 
 - **RedeemCreditSheet01:**
   - `text.replace(",", ".")` makes "1,500.00" parse as 1.5.
@@ -72,7 +72,7 @@ Scope: 22 modules in `@tiledev/live-shopify-ui-kit` (repo at `JOB2/tiledev/live-
   - Data props are mostly plain types rather than `T*`.
 - **TSDoc.** About 38% of props are documented, and many of those comments are stale.
 
-## Implications for Amber v2
+## Implications for this app
 
 - Move cart math, money parsing and the auth flow into SDK hooks: `useCartLine`, `useStoreCreditRedeem`, `useCustomerSignIn`. The kit then renders only.
 - Use one money formatter (the SDK one) and delete `utils/money.formatMoney`.

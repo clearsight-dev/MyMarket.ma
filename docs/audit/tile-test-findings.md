@@ -2,7 +2,7 @@
 
 Writing unit tests for all 35 tiles (docs/ARCHITECTURE.md §6.2 rule 14, §12) turned up the problems below.
 
-**Status: all fixed on 2026-10-04** (Head of Engineering: "Fix everything first"), each tile with its tests and its record, except the Account screen's Notifications pill (§1, last row), which waits for `usePushPermission`. Defaults kept today's words and look; the one visible change is Play Videos (docs/parity/changes.md). The tables below are the findings as found; "Decisions made while fixing" and "Found while fixing" at the end record what the fixes added.
+**Status: all fixed on 2026-10-04** (Head of Engineering: "Fix everything first"), each tile with its tests and its record, except the Account screen's Notifications pill (§1, last row), which waits for `usePushPermission`. Defaults kept today's words and look; the one visible change is Play Videos. The tables below are the findings as found; "Decisions made while fixing" and "Found while fixing" at the end record what the fixes added.
 
 Line numbers are in `src/components/modules/<Tile>/index.tsx` unless another file is named.
 

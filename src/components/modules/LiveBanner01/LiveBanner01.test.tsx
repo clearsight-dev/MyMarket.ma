@@ -52,8 +52,8 @@ describe("LiveBanner01", () => {
 
   test("the PM's title, message and close label replace the defaults", async () => {
     await renderTile(<LiveBanner01 {...fixtures.storeWording} />);
-    expect(screen.getByRole("button", { name: "Amber is live! Shop the holiday ornaments drop with Marie." })).toBeOnTheScreen();
-    expect(screen.getByText("Amber is live!")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Jamie is live! Shop the holiday ornaments drop with Sam." })).toBeOnTheScreen();
+    expect(screen.getByText("Jamie is live!")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Close the live banner" })).toBeOnTheScreen();
   });
 

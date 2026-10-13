@@ -33,7 +33,7 @@ describe("ProductDescription01", () => {
 
   test("shows a description of one plain paragraph", async () => {
     await renderTile(<ProductDescription01 {...fixtures.oneParagraph} />);
-    expect(screen.getByText("Hand-poured soy candle in a reusable amber jar.")).toBeOnTheScreen();
+    expect(screen.getByText("Hand-poured soy candle in a reusable glass jar.")).toBeOnTheScreen();
     expect(screen.queryByText("•", { includeHiddenElements: true })).not.toBeOnTheScreen();
   });
 

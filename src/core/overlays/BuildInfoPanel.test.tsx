@@ -30,13 +30,13 @@ describe("BuildInfoPanel", () => {
 
   test("the build-info link opens the panel, on either scheme, while the app runs", async () => {
     await render(<BuildInfoPanel />);
-    await act(async () => onLink?.({ url: "ambermarieandcompany://build-info" }));
-    await act(async () => onLink?.({ url: "shop.68843864220.app://build-info" }));
+    await act(async () => onLink?.({ url: "amorefashion://build-info" }));
+    await act(async () => onLink?.({ url: "shop.68978180411.app://build-info" }));
     expect(openDebug).toHaveBeenCalledTimes(2);
   });
 
   test("a cold start from the link opens it too", async () => {
-    jest.spyOn(Linking, "getInitialURL").mockResolvedValue("ambermarieandcompany://build-info");
+    jest.spyOn(Linking, "getInitialURL").mockResolvedValue("amorefashion://build-info");
     await render(<BuildInfoPanel />);
     await act(async () => undefined);
     expect(openDebug).toHaveBeenCalledTimes(1);
@@ -44,8 +44,8 @@ describe("BuildInfoPanel", () => {
 
   test("other links never open it, even a product whose handle has the words in it", async () => {
     await render(<BuildInfoPanel />);
-    await act(async () => onLink?.({ url: "ambermarieandcompany://products/build-info-kit" }));
-    await act(async () => onLink?.({ url: "ambermarieandcompany://home" }));
+    await act(async () => onLink?.({ url: "amorefashion://products/build-info-kit" }));
+    await act(async () => onLink?.({ url: "amorefashion://home" }));
     expect(openDebug).not.toHaveBeenCalled();
     expect(isBuildInfoLink(null)).toBe(false);
   });

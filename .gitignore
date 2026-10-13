@@ -42,8 +42,6 @@ yarn-error.*
 # tile preview state
 .tile/
 
-# parity screenshots (65 MB): kept out of git and tile saves until the storage decision
-docs/parity/baseline/*.png
 
 # Xcode derived data from local device builds (4+ GB): never source
 /build/

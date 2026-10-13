@@ -61,7 +61,7 @@ export function useReplayPlayer(): ReplayPlayerState {
 }
 
 /**
- * The app's one player for recorded shows (production Amber's `ReplayPipProvider`, rebuilt; decided
+ * The app's one player for recorded shows (the old app's `ReplayPipProvider`, rebuilt; decided
  * 2026-10-05, Head of Engineering: a picture-in-picture button and a cart on the Replay screen, with an
  * in-app bubble). Mounted in App.tsx above the navigator, because the bubble outlives the screen that
  * opened it: a player made in the screen is released when the screen closes, which is exactly when the

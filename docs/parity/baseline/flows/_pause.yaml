@@ -1,7 +1,0 @@
-# Shared: a fixed pause (Maestro has no sleep). Default 2500 ms; pass PAUSE_MS to change it.
-appId: ${APP_ID}
----
-- extendedWaitUntil:
-    visible: "__never__"
-    timeout: ${PAUSE_MS || 2500}
-    optional: true

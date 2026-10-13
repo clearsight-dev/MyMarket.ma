@@ -108,14 +108,14 @@ describe("PasswordSignIn01, on the Sign In page", () => {
       remembered = details;
     };
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onDetailsChange={remember} />);
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.type(screen.getByLabelText("Password"), "rosewater22");
     await user.press(screen.getByRole("link", { name: "Forgot password?" }));
     await screen.unmount();
-    expect(remembered).toEqual({ email: "shopper@ambermarie.com", firstName: "", lastName: "" });
+    expect(remembered).toEqual({ email: "shopper@example.com", firstName: "", lastName: "" });
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} rememberedDetails={remembered} onDetailsChange={remember} />);
     expect(screen.getByRole("header", { name: "Sign In" })).toBeOnTheScreen();
-    expect(screen.getByLabelText("Email")).toHaveDisplayValue("shopper@ambermarie.com");
+    expect(screen.getByLabelText("Email")).toHaveDisplayValue("shopper@example.com");
     expect(screen.getByLabelText("Password")).toHaveDisplayValue("");
   });
 
@@ -146,7 +146,7 @@ describe("PasswordSignIn01, signing in", () => {
     expect(screen.getByRole("button", { name: "Sign In" })).toBeDisabled();
     await user.type(screen.getByLabelText("Email"), "   ");
     expect(screen.getByRole("button", { name: "Sign In" })).toBeDisabled();
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     expect(screen.getByRole("button", { name: "Sign In" })).toBeEnabled();
     await user.clear(screen.getByLabelText("Password"));
     expect(screen.getByRole("button", { name: "Sign In" })).toBeDisabled();
@@ -156,27 +156,27 @@ describe("PasswordSignIn01, signing in", () => {
     const onSignIn = signInWith();
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onSignIn={onSignIn} />);
-    await user.type(screen.getByLabelText("Email"), " shopper@ambermarie.com ");
+    await user.type(screen.getByLabelText("Email"), " shopper@example.com ");
     await user.type(screen.getByLabelText("Password"), "rosewater 22 ");
     await user.press(screen.getByRole("button", { name: "Sign In" }));
     expect(onSignIn).toHaveBeenCalledTimes(1);
-    expect(onSignIn).toHaveBeenCalledWith("shopper@ambermarie.com", "rosewater 22 ");
+    expect(onSignIn).toHaveBeenCalledWith("shopper@example.com", "rosewater 22 ");
   });
 
   test("the keyboard's Go key on the password signs in too", async () => {
     const onSignIn = signInWith();
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onSignIn={onSignIn} />);
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.type(screen.getByLabelText("Password"), "rosewater22", { submitEditing: true });
-    expect(onSignIn).toHaveBeenCalledWith("shopper@ambermarie.com", "rosewater22");
+    expect(onSignIn).toHaveBeenCalledWith("shopper@example.com", "rosewater22");
   });
 
   test("while a request runs: a spinner on the button, which takes no second sign-in", async () => {
     const onSignIn = signInWith();
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.busy} onSignIn={onSignIn} />);
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.type(screen.getByLabelText("Password"), "rosewater22", { submitEditing: true });
     expect(spinners()).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Sign In" })).toBeBusy();
@@ -190,7 +190,7 @@ describe("PasswordSignIn01, signing in", () => {
     const onSignIn = signInWith().mockRejectedValueOnce(new Error("Network request failed"));
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onSignIn={onSignIn} />);
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.type(screen.getByLabelText("Password"), "rosewater22");
     await user.press(screen.getByRole("button", { name: "Sign In" }));
     expect(await screen.findByRole("alert", { name: NETWORK_ERROR })).toBeOnTheScreen();
@@ -204,7 +204,7 @@ describe("PasswordSignIn01, signing in", () => {
     const onSignIn = signInWith().mockResolvedValue(false);
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onSignIn={onSignIn} />);
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.type(screen.getByLabelText("Password"), "wrong");
     await user.press(screen.getByRole("button", { name: "Sign In" }));
     expect(onSignIn).toHaveBeenCalledTimes(1);
@@ -236,11 +236,11 @@ describe("PasswordSignIn01, resetting the password", () => {
   test("Forgot password? switches to the reset: its hint, the email alone, and a way back", async () => {
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} />);
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.press(screen.getByRole("link", { name: "Forgot password?" }));
     expect(screen.getByRole("header", { name: "Reset Password" })).toBeOnTheScreen();
     expect(screen.getByText("Enter your email and we'll send you a link to reset your password.")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Email")).toHaveDisplayValue("shopper@ambermarie.com");
+    expect(screen.getByLabelText("Email")).toHaveDisplayValue("shopper@example.com");
     expect(screen.queryByLabelText("Password")).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Send Reset Link" })).toBeEnabled();
     expect(screen.queryByRole("link", { name: "Forgot password?" })).not.toBeOnTheScreen();
@@ -254,9 +254,9 @@ describe("PasswordSignIn01, resetting the password", () => {
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onResetPassword={onResetPassword} />);
     await user.press(screen.getByRole("link", { name: "Forgot password?" }));
     expect(screen.getByRole("button", { name: "Send Reset Link" })).toBeDisabled();
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com ");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com ");
     await user.press(screen.getByRole("button", { name: "Send Reset Link" }));
-    expect(onResetPassword).toHaveBeenCalledWith("shopper@ambermarie.com");
+    expect(onResetPassword).toHaveBeenCalledWith("shopper@example.com");
     expect(await screen.findByRole("header", { name: "Sign In" })).toBeOnTheScreen();
   });
 
@@ -265,8 +265,8 @@ describe("PasswordSignIn01, resetting the password", () => {
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onResetPassword={onResetPassword} />);
     await user.press(screen.getByRole("link", { name: "Forgot password?" }));
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com", { submitEditing: true });
-    expect(onResetPassword).toHaveBeenCalledWith("shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com", { submitEditing: true });
+    expect(onResetPassword).toHaveBeenCalledWith("shopper@example.com");
   });
 
   test("when the store can't be reached, stays on the reset and says so", async () => {
@@ -274,7 +274,7 @@ describe("PasswordSignIn01, resetting the password", () => {
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.signIn} onResetPassword={onResetPassword} />);
     await user.press(screen.getByRole("link", { name: "Forgot password?" }));
-    await user.type(screen.getByLabelText("Email"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
     await user.press(screen.getByRole("button", { name: "Send Reset Link" }));
     expect(await screen.findByRole("alert", { name: NETWORK_ERROR })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Reset Password" })).toBeOnTheScreen();
@@ -295,12 +295,12 @@ describe("PasswordSignIn01, creating an account", () => {
     await user.press(screen.getByRole("link", { name: "Create an account" }));
     expect(screen.getByRole("header", { name: "Create Account" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Create Account" })).toBeDisabled();
-    await user.type(screen.getByLabelText("First name"), " Amber ");
-    await user.type(screen.getByLabelText("Last name"), "Marie");
-    await user.type(screen.getByLabelText("Email"), "amber@ambermarie.com");
+    await user.type(screen.getByLabelText("First name"), " Jamie ");
+    await user.type(screen.getByLabelText("Last name"), "Lee");
+    await user.type(screen.getByLabelText("Email"), "jamie@example.com");
     await user.type(screen.getByLabelText("Password"), "rosewater22");
     await user.press(screen.getByRole("button", { name: "Create Account" }));
-    expect(onSignUp).toHaveBeenCalledWith({ email: "amber@ambermarie.com", password: "rosewater22", firstName: "Amber", lastName: "Marie" });
+    expect(onSignUp).toHaveBeenCalledWith({ email: "jamie@example.com", password: "rosewater22", firstName: "Jamie", lastName: "Lee" });
   });
 
   test("leaves blank names out of the new account", async () => {
@@ -309,11 +309,11 @@ describe("PasswordSignIn01, creating an account", () => {
     await renderTile(<PasswordSignIn01 {...fixtures.withCreateAccount} onSignUp={onSignUp} />);
     await user.press(screen.getByRole("link", { name: "Create an account" }));
     await user.type(screen.getByLabelText("First name"), "  ");
-    await user.type(screen.getByLabelText("Email"), "amber@ambermarie.com");
+    await user.type(screen.getByLabelText("Email"), "jamie@example.com");
     await user.type(screen.getByLabelText("Password"), "rosewater22", { submitEditing: true });
     expect(onSignUp).toHaveBeenCalledTimes(1);
     expect(onSignUp.mock.calls[0]?.[0]).toStrictEqual({
-      email: "amber@ambermarie.com",
+      email: "jamie@example.com",
       password: "rosewater22",
       firstName: undefined,
       lastName: undefined,
@@ -338,7 +338,7 @@ describe("PasswordSignIn01, the PM's words", () => {
     expect(screen.getByRole("header", { name: "Welcome Back" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
     expect(backdrop("Dismiss")).toBeOnTheScreen();
-    await user.type(screen.getByLabelText("Email address"), "shopper@ambermarie.com");
+    await user.type(screen.getByLabelText("Email address"), "shopper@example.com");
     await user.type(screen.getByLabelText("Your password"), "rosewater22");
     await user.press(screen.getByRole("button", { name: "Log In" }));
     expect(await screen.findByRole("alert", { name: "No connection. Try again in a moment." })).toBeOnTheScreen();
@@ -350,7 +350,7 @@ describe("PasswordSignIn01, the PM's words", () => {
     await user.press(screen.getByRole("link", { name: "I remember it" }));
 
     await user.press(screen.getByRole("link", { name: "New here? Join" }));
-    expect(screen.getByRole("header", { name: "Join Amber Marie" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Join Example Store" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Given name")).toBeOnTheScreen();
     expect(screen.getByLabelText("Family name")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Join Now" })).toBeOnTheScreen();

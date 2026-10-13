@@ -33,7 +33,7 @@ describe("CollectionsGrid01", () => {
     expect(cardNames()).toEqual(["Dresses", "Tops", "Shoes + Accessories", "Sale"]);
     expect(card("Tops")).toHaveStyle({ width: "50%", padding: 3.5 });
     expect(frameOf("Tops")).toHaveStyle({ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.text.light });
-    expect(photoOf("Tops")).toHaveProp("source", { uri: "https://cdn.amber.example/collections/tops.jpg" });
+    expect(photoOf("Tops")).toHaveProp("source", { uri: "https://cdn.example.com/collections/tops.jpg" });
     expect(photoOf("Tops")).toHaveProp("resizeMode", "contain");
     expect(photoOf("Tops")).toHaveStyle({ width: "100%", aspectRatio: 1 });
     expect(screen.getByText("Tops")).toHaveStyle({

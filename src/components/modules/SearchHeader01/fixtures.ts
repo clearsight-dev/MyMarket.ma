@@ -15,7 +15,7 @@ export const fixtures = {
   renamed: {
     value: "ornaments",
     cartCount: 1,
-    placeholder: "Search Amber Marie",
+    placeholder: "Search Example Store",
     backLabel: "Back to the shop",
     inputLabel: "Search the store",
     clearLabel: "Start over",

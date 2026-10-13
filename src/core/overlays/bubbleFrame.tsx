@@ -5,7 +5,7 @@ import { Animated, PanResponder, Pressable, StyleSheet, View, type LayoutRectang
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
 
-/** Production Amber's bubble: 128 wide, portrait 9:16, the shape the hosts record in. */
+/** The bubble: 128 wide, portrait 9:16, the shape the hosts record in. */
 const WIDTH = 128;
 const HEIGHT = Math.round((WIDTH * 16) / 9);
 /** From the screen's edges, the safe areas and the tab bar. */
@@ -35,7 +35,7 @@ export interface BubbleFrameProps {
 
 /**
  * The floating bubble's frame, shared by the replay's bubble (`ReplayBubble`) and the live show's
- * (`LiveBubble`): production Amber's `PipBubbleFrame`, rebuilt. Each bubble draws its own video inside
+ * (`LiveBubble`): the old app's `PipBubbleFrame`, rebuilt. Each bubble draws its own video inside
  * it and says what a tap and ✕ do; the frame does the rest, the same for both. An app overlay beside the
  * navigator, not a tile.
  *

@@ -16,8 +16,8 @@ import { useLLGroup, useTheme } from "@/core/providers";
 // Live Layer defaults, one per tile instance (`shop.tile<N>`). No bell here, as in production.
 const HEADER: StoreHeader01Props = { title: APP_NAME, showNotifications: false };
 // Amore's Shop landing (amore-ui-kit `SHOP_SECTIONS`): its department grid and collections row, with
-// Amore's own photos. Numbers start at 38: tile2–12 were amber-v2's rows and tile13–37 this tab's flat
-// list until 2026-10-05, and a tile number is never reused (§6.4).
+// Amore's own photos. Numbers start at 38: tile2–37 were earlier layouts' rows until 2026-10-05, and a
+// tile number is never reused (§6.4).
 const SHOP_ALL: CollectionsGrid01Props = {
   title: "SHOP ALL:",
   items: [

@@ -3,7 +3,7 @@
 From the first amore-v2 build with SDK move 7 (sdk-analytics-core 0.3.0, sdk-analytics-apptile 0.5.0,
 sdk-shopify 0.10), the app reports a show's sales with Freckled Poppy's event names. Decided
 2026-10-06 by the Head of Engineering. They go to Segment, the Apptile events-api and OneSignal, like
-every other event. Amber gets the same when it is re-copied from amore-v2.
+every other event.
 
 **One event is renamed, two are new, and nothing else changes.** Every other event keeps its name,
 its fields and their values. That was checked against snapshots of what the app sent before the move:

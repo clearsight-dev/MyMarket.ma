@@ -216,7 +216,7 @@ describe("ProductMediaSlider01, videos", () => {
   test("uses the PM's own caption and video control labels", async () => {
     const user = userEvent.setup();
     await renderTile(<ProductMediaSlider01 {...fixtures.ownLabelsOnVideo} />);
-    expect(screen.getByText("As seen on Amber Live")).toBeOnTheScreen();
+    expect(screen.getByText("As seen on Example Store Live")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Full screen" })).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Sound on" }));
     expect(screen.getByRole("button", { name: "Sound off" })).toBeOnTheScreen();

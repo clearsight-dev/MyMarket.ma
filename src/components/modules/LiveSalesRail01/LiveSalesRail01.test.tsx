@@ -114,7 +114,7 @@ describe("LiveSalesRail01", () => {
 
   test("the PM's heading and badge words replace the defaults, labels included", async () => {
     await renderTile(<LiveSalesRail01 {...fixtures.relabelled} />);
-    expect(screen.getByRole("header", { name: "Shop With Amber" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Shop With Jamie" })).toBeOnTheScreen();
     expect(cardNames()).toEqual([
       "On Air: Fall Boutique Haul, 12 minutes ago, 48 watching",
       "Watch Again: Cozy Sweater Try-On, 1 hour ago, 1200 views",

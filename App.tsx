@@ -144,8 +144,7 @@ const ATTRIBUTION = { enabled: true };
 
 /**
  * Amore's store credit is Tile Credit, as old Amore (amore-ui-kit `TILE_CREDIT`; decided 2026-10-05,
- * Head of Engineering): any signed-in shopper has a balance, whichever way they signed in. Amber's is
- * Shopify's own.
+ * Head of Engineering): any signed-in shopper has a balance, whichever way they signed in.
  */
 const STORE_CREDIT = { source: "tile", tileCreditBaseUrl: "https://tile-credit.apptile.io" } as const;
 

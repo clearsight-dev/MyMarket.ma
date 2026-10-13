@@ -5,7 +5,7 @@ const CALLBACK_SCHEME = "shop.68476944606.app";
 
 /** One sign-in attempt, as the SDK hands it to the Sign In page. */
 const attempt = {
-  url: "https://shopify.com/authentication/68476944606/oauth/authorize?client_id=shp_amber&response_type=code&state=hU7x",
+  url: "https://shopify.com/authentication/68476944606/oauth/authorize?client_id=shp_example&response_type=code&state=hU7x",
   isCallback: (url: string) => url.startsWith(`${CALLBACK_SCHEME}://callback`),
   callbackScheme: CALLBACK_SCHEME,
   topInset: 47,
@@ -15,10 +15,10 @@ const attempt = {
 export const callbackUrl = `${CALLBACK_SCHEME}://callback?code=c0de&state=hU7x`;
 
 /** A page inside Shopify's sign-in: the code it emails the shopper. */
-export const shopifyPageUrl = "https://shopify.com/authentication/68476944606/login/verify?email=shopper%40ambermarie.com";
+export const shopifyPageUrl = "https://shopify.com/authentication/68476944606/login/verify?email=shopper%40example.com";
 
 /** The sign-in page of a second attempt, after the first couldn't finish. */
-export const nextAttemptUrl = "https://shopify.com/authentication/68476944606/oauth/authorize?client_id=shp_amber&response_type=code&state=k9Qm";
+export const nextAttemptUrl = "https://shopify.com/authentication/68476944606/oauth/authorize?client_id=shp_example&response_type=code&state=k9Qm";
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -29,7 +29,7 @@ export const fixtures = {
   withoutPageAddress: { ...attempt, url: null },
   relabelled: {
     ...attempt,
-    title: "Sign In to Amber Marie",
+    title: "Sign In to Example Store",
     closeLabel: "Cancel",
     networkErrorText: "No connection. Close this and try again.",
     pageLoadingLabel: "Opening Shopify",

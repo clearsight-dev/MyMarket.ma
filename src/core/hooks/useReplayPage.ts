@@ -83,7 +83,7 @@ interface ShowShopping {
  *   recording replaces the source, one source per recording, and its poster covers the picture until
  *   the video has a frame. It plays while the screen is on show, or only covered by a sheet (the
  *   variant page), or in the bubble, and pauses under anything else.
- * - **Picture-in-picture, in the app** (production Amber's; decided 2026-10-05, Head of Engineering):
+ * - **Picture-in-picture, in the app** (the old app's; decided 2026-10-05, Head of Engineering):
  *   the header's picture-in-picture button shrinks the show into a floating bubble over the app and
  *   goes back (Home when there's nothing to go back to); its cart button shrinks it the same way and
  *   opens the Cart. Arriving on this screen ends the bubble, and the screen shows the video where the

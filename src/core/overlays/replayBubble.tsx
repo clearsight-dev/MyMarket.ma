@@ -5,7 +5,7 @@ import { BubbleFrame } from "@/core/overlays/bubbleFrame";
 import { useReplayPlayer } from "@/core/providers/replayPlayer";
 import { navigationRef } from "@/navigation/navigationRef";
 
-/** Screen-reader words, production Amber's. */
+/** Screen-reader words, the old app's. */
 const WORDS = {
   open: "Back to the replay",
   close: "Close the replay",
@@ -23,7 +23,7 @@ function backToTheRecording(recordingId: string) {
 }
 
 /**
- * The replay's floating bubble (production Amber's `ReplayPipBubble`, rebuilt; decided 2026-10-05, Head
+ * The replay's floating bubble (the old app's `ReplayPipBubble`, rebuilt; decided 2026-10-05, Head
  * of Engineering). An app overlay beside the navigator, not a tile: it belongs to no screen and stays
  * over every one. Shown while the recording is in the bubble (`useReplayPlayer().bubbleShown`): the
  * Replay screen's picture-in-picture or cart button put it there. It plays the same player at the same

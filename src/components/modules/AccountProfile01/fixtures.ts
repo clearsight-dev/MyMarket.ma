@@ -29,7 +29,7 @@ export const fixtures = {
     error: true,
     signedOutTitle: "Sign in to see your orders and waitlist.",
     signInLabel: "Log In",
-    errorText: "We couldn't reach Amber Marie and Company. Try again in a moment.",
+    errorText: "We couldn't reach Example Store. Try again in a moment.",
   },
   // Words a PM cleared in the Live Layer.
   loadingLabelCleared: { status: "restoring", loadingLabel: "" },

@@ -50,7 +50,7 @@ describe("NotificationList01", () => {
     expect(screen.getByText("18 hours ago")).toBeOnTheScreen();
     expect(screen.getByText("11 days ago")).toBeOnTheScreen();
     expect(screen.getByText("14 days ago")).toBeOnTheScreen();
-    expect(imageIn(LIVE_SHOW)).toHaveProp("source", { uri: "https://cdn.amber.example/notifications/live-show.jpg" });
+    expect(imageIn(LIVE_SHOW)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/live-show.jpg" });
     expect(imageIn(LIVE_SHOW)).toHaveStyle({ width: 56, height: 56, borderRadius: 8 });
     expect(imageIn(DISCOUNT_CODE)).toBeUndefined();
     expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14, fontWeight: "600" });

@@ -1,6 +1,6 @@
 /**
- * Live auctions: a product carries this tag while it is on the block, and can't be bought (Amber's rule,
- * kept here on purpose, 2026-10-05: on Amore's store 9 products still carry it from past shows, and old
+ * Live auctions: a product carries this tag while it is on the block, and can't be bought (the rule
+ * is kept here on purpose, 2026-10-05: on Amore's store 9 products still carry it from past shows, and old
  * Amore had dropped the rule).
  */
 export const AUCTION_TAG = "SEARCH-BLOCKED";

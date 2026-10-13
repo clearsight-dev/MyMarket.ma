@@ -73,7 +73,7 @@ The audit was read-only. This file is a condensed copy of a sub-agent report, an
 - **Alphas:** the same values are repeated across files.
 - **Font scale:** `REM = 14`, `fs()` and raw sizes are mixed.
 
-## Implications for Amber v2
+## Implications for this app
 
 - Move live logic into the SDK or into kit hooks: video ownership, moderation, identity and name write, comment policy, particle budget. Keep the live tiles render-only.
 - Give every live tile a web-preview state, such as a poster or placeholder, so the dashboard shows something useful.

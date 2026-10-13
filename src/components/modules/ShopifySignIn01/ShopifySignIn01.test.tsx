@@ -111,8 +111,8 @@ describe("ShopifySignIn01, on the Sign In page", () => {
 
   test("leaves the store's answers to the page's toast: it has no toast surface of its own", async () => {
     await renderTile(<ShopifySignIn01 {...fixtures.open} />);
-    await act(async () => showToast("Signed in as shopper@ambermarie.com", "success"));
-    expect(screen.queryByText("Signed in as shopper@ambermarie.com")).not.toBeOnTheScreen();
+    await act(async () => showToast("Signed in as shopper@example.com", "success"));
+    expect(screen.queryByText("Signed in as shopper@example.com")).not.toBeOnTheScreen();
   });
 });
 
@@ -204,7 +204,7 @@ describe("ShopifySignIn01, Shopify's page", () => {
   test("shows the PM's title, close label, spinner labels and error", async () => {
     const { onCallback, storeUnreachable } = finishSigningInLater();
     await renderTile(<ShopifySignIn01 {...fixtures.relabelled} onCallback={onCallback} />);
-    expect(screen.getByRole("header", { name: "Sign In to Amber Marie" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Sign In to Example Store" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeOnTheScreen();
     const spinnerWhileLoading = pageLoadingSpinner();
     await askToLoad(callbackUrl);

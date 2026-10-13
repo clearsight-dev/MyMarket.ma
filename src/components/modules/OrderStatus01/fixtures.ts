@@ -3,7 +3,7 @@ import type { TSpacing } from "@tiledev/types";
 import type { OrderStatus01Props } from "./index";
 
 /** Shopify's page for the order, as the order's `statusPageUrl` carries it. */
-export const statusPageUrl = "https://shop.ambermarie.example/68843864220/orders/4f1c2a9be0d7/authenticate?key=7d2c1e";
+export const statusPageUrl = "https://shop.example.com/68843864220/orders/4f1c2a9be0d7/authenticate?key=7d2c1e";
 
 /** The order as the tile takes it: sdk-shopify's `OrderSummary` fields it shows. */
 export type StatusOrder = NonNullable<OrderStatus01Props["order"]>;

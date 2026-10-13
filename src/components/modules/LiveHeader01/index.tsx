@@ -119,7 +119,7 @@ const DEFAULTS = {
 };
 
 /**
- * The picture-in-picture mark, from Material Icons (Freckled Poppy's and production Amber's): Ionicons
+ * The picture-in-picture mark, from Material Icons (Freckled Poppy's): Ionicons
  * has none (its `contract-outline` reads as leaving full screen). The PM's `pipIcon` is an Ionicons name.
  */
 const PIP_MARK = "picture-in-picture-alt" as const;

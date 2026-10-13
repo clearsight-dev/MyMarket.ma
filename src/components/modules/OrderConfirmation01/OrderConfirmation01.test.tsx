@@ -6,7 +6,7 @@ import { fixtures } from "./fixtures";
 import OrderConfirmation01 from "./index";
 
 const TITLE = "Thank you for your order!";
-const WITH_EMAIL = "We've sent your confirmation to shopper@ambermarie.com. It's on its way!";
+const WITH_EMAIL = "We've sent your confirmation to shopper@example.com. It's on its way!";
 const WITHOUT_EMAIL = "We've emailed your confirmation. It's on its way!";
 
 /** The column: the first thing the tile draws. */
@@ -91,7 +91,7 @@ describe("OrderConfirmation01", () => {
     await renderTile(<OrderConfirmation01 {...fixtures.relabelled} />);
     expect(screen.getByRole("header", { name: "Order received!" })).toBeOnTheScreen();
     expect(screen.getByText("No. 1042")).toBeOnTheScreen();
-    expect(screen.getByText("Your receipt went to shopper@ambermarie.com. Not there? Check the spam folder of shopper@ambermarie.com.")).toBeOnTheScreen();
+    expect(screen.getByText("Your receipt went to shopper@example.com. Not there? Check the spam folder of shopper@example.com.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Back to the Shop" })).toHaveTextContent("Back to the Shop");
     await renderTile(<OrderConfirmation01 {...fixtures.relabelled} email={null} />);
     expect(screen.getByText("A receipt is on its way.")).toBeOnTheScreen();

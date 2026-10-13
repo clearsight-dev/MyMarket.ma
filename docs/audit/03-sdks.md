@@ -1,4 +1,4 @@
-# 03 — Tile SDK audit (for Amber v2)
+# 03 — Tile SDK audit (for this app)
 
 Audited on 2026-09-25. This was a read-only audit: nothing in any SDK repo was modified, built, committed or pushed.
 
@@ -11,7 +11,7 @@ Audited on 2026-09-25. This was a read-only audit: nothing in any SDK repo was m
 - Full source reads by parallel sub-audits, with key claims spot-checked by hand.
 - `npm view` and `npm pack` to compare what is published against each repo.
 - Help output from the globally installed `tile` binary (no login, no network calls).
-- Counts of field types across existing `live-layer.schema.json` files in `amore-ui-kit`, `themes/velvet-petal` and `amber`.
+- Counts of field types across existing `live-layer.schema.json` files in `amore-ui-kit`, `themes/velvet-petal` and one other app.
 
 File:line references are relative to each repo root. The companion files `03b` to `03f` go deeper into groups of ui-kit modules:
 - `03b-ui-kit-cart-account-modules.md`
@@ -45,7 +45,7 @@ Terminology: this report says "app" or "app developer" where the SDK docs say "h
 
    That is acceptable for one app on a device. It is risky in the dashboard web preview, where several apps share one origin.
 4. **The "presentational" ui-kit is not presentational.** 33 of 114 components contain business logic: auction and bid rules, cart math, the auth WebView, data fetching, and one that calls `useWishlist()` directly. There are also 3 different money formatters. The kit is lifted from K Marie, carries K Marie, Sparkl and vendor specifics, and has 6 colour tokens with no spacing scale.
-5. **sdk-shopify is the strongest SDK but not yet production-grade for Amber.**
+5. **sdk-shopify is the strongest SDK but not yet production-grade for this app.**
    - API version is hardcoded to `2024-10`.
    - No timeouts, retries or 429 handling.
    - `ShopifyError` is exported as a type only, so `instanceof` checks are impossible.
@@ -74,10 +74,10 @@ Terminology: this report says "app" or "app developer" where the SDK docs say "h
 
 ## Package inventory
 
-| Package | Repo state (main) | npm latest | License | Web | Tests | Agent docs | Verdict for Amber |
+| Package | Repo state (main) | npm latest | License | Web | Tests | Agent docs | Verdict for this app |
 |---|---|---|---|---|---|---|---|
 | `@tiledev/sdk-shopify` | 0.4.1, clean. 1 unmerged branch (sparkl, salvageable). Tags stop at v0.1.9 | 0.4.1 | MIT | real | partial (`npm test` broken) | none | **Use; harden** |
-| `@tiledev/live-shopify-ui-kit` | 0.3.0; **0.4.0 is on an unmerged branch** | 0.4.0 | "Proprietary" + UNLICENSED, yet public | mostly; SignInSheet broken | 54 pure evals | none | **Fork into Amber-grade kit; split headless** |
+| `@tiledev/live-shopify-ui-kit` | 0.3.0; **0.4.0 is on an unmerged branch** | 0.4.0 | "Proprietary" + UNLICENSED, yet public | mostly; SignInSheet broken | 54 pure evals | none | **Fork into a production-grade kit; split headless** |
 | `@tiledev/sdk-apptile-live-selling` | 0.6.4; `release/0.6.4` diverges (adds `prepublishOnly`) | 0.6.4 | UNLICENSED | no-op (real HTTP reads) | none (deleted) | none | **Use; fix reliability bugs** |
 | `@tiledev/sdk-apptile-live-selling-native` | 0.1.1, clean | 0.1.1 (JS pins 0.1.0) | UNLICENSED (podspec says MIT) | no-op | none | none | **Use; verify on device** |
 | `@tiledev/sdk-apptile-cart-hold` | 0.3.0, clean. 0.2.x peer on `@apptile/sdk-shopify` | 0.3.0 | UNLICENSED | **broken** (unbound `fetch`) and no preview mode | none | none | **Use after guard and web fixes** |
@@ -248,7 +248,7 @@ Plain `node:assert` scripts run against `dist`:
 - One context holds cart, wishlist and auth, so every wishlist `has()` in a grid re-renders on any cart change.
 - Events carry no payload.
 
-### Gaps for Amber
+### Gaps for this app
 1. A **variant-selection hook**: options → variant, availability matrix, swatches, first-available variant, more than 100 variants. Today it lives in the ui-kit's `useVariantSelection`.
 2. **Pricing helpers**: compare-at and savings, "from" ranges, unit price, `Intl`/market-aware formatting. One formatter, owned by the SDK.
 3. **Selling plans**: `sellingPlanGroups` on `Product` and `sellingPlanAllocation` on cart lines.
@@ -258,8 +258,8 @@ Plain `node:assert` scripts run against `dist`:
    - optimistic updates;
    - drawer state.
 5. **Checkout handoff**: a native helper (WebView or Checkout Sheet Kit) with a new-tab fallback on web, order-complete detection, automatic buyer-identity sync on login and logout, and a cart reset tied to the real order result.
-6. **Customer**: Customer Account API support (confirm which account type Amber's store uses), token renew and expiry, secure storage, addresses, orders hooks with fulfilment and tracking.
-7. **Metafields and metaobjects**: general typed readers (salvage the sparkl branch), variant and collection metafields, references. Amber needs these for badges, size guides and show schedules.
+6. **Customer**: Customer Account API support (confirm which account type the store uses), token renew and expiry, secure storage, addresses, orders hooks with fulfilment and tracking.
+7. **Metafields and metaobjects**: general typed readers (salvage the sparkl branch), variant and collection metafields, references. They are needed for badges, size guides and show schedules.
 8. **Predictive search**, localization and markets, content (menus, pages, policies).
 9. **Analytics hook points**: typed event payloads, and product-view, collection-view, search and checkout-started events. Shared with `sdk-analytics-core`.
 10. **Reliability**: typed discriminated errors with a runtime `ShopifyError`, timeouts and `AbortSignal`, THROTTLED/429 backoff, a pinned supported API version, GraphQL codegen, and request dedupe or caching for live-show traffic bursts.
@@ -543,7 +543,7 @@ Live surfaces render blank on web but don't crash (03e). `ProductSheet01` throws
     - about 340 KB of base64 art is evaluated at boot
 11. Module singletons: `configureErrorReporter`, `configureCommentHistory`, `configureReactionsCdn`, the clock and the `resolveLiveTarget` cache.
 
-### Gaps for Amber
+### Gaps for this app
 
 The kit should become the **versioned home for critical UI**, with headless hooks plus default components. Today it is the opposite: app code with hidden logic. Needed changes:
 
@@ -556,7 +556,7 @@ The kit should become the **versioned home for critical UI**, with headless hook
 
    After that, `ProductSheet01` and `LiveVideoSurface` become render-only, or are explicitly labelled "connected".
 3. **One money and date formatter** (SDK, `Intl`, market-aware). Delete `utils/money.ts`.
-4. **A typed token contract.** Colours beyond six, including `muted`, `surface`, `success`, `danger`, `live` and `bid`, plus spacing, radius, type scale and motion. Typed `getThemeValue` keys. Amber's theme provider implements it.
+4. **A typed token contract.** Colours beyond six, including `muted`, `surface`, `success`, `danger`, `live` and `bid`, plus spacing, radius, type scale and motion. Typed `getThemeValue` keys. The app's theme provider implements it.
 5. **Packaging:**
    - an ESM build;
    - optional peers made genuinely optional (lazy entry points, or a separate `@tiledev/live-shopify-ui-kit-live` package);
@@ -574,7 +574,7 @@ The kit should become the **versioned home for critical UI**, with headless hook
    - web fallbacks for WebView sign-in, keyboard and zoom;
    - RNTL + RN-web render smoke tests per component.
 8. **Strip merchant residue** (K Marie, Sparkl, Redo, Smile, fpstaging). Vendor rows move into vendor-scoped modules.
-9. **Missing for Amber:** a checkout handoff UI, a cart drawer, a discount-code entry, search results and predictive search, reviews, a selling-plan picker, and web-preview placeholder states for every live tile.
+9. **Missing for this app:** a checkout handoff UI, a cart drawer, a discount-code entry, search results and predictive search, reviews, a selling-plan picker, and web-preview placeholder states for every live tile.
 
 ---
 
@@ -793,7 +793,7 @@ On a bundler that ignores platform extensions, the top-level Zego require breaks
 **Security**
 16. The server trusts client-asserted identity for bids and giveaways, and the customer's email is sent in the bid payload.
 
-### Gaps for Amber
+### Gaps for this app
 
 - **Tile compliance:**
   - granular hooks and selectors (`useLiveComments`, `useAuctionRound`, `useGiveaway`, `useLiveProducts`) instead of one 5 Hz context;
@@ -861,7 +861,7 @@ On a bundler that ignores platform extensions, the top-level Zego require breaks
 - The Kotlin-DSL incompatibility.
 - Camera and mic permissions are always added.
 
-### Gaps for Amber
+### Gaps for this app
 
 - Device verification on both platforms.
 - PiP remote actions (mute and close).
@@ -957,7 +957,7 @@ These are guard lifecycle bugs in cart-hold and sdk-shopify together.
    - `effectiveInventory` is dropped from the claim verdict.
    - The English copy is hardcoded and bypasses sdk-shopify's editable `setMessages`, which the Live Layer drives.
 
-### Gaps for Amber
+### Gaps for this app
 
 Live selling depends on holds, and these pieces are missing:
 - a `useHoldCountdown` hook plus a default "held for you 9:59" component;
@@ -1047,7 +1047,7 @@ Live selling depends on holds, and these pieces are missing:
 - Two id conventions: the sync resolver returns a numeric id asynchronously, while the checkout hook uses a synchronous GID resolver.
 - The feature has four names: "Cart Sync", "Cart Assist", `cartAssist:spent:v1` and `Apptile-CartAssist`.
 
-### Gaps for Amber
+### Gaps for this app
 
 - A Customer Account API transport, which has to come from sdk-shopify.
 - Realtime updates. A host who edits the cart during a show isn't seen until focus.
@@ -1124,7 +1124,7 @@ Live selling depends on holds, and these pieces are missing:
   - 19 of the 31 events have no typed props.
 - `productId` is "id / SKU", which is ambiguous.
 
-### Gaps for Amber
+### Gaps for this app
 
 - **No analytics runtime.** There is no dispatcher, registry, provider, `useAnalytics`, consent/ATT gate or preview gate. This logic lives in each app, which breaks the rule that critical logic lives in SDKs.
 - **No bridge from sdk-shopify `onEvent`.** Every tile has to call `track` by hand.
@@ -1193,7 +1193,7 @@ Live selling depends on holds, and these pieces are missing:
 - `transformers` read `userId` and key on `login`/`signup`, while core's typed auth events use `customerId`, `customerLogIn` and `customerRegistered`.
 - 2 `any`.
 
-### Gaps for Amber
+### Gaps for this app
 
 - A preview/web gate.
 - An offline queue, so the burst at the end of a live show isn't lost.
@@ -1278,13 +1278,13 @@ A **real no-op**, using a `provider.native.ts` / `provider.ts` split. `scripts/v
 - **Home-only store tag.** `pageId === 'Home'` is hardcoded.
 - **Deep links race startup.** There is no cold-start buffering, so a tap can arrive before the navigator is ready.
 
-### Gaps for Amber
+### Gaps for this app
 
-- A generic `setTags` / `removeTags` API. Amber already passes `shopifyCustomerId` as a tag, and the SDK silently drops it (`eventMap.ts:95-104`).
+- A generic `setTags` / `removeTags` API. If an app passes `shopifyCustomerId` as a tag, the SDK silently drops it (`eventMap.ts:95-104`).
 - Live-selling events and tags: `live_reminder:<showId>`, `follows_host`, live-start pushes.
 - A deferred or soft permission prompt.
 - A foreground-display handler, to suppress a push while the viewer is already in the room.
-- Router-aware deep links. Amber's generated provider currently calls `Linking.openURL`, which opens the link externally.
+- Router-aware deep links. The generated provider currently calls `Linking.openURL`, which opens the link externally.
 - An in-app notification centre.
 - An `sdk-analytics-core` adapter.
 - A shipped config plugin, instead of per-app codegen.
@@ -1334,7 +1334,7 @@ There is no config and no init; the Live Layer data is passed in. The registrati
 - A failing URL is retried on every change of the `brand` object's identity, logged with `console.warn`, and has no backoff or error state.
 - Any URL is accepted, with no allowlist.
 
-### Gaps for Amber
+### Gaps for this app
 
 - A **typography-token layer**: a `TTypography` value becomes an RN style with the family resolved, including `$ref` token references.
 - `fontStyle` / italic support.
@@ -1390,7 +1390,7 @@ There is no config and no init; the Live Layer data is passed in. The registrati
 - Positions are hardcoded (`bottom: 96/148`, `zIndex 9999`) with no safe-area handling, so they clash with the tab bar, the live controls and PiP.
 - It makes synchronous native calls on every render and parses the whole blob cache just to count it.
 
-### Gaps for Amber
+### Gaps for this app
 
 - A port to `@tiledev/tile-updater`.
 - A `visible` / `enabled` prop, with a hidden trigger (long-press, shake or deep link) that only works in non-store builds.
@@ -1441,9 +1441,9 @@ There is no config and no init; the Live Layer data is passed in. The registrati
   - TLS verification is disabled for `*.local` hosts (`lib/api.ts:6`).
   - Production web bundles are built with `mode: 'development'` (`webpackConfig.ts:60`).
 - **Tests / docs:** none, and there is no README.
-- **Verdict:** for Amber this repo is dead code. Archive it, or rename it so nobody confuses it with `@tiledev/tile-cli`.
+- **Verdict:** for this app, the repo is dead code. Archive it, or rename it so nobody confuses it with `@tiledev/tile-cli`.
 
-### B. Published `@tiledev/tile-cli@0.2.0-beta.3` (what Amber should use)
+### B. Published `@tiledev/tile-cli@0.2.0-beta.3` (what this app should use)
 
 Inspected through `tile --help`, `tile <group> --help` and `tile guide` on the installed binary; no network calls or login were made. It is commander-based.
 
@@ -1484,7 +1484,7 @@ Inspected through `tile --help`, `tile <group> --help` and `tile guide` on the i
     - It has no README beyond 50 lines, and its `AGENTS.md` / `SKILL.md` are referenced but not shipped in the tarball.
 - **Tests:** none visible.
 
-### Gaps for Amber
+### Gaps for this app
 1. `tile tile create|validate|publish|pull` built on a documented `meta.json` schema (props → `@tiledev/types` → schema entries, thumbnail, category, description, dependencies, screens), with **no human in the loop needed for publish**.
 2. `tile ll validate --schema live-layer.schema.json` and `tile ll diff`, plus a `--dry-run` on `publish`/`set`.
 3. Un-hide `live-layer` and document it in `guide`.
@@ -1539,7 +1539,7 @@ Inspected through `tile --help`, `tile <group> --help` and `tile guide` on the i
 
 That is 25 public aliases. The 8 `*Value` interfaces are exported alongside them. Across Amore, amore-ui-kit and velvet-petal, `TText` is used 1,424 times and `TColor` 1,273 times, while `TTextArea`, `TMarkdown`, `TDeeplink`, `TFormatText`, `TSlider`, `TAngle`, `TDimension`, `TTransform`, `TFlex`, `TFlexAlign` and `TPosition` are used **zero** times. Existing apps import from both `@tiledev/types` (135 imports) and `@apptile/types` (64 imports).
 
-### Issues and gaps for Amber
+### Issues and gaps for this app
 1. **Commerce pickers are missing.** There is no `TShopifyProduct`, `TShopifyProductList`, `TShopifyVariant`, `TShopifyBlog`/`TShopifyArticle`, `TShopifyMetaobject` or `TFont`/`TFontFamily`. Layers.md already agrees to add product picker, collection picker, list and font. `TShopifyCollection` returns a handle, not an id, and nothing documents that choice.
 2. **Constraints cannot be declared in the type.** `TNumber` "min/max", `TSlider` bounds and step, `TList` item labels or max length, and `TImage` aspect all have no carrier in the type. The schema can only get them from somewhere else that is undocumented. A generic form (`TSlider<{min:0,max:100,step:5}>`) or a JSDoc tag convention (`/** @ll min=0 max=100 */`) is needed.
 3. **Loose runtime types.** `TDimension` accepts any string (we checked that `'banana'` typechecks). `TFormatText` uses an optional phantom field while the package claims "no phantom brands". `TColor` gives no hint that it may carry a token reference (`colors.primary`) that the Live Layer provider resolves.
@@ -1595,7 +1595,7 @@ That is 25 public aliases. The 8 `*Value` interfaces are exported alongside them
   - The README links `OTA-PROGRESS-STORM.md`, which does not ship.
   - It documents `tile ota …` and `tile init --ota` from `@tiledev/tile-cli`, which exist in the published CLI (see tile-cli below).
 - **Agent docs:** none.
-- **Gaps for Amber:**
+- **Gaps for this app:**
   - Its default `apiUrl` is `https://ota.tile.dev`, but the CLI defaults to `https://demo.tile.dev` (see cross-SDK issues).
   - Nothing ties an OTA bundle to a Live Layer version. Layers.md says both are published in parallel, with no binding.
   - `tile-debug` depends on the old `@apptile/tile-push-react-native`, not on this package.
@@ -1772,9 +1772,9 @@ That is 25 public aliases. The 8 `*Value` interfaces are exported alongside them
 
 ---
 
-## (b) Recommended SDK changes for Amber v2 (ranked)
+## (b) Recommended SDK changes for this app (ranked)
 
-The ranking is by how much each change blocks or de-risks Amber, given the rules in `00-platform-context.md`:
+The ranking is by how much each change blocks or de-risks this app, given the rules in `00-platform-context.md`:
 - critical logic goes in versioned SDKs and the kit, as headless hooks plus default components;
 - writes go through kit hooks;
 - every tile renders on web;
@@ -1782,7 +1782,7 @@ The ranking is by how much each change blocks or de-risks Amber, given the rules
 - one `env` covers both the Live Layer and OTA;
 - agents publish tiles end to end.
 
-### P0: before the Amber build starts
+### P0: before the app build starts
 
 1. **Make repo = npm, and give every package a home.**
    - Merge `live-shopify-ui-kit` `feat/auction-clock-0.3.0` (0.4.0, the bid-cap fix) and live-selling `release/0.6.4` (`prepublishOnly`).
@@ -1790,13 +1790,13 @@ The ranking is by how much each change blocks or de-risks Amber, given the rules
    - Import the source of `@tiledev/tile-cli`, `types`, `tile-updater`, `tile-push-cli` and `hot-updater` into `clearsight-dev` repos.
    - Archive or rename the legacy `tile-cli` repo, and rotate its embedded build token (`source/constants.ts:18-19`).
    - Add CI (typecheck, test, build, `npm pack` check), `prepublishOnly: build && test`, and git tags per release.
-   - **Amber pins exact versions.**
+   - **The app pins exact versions.**
 2. **Fix the version graph.**
    - ui-kit peer → `@tiledev/sdk-apptile-live-selling ^0.6`.
    - live-selling → native `~0.1.1`.
    - tile-debug → `@tiledev/tile-updater`.
    - cart-hold → `@tiledev/sdk-shopify ^0.4`; drop the peer from cart-sync.
-   - Unify devDeps on React 19 / RN 0.81 (Amber's stack).
+   - Unify devDeps on React 19 / RN 0.81 (this app's stack).
    - Make optional peers truly optional with separate entry points.
 3. **Add a platform-wide preview and web mode, and fix the known web breakages.**
    - One shared signal (for example `@tiledev/runtime` `isTilePreview()`, set by the preview host) that every SDK honours:
@@ -1840,7 +1840,7 @@ The ranking is by how much each change blocks or de-risks Amber, given the rules
    - Restore the deleted test suite.
    - Run PiP on iOS and Android devices.
 
-### P1: the headless layer Amber's screens need
+### P1: the headless layer this app's screens need
 
 6. **sdk-shopify headless hooks.** These replace logic now scattered through the ui-kit:
    - `useProduct(handle)`, `useVariantSelection` (moved from the kit; swatches, availability, more than 100 variants), `useSellingPlans`.
@@ -1850,14 +1850,14 @@ The ranking is by how much each change blocks or de-risks Amber, given the rules
    - `useSearch` with predictive search, `useCollections`, `useOrders` / `useOrder`.
    - `useMetafields` / `useMetaobject` (salvage the sparkl branch), `useMenu` / `usePage` / `usePolicies`.
    - Split the single context, or move to an external store with selectors, so wishlist grids stop re-rendering on cart changes.
-7. **Customer Account API support in sdk-shopify.** First confirm whether Amber's store uses classic or new customer accounts. This unblocks cart-sync's down direction and live-selling's `customerAccountRequest` (unpaid auction wins).
+7. **Customer Account API support in sdk-shopify.** First confirm whether the store uses classic or new customer accounts. This unblocks cart-sync's down direction and live-selling's `customerAccountRequest` (unpaid auction wins).
 8. **Granular live-selling hooks and fixtures.**
    - `useLiveComments` (virtualisation-friendly), `useAuctionRound`, `useCustomBid`, `useGiveaway`, `useLiveProducts`, `useLivePoll`, each with selectors, so small tiles don't re-render at 5 Hz.
    - The bid-cap, increment, round-reset and outbid rules move from the kit into `useCustomBid` / `useAuctionBid` (03f).
    - Fixture data for the dashboard preview.
    - Document `autoPip` and the Android full-bleed PiP contract.
-9. **Re-architect the ui-kit into "Amber-grade" default components on top of those hooks.**
-   - A typed token contract, shared with Amber's theme provider: `muted`, `surface`, `success`, `danger`, `live` and `bid` colours; spacing, radius, type scale and motion; typed `getThemeValue`.
+9. **Re-architect the ui-kit into "production-grade" default components on top of those hooks.**
+   - A typed token contract, shared with the app's theme provider: `muted`, `surface`, `success`, `danger`, `live` and `bid` colours; spacing, radius, type scale and motion; typed `getThemeValue`.
    - Export `*Props` from the root. Ship ESM. Load art lazily or from a CDN.
    - Remove the merchant residue.
    - Accessibility: no nested pressables, `accessibilityViewIsModal`, reduce-motion support, live regions for countdowns and comments.

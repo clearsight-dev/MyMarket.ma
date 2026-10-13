@@ -2,10 +2,10 @@ import type { TSpacing, TTypography } from "@tiledev/types";
 import type { CollectionsGrid01Props, CollectionsGridItem } from "./index";
 
 const cards = {
-  dresses: { title: "Dresses", collectionHandle: "dresses", imageUrl: "https://cdn.amber.example/collections/dresses.jpg" },
-  tops: { title: "Tops", collectionHandle: "tops", imageUrl: "https://cdn.amber.example/collections/tops.jpg" },
-  shoes: { title: "Shoes + Accessories", collectionHandle: "shoes-accessories", imageUrl: "https://cdn.amber.example/collections/shoes.jpg" },
-  sale: { title: "Sale", collectionHandle: "sale", imageUrl: "https://cdn.amber.example/collections/sale.jpg" },
+  dresses: { title: "Dresses", collectionHandle: "dresses", imageUrl: "https://cdn.example.com/collections/dresses.jpg" },
+  tops: { title: "Tops", collectionHandle: "tops", imageUrl: "https://cdn.example.com/collections/tops.jpg" },
+  shoes: { title: "Shoes + Accessories", collectionHandle: "shoes-accessories", imageUrl: "https://cdn.example.com/collections/shoes.jpg" },
+  sale: { title: "Sale", collectionHandle: "sale", imageUrl: "https://cdn.example.com/collections/sale.jpg" },
 } satisfies Record<string, CollectionsGridItem>;
 
 const fourCards = [cards.dresses, cards.tops, cards.shoes, cards.sale];

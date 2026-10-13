@@ -119,7 +119,7 @@ describe("SearchHeader01, back and the cart", () => {
 describe("SearchHeader01, the PM's words", () => {
   test("the PM's placeholder and screen-reader labels replace the defaults", async () => {
     await renderTile(<SearchHeader01 {...fixtures.renamed} />);
-    expect(screen.getByLabelText("Search the store")).toHaveProp("placeholder", "Search Amber Marie");
+    expect(screen.getByLabelText("Search the store")).toHaveProp("placeholder", "Search Example Store");
     expect(screen.getByRole("button", { name: "Back to the shop" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Start over" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Shopping bag, 1" })).toBeOnTheScreen();

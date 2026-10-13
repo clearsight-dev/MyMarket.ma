@@ -40,8 +40,8 @@ function notificationParams(event: NotificationEvent) {
  * navigator's deep linking. The notification SDK also reports every notification opened or received
  * with the app open (`onNotification`), and shows the foreground ones itself.
  *
- * Inside `AnalyticsProvider` (k-marie mounts it outermost and uses a module singleton; Amber's
- * analytics lives in context). Off on web (`PUSH.enabled`). Push must never be why the app fails
+ * Inside `AnalyticsProvider` (k-marie mounts it outermost and uses a module singleton; this
+ * app's analytics lives in context). Off on web (`PUSH.enabled`). Push must never be why the app fails
  * to start, so every step is guarded.
  *
  * App-level: imported by App.tsx directly, not through the `@/core/providers` barrel tiles use.

@@ -61,7 +61,7 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * "Way 1": what the bottom bar offers, with Cart Hold's held-out sizes through the cart extensions, and
  * what its buttons do, the stepper and the waitlist included).
  *
- * This screen keeps what is Amber's: the Live Layer per tile, the auction rule, navigation, the share
+ * This screen keeps what is the app's own: the Live Layer per tile, the auction rule, navigation, the share
  * sheet, analytics and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
  * signal the platform's push automation selects on, then opens the Waitlist tab; signed out, it signs in
  * first (the shopper then taps again). The video players, the description and the photo gallery start

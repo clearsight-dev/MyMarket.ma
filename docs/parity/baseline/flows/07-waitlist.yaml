@@ -1,9 +1,0 @@
-appId: ${APP_ID}
-name: 07-waitlist
-env:
-  APP_ID: com.csambermarieandco.csambermarieandcoIOS
----
-- runFlow: _launch.yaml
-- tapOn: "Waitlist tab"
-- runFlow: { file: _pause.yaml, env: { PAUSE_MS: 3500 } }
-- takeScreenshot: waitlist-logged-out

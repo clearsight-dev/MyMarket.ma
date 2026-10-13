@@ -81,7 +81,7 @@ const DEFAULTS = {
 
 /**
  * Where the default pictures live: Apptile's CDN, under old Amore's Apptile app (`c6a46a39-…`).
- * Freckled Poppy, production Amber and K-Marie send these same addresses, so every app shares them.
+ * Freckled Poppy and K-Marie send these same addresses, so every app shares them.
  */
 const REACTIONS_CDN = "https://cdn.apptile.io/c6a46a39-83b1-4306-871a-fd2050d9c641";
 

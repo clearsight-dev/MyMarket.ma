@@ -23,7 +23,7 @@ describe("ReplayHeader01", () => {
     expect(cartButton()).toBeOnTheScreen();
     expect(screen.getByTestId("icon:close")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:volume-high")).toBeOnTheScreen();
-    // Production Amber's marks: Material's picture-in-picture, Ionicons' cart.
+    // The default marks: Material's picture-in-picture, Ionicons' cart.
     expect(screen.getByTestId("icon:picture-in-picture-alt")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
   });

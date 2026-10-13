@@ -36,7 +36,7 @@ describe("CollectionsCarousel01", () => {
     expect(allOfType("RCTScrollView")[0]).toHaveProp("horizontal", true);
     expect(circleNames()).toEqual(["Featured", "Most Popular", "Active Sets"]);
     expect(circle("Most Popular")).toHaveStyle({ width: 125, height: 125, borderRadius: 62.5, marginRight: 16 });
-    expect(photoOf("Most Popular")).toHaveProp("source", { uri: "https://cdn.amber.example/collections/popular.jpg" });
+    expect(photoOf("Most Popular")).toHaveProp("source", { uri: "https://cdn.example.com/collections/popular.jpg" });
     expect(photoOf("Most Popular")).toHaveProp("resizeMode", "cover");
     expect(screen.getByText("Most Popular")).toHaveStyle({ fontSize: 12, lineHeight: 18, color: colors.background.light, textAlign: "center" });
     expect(screen.getByText("Most Popular")).toHaveProp("numberOfLines", 2);

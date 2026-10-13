@@ -91,10 +91,10 @@ describe("RewardsBubble01, the rewards page", () => {
     const user = userEvent.setup();
     await renderTile(<RewardsBubble01 {...fixtures.storeWording} />);
     expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Amber Rewards" }));
-    expect(screen.getByRole("header", { name: "Amber Rewards" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Close Amber Rewards" })).toBeOnTheScreen();
-    expect(loadingSpinner("Opening Amber Rewards")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Example Store Rewards" }));
+    expect(screen.getByRole("header", { name: "Example Store Rewards" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close Example Store Rewards" })).toBeOnTheScreen();
+    expect(loadingSpinner("Opening Example Store Rewards")).toBeOnTheScreen();
   });
 
   test("a cleared loading label keeps the default, so the spinner is never announced without a name", async () => {

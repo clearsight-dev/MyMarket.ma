@@ -5,7 +5,7 @@ import type { OrderConfirmation01Props } from "./index";
 const page = { onContinue: () => undefined, topInset: 47, bottomInset: 34 };
 
 /** A signed-in shopper's order, as the page passes it once the number is found. */
-const signedIn = { ...page, orderNumber: "1042", email: "shopper@ambermarie.com" };
+const signedIn = { ...page, orderNumber: "1042", email: "shopper@example.com" };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -13,7 +13,7 @@ export const fixtures = {
   // A guest: no number to look up, and no email the app knows.
   guest: { ...page },
   // Signed in, but the number isn't found yet (or never is).
-  numberNotFound: { ...page, orderNumber: null, email: "shopper@ambermarie.com" },
+  numberNotFound: { ...page, orderNumber: null, email: "shopper@example.com" },
   withoutEmail: { ...page, orderNumber: "1042", email: null },
   blankWords: { ...page, orderNumber: "  ", email: "" },
   orderNumberHidden: { ...signedIn, showOrderNumber: false },

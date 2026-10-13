@@ -2,9 +2,9 @@ import type { TSpacing, TTypography } from "@tiledev/types";
 import type { CollectionsCarousel01Props, CollectionsCarouselItem } from "./index";
 
 const circles = {
-  featured: { title: "Featured", collectionHandle: "all", imageUrl: "https://cdn.amber.example/collections/featured.jpg" },
-  popular: { title: "Most Popular", collectionHandle: "most-popular", imageUrl: "https://cdn.amber.example/collections/popular.jpg" },
-  sets: { title: "Active Sets", collectionHandle: "active-sets", imageUrl: "https://cdn.amber.example/collections/sets.jpg" },
+  featured: { title: "Featured", collectionHandle: "all", imageUrl: "https://cdn.example.com/collections/featured.jpg" },
+  popular: { title: "Most Popular", collectionHandle: "most-popular", imageUrl: "https://cdn.example.com/collections/popular.jpg" },
+  sets: { title: "Active Sets", collectionHandle: "active-sets", imageUrl: "https://cdn.example.com/collections/sets.jpg" },
 } satisfies Record<string, CollectionsCarouselItem>;
 
 const threeCircles = [circles.featured, circles.popular, circles.sets];

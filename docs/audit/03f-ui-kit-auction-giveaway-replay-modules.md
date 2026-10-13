@@ -82,7 +82,7 @@ This is a condensed copy of a sub-agent report on `main` @ b08bc88, v0.3.0. Line
 - **Missing files:** the headers reference files that don't exist (`brandWordmark.ts`, `DESIGN.md`, `palettes.ts`, `parity.json`).
 - **Two meanings of "host":** it means the integrating app 10 times and the stream presenter or backend 21 times.
 
-## Implications for Amber v2
+## Implications for this app
 
 - Merge the bid-cap fix branch first.
 - Move the auction rules into the live-selling SDK as a headless `useAuctionBid` / `useCustomBid`: cap, increments, round reset, outbid detection and clock gating.

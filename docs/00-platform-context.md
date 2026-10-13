@@ -1,20 +1,19 @@
-# Platform context: Tile and the Amber v2 rebuild
+# Platform context: Tile and amore-v2
 
-This file is the source of truth for how the Tile platform works and what has been decided for Amber v2. It is condensed from Q&A with Tile's Head of Engineering (Sept 2026). Where this file and older code or READMEs disagree, this file wins. Items marked **Proposed** are recommendations that still need sign-off.
+This file is the source of truth for how the Tile platform works and what has been decided for amore-v2. It is condensed from Q&A with Tile's Head of Engineering (Sept 2026). Where this file and older code or READMEs disagree, this file wins. Items marked **Proposed** are recommendations that still need sign-off.
 
 ## Why Tile exists
 
 - Tile (tile.dev) replaces Apptile. Apptile built 50+ integrations and 500+ Shopify apps, but the code was closed, and nobody wants a module they can't debug or change.
 - Tile ships the same tested knowledge as open-source `@tiledev/*` SDKs, and packages Apptile features such as live selling for free public use.
-- Amber is the first Tile-compliant app. It is also the **base contract** for Tile Shopify apps with live selling. Future apps, including ones without live selling, reuse 70–90% of it, so decisions made in Amber become platform conventions.
+- amore-v2 is the **base contract** for Tile Shopify apps with live selling (decided 2026-10-13, Head of Engineering). Future apps, including ones without live selling, are copies of it that reuse 70–90%, so decisions made here become platform conventions.
 
-## What Amber v2 is
+## What amore-v2 is
 
-- A ground-up rebuild of the live production app for **Amber Marie and Company**. The current app lives at `JOB2/amber` and is the design and feature reference. It must not be modified.
-- **The design stays the same, every existing screen is kept, and the internals are entirely new**, with all three layers implemented properly, screen by screen.
-- Everything else stays the same: store, Shopify, OneSignal, Segment, LogRocket, Zego and rewards. Only the Tile app id changes, to **`bdc8ad97c604cc666f6e4a38`**. The new app replaces the production app.
-  - **Open question:** the current app has **no Sentry**; errors only go to the console. Whether v2 adds Sentry still needs deciding.
-- Repo: `git@github.com:clearsight-dev/ambermary.git`, branch `rewamp-v2`. SDK sources are cloned in `JOB2/tiledev/` and may be changed as part of this work.
+- **Amore's app, built the Tile way, and the base every next Tile Shopify app is copied from.** It runs on Amore's test store (README), so every path can be tested end to end.
+- **All three layers are implemented properly**, screen by screen. A next app changes only its brand and config.
+- Store, Shopify, OneSignal, Segment, LogRocket, Zego and rewards are Amore's, in `app.json` `extra`. The Tile app id is **`ed7b925eae1a0a72d76fb0ed`** (`tile.json`).
+- Repo: `git@github.com:clearsight-dev/amore-v2.git`, on its own branch (never that repo's `main`, which is a different app). SDK sources are cloned in `JOB2/tiledev/` and may be changed as part of this work.
 - **Definition of done:**
   - A Maestro flow for every tile, every user journey, and the whole app.
   - Full documentation of all three layers.
@@ -44,7 +43,7 @@ This file is the source of truth for how the Tile platform works and what has be
   | Live selling | sdk-apptile-live-selling, sdk-apptile-live-selling-native |
   | Analytics | sdk-analytics-core, sdk-analytics-apptile |
   | Notifications | sdk-tile-notification |
-  | App utilities | tile-fonts, tile-debug (not on npm; built on the old update SDK, so Amber uses tile-updater's own debug panel instead, 2026-10-04) |
+  | App utilities | tile-fonts, tile-debug (not on npm; built on the old update SDK, so this app uses tile-updater's own debug panel instead, 2026-10-04) |
   | UI | live-shopify-ui-kit |
 
   No source repo has been found yet for tile-updater, types, tile-push-cli or hot-updater.
@@ -64,7 +63,7 @@ This file is the source of truth for how the Tile platform works and what has be
 - **Props, context and state.**
   - A tile gets everything as props, including context such as the product handle and shared state such as the selected variant. The screen wires these up from route params, screen context or an SDK store, so nothing is hardcoded in the tile.
   - A tile may call SDK hooks.
-  - A tile may import app code, within guardrails. **Amber defines that app contract**, and when a tile is dropped, the platform should check that its imports exist in the target app.
+  - A tile may import app code, within guardrails. **This app defines that app contract**, and when a tile is dropped, the platform should check that its imports exist in the target app.
 - **Shared pieces.** Normally each tile has its own design, such as its own ProductCard. Anything genuinely shared lives in the ui-kit.
 - **`llPath` and AST editing.**
   - Every tile usage in a screen carries an **`llPath`** prop: a generated, screen-based instance id.
@@ -76,12 +75,12 @@ This file is the source of truth for how the Tile platform works and what has be
   - A **developer** sees and edits every typed prop in the right panel.
 - **Theming.** Theme providers live in app code. Values arrive through the Live Layer and props: a tile's values arrive together through `useLLGroup`, and theme colours come through the Live Layer.
 - **Agents.** Agents should create and publish tiles end to end, with a spec sheet, a Maestro test for that tile, and code review.
-- **Publishing.** Publishing to the tile server is manual today; tiles are rows in the database. Which Amber tiles go public is decided case by case. All tiles are free.
+- **Publishing.** Publishing to the tile server is manual today; tiles are rows in the database. Which of this app's tiles go public is decided case by case. All tiles are free.
 - **Ui-kit vs app tiles** (**Proposed**; the user asked for input on a hybrid):
   - Logic that touches money or state goes in the versioned ui-kit and SDKs: cart, checkout handoff, variants, pricing, auth, wishlist, live selling, analytics, design primitives. It ships as **headless hooks plus default components**.
   - App tiles handle layout, brand sections and visuals.
   - Tiles may read through SDKs directly, but **writes go through kit hooks**, enforced by lint.
-  - **Promotion path:** a tile starts in Amber and moves into the kit once it is proven and reused.
+  - **Promotion path:** a tile starts in this app and moves into the kit once it is proven and reused.
   - `@tiledev/live-shopify-ui-kit` is an early junior-dev experiment and can be reshaped to production quality.
 
 ## Layer 3: Live Layer
@@ -90,17 +89,17 @@ This file is the source of truth for how the Tile platform works and what has be
 - **Taxonomy (`cats`).**
   - Developers define it in the dashboard, and it has at most **2 levels** (e.g. `US` → `NY`).
   - The app sets its current taxonomy and uses **exactly one file**.
-  - **Taxonomy files are always complete and never merged across tiers** (reconfirmed). The updated velvet-petal's `useLLGroup` does merge tiers; Amber deliberately does not.
+  - **Taxonomy files are always complete and never merged across tiers** (reconfirmed). The updated velvet-petal's `useLLGroup` does merge tiers; this app deliberately does not.
 - **Delivery.**
   1. The app calls the **manifest** first. It lists every Live Layer file and when it was last updated. On publish, the manifest updates to the new file URL.
   2. The app polls the manifest (**45 s** today) and downloads the file for its taxonomy only when that file has changed.
   3. `useLL` / `useLLGroup` then update the UI everywhere.
 
   The downloaded file is saved to local storage.
-- **Environments.** `dev` and `prod`. In Amber the OTA channel in `app.json` is the one switch: channel `production` reads `prod`, anything else and the web preview read `dev`.
+- **Environments.** `dev` and `prod`. In this app the OTA channel in `app.json` is the one switch: channel `production` reads `prod`, anything else and the web preview read `dev`.
 - **Reading values.** Screens read, tiles render: the screen calls `useLLGroup(["home","tile2"], DEFAULTS)` and renders `<Tile llPath="home.tile2" {...hero} />`. Tiles never read the Live Layer.
-- **`llPath` convention in Amber:** `<screen>.tile<N>` (`home.tile1`, `home.tile2`, …). `N` is a stable instance id, not a position: reordering never renumbers, and removed numbers are never reused.
-- **Where the provider lives.** `LiveLayerProvider` is **app code, not a library**. Amber provides the base implementation with its settings (interval, env and so on) exposed as provider props. Developers can customise it.
+- **`llPath` convention:** `<screen>.tile<N>` (`home.tile1`, `home.tile2`, …). `N` is a stable instance id, not a position: reordering never renumbers, and removed numbers are never reused.
+- **Where the provider lives.** `LiveLayerProvider` is **app code, not a library**. This app provides the base implementation with its settings (interval, env and so on) exposed as provider props. Developers can customise it.
 - **Types.** `@tiledev/types` is the single source of truth for field and control types, and it can grow: product picker, collection picker, list, font.
 - **Theme.**
   - A brand-theme key in the Live Layer JSON merges over the theme tokens in code to produce the final app theme.
@@ -113,9 +112,9 @@ This file is the source of truth for how the Tile platform works and what has be
   4. The Live Layer change lands within one poll and is saved locally. The OTA is not silent: it applies when the app is reopened or returns from the background.
 - **Bundle binding.** Nothing ties a Live Layer file to an OTA or bundle version today; a file belongs to an app id. Stale keys are harmless because values are just props.
 - **Agents.** Agents should publish Live Layer changes through Tile's AI. The feature exists but is disabled, and will be enabled.
-- **What Amber uses it for.** Tile props, store-level settings, theme keys, and global alerts or toasts (cart and add-to-cart alerts). **Not navigation or app structure**, which come from the code bundle.
+- **What this app uses it for.** Tile props, store-level settings, theme keys, and global alerts or toasts (cart and add-to-cart alerts). **Not navigation or app structure**, which come from the code bundle.
 
-### Proposed Live Layer rules for Amber (from the Q&A)
+### Proposed Live Layer rules (from the Q&A)
 
 1. **Keys are never reused with a new meaning.** Changes only add keys; a renamed or retyped field gets a new key. This matters because devices briefly run a new Live Layer on an old bundle, and some stay that way if their OTA fails.
 2. **Tiles treat every Live Layer value as optional and untrusted.** Each value is checked against its `T*` type, and anything missing or invalid falls back to the default in code.
@@ -174,7 +173,7 @@ Learned by adding one in the dashboard (save `mul8agdh`, 2026-09-28) and pulling
 
 ### Tiles
 
-- **Tiles import app services only from `@/core/providers`** (`useTheme`, and the Live Layer hooks in screens). Vendored tiles from `tiles-public` import exactly this path, so Amber exposes it as its app contract. Found 2026-09-28.
+- **Tiles import app services only from `@/core/providers`** (`useTheme`, and the Live Layer hooks in screens). Vendored tiles from `tiles-public` import exactly this path, so this app exposes it as its app contract. Found 2026-09-28.
 
 ### Tile web preview
 
@@ -185,11 +184,11 @@ Learned by adding one in the dashboard (save `mul8agdh`, 2026-09-28) and pulling
   - `@react-navigation/material-top-tabs` ≥ 7.5.0 calls `createScreenFactory`, which the player's `@react-navigation/native` doesn't have. The log shows "is not supported on web preview: (0 , o.createScreenFactory) is not a function", and the static config then throws "Cannot use 'in' operator to search for 'config' in null".
   - 7.4.28 is the newest top-tabs release without it, but the bundler has no build of it (403).
   - The dashboard writes `material-top-tabs: "*"` (7.7.x) when adding a top tab bar, so its own feature hits this. **Fix belongs in the player**: bundle a current React Navigation, or honour the app's versions.
-- **The preview never loads `@tiledev/sdk-tile-notification` from npm.** The player bundled with the tile CLI (0.2.0-beta.4) has a built-in module map that it registers in SystemJS at startup (`System.set(name, newModule(...))`), and its resolver returns a registered name before any bundler fetch. The map covers this package (and `/eventMap`, `react-native-onesignal`, `@apptile/tile-push-react-native`, React Navigation and others). Because it is registered with `__useDefault`, the app receives the shim's `default`: a bare no-op with only `init`, `trackEvent`, `identify`, `clearIdentity`, `getPermissionStatus`, `getSubscriptionId`, `isReady`, `isNoop`. So every named export is `undefined` in the preview, whatever version is pinned, including `onesignal` itself, `createOneSignalAnalyticsAdapter` (0.2.0), and `useUnreadNotificationCount` and the other badge helpers (0.3.0). A hook call throws "`(0 , _sdkTileNotification.useUnreadNotificationCount) is not a function`" and the app shows its error screen. No `[TilePacket]` warning is logged, and a reload doesn't help. **Proof (2026-10-01):** the bundler's 0.3.0 web bundle (`cdn-demo.tile.dev/bundler/@tiledev~sdk-tile-notification@0.3.0-web/bundle.js`), evaluated on its own, exports all 18 names with `useUnreadNotificationCount` a function; a `console.warn(Object.keys(import * as N))` probe in a preview pinned to 0.3.0 printed exactly the no-op's keys. Found 2026-10-01; the 2026-09-29 "`onesignal` is `undefined`" symptom is the same shim. **Fix belongs in the player:** pass the package through to its real web build (already a no-op by design), or keep the shim's export list in step with the SDK. Until then amber-v2 imports a web build of the published 0.3.0 from `src/__local__/sdk-tile-notification` (preview-only stopgap; restore the package import before any `tile save` or build, or native push breaks). Native integrations (push, Sentry, LogRocket) stay gated off on web in `src/config`, and Sentry and LogRocket live in `@tiledev/sdk-app-monitoring`, whose web build never requires them. From 2026-10-04 the app imported it as `@/__local__/sdk-tile-notification` (0.4.0, then unpublished): app source, which the player's module map doesn't intercept, so the real code ran in the preview. **Since 2026-10-06 the app imports the published 0.4.0** (decided 2026-10-06, Head of Engineering: "Switch all seven"), so the preview shows its error screen where the bell count or the notification history is used, until the player passes the package through (TASKS). tile-cli 0.2.0-beta.5 (published 2026-10-05) still has the stand-in: its player file is unchanged (`index-2421f456…js`, checked 2026-10-06). Phones and release builds are unaffected. **Fixed in the run engine and verified the same day** on tile-cli 0.2.0-beta.6: in a headless preview the bell's badge, the notification history and the Notifications settings screen run the published 0.4.0 with no errors. beta.6's player still carries the stand-in object, yet the app's own import gets the real package. On web the settings switch reads "Updating…" for good (push can't be read there, so it stays disabled).
+- **The preview never loads `@tiledev/sdk-tile-notification` from npm.** The player bundled with the tile CLI (0.2.0-beta.4) has a built-in module map that it registers in SystemJS at startup (`System.set(name, newModule(...))`), and its resolver returns a registered name before any bundler fetch. The map covers this package (and `/eventMap`, `react-native-onesignal`, `@apptile/tile-push-react-native`, React Navigation and others). Because it is registered with `__useDefault`, the app receives the shim's `default`: a bare no-op with only `init`, `trackEvent`, `identify`, `clearIdentity`, `getPermissionStatus`, `getSubscriptionId`, `isReady`, `isNoop`. So every named export is `undefined` in the preview, whatever version is pinned, including `onesignal` itself, `createOneSignalAnalyticsAdapter` (0.2.0), and `useUnreadNotificationCount` and the other badge helpers (0.3.0). A hook call throws "`(0 , _sdkTileNotification.useUnreadNotificationCount) is not a function`" and the app shows its error screen. No `[TilePacket]` warning is logged, and a reload doesn't help. **Proof (2026-10-01):** the bundler's 0.3.0 web bundle (`cdn-demo.tile.dev/bundler/@tiledev~sdk-tile-notification@0.3.0-web/bundle.js`), evaluated on its own, exports all 18 names with `useUnreadNotificationCount` a function; a `console.warn(Object.keys(import * as N))` probe in a preview pinned to 0.3.0 printed exactly the no-op's keys. Found 2026-10-01; the 2026-09-29 "`onesignal` is `undefined`" symptom is the same shim. **Fix belongs in the player:** pass the package through to its real web build (already a no-op by design), or keep the shim's export list in step with the SDK. Until then the app imports a web build of the published 0.3.0 from `src/__local__/sdk-tile-notification` (preview-only stopgap; restore the package import before any `tile save` or build, or native push breaks). Native integrations (push, Sentry, LogRocket) stay gated off on web in `src/config`, and Sentry and LogRocket live in `@tiledev/sdk-app-monitoring`, whose web build never requires them. From 2026-10-04 the app imported it as `@/__local__/sdk-tile-notification` (0.4.0, then unpublished): app source, which the player's module map doesn't intercept, so the real code ran in the preview. **Since 2026-10-06 the app imports the published 0.4.0** (decided 2026-10-06, Head of Engineering: "Switch all seven"), so the preview shows its error screen where the bell count or the notification history is used, until the player passes the package through (TASKS). tile-cli 0.2.0-beta.5 (published 2026-10-05) still has the stand-in: its player file is unchanged (`index-2421f456…js`, checked 2026-10-06). Phones and release builds are unaffected. **Fixed in the run engine and verified the same day** on tile-cli 0.2.0-beta.6: in a headless preview the bell's badge, the notification history and the Notifications settings screen run the published 0.4.0 with no errors. beta.6's player still carries the stand-in object, yet the app's own import gets the real package. On web the settings switch reads "Updating…" for good (push can't be read there, so it stays disabled).
 - **Native-only packages log `[TilePacket] <pkg> is not yet available on web preview`**, and `tile logs` counts each as an error (`render #1 — 2 errors` for `@tiledev/tile-updater` and `@tiledev/sdk-apptile-live-selling-native`). That is the web stub, not a failure: the bundler has built those versions, and the app renders. Look for other lines before treating a render as broken.
   - **The stub answers every call with `null`** (read in tile-cli's player, 2026-10-13): any name read from it is the stub again, and calling it returns `null`. So `TileUpdater.isSupported` is truthy there (a function), and a hook like `useTileUpdater()` returns `null`, which crashes on destructuring. App code that calls such a package on web must skip it by `Platform.OS === "web"` first (`AppUpdateScreen`, `BuildInfoPanel`), not by the package's own "supported" flag.
   - **The same stub stands in for a package version the bundler hasn't built**, so a pinned version it can't serve fails the same way. On 2026-10-13 the bundler (`demo.tile.dev/bundler/bundle/@tiledev/<pkg>@<v>`) answered 502 for every version, old ones included, and the preview stopped at `src/core/services/cartHold.ts` ("Cannot read properties of null (reading 'guard')"): cart-hold's `configureCartHold(...)` returned `null`. Check the bundler before reading such an error as the app's.
-- **A headless preview can leave its Chrome behind.** If the daemon dies (it did on a full disk, 2026-10-01), its headless Chrome keeps running and holds `.tile/chrome-profile`. The next `tile preview --web --headless` then serves, but its Chrome can't start on the locked profile, so nothing connects (`tile find`: "no preview connected"). Find the orphan with `ps aux | grep amber-v2/.tile/chrome-profile` (its URL names the old port), stop it and the daemon (`tile preview --web --stop`), then start again.
+- **A headless preview can leave its Chrome behind.** If the daemon dies (it did on a full disk, 2026-10-01), its headless Chrome keeps running and holds `.tile/chrome-profile`. The next `tile preview --web --headless` then serves, but its Chrome can't start on the locked profile, so nothing connects (`tile find`: "no preview connected"). Find the orphan with `ps aux | grep amore-v2/.tile/chrome-profile` (its URL names the old port), stop it and the daemon (`tile preview --web --stop`), then start again.
 - **`__DEV__` is `false` in the preview.** The player sets it for app code (`"boolean" != typeof __DEV__ && (__DEV__ = false)`), so code gated on `__DEV__` behaves as in a release build there. Found 2026-10-01.
 - **Reanimated's hooks are undefined in the preview.** `react-native-reanimated` is on the player's built-in list, and a tile calling `useSharedValue` threw "`useSharedValue is not a function`" and hit the error screen. Found 2026-10-01. **Cause (read in the player bundle, 2026-10-02):** every built-in module is registered as `newModule({ ...module, default: module.default ?? module, __useDefault: true })`, so app code's `require` gets `default`. Reanimated's default export is the `Animated` object (components, `createAnimatedComponent`), which has no hooks. The same registration hides the notification SDK's named exports. **Fix belongs in the player:** register an ES module (`__esModule`) whole, and keep `__useDefault` for plain CommonJS only. Until then, gesture tiles split by platform file: `ProductMediaSlider01`'s photo gallery has `ZoomGallery.native.tsx` (react-native-zoom-toolkit) and `ZoomGallery.tsx` (web layout, no gestures). The preview loads the base file, and Metro picks `.native` on a device.
 - **A horizontal FlashList's animated jump lands one item too far in the web preview** (FlashList 2.0.2, 2026-10-02). In `ProductMediaSlider01`, the dots' animated `scrollToOffset` to slide 3 showed slide 4, and slide 4 showed slide 5, with or without `snapToInterval`. A non-animated jump (the zoom closing on a photo) lands right, and so does the first render. Not checked whether FlatList behaved the same. The bundler builds FlashList's web bundle on first use: its CDN URL answered 403 until a preview requested it.
@@ -242,7 +241,7 @@ The web preview stubs these packages, so it can't catch them. Check on a device 
 
 - **`@tiledev/tile-updater` 0.5.0 and 0.5.1 crash at launch** with "Render Error: Property 'useProgressSnapshot' doesn't exist".
   - `TileUpdater.wrap` mounts `UpdateGateProvider` → `UpdateBanner`. In the published `dist/index.cjs` and `dist/index.mjs`, `UpdateBanner` calls `useProgressSnapshot()`, but the bundler renamed that hook to `useProgressSnapshot$1`. Every other call site uses the new name, so the whole app fails to render.
-  - 0.5.1 is the latest release, and amber-v2 pins it, so its first native build will hit this.
+  - 0.5.1 is the latest release, and this app pins it; its builds launch because its `updateUI` is off (below).
   - **Fix belongs in tile-updater**: that call site must use the same hook, then publish 0.5.2. For a local test only, patching the call in `node_modules` works: `useProgressSnapshot()` → `useProgressSnapshot$1()` in `dist/index.mjs` and `dist/index.cjs` made a Release build launch on an iPhone (2026-10-04).
   - Found 2026-09-29 on an Amore Fashion simulator build.
   - **amore-v2 turns tile-updater's own update UI off** (`updateUI: false`, 2026-10-13) and draws its own (`AppUpdateScreen`, docs/ARCHITECTURE.md "App update screen"), as Freckled Poppy does. Silent is 0.5.1's default, so the banner above only mounts if `updateUI` asks for it. Any `updateUI` with an overlay is also a trap: tile-updater hands the overlay to hot-updater as `fallbackComponent`, which is drawn *instead of* the app until the check answers.
@@ -271,7 +270,7 @@ The web preview stubs these packages, so it can't catch them. Check on a device 
   - **Cloud builds too** (found 2026-10-06, amore-v2's first Tile cloud build, Android `bld_Ko0sJJ8Ue1u6TFmZ`): with no `SENTRY_AUTH_TOKEN` in the app's build environment, Gradle's `createBundleReleaseJsAndAssets_SentryUpload` fails the build after ~8 minutes ("Auth token is required for this request"). The app's build env sets `SENTRY_DISABLE_AUTO_UPLOAD=true` for every profile (`tile build env set … --environments development,preview,production`), as the other Amore Tile app (`7a7e937f…`) does. Native source maps then aren't uploaded; give the build env a `SENTRY_AUTH_TOKEN` (secret) when they should be.
 - **A local build can take an over-the-air update when its `Info.plist` has prebuild's fingerprint.** amore-v2's local `ios/` (prebuilt 2026-10-05, `com.clearsight.amore.v2`) carries `HOT_UPDATER_FINGERPRINT_HASH` `36cb926a…` (the same as 13.0.2) and `HOT_UPDATER_CHANNEL` `dev`, so on launch it takes any dev-channel bundle for that fingerprint newer than its `HOT_UPDATER_BUILD_TIMESTAMP`. Before measuring or testing local code on it, ask the server (`/api/check-update/v2/t/<app id>/fingerprint/ios/<fp>/dev/<floor>/<floor>`): `{"candidates":[]}` means the phone keeps the built code (checked 2026-10-11). A build without the fingerprint matches no bundle. Being on `dev` also keeps analytics off and tags Sentry events `-dev` (`src/config/index.ts`). (Corrected 2026-10-11: this line said a local build never takes one.)
 - **The app's logs from a device without Console.app:** `xcrun devicectl device process launch --console --environment-variables '{"OS_ACTIVITY_DT_MODE":"YES"}' --device <udid> <bundle id>` prints os_log, including the `[javascript]` lines.
-- **`devicectl` with Xcode 27 on iOS 26.6:** `device capture screenshot` works; screen recording doesn't ("not supported by this device"). `process launch --payload-url "ambermarieandcompany://products/<handle>"` opens a link without the "Open in…?" prompt, into a running app or on a cold start. Only routes with a `linking` path open that way (Home, Product, Collection, StoreCredit, Live).
+- **`devicectl` with Xcode 27 on iOS 26.6:** `device capture screenshot` works; screen recording doesn't ("not supported by this device"). `process launch --payload-url "amorefashion://products/<handle>"` opens a link without the "Open in…?" prompt, into a running app or on a cold start. Only routes with a `linking` path open that way (Home, Product, Collection, StoreCredit, Live).
 - **Maestro 2.10.0 on a physical iPhone** (2026-10-04):
   - It needs `--apple-team-id` to build its driver.
   - 2.10.0's own driver build fails twice. Its deployment target is 14.0, and Xcode 27 needs 15.0 or later. Its jar also lacks the `MaestroDriverLib` folder.

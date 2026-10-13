@@ -25,7 +25,7 @@ const linenDress = [
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   paragraphsAndBullets: { blocks: linenDress },
-  oneParagraph: { blocks: [paragraph("Hand-poured soy candle in a reusable amber jar.")] },
+  oneParagraph: { blocks: [paragraph("Hand-poured soy candle in a reusable glass jar.")] },
   ownBullet: { blocks: linenDress, bulletGlyph: "–" },
   // A product without a description.
   noDescription: { blocks: [] },

@@ -132,7 +132,7 @@ describe("AccountProfile01, signed out", () => {
     await renderTile(<AccountProfile01 {...fixtures.signedOutInPmWords} />);
     expect(screen.getByText("Sign in to see your orders and waitlist.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Log In" })).toBeOnTheScreen();
-    expect(screen.getByText("We couldn't reach Amber Marie and Company. Try again in a moment.")).toBeOnTheScreen();
+    expect(screen.getByText("We couldn't reach Example Store. Try again in a moment.")).toBeOnTheScreen();
   });
 });
 

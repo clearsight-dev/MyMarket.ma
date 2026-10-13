@@ -1,12 +1,12 @@
 # 02 — Amore ("UI Kit Amore") architecture audit
 
 **Subject:** `/Users/manasluthra/Work/JOB2/amore-ui-kit` (read-only audit, 2026-09-25)
-**Purpose:** decide what Amore gets right about the Tile architecture, and what amber-v2 must do differently to be the first Tile-compliant app.
+**Purpose:** decide what Amore gets right about the Tile architecture, and what amore-v2 must do differently to be the first Tile-compliant app.
 **All paths below are relative to `amore-ui-kit/` unless stated otherwise.**
 
 ### Sources and the rules they give
 
-- `amber/Layers.md` is incomplete. It lists questions for all three layers, but the only answer is a partial one for Layer 1, business: Tile ships tested SDKs such as `@tiledev/sdk-shopify` so apps can debug and change them. There are no written answers for Layer 2 (tiles) or Layer 3 (Live Layer).
+- `Layers.md` is incomplete. It lists questions for all three layers, but the only answer is a partial one for Layer 1, business: Tile ships tested SDKs such as `@tiledev/sdk-shopify` so apps can debug and change them. There are no written answers for Layer 2 (tiles) or Layer 3 (Live Layer).
 - The platform rules in this audit therefore come from the brief:
   - `llPath` on every tile usage, and screens written as plain JSX of tiles.
   - Tiles are sections: never nested, props only.
@@ -155,7 +155,7 @@ Amore's Live Layer is a first-draft client. The manifest format and 2-level taxo
 - the env wiring is broken, so prod defaults to dev;
 - there is no editor preview bridge.
 
-The best existing base for amber-v2's mechanics is `themes/velvet-petal/src/core/providers/LiveLayerProvider.tsx` (474 lines). It has AsyncStorage hydration per app+env, a cache-busted manifest poll (240 s, to be changed to 45 s), foreground refresh with a floor, an in-flight set, prune on manifest change, `setCats`, and `LL_DIRTY_BODY`. It **still does leaf-level fallback across tiers**, so the resolution rule must be rewritten to "pick the single most specific existing file, read only that".
+The best existing base for amore-v2's mechanics is `themes/velvet-petal/src/core/providers/LiveLayerProvider.tsx` (474 lines). It has AsyncStorage hydration per app+env, a cache-busted manifest poll (240 s, to be changed to 45 s), foreground refresh with a floor, an in-flight set, prune on manifest change, `setCats`, and `LL_DIRTY_BODY`. It **still does leaf-level fallback across tiers**, so the resolution rule must be rewritten to "pick the single most specific existing file, read only that".
 
 ---
 
@@ -189,7 +189,7 @@ The best existing base for amber-v2's mechanics is `themes/velvet-petal/src/core
 - `getThemeValue("colors.primary")` returns the hex for the active mode. `getThemeValue("typography.heading")` returns the preset object.
 - **There is no resolver for token references in values.** Nothing turns a prop or LL value such as `"colors.primary"` into a hex. `Home/index.tsx:114-115` defaults `announcementColor` to the literal string `"colors.primary"`. `AnnouncementBar01` then uses it raw as `backgroundColor ?? getThemeValue("colors.primary")` (`packages/ui-kit/src/modules/AnnouncementBar01/index.tsx:47`, and the same code in kit 0.3.0).
 - **As written, the announcement strip gets an invalid colour string.** It renders transparent (web ignores it, native RN warns), leaving white `onPrimary` text on a white page.
-- The platform rule says LL values can be token refs or raw hex, so amber-v2 needs one `resolveColor(value)` used everywhere, in the screen or in the tile.
+- The platform rule says LL values can be token refs or raw hex, so amore-v2 needs one `resolveColor(value)` used everywhere, in the screen or in the tile.
 
 ### 4.3 LL brand-theme merge
 
@@ -387,11 +387,11 @@ It copies `../tiledev-ui-kit/dist` into `node_modules/@tiledev/live-shopify-ui-k
 
 **Leaks:** three app files import it by relative path: `src/core/hooks/useLiveCommentHistory.ts:16`, `useKeepScreenAwake.ts:22` and `src/core/services/liveTarget.ts:17`. Two more are in the dead `src/components/live/*`. All of them are **dead duplicates**, since the screens import the kit versions. If they were live, they would get a *second* module instance of the kit's error reporter, one that `configureErrorReporter` never configured.
 
-**Conclusion:** `packages/ui-kit` is a stale snapshot, a leftover from the move of tiles out of the app (`JOB2/amore` still has them in `src/components/modules`). It is neither the source of truth nor what runs. amber-v2 should not vendor the kit. It should consume published tiles from the Tile server or npm, and write local tiles only as proper tiles.
+**Conclusion:** `packages/ui-kit` is a stale snapshot, a leftover from the move of tiles out of the app (`JOB2/amore` still has them in `src/components/modules`). It is neither the source of truth nor what runs. amore-v2 should not vendor the kit. It should consume published tiles from the Tile server or npm, and write local tiles only as proper tiles.
 
 ---
 
-## 8. Verdict table for amber-v2
+## 8. Verdict table for amore-v2
 
 | Subsystem | Verdict | Reason |
 |---|---|---|
@@ -399,16 +399,16 @@ It copies `../tiledev-ui-kit/dist` into `node_modules/@tiledev/live-shopify-ui-k
 | Provider tree order and the SDK composition (ShopifyProvider + cartGuard, CartSync/CartHold bridges, live session and replay player above the navigator) | **KEEP** | Every placement is justified and correct for one room, one cart and PiP. Port it as is. |
 | Provider-tree details | **IMPROVE** | Move `configureCommentHistory` out of the Sentry gate, drop the unused `I18nProvider`, put `ErrorBoundary` inside Theme, merge the two AsyncStorage render gates. |
 | `LiveLayerProvider` mechanics | **REDO** | One 800 ms fetch, no 45 s poll, no persistence, no change detection, fetch in render with no dedupe, no editor `LL_DIRTY_BODY` bridge. Start from velvet-petal's provider and change its interval and resolution rule. |
-| Tier resolution (`useLL` fallback, `useLLGroup` merge) | **REDO** | Both merge across tiers, against the rule. amber-v2 should select the single most specific existing file and read only it. |
+| Tier resolution (`useLL` fallback, `useLLGroup` merge) | **REDO** | Both merge across tiers, against the rule. amore-v2 should select the single most specific existing file and read only it. |
 | `useLL(cats, path)` call-site API (357 per-leaf calls) | **REDO** | Replace with instance-keyed props: `llPath` on each tile, and one read per instance (a `useLLGroup`-style `(llPath, defaults)`) done by the screen. Cats come from the provider, not from call sites. |
 | Taxonomy (`useCats` → `["",""]`) | **REDO** | Inert. It needs a real source (for example country/region) and `setCats`. |
-| LL env and endpoint config (`app.config.js` + `constants.ts`) | **REDO** | The `TILE_*` injection is dead because of the static `app.json` import, so prod silently reads `dev`. amber-v2 needs one runtime source (`expo-constants`) and must fail loudly when unset in release. |
+| LL env and endpoint config (`app.config.js` + `constants.ts`) | **REDO** | The `TILE_*` injection is dead because of the static `app.json` import, so prod silently reads `dev`. amore-v2 needs one runtime source (`expo-constants`) and must fail loudly when unset in release. |
 | Six-token palette plus `themeTokens` merge (proto guard, null sentinel) | **KEEP** | It matches the kit contract and is safe for untrusted LL input. |
 | `ThemeProvider` | **IMPROVE** | Add the missing token-ref resolver (`"colors.primary"` or hex), keep dual-mode for brand colours, stop blocking render on an AsyncStorage theme read if dark mode is not offered. |
 | LL brand overlay (`liveBrand.ts`: slot aliasing, logo normaliser, tile-fonts) | **KEEP** | Correct and tested. Also scale published font sizes with `fs()` and add `brand.fonts` to the schema. |
 | Light/dark | **IMPROVE** | A dark palette exists but cannot be reached. Decide deliberately: ship light-only, or wire a toggle. |
-| Fonts (`System` + LL fonts through `@tiledev/tile-fonts`) | **KEEP** | This is the platform pattern. Bundle amber's own base face if the design needs it. |
-| Screens (11,247 lines; nested tiles, map/FlatList, early returns, raw RN) | **REDO** | They cannot be parsed by the dashboard AST. amber-v2 needs flat JSX of tiles with `llPath`, and list and loading behaviour inside tiles. |
+| Fonts (`System` + LL fonts through `@tiledev/tile-fonts`) | **KEEP** | This is the platform pattern. Bundle the app's own base face if the design needs it. |
+| Screens (11,247 lines; nested tiles, map/FlatList, early returns, raw RN) | **REDO** | They cannot be parsed by the dashboard AST. amore-v2 needs flat JSX of tiles with `llPath`, and list and loading behaviour inside tiles. |
 | `gen-live-layer-schema.mjs` + `live-layer.schema.json` | **REDO** | It is keyed to `useLL` literals, drops nested generics (tabs and menu missing), carries no defaults or instance ids, and emits dead controls. Generate from tile prop types plus the `llPath` instances in screens. |
 | `src/live-layer.schema.ts` | **REDO** (delete) | A stale blueprint whose type vocabulary conflicts with the generator's. |
 | `liveAlerts.ts` (toast copy and cart policy from LL, pure merge plus tests) | **KEEP** | A good pattern for non-tile LL config. Re-key it to the new LL API. |
@@ -417,16 +417,16 @@ It copies `../tiledev-ui-kit/dist` into `node_modules/@tiledev/live-shopify-ui-k
 | OTA (`TileUpdater.wrap` config, UpdateScreen slots, Wall/Storage/Debug hosts) | **KEEP** | Mature and well reasoned. Restore or remove the missing sourcemap-upload script, and keep one source for the app id instead of four. |
 | `metro.config.js` / `babel.config.js` | **KEEP** | Minimal and correct. Verify the Reanimated 4 / worklets plugin is not double-applied. |
 | `app.json` plugins | **IMPROVE** | It references a missing `./plugins/*`, so prebuild would fail. Ship the plugins or drop the entries. |
-| `stage-kit.mjs` | **REDO** (drop) | It points at a non-existent `../tiledev-ui-kit`, and a local kit is not the amber-v2 model. |
+| `stage-kit.mjs` | **REDO** (drop) | It points at a non-existent `../tiledev-ui-kit`, and a local kit is not the amore-v2 model. |
 | `packages/ui-kit` | **REDO** (do not carry) | A stale 0.1.0 snapshot, not resolved by Metro, not captured by `tile save`, and diverged from the published kit. |
 | Error reporting port (`configureErrorReporter`), Sentry and LogRocket gating | **KEEP** | A sound design that keeps native modules out of the kit. Fix the gating bug. |
-| Web preview compatibility | **IMPROVE** | The last preview boot is `ok:false`: cart-hold unbound `fetch`, a `shopify.init` race in RedoPrimer, an analytics fetch loop. amber-v2 must gate on a clean web boot. |
+| Web preview compatibility | **IMPROVE** | The last preview boot is `ok:false`: cart-hold unbound `fetch`, a `shopify.init` race in RedoPrimer, an analytics fetch loop. amore-v2 must gate on a clean web boot. |
 
 ---
 
 ## Appendix A: sibling folders
 
-- **`JOB2/amore`** (`amorefashion` 1.0.0, Tile app `7a7e937f0c58c07fe2645f4f`): the earlier "amore-v2" version of the same app, from before the kit extraction.
+- **`JOB2/amore`** (`amorefashion` 1.0.0, Tile app `7a7e937f0c58c07fe2645f4f`): an earlier version of the same app, from before the kit extraction.
   - It has a JS `App.js`, and its 86 tiles still live in `src/components/modules`. Its LiveLayerProvider is byte-identical to Amore's.
   - Its `README.md` (the six-token colour rules) and `DEFERRED.md` (the Tile app-id-in-four-places warning, and rebrand leftovers from K Marie) are worth reading once.
   - There is no code to take from it beyond what `amore-ui-kit` already has.
@@ -435,4 +435,4 @@ It copies `../tiledev-ui-kit/dist` into `node_modules/@tiledev/live-shopify-ui-k
   - It does not matter for the rebuild's architecture. It is useful only as prior art for native and iOS configuration (OneSignal NSE, app groups).
 - **`JOB2/themes/velvet-petal`**: a separate Apptile beauty storefront, 41 tiles, with `DESIGNS/`, a PRD and maestro flows. It also does not use `llPath`.
   - **It does matter:** its `src/core/providers/LiveLayerProvider.tsx` (474 lines) is the most complete LL client in the workspace. It has AsyncStorage hydration per app+env, a cache-busted manifest poll, foreground refresh, in-flight dedupe, pruning, `setCats`, and the dashboard `LL_DIRTY_BODY` live-preview bridge.
-  - Use it as the starting point for amber-v2's provider. Change the interval to 45 s and replace its leaf-level tier fallback with the platform's pick-one-file rule.
+  - Use it as the starting point for amore-v2's provider. Change the interval to 45 s and replace its leaf-level tier fallback with the platform's pick-one-file rule.

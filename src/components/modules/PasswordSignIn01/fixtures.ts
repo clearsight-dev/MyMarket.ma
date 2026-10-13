@@ -11,7 +11,7 @@ export const fixtures = {
   relabelled: {
     showCreateAccount: true,
     signInTitle: "Welcome Back",
-    signUpTitle: "Join Amber Marie",
+    signUpTitle: "Join Example Store",
     resetTitle: "Forgot Your Password?",
     resetHint: "We'll email you a link to choose a new one.",
     emailLabel: "Email address",

@@ -31,7 +31,7 @@ export const notifications = {
     title: "Thursday Live Show",
     body: "Live Show for Thursday at 6pm CT",
     sentAt: sentMinutesAgo(18 * HOUR),
-    imageUrl: "https://cdn.amber.example/notifications/live-show.jpg",
+    imageUrl: "https://cdn.example.com/notifications/live-show.jpg",
     link: appLink("live-selling/uhlw2vrkxm"),
   }),
   // Opens a product.
@@ -40,7 +40,7 @@ export const notifications = {
     title: "New Arrivals",
     body: "The fall sweaters are here. Tap to shop them before they're gone.",
     sentAt: sentMinutesAgo(11 * DAY),
-    imageUrl: "https://cdn.amber.example/notifications/sweaters.jpg",
+    imageUrl: "https://cdn.example.com/notifications/sweaters.jpg",
     link: appLink("products/fall-sweater"),
   }),
   // A code with no link and no image: its row can't be tapped.

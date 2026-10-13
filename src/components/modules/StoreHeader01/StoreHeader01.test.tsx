@@ -7,7 +7,7 @@ import StoreHeader01 from "./index";
 
 type HostElement = typeof screen.container;
 
-const storeName = "Amber Marie and Company";
+const storeName = "Example Store";
 
 /** A host element's colour, from its flattened style. */
 const colourOf = (element: HostElement) => StyleSheet.flatten(element.props.style)?.color;
@@ -113,7 +113,7 @@ describe("StoreHeader01, the heading screen readers hear", () => {
     await renderTile(<StoreHeader01 {...fixtures.logoWithoutStoreName} />);
     expect(screen.getByRole("header", { name: "Store logo" })).toContainElement(logoImage());
     await renderTile(<StoreHeader01 {...fixtures.logoWithoutStoreNameRelabelled} />);
-    expect(screen.getByRole("header", { name: "Amber Marie wordmark" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Example Store wordmark" })).toBeOnTheScreen();
     await renderTile(<StoreHeader01 {...fixtures.logoWithoutStoreNameLabelCleared} />);
     expect(screen.getByRole("header", { name: "Store logo" })).toBeOnTheScreen();
   });

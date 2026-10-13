@@ -12,10 +12,10 @@ export const fixtures = {
   hidden: { url, hide: true },
   storeWording: {
     url,
-    title: "Amber Rewards",
+    title: "Example Store Rewards",
     icon: "star",
-    closeLabel: "Close Amber Rewards",
-    loadingLabel: "Opening Amber Rewards",
+    closeLabel: "Close Example Store Rewards",
+    loadingLabel: "Opening Example Store Rewards",
   },
   loadingLabelCleared: { url, loadingLabel: "" },
   unknownIcon: { url, icon: "not-an-icon" },
