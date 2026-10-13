@@ -74,7 +74,7 @@ export const fixtures = {
   filledOutOfStock: { ...chosen, mode: "soldOut", buttonColor: "#6C5444", buttonTextColor: "#FFFFFF" },
   filledTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, buttonColor: "#6C5444", buttonTextColor: "#FFFFFF" },
 
-  // No line between the price and the button (the variant page, as Freckled Poppy's product sheet).
+  // No line between the price and the button (the variant page's product sheet).
   noPriceDivider: { ...chosen, mode: "buy", showPriceDivider: false },
   noPriceDividerTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, showPriceDivider: false },
   // A bad publish: words where the switch takes true or false.

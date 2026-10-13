@@ -18,11 +18,11 @@ export interface LiveFinalCountdown01Props {
 }
 
 const DEFAULTS = {
-  // Old Amore's `AUCTION_COUNTDOWN_SECONDS`.
+  // Five seconds, as `AUCTION_COUNTDOWN_SECONDS`.
   seconds: 5,
 };
 
-// Old Amore's FinalCountdown01: a 120 dial, a 6 ring, the digit 66 bold (its fs(78)), lifted 100 above the centre.
+// FinalCountdown01's look: a 120 dial, a 6 ring, the digit 66 bold (its fs(78)), lifted 100 above the centre.
 const DIAL = 120;
 const HALF = DIAL / 2;
 const RING_WIDTH = 6;
@@ -56,14 +56,14 @@ function useReduceMotion() {
 }
 
 /**
- * The last seconds of a bidding round, counted large over the video (old Amore's FinalCountdown01): a
+ * The last seconds of a bidding round, counted large over the video (FinalCountdown01): a
  * white digit in a ring that empties clockwise over each second, the digit springing in as the second
  * starts. From 5 (a Live Layer field) down to 1, then gone; gone too once the round closes.
  *
  * - **Its own clock:** it counts down to `closesAt` (the SDK's `useAuctionCountdown`) and is drawn
  *   again only as the second changes, so the countdown never draws the screen. The bid bar counts down
  *   to the same moment the same way, so the two agree.
- * - **The ring empties** (old Amore's never did: its two halves were whole circles, so turning them
+ * - **The ring empties** (FinalCountdown01's never did: its two halves were whole circles, so turning them
  *   changed nothing). Each half is a half-ring in a half-width window, turned out of it as the second
  *   runs; it runs on the native thread.
  * - Takes no touch (the bid bar under it stays usable) and is hidden from screen readers: the bar's
@@ -130,7 +130,7 @@ export default function LiveFinalCountdown01({ visible = true, closesAt = null, 
 }
 
 const styles = StyleSheet.create({
-  // The whole screen, centred and lifted 100 (old Amore's), clear of the bid bar and the comment box.
+  // The whole screen, centred and lifted 100, clear of the bid bar and the comment box.
   layer: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingBottom: LIFT * 2 },
   dial: { width: DIAL, height: DIAL, alignItems: "center", justifyContent: "center" },
   window: { position: "absolute", top: 0, width: HALF, height: DIAL, overflow: "hidden" },
@@ -148,6 +148,6 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   rightHalfRing: { left: -HALF },
-  // The digit's box is its own height, so it sits in the middle of the ring (old Amore's).
+  // The digit's box is its own height, so it sits in the middle of the ring.
   digit: { textAlign: "center", includeFontPadding: false, textAlignVertical: "center" },
 });

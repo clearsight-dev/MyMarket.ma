@@ -11,7 +11,7 @@ const words = (shown: string) => screen.getByText(shown, { includeHiddenElements
 const wait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
 describe("LiveBiddingWar01", () => {
-  test("a war starts: old Amore's gold 'BIDDING WAR' over 'STARTS NOW!', the gavels and flares, taking no touch", async () => {
+  test("a war starts: the gold 'BIDDING WAR' over 'STARTS NOW!', the gavels and flares, taking no touch", async () => {
     await renderTile(<LiveBiddingWar01 {...fixtures.warStarts} />);
     expect(words("BIDDING WAR")).toHaveStyle({ color: "#F8DF7A", fontSize: 40, fontWeight: "900", textShadowRadius: 5 });
     expect(words("STARTS NOW!")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 26, fontWeight: "900", bottom: 20 });

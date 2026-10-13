@@ -44,11 +44,11 @@ describe("LivePlayer01", () => {
     expect(spinners()).toHaveLength(0);
   });
 
-  test("waiting for the host: old Amore's pill over the poster, no spinner", async () => {
+  test("waiting for the host: a pill over the poster, no spinner", async () => {
     await renderTile(<LivePlayer01 {...fixtures.waitingForHost} />);
     expect(screen.getByText("Waiting for the host to present")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:videocam-off-outline")).toBeOnTheScreen();
-    // Old Amore's: the pill in the ink at 55%, over a 45% wash.
+    // The pill in the ink at 55%, over a 45% wash.
     expect(screen.getByText("Waiting for the host to present").parent).toHaveStyle({ backgroundColor: "#1C17148c", borderRadius: 999 });
     expect(screen.getByText("Waiting for the host to present")).toHaveStyle({ fontSize: 15, fontWeight: "600" });
     expect(spinners()).toHaveLength(0);
@@ -100,7 +100,7 @@ describe("LivePlayer01", () => {
     expect(screen.getByRole("header", { name: "The live show has ended" })).toBeOnTheScreen();
   });
 
-  test("old Amore's look: the ink behind it all, its scrims top and bottom, its covers' words", async () => {
+  test("the look: the ink behind it all, scrims top and bottom, the covers' words", async () => {
     await renderTile(<LivePlayer01 {...fixtures.ended} />);
     expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.text.light });
     expect(screen.getByRole("header", { name: "The live show has ended" })).toHaveStyle({ fontSize: 24, lineHeight: 30, fontWeight: "700", color: THEME.colors.background.light });

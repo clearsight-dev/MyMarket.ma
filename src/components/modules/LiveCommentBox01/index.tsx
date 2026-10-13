@@ -71,7 +71,7 @@ export interface LiveCommentBox01Props {
 }
 
 const DEFAULTS = {
-  // Freckled Poppy's and old Amore's words (their `LiveBottomBar01` and `CommentAsSheet01`).
+  // The comment box's words, and its name sheet's.
   placeholder: "Add a Comment ...",
   nameTitle: "Commenting As:",
   namePlaceholder: "Enter your name",
@@ -84,11 +84,11 @@ const DEFAULTS = {
 };
 
 /**
- * The longest comment (old Amore's `MAX_COMMENT_LENGTH`): past this a comment fills the chat and pushes
+ * The longest comment: past this a comment fills the chat and pushes
  * every other voice off it, and the room's messages are cut at 1024 bytes.
  */
 const MAX_COMMENT_LENGTH = 200;
-/** How close to the limit the count of characters left appears (old Amore's). */
+/** How close to the limit the count of characters left appears. */
 const COUNT_FROM = 20;
 /** The SDK's `MAX_VIEWER_NAME`, used when the screen doesn't pass it. */
 const NAME_MAX_LENGTH = 24;
@@ -119,7 +119,7 @@ const textOr = (words: unknown, fallback: string) => (typeof words === "string" 
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
- * What is typed, trimmed and cut to the limit (old Amore's `clampComment`). The box's own limit stops
+ * What is typed, trimmed and cut to the limit. The box's own limit stops
  * typing only: a name put in front by a tap is never checked by it. A cut never splits an emoji in
  * half (a lone half draws as a box in everyone's chat, for good).
  */
@@ -151,19 +151,18 @@ function useReduceMotion() {
 }
 
 /**
- * The live show's comment box and Send (Freckled Poppy's and old Amore's, from their `LiveBottomBar01`),
- * with "Commenting As:" inside it (§6.2 rule 13).
+ * The live show's comment box and Send, with "Commenting As:" inside it (§6.2 rule 13).
  *
- * - **Anyone can comment** (decided, Head of Engineering: Freckled Poppy's rule). A shopper the room has
+ * - **Anyone can comment** (decided, Head of Engineering). A shopper the room has
  *   no name for is asked for one on their first Send; the comment waits behind the sheet and goes out
  *   under the name once it is saved. Closing the sheet sends nothing and leaves the words in the box.
  *   A signed-in shopper comments under their account's name, so Send only waits while it loads.
- * - **200 characters at most** (old Amore's): the box stops typing there, the count of what is left
+ * - **200 characters at most:** the box stops typing there, the count of what is left
  *   shows over the last 20, and Send cuts anything longer (a reply's "@name" can push past).
  * - A name tapped in the chat goes in front of what is typed as "@name ", replacing an earlier one.
  * - The whole box takes a tap (the field fills it), with Send its one other control: no control inside
  *   another (rule 9). Send is 44 points to a finger.
- * - **Old Amore's look:** a dark box (the page's ink) with light words, "Add a Comment ..." at 65%, and
+ * - **The look:** a dark box (the page's ink) with light words, "Add a Comment ..." at 65%, and
  *   Send's arrow inside its right end; "Commenting As:" saves with the brand's colour.
  */
 export default function LiveCommentBox01({
@@ -318,11 +317,11 @@ export default function LiveCommentBox01({
 const styles = StyleSheet.create({
   // Takes the room in its row that the buttons beside it leave.
   root: { flexGrow: 1, flexShrink: 1 },
-  // Old Amore's box: 44 tall, 16 in from each end (Send's 44-point box sits in the last 4, its arrow 16 in).
+  // The box: 44 tall, 16 in from each end (Send's 44-point box sits in the last 4, its arrow 16 in).
   field: { height: 44, flexDirection: "row", alignItems: "center", borderRadius: 9999, paddingLeft: 16, paddingRight: 4 },
   // As tall as the box, so a tap anywhere on it brings the keyboard up.
   input: { flex: 1, height: "100%", paddingVertical: 0 },
   count: { marginLeft: 8 },
-  // 44 to a finger (old Amore's reached 35), all of it inside the box.
+  // 44 to a finger, all of it inside the box.
   send: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

@@ -30,7 +30,7 @@ export interface NameSheetProps {
 
 /**
  * "Commenting As:", asked once before a shopper's first comment when the room has no name for them
- * (Freckled Poppy's and old Amore's `CommentAsSheet01`). Part of LiveCommentBox01, whose Send opens it
+ * (the ui-kit's `CommentAsSheet01`). Part of LiveCommentBox01, whose Send opens it
  * (§6.2 rule 13). The comment waits behind it: Save names the shopper and the comment goes out under
  * that name; closing it sends nothing, and the words stay in the comment box.
  *
@@ -149,7 +149,7 @@ export function NameSheet({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   root: { flex: 1, justifyContent: "flex-end" },
-  // Old Amore's sheet (the ui-kit's CommentAsSheet01): 24 above the title, 20 at the sides, 14 between.
+  // The sheet (the ui-kit's CommentAsSheet01): 24 above the title, 20 at the sides, 14 between.
   sheet: { gap: 14, paddingHorizontal: 20, paddingTop: 24, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
   title: { flex: 1 },

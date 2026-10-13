@@ -144,7 +144,7 @@ const DEFAULTS = {
   addToCartAccessibilityLabel: "{addToCartLabel}, {title}",
   soldOutLabel: "Sold out",
   auctionLabel: "Being Auctioned",
-  // Old Amore's lots list (the ui-kit's AuctionLotsSheet01).
+  // The lots list's words (the ui-kit's AuctionLotsSheet01).
   lotsEmptyMessage: "No lots added to this auction yet.",
   lotStartingBidLabel: "Starting Bid: {price}",
   biddingLiveLabel: "Bidding Live",
@@ -271,7 +271,7 @@ function hasDiscount(product: Product): boolean {
 }
 
 /**
- * One product, as old Amore's sheet drew it (the ui-kit's ProductCard01): a white card with a hairline
+ * One product, as the ui-kit's ProductCard01 drew it: a white card with a hairline
  * border, the square photo shown whole, the LIVE flag on the one the host is featuring (with a heavier
  * border), an opaque star top right, then the title and price; and the lot pill, bottom left of the
  * photo. The photo and words pick it; the star and Add to Cart sit beside them, never inside.
@@ -329,7 +329,7 @@ const Card = memo(function Card({ product, lotNumber, onScreen, favorite, beingA
         </View>
       </Pressable>
       {words.showFavorites ? (
-        // The star's box is 36 in the corner (the star 7 from the edges, old Amore's), reaching 8 more
+        // The star's box is 36 in the corner (the star 7 from the edges), reaching 8 more
         // into the card: 44 to a finger, all of it inside the card.
         <Pressable
           accessibilityRole="button"
@@ -339,7 +339,7 @@ const Card = memo(function Card({ product, lotNumber, onScreen, favorite, beingA
           onPress={() => onToggleFavorite(product)}
           style={styles.favorite}
         >
-          {/* Opaque, as old Amore's: the card's colour fills the star, so the photo doesn't show through it. */}
+          {/* Opaque: the card's colour fills the star, so the photo doesn't show through it. */}
           <Ionicons name="star" size={22} color={colors.card} style={styles.starFill} />
           <Ionicons name={favorite ? words.favoriteSavedIcon : words.favoriteNotSavedIcon} size={22} color={colors.favorite} />
         </Pressable>
@@ -392,7 +392,7 @@ interface LotRowProps {
 }
 
 /**
- * One lot, as old Amore's auction list drew it (the ui-kit's AuctionLotsSheet01): an outlined row with
+ * One lot, as the ui-kit's AuctionLotsSheet01 drew it: an outlined row with
  * the photo on the left, the title and where bidding opens, the star in its corner, and under the row
  * the lot's state: "Bidding Live" with a gavel at full strength, "Bidding Closed" and "Upcoming" held
  * back. The row (the photo and words) is a button that picks the lot, so the screen can open its
@@ -456,17 +456,17 @@ const LotRow = memo(function LotRow({ lot, favorite, words, colors, onPick, onTo
 });
 
 /**
- * The Shop button on a live show (old Amore's white Shop pill, 44 tall), with its sheet: every product
- * the host has added, two to a row on old Amore's cards, the one the host is featuring marked LIVE (the
+ * The Shop button on a live show (a white Shop pill, 44 tall), with its sheet: every product
+ * the host has added, two to a row, the one the host is featuring marked LIVE (the
  * screen puts it first). Picking one closes the sheet and hands it to the screen, which opens the
  * variant page over the show. The sheet is part of this tile (§6.2 rule 13). Each card has a favourite
  * star and, when the app turns Quick Add on, an Add to Cart button; its lot number (the show's sell id)
- * is a small ink pill at the photo's bottom left (decided 2026-10-05, Head of Engineering: kept in old
- * Amore's design, which had none), which the Live Layer can turn off. Before the host adds anything,
+ * is a small ink pill at the photo's bottom left (decided 2026-10-05, Head of Engineering), which the
+ * Live Layer can turn off. Before the host adds anything,
  * the sheet says so.
  *
- * **On an auction show** (phase 4, `lots`): the sheet lists the show's lots instead, as old Amore's
- * auction list did, each with where bidding opens and its state (Bidding Live, Bidding Closed,
+ * **On an auction show** (phase 4, `lots`): the sheet lists the show's lots instead,
+ * each with where bidding opens and its state (Bidding Live, Bidding Closed,
  * Upcoming). A pick closes the sheet and hands the lot to the screen, which opens its details (since
  * 2026-10-05; phase 4 had no row as a button). A lot is bid on in the show, so there is no Add to Cart;
  * the star still saves it.
@@ -609,7 +609,7 @@ export default function LiveShopButton01({
       lot: getThemeValue(colorOr(lotColor, "colors.text")),
       lotText: getThemeValue(colorOr(lotTextColor, "colors.background")),
       border: getThemeValue("colors.border"),
-      // The featured card's heavier border, in the LIVE flag's colour (old Amore's).
+      // The featured card's heavier border, in the LIVE flag's colour.
       badgedBorder: getThemeValue(colorOr(badgeColor, "colors.text")),
     }),
     [getThemeValue, productTitleColor, priceColor, accentColor, favoriteColor, badgeColor, badgeTextColor, lotColor, lotTextColor],
@@ -708,7 +708,7 @@ export default function LiveShopButton01({
             ]}
           >
             <View style={styles.sheetHeader}>
-              {/* Old Amore's lots list titled itself a little larger (20, its fs(23)). */}
+              {/* The lots list's title is a little larger (20, the ui-kit's fs(23)). */}
               <Text
                 allowFontScaling={fontScaling}
                 accessibilityRole="header"
@@ -764,14 +764,14 @@ export default function LiveShopButton01({
 
 const styles = StyleSheet.create({
   buttonRow: { flexDirection: "row", alignItems: "center" },
-  // Old Amore's Shop pill: 44 tall, a finger's height.
+  // The Shop pill: 44 tall, a finger's height.
   button: { height: 44, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 9999, paddingHorizontal: 14 },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
   sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 48 },
   emptyText: { textAlign: "center" },
-  // Old Amore's grid: 16 at the sides, 8 between the columns, 16 between the rows.
+  // The grid: 16 at the sides, 8 between the columns, 16 between the rows.
   grid: { paddingHorizontal: 16, paddingBottom: 21 },
   leftCell: { flex: 1, paddingRight: 4, paddingBottom: 16 },
   rightCell: { flex: 1, paddingLeft: 4, paddingBottom: 16 },
@@ -797,7 +797,7 @@ const styles = StyleSheet.create({
   strike: { textDecorationLine: "line-through" },
   favorite: { position: "absolute", top: 0, right: 0, width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   starFill: { position: "absolute" },
-  // amore-v2's Quick Add on a card (ProductGrid01's), at the card's foot.
+  // ProductGrid01's Quick Add on a card, at the card's foot.
   quickAdd: {
     height: 40,
     marginTop: "auto",
@@ -813,7 +813,7 @@ const styles = StyleSheet.create({
   },
   quickAddLabel: { flexShrink: 1 },
   pressed: { opacity: 0.8 },
-  // Old Amore's lots list (AuctionLotsSheet01): 16 at the sides, 16 between lots; each row outlined,
+  // The lots list (AuctionLotsSheet01): 16 at the sides, 16 between lots; each row outlined,
   // 6 rounded, at least 100 tall, the photo 80 wide; the state 10 under the row, centred.
   lots: { paddingHorizontal: 16, paddingBottom: 16 },
   lotCell: { paddingBottom: 16 },

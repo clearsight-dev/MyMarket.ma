@@ -65,9 +65,9 @@ export interface LiveNowCard01Props {
   showProductCount?: TBoolean;
   showAuction?: TBoolean;
 
-  /** The LIVE pill. Default: Amore's ink ("colors.text"). */
+  /** The LIVE pill. Default: the theme's ink ("colors.text"). */
   liveColor?: TColor;
-  /** The other pills. Default: Amore's wash for controls over video ("colors.scrim"). */
+  /** The other pills. Default: the theme's wash for controls over video ("colors.scrim"). */
   pillColor?: TColor;
   /** The words and icons on the poster. */
   posterTextColor?: TColor;
@@ -97,7 +97,7 @@ const DEFAULTS = {
   watchingLabel: "{count} watching",
 };
 
-/** Wider than tall: the host in their room, as old Amore's on-air card. */
+/** Wider than tall: the host in their room. */
 const CARD_SHAPE = 1.28;
 const MINUTE_MS = 60_000;
 /** Darkens the bottom of the poster, so the title and time read on any photo. */

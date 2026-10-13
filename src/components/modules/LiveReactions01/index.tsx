@@ -55,7 +55,7 @@ const STAGGER_MS = 70;
 const STILL_MS = 1600;
 /**
  * Where the emoji start, above the bottom of the screen: clear of the comment box and most of the
- * chat, so the flight is seen (Freckled Poppy's).
+ * chat, so the flight is seen.
  */
 const START_ABOVE_BOTTOM = 104;
 
@@ -97,7 +97,7 @@ interface EmojiProps {
   fontScaling: boolean;
 }
 
-/** One emoji: up, swaying, growing and fading (Freckled Poppy's flight), on the native thread. */
+/** One emoji: up, swaying, growing and fading, on the native thread. */
 function FlyingEmoji({ reaction, emoji, size, travel, index, still, fontScaling }: EmojiProps) {
   const progress = useRef(new Animated.Value(0)).current;
   // Chosen once: a new pick on a re-render would make the emoji jump mid-flight.
@@ -159,8 +159,8 @@ function FlyingEmoji({ reaction, emoji, size, travel, index, still, fontScaling 
 }
 
 /**
- * Reactions rising over the live show (Freckled Poppy's and old Amore's `FloatingReactions01`, with
- * their defects fixed): everyone's, the shopper's own included, from the bottom of the video up.
+ * Reactions rising over the live show: everyone's, the shopper's own included, from the bottom of the
+ * video up.
  *
  * - **The host's setting, live:** one emoji a reaction, or a burst of six (`session.reactionStyle`,
  *   which follows the host changing it during the show).

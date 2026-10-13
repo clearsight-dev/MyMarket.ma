@@ -53,8 +53,8 @@ export interface LiveGiveawayDraw01Props {
 }
 
 const DEFAULTS = {
-  // Old Amore's words (the ui-kit's GiveawayCelebration01). "YOU WON!" is new: old Amore's draw said
-  // CONGRATS to everyone.
+  // The words of the ui-kit's GiveawayCelebration01, and "YOU WON!" for the shopper who won
+  // (everyone else reads CONGRATS).
   selectingLabel: "SELECTING WINNER",
   congratsLabel: "CONGRATS",
   youWonLabel: "YOU WON!",
@@ -62,7 +62,7 @@ const DEFAULTS = {
   confettiCount: 40,
 };
 
-// Old Amore's draw, timed as it was.
+// The draw's timings.
 /** One name's row, and the window the roll shows through. */
 const ROW_HEIGHT = 46;
 /** The card while rolling, and once open on the winner. */
@@ -86,12 +86,12 @@ const FAST_ROW_MS = 75;
 const SLOW_ROW_MS = 175;
 /**
  * The strip's most rows. At the fast leg's longest a phone draws about 210 frames, so rows past this
- * would never be on screen in a frame of their own; old Amore drew every entrant, however many.
+ * would never be on screen in a frame of their own.
  */
 const MOST_ROWS = 200;
-/** The most confetti at once: old Amore's 80 pieces, halved (each piece is two moving views). */
+/** The most confetti at once: 80 pieces, halved (each piece is two moving views). */
 const MOST_CONFETTI = 40;
-/** The wash behind the draw: the page's ink at three quarters (old Amore's). */
+/** The wash behind the draw: the page's ink at three quarters. */
 const WASH_OPACITY = 0.75;
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
@@ -123,7 +123,7 @@ function shade(color: string, amount: number): string {
 }
 
 /**
- * The names the roll passes, ending on the winner (old Amore's `buildRollList`): everyone who entered,
+ * The names the roll passes, ending on the winner: everyone who entered,
  * shuffled, the winner among them; a short roster repeated until the strip is long enough to roll, a
  * long one cut to `MOST_ROWS`; never the winner's own name in the row just before the landing, which
  * would read as the strip stuttering.
@@ -165,19 +165,18 @@ function useReduceMotion() {
 }
 
 /**
- * The giveaway's draw on a live show (old Amore's `GiveawayCelebration01`, Freckled Poppy's behaviour,
- * their defects fixed): the screen dims, the entrants' names roll past in a card, fast then slowing,
- * and stop on the winner; the card opens on "won the giveaway", confetti falls, and after six seconds
+ * The giveaway's draw on a live show: the screen dims, the entrants' names roll past in a card, fast
+ * then slowing, and stop on the winner; the card opens on "won the giveaway", confetti falls, and after six seconds
  * it fades away. The shopper who won reads "YOU WON!" over their name, everyone else "CONGRATS".
  *
  * - **Plays each draw once, as given:** the screen hands it over once the entrants' names are ready
  *   (the SDK's latched roster), and a draw is known by its winner, so a later read can't restart it.
  *   With nobody else to roll past, it lands on the winner at once rather than rolling one name past itself.
  * - **Fixed:** with reduce motion on, nothing rolls or falls (the winner shows at once); at most 40
- *   pieces of confetti (old Amore's 80); a strip of at most 200 names; the result read out once it lands.
- * - **Taps** (decided 2026-10-06, Head of Engineering, after Sparkl's roller; `withHaptics`, on by
- *   default): a tick as each name rolls past, at most 20 a second (old Amore buzzed about 13 times a
- *   second on Android for the whole roll, one long rattle), slowing with the roll; a success tap for
+ *   pieces of confetti (not 80); a strip of at most 200 names; the result read out once it lands.
+ * - **Taps** (decided 2026-10-06, Head of Engineering; `withHaptics`, on by default): a tick as each
+ *   name rolls past, at most 20 a second (the old app buzzed about 13 times a second on Android for
+ *   the whole roll, one long rattle), slowing with the roll; a success tap for
  *   the shopper who won, as it lands. The roll runs on the native driver, so the ticks follow the legs'
  *   own timing on the draw's timers, and stop with it.
  * - Over everything, takes no touches, so the controls under it keep working.
@@ -418,7 +417,7 @@ const styles = StyleSheet.create({
   content: { alignItems: "center", justifyContent: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 20 },
   headerWords: { textAlign: "center", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 },
-  // Old Amore's card: 280 to 320 wide, 20 corners, its gradient inside at 12, with a shadow.
+  // The card: 280 to 320 wide, 20 corners, its gradient inside at 12, with a shadow.
   card: { minWidth: 280, maxWidth: 320, borderRadius: 20, overflow: "hidden", alignItems: "center" },
   cardFill: {
     flex: 1,

@@ -64,25 +64,25 @@ describe("LiveComments01", () => {
     expect(screen.getByText("@maria")).toBeOnTheScreen();
   });
 
-  test("the host and moderators are drawn like everyone (old Amore's), and a screen reader still hears who they are", async () => {
+  test("the host and moderators are drawn like everyone, and a screen reader still hears who they are", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
-    expect(screen.getByLabelText("Amore Fashion, Host: Welcome in! New arrivals tonight")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight")).toBeOnTheScreen();
     expect(screen.getByLabelText("Dana, Moderator: Please keep it kind, everyone")).toBeOnTheScreen();
-    expect(screen.getByText("Amore Fashion")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Example Store")).toHaveStyle({ color: THEME.colors.background.light });
     expect(screen.queryByText("Host")).not.toBeOnTheScreen();
     expect(screen.queryByText("Moderator")).not.toBeOnTheScreen();
   });
 
   test("the Live Layer can tag the host and moderators, in gold", async () => {
     await renderTile(<LiveComments01 {...fixtures.staffTags} />);
-    expect(screen.getByText("Amore Fashion")).toHaveStyle({ color: "#F5C451" });
+    expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
     expect(screen.getByText("Host")).toBeOnTheScreen();
     expect(screen.getByText("Moderator")).toBeOnTheScreen();
     // A shopper's name keeps the plain colour.
     expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light });
   });
 
-  test("old Amore's look: dark bubbles at most 60% wide, the name bold over the words at 14, a dark Hide button", async () => {
+  test("the look: dark bubbles at most 60% wide, the name bold over the words at 14, a dark Hide button", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
     expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.text.light, maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 });
     expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
@@ -107,7 +107,7 @@ describe("LiveComments01", () => {
 
   test("history from before the host's name was known: the host's \"You\" is the host, a line with no name is Anonymous, a tip shows its amount", async () => {
     await renderTile(<LiveComments01 {...fixtures.historyBeforeTheHostsName} />);
-    expect(screen.getByLabelText("Amore Fashion, Host: Doors open in 5")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Example Store, Host: Doors open in 5")).toBeOnTheScreen();
     expect(screen.queryByText("You")).not.toBeOnTheScreen();
     expect(screen.getByLabelText("Anonymous: hi")).toBeOnTheScreen();
     expect(screen.getByText("Thanks! · $5.00")).toBeOnTheScreen();
@@ -118,10 +118,10 @@ describe("LiveComments01", () => {
     await renderTile(<LiveComments01 {...fixtures.talking} onPressName={onPressName} />);
     await fireEvent.press(screen.getByText("priya.k"));
     expect(onPressName).toHaveBeenLastCalledWith("priya.k");
-    const hostLine = screen.getByLabelText("Amore Fashion, Host: Welcome in! New arrivals tonight");
-    expect(hostLine).toHaveProp("accessibilityActions", [{ name: "activate", label: "Reply to Amore Fashion" }]);
+    const hostLine = screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight");
+    expect(hostLine).toHaveProp("accessibilityActions", [{ name: "activate", label: "Reply to Example Store" }]);
     await fireEvent(hostLine, "accessibilityAction", { nativeEvent: { actionName: "activate" } });
-    expect(onPressName).toHaveBeenLastCalledWith("Amore Fashion");
+    expect(onPressName).toHaveBeenLastCalledWith("Example Store");
     // The name is part of the line, not a control inside it.
     expect(screen.queryAllByRole("button").filter((button) => insideAnotherControl(button))).toHaveLength(0);
     const own = screen.getByLabelText("You: Size M please");
@@ -163,7 +163,7 @@ describe("LiveComments01", () => {
     expect(screen.getByText("Hello")).toBeOnTheScreen();
   });
 
-  test("as tall as its lines, up to a third of the screen (old Amore's)", async () => {
+  test("as tall as its lines, up to a third of the screen", async () => {
     await renderTile(<LiveComments01 comments={fixtures.talking.comments.slice(0, 2)} />);
     expect(pane()).toHaveStyle({ height: 2 * 54 });
     await renderTile(<LiveComments01 {...fixtures.tooTall} maxHeightPercent={undefined} />);
@@ -228,7 +228,7 @@ describe("LiveComments01", () => {
     expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.accent.light });
     expect(screen.getByText("Hello")).toHaveStyle({ color: "#FFF8E1" });
-    expect(screen.getByText("Amore Fashion")).toHaveStyle({ color: "#7FD1AE" });
+    expect(screen.getByText("Example Store")).toHaveStyle({ color: "#7FD1AE" });
     expect(screen.getByText("Host")).toHaveStyle({ color: "#000000" });
     expect(screen.getByRole("button", { name: "Hide Comments" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(pane()).toHaveStyle({ height: Math.round(844 * 0.3) });
@@ -239,7 +239,7 @@ describe("LiveComments01", () => {
     await renderTile(<LiveComments01 {...fixtures.badLiveLayerValues} />);
     expect(pane()).toHaveStyle({ height: Math.round(844 * 0.34) });
     expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
-    expect(screen.getByText("Amore Fashion")).toHaveStyle({ color: "#F5C451" });
+    expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
     expect(screen.getByText("Host")).toBeOnTheScreen();
     expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
@@ -249,7 +249,7 @@ describe("LiveComments01", () => {
     expect(pane()).toHaveStyle({ height: Math.round(844 * 0.4) });
   });
 
-  describe("on an auction show (Freckled Poppy's DEL-3012, in old Amore's bidding green)", () => {
+  describe("on an auction show (DEL-3012, in the bidding green)", () => {
     test("a bid's amount and a winner's whole line are green; other lines, and 'Bid now!', aren't", async () => {
       await renderTile(<LiveComments01 {...fixtures.auctionRoom} />);
       await waitForFrame();

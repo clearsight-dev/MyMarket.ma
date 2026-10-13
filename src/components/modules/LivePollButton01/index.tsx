@@ -16,7 +16,7 @@ export interface LivePollButton01Props {
    * the total (the host's multiplier applied) and which choice this phone voted for. Null: no poll.
    */
   poll?: LivePollView | null;
-  /** The show's poster, drawn in the ring beside the question (old Amore's). None: a chart icon. */
+  /** The show's poster, drawn in the ring beside the question. None: a chart icon. */
   logoUrl?: string | null;
   /** The poll sheet, part of this tile (§6.2 rule 13). The screen decides when it is open. */
   sheetVisible?: boolean;
@@ -64,12 +64,12 @@ export interface LivePollButton01Props {
   pickedTextColor?: TColor;
   /** The sheet's tallest, as a share of the screen, 40–90 (%). Many choices scroll inside it. */
   sheetHeightPercent?: TNumber;
-  /** Padding and margin around the chip. Default: 10 above, 12 on the right (old Amore's). */
+  /** Padding and margin around the chip. Default: 10 above, 12 on the right. */
   spacing?: TSpacing;
 }
 
 const DEFAULTS = {
-  // Old Amore's words (its Live screen's `live.poll.*` keys and the ui-kit's LivePoll01).
+  // The poll's words (the `live.poll.*` keys and the ui-kit's LivePoll01).
   label: "Poll",
   sheetTitle: "Poll",
   promptLabel: "Vote to see results",
@@ -83,12 +83,12 @@ const DEFAULTS = {
   sheetHeightPercent: 70,
 };
 
-/** Old Amore's place for the chip: under the product card, on the right. */
+/** The chip's place: under the product card, on the right. */
 const SPACING: TSpacing = { marginTop: 10, marginRight: 12 };
 /** The ring beside the question. */
 const LOGO_SIZE = 50;
 /**
- * The result colours (Head of Engineering, 2026-10-05: old Amore's faint grey bars didn't show the pick):
+ * The result colours (Head of Engineering, 2026-10-05: faint grey bars didn't show the pick):
  * the shopper's own choice a light blue bar, its words and percentage blue and bold; the others a light
  * grey bar, their words in the text colour. Each colour is drawn as given, its transparency included, so
  * what a PM picks is what shows.
@@ -149,17 +149,17 @@ function useReduceMotion() {
 }
 
 /**
- * The host's poll on a live show (old Amore's `LivePoll01`): a dark chip under the product card with
+ * The host's poll on a live show (the ui-kit's `LivePoll01`): a dark chip under the product card with
  * the votes so far, and its sheet (part of this tile, §6.2 rule 13): the question beside the show's
  * poster, a row per choice, and the count.
  *
  * - **Nothing opens by itself:** a sheet that took the screen the moment the host started a poll would
  *   interrupt the show it belongs to. The chip opens it.
- * - **The results stay hidden until this phone votes** (old Amore's and the host dashboard's rule):
+ * - **The results stay hidden until this phone votes** (the host dashboard's rule):
  *   then each row fills with its share, the shopper's own choice stronger and in bold, with its
  *   percentage, and the choices are off. One vote a poll; the SDK keeps it on the phone.
- * - Fixed from old Amore's: a close button beside the title (the sheet is modal to a screen reader, so
- *   the backdrop alone left it no way out), and no empty box under the sheet for the home indicator.
+ * - The sheet has a close button beside the title (it is modal to a screen reader, so the backdrop
+ *   alone would leave no way out), and no empty box under it for the home indicator.
  */
 export default function LivePollButton01({
   visible = true,
@@ -345,13 +345,13 @@ export default function LivePollButton01({
 
 const styles = StyleSheet.create({
   root: { alignSelf: "flex-end" },
-  // Old Amore's chip: 8 corners, more room on the right than the left, two lines so the count can
+  // The chip: 8 corners, more room on the right than the left, two lines so the count can
   // change without the chip changing width under a thumb.
   chip: { alignItems: "flex-start", gap: 2, borderRadius: 8, paddingLeft: 10, paddingRight: 16, paddingVertical: 6 },
   chipHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden" },
-  // Old Amore's title: 24 from the top, centred; the close button sits at the right of the same row.
+  // The title: 24 from the top, centred; the close button sits at the right of the same row.
   titleRow: { marginTop: 24, paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
   title: { textAlign: "center" },
   close: { position: "absolute", right: 16, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },

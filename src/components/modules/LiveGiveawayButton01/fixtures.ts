@@ -32,7 +32,7 @@ export const fixtures = {
   // A giveaway is open: the pill, with the count.
   open: { prize: blouse, entryCount: 12 },
   noEntriesYet: { prize: blouse, entryCount: 0 },
-  // A count that arrives as words still shows (old Amore's drew no pill for it).
+  // A count that arrives as words still shows.
   countAsWords: { prize: blouse, entryCount: "12" as unknown as number },
   sheetOpen: { prize: blouse, entryCount: 12, sheetVisible: true },
   recordOnly: { prize: fromTheRecordOnly, entryCount: 3, sheetVisible: true },

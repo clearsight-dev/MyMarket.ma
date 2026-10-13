@@ -40,7 +40,7 @@ describe("LiveHeader01", () => {
     expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
   });
 
-  test("old Amore's look: a plain back arrow, LIVE dark and the clock light in one pill, dark round buttons, a light cart", async () => {
+  test("the look: a plain back arrow, LIVE dark and the clock light in one pill, dark round buttons, a light cart", async () => {
     await renderTile(<LiveHeader01 {...fixtures.withCart} startedAt={startedAgo(TWELVE_MINUTES)} />);
     const ink = THEME.colors.text.light;
     const light = THEME.colors.background.light;
@@ -240,7 +240,7 @@ describe("LiveHeader01", () => {
 });
 
 describe("LiveHeader01, one row with LIVE always whole", () => {
-  test("old Amore's screenshot: one row, in its order (the two-row header is gone)", async () => {
+  test("the reference screenshot: one row, in its order (the two-row header is gone)", async () => {
     await renderTile(<LiveHeader01 {...fixtures.onTheIPhone} startedAt={startedAgo(THREE_HOURS)} />);
     const [back, status, sound, pip, cart] = pieces();
     expect(pieces()).toHaveLength(5);

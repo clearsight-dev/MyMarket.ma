@@ -80,11 +80,11 @@ const fill = (template: string, words: Record<string, string>) =>
 
 /**
  * "Added to cart": other shoppers' adds on a live show, as chips over the video, with a cart icon so
- * they read apart from the host's sales (Freckled Poppy's and old Amore's cart chips). An add with a lot
- * number reads "Sold 104", the words a shopper comments to buy it (Freckled Poppy's, DEL-3116); one
+ * they read apart from the host's sales. An add with a lot
+ * number reads "Sold 104", the words a shopper comments to buy it (DEL-3116); one
  * without names the shopper, by first name, and the product ("Jane added Brushed Knit Cardigan"), or
  * "Added to cart" and the product when the room doesn't know who. The shopper's own adds come back
- * from the room too. The session drops each chip after a few seconds. Old Amore's look: dark pills (the
+ * from the room too. The session drops each chip after a few seconds. The look: dark pills (the
  * page's ink), who added it at 75% of the light colour and the product in full, bold.
  */
 export default function LiveCartChips01({
@@ -105,7 +105,7 @@ export default function LiveCartChips01({
   const chipFill = getThemeValue(colorOr(chipColor, "colors.text"));
   const ink = getThemeValue(colorOr(textColor, "colors.background"));
   const titleInk = getThemeValue(colorOr(titleColor, "colors.background"));
-  // Who added it, held back so the product reads first (old Amore's).
+  // Who added it, held back so the product reads first.
   const whoInk = withAlpha(ink, 0.75);
   const icon = iconOr(cartIcon, DEFAULTS.cartIcon);
   const words = text("body", { size: 13, lineHeight: 18, weight: "600" }, textTypography);
@@ -138,7 +138,7 @@ export default function LiveCartChips01({
 
 const styles = StyleSheet.create({
   stack: { alignItems: "flex-start", gap: 6 },
-  // Old Amore's chip: at most three quarters of the width.
+  // The chip: at most three quarters of the width.
   chip: { maxWidth: "75%", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
   who: { flexShrink: 0 },
   title: { flexShrink: 1 },

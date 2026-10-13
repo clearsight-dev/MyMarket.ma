@@ -204,7 +204,7 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
   });
 
-  test("old Amore's look: a dark box with light words, Send's arrow inside it, 44 to a finger; Save in the brand's colour", async () => {
+  test("the look: a dark box with light words, Send's arrow inside it, 44 to a finger; Save in the brand's colour", async () => {
     await renderBox(fixtures.needsAName);
     expect(field().parent).toHaveStyle({ height: 44, borderRadius: 9999, paddingLeft: 16, backgroundColor: THEME.colors.text.light });
     expect(field()).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15 });

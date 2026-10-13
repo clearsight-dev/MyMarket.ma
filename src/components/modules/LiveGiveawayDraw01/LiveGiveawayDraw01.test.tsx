@@ -83,14 +83,14 @@ describe("LiveGiveawayDraw01", () => {
     expect(drawnByTile()).toHaveLength(0);
   });
 
-  test("old Amore's look: the card from the brand colour, the names in white at 25 bold, the words over it at 18", async () => {
+  test("the look: the card from the brand colour, the names in white at 25 bold, the words over it at 18", async () => {
     await renderDraw(fixtures.drawn);
     expect(screen.getByText("SELECTING WINNER")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 18, fontWeight: "700", textShadowRadius: 4 });
     const firstName = screen.getAllByText(/./).find((element) => element.props.numberOfLines === 1) as HostElement;
     expect(firstName).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 25, fontWeight: "700" });
     expect(window()).toHaveStyle({ height: 46, overflow: "hidden" });
     const gradient = window().parent as HostElement;
-    // Light, the brand colour, dark, dark, light: old Amore's sheen across the card.
+    // Light, the brand colour, dark, dark, light: a sheen across the card.
     const [light, brand, dark, dark2, light2] = gradientColors();
     expect(brand).toBe(processColor(THEME.colors.primary.light));
     expect(light2).toBe(light);

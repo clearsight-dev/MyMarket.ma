@@ -73,12 +73,12 @@ interface BidSheetsProps {
 
 /** On iOS the next sheet can only open once this one has gone; if it never says so, this long. */
 const SHEET_CLOSE_WAIT_MS = 500;
-/** Old Amore's long sheets stop short of the status bar. */
+/** Long sheets stop short of the status bar. */
 const TERMS_MAX_HEIGHT = "82%";
 
 /**
  * What a shopper typed, as money: digits and one decimal point with at most two places. Anything
- * else is dropped as they type, so "100.005" can't be entered (old Amore's took it).
+ * else is dropped as they type, so "100.005" can't be entered.
  */
 export function typedAmount(typed: string): string {
   const digitsAndPoint = typed.replace(/[^0-9.]/g, "");
@@ -95,7 +95,7 @@ function boldRuns(paragraph: string): { words: string; bold: boolean }[] {
 }
 
 /**
- * The bid bar's sheets (old Amore's AuctionSheets01), part of LiveBidBar01 (§6.2 rule 13): the custom
+ * The bid bar's sheets (the ui-kit's AuctionSheets01), part of LiveBidBar01 (§6.2 rule 13): the custom
  * bid, and the three the SDK's bid gate can wait on: the bidding rules, the unpaid-wins notice and the
  * variant to bid on. One shows at a time; the gate leaves a moment between two.
  */
@@ -173,7 +173,7 @@ function SheetFrame({
 }
 
 /**
- * The custom bid (old Amore's CustomBidSheet01): the round's bid and clock in an outlined row, "Place a
+ * The custom bid (CustomBidSheet01): the round's bid and clock in an outlined row, "Place a
  * Custom Bid" with Skip, the amount field and the quick picks, the Bid button, and how good a chance the
  * amount stands. The typed amount and the chosen pick are one value: picking clears the field, typing
  * clears the pick. A new round (the bar closes the sheet when the round ends) starts empty.
@@ -231,7 +231,7 @@ function CustomBidSheet({
 
   const floor = Math.ceil(nextBid);
   const picks = useMemo(() => {
-    // Old Amore's quick picks (its CustomBidSheet01), the SDK's `quickBids`: the next bid rounded up,
+    // The quick picks (CustomBidSheet01's), the SDK's `quickBids`: the next bid rounded up,
     // plus 5, 20, 60 and 100, none over the ceiling.
     const fresh = quickBids(floor, ceiling);
     // A pick the next bid has since passed stays in the row, where it can be seen.
@@ -250,7 +250,7 @@ function CustomBidSheet({
   const verdict = (() => {
     if (overCap && ceiling !== null) return `${words.overCapLabel} ${money(ceiling)}`;
     if (outbid) return `${words.outbidLabel} ${money(nextBid)}`;
-    // Old Amore's "chance of winning", the SDK's `winChance`: 50 over (or double) very high, 20 over (or half again) good.
+    // The "chance of winning", the SDK's `winChance`: 50 over (or double) very high, 20 over (or half again) good.
     const chance = winChance(amount, nextBid);
     if (chance === "veryHigh") return words.veryHighChanceLabel;
     if (chance === "good") return words.goodChanceLabel;
@@ -386,7 +386,7 @@ function CustomBidSheet({
 }
 
 /**
- * The bidding rules (old Amore's AuctionTermsSheet01), once per phone before the first bid: the title
+ * The bidding rules (AuctionTermsSheet01), once per phone before the first bid: the title
  * in the store's colour, the rules scrolling under it, "Agree and Continue" pinned below. The backdrop
  * closes it without agreeing: agreeing is something the shopper does, never a dismissal read as one.
  */
@@ -432,7 +432,7 @@ function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onClose
 }
 
 /**
- * Wins from an earlier auction not paid for yet (old Amore's BiddingBlockedSheet01): the cart in a soft
+ * Wins from an earlier auction not paid for yet (BiddingBlockedSheet01): the cart in a soft
  * circle, the words, and "Checkout now" (Items You Won) beside "Continue watching". The backdrop is
  * "Continue watching".
  */
@@ -480,7 +480,7 @@ function UnpaidWinsSheet({ visible, reduceMotion, words, look, onSeeWins, onClos
 }
 
 /**
- * Which variant the bid is for (old Amore's BidVariantSheet01 with its option chips): the title, why,
+ * Which variant the bid is for (BidVariantSheet01, with its option chips): the title, why,
  * each option's choices, and "Confirm and bid". Asked once a round (the SDK's bid gate). The shortest
  * sheet: the clock runs behind it. Choices are sdk-shopify's (`useVariantSelection`); a sold-out
  * combination says so and can't be confirmed.
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   centred: { textAlign: "center" },
   bold: { fontWeight: "700" },
-  // Old Amore's sheets: 16 rounded at the top; the custom bid and the rules 20 inside, the variant 16, the notice 24.
+  // The sheets: 16 rounded at the top; the custom bid and the rules 20 inside, the variant 16, the notice 24.
   sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 20, paddingTop: 20 },
   narrowSheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 16, paddingTop: 16 },
   centredSheet: { alignItems: "center", borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingHorizontal: 24, paddingTop: 24 },
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
   outlined: { borderWidth: 1 },
   variantHeader: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   variantSubtitle: { marginTop: 4 },
-  // Old Amore's option chips (VariantSwatches01): 16 between options, 10 between a prompt and its row and between chips, 44 tall.
+  // The option chips (VariantSwatches01): 16 between options, 10 between a prompt and its row and between chips, 44 tall.
   options: { marginTop: 16, gap: 16 },
   option: { gap: 10 },
   values: { gap: 10, paddingRight: 16 },

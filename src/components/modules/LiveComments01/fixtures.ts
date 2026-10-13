@@ -5,7 +5,7 @@ import type { LiveComments01Props } from "./index";
 /** A show's chat as the SDK hands it over: the room's history first, then what arrived since. */
 const chat: LiveComment[] = [
   { id: "history-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false },
-  { id: "history-2", userName: "Amore Fashion", text: "Welcome in! New arrivals tonight", source: "HOST", isOwn: false },
+  { id: "history-2", userName: "Example Store", text: "Welcome in! New arrivals tonight", source: "HOST", isOwn: false },
   { id: "c-3", userName: "priya.k@example.com", text: "Love that cardigan", source: "USER", isOwn: false },
   { id: "c-4", userName: "Dana", text: "Please keep it kind, everyone", source: "MODERATOR", isOwn: false },
   { id: "c-5", userName: "Jess", text: "Size M please", source: "USER", isOwn: true },
@@ -19,10 +19,10 @@ const unnamedHost: LiveComment[] = [
   { id: "history-000", userName: "Kim", text: "Thanks!", source: "TIP", tipAmount: "$5.00", isOwn: false },
 ];
 
-/** An auction's room: the gateway's bid and winner lines among the chat (Freckled Poppy's DEL-3012). */
+/** An auction's room: the gateway's bid and winner lines among the chat (DEL-3012). */
 const auctionChat: LiveComment[] = [
   { id: "a-1", userName: "Jane", text: "Bid $64.00", source: "USER", isOwn: false },
-  { id: "a-2", userName: "Amore Fashion", text: "Congratulations!! Jane is the winner of Leather Tote", source: "HOST", isOwn: false },
+  { id: "a-2", userName: "Example Store", text: "Congratulations!! Jane is the winner of Leather Tote", source: "HOST", isOwn: false },
   { id: "a-3", userName: "sahil", text: "Bid now!", source: "USER", isOwn: false },
   { id: "a-4", userName: "Kim", text: "I'd bid 50 on that", source: "USER", isOwn: false },
 ];
@@ -40,7 +40,7 @@ export const fixtures = {
   putAway: { comments: chat, hidden: true },
   hidden: { visible: false, comments: chat },
   toggleOff: { comments: chat, showToggle: false },
-  historyBeforeTheHostsName: { comments: unnamedHost, hostName: "Amore Fashion" },
+  historyBeforeTheHostsName: { comments: unnamedHost, hostName: "Example Store" },
   relabelled: {
     comments: [...chat, ...unnamedHost],
     hostName: "The Studio",
@@ -65,7 +65,7 @@ export const fixtures = {
     ownLabel: "",
     replyLabel: "",
   },
-  // The PM tags the host and moderators (Freckled Poppy's gold).
+  // The PM tags the host and moderators (in gold).
   staffTags: { comments: chat, showStaffTags: true },
   restyled: {
     comments: chat,

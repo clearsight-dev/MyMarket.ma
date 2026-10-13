@@ -105,7 +105,7 @@ export interface CartStoreCredit01Props {
   sheetCornerRadius?: TNumber;
 }
 
-/** Old Amore's words (CartStoreCredit01, RedeemCreditSheet01), in this app's title case. */
+/** The words, in this app's title case. */
 const DEFAULTS = {
   label: "Store Credit",
   balanceLabel: "{balance} available",

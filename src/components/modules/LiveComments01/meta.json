@@ -57,7 +57,7 @@
         },
         {
           "prop": "showStaffTags",
-          "label": "Tag the Host & Moderators (gold, \"Host\"; off: old Amore's chat)",
+          "label": "Tag the Host & Moderators (gold, \"Host\"; off: drawn like everyone)",
           "type": "boolean"
         },
         {

@@ -67,10 +67,10 @@ const fill = (template: string, words: Record<string, string>) =>
   Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
 
 /**
- * "Just sold": the sales the host closes on a live show, as chips over the video (Freckled Poppy's and
- * old Amore's sold chips). A sale with a lot number reads "Sold 104", the words a shopper comments to buy
+ * "Just sold": the sales the host closes on a live show, as chips over the video. A sale with a lot
+ * number reads "Sold 104", the words a shopper comments to buy
  * it; one without reads "2 SOLD", then the product's name. The session drops each chip after a few
- * seconds, so the tile only draws what it is given. Old Amore's look: dark pills (the page's ink), the
+ * seconds, so the tile only draws what it is given. The look: dark pills (the page's ink), the
  * count in the light colour and the product's name at 75%, at most three quarters of the width.
  */
 export default function LiveSoldChips01({
@@ -88,7 +88,7 @@ export default function LiveSoldChips01({
   if (!visible || chips.length === 0) return null;
   const chipFill = getThemeValue(colorOr(chipColor, "colors.text"));
   const ink = getThemeValue(colorOr(textColor, "colors.background"));
-  // The product's name held back, so the count reads first (old Amore's, in place of production's gold).
+  // The product's name held back, so the count reads first.
   const nameInk = withAlpha(ink, 0.75);
   const words = text("body", { size: 13, weight: "600" }, textTypography);
 
@@ -118,7 +118,7 @@ export default function LiveSoldChips01({
 
 const styles = StyleSheet.create({
   stack: { alignItems: "flex-start", gap: 6 },
-  // Old Amore's chip: at most three quarters of the width.
+  // The chip: at most three quarters of the width.
   chip: { maxWidth: "75%", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
   count: { flexShrink: 0 },
   bold: { fontWeight: "700" },

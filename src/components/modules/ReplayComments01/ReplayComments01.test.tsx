@@ -35,9 +35,9 @@ describe("ReplayComments01", () => {
 
   test("the host's own comments carry the store's name, never \"You\"", async () => {
     await renderTile(<ReplayComments01 {...fixtures.talking} />);
-    expect(screen.getByText("Amore Fashion")).toBeOnTheScreen();
+    expect(screen.getByText("Example Store")).toBeOnTheScreen();
     expect(screen.queryByText("You")).not.toBeOnTheScreen();
-    expect(screen.getByLabelText("Amore Fashion: Guys please avoid sensitive comments")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Example Store: Guys please avoid sensitive comments")).toBeOnTheScreen();
   });
 
   test("takes at most 22% of the screen's height by default", async () => {

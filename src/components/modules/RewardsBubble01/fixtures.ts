@@ -1,13 +1,13 @@
 import type { RewardsBubble01Props } from "./index";
 
-const url = "https://spwxti-kd.myshopify.com/#smile-home";
+const url = "https://example-store.myshopify.com/#smile-home";
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   bubble: { url },
   noLink: { url: "" },
   // A published link that isn't https: never opened.
-  plainHttpLink: { url: "http://spwxti-kd.myshopify.com/#smile-home" },
+  plainHttpLink: { url: "http://example-store.myshopify.com/#smile-home" },
   scriptLink: { url: "javascript:alert('rewards')" },
   hidden: { url, hide: true },
   storeWording: {

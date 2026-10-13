@@ -260,7 +260,7 @@ describe("LiveProductCard01", () => {
     expect(screen.getByText("Waiting for the next lot…")).toBeOnTheScreen();
   });
 
-  test("old Amore's look in one row, 72 points tall: a dark card, a light 56-point photo well, the brand's Buy bar, light 28-point squares for the star and share", async () => {
+  test("the look in one row, 72 points tall: a dark card, a light 56-point photo well, the brand's Buy bar, light 28-point squares for the star and share", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.featured} />);
     expect(card()).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 16, padding: 8, marginLeft: 12, marginRight: 12 });
     expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, lineHeight: 16, fontWeight: "600" });
@@ -361,7 +361,7 @@ describe("LiveProductCard01", () => {
       expect(rightColumn().children).toEqual([topRow(), chipsButton("Bidding Live")]);
       expect(topRow().children).toEqual([starButton()]);
       expect(chipsButton("Bidding Live")).toHaveStyle({ marginTop: "auto" });
-      // Under the card, outside it (old Amore's leader chip): the flame, the name in green, the words.
+      // Under the card, outside it (the leader chip): the flame, the name in green, the words.
       const [cardDrawn, chipRow] = drawnByTile() as HostElement[];
       expect(cardDrawn).toBe(card());
       expect(chipRow).toHaveProp("accessibilityLabel", "Jane is winning!");

@@ -1,7 +1,7 @@
 import type { TSpacing } from "@tiledev/types";
 import type { LiveReactionButton01Props } from "./index";
 
-/** Freckled Poppy's and old Amore's four in slots 1–4, with test pictures. */
+/** The shared four in slots 1–4, with test pictures. */
 const reactions: LiveReactionButton01Props = {
   reaction1Emoji: "❤️",
   reaction1Label: "Love it",

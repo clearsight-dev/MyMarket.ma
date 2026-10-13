@@ -107,7 +107,7 @@ describe("LiveBidBar01", () => {
     expect(custom().parent).not.toHaveStyle({ opacity: 0.5 });
   });
 
-  test("Custom opens the custom bid: the round's row, the field, old Amore's quick picks and the chance of winning", async () => {
+  test("Custom opens the custom bid: the round's row, the field, the quick picks and the chance of winning", async () => {
     const onBid = jest.fn();
     const user = userEvent.setup();
     await renderTile(<LiveBidBar01 {...fixtures.justOpened} onBid={onBid} />);
@@ -154,7 +154,7 @@ describe("LiveBidBar01", () => {
     const user = userEvent.setup();
     await renderTile(<LiveBidBar01 {...fixtures.rulesToAccept} onAcceptTerms={onAcceptTerms} onCloseStep={onCloseStep} />);
     expect(screen.getByRole("header", { name: "Terms of Service (Bidding Rules)" })).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 19 });
-    expect(screen.getByText(/By participating in any Amore Fashion Auction Event/)).toBeOnTheScreen();
+    expect(screen.getByText(/By participating in any Example Store Auction Event/)).toBeOnTheScreen();
     expect(screen.getByText("final sale")).toHaveStyle({ fontWeight: "700" });
     await user.press(screen.getByRole("button", { name: "Agree and Continue" }));
     expect(onAcceptTerms).toHaveBeenCalledTimes(1);

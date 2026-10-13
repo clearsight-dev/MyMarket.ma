@@ -208,7 +208,7 @@ describe("ReplayGrid01", () => {
     expect(screen.getByRole("progressbar", { name: "Loading more shows" })).toBeOnTheScreen();
   });
 
-  test("draws in Amore's look by default: ink titles, muted times, a washed views pill", async () => {
+  test("draws in its default look: ink titles, muted times, a washed views pill", async () => {
     await renderTile(<ReplayGrid01 {...fixtures.shows} />);
     expect(screen.getByText("Cozy Sweater Try-On")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
     expect(screen.getByText("1 hour ago")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12 });

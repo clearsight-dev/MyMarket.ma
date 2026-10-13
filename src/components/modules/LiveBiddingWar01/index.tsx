@@ -25,21 +25,21 @@ export interface LiveBiddingWar01Props {
 }
 
 const DEFAULTS = {
-  // Old Amore's words (the ui-kit's BiddingWarBanner01).
+  // The words of the ui-kit's BiddingWarBanner01.
   title: "BIDDING WAR",
   subtitle: "STARTS NOW!",
   announcement: "{title}, {subtitle}",
 };
 
-/** Old Amore's gold title (the engine widget's own, drawn flat). */
+/** The gold title (the engine widget's own, drawn flat). */
 const TITLE_GOLD = "#F8DF7A";
-/** Old Amore's: lifted 100 above the centre, clear of the bid bar. */
+/** Lifted 100 above the centre, clear of the bid bar. */
 const LIFT = 100;
 const GAVEL_SIZE = 80;
 const GAVEL_DROP = 50;
 /** The flare drawn in a 130 square, as the source: a wide glint, not a band across the words. */
 const FLARE_BOX = 130;
-// Old Amore's timings: the title slides in, then the gavels drop with the subtitle, then the flares; a
+// The timings: the title slides in, then the gavels drop with the subtitle, then the flares; a
 // second's hold; then out in reverse.
 const TITLE_IN_MS = 800;
 const GAVELS_IN_MS = 600;
@@ -50,7 +50,7 @@ const GAVELS_OUT_MS = 400;
 const TITLE_OUT_MS = 600;
 /** Reduce motion: the banner simply shows for this long. */
 const STILL_MS = 2500;
-/** Old Amore's lean, iOS only (a skew, not an italic face). */
+/** A lean, iOS only (a skew, not an italic face). */
 const LEAN = Platform.OS === "ios" ? [{ skewX: "-6deg" }] : [];
 
 /** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
@@ -78,13 +78,13 @@ function useReduceMotion() {
 }
 
 /**
- * "BIDDING WAR / STARTS NOW!" over the video when a late bid pushes a round's deadline out (old Amore's
+ * "BIDDING WAR / STARTS NOW!" over the video when a late bid pushes a round's deadline out (the ui-kit's
  * BiddingWarBanner01): the gold title slides in from the left, the gavels drop either side with the
  * subtitle, gold flares glint at two corners, and after a second it all leaves in reverse. Once a
  * round: the screen turns it on when the war starts and off once it has played (`onDone`).
  *
  * Takes no touch (the bid bar under it stays usable). A screen reader hears it once. Reduce motion: it
- * shows still for a moment instead. A knock on the phone as it plays, once a war (old Amore's; decided
+ * shows still for a moment instead. A knock on the phone as it plays, once a war (decided
  * 2026-10-06, Head of Engineering: "Draw + auction moments"; `withHaptics`, on by default).
  */
 export default function LiveBiddingWar01({
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   flareTop: { position: "absolute", top: 0, right: 0 },
   flareBottom: { position: "absolute", bottom: 20, left: 0 },
   flare: { width: FLARE_BOX, height: FLARE_BOX },
-  // Old Amore's: 40 (its fs(47)), the heaviest weight, a soft dark shadow 2 down and right.
+  // 40 (the ui-kit's fs(47)), the heaviest weight, a soft dark shadow 2 down and right.
   title: { textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 5 },
   gavels: {
     position: "absolute",

@@ -9,7 +9,7 @@ export const shippingStepUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLW
 export const thankYouUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/thank-you";
 /** The older checkout's thank-you page. */
 export const olderThankYouUrl = "https://shop.example.com/68843864220/checkouts/4f1c2a9be0d7/thank_you";
-/** Where one-page checkout lands: the order is placed (Freckled Poppy missed a real order here). */
+/** Where one-page checkout lands: the order is placed (another live-selling app missed a real order here). */
 export const confirmationUrl = "https://shop.example.com/checkouts/cn/Z2NwLXVzLWVhc3QxOjAxSjk3/confirmation";
 /** Shopify's order status page, `/<shop id>/orders/<token>`: the order is placed. */
 export const orderStatusUrl = "https://shop.example.com/68843864220/orders/4f1c2a9be0d7c3e1";

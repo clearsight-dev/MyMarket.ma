@@ -31,7 +31,7 @@ describe("LivePinnedComment01", () => {
     expect(drawnByTile()).toHaveLength(0);
   });
 
-  test("drawn as old Amore's chat lines are: a dark bubble with light words at 14 on 19", async () => {
+  test("drawn as the chat's lines are: a dark bubble with light words at 14 on 19", async () => {
     await renderTile(<LivePinnedComment01 {...fixtures.pinned} />);
     expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginLeft: 12, marginRight: 12 });
     expect(screen.getByText(/^Use code/)).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, lineHeight: 19 });

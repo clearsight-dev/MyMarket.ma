@@ -25,7 +25,7 @@ export interface LivePinnedComment01Props {
 }
 
 const DEFAULTS = {
-  // Freckled Poppy's words (its `PinnedCommentBanner01`).
+  // The banner's words.
   pinnedLabel: "Pinned comment",
 };
 
@@ -57,13 +57,11 @@ const textOr = (words: unknown, fallback: string) => (typeof words === "string" 
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
- * The comment the host or a moderator pinned for the room (Freckled Poppy's `PinnedCommentBanner01`),
- * as a banner over the chat: two lines at most, with a pin. The SDK keeps it current (pinned,
+ * The comment the host or a moderator pinned for the room, as a banner over the chat: two lines at most, with a pin. The SDK keeps it current (pinned,
  * replaced, unpinned, re-read after a reconnect) and drops it once the show has ended. A screen reader
  * reads it whole, as "Pinned comment: …". Nothing to tap.
  *
- * Old Amore had no pinned comment, so it is drawn as its chat lines are: a dark bubble (the page's
- * ink) with light words at 14 on 19, across the chat's width, with the pin in front.
+ * It is drawn as the chat's lines are (LiveComments01): a dark bubble (the page's ink) with light words at 14 on 19, across the chat's width, with the pin in front.
  */
 export default function LivePinnedComment01({
   visible = true,
@@ -100,7 +98,7 @@ export default function LivePinnedComment01({
 }
 
 const styles = StyleSheet.create({
-  // A chat line's bubble (LiveComments01's, old Amore's): 10 round, 10 by 6 inside.
+  // A chat line's bubble (LiveComments01's): 10 round, 10 by 6 inside.
   banner: { flexDirection: "row", alignItems: "flex-start", gap: 8, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
   icon: { marginTop: 2 },
   words: { flexShrink: 1 },

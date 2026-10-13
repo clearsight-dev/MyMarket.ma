@@ -67,7 +67,7 @@ const DEFAULTS = {
   favoriteNotSavedIcon: "star-outline" as IconName,
 };
 
-/** The photo beside the title: a thumbnail's width, as Freckled Poppy's product sheet. */
+/** The photo beside the title: a thumbnail's width. */
 const PHOTO_WIDTH = 96;
 
 const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
@@ -104,7 +104,7 @@ const iconOr = (name: unknown, fallback: IconName) =>
 
 /**
  * The PDP's title row: the title, the auction badge, a share button, and the low-stock line under it.
- * On the variant page it is Freckled Poppy's product sheet's header (2026-10-05): the chosen variant's
+ * On the variant page it is the product sheet's header (2026-10-05): the chosen variant's
  * photo beside the title and the favourite star at the end of the row. Each shows only when the screen
  * gives it one (a photo, something for the star to do), so the product page's row is unchanged.
  */

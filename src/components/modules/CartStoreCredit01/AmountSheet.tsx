@@ -60,16 +60,15 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 /**
  * How much store credit to put on the cart: the amount, prefilled with what this cart can take, and
- * Apply. Part of CartStoreCredit01, whose Apply opens it (§6.2 rule 13). Old Amore's RedeemCreditSheet01
- * in the app's theme, with its bugs fixed:
+ * Apply. Part of CartStoreCredit01, whose Apply opens it (§6.2 rule 13), in the app's theme:
  *
- * - **The amount reads as the shopper means it** (`typedAmountToCents`): "1,500.00" is 1500, where old
- *   Amore read 1.5; letters and a minus are refused and Apply stays off, with a line saying what to type.
- * - **No clamping.** Old Amore quietly changed a typed amount to its maximum. Here what is typed is what
+ * - **The amount reads as the shopper means it** (`typedAmountToCents`): "1,500.00" is 1500, not 1.5;
+ *   letters and a minus are refused and Apply stays off, with a line saying what to type.
+ * - **No clamping.** A typed amount is never quietly changed to its maximum: what is typed is what
  *   is asked for: more than the cart needs is fine (only what the order uses comes off the balance), and
  *   the service answers an amount over the balance or outside the store's limits with its own error,
  *   shown here.
- * - **The field clears when tapped** (old Amore's fix for ENG-598, where select-all landed after the
+ * - **The field clears when tapped** (the fix for ENG-598, where select-all landed after the
  *   first keystroke and swallowed it), and gets the prefilled amount back if left empty.
  * - The sheet stays open while applying and shows how it ended: closed once the credit is on the cart,
  *   or the error in place, with the amount kept for another try.

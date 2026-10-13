@@ -78,12 +78,12 @@ describe("LiveShopButton01", () => {
     const featured = screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, lot 101, LIVE" });
     expect(featured.parent).toHaveStyle({ borderWidth: 2, borderColor: THEME.colors.text.light });
     expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent).toHaveStyle({ borderWidth: 1, borderColor: THEME.colors.border.light });
-    // Old Amore's flag: ink, with a light dot and word.
+    // The flag: ink, with a light dot and word.
     expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999 });
     expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 10, fontWeight: "700" });
   });
 
-  test("old Amore's look: a white Shop pill, 44 tall; cards with the photo shown whole and an opaque star", async () => {
+  test("the look: a white Shop pill, 44 tall; cards with the photo shown whole and an opaque star", async () => {
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
     expect(shopButton()).toHaveStyle({ height: 44, borderRadius: 9999, paddingHorizontal: 14, gap: 6, backgroundColor: THEME.colors.background.light });
     expect(screen.getByText("Shop")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15, fontWeight: "600" });
@@ -108,7 +108,7 @@ describe("LiveShopButton01", () => {
     expect(reach).toMatchObject({ top: 0, right: 0 });
   });
 
-  test("a product on sale shows its old price struck through, as old Amore's card did", async () => {
+  test("a product on sale shows its old price struck through", async () => {
     await renderTile(<LiveShopButton01 {...fixtures.onSale} />);
     await openSheet();
     expect(screen.getByText("$48.00")).toBeOnTheScreen();
@@ -299,7 +299,7 @@ describe("LiveShopButton01", () => {
   });
 
   describe("on an auction show", () => {
-    test("the sheet lists the lots, as old Amore's auction list: each row's photo, title and where bidding opens, and its state under it", async () => {
+    test("the sheet lists the lots: each row's photo, title and where bidding opens, and its state under it", async () => {
       await renderTile(<LiveShopButton01 {...fixtures.auctionLots} />);
       await openSheet();
       await waitForFrame();

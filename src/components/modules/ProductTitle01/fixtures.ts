@@ -28,7 +28,7 @@ export const fixtures = {
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "8" } as unknown as TSpacing,
   },
 
-  // The variant page's header (Freckled Poppy's product sheet): the chosen variant's photo and the star.
+  // The variant page's header (the product sheet): the chosen variant's photo and the star.
   sheetHeader: { title: "Ivory Lace Midi Dress", imageUrl: PHOTO },
   sheetHeaderFavorite: { title: "Ivory Lace Midi Dress", imageUrl: PHOTO, isFavorite: true },
   photoHidden: { title: "Ivory Lace Midi Dress", imageUrl: PHOTO, showImage: false },

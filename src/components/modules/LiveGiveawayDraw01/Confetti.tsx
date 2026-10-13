@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, I18nManager, Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 
 /**
- * The burst's colours: old Amore's (the engine widget's own), deliberately not the brand's. Drawn in a
+ * The burst's colours: the engine widget's own, deliberately not the brand's. Drawn in a
  * brand's two or three colours a celebration is monochrome for most stores, and over the draw's dark
  * wash it disappears.
  */
@@ -35,7 +35,7 @@ export interface ConfettiProps {
 }
 
 /**
- * One burst of confetti from the top centre of the screen (old Amore's `Confetti01`, with its physics):
+ * One burst of confetti from the top centre of the screen (the ui-kit's `Confetti01`, with its physics):
  * one animated value runs 0 → 1 → 2 and every piece reads its flight off it, so the field is one
  * animation on the native thread, not one per piece. Bursts as it mounts; the tile mounts it once per
  * draw and never with reduce motion on. Takes no touches and is hidden from screen readers.

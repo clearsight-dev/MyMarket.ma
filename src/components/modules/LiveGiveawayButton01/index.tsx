@@ -115,13 +115,13 @@ export interface LiveGiveawayButton01Props {
   buttonTextColor?: TColor;
   /** The panel behind the price and FREE. */
   priceRowColor?: TColor;
-  /** Padding and margin around the nudge. Default: 10 above, flush with the screen's left edge (old Amore's). */
+  /** Padding and margin around the nudge. Default: 10 above, flush with the screen's left edge. */
   spacing?: TSpacing;
 }
 
 const DEFAULTS = {
-  // Old Amore's words (its Live screen's `live.giveaway.*` keys and the ui-kit's GiveawayNudge01 and
-  // GiveawaySheet01; "Entering As:" is its name sheet's title when Enter raised it).
+  // The giveaway's words (the `live.giveaway.*` keys and the ui-kit's GiveawayNudge01 and
+  // GiveawaySheet01; "Entering As:" is the name sheet's title when Enter raises it).
   nudgeLabel: "GIVEAWAY",
   entriesLabel: "Entries",
   sheetTitle: "Giveaway",
@@ -134,16 +134,16 @@ const DEFAULTS = {
   enteredMessage: "You're officially part of the giveaway, good luck!",
   nameTitle: "Entering As:",
   namePlaceholder: "Enter your name",
-  // New: old Amore said nothing when an entry failed, and Enter read as a dead button.
+  // New: without it, a failed entry said nothing and Enter read as a dead button.
   entryFailedMessage: "Couldn't enter the giveaway. Try again.",
   nudgeAccessibilityLabel: "{label}, {count} entries",
   closeLabel: "Close",
   enteringLabel: "Entering the giveaway",
 };
 
-/** Old Amore's place for the nudge: under the product card, against the screen's left edge. */
+/** The nudge's place: under the product card, against the screen's left edge. */
 const SPACING: TSpacing = { marginTop: 10 };
-/** The prize's photo, beside the details (old Amore's: portrait, as the catalogue is clothing). */
+/** The prize's photo, beside the details: portrait, as clothing photos are. */
 const PHOTO_WIDTH = 108;
 const PHOTO_HEIGHT = 135;
 /** The SDK's `MAX_VIEWER_NAME`, used when the screen doesn't pass it. */
@@ -178,7 +178,7 @@ const wordsOr = (value: unknown, fallback: string) => (typeof value === "string"
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const fill = (template: string, words: Record<string, string>) =>
   Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
-/** A count the SDK gave, as a whole number of 0 or more ("12" too: old Amore's drew nothing for it). */
+/** A count the SDK gave, as a whole number of 0 or more ("12" too). */
 const wholeCount = (value: unknown) => Math.max(0, Math.round(Number(value) || 0));
 
 /** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
@@ -201,22 +201,22 @@ function useReduceMotion() {
 }
 
 /**
- * A giveaway on a live show (old Amore's `GiveawayNudge01` and `GiveawaySheet01`, as one tile): the
+ * A giveaway on a live show (the ui-kit's `GiveawayNudge01` and `GiveawaySheet01`, as one tile): the
  * pill against the screen's left edge while the host runs a giveaway, with the count of entries, and
  * its entry sheet (part of this tile, §6.2 rule 13): the prize's photo, name, variant and price struck
  * through beside FREE, its description, the entries, and Enter Giveaway.
  *
  * - **The pill slides in once** from the edge, and then holds still while the count changes; with
  *   reduce motion on it is simply there.
- * - **Entering needs a signed-in shopper** (Freckled Poppy's rule): signed out, Enter closes the sheet
- *   and hands over to the screen's sign-in only once the sheet has gone (Freckled Poppy's ENG-583: a
- *   sign-in can't open over a sheet still on screen). The screen reopens the sheet afterwards.
+ * - **Entering needs a signed-in shopper:** signed out, Enter closes the sheet and hands over to the
+ *   screen's sign-in only once the sheet has gone (ENG-583: a sign-in can't open over a sheet still
+ *   on screen). The screen reopens the sheet afterwards.
  * - **The entry carries a name:** while a signed-in shopper's name loads, Enter waits; when the room
- *   has none, the sheet asks for one ("Entering As:", old Amore's) and Enter carries it.
+ *   has none, the sheet asks for one ("Entering As:") and Enter carries it.
  * - Once entered, the button gives way to "You're officially part of the giveaway, good luck!"; an
  *   entry that didn't go through says so, read out, and Enter can be tried again.
- * - Fixed from old Amore's: a close button beside the title (the sheet is modal to a screen reader),
- *   the spinner beside the button rather than inside it, and an entry count that arrives as words.
+ * - The sheet has a close button beside the title (it is modal to a screen reader), the spinner sits
+ *   beside the button rather than inside it, and an entry count that arrives as words still shows.
  */
 export default function LiveGiveawayButton01({
   visible = true,
@@ -554,7 +554,7 @@ export default function LiveGiveawayButton01({
 
 const styles = StyleSheet.create({
   root: { alignSelf: "flex-start" },
-  // Old Amore's pill: square on the left, against the edge it slid in from, rounded on the right; more
+  // The pill: square on the left, against the edge it slid in from, rounded on the right; more
   // room on the left, the only gap between the screen's edge and the icon.
   nudge: {
     flexDirection: "row",
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   countRow: { flexDirection: "row", alignItems: "baseline", gap: 3 },
   fill: { flex: 1 },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
-  // Old Amore's sheet: 16 corners, 18 above the title, at most 82% of the screen, the details scrolling inside.
+  // The sheet: 16 corners, 18 above the title, at most 82% of the screen, the details scrolling inside.
   sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingTop: 18, maxHeight: "82%" },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   title: { letterSpacing: 0.5 },

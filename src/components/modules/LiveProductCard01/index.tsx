@@ -148,7 +148,7 @@ const DEFAULTS = {
   lotLabel: "{lotNumber}",
   startingBidLabel: "Starting Bid: {price}",
   betweenLotsLabel: "Waiting for the next lot…",
-  // Old Amore's auction words (its AuctionInfo01, AuctionLotsSheet01 and AuctionLeaderChip01).
+  // The auction words (AuctionInfo01, AuctionLotsSheet01 and AuctionLeaderChip01).
   highestBidLabel: "Highest Bid: {price}",
   biddingLiveLabel: "Bidding Live",
   biddingClosedLabel: "Bidding Closed",
@@ -166,10 +166,10 @@ const DEFAULTS = {
   shareIcon: "share-outline" as IconName,
 };
 
-// Old Amore's card (the ui-kit's ActiveProductCard01) in one row (decided 2026-10-05, Head of
-// Engineering: the "B · Old Amore, one row" mockup), 72 points tall (decided 2026-10-05, Head of
+// The ui-kit's ActiveProductCard01 in one row (decided 2026-10-05, Head of Engineering: mockup B,
+// "one row"), 72 points tall (decided 2026-10-05, Head of
 // Engineering: "decrease the height of the product card"; it was 94).
-/** Old Amore's bidding green (`AUCTION_GREEN`, the merchant's #00FF26). */
+/** The bidding green (`AUCTION_GREEN`, #00FF26). */
 const BID_GREEN = "#00FF26";
 /** The photo, square. Its height is the row's, so the card is 8 + 56 + 8 = 72 tall. */
 const PHOTO_SIZE = 56;
@@ -195,7 +195,7 @@ const CARD_PADDING = 8;
 const SQUARE_REACH = 8;
 /**
  * The header's row reaches 4 below its buttons (their 44-point targets), so the card sits right under
- * it, 4 below the buttons, as old Amore's did.
+ * it, 4 below the buttons.
  */
 const SPACING: TSpacing = { marginRight: 12, marginLeft: 12 };
 
@@ -234,7 +234,7 @@ const fill = (template: string, words: Record<string, string>) =>
   Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
 
 /**
- * The product the host is featuring on a live show, over the video (old Amore's featured card), in one
+ * The product the host is featuring on a live show, over the video, in one
  * row (decided 2026-10-05, Head of Engineering, of the mockups: "one row looks good just sold id should
  * touch bottom vertically aligned with amount"). A dark card: on the left the photo, its Buy bar along
  * the photo's bottom edge; in the middle the title (two lines) at the top and the price at the bottom;
@@ -244,7 +244,7 @@ const fill = (template: string, words: Record<string, string>) =>
  * it was 94, with the star above share. Before the one row the card had two rows (167 points): under
  * a divider, the title again with the star and share.
  *
- * - **No control inside another** (old Amore's card was a button holding Buy, the star and share): the
+ * - **No control inside another** (not one button holding Buy, the star and share): the
  *   photo, Buy and the words are one button that opens the product (`onOpenProduct`); the star and
  *   share sit beside it. The chip opens it too on a tap, as it did inside the card's button, but is left
  *   out for a screen reader, which has the card's button saying the same.
@@ -256,15 +256,15 @@ const fill = (template: string, words: Record<string, string>) =>
  *   says the product can't be shared (`canShare`: off on an auction show).
  *   Between lots, when the screen asks for it, the card holds its place and says so.
  * - **The lot number** (the show's sell id, the number the host reads out) is a small light chip at the
- *   bottom right, under the star and share (decided 2026-10-05, Head of Engineering: kept in old
- *   Amore's design, which had none); the Live Layer can turn it off (`showLotNumber`).
- * - Every button is 44 points to a finger (old Amore's squares reached 40).
+ *   bottom right, under the star and share (decided 2026-10-05, Head of Engineering); the
+ *   Live Layer can turn it off (`showLotNumber`).
+ * - Every button is 44 points to a finger.
  * - **On an auction show** (phase 4, `auctionRound`): where the lot chip sits, under the star, the lot's
- *   state ("Bidding Live" with a gavel, "Bidding Closed", "Upcoming"; old Amore's lots list words); under
+ *   state ("Bidding Live" with a gavel, "Bidding Closed", "Upcoming"; the lots list's words); under
  *   the title, once someone has bid, "Highest Bid: $45.00" with the amount in the bidding green; and
- *   under the card while bidding is open, old Amore's leader chip: the flame, the leader's name in
+ *   under the card while bidding is open, the leader chip: the flame, the leader's name in
  *   green, "is winning!" ("You are winning!" for the shopper). The chip is drawn under the card,
- *   outside it, as old Amore's.
+ *   outside it.
  */
 export default function LiveProductCard01({
   visible = true,
@@ -347,7 +347,7 @@ export default function LiveProductCard01({
   const actionInk = getThemeValue(colorOr(actionIconColor, "colors.text"));
   const chipFill = getThemeValue(colorOr(lotColor, "colors.background"));
   const chipInk = getThemeValue(colorOr(lotTextColor, "colors.text"));
-  // Under the title: the price, or on an auction lot the auction line (old Amore's): where bidding
+  // Under the title: the price, or on an auction lot the auction line: where bidding
   // starts, and once someone has bid, the highest bid in the bidding green. A lot with neither shows
   // its price.
   const bid = getThemeValue(colorOr(bidColor, BID_GREEN));
@@ -509,7 +509,7 @@ export default function LiveProductCard01({
       </View>
     ) : null;
 
-  // Who is winning, under the card while a round is open (old Amore's AuctionLeaderChip01): the flame, the
+  // Who is winning, under the card while a round is open (AuctionLeaderChip01): the flame, the
   // name in the bidding green, then the words.
   const leaderShown = !!auctionRound && auctionRound.state === "open" && !!auctionRound.leaderName && showLeader !== false;
   const leaderName = auctionRound?.leaderIsYou ? wordsOr(youName, DEFAULTS.youName) : (auctionRound?.leaderName ?? "");
@@ -540,7 +540,7 @@ export default function LiveProductCard01({
       {rightColumn}
     </View>
   );
-  // The leader's chip sits under the card, outside it, as old Amore's did.
+  // The leader's chip sits under the card, outside it.
   return leaderChip ? (
     <>
       {card}
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
   // Each square's reach (SQUARE_REACH): padding all round it, given back as a negative margin.
   squareReach: { padding: SQUARE_REACH, margin: -SQUARE_REACH },
   pressed: { opacity: 0.9 },
-  // Old Amore's leader chip: 8 under the card, from its left edge, as wide as its words; 4 rounded, the
+  // The leader chip: 8 under the card, from its left edge, as wide as its words; 4 rounded, the
   // flame 16, the words 14 (its fs(16)).
   leaderRow: { flexDirection: "row", marginTop: 8 },
   leaderChip: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, maxWidth: "100%" },

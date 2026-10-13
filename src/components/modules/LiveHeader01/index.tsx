@@ -99,7 +99,7 @@ export interface LiveHeader01Props {
 }
 
 const DEFAULTS = {
-  // Freckled Poppy's and old Amore's words (their LiveHeader01).
+  // The header's words.
   liveLabel: "LIVE",
   thousandsSuffix: "k",
   millionsSuffix: "M",
@@ -113,27 +113,27 @@ const DEFAULTS = {
   clockLabel: "Live for {time}",
   backIcon: "arrow-back" as IconName,
   cartIcon: "cart-outline" as IconName,
-  // Old Amore's sizes (the ui-kit's LiveHeader01 and VideoCartButton01).
+  // The sizes of the ui-kit's LiveHeader01 and VideoCartButton01.
   buttonSize: 30,
   cartSize: 36,
 };
 
 /**
- * The picture-in-picture mark, from Material Icons (Freckled Poppy's): Ionicons
+ * The picture-in-picture mark, from Material Icons: Ionicons
  * has none (its `contract-outline` reads as leaving full screen). The PM's `pipIcon` is an Ionicons name.
  */
 const PIP_MARK = "picture-in-picture-alt" as const;
 
-/** Old Amore's back arrow: the icon alone, no circle. */
+/** The back arrow: the icon alone, no circle. */
 const BACK_SIZE = 26;
-/** Between the pieces of the row (old Amore's). */
+/** Between the pieces of the row. */
 const GAP = 8;
 /** What a finger needs, each way (Apple's 44 points). */
 const FINGER = 44;
 
 /**
  * Below the buttons the row reaches 4 further, so each button is 44 to a finger with its reach inside
- * the row: a reach past its parent's edge takes no touches. 2 above it, as old Amore's buttons sat 6
+ * the row: a reach past its parent's edge takes no touches. 2 above it, as the old app's buttons sat 6
  * under the status bar.
  */
 const SPACING: TSpacing = { paddingTop: 2, paddingRight: 12, paddingLeft: 12 };
@@ -223,16 +223,16 @@ const BACK_REACH = reachOf(BACK_SIZE, BACK_SIZE, false, false);
 const BACK_REACH_BESIDE_BUTTON: Insets = { ...BACK_REACH, left: 12, right: 6 };
 
 /**
- * The bar over a live show, in one row (old Amore's `LiveHeader01`): back, a plain arrow; one pill
+ * The bar over a live show, in one row (the ui-kit's `LiveHeader01`): back, a plain arrow; one pill
  * that says LIVE on its dark half and the clock on its light half; how many are watching; round
  * buttons for sound and picture-in-picture; and, at the right edge, the cart on a light circle with its
  * count.
  *
- * - **LIVE always shows whole.** At 390 points the row fits with about 13 to spare (old Amore's
+ * - **LIVE always shows whole.** At 390 points the row fits with about 13 to spare (at the default
  *   sizes, 2026-10-05). Where it can't (a narrower phone, a bigger audience, larger text), the viewer
  *   count moves under the LIVE pill, whole; the clock and the count never shrink, as a cut-off number
  *   reads as another number, and LIVE shortens only when the pill alone is wider than the room left.
- * - **Every button is 44 points to a finger** (old Amore's reached 36 to 42): each reaches past its
+ * - **Every button is 44 points to a finger:** each reaches past its
  *   edges inside the row, which is 44 tall, taking only half the gap toward a button beside it.
  *   Picture-in-picture reaches over the free space before the cart; when the row is full (the viewer
  *   count gone under LIVE) there is none, and it is 38 across there.
@@ -345,7 +345,7 @@ export default function LiveHeader01({
       {statusShown ? (
         <View style={styles.status}>
           {liveBadge || clockShown ? (
-            // One pill: LIVE on its dark half, the clock on its light half (old Amore's).
+            // One pill: LIVE on its dark half, the clock on its light half.
             <View style={[styles.statusPill, { backgroundColor: clockShown ? clockFill : liveFill }]}>
               {liveBadge ? (
                 <View style={[styles.liveHalf, { backgroundColor: liveFill }]}>

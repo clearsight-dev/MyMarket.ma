@@ -65,7 +65,7 @@ describe("LiveGiveawayButton01", () => {
     expect(within(pill()).getByText("12")).toBeOnTheScreen();
   });
 
-  test("old Amore's pill: the brand colour, square against the left edge and rounded on the right", async () => {
+  test("the pill: the brand colour, square against the left edge and rounded on the right", async () => {
     await renderGiveaway(fixtures.open);
     expect(root()).toHaveStyle({ alignSelf: "flex-start", marginTop: 10 });
     expect(pill()).toHaveStyle({
@@ -105,7 +105,7 @@ describe("LiveGiveawayButton01", () => {
     expect(pillOffset()).toBe(0);
   });
 
-  test("the sheet: old Amore's prize card, the variant, the price struck through beside FREE, the description, the entries", async () => {
+  test("the sheet: the prize card, the variant, the price struck through beside FREE, the description, the entries", async () => {
     await renderGiveaway(fixtures.sheetOpen);
     expect(sheetModal()).toHaveProp("visible", true);
     expect(screen.getByRole("header", { name: "Giveaway" })).toHaveStyle({ fontSize: 16, fontWeight: "700", letterSpacing: 0.5 });
@@ -211,7 +211,7 @@ describe("LiveGiveawayButton01", () => {
     expect(screen.queryByRole("button", { name: "Enter Giveaway" })).not.toBeOnTheScreen();
   });
 
-  test("entered: old Amore's message in the button's place", async () => {
+  test("entered: the message in the button's place", async () => {
     await renderGiveaway(fixtures.entered);
     expect(screen.getByText("You're officially part of the giveaway, good luck!")).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 14, fontWeight: "600" });
     expect(screen.queryByRole("button", { name: "Enter Giveaway" })).not.toBeOnTheScreen();

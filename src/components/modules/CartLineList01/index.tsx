@@ -49,7 +49,7 @@ interface CartLineView {
   reservedUntil?: string | null;
   /**
    * A prize won in a giveaway, drawn as its own card: the photo, the title, the size, "Price:" with its
-   * price, and a gift. No `−`, `+` or bin (won, not bought: old Amore's), and no reservation line. Its
+   * price, and a gift. No `−`, `+` or bin (won, not bought), and no reservation line. Its
    * quantity shows only when it is more than one.
    */
   giveaway?: boolean;
@@ -532,7 +532,7 @@ interface PrizeRowProps {
  * A giveaway prize (decided 2026-10-05, Head of Engineering, from the design they sent): a card with a
  * soft fill and a rose border; the photo, the title in bold, the variant as it is (no "Size"), then "Price:" with the full price
  * struck through and "FREE" once the store has made it free (its real price if not); a gift on the right.
- * No controls: won, not bought (old Amore's). Its quantity shows only when more than one. The whole card
+ * No controls: won, not bought. Its quantity shows only when more than one. The whole card
  * opens the product, one element for a screen reader, with nothing inside it to press. Items You Won
  * (AuctionWinsList01) draws its prizes the same ("giveaway design should be same for items you won and
  * normal cart", Head of Engineering, 2026-10-05).

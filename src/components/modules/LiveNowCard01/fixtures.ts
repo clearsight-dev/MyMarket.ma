@@ -55,7 +55,7 @@ const liveStream = (spec: ShowSpec): LiveStream => ({
 /** An auction show with eight products lined up: with its viewers, everything the card can show. */
 const auctionShow = liveStream({
   title: "Fall Boutique Haul",
-  thumbnailUrl: "https://cdn.amore.example/live/fall-haul.jpg",
+  thumbnailUrl: "https://cdn.example.com/live/fall-haul.jpg",
   startedAtMs: minutesAgo(12),
   products: lots(8),
   isAuction: true,
@@ -64,7 +64,7 @@ const auctionShow = liveStream({
 /** Not an auction, with one product. */
 const restockShow = liveStream({
   title: "Sunday Restock",
-  thumbnailUrl: "https://cdn.amore.example/live/restock.jpg",
+  thumbnailUrl: "https://cdn.example.com/live/restock.jpg",
   startedAtMs: minutesAgo(60),
   products: lots(1),
 });

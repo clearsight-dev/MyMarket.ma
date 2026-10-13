@@ -380,7 +380,7 @@ function BelowCard({ width, radius, title, time, thumbnailUrl, playsLiveShow = f
  * "Shop Live Sales": the live show (if any) followed by recorded shows. The live card plays the show,
  * muted, over its poster when the screen says so (`videoActive`, through the SDK's `LiveVideoTarget`),
  * as the Live tab's `LiveNowCard01` does; otherwise, and on the web, the poster (decided 2026-10-05,
- * Head of Engineering: Amore's posters are mostly the wide, transparent Apptile logo, which read as a
+ * Head of Engineering: posters are often the wide, transparent Apptile logo, which reads as a
  * broken image). A word the PM cleared, or one that isn't words, falls back to its default. It takes
  * sdk-apptile-live-selling's `LiveStream` and `Replay`s as they are, with the session's viewer count
  * beside the show (2026-10-13, "Way 1").

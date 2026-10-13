@@ -1,5 +1,5 @@
 /**
- * The crown over the winner's disc: old Amore's artwork (the live-shopify-ui-kit's `AUCTION_CROWN_URI`,
+ * The crown over the winner's disc: the live-shopify-ui-kit's artwork (`AUCTION_CROWN_URI`,
  * from the engine widget), 400×259 pixels with 128 colours (10 KB; 48 KB there). Pictures inside the code,
  * as the web preview can't load an image file a tile imports.
  */
@@ -129,7 +129,7 @@ export const CROWN_PICTURE = [
 ].join("");
 
 /**
- * The stars behind the winner's disc (old Amore's `AUCTION_STARS_URI`), at half its size with 128
+ * The stars behind the winner's disc (the ui-kit's `AUCTION_STARS_URI`), at half its size with 128
  * colours (7 KB; 67 KB there).
  */
 export const STARS_PICTURE = [

@@ -193,8 +193,8 @@ function StripCard({
 }
 
 /**
- * The product's photos as a row of portrait cards that scrolls sideways (Freckled Poppy's product
- * sheet, on the variant page since 2026-10-05). A row of cards rather than a full-width pager: inside a
+ * The product's photos as a row of portrait cards that scrolls sideways (the product sheet, on the
+ * variant page since 2026-10-05). A row of cards rather than a full-width pager: inside a
  * sheet a pager fills it by itself and pushes the options and the bottom bar out of sight.
  *
  * A tap on a photo opens the full-screen photo gallery on it (2026-10-05, Head of Engineering: "I should

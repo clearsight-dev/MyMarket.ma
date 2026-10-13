@@ -135,7 +135,7 @@ export interface LiveBidBar01Props {
 }
 
 const DEFAULTS = {
-  // Old Amore's words (the ui-kit's AuctionInfo01, AuctionBidBar01 and AuctionSheets01).
+  // The words of the ui-kit's AuctionInfo01, AuctionBidBar01 and AuctionSheets01.
   highestBidLabel: "Highest Bid:",
   yetToBidLabel: "Yet to bid",
   customLabel: "Custom",
@@ -144,7 +144,7 @@ const DEFAULTS = {
   capLabel: "Bidding capped at",
   outbidLabel: "Oops! Someone just outbid you — your bid must beat",
   overCapLabel: "Oops! You can't bid more than",
-  // The Head of Engineering's (2026-10-06, "Bid didn't go through"); old Amore had none.
+  // The Head of Engineering's (2026-10-06, "Bid didn't go through").
   notSentLabel: "Your bid didn't go through — try again",
   customBidTitle: "Place a Custom Bid",
   skipLabel: "Skip",
@@ -176,28 +176,28 @@ const DEFAULTS = {
   termsCloseLabel: "Close without accepting",
 };
 
-/** Old Amore's bidding green (`AUCTION_GREEN`, the merchant's #00FF26): the amount, the slide, the lead. */
+/** The bidding green (`AUCTION_GREEN`, #00FF26): the amount, the slide, the lead. */
 const BID_GREEN = "#00FF26";
-/** Old Amore's: the clock's chip in a bidding war. */
+/** The clock's chip in a bidding war. */
 const WAR_RED = "#FF5050";
 /** Words over the video: white, and the label a little back. */
 const ON_VIDEO = "#FFFFFF";
 const ON_VIDEO_MUTED = "rgba(255,255,255,0.78)";
 
-// Old Amore's bar (AuctionBidBar01): 44 tall, the knob 70% of the track, three chevrons brightening rightwards.
+// The bar (AuctionBidBar01): 44 tall, the knob 70% of the track, three chevrons brightening rightwards.
 const BAR_HEIGHT = 44;
 const TRACK_PADDING = 3;
 const CHEVRON_SIZE = 20;
 const CHEVRON_OPACITIES = [0.33, 0.66, 1];
 const LEAD_SWEEP_MS = 1000;
-// Old Amore's bidding-war flash (AuctionInfo01): "+30s" falls 30 onto the clock as it grows, and the clock beats three times.
+// The bidding-war flash (AuctionInfo01): "+30s" falls 30 onto the clock as it grows, and the clock beats three times.
 const DROP_MS = 1000;
 const PULSE_MS = 180;
 const PULSE_COUNT = 3;
 const DROP_FROM = -30;
 /** How long a refused bid's words stay over the bar. */
 const REFUSAL_SHOWN_MS = 4000;
-/** Old Amore's: the bar sits inside the screen's 12, with 12 of its own. */
+/** The bar sits inside the screen's 12, with 12 of its own. */
 const SPACING: TSpacing = { paddingLeft: 12, paddingRight: 12 };
 
 const SPACING_SIDES = [
@@ -255,19 +255,19 @@ function useReduceMotion() {
 }
 
 /**
- * The bid bar on an auction show (old Amore's auction panel: `AuctionInfo01` over `AuctionBidBar01`),
+ * The bid bar on an auction show (the ui-kit's auction panel: `AuctionInfo01` over `AuctionBidBar01`),
  * under the comment box while a round is open: the highest bid in green beside the clock, then the
  * Custom button beside the slide-to-bid track.
  *
- * - **A bid is a slide, never a tap** (old Amore's): the green knob carries "Bid $25.00" to the end of
- *   the track. A screen reader bids with a double tap on it (old Amore's slide had no way to).
+ * - **A bid is a slide, never a tap:** the green knob carries "Bid $25.00" to the end of
+ *   the track. A screen reader bids with a double tap on it.
  * - **The clock is the bar's own:** it counts down to `closesAt` (the SDK's `useAuctionCountdown`) and
  *   is drawn again only as its second changes, so the countdown never draws the screen. At zero the
  *   bar dims and takes no bid (the host has yet to close the round). In a bidding war the clock turns
  *   red with a "+" and the time a late bid added falls onto it.
- * - **Leading:** the track turns green, "You are in the lead", with old Amore's flame sweeping across.
+ * - **Leading:** the track turns green, "You are in the lead", with the flame sweeping across.
  * - **At the host's ceiling** the knob gives way to "Bidding capped at $X"; Custom goes once no amount
- *   could beat the next bid and stay under it. A bid of exactly the ceiling stands (old Amore's).
+ *   could beat the next bid and stay under it. A bid of exactly the ceiling stands.
  * - **The sheets are part of this tile** (§6.2 rule 13; decided, Head of Engineering): the custom bid
  *   with its quick picks, then whatever the bid waits on (`step`, the SDK's bid gate): the bidding
  *   rules, the unpaid-wins notice, the variant to bid on. Sign-in is the app's Sign In page, opened by
@@ -275,7 +275,7 @@ function useReduceMotion() {
  * - A refused bid (the room moved past it, or it is over the ceiling) is said over the bar, and read out;
  *   so is a bid that didn't go through ("Your bid didn't go through — try again", the Head of
  *   Engineering's words). Each shows for 4 s, or until the screen takes it back (the next bid or round).
- * - Fixed from old Amore's: the slide is checked again when the finger lifts (a clock that stopped
+ * - The slide is checked again when the finger lifts (a clock that stopped
  *   mid-slide no longer bids), a quick pick over the ceiling isn't offered, an amount can't have more
  *   than two decimals, and the custom sheet takes no bid once the clock has stopped.
  */
@@ -535,7 +535,7 @@ export default function LiveBidBar01({
         </View>
       ) : null}
 
-      {/* The highest bid and the clock (old Amore's AuctionInfo01, over the video). */}
+      {/* The highest bid and the clock (the ui-kit's AuctionInfo01, over the video). */}
       <View
         accessible
         accessibilityLabel={fill(wordsOr(infoAccessibilityLabel, DEFAULTS.infoAccessibilityLabel), {
@@ -584,7 +584,7 @@ export default function LiveBidBar01({
         </Animated.View>
       </View>
 
-      {/* Custom and the slide (old Amore's AuctionBidBar01). Dimmed only once the clock has stopped. */}
+      {/* Custom and the slide (the ui-kit's AuctionBidBar01). Dimmed only once the clock has stopped. */}
       <View style={[styles.bar, clockStopped && styles.dimmed]}>
         {!noCustomRoom ? (
           <Pressable
@@ -653,7 +653,7 @@ export default function LiveBidBar01({
             )}
           </View>
           {isLeading ? (
-            // Bigger than the bar, spilling past its edges, as old Amore's.
+            // Bigger than the bar, spilling past its edges.
             <Animated.View
               pointerEvents="none"
               style={[
@@ -696,16 +696,16 @@ export default function LiveBidBar01({
 }
 
 const styles = StyleSheet.create({
-  // Old Amore's: 10 between the clock's row and the bar.
+  // 10 between the clock's row and the bar.
   root: { gap: 10 },
   refusal: { alignSelf: "flex-start", marginHorizontal: 12, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: "rgba(0,0,0,0.6)" },
-  // Old Amore's AuctionInfo01 over the video: inset 12 more than the bar, 4 above and below.
+  // AuctionInfo01 over the video: inset 12 more than the bar, 4 above and below.
   info: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 4 },
   bidGroup: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4 },
   timerGroup: { flexDirection: "row", alignItems: "center", gap: 6 },
   added: { position: "absolute", right: 0, paddingHorizontal: 8 },
   chip: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 },
-  // Old Amore's AuctionBidBar01.
+  // The bar (AuctionBidBar01).
   bar: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12 },
   dimmed: { opacity: 0.5 },
   custom: { flex: 0.3, height: BAR_HEIGHT, alignItems: "center", justifyContent: "center", borderRadius: 9999, borderWidth: 1 },

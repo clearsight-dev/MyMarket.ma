@@ -45,15 +45,15 @@ export interface LiveAuctionWin01Props {
 }
 
 const DEFAULTS = {
-  // Old Amore's words (the ui-kit's AuctionWinCelebration01; "You" as its leader chip says it).
+  // The words of the ui-kit's AuctionWinCelebration01 ("You" as its leader chip says it).
   wonLabel: "won the auction for",
   youLabel: "You",
   announcement: "{name} {wonLabel} {amount}",
 };
 
-/** Old Amore's winner gold, matched to the crown (not a theme colour: the crown is a gold picture). */
+/** The winner's gold, matched to the crown (not a theme colour: the crown is a gold picture). */
 const WIN_GOLD = "#EBAE06";
-// Old Amore's: a 130 disc under a 200×115 crown, the stars the window's 80% by 40%.
+// A 130 disc under a 200×115 crown, the stars the window's 80% by 40%.
 const DISC = 130;
 const CROWN_WIDTH = 200;
 const CROWN_HEIGHT = 115;
@@ -63,7 +63,7 @@ const STARS_HEIGHT_SHARE = 0.4;
 const DISC_SHADE = -0.14;
 /** Barely there: the show stays watchable through it. */
 const SCRIM_ALPHA = 0.1;
-// Old Amore's timings: the disc spins in, the crown drops, the stars and words grow, a 4 s hold, out in half a second.
+// The timings: the disc spins in, the crown drops, the stars and words grow, a 4 s hold, out in half a second.
 const SPIN_MS = 800;
 const GROW_DELAY_MS = 200;
 const CONFETTI_AT_MS = 3000;
@@ -110,16 +110,16 @@ function useReduceMotion() {
 }
 
 /**
- * The hammer: who won the lot, over the video (old Amore's AuctionWinCelebration01, which Freckled
- * Poppy's has too). The winner's initial on a white disc spins in under a gold crown, stars spread
+ * The hammer: who won the lot, over the video (the ui-kit's AuctionWinCelebration01). The
+ * winner's initial on a white disc spins in under a gold crown, stars spread
  * behind it, and under it "Jane won the auction for $45.00"; confetti falls, and after a few seconds it
  * all shrinks away. Everyone in the room sees it; **the winner sees "You won the auction for $45.00"**
  * (the screen says who: the shopper held the highest bid when the round closed). Once a win: the
  * screen clears it when it has played (`onDone`).
  *
  * Takes no touch, and a screen reader hears it once. Reduce motion: it shows still, without confetti.
- * A success tap on the phone as it plays, for the shopper who won only, once a win (old Amore's knock;
- * decided 2026-10-06, Head of Engineering: "Draw + auction moments"; `withHaptics`, on by default).
+ * A success tap on the phone as it plays, for the shopper who won only, once a win
+ * (decided 2026-10-06, Head of Engineering: "Draw + auction moments"; `withHaptics`, on by default).
  */
 export default function LiveAuctionWin01({
   winner = null,
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   winnerColumn: { alignItems: "center", justifyContent: "center", marginBottom: 20 },
   discShadow: { shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.8, shadowRadius: 20, elevation: 24 },
   disc: { width: DISC, height: DISC, borderRadius: 9999, alignItems: "center", justifyContent: "center", borderWidth: 3, overflow: "hidden" },
-  // One capital in a fixed disc, in the platform's face (old Amore's): 77 bold (its fs(91)), its box the
+  // One capital in a fixed disc, in the platform's face: 77 bold (the ui-kit's fs(91)), its box the
   // letter's own height, nudged 8 down so it reads as centred (a capital has nothing below the line).
   initial: { fontSize: 77, lineHeight: 77, fontWeight: "700", textAlign: "center", textAlignVertical: "center", width: "100%", includeFontPadding: false, top: 8 },
   caption: { marginTop: 10, alignItems: "center" },

@@ -39,7 +39,7 @@ describe("LiveNowCard01", () => {
     for (const icon of ["radio-outline", "people-outline", "gavel", "shopping-outline"]) {
       expect(screen.getByTestId(`icon:${icon}`)).toBeOnTheScreen();
     }
-    expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.amore.example/live/fall-haul.jpg" });
+    expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.example.com/live/fall-haul.jpg" });
   });
 
   test("plays the show on the card, muted, over its poster, when the screen says so", async () => {
@@ -62,7 +62,7 @@ describe("LiveNowCard01", () => {
     try {
       await renderTile(<LiveNowCard01 {...fixtures.playing} />);
       expect(screen.queryByTestId("live-video")).not.toBeOnTheScreen();
-      expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.amore.example/live/fall-haul.jpg" });
+      expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.example.com/live/fall-haul.jpg" });
     } finally {
       platform.restore();
     }
@@ -166,7 +166,7 @@ describe("LiveNowCard01", () => {
     expect(card()).toHaveProp("accessibilityLabel", "Live now: Live now, 1240 watching, AUCTION, 8 Products, 12 minutes ago");
   });
 
-  test("draws in Amore's look: an ink LIVE pill, washed pills, white words, rounded and inset 16 at the sides", async () => {
+  test("draws in its default look: an ink LIVE pill, washed pills, white words, rounded and inset 16 at the sides", async () => {
     await renderTile(<LiveNowCard01 {...fixtures.everything} />);
     expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 999 });
     expect(pillOf("1.2k")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });

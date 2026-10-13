@@ -1,6 +1,6 @@
 import type { LivePlayer01Props } from "./index";
 
-const POSTER = "https://cdn.amore.example/live/fall-haul.jpg";
+const POSTER = "https://cdn.example.com/live/fall-haul.jpg";
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {

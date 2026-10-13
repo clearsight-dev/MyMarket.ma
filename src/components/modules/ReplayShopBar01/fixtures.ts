@@ -12,7 +12,7 @@ function product(id: number, title: string, overrides: Partial<Product> = {}): P
     title,
     description: "",
     descriptionHtml: "",
-    vendor: "Amore Fashion",
+    vendor: "Example Store",
     productType: "",
     tags: [],
     totalInventory: 5,

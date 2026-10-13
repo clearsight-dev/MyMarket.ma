@@ -81,7 +81,7 @@ export interface ReplayGrid01Props {
   titleTypography?: TTypography;
   /** How long ago. Default: "colors.muted". */
   timeColor?: TColor;
-  /** The views pill. Default: Amore's wash for controls over video ("colors.scrim"). */
+  /** The views pill. Default: the theme's wash for controls over video ("colors.scrim"). */
   viewsPillColor?: TColor;
   viewsTextColor?: TColor;
   /** The spinners. */
@@ -105,9 +105,9 @@ const DEFAULTS = {
   loadingMoreLabel: "Loading more shows",
 };
 
-/** Two cards a row: a page of shows, as old Amore's Live tab. */
+/** Two cards a row: a page of shows. */
 const COLUMNS = 2;
-/** A poster is this many times taller than it is wide (old Amore's recordings). */
+/** A poster is this many times taller than it is wide. */
 const POSTER_HEIGHT_RATIO = 1.43;
 const MINUTE_MS = 60_000;
 

@@ -58,7 +58,7 @@ describe("LivePollButton01", () => {
     expect(screen.getByText("0 Votes")).toBeOnTheScreen();
   });
 
-  test("old Amore's chip: dark, 8 corners, on the right under the product card", async () => {
+  test("the chip: dark, 8 corners, on the right under the product card", async () => {
     await renderPoll(fixtures.busy);
     expect(root()).toHaveStyle({ alignSelf: "flex-end", marginTop: 10, marginRight: 12 });
     expect(chip()).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 8, paddingLeft: 10, paddingRight: 16, paddingVertical: 6 });

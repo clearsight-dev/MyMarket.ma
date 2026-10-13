@@ -37,9 +37,9 @@ export interface LiveComments01Props {
   replyLabel?: TText;
   /** The button that puts the chat away and brings it back. */
   showToggle?: TBoolean;
-  /** The host's and moderators' names in gold with a "Host" or "Moderator" tag. Off by default: old Amore drew them like everyone's. */
+  /** The host's and moderators' names in gold with a "Host" or "Moderator" tag. Off by default: drawn like everyone's. */
   showStaffTags?: TBoolean;
-  /** An auction's bid amounts and winner lines in the bidding green (Freckled Poppy's DEL-3012). */
+  /** An auction's bid amounts and winner lines in the bidding green (DEL-3012). */
   showBidAccents?: TBoolean;
   /** The chat's height at most, as a share of the screen, 10–40 (%). */
   maxHeightPercent?: TNumber;
@@ -64,7 +64,7 @@ export interface LiveComments01Props {
 }
 
 const DEFAULTS = {
-  // Freckled Poppy's and old Amore's words (their `CommentList01` and its Show/Hide toggle).
+  // The chat's words, and its Show/Hide toggle's.
   hostName: "Host",
   hostTag: "Host",
   moderatorTag: "Moderator",
@@ -73,21 +73,21 @@ const DEFAULTS = {
   showLabel: "Show Comments",
   ownLabel: "You",
   replyLabel: "Reply to {name}",
-  // Old Amore's chat: up to a third of the screen (its 0.34).
+  // Up to a third of the screen (0.34).
   maxHeightPercent: 34,
 };
 
 const SPACING: TSpacing = { paddingRight: 12, paddingLeft: 12 };
-/** Freckled Poppy's gold, bright enough to read on the video. */
+/** A gold bright enough to read on the video. */
 const STAFF_GOLD = "#F5C451";
 /** A line's height before it is measured: a name and one or two lines of words, with the bubble's padding. */
 const ROW_GUESS = 54;
 /** Within this share of the pane's height from the bottom, a new line scrolls the chat to it. */
 const FOLLOW_WITHIN = 0.15;
-/** Old Amore's bidding green (`AUCTION_GREEN`), the bid bar's: a bid in the chat reads as the same system. */
+/** The bidding green (`AUCTION_GREEN`), the bid bar's: a bid in the chat reads as the same system. */
 const BID_GREEN = "#00FF26";
 /**
- * The room's auction lines are known by their shape (the SDK's `classifyComment`, Freckled Poppy's
+ * The room's auction lines are known by their shape (the SDK's `classifyComment`,
  * DEL-3012): they arrive as plain text from the gateway, with nothing else to tell them apart. A bid,
  * "Bid $64.00": the amount (which must hold a digit, so "Bid now!" stays as it is) in green. A winner,
  * "Congratulations!! Jane is the winner of …": the whole line in green. With the accents off, every
@@ -97,7 +97,7 @@ const PLAIN_LINE = { kind: "plain" } as const;
 /** What the dashboard stores the host's own lines under; the room shows the brand instead. */
 const HOST_SELF_NAME = "You";
 /**
- * Hide / Show Comments is 28 tall (old Amore's pill): it reaches 6 up (the gap to the chat) and 10 down
+ * Hide / Show Comments is 28 tall: it reaches 6 up (the gap to the chat) and 10 down
  * (the gap to the bar below), 12 left (to the screen's edge) and 8 right, so it is 44 to a finger.
  */
 const TOGGLE_REACH = { top: 6, bottom: 10, left: 12, right: 8 };
@@ -164,24 +164,23 @@ function nameOf(comment: LiveComment, hostName: string, unnamed: string): string
 }
 
 /**
- * The live show's chat, over the lower part of the video (Freckled Poppy's and old Amore's
- * `CommentList01`, with their defects fixed): what the room said before the shopper arrived and
- * everything said since, as the SDK hands it over.
+ * The live show's chat, over the lower part of the video: what the room said before the shopper
+ * arrived and everything said since, as the SDK hands it over.
  *
- * - **Old Amore's look:** each line a dark bubble (the page's ink) with the name bold over the words,
+ * - **The look:** each line a dark bubble (the page's ink) with the name bold over the words,
  *   at most 60% of the width; the shopper's own lines sit on the right, as sent, and a screen reader
  *   reads them as "You". The host's and moderators' names can be gold with a tag ("Host",
- *   "Moderator", `showStaffTags`); off by default, as old Amore's, though a screen reader always hears
+ *   "Moderator", `showStaffTags`); off by default, though a screen reader always hears
  *   the tag.
  * - A tap on a name replies: the screen puts "@name" in the comment box (screen readers: the line's
  *   action). Not on the shopper's own lines.
  * - **Virtualised** (FlashList): the SDK keeps up to 300 lines, and only those near the pane are drawn.
  * - **Follows the newest line** unless the shopper has scrolled up to read back; their own comment
  *   always brings the chat back down. With reduce motion on, it jumps instead of scrolling.
- * - **Height-capped:** a third of the screen by default (old Amore's), so the video stays the show;
+ * - **Height-capped:** a third of the screen by default, so the video stays the show;
  *   shorter when there is less to show.
  * - A button puts the chat away and brings it back; not over an empty pane. It is 44 to a finger.
- * - **An auction's lines** (phase 4; Freckled Poppy's DEL-3012, in old Amore's bidding green): a bid's
+ * - **An auction's lines** (phase 4; DEL-3012, in the bidding green): a bid's
  *   amount ("Bid $64.00") and a winner's whole line ("… is the winner of …") are green. They arrive as
  *   the gateway's plain text, so they are known by their shape; the PM can turn it off.
  */
@@ -246,7 +245,7 @@ export default function LiveComments01({
     staff: getThemeValue(colorOr(staffColor, STAFF_GOLD)),
     staffTagText: getThemeValue(colorOr(staffTagTextColor, "#1C1714")),
     bid: getThemeValue(colorOr(bidColor, BID_GREEN)),
-    // Old Amore's: 14 on 19, the name bold.
+    // 14 on 19, the name bold.
     authorText: text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography),
     wordsText: text("body", { size: 14, lineHeight: 19 }, textTypography),
     tagText: text("body", { size: 10, weight: "700", lineHeight: 13 }),
@@ -294,7 +293,7 @@ export default function LiveComments01({
               </View>
             ) : null}
           </View>
-          {/* An auction's bid and winner lines in the bidding green (Freckled Poppy's DEL-3012). */}
+          {/* An auction's bid and winner lines in the bidding green (DEL-3012). */}
           {line.kind === "winner" ? (
             <Text allowFontScaling={fontScaling} style={[{ color: look.bid }, look.wordsText]}>
               {words}
@@ -373,12 +372,12 @@ export default function LiveComments01({
 }
 
 const styles = StyleSheet.create({
-  // Old Amore's: 6 between the chat and its button.
+  // 6 between the chat and its button.
   root: { gap: 6 },
-  // FlashList places each line itself: the space between lines (6, old Amore's) is the cell's padding.
+  // FlashList places each line itself: the space between lines (6) is the cell's padding.
   cell: { paddingVertical: 3, alignItems: "flex-start" },
   ownCell: { alignItems: "flex-end" },
-  // Old Amore's bubble: at most 60% of the width.
+  // The bubble: at most 60% of the width.
   bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   author: { flexShrink: 1 },

@@ -1,5 +1,5 @@
 /**
- * The gavels beside "BIDDING WAR": old Amore's artwork (the live-shopify-ui-kit's `AUCTION_GAVEL_URI`,
+ * The gavels beside "BIDDING WAR": the live-shopify-ui-kit's artwork (`AUCTION_GAVEL_URI`,
  * from the engine widget), 200×151 pixels with 128 colours (4 KB). Pictures inside the code, as the web
  * preview can't load an image file a tile imports.
  */
@@ -53,7 +53,7 @@ export const GAVEL_PICTURE = [
 ].join("");
 
 /**
- * The gold flare at the banner's corners (old Amore's `AUCTION_FLARE_URI`), drawn 130 points wide, so
+ * The gold flare at the banner's corners (the ui-kit's `AUCTION_FLARE_URI`), drawn 130 points wide, so
  * stored at 390 pixels with 128 colours (8 KB; 56 KB there).
  */
 export const FLARE_PICTURE = [

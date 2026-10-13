@@ -45,7 +45,7 @@ describe("LiveFinalCountdown01", () => {
     expect(drawnByTile()).toHaveLength(0);
     await renderTile(<LiveFinalCountdown01 {...fixtures.hidden} closesAt={Date.now() + 2_500} />);
     expect(drawnByTile()).toHaveLength(0);
-    // Five is old Amore's: 5 shows, 6 doesn't.
+    // Five by default: 5 shows, 6 doesn't.
     await renderTile(<LiveFinalCountdown01 closesAt={Date.now() + 4_950} />);
     expect(["5", "4"]).toContain(String(shownDigit().props.children));
     await renderTile(<LiveFinalCountdown01 closesAt={Date.now() + 6_950} />);

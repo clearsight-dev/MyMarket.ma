@@ -11,7 +11,7 @@ const chat: ReplayCommentItem[] = [
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  talking: { comments: chat, hasChat: true, hostName: "Amore Fashion" },
+  talking: { comments: chat, hasChat: true, hostName: "Example Store" },
   // The chat has comments, but nobody has spoken yet at this point of the show.
   beforeTheFirstComment: { comments: [], hasChat: true },
   // Put away by the shopper: only the button to bring it back.

@@ -61,8 +61,8 @@ export interface LivePlayer01Props {
 }
 
 const DEFAULTS = {
-  // Freckled Poppy's and old Amore's words (their `LiveStatusOverlay01`, the live screen's `live.ended.*`
-  // defaults and old Amore's waiting pill).
+  // The player's words (`LiveStatusOverlay01`, the live screen's `live.ended.*` defaults and the
+  // waiting pill).
   connectingTitle: "Joining the live show",
   connectingMessage: "One moment",
   waitingLabel: "Waiting for the host to present",
@@ -81,12 +81,12 @@ const textOr = (words: unknown, fallback: string) => (typeof words === "string" 
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
- * A live show full screen (Freckled Poppy's and old Amore's player): the room's picture, through the
+ * A live show full screen: the room's picture, through the
  * SDK's `LiveVideoTarget`, with the show's poster under it, so the screen is never black while the
  * picture arrives. While there is no picture the poster covers it too, with what is going on:
  *
  * - **joining** the room: a spinner, "Joining the live show";
- * - **waiting for the host** (joined, camera off): old Amore's "Waiting for the host to present" pill;
+ * - **waiting for the host** (joined, camera off): a "Waiting for the host to present" pill;
  * - **ended**: "The live show has ended", or "The auction has ended" on an auction show;
  * - **failed** to join: "Could not join the live show", read out to screen readers.
  *
@@ -96,10 +96,9 @@ const colorOr = (value: unknown, fallback: string) => (typeof value === "string"
  * show to the phone's own floating window (`systemWindowWhenAway`). On the web (the Tile preview)
  * there is no live video: the poster and the ended words (rule 8).
  *
- * Old Amore's look: the page's ink behind everything; the top and bottom of the picture darkened (its
- * overlay's scrims, the ink at 55% fading out, 130 and 220 tall); the covers' words 24 and 14; the
- * waiting pill in the ink at 55% over a 45% wash. Its covers were solid ink and hid the poster; here the
- * poster shows through the wash.
+ * The look: the page's ink behind everything; the top and bottom of the picture darkened (scrims,
+ * the ink at 55% fading out, 130 and 220 tall); the covers' words 24 and 14; the waiting pill in the
+ * ink at 55% over a 45% wash. The covers don't hide the poster: it shows through the wash.
  */
 export default function LivePlayer01({
   visible = true,
@@ -152,7 +151,7 @@ export default function LivePlayer01({
   const scrimEnd = scrimClear === scrimDark ? "transparent" : scrimClear;
   const poster = typeof posterUrl === "string" && posterUrl.trim() ? posterUrl : null;
   const posterImage = poster ? <Image source={{ uri: poster }} resizeMode="cover" style={StyleSheet.absoluteFill} transition={0} /> : null;
-  // Old Amore's cover words (its LiveStatusOverlay01): the title 24 on 30, bold; the message 14, 4 under it.
+  // The cover's words (LiveStatusOverlay01's): the title 24 on 30, bold; the message 14, 4 under it.
   const titleStyle = [styles.centred, { color: ink }, text("heading", { size: 24, weight: "700", lineHeight: 30 }, titleTypography)];
   const messageStyle = [styles.centred, styles.message, { color: ink }, text("body", { size: 14 }, messageTypography)];
 
@@ -221,17 +220,16 @@ export default function LivePlayer01({
       {/* `autoPip`: the SDK arms the phone's own window while this player holds the picture. */}
       {onWeb ? null : <LiveVideoTarget active={videoActive} autoPip={systemWindowWhenAway} style={styles.video} />}
       {/* Over the picture while there is none: a room with no frames can paint its view black, which
-          would hide the poster beneath (old Amore's cover). Never over a picture that is playing. */}
+          would hide the poster beneath. Never over a picture that is playing. */}
       {cover ? (
         <View pointerEvents="none" style={styles.cover}>
           {posterImage}
-          {/* The wash keeps the words readable on any poster, which still shows through it (old Amore's
-              cover was solid and hid it). */}
+          {/* The wash keeps the words readable on any poster, which still shows through it. */}
           <View style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(colorOr(coverColor, "colors.scrim")) }]} />
           {cover}
         </View>
       ) : null}
-      {/* Old Amore's scrims: the top and bottom of the picture darkened, fading out, so the light header
+      {/* The scrims: the top and bottom of the picture darkened, fading out, so the light header
           and the chat and bar over them read on any frame. Under every control, never taking a tap. */}
       {showScrims !== false ? (
         <>
@@ -249,7 +247,7 @@ const styles = StyleSheet.create({
   spinner: { marginBottom: 12 },
   centred: { textAlign: "center" },
   message: { marginTop: 4 },
-  // Old Amore's: 130 down from the top, 220 up from the bottom.
+  // 130 down from the top, 220 up from the bottom.
   topScrim: { position: "absolute", top: 0, left: 0, right: 0, height: 130 },
   bottomScrim: { position: "absolute", bottom: 0, left: 0, right: 0, height: 220 },
   errorWords: { alignItems: "center" },

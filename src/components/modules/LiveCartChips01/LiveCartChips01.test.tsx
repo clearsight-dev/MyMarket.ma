@@ -20,7 +20,7 @@ describe("LiveCartChips01", () => {
     expect(screen.queryByText("Brushed Knit Cardigan")).not.toBeOnTheScreen();
   });
 
-  test("old Amore's look: dark pills, who added it at 75% of the light colour, the product bold in full", async () => {
+  test("the look: dark pills, who added it at 75% of the light colour, the product bold in full", async () => {
     await renderTile(<LiveCartChips01 {...fixtures.adds} />);
     expect(screen.getByText("Jane added").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, maxWidth: "75%", paddingHorizontal: 12, paddingVertical: 6 });
     expect(screen.getByText("Jane added")).toHaveStyle({ color: "#FFFFFFbf", fontSize: 13, fontWeight: "600" });

@@ -1,6 +1,6 @@
 /**
- * The flame that sweeps across the bar while the shopper holds the high bid: old Amore's artwork (the
- * live-shopify-ui-kit's `AUCTION_FLAME_URI`, from the engine widget), drawn at up to 57 points, so stored
+ * The flame that sweeps across the bar while the shopper holds the high bid: the live-shopify-ui-kit's
+ * artwork (`AUCTION_FLAME_URI`, from the engine widget), drawn at up to 57 points, so stored
  * at 144 pixels with 128 colours (5 KB here, 63 KB there). A picture inside the code, as the web preview
  * can't load an image file a tile imports.
  */

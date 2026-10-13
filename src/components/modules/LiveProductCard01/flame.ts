@@ -1,6 +1,6 @@
 /**
- * The flame before the leader's name on an auction lot: old Amore's artwork (the live-shopify-ui-kit's
- * `AUCTION_FLAME_URI`), drawn at 16 points, so stored at 48 pixels with 128 colours (2 KB). A picture
+ * The flame before the leader's name on an auction lot: the live-shopify-ui-kit's artwork
+ * (`AUCTION_FLAME_URI`), drawn at 16 points, so stored at 48 pixels with 128 colours (2 KB). A picture
  * inside the code, as the web preview can't load an image file a tile imports.
  */
 export const FLAME_PICTURE = [

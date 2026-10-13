@@ -124,7 +124,7 @@ describe("LiveReactionButton01", () => {
     expect(screen.getByRole("button", { name: "❤️" })).toBeOnTheScreen();
   });
 
-  test("old Amore's look: the light smiley on the video, filled on a faint disc while open; the tray in the ink at 55%", async () => {
+  test("the look: the light smiley on the video, filled on a faint disc while open; the tray in the ink at 55%", async () => {
     const user = userEvent.setup();
     await renderTile(<LiveReactionButton01 {...fixtures.ready} />);
     const reactionButton = screen.getByRole("button", { name: "Reactions" });

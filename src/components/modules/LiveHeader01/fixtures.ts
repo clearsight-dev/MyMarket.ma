@@ -5,7 +5,7 @@ import type { LiveHeader01Props } from "./index";
 export const TWELVE_MINUTES = (12 * 60 + 23) * 1000;
 /** Over an hour: 2:05:09. */
 export const TWO_HOURS = (2 * 3600 + 5 * 60 + 9) * 1000;
-/** Old Amore's screenshot: 3:21:28. */
+/** The reference screenshot's clock: 3:21:28. */
 export const THREE_HOURS = (3 * 3600 + 21 * 60 + 28) * 1000;
 /** The widest clock: 12:34:56. */
 export const TWELVE_HOURS = (12 * 3600 + 34 * 60 + 56) * 1000;
@@ -128,8 +128,8 @@ export const fixtures = {
   // Below the smallest buttons the PM can choose: held to 26 and 30, still 44 to a finger with their reach.
   buttonTooSmall: { startedAt: startedAgo(TWELVE_MINUTES), viewerCount: 48, cartCount: 1, backShrinks: true, buttonSize: 4, cartSize: 4 },
 
-  // Old Amore's screenshot on the Head of Engineering's iPhone 14 (390 points wide), 2026-10-05: every
-  // piece on, 3:21:28 in, 16 watching, one item in the cart. One row, as old Amore's.
+  // The reference screenshot on the Head of Engineering's iPhone 14 (390 points wide), 2026-10-05:
+  // every piece on, 3:21:28 in, 16 watching, one item in the cart. One row.
   onTheIPhone: { startedAt: startedAgo(THREE_HOURS), viewerCount: 16, cartCount: 1, backShrinks: true },
   // The widest it gets: a PM's long LIVE word, hours on the clock, a huge audience, the largest buttons,
   // a full cart.

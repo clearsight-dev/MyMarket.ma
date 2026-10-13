@@ -28,7 +28,7 @@ export interface LiveReactionButton01Props {
    * The tray's reactions, top to bottom: six slots, each an emoji (what the tray draws), a name for
    * screen readers (the emoji when empty) and a picture's https address (what the room is sent: the
    * host's dashboard and the web viewer draw it). A slot shows when it has both an emoji and a
-   * picture, so clearing its emoji removes it. Slots 1–4 default to Freckled Poppy's and old Amore's
+   * picture, so clearing its emoji removes it. Slots 1–4 default to the shared
    * four (`DEFAULT_REACTIONS`); 5 and 6 are empty. No reaction at all: no button.
    * `reactionChoicesOf` turns these into the list, for this tile and for `LiveReactions01`.
    */
@@ -72,7 +72,7 @@ export interface LiveReactionButton01Props {
 }
 
 const DEFAULTS = {
-  // Freckled Poppy's and old Amore's words and icon (their `LiveBottomBar01` and `ReactionPicker01`).
+  // The button's and the tray's words, and the icon.
   icon: "happy-outline",
   openIcon: "happy",
   buttonLabel: "Reactions",
@@ -80,12 +80,12 @@ const DEFAULTS = {
 };
 
 /**
- * Where the default pictures live: Apptile's CDN, under old Amore's Apptile app (`c6a46a39-…`).
- * Freckled Poppy and K-Marie send these same addresses, so every app shares them.
+ * Where the default pictures live: Apptile's CDN, under the old app's Apptile app (`c6a46a39-…`).
+ * Other live-selling apps send these same addresses, so every app shares them.
  */
 const REACTIONS_CDN = "https://cdn.apptile.io/c6a46a39-83b1-4306-871a-fd2050d9c641";
 
-/** Freckled Poppy's and old Amore's four (moved here from the app's `src/core/liveReactions.ts`, 2026-10-11). */
+/** The shared four (moved here from the app's `src/core/liveReactions.ts`, 2026-10-11). */
 const DEFAULT_REACTIONS: Partial<LiveReactionButton01Props> = {
   reaction1Emoji: "❤️",
   reaction1Label: "Love it",
@@ -190,15 +190,15 @@ interface ButtonPlace {
 }
 
 /**
- * The live show's reaction button and the tray it opens (Freckled Poppy's and old Amore's
- * `ReactionPicker01`, inside the button's tile: §6.2 rule 13). The tray rises from the button, one
- * reaction a row; a tap sends it to the room and closes the tray, and so does a tap anywhere else
+ * The live show's reaction button and the tray it opens (inside the button's tile: §6.2 rule 13). The
+ * tray rises from the button, one reaction a row; a tap sends it to the room and closes the tray, and
+ * so does a tap anywhere else
  * (no dimming: the video is what the shopper is reacting to). No sign-in needed.
  *
  * The tray is drawn in a see-through window of its own, so it can sit above the bar and catch the tap
  * outside it; it fades in, or appears at once with reduce motion on.
  *
- * Old Amore's look: the smiley in the page's light colour on the video, filled on a faint disc while
+ * The look: the smiley in the page's light colour on the video, filled on a faint disc while
  * the tray is open; the tray a column in the page's ink at 55%.
  */
 export default function LiveReactionButton01(props: LiveReactionButton01Props) {
@@ -241,7 +241,7 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
   };
 
   const ink = getThemeValue(colorOr(iconColor, "colors.background"));
-  // Old Amore's open button: the filled smiley on a faint disc of the icon's colour.
+  // The open button: the filled smiley on a faint disc of the icon's colour.
   const buttonFill = open
     ? (typeof openButtonColor === "string" && openButtonColor.trim() ? getThemeValue(openButtonColor) : withAlpha(ink, 0.22))
     : getThemeValue(colorOr(buttonColor, "transparent"));

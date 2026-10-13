@@ -9,9 +9,9 @@ const FALL_MS = 3000;
 const TOP_MIN = 0.7;
 /** Android needs a perspective for the tumbling turns to read as tumbling rather than squashing. */
 const ANDROID_PERSPECTIVE = 100;
-/** The engine widget's own colours (old Amore's): confetti is the one thing meant not to match the brand. */
+/** The engine widget's own colours: confetti is the one thing meant not to match the brand. */
 const COLORS = ["#eb0004", "#fef308", "#0674cb", "#a50308"];
-/** Old Amore's: 80 pieces, all moved by one native animation. */
+/** 80 pieces, all moved by one native animation. */
 const PIECES = 80;
 
 interface Piece {
@@ -28,7 +28,7 @@ interface Piece {
 const between = (min: number, max: number) => Math.random() * (max - min) + min;
 
 /**
- * Old Amore's confetti (the ui-kit's Confetti01, from the engine widget), part of LiveAuctionWin01: a
+ * The ui-kit's confetti (Confetti01, from the engine widget), part of LiveAuctionWin01: a
  * burst from the top centre that rises, then tumbles down past the bottom edge and fades. Every piece
  * reads its flight off one value, so the field is one animation on the native thread.
  */

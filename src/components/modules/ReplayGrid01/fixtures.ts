@@ -12,7 +12,7 @@ type ReplaySpec = Pick<Replay, "id" | "title" | "thumbnailUrl" | "viewCount" | "
 /** A recording as `useReplays()` hands it over: its show, its playlist and its products too. */
 const replay = (spec: ReplaySpec): Replay => ({
   streamingId: `stream-${spec.id}`,
-  videoUrl: `https://cdn.amore.example/replays/${spec.id}.m3u8`,
+  videoUrl: `https://cdn.example.com/replays/${spec.id}.m3u8`,
   productIds: ["gid://shopify/Product/101"],
   ...spec,
 });
@@ -21,14 +21,14 @@ export const replays = {
   sweaters: replay({
     id: "replay-101",
     title: "Cozy Sweater Try-On",
-    thumbnailUrl: "https://cdn.amore.example/replays/sweaters.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/sweaters.jpg",
     viewCount: 1200,
     publishedAt: publishedMinutesAgo(60),
   }),
   holiday: replay({
     id: "replay-102",
     title: "Holiday Dresses Preview",
-    thumbnailUrl: "https://cdn.amore.example/replays/holiday.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/holiday.jpg",
     viewCount: 2000,
     publishedAt: publishedMinutesAgo(3 * 24 * 60),
   }),
@@ -43,7 +43,7 @@ export const replays = {
   firstLook: replay({
     id: "replay-104",
     title: "First Look: Winter Coats",
-    thumbnailUrl: "https://cdn.amore.example/replays/coats.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/coats.jpg",
     viewCount: 1,
     publishedAt: publishedMinutesAgo(1),
   }),
@@ -51,7 +51,7 @@ export const replays = {
   boots: replay({
     id: "replay-105",
     title: "Boots and Booties",
-    thumbnailUrl: "https://cdn.amore.example/replays/boots.jpg",
+    thumbnailUrl: "https://cdn.example.com/replays/boots.jpg",
     viewCount: 87,
     publishedAt: null,
   }),
@@ -64,7 +64,7 @@ const manyReplays: Replay[] = Array.from({ length: 40 }, (_, index) =>
   replay({
     id: `replay-${200 + index}`,
     title: `Live Show ${index + 1}`,
-    thumbnailUrl: `https://cdn.amore.example/replays/show-${index + 1}.jpg`,
+    thumbnailUrl: `https://cdn.example.com/replays/show-${index + 1}.jpg`,
     viewCount: 10 * index,
     publishedAt: publishedMinutesAgo((index + 1) * 24 * 60),
   }),

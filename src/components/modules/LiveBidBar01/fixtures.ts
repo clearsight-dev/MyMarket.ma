@@ -25,7 +25,7 @@ export const lotWithSizes: Product = {
   title: "Leather Tote",
   description: "",
   descriptionHtml: "",
-  vendor: "Amore Fashion",
+  vendor: "Example Store",
   productType: "",
   tags: [],
   totalInventory: 1,
@@ -51,7 +51,7 @@ const inAMinute = () => Date.now() + 61_500;
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // A round just open: nobody has bid, so the highest bid shows where bidding starts.
-  justOpened: { highestBid: 0, nextBid: 20, closesAt: inAMinute(), shopName: "Amore Fashion" },
+  justOpened: { highestBid: 0, nextBid: 20, closesAt: inAMinute(), shopName: "Example Store" },
   bidding: { highestBid: 45, nextBid: 50, closesAt: inAMinute() },
   leading: { highestBid: 50, nextBid: 55, isLeading: true, closesAt: inAMinute() },
   // The next bid is past the host's ceiling: no slide, the ceiling in words, no Custom.
@@ -63,7 +63,7 @@ export const fixtures = {
   clockStopped: { highestBid: 80, nextBid: 85, closesAt: Date.now() - 1_000 },
   // A bid just went out.
   bidOnItsWay: { highestBid: 45, nextBid: 50, busy: true, closesAt: inAMinute() },
-  rulesToAccept: { highestBid: 45, nextBid: 50, step: "terms", shopName: "Amore Fashion", closesAt: inAMinute() },
+  rulesToAccept: { highestBid: 45, nextBid: 50, step: "terms", shopName: "Example Store", closesAt: inAMinute() },
   unpaidWins: { highestBid: 45, nextBid: 50, step: "unpaidWins", closesAt: inAMinute() },
   variantToChoose: { highestBid: 45, nextBid: 50, step: "variant", lotProduct: lotWithSizes, closesAt: inAMinute() },
   refused: { highestBid: 60, nextBid: 65, refusal: { id: 1, reason: "outbid", amount: 65 }, closesAt: inAMinute() },

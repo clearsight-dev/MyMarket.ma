@@ -108,7 +108,7 @@ export interface StoreCreditLedger01Props {
   spacing?: TSpacing;
 }
 
-/** Old Amore's words (its Store Credit screen and ledger labels), and the words of what's new. */
+/** The words of the Store Credit screen and its ledger labels, and of what's new. */
 const DEFAULTS = {
   signupBonusLabel: "Welcome bonus",
   liveShowRewardLabel: "Live show reward",
@@ -280,8 +280,8 @@ const Row = memo(function Row({ entry, kindWords, look }: { entry: LedgerLine; k
 });
 
 /**
- * The shopper's store-credit activity, newest first and grouped by month, as old Amore's Store
- * Credit screen: each line's words, date, signed amount and an icon of what happened. A FlashList,
+ * The shopper's store-credit activity, newest first and grouped by month, as a Store Credit
+ * screen: each line's words, date, signed amount and an icon of what happened. A FlashList,
  * the screen's scroller, with its first-load spinner, its error with Retry, "No activity yet", pull
  * to refresh, and the next page as the shopper nears the end. The screen passes sdk-shopify's history as
  * it is; the tile writes the money and the dates (2026-10-13, "Way 1").
