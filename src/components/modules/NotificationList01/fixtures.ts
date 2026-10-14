@@ -67,6 +67,37 @@ export const sentAtEveryAge: SentNotification[] = [
 
 const sent = [notifications.liveShow, notifications.newArrival, notifications.discountCode];
 
+const today = new Date();
+/** A time on the phone's calendar, `daysBack` days before today: the day headings go by these days. */
+const sentOnDay = (daysBack: number, hour: number, minute: number) =>
+  new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysBack, hour, minute).toISOString();
+
+/** Notifications sent over several days, newest first, as the SDK hands them over. */
+export const sentOverDays = {
+  thisMorning: sentNotification({
+    id: "day-1",
+    title: "New dresses this morning",
+    body: "Just landed. Tap to shop them.",
+    sentAt: sentOnDay(0, 0, 1),
+    imageUrl: "https://cdn.example.com/notifications/dresses.jpg",
+    link: appLink("collections/dresses"),
+  }),
+  // A minute before midnight: yesterday's, however few hours ago that is.
+  lastThingYesterday: sentNotification({ id: "day-2", title: "Last night's show", body: "Watch it back.", sentAt: sentOnDay(1, 23, 59) }),
+  yesterdayMorning: sentNotification({ id: "day-3", title: "Sizes are back", body: "The best sellers, restocked.", sentAt: sentOnDay(1, 9, 0) }),
+  lastWeekend: sentNotification({ id: "day-4", title: "Weekend sale", body: "20% off everything.", sentAt: sentOnDay(3, 12, 0) }),
+  // A date that can't be read: under Past.
+  undated: sentNotification({ id: "day-5", title: "Sent some time", body: "No date on this one.", sentAt: "last Tuesday" }),
+} satisfies Record<string, SentNotification>;
+
+const overDays = [
+  sentOverDays.thisMorning,
+  sentOverDays.lastThingYesterday,
+  sentOverDays.yesterdayMorning,
+  sentOverDays.lastWeekend,
+  sentOverDays.undated,
+];
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   sent: { notifications: sent, canOpen: opensWhenLinked },
@@ -148,6 +179,47 @@ export const fixtures = {
   },
   pmImagesAndSeparators: { notifications: sent, canOpen: opensWhenLinked, imageSize: 72, imageRadius: 36, separatorColor: "#555555" },
   withBottomInset: { notifications: sent, canOpen: opensWhenLinked, bottomInset: 34 },
+  // Under day headings: Today, Yesterday and Past.
+  byDay: { notifications: overDays, canOpen: opensWhenLinked, groupByDay: true },
+  // Out of order, with nothing sent yesterday: the headings keep their order, and Yesterday has none.
+  byDayOutOfOrderNoYesterday: {
+    notifications: [sentOverDays.lastWeekend, sentOverDays.thisMorning, sentOverDays.undated],
+    groupByDay: true,
+  },
+  byDayRelabelled: {
+    notifications: overDays,
+    groupByDay: true,
+    todayLabel: "Aujourd'hui",
+    yesterdayLabel: "Hier",
+    pastLabel: "Plus tôt",
+    dayHeadingColor: "#5D4037",
+    dayHeadingTypography: { fontSize: 18, fontWeight: "600" },
+    dayHeadingSpacing: { paddingTop: 24, paddingLeft: 20 },
+  },
+  byDayWordsCleared: {
+    notifications: overDays,
+    groupByDay: true,
+    todayLabel: "",
+    yesterdayLabel: 4 as unknown as string,
+    pastLabel: "",
+    dayHeadingSpacing: { paddingTop: "lots", paddingLeft: -4, marginTop: "6" } as unknown as TSpacing,
+  },
+  // A bad publish where the switch takes true or false: one list.
+  byDayNotABoolean: { notifications: overDays, groupByDay: "yes" as unknown as boolean },
+
+  // A box with an icon where a notification has no image.
+  withPlaceholder: { notifications: sent, canOpen: opensWhenLinked, showImagePlaceholder: true },
+  placeholderRestyled: {
+    notifications: sent,
+    showImagePlaceholder: true,
+    placeholderIcon: "pricetag-outline",
+    placeholderIconColor: "#A94D62",
+    imageSize: 72,
+    imageRadius: 36,
+  },
+  placeholderUnknownIcon: { notifications: sent, showImagePlaceholder: true, placeholderIcon: "not-an-icon" },
+  placeholderWithoutImages: { notifications: sent, showImagePlaceholder: true, showImages: false },
+
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.
   badLiveLayerValues: {

@@ -67,6 +67,14 @@
           "type": "typography"
         },
         {
+          "prop": "subtitleGap",
+          "label": "Space Above the Line",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing"

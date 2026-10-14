@@ -1,5 +1,5 @@
 import type { ProductMedia } from "@tiledev/sdk-shopify";
-import type { TNumber } from "@tiledev/types";
+import type { TNumber, TSpacing } from "@tiledev/types";
 import type { MediaFrame, ProductMediaSlider01Props } from "./index";
 
 const CDN = "https://cdn.shopify.com/s/files/1/0640/5373/files";
@@ -206,9 +206,41 @@ export const fixtures = {
     goToMediaLabel: "Show item {number}",
     ...insets,
   },
+  // The caption's own colour, over the video.
+  captionOwnColor: { media: videoAndPhotos, initialIndex: 0, videoCaptionColor: "#FAC3E0", ...insets },
+  // The caption below the video, on the page: on the video, on a photo (the PM's grey), before the
+  // players start, and a gallery without a video the app can play.
+  captionBelowOnVideo: { media: videoAndPhotos, initialIndex: 0, videoCaptionPlacement: "below", ...insets },
+  captionBelowOnPhoto: { media: videoAndPhotos, initialIndex: 1, videoCaptionPlacement: "below", videoCaptionColor: "#63696B", ...insets },
+  captionBelowNotStartedYet: { media: videoAndPhotos, initialIndex: 0, videoCaptionPlacement: "below", playVideos: false, zoomEnabled: false, ...insets },
+  captionBelowWithoutVideo: { media: photos, videoCaptionPlacement: "below", ...insets },
+  captionBelowHidden: { media: videoAndPhotos, initialIndex: 0, videoCaptionPlacement: "below", showVideoCaption: false, ...insets },
+  // The PM's own caption line below the video, and room between the photos and the rule.
+  captionBelowOwnSpacing: {
+    media: videoAndPhotos,
+    initialIndex: 0,
+    videoCaptionPlacement: "below",
+    videoCaptionSpacing: { paddingTop: 0, paddingBottom: 2 },
+    ...insets,
+  },
+  roomUnderPhotos: { media: photos, spacing: { paddingBottom: 30 }, ...insets },
+  roomUnderLoadingPhotos: { media: [], placeholderUrl: cardImageUrl, spacing: { paddingBottom: 30 }, ...insets },
+  // What a bad publish could send: text and negatives in the spacing.
+  badSpacing: {
+    media: videoAndPhotos,
+    initialIndex: 0,
+    videoCaptionPlacement: "below",
+    spacing: { paddingBottom: "abc", marginTop: -4, paddingTop: "6" } as unknown as TSpacing,
+    videoCaptionSpacing: { paddingTop: "wide", paddingLeft: -1 } as unknown as TSpacing,
+    ...insets,
+  },
+  // Play Videos on a photo without the zoom button: it keeps the corner.
+  zoomButtonHidden: { media: videoAndPhotos, initialIndex: 1, showZoomButton: false, ...insets },
   // What a bad publish could send: a word for the opening slide, and a number past the end.
   badOpeningWord: { media: videoAndPhotos, initialIndex: "second" as unknown as TNumber, ...insets },
   badOpeningPastTheEnd: { media: videoAndPhotos, initialIndex: 99, ...insets },
+  // ...and a caption placement the tile doesn't have.
+  badCaptionPlacement: { media: videoAndPhotos, initialIndex: 0, videoCaptionPlacement: "beside" as "overlay", ...insets },
 
   // The full-screen photo gallery.
   fivePhotosOpeningOnBack,

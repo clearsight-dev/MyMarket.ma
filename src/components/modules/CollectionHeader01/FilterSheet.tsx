@@ -13,8 +13,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
+import { PriceSlider } from "./PriceSlider";
+
+/**
+ * How the sheet is laid out. `sections`: a grabber, ✕ at the left and the title in the middle, a
+ * section per facet that opens to tick boxes, and the price as Min and Max fields. `chips`: the title
+ * at the left and ✕ at the right, every facet open as a group of chips, and the price as a slider with
+ * two thumbs at the foot.
+ */
+export type FilterSheetLayout = "sections" | "chips";
 
 export interface FilterSheetProps {
+  /** Default "sections". */
+  layout?: FilterSheetLayout;
   visible: boolean;
   /** Shopify's facets for the products listed (`availableFilters`). */
   filters: Filter[];
@@ -43,6 +54,8 @@ export interface FilterSheetProps {
   titleTypography?: TTypography;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
+  /** Clear's and Apply's corner radius, 0–24. Default 4. */
+  buttonCornerRadius?: TNumber;
   onApply?: (selected: string[]) => void;
   onClose?: () => void;
 }
@@ -78,11 +91,14 @@ function priceFromText(value: string): number | undefined {
  * left, the title in the middle, then a section per facet, "Colour (10)" with its count of values,
  * that opens to a tick box per value with its product count. One section is open at a time. Price is
  * a section with min/max fields; availability is the "Show In Stock Only" tick box above them. Clear
- * and Apply Filters at the foot. Edits are a draft until Apply. Part of the header, the tile whose
+ * and Apply Filters at the foot. Edits are a draft until Apply. The chips layout (2026-10-14, from
+ * K-Marie's earlier sheet) draws the same facets and draft another way: every facet open as a group of
+ * chips, and the price as a two-thumb slider (`PriceSlider.tsx`). Part of the header, the tile whose
  * filter button opens it (docs/ARCHITECTURE.md §6.2 rule 13); SearchResultsHeader01,
  * CollectionHeader01 and WaitlistHeader01 each hold a copy.
  */
 export function FilterSheet({
+  layout = "sections",
   visible,
   filters,
   selected,
@@ -104,6 +120,7 @@ export function FilterSheet({
   accentColor,
   titleTypography,
   cornerRadius,
+  buttonCornerRadius,
   onApply,
   onClose,
 }: FilterSheetProps) {
@@ -115,6 +132,9 @@ export function FilterSheet({
   const [maxText, setMaxText] = useState("");
   // The one section open, by its facet's id; none when the sheet opens.
   const [openSection, setOpenSection] = useState<string | null>(null);
+  // A price thumb is held: the sheet doesn't scroll until it is let go.
+  const [sliding, setSliding] = useState(false);
+  const chipsLayout = layout === "chips";
 
   // Seed the draft only when the sheet opens, so a parent re-render can't wipe edits in progress.
   const wasVisible = useRef(false);
@@ -138,12 +158,14 @@ export function FilterSheet({
     onInk: getThemeValue("colors.onPrimary"),
   };
   const radius = clamp(cornerRadius, 0, 24, 16);
+  const buttonRadius = clamp(buttonCornerRadius, 0, 24, 4);
 
   // Each price field's hint is that end of the range, in the shop's money format. The currency is
   // unknown until the shop's settings load, and a hint then would read " 120.00" (no symbol), so the
   // fields wait for it with no hint.
   const currencyCode = getCurrencyCode();
   const priceHint = (amount: number) => (currencyCode ? formatMoney({ amount: String(amount), currencyCode }) : undefined);
+  const amountWords = (amount: number) => priceHint(amount) ?? String(amount);
 
   const inStock = showInStock
     ? filters.find((filter) => filter.id === AVAILABILITY)?.values.find((filterValue) => isInStockValue(filterValue.input))
@@ -198,6 +220,47 @@ export function FilterSheet({
     );
   };
 
+  /** The chips layout's pick: a rounded chip, filled while picked. Like a tick box, a value no product has can't be picked. */
+  const chip = (input: string, label: string, count: number | null) => {
+    const isSelected = draft.includes(input);
+    const empty = count === 0 && !isSelected;
+    const words = showCounts && count !== null ? `${label} (${count})` : label;
+    return (
+      <Pressable
+        key={input}
+        accessibilityRole="checkbox"
+        accessibilityLabel={words}
+        accessibilityState={{ checked: isSelected, disabled: empty }}
+        disabled={empty}
+        onPress={() => toggle(input)}
+        style={({ pressed }) => [
+          styles.chip,
+          { borderColor: isSelected ? colors.ink : colors.border, backgroundColor: isSelected ? colors.ink : "transparent" },
+          empty && styles.empty,
+          pressed && styles.pressed,
+        ]}
+      >
+        <Text allowFontScaling={fontScaling} style={[{ color: isSelected ? colors.onInk : colors.text }, text("body", { size: 14 })]}>
+          {words}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  /** The chips layout's facet: its name over its values, always open. */
+  const chipGroup = (id: string, label: string, content: ReactNode) => (
+    <View key={id} style={styles.chipGroup}>
+      <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: colors.text }, text("body", { size: 16 })]}>
+        {label}
+      </Text>
+      {content}
+    </View>
+  );
+
+  // The slider's ends: the typed range, kept within the facet's, or the facet's own ends while no price is picked.
+  const sliderLow = range ? Math.min(range.max, Math.max(range.min, priceFromText(minText) ?? range.min)) : 0;
+  const sliderHigh = range ? Math.min(range.max, Math.max(sliderLow, priceFromText(maxText) ?? range.max)) : 0;
+
   /** A facet's row, which opens and closes its section; `content` shows while it is open. */
   const section = (id: string, label: string, valueCount: number | null, content: () => ReactNode) => {
     const open = openSection === id;
@@ -249,30 +312,88 @@ export function FilterSheet({
               },
             ]}
           >
-            <View style={[styles.grabber, { backgroundColor: colors.border }]} />
-            <View style={[styles.header, { borderBottomColor: colors.line }]}>
-              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
-                <Ionicons name="close" size={26} color={colors.text} />
-              </Pressable>
-              <Text
-                allowFontScaling={fontScaling}
-                accessibilityRole="header"
-                style={[styles.title, { color: colors.text }, text("heading", { size: 17, weight: "500" }, titleTypography)]}
-              >
-                {title}
-              </Text>
-            </View>
+            {chipsLayout ? (
+              <View style={styles.headerTitleAtLeft}>
+                <Text
+                  allowFontScaling={fontScaling}
+                  accessibilityRole="header"
+                  style={[styles.titleAtLeft, { color: colors.text }, text("heading", { size: 17, weight: "500" }, titleTypography)]}
+                >
+                  {title}
+                </Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.closeAtRight}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </Pressable>
+              </View>
+            ) : (
+              <>
+                <View style={[styles.grabber, { backgroundColor: colors.border }]} />
+                <View style={[styles.header, { borderBottomColor: colors.line }]}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
+                    <Ionicons name="close" size={26} color={colors.text} />
+                  </Pressable>
+                  <Text
+                    allowFontScaling={fontScaling}
+                    accessibilityRole="header"
+                    style={[styles.title, { color: colors.text }, text("heading", { size: 17, weight: "500" }, titleTypography)]}
+                  >
+                    {title}
+                  </Text>
+                </View>
+              </>
+            )}
 
-            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" scrollEnabled={!sliding}>
               {!inStock && !range && choices.length === 0 ? (
                 <Text allowFontScaling={fontScaling} style={[styles.emptyLabel, { color: colors.secondaryText }, text("body", { size: 14 })]}>
                   {emptyLabel}
                 </Text>
               ) : null}
 
-              {inStock ? <View style={[styles.inStock, { borderBottomColor: colors.line }]}>{tickBox(inStock.input, inStockLabel, null)}</View> : null}
+              {inStock ? (
+                <View style={chipsLayout ? styles.inStockAbove : [styles.inStock, { borderBottomColor: colors.line }]}>
+                  {tickBox(inStock.input, inStockLabel, null)}
+                </View>
+              ) : null}
 
-              {priceFacet && range
+              {/* The chips layout: every facet open as a group of chips, then the price as a slider. */}
+              {chipsLayout
+                ? choices.map((filter) =>
+                    chipGroup(
+                      filter.id,
+                      filter.label,
+                      <View style={styles.chips}>{filter.values.map((value) => chip(value.input, value.label, value.count))}</View>,
+                    ),
+                  )
+                : null}
+              {chipsLayout && priceFacet && range
+                ? chipGroup(
+                    PRICE_SECTION,
+                    priceFacet.label,
+                    <PriceSlider
+                      min={range.min}
+                      max={range.max}
+                      low={sliderLow}
+                      high={sliderHigh}
+                      onChange={(low, high) => {
+                        // An end at the facet's own is no bound.
+                        setMinText(low <= range.min ? "" : String(low));
+                        setMaxText(high >= range.max ? "" : String(high));
+                      }}
+                      onDragStart={() => setSliding(true)}
+                      onDragEnd={() => setSliding(false)}
+                      formatAmount={amountWords}
+                      lowAccessibilityLabel={priceMinAccessibilityLabel}
+                      highAccessibilityLabel={priceMaxAccessibilityLabel}
+                      trackColor={colors.border}
+                      fillColor={colors.ink}
+                      thumbColor={getThemeValue(backgroundColor)}
+                      textColor={colors.text}
+                    />,
+                  )
+                : null}
+
+              {!chipsLayout && priceFacet && range
                 ? section(PRICE_SECTION, priceFacet.label, null, () => (
                     <View style={styles.priceRow}>
                       {[
@@ -298,25 +419,27 @@ export function FilterSheet({
                   ))
                 : null}
 
-              {choices.map((filter) =>
-                section(filter.id, filter.label, filter.values.length, () =>
-                  filter.values.map((value) => tickBox(value.input, value.label, value.count)),
-                ),
-              )}
+              {chipsLayout
+                ? null
+                : choices.map((filter) =>
+                    section(filter.id, filter.label, filter.values.length, () =>
+                      filter.values.map((value) => tickBox(value.input, value.label, value.count)),
+                    ),
+                  )}
             </ScrollView>
 
             <View style={styles.actions}>
               <Pressable
                 accessibilityRole="button"
                 onPress={clearAll}
-                style={({ pressed }) => [styles.action, styles.clear, { borderColor: colors.ink }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.action, styles.clear, { borderColor: colors.ink, borderRadius: buttonRadius }, pressed && styles.pressed]}
               >
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.ink }, text("body", { size: 15 })]}>{clearLabel}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={applyFilters}
-                style={({ pressed }) => [styles.action, { backgroundColor: colors.ink, borderColor: colors.ink }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.action, { backgroundColor: colors.ink, borderColor: colors.ink, borderRadius: buttonRadius }, pressed && styles.pressed]}
               >
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.onInk }, text("body", { size: 15 })]}>{applyLabel}</Text>
               </Pressable>
@@ -354,7 +477,15 @@ const styles = StyleSheet.create({
   priceField: { flex: 1, minWidth: 0, gap: 6 },
   priceInput: { minWidth: 0, borderWidth: 1, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
   actions: { flexDirection: "row", gap: 12, paddingHorizontal: 20, paddingTop: 12 },
-  action: { flex: 1, alignItems: "center", justifyContent: "center", height: 48, borderRadius: 4, borderWidth: 1 },
+  action: { flex: 1, alignItems: "center", justifyContent: "center", height: 48, borderWidth: 1 },
   clear: { backgroundColor: "transparent" },
   pressed: { opacity: 0.8 },
+  // The chips layout: the title at the left and ✕ at the right; every facet a group of chips.
+  headerTitleAtLeft: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 },
+  titleAtLeft: { flex: 1 },
+  closeAtRight: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  inStockAbove: { paddingHorizontal: 20 },
+  chipGroup: { gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 9 },
 });

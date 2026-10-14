@@ -105,6 +105,15 @@ export const fixtures = {
     cardRadius: "round" as unknown as TNumber,
     spacing: { marginTop: "abc", paddingLeft: -4, marginBottom: "8" } as unknown as TSpacing,
   },
+  // The PM's room round the name and price, and the gap between them (ProductGrid01's fields).
+  ownTextSpacing: { products: recommended, textSpacing: { paddingTop: 10, paddingBottom: 4 }, textGap: 6 },
+  // What a bad publish could send for them: text and negatives in the spacing, a word for the gap.
+  badTextSpacing: {
+    products: recommended,
+    textSpacing: { paddingTop: "abc", paddingLeft: -4, paddingBottom: "6" } as unknown as TSpacing,
+    textGap: "wide" as unknown as TNumber,
+  },
+  textGapTooWide: { products: recommended, textGap: 99 },
   // ...and numbers past each slider's end.
   badNumbersTooBig: { products: recommended, cardWidthFraction: 2, cardRadius: 99, titleLines: "7" as "1" },
 } satisfies Record<string, ProductRecommendations01Props>;

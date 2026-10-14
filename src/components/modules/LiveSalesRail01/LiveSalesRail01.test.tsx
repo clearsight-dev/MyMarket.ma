@@ -437,3 +437,85 @@ describe("LiveSalesRail01, words cleared or bad", () => {
     expect(screen.getByTestId("live-video")).toHaveProp("active", true);
   });
 });
+
+describe("LiveSalesRail01, spacing", () => {
+  /** The rail's scroller: its content's padding is the space before the first card and after the last. */
+  const scrollerOf = (element: HostElement) => {
+    let node: HostElement | null = element;
+    while (node && node.type !== "RCTScrollView") node = node.parent;
+    return node;
+  };
+  /** The cell a card sits in: it carries the gap after the card. */
+  const cellOf = (name: string) => screen.getByRole("button", { name }).parent;
+  const LINE = "Watch a sale back and shop everything the host held up.";
+
+  test("by default: the heading 10.5 above and below and 14 in, the link 16 from the right; the cards 16 from the ends, 12 apart", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndAction} onPressAction={() => {}} />);
+    expect(screen.getByRole("header", { name: "Past Streams" }).parent).toHaveStyle({
+      paddingTop: 10.5,
+      paddingRight: 16,
+      paddingBottom: 10.5,
+      paddingLeft: 14,
+      gap: 14,
+    });
+    expect(screen.getByText(LINE)).toHaveStyle({ paddingLeft: 14, paddingRight: 16, paddingBottom: 12 });
+    expect(scrollerOf(screen.getByRole("button", { name: SWEATERS_CARD }))).toHaveProp("contentContainerStyle", { paddingLeft: 16, paddingRight: 16 });
+    expect(cellOf(SWEATERS_CARD)).toHaveStyle({ paddingRight: 12 });
+    expect(cellOf(HOLIDAY_CARD)).toHaveStyle({ paddingRight: 12 });
+    // The gap is between cards: none after the last.
+    expect(cellOf(JEWELRY_CARD)).not.toHaveStyle({ paddingRight: 12 });
+  });
+
+  test("a heading alone keeps the same spacing", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.replaysOnly} />);
+    expect(screen.getByRole("header", { name: "Shop Live Sales" }).parent).toHaveStyle({
+      paddingTop: 10.5,
+      paddingRight: 16,
+      paddingBottom: 10.5,
+      paddingLeft: 14,
+    });
+  });
+
+  test("the PM's spacing moves the heading, its line and link, the row's ends and the gap between cards", async () => {
+    const cards = ["Replay: Cozy Sweater Try-On, 1 hour ago", "Replay: Holiday Dresses Preview, 3 days ago", "Replay: Gold Jewelry Restock, just now"];
+    await renderTile(<LiveSalesRail01 {...fixtures.spaced} onPressAction={() => {}} />);
+    expect(screen.getByRole("header", { name: "Past Streams" }).parent).toHaveStyle({
+      paddingTop: 20,
+      paddingRight: 12,
+      paddingBottom: 12,
+      paddingLeft: 12,
+    });
+    expect(screen.getByText("Every show, saved.")).toHaveStyle({ paddingLeft: 12, paddingRight: 12 });
+    const scroller = scrollerOf(screen.getByRole("button", { name: cards[0] }));
+    expect(scroller).toHaveProp("contentContainerStyle", { paddingLeft: 8, paddingRight: 8 });
+    // The rest of the row's spacing goes around the row (FlashList wraps its scroller in a view of its own).
+    expect(scroller?.parent?.parent).toHaveStyle({ marginBottom: 10 });
+    expect(cellOf(cards[0])).toHaveStyle({ paddingRight: 16 });
+    expect(cellOf(cards[1])).toHaveStyle({ paddingRight: 16 });
+  });
+
+  test("keeps its own spacing for sides a bad publish got wrong, takes the good ones, and holds the gap to 4–24", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.badSpacing} onPressAction={() => {}} />);
+    expect(screen.getByRole("header", { name: "Past Streams" }).parent).toHaveStyle({ paddingTop: 10.5, paddingLeft: 14, marginTop: 6 });
+    const scroller = scrollerOf(screen.getByRole("button", { name: SWEATERS_CARD }));
+    expect(scroller).toHaveProp("contentContainerStyle", { paddingLeft: 16, paddingRight: 16 });
+    // Around the row: FlashList's own view, then the view that holds the cards' height (words on the photo).
+    expect(scroller?.parent?.parent?.parent).toHaveStyle({ marginBottom: 10 });
+    // "big" isn't a number: the default gap.
+    expect(cellOf(SWEATERS_CARD)).toHaveStyle({ paddingRight: 12 });
+    await renderTile(<LiveSalesRail01 {...fixtures.gapTooLarge} />);
+    expect(cellOf(SWEATERS_CARD)).toHaveStyle({ paddingRight: 24 });
+    await renderTile(<LiveSalesRail01 {...fixtures.gapTooSmall} />);
+    expect(cellOf(SWEATERS_CARD)).toHaveStyle({ paddingRight: 4 });
+  });
+
+  test("a grid takes the gap between its columns and rows, with its cards the same width", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.gridWithGap} />);
+    const cardWidth = Math.floor((Dimensions.get("window").width - 16 * 2 - 8) / 2);
+    const first = screen.getByRole("button", { name: "Replay: Cozy Sweater Try-On, 1 hour ago" });
+    const second = screen.getByRole("button", { name: "Replay: Holiday Dresses Preview, 3 days ago" });
+    expect(first).toHaveStyle({ width: cardWidth });
+    expect(first.parent).toHaveStyle({ paddingLeft: 16, paddingRight: 4, paddingBottom: 8 });
+    expect(second.parent).toHaveStyle({ paddingLeft: 4, paddingRight: 16, paddingBottom: 8 });
+  });
+});

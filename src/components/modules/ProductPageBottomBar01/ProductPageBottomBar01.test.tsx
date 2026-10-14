@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
-import { backdrop, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { StyleSheet } from "react-native";
+import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import ProductPageBottomBar01 from "./index";
 
@@ -418,5 +419,125 @@ describe("ProductPageBottomBar01, the line under the price", () => {
   test("a bad publish keeps the line", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.badPriceDivider} />);
     expect(priceRow()).toHaveStyle({ borderBottomWidth: 1 });
+  });
+});
+
+describe("ProductPageBottomBar01, an outlined compact bar", () => {
+  /** The row holding the chosen size and its price. */
+  const priceRow = () => screen.getByText("Your Selection: Ivory / L").parent;
+  /** A button's border and fill, as drawn. */
+  const buttonColors = (name: string) => StyleSheet.flatten(screen.getByRole("button", { name }).props.style);
+
+  test("by default the icons are 20 and the price row has 16 on every side", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("size", 20);
+    expect(priceRow()).toHaveStyle({ paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 });
+  });
+
+  test("outlined Add to Cart: words in the border's colour on a different fill, the PM's icon size, a compact price row", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outlinedCompact} />);
+    const { backgroundColor, borderColor, borderWidth } = buttonColors("Add to Cart");
+    expect(borderWidth).toBe(1);
+    expect(backgroundColor).not.toBe(borderColor);
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: borderColor });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("size", 18);
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", borderColor);
+    expect(priceRow()).toHaveStyle({ paddingTop: 14, paddingBottom: 12, paddingLeft: 16, paddingRight: 16 });
+    expect(priceRow()).not.toHaveStyle({ borderBottomWidth: 1 });
+  });
+
+  test("two buttons: View Cart's icon and the stepper's − and + take the PM's size", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outlinedCompactTwoButtons} />);
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("size", 18);
+    expect(screen.getByTestId("icon:remove")).toHaveProp("size", 18);
+    expect(screen.getByTestId("icon:add")).toHaveProp("size", 18);
+    expect(priceRow()).toHaveStyle({ paddingTop: 14, paddingBottom: 12 });
+  });
+
+  test("out of stock: Notify Me's bell takes it too", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outlinedCompactOutOfStock} />);
+    expect(screen.getByTestId("icon:notifications-outline")).toHaveProp("size", 18);
+  });
+
+  test("a bad publish keeps the tile's icon size and its spacing on the sides it got wrong, and takes the good ones", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.badIconSizeAndSpacing} />);
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("size", 20);
+    expect(priceRow()).toHaveStyle({ paddingTop: 16, paddingLeft: 16, paddingBottom: 8 });
+  });
+
+  test("keeps the icons inside the slider's ends", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.iconTooBig} />);
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("size", 28);
+    await renderTile(<ProductPageBottomBar01 {...fixtures.iconTooSmall} />);
+    expect(screen.getByTestId("icon:add")).toHaveProp("size", 14);
+  });
+});
+
+describe("ProductPageBottomBar01, View Cart's own look", () => {
+  /** A button's fill and ring, as drawn. */
+  const drawn = (element: HostElement) => StyleSheet.flatten(element.props.style);
+
+  test("by default View Cart looks like the bar's other buttons", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsSomeInCart} />);
+    const viewCart = drawn(screen.getByRole("button", { name: "View Cart" }));
+    const stepper = drawn(screen.getByRole("button", { name: "Add one more" }).parent as HostElement);
+    expect(viewCart.backgroundColor).toBe(stepper.backgroundColor);
+    expect(viewCart.borderColor).toBe(stepper.borderColor);
+  });
+
+  test("two buttons: View Cart takes its own fill and words; the stepper beside it keeps the bar's", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.filledViewCartTwoButtons} />);
+    expect(screen.getByRole("button", { name: "View Cart" })).toHaveStyle({ backgroundColor: "#111111" });
+    expect(screen.getByText("View Cart")).toHaveStyle({ color: "#FFFFFF" });
+    expect(within(screen.getByRole("button", { name: "View Cart" })).getByTestId("icon:cart-outline")).toHaveProp("color", "#FFFFFF");
+    const stepper = drawn(screen.getByRole("button", { name: "Add one more" }).parent as HostElement);
+    expect(stepper.backgroundColor).not.toBe("#111111");
+    expect(screen.getByTestId("icon:add")).not.toHaveProp("color", "#FFFFFF");
+  });
+
+  test("one button, every unit in the cart: View Cart takes its own fill, ring and words", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.filledViewCartAllInCart} />);
+    expect(screen.getByRole("button", { name: "View Cart" })).toHaveStyle({ backgroundColor: "#111111", borderColor: "#444444" });
+    expect(screen.getByText("View Cart")).toHaveStyle({ color: "#FFFFFF" });
+  });
+
+  test("the waitlist button keeps the bar's own look", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.filledViewCartOutOfStock} />);
+    expect(screen.getByRole("button", { name: "Notify Me" })).not.toHaveStyle({ backgroundColor: "#111111" });
+    expect(screen.getByText("Notify Me")).not.toHaveStyle({ color: "#FFFFFF" });
+  });
+});
+
+describe("ProductPageBottomBar01, the line along its top and the room under it", () => {
+  const bar = () => drawnByTile()[0] as HostElement;
+
+  test("by default a 1pt line, and 16 under the buttons on a phone without a home bar", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} bottomInset={0} />);
+    expect(bar()).toHaveStyle({ borderTopWidth: 1, paddingBottom: 16 });
+  });
+
+  test("the PM can make the line a hairline, or take it away", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.hairlineTop} />);
+    expect(bar()).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noTopLine} />);
+    expect(bar()).toHaveStyle({ borderTopWidth: 0 });
+  });
+
+  test("the PM's spacing: less room under the buttons, and some above the price", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.compactBottom} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 12, paddingTop: 4 });
+  });
+
+  test("on a phone with a home bar, the home bar's room wins over a smaller bottom", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.compactBottomOnAPhoneWithAHomeBar} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 34 });
+  });
+
+  test("a bad publish keeps the 1pt line and the tile's own room", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.badTopLineAndSpacing} />);
+    expect(bar()).toHaveStyle({ borderTopWidth: 1, paddingBottom: 16 });
+    expect(bar()).not.toHaveStyle({ paddingTop: -3 });
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toBeOnTheScreen();
   });
 });

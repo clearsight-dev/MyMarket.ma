@@ -24,7 +24,7 @@
         },
         {
           "prop": "videoCaption",
-          "label": "Caption Over a Video",
+          "label": "Video Caption",
           "type": "text",
           "maxLength": 30
         }
@@ -46,6 +46,21 @@
           "type": "boolean"
         },
         {
+          "prop": "videoCaptionPlacement",
+          "label": "Video Caption Placement",
+          "type": "enum",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Over the video"
+            },
+            {
+              "value": "below",
+              "label": "Below the video"
+            }
+          ]
+        },
+        {
           "prop": "showVideoControls",
           "label": "Show Video Controls",
           "type": "boolean"
@@ -63,9 +78,24 @@
       ],
       "style": [
         {
+          "prop": "videoCaptionColor",
+          "label": "Video Caption Color",
+          "type": "color"
+        },
+        {
+          "prop": "videoCaptionSpacing",
+          "label": "Video Caption Spacing (below the video)",
+          "type": "spacing"
+        },
+        {
           "prop": "dividerColor",
           "label": "Line Under the Photos Color",
           "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing (bottom: room above the line under the photos)",
+          "type": "spacing"
         },
         {
           "prop": "imageBackgroundColor",

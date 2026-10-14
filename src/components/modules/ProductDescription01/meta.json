@@ -1,11 +1,33 @@
 {
   "name": "ProductDescription01",
-  "description": "The product's description: paragraphs and bullet points with their bold labels.",
+  "description": "The product's description: paragraphs and bullet points with their bold labels, always open or folded under a row that opens.",
   "categories": [
     "PDP"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
   "liveLayer": {
+    "layout": {
+      "label": "Layout",
+      "settings": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "open",
+              "label": "Always open"
+            },
+            {
+              "value": "accordion",
+              "label": "Accordion: a row that opens when tapped"
+            }
+          ]
+        }
+      ]
+    },
     "description": {
       "label": "Description",
       "style": [
@@ -38,6 +60,41 @@
           "type": "text",
           "maxLength": 2,
           "advanced": true
+        }
+      ]
+    },
+    "accordion": {
+      "label": "Accordion",
+      "basic": [
+        {
+          "prop": "accordionTitle",
+          "label": "Title",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showAccordionIcon",
+          "label": "Show the Icon Before the Title",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "accordionIcon",
+          "label": "Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "accordionTitleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Line Color (above and below)",
+          "type": "color"
         }
       ]
     }

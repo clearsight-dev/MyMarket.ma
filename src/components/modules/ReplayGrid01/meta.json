@@ -1,6 +1,6 @@
 {
   "name": "ReplayGrid01",
-  "description": "The store's recorded shows in two columns, each a poster with its views, title and how long ago, loading more as the shopper scrolls.",
+  "description": "The store's recorded shows in two columns, each a poster with its views, title and time, loading more as the shopper scrolls.",
   "categories": [
     "lively"
   ],
@@ -19,8 +19,23 @@
         },
         {
           "prop": "showTime",
-          "label": "Show How Long Ago",
+          "label": "Show the Time",
           "type": "boolean"
+        },
+        {
+          "prop": "timeFormat",
+          "label": "Time Format",
+          "type": "enum",
+          "options": [
+            {
+              "value": "relative",
+              "label": "How long ago (5 minutes ago)"
+            },
+            {
+              "value": "date",
+              "label": "Date and time (23 Sep 2026, 03:44 pm)"
+            }
+          ]
         }
       ],
       "style": [
@@ -44,7 +59,7 @@
         },
         {
           "prop": "timeColor",
-          "label": "How Long Ago Color",
+          "label": "Time Color",
           "type": "color"
         },
         {
@@ -133,6 +148,24 @@
           "label": "Millions Ending (the M in 1.5M)",
           "type": "text",
           "maxLength": 4
+        },
+        {
+          "prop": "monthNames",
+          "label": "Month Words (Jan … Dec, spaces between)",
+          "type": "text",
+          "maxLength": 140
+        },
+        {
+          "prop": "amLabel",
+          "label": "Morning Word (am)",
+          "type": "text",
+          "maxLength": 6
+        },
+        {
+          "prop": "pmLabel",
+          "label": "Afternoon Word (pm)",
+          "type": "text",
+          "maxLength": 6
         }
       ]
     },
@@ -141,7 +174,7 @@
       "settings": [
         {
           "prop": "cardAccessibilityLabel",
-          "label": "Show Card ({title} = show title; how long ago and views follow)",
+          "label": "Show Card ({title} = show title; its time and views follow)",
           "type": "text",
           "maxLength": 60,
           "advanced": true

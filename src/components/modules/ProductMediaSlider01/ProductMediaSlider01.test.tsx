@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
 import { cardImageUrl, fixtures, media, pageGalleryBox, thumbnailUrl, zoomUrl } from "./fixtures";
@@ -18,6 +18,13 @@ function tileRoot() {
   const [root] = drawnByTile();
   if (!root || typeof root === "string") throw new Error("The tile drew nothing");
   return root;
+}
+
+/** The square the photos fill, inside the tile's root. */
+function square() {
+  const [box] = tileRoot().children;
+  if (!box || typeof box === "string") throw new Error("The tile drew no square");
+  return box;
 }
 
 /** The video on screen, and the player it was given: whether it plays, is muted, which file. */
@@ -92,14 +99,15 @@ describe("ProductMediaSlider01, photos", () => {
 
   test("before the product's media arrives, draws the tapped card's image", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.cardImageBeforeMedia} />);
-    expect(tileRoot().children[0]).toHaveProp("source", { uri: cardImageUrl });
+    expect(square().children[0]).toHaveProp("source", { uri: cardImageUrl });
     expect(dots()).toHaveLength(0);
   });
 
   test("with no media and no card image, draws an empty square", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.nothingYet} />);
-    expect(tileRoot()).toHaveStyle({ aspectRatio: 1 });
-    expect(tileRoot().children).toHaveLength(0);
+    expect(square()).toHaveStyle({ aspectRatio: 1 });
+    expect(square().children).toHaveLength(0);
+    expect(tileRoot()).toHaveStyle({ borderBottomWidth: 2 });
   });
 
   test("the PM can hide the Play Videos button, the zoom control and the dots", async () => {
@@ -577,5 +585,108 @@ describe("ProductMediaSlider01, the full-screen photo gallery", () => {
     await user.press(screen.getByRole("imagebutton", { name: "Tap to zoom" }));
     expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 40, height: 40 });
     expect(inGallery().getByText("2 / 5")).toBeOnTheScreen();
+  });
+});
+
+describe("ProductMediaSlider01, the video's caption", () => {
+  /** The square's side: the slider lays out at the window's width. */
+  const side = () => Dimensions.get("window").width;
+
+  test("by default it sits over the playing video's foot, in white", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.videoOpeningOnVideo} />);
+    expect(screen.getByText("Featured live")).toHaveStyle({ position: "absolute", color: "rgba(255,255,255,0.85)" });
+  });
+
+  test("over the video, it takes the PM's colour", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionOwnColor} />);
+    expect(screen.getByText("Featured live")).toHaveStyle({ color: "#FAC3E0" });
+  });
+
+  test("below: on the page under the square, not over the video, and not in white", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowOnVideo} />);
+    const caption = screen.getByText("Featured live");
+    expect(caption).not.toHaveStyle({ position: "absolute" });
+    expect(caption).not.toHaveStyle({ color: "rgba(255,255,255,0.85)" });
+    // The caption is the root's own child, after the square that holds the video.
+    expect(caption.parent).toBe(tileRoot());
+    expect(tileRoot().children[0]).toHaveStyle({ height: side() });
+    expect(tileRoot()).toHaveStyle({ borderBottomWidth: 2 });
+  });
+
+  test("below, on a photo: its line keeps its place, unseen and unread; Play Videos shows it", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowOnPhoto} />);
+    expect(screen.queryByText("Featured live")).not.toBeOnTheScreen();
+    expect(screen.getByText("Featured live", { includeHiddenElements: true })).toHaveStyle({ opacity: 0, color: "#63696B" });
+    await user.press(screen.getByRole("button", { name: "Play Videos" }));
+    expect(screen.getByText("Featured live")).not.toHaveStyle({ opacity: 0 });
+    expect(screen.getByText("Featured live")).toHaveStyle({ color: "#63696B" });
+  });
+
+  test("below, before the players start: the line is already there, so the page doesn't move when they do", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowNotStartedYet} />);
+    expect(screen.queryByText("Featured live")).not.toBeOnTheScreen();
+    expect(screen.getByText("Featured live", { includeHiddenElements: true })).toHaveStyle({ opacity: 0 });
+  });
+
+  test("below, with no video the app can play, or the caption hidden: no line at all", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowWithoutVideo} />);
+    expect(screen.queryByText("Featured live", { includeHiddenElements: true })).not.toBeOnTheScreen();
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowHidden} />);
+    expect(screen.queryByText("Featured live", { includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(player().playing).toBe(true);
+  });
+
+  test("a placement the tile doesn't have keeps it over the video", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badCaptionPlacement} />);
+    expect(screen.getByText("Featured live")).toHaveStyle({ position: "absolute", color: "rgba(255,255,255,0.85)" });
+  });
+});
+
+describe("ProductMediaSlider01, Play Videos and the zoom button", () => {
+  const playVideos = () => screen.getByRole("button", { name: "Play Videos" });
+
+  test("on a photo, Play Videos sits above the zoom button, not on it", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.videoOpeningOnPhoto} />);
+    expect(screen.getByRole("button", { name: "Zoom photo" }).parent).toHaveStyle({ bottom: 12, right: 12 });
+    expect(playVideos()).toHaveStyle({ bottom: 70, right: 12 });
+  });
+
+  test("without the zoom button, Play Videos keeps the corner", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.zoomButtonHidden} />);
+    expect(playVideos()).toHaveStyle({ bottom: 12, right: 12 });
+  });
+});
+
+describe("ProductMediaSlider01, its spacing", () => {
+  test("by default the rule sits right under the photos", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.photos} />);
+    expect(StyleSheet.flatten(tileRoot().props.style).paddingBottom).toBeUndefined();
+    expect(square()).toHaveStyle({ height: Dimensions.get("window").width });
+  });
+
+  test("the PM's room between the photos and the rule, while the photos load too, so nothing moves when they arrive", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.roomUnderPhotos} />);
+    expect(tileRoot()).toHaveStyle({ paddingBottom: 30, borderBottomWidth: 2 });
+    expect(square()).toHaveStyle({ height: Dimensions.get("window").width });
+    expect(screen.getByRole("button", { name: "Zoom photo" }).parent?.parent).toBe(square());
+    await renderTile(<ProductMediaSlider01 {...fixtures.roomUnderLoadingPhotos} />);
+    expect(tileRoot()).toHaveStyle({ paddingBottom: 30, borderBottomWidth: 2 });
+    expect(square()).toHaveStyle({ aspectRatio: 1 });
+  });
+
+  test("below the video, the caption's line takes the PM's spacing", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowOnVideo} />);
+    expect(screen.getByText("Featured live")).toHaveStyle({ paddingTop: 4, paddingRight: 16, paddingBottom: 8, paddingLeft: 16 });
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowOwnSpacing} />);
+    expect(screen.getByText("Featured live")).toHaveStyle({ paddingTop: 0, paddingRight: 16, paddingBottom: 2, paddingLeft: 16 });
+  });
+
+  test("a bad publish keeps the tile's spacing on the sides it got wrong, and takes the good ones", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badSpacing} />);
+    expect(tileRoot()).toHaveStyle({ paddingTop: 6 });
+    expect(tileRoot()).not.toHaveStyle({ marginTop: -4 });
+    expect(screen.getByText("Featured live")).toHaveStyle({ paddingTop: 4, paddingLeft: 16 });
+    expect(player().playing).toBe(true);
   });
 });

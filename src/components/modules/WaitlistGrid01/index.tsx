@@ -98,6 +98,14 @@ export interface WaitlistGrid01Props {
   showRemove?: TBoolean;
   showVariant?: TBoolean;
   showAddedOn?: TBoolean;
+  /**
+   * How each card is laid out. `compact` (the default, the C6 card of 2026-10-08): the title; the price
+   * and the size on one line with the bin; a button only when there's something to do. `band`: the bin
+   * beside the title; the price, the size and the date each on a line of their own; and a 50-point band
+   * across the card's foot that always says what to do or where the size stands: Preauthorize Now and
+   * Add to Cart to tap, In your cart greyed, Waiting for restock or Being auctioned in words.
+   */
+  cardLayout?: TEnum<"compact" | "band">;
   columns?: TEnum<"1" | "2">;
   imageAspectRatio?: TEnum<"4:5" | "1:1" | "3:4" | "2:3">;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
@@ -129,6 +137,12 @@ export interface WaitlistGrid01Props {
   plainFlagColor?: TColor;
   plainFlagTextColor?: TColor;
   starColor?: TColor;
+  /**
+   * A colour inside the star's outline on a product that isn't a favourite yet, so the photo doesn't
+   * show through it: the favourite icon's filled shape, drawn under the outline. Empty (the default):
+   * no fill.
+   */
+  favoriteFillColor?: TColor;
   /** The star on a favourite. An Ionicons name; a name Ionicons doesn't have draws the default. */
   favoriteSavedIcon?: TText;
   /** The star on a product that isn't a favourite yet. An Ionicons name; a name Ionicons doesn't have draws the default. */
@@ -313,6 +327,8 @@ function cellPadding(column: number, columnCount: number, left: number, right: n
 }
 
 interface CardOptions {
+  /** `compact`, or `band`: see `cardLayout`. */
+  layout: "compact" | "band";
   aspect: number;
   fit: "cover" | "contain";
   radius: number;
@@ -334,7 +350,9 @@ interface CardOptions {
 
 type CardColors = Record<
   | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "button" | "buttonText" | "inCartButton" | "inCartButtonText"
-  | "readyFlag" | "readyFlagText" | "plainFlag" | "plainFlagText" | "auctionFlag" | "auctionFlagText" | "star" | "remove" | "overlay" | "textOnOverlay",
+  | "readyFlag" | "readyFlagText" | "plainFlag" | "plainFlagText" | "auctionFlag" | "auctionFlagText" | "star" | "remove" | "overlay" | "textOnOverlay"
+  // Inside the star's outline; empty for none.
+  | "favoriteFill",
   string
 >;
 
@@ -350,11 +368,16 @@ interface CardProps {
   onAction: (card: WaitlistCard) => void;
 }
 
-/** The flag's words and look for a card, or none (the PM hid the flags; being auctioned always shows). */
+/**
+ * The flag's words and look for a card, or none (the PM hid the flags). Being auctioned always shows on
+ * a compact card, which has no button to say why; a banded card's band says it.
+ */
 function flagOf(card: WaitlistCard, options: CardOptions, colors: CardColors): { words: string; color: string; textColor: string } | null {
   const { labels } = options;
-  if (card.action === "blocked") return { words: labels.auctionedLabel, color: colors.auctionFlag, textColor: colors.auctionFlagText };
+  const auctionFlag = { words: labels.auctionedLabel, color: colors.auctionFlag, textColor: colors.auctionFlagText };
+  if (card.action === "blocked" && options.layout === "compact") return auctionFlag;
   if (!options.showStatusFlag) return null;
+  if (card.action === "blocked") return auctionFlag;
   if (card.action === "preorder") return { words: labels.preorderFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
   if (card.action === "addToCart") return { words: labels.backInStockFlagLabel, color: colors.readyFlag, textColor: colors.readyFlagText };
   if (card.action === "inCart") return { words: labels.inCartLabel, color: colors.plainFlag, textColor: colors.plainFlagText };
@@ -367,14 +390,51 @@ function flagOf(card: WaitlistCard, options: CardOptions, colors: CardColors): {
  * and the size on one line, with the bin; then a button only when there's something to do: pre-order
  * it, add it now it's back, or a greyed "In your cart". Every control is a sibling of the photo's
  * link, never inside it, so each stays reachable to screen readers.
+ *
+ * The `band` layout (2026-10-14) is the earlier waitlist card: the bin beside the title, a line each for
+ * the price, the size and the date, and a band across the card's foot that always says something.
  */
 const Card = memo(function Card({ card, favorite, options: cardOptions, colors, onPress, onToggleFavorite, onRemove, onAction }: CardProps) {
   const { text, fontScaling } = useTheme();
+  const band = cardOptions.layout === "band";
   const showVariant = cardOptions.showVariant && !!card.variantTitle && card.variantTitle !== DEFAULT_VARIANT_TITLE;
   const label = card.action === "preorder" ? cardOptions.labels.preorderLabel : cardOptions.labels.addToCartLabel;
   const flag = flagOf(card, cardOptions, colors);
   // Inside a border the words keep off it; without one they line up with the photo's edges.
   const inset = cardOptions.border ? 10 : 0;
+  // The button: a band across the card's foot, or a rounded button inside the card's edges.
+  const buttonShape = band ? styles.band : [styles.button, { marginHorizontal: inset, marginBottom: inset }];
+  // The star's fill sits under the outline of a product that isn't a favourite yet; a favourite's icon is filled already.
+  const starFilled = !!colors.favoriteFill && !favorite;
+  const titleLink = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={card.title}
+      onPress={() => onPress(card.item, { playVideo: false })}
+      style={({ pressed }) => [band && styles.titleBesideBin, pressed && styles.pressed]}
+    >
+      <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 14, lineHeight: 19 }, cardOptions.titleTypography)]}>
+        {card.title}
+      </Text>
+    </Pressable>
+  );
+  const bin = cardOptions.showRemove ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={cardOptions.labels.removeLabel.split("{title}").join(card.title)}
+      hitSlop={12}
+      onPress={() => onRemove(card.item)}
+      style={({ pressed }) => pressed && styles.pressedSoft}
+    >
+      <Ionicons name="trash-outline" size={band ? 20 : 18} color={colors.remove} />
+    </Pressable>
+  ) : null;
+  const addedOn =
+    cardOptions.showAddedOn && card.addedOn ? (
+      <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12 })]}>
+        {cardOptions.labels.addedOnLabel.split("{date}").join(card.addedOn)}
+      </Text>
+    ) : null;
   return (
     <View
       style={[
@@ -422,49 +482,50 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
             onPress={() => onToggleFavorite(card.item)}
             style={styles.favorite}
           >
-            <Ionicons name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon} size={22} color={colors.star} />
+            {starFilled ? <Ionicons name={cardOptions.favoriteSavedIcon} size={22} color={colors.favoriteFill} /> : null}
+            <Ionicons
+              name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon}
+              size={22}
+              color={colors.star}
+              style={starFilled ? styles.overFill : undefined}
+            />
           </Pressable>
         ) : null}
       </View>
 
-      <View style={[styles.body, { paddingHorizontal: inset }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={card.title}
-          onPress={() => onPress(card.item, { playVideo: false })}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 14, lineHeight: 19 }, cardOptions.titleTypography)]}>
-            {card.title}
-          </Text>
-        </Pressable>
-        <View style={styles.priceRow}>
-          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.price, { color: colors.price }, text("body", { size: 14, weight: "600" }, cardOptions.priceTypography)]}>
+      {band ? (
+        <View style={[styles.body, styles.bandBody]}>
+          <View style={styles.titleRow}>
+            {titleLink}
+            {bin}
+          </View>
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.price }, text("body", { size: 14, weight: "600" }, cardOptions.priceTypography)]}>
             {card.price}
-            {showVariant ? (
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
-                {` · ${card.variantTitle}`}
-              </Text>
-            ) : null}
           </Text>
-          {cardOptions.showRemove ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={cardOptions.labels.removeLabel.split("{title}").join(card.title)}
-              hitSlop={12}
-              onPress={() => onRemove(card.item)}
-              style={({ pressed }) => pressed && styles.pressedSoft}
-            >
-              <Ionicons name="trash-outline" size={18} color={colors.remove} />
-            </Pressable>
+          {showVariant ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
+              {card.variantTitle}
+            </Text>
           ) : null}
+          {addedOn}
         </View>
-        {cardOptions.showAddedOn && card.addedOn ? (
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12 })]}>
-            {cardOptions.labels.addedOnLabel.split("{date}").join(card.addedOn)}
-          </Text>
-        ) : null}
-      </View>
+      ) : (
+        <View style={[styles.body, { paddingHorizontal: inset }]}>
+          {titleLink}
+          <View style={styles.priceRow}>
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.price, { color: colors.price }, text("body", { size: 14, weight: "600" }, cardOptions.priceTypography)]}>
+              {card.price}
+              {showVariant ? (
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
+                  {` · ${card.variantTitle}`}
+                </Text>
+              ) : null}
+            </Text>
+            {bin}
+          </View>
+          {addedOn}
+        </View>
+      )}
 
       {card.action === "preorder" || card.action === "addToCart" ? (
         <Pressable
@@ -473,12 +534,7 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
           accessibilityState={{ disabled: card.busy, busy: card.busy }}
           disabled={card.busy}
           onPress={() => onAction(card)}
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: colors.button, marginHorizontal: inset, marginBottom: inset },
-            card.busy && styles.busy,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [buttonShape, { backgroundColor: colors.button }, card.busy && styles.busy, pressed && styles.pressed]}
         >
           {card.busy ? (
             <ActivityIndicator color={colors.buttonText} />
@@ -493,10 +549,17 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
           accessibilityRole="button"
           accessibilityLabel={cardOptions.labels.inCartLabel}
           accessibilityState={{ disabled: true }}
-          style={[styles.button, { backgroundColor: colors.inCartButton, marginHorizontal: inset, marginBottom: inset }]}
+          style={[buttonShape, { backgroundColor: colors.inCartButton }]}
         >
           <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.inCartButtonText }, text("body", { size: 13.5 })]}>
             {cardOptions.labels.inCartLabel}
+          </Text>
+        </View>
+      ) : band ? (
+        // Words, not a button: the band always says where the size stands.
+        <View style={[styles.band, { backgroundColor: colors.inCartButton }]}>
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.inCartButtonText }, text("body", { size: 13.5 })]}>
+            {card.action === "blocked" ? cardOptions.labels.auctionedLabel : cardOptions.labels.waitingLabel}
           </Text>
         </View>
       ) : null}
@@ -541,6 +604,7 @@ export default function WaitlistGrid01({
   showVariant = true,
   // The C6 card (2026-10-08) is the Favorites card: square photo, no border, no date unless asked.
   showAddedOn = false,
+  cardLayout = "compact",
   columns = "2",
   imageAspectRatio = "1:1",
   imageFit = "cover",
@@ -560,6 +624,7 @@ export default function WaitlistGrid01({
   plainFlagColor = "colors.background",
   plainFlagTextColor = "colors.muted",
   starColor = "colors.primary",
+  favoriteFillColor,
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   removeColor = "colors.muted",
@@ -612,9 +677,11 @@ export default function WaitlistGrid01({
       remove: getThemeValue(removeColor),
       overlay: getThemeValue("colors.overlay"),
       textOnOverlay: getThemeValue("colors.onPrimary"),
+      // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
+      favoriteFill: typeof favoriteFillColor === "string" && favoriteFillColor.trim() !== "" ? getThemeValue(favoriteFillColor) : "",
     }),
     [getThemeValue, cardColor, titleColor, priceColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
-      readyFlagColor, readyFlagTextColor, plainFlagColor, plainFlagTextColor, starColor, removeColor],
+      readyFlagColor, readyFlagTextColor, plainFlagColor, plainFlagTextColor, starColor, removeColor, favoriteFillColor],
   );
   const columnCount = columns === "1" ? 1 : 2;
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -636,6 +703,8 @@ export default function WaitlistGrid01({
   const gapBetweenCards = clamp(gap, 4, 16, 8);
   const options = useMemo<CardOptions>(
     () => ({
+      // Anything but "band" (a bad publish included) is the compact card.
+      layout: cardLayout === "band" ? "band" : "compact",
       aspect: ASPECT[imageAspectRatio] ?? ASPECT["1:1"],
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
@@ -674,7 +743,7 @@ export default function WaitlistGrid01({
       titleTypography,
       priceTypography,
     }),
-    [imageAspectRatio, imageFit, cardRadius, showCardBorder, showFavorites, showVideoBadge, showStatusFlag, showRemove, showVariant, showAddedOn,
+    [cardLayout, imageAspectRatio, imageFit, cardRadius, showCardBorder, showFavorites, showVideoBadge, showStatusFlag, showRemove, showVariant, showAddedOn,
       favoriteSavedIcon, favoriteNotSavedIcon, addedOnLabel, preorderLabel, addToCartLabel, waitingLabel, inCartLabel, auctionedLabel,
       preorderFlagLabel, backInStockFlagLabel, removeLabel, playVideoLabel, addFavoriteLabel, removeFavoriteLabel,
       errorLabel, retryLabel, loadingLabel, titleTypography, priceTypography],
@@ -831,11 +900,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   favorite: { position: "absolute", right: 7, top: 7 },
+  // The star's outline, over its fill.
+  overFill: { position: "absolute", top: 0, left: 0 },
   // Grows so every button in a row sits at the same height.
   body: { flex: 1, gap: 3, paddingTop: 8 },
+  // The banded card's words, inside its edges whether it has a border or not.
+  bandBody: { gap: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 14 },
+  titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  titleBesideBin: { flex: 1 },
   priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   price: { flexShrink: 1 },
   button: { height: 36, borderRadius: 18, marginTop: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  // Across the card's foot, edge to edge; the card's corners round it.
+  band: { height: 50, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
   center: { textAlign: "center" },
   state: { padding: 32, alignItems: "center" },
   retry: { marginTop: 12, borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },

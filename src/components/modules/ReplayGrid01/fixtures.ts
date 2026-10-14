@@ -57,7 +57,33 @@ export const replays = {
   }),
 } satisfies Record<string, Replay>;
 
+/** Shows published at set local times, for the date format: an afternoon, a morning, just past midnight. */
+export const datedReplays = {
+  afternoon: replay({
+    id: "replay-301",
+    title: "Wednesday Live Show",
+    thumbnailUrl: "https://cdn.example.com/replays/wednesday.jpg",
+    viewCount: 40,
+    publishedAt: new Date(2026, 8, 23, 15, 44).toISOString(),
+  }),
+  morning: replay({
+    id: "replay-302",
+    title: "New Year Restock",
+    thumbnailUrl: "https://cdn.example.com/replays/new-year.jpg",
+    viewCount: 12,
+    publishedAt: new Date(2026, 0, 5, 9, 7).toISOString(),
+  }),
+  pastMidnight: replay({
+    id: "replay-303",
+    title: "Late Night Drop",
+    thumbnailUrl: null,
+    viewCount: 3,
+    publishedAt: new Date(2026, 11, 31, 0, 30).toISOString(),
+  }),
+} satisfies Record<string, Replay>;
+
 const someReplays = [replays.sweaters, replays.holiday, replays.jewelry, replays.firstLook];
+const datedShows = [datedReplays.afternoon, datedReplays.morning, datedReplays.pastMidnight];
 
 /** A long page: enough rows to scroll towards the end. */
 const manyReplays: Replay[] = Array.from({ length: 40 }, (_, index) =>
@@ -116,6 +142,27 @@ export const fixtures = {
     viewsPillColor: "#000000",
     viewsTextColor: "#FFF8E1",
   },
+  // The date instead of how long ago, with the default words, the PM's, and words that can't be used.
+  dates: { replays: datedShows, timeFormat: "date" },
+  datesWithoutViews: { replays: datedShows, timeFormat: "date", showViews: false },
+  datesRelabelled: {
+    replays: [datedReplays.afternoon, datedReplays.morning],
+    timeFormat: "date",
+    monthNames: "janv févr mars avr mai juin juil août sept oct nov déc",
+    amLabel: "AM",
+    pmLabel: "PM",
+  },
+  datesWordsCleared: {
+    replays: [datedReplays.afternoon, datedReplays.morning],
+    timeFormat: "date",
+    monthNames: "Jan Feb",
+    amLabel: "",
+    pmLabel: 3 as unknown as string,
+  },
+  datesHidden: { replays: datedShows, timeFormat: "date", showTime: false },
+  // A recording without a date, and one whose date can't be read: no time.
+  datesMissing: { replays: [replays.boots, { ...replays.sweaters, publishedAt: "not a date" }], timeFormat: "date" },
+
   // What a bad publish could send: words where numbers go, numbers out of range, a broken spacing.
   badLiveLayerValues: {
     replays: someReplays,

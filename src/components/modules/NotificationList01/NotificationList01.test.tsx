@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { AccessibilityInfo, StyleSheet, type RefreshControlProps } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures, notifications } from "./fixtures";
+import { fixtures, notifications, sentOverDays } from "./fixtures";
 import NotificationList01 from "./index";
 
 /** What a screen reader says for each row of the default list: title, text and how long ago. */
@@ -330,5 +330,131 @@ describe("NotificationList01, left on screen", () => {
     await renderTile(<NotificationList01 {...fixtures.hidden} />);
     await renderTile(<NotificationList01 {...fixtures.error} />);
     expect(minuteTimerCalls(setIntervalSpy.mock.calls)).toHaveLength(0);
+  });
+});
+
+describe("NotificationList01, by day", () => {
+  /** The day headings and the notifications' titles, in the order drawn. */
+  const headingsAndTitles = (titles: string[]) =>
+    allOfType("Text")
+      .map((element) => element.props.children)
+      .filter((words): words is string => typeof words === "string" && (["Today", "Yesterday", "Past"].includes(words) || titles.includes(words)));
+  const TITLES = Object.values(sentOverDays).map((notification) => notification.title as string);
+  const rowTitled = (title: string) => screen.getByText(title).parent?.parent as HostElement;
+
+  test("puts each notification under its day: Today, Yesterday, Past, by the phone's calendar", async () => {
+    await renderTile(<NotificationList01 {...fixtures.byDay} />);
+    expect(headingsAndTitles(TITLES)).toEqual([
+      "Today",
+      "New dresses this morning",
+      "Yesterday",
+      "Last night's show",
+      "Sizes are back",
+      "Past",
+      "Weekend sale",
+      "Sent some time",
+    ]);
+    expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["Today", "Yesterday", "Past"]);
+  });
+
+  test("draws the headings in their default look: 18 above, 4 below, 16 at the sides, ink, bold", async () => {
+    await renderTile(<NotificationList01 {...fixtures.byDay} />);
+    expect(screen.getByRole("header", { name: "Yesterday" })).toHaveStyle({
+      paddingTop: 18,
+      paddingRight: 16,
+      paddingBottom: 4,
+      paddingLeft: 16,
+      color: THEME.colors.text.light,
+      fontSize: 15,
+      fontWeight: "700",
+    });
+  });
+
+  test("a hairline runs between the rows of a day, but not under a day's last row", async () => {
+    await renderTile(<NotificationList01 {...fixtures.byDay} />);
+    expect(rowTitled("Last night's show")).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth });
+    expect(rowTitled("New dresses this morning")).toHaveStyle({ borderBottomWidth: 0 });
+    expect(rowTitled("Sizes are back")).toHaveStyle({ borderBottomWidth: 0 });
+    expect(rowTitled("Weekend sale")).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth });
+    expect(rowTitled("Sent some time")).toHaveStyle({ borderBottomWidth: 0 });
+  });
+
+  test("rows still open, and keep their times and names, under the headings", async () => {
+    const onOpen = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<NotificationList01 {...fixtures.byDay} onOpen={onOpen} />);
+    const morning = screen.getAllByRole("button")[0];
+    expect(morning.props.accessibilityLabel).toMatch(/^New dresses this morning, Just landed. Tap to shop them., /);
+    await user.press(morning);
+    expect(onOpen).toHaveBeenCalledWith(sentOverDays.thisMorning);
+  });
+
+  test("keeps the headings in order whatever order the notifications come in, and leaves out a day with none", async () => {
+    await renderTile(<NotificationList01 {...fixtures.byDayOutOfOrderNoYesterday} />);
+    expect(headingsAndTitles(TITLES)).toEqual(["Today", "New dresses this morning", "Past", "Weekend sale", "Sent some time"]);
+    expect(screen.queryByText("Yesterday")).not.toBeOnTheScreen();
+  });
+
+  test("the PM's words, colour, font and spacing replace the headings' defaults", async () => {
+    await renderTile(<NotificationList01 {...fixtures.byDayRelabelled} />);
+    expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["Aujourd'hui", "Hier", "Plus tôt"]);
+    expect(screen.getByRole("header", { name: "Hier" })).toHaveStyle({
+      color: "#5D4037",
+      fontSize: 18,
+      fontWeight: "600",
+      paddingTop: 24,
+      paddingLeft: 20,
+      paddingBottom: 4,
+    });
+  });
+
+  test("cleared or bad heading words fall back to the defaults, and a bad spacing side keeps its own", async () => {
+    await renderTile(<NotificationList01 {...fixtures.byDayWordsCleared} />);
+    expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["Today", "Yesterday", "Past"]);
+    expect(screen.getByRole("header", { name: "Today" })).toHaveStyle({ paddingTop: 18, paddingLeft: 16, marginTop: 6 });
+  });
+
+  test("off by default, and on a bad publish: one list with no headings", async () => {
+    await renderTile(<NotificationList01 {...fixtures.sent} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    await renderTile(<NotificationList01 {...fixtures.byDayNotABoolean} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(rowTitled("New dresses this morning")).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth });
+  });
+});
+
+describe("NotificationList01, image placeholder", () => {
+  test("a notification without an image gets a box with an image icon, the image's size and corners", async () => {
+    await renderTile(<NotificationList01 {...fixtures.withPlaceholder} />);
+    // The box where the image would be: first in the row, before the words.
+    const box = insideSeparator(DISCOUNT_CODE).children[0] as HostElement;
+    expect(box).toHaveStyle({ width: 56, height: 56, borderRadius: 8, backgroundColor: THEME.colors.surface.light });
+    const icon = allOfType("View", box).find((element) => element.props.testID === "icon:image-outline");
+    expect(icon).toHaveProp("size", 28);
+    expect(icon).toHaveProp("color", THEME.colors.muted.light);
+    // A notification with an image keeps it, with no icon.
+    expect(imageIn(LIVE_SHOW)).toBeDefined();
+    expect(screen.getAllByTestId("icon:image-outline")).toHaveLength(1);
+  });
+
+  test("off by default: no box where there's no image", async () => {
+    await renderTile(<NotificationList01 {...fixtures.sent} />);
+    expect(screen.queryByTestId("icon:image-outline")).not.toBeOnTheScreen();
+  });
+
+  test("the PM's icon and colour, at the image's size and corners", async () => {
+    await renderTile(<NotificationList01 {...fixtures.placeholderRestyled} />);
+    const icon = screen.getByTestId("icon:pricetag-outline");
+    expect(icon).toHaveProp("size", 36);
+    expect(icon).toHaveProp("color", "#A94D62");
+    expect(icon.parent).toHaveStyle({ width: 72, height: 72, borderRadius: 36 });
+  });
+
+  test("an icon Ionicons doesn't have draws the default; with images hidden there's no box either", async () => {
+    await renderTile(<NotificationList01 {...fixtures.placeholderUnknownIcon} />);
+    expect(screen.getByTestId("icon:image-outline")).toBeOnTheScreen();
+    await renderTile(<NotificationList01 {...fixtures.placeholderWithoutImages} />);
+    expect(screen.queryByTestId("icon:image-outline")).not.toBeOnTheScreen();
+    expect(allOfType("Image")).toHaveLength(0);
   });
 });

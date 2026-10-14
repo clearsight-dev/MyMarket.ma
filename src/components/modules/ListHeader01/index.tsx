@@ -1,4 +1,4 @@
-import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -24,11 +24,13 @@ export interface ListHeader01Props {
   /** Default: "colors.muted". */
   subtitleColor?: TColor;
   subtitleTypography?: TTypography;
+  /** Space between the title and the line under it, 0–16 (default 4). */
+  subtitleGap?: TNumber;
   /** Padding and margin. Default: 10.5 above and below, 14 at the sides. */
   spacing?: TSpacing;
 }
 
-const DEFAULTS = { title: "", countLabel: "{count}", subtitle: "" };
+const DEFAULTS = { title: "", countLabel: "{count}", subtitle: "", subtitleGap: 4 };
 
 const SPACING: TSpacing = { paddingTop: 10.5, paddingRight: 14, paddingBottom: 10.5, paddingLeft: 14 };
 
@@ -51,6 +53,11 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
 /**
  * A list's name and, on the right, how many items it holds: "Favorites · 3 saved". An optional line
  * under the name says what the list is.
@@ -68,6 +75,7 @@ export default function ListHeader01({
   countTypography,
   subtitleColor = "colors.muted",
   subtitleTypography,
+  subtitleGap = DEFAULTS.subtitleGap,
   spacing,
 }: ListHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -77,7 +85,8 @@ export default function ListHeader01({
   if (!visible || (!title && !counted && !subtitleShown)) return null;
 
   return (
-    <View style={[styles.heading, spacingStyle(spacing, SPACING)]}>
+    // The line under the title sits close to it: one heading, two lines.
+    <View style={[{ gap: clamp(subtitleGap, 0, 16, DEFAULTS.subtitleGap) }, spacingStyle(spacing, SPACING)]}>
       {title || counted ? (
         <View style={styles.row}>
           <Text
@@ -102,8 +111,6 @@ export default function ListHeader01({
 }
 
 const styles = StyleSheet.create({
-  // The line under the title sits close to it: one heading, two lines.
-  heading: { gap: 4 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   title: { flex: 1 },
 });

@@ -392,6 +392,94 @@ describe("WaitlistGrid01", () => {
   });
 });
 
+// The earlier waitlist card, as a layout (2026-10-14): `cardLayout: "band"`.
+describe("WaitlistGrid01, the banded card", () => {
+  /** The stars drawn in a colour: a fill is the favourite icon's shape in the fill colour. */
+  const starsIn = (color: string) => screen.queryAllByTestId("icon:star").filter((icon) => icon.props.color === color);
+
+  test("the bin beside the title, then the price, the size and the date each on a line of their own", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} />);
+    expect(screen.getByText("$68.00")).toBeOnTheScreen();
+    expect(screen.getByText("Burgundy / M")).toBeOnTheScreen();
+    expect(screen.getByText("Added on Sep 28, 2026")).toBeOnTheScreen();
+    expect(screen.queryByText(/ · /)).not.toBeOnTheScreen();
+    const bin = screen.getByRole("button", { name: "Remove Velvet Holiday Dress from waitlist" });
+    expect(bin.parent).toContainElement(screen.getByRole("button", { name: "Velvet Holiday Dress" }));
+    for (const icon of screen.getAllByTestId("icon:trash-outline")) expect(icon).toHaveProp("color", colors.destructive.light);
+  });
+
+  test("a 50-point band across every card's foot: Preauthorize Now and Add to Cart to tap, the rest in words", async () => {
+    const onPreorder = jest.fn();
+    const onAddToCart = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} onPreorder={onPreorder} onAddToCart={onAddToCart} />);
+    const preorder = screen.getByRole("button", { name: "Preauthorize Now" });
+    expect(preorder).toHaveStyle({ height: 50, backgroundColor: colors.primary.light });
+    expect(preorder).not.toHaveStyle({ borderRadius: 18 });
+    await user.press(preorder);
+    expect(onPreorder).toHaveBeenCalledWith(items.preorder);
+    await user.press(screen.getByRole("button", { name: "Add to Cart" }));
+    expect(onAddToCart).toHaveBeenCalledWith(items.backInStock);
+    const inCart = screen.getByRole("button", { name: "In your cart" });
+    expect(inCart).toBeDisabled();
+    expect(inCart).toHaveStyle({ height: 50, backgroundColor: colors.surface.light });
+    // A size still waiting, and one being auctioned: the band says so, with nothing to tap.
+    for (const words of ["Waiting for restock", "Being auctioned"]) {
+      expect(screen.getByText(words).parent).toHaveStyle({ height: 50, backgroundColor: colors.surface.light });
+      expect(screen.queryByRole("button", { name: words })).not.toBeOnTheScreen();
+    }
+  });
+
+  test("no flags when the PM hides them, Being auctioned included: the band says where each size stands", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} />);
+    for (const flag of ["Pre-order", "Back in stock"]) expect(screen.queryByText(flag)).not.toBeOnTheScreen();
+    expect(screen.getAllByText("In your cart")).toHaveLength(1);
+    expect(screen.getAllByText("Waiting for restock")).toHaveLength(1);
+    expect(screen.getAllByText("Being auctioned")).toHaveLength(1);
+    await renderTile(<WaitlistGrid01 {...fixtures.bandedWithFlags} />);
+    expect(screen.getAllByText("Being auctioned")).toHaveLength(2);
+    expect(screen.getAllByText("Waiting for restock")).toHaveLength(2);
+  });
+
+  test("framed: a 1-point border, corners of 16, a 4:5 photo, and a fill under the star's outline", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} />);
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderWidth: 1, borderRadius: 16, borderColor: colors.border.light });
+    expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveStyle({ aspectRatio: 4 / 5 });
+    const fill = colors.background.light;
+    const notFavorites = screen.getAllByRole("button", { name: "Add to favorites" });
+    expect(notFavorites).toHaveLength(4);
+    expect(starsIn(fill)).toHaveLength(4);
+    notFavorites.forEach((star, index) => {
+      expect(star).toContainElement(starsIn(fill)[index]);
+      expect(star).toContainElement(screen.getAllByTestId("icon:star-outline")[index]);
+    });
+    // The favourite's own icon is filled already: one star, in the star's colour.
+    expect(starsIn(colors.primary.light)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toContainElement(starsIn(colors.primary.light)[0]);
+  });
+
+  test("while a cart write is in flight, the band shows a spinner, is busy and takes no tap", async () => {
+    const onPreorder = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<WaitlistGrid01 {...fixtures.bandedBusy} onPreorder={onPreorder} />);
+    expect(spinners()).toHaveLength(1);
+    const band = screen.getByRole("button", { name: "Preauthorize Now" });
+    expect(band).toBeBusy();
+    expect(band).toHaveStyle({ height: 50 });
+    await user.press(band);
+    expect(onPreorder).not.toHaveBeenCalled();
+  });
+
+  test("a layout the grid doesn't know is the compact card, and a fill that isn't a colour is none", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.badLayoutAndFill} />);
+    expect(screen.getByText("$68.00 · Burgundy / M")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toHaveStyle({ height: 36, borderRadius: 18 });
+    // The compact card's flag, not a band.
+    expect(screen.getByText("Waiting for restock").parent).not.toHaveStyle({ height: 50 });
+    expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
+  });
+});
+
 describe("WaitlistGrid01, the Success! sheet", () => {
   /** The row of the line just added: its photo first, then its title and price. */
   const addedLine = () => screen.getByText("Linen Shirt Dress").parent?.parent;

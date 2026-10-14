@@ -1,4 +1,5 @@
 import type { Money } from "@tiledev/sdk-shopify";
+import type { TSpacing } from "@tiledev/types";
 import type { ProductPageBottomBar01Props } from "./index";
 
 /** sdk-shopify's money, as `useProductPage().selection.price` hands it over. */
@@ -79,6 +80,62 @@ export const fixtures = {
   noPriceDividerTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, showPriceDivider: false },
   // A bad publish: words where the switch takes true or false.
   badPriceDivider: { ...chosen, mode: "buy", showPriceDivider: "no" as unknown as boolean },
+
+  // An outlined bar (the tile's own colours: page-coloured fill, accent border and words) with smaller
+  // icons and a compact price row: no line, less room above and below the price.
+  outlinedCompact: {
+    ...chosen,
+    mode: "buy",
+    buttonIconSize: 18,
+    showPriceDivider: false,
+    priceRowSpacing: { paddingTop: 14, paddingBottom: 12 },
+  },
+  outlinedCompactTwoButtons: {
+    ...chosen,
+    layout: "twoButtons",
+    mode: "buy",
+    inCartCount: 2,
+    buttonIconSize: 18,
+    showPriceDivider: false,
+    priceRowSpacing: { paddingTop: 14, paddingBottom: 12 },
+  },
+  outlinedCompactOutOfStock: { ...chosen, layout: "twoButtons", mode: "soldOut", buttonIconSize: 18 },
+  // What a bad publish could send for them: words and a size past the slider's ends, text and negatives in the spacing.
+  badIconSizeAndSpacing: {
+    ...chosen,
+    mode: "buy",
+    buttonIconSize: "big" as unknown as number,
+    priceRowSpacing: { paddingTop: "abc", paddingLeft: -4, paddingBottom: "8" } as unknown as TSpacing,
+  },
+  iconTooBig: { ...chosen, mode: "buy", buttonIconSize: 99 },
+
+  // View Cart filled while Add to Cart stays outlined: two buttons once the cart holds the size, and one
+  // button when it holds every unit.
+  filledViewCartTwoButtons: {
+    ...chosen,
+    layout: "twoButtons",
+    mode: "buy",
+    inCartCount: 2,
+    viewCartButtonColor: "#111111",
+    viewCartTextColor: "#FFFFFF",
+  },
+  filledViewCartAllInCart: { ...chosen, mode: "allInCart", inCartCount: 1, viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF", viewCartBorderColor: "#444444" },
+  // ...and the waitlist button beside it keeps the bar's own look.
+  filledViewCartOutOfStock: { ...chosen, layout: "twoButtons", mode: "soldOut", viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF" },
+  // The line along the bar's top, and the room under the buttons.
+  hairlineTop: { ...chosen, mode: "buy", topBorderWidth: "hairline" },
+  noTopLine: { ...chosen, mode: "buy", topBorderWidth: "0" },
+  compactBottom: { ...chosen, mode: "buy", spacing: { paddingBottom: 12, paddingTop: 4 }, bottomInset: 0 },
+  compactBottomOnAPhoneWithAHomeBar: { ...chosen, mode: "buy", spacing: { paddingBottom: 12 }, bottomInset: 34 },
+  // What a bad publish could send: a line width the tile doesn't have, text and negatives in the spacing.
+  badTopLineAndSpacing: {
+    ...chosen,
+    mode: "buy",
+    topBorderWidth: "thick" as "1",
+    bottomInset: 0,
+    spacing: { paddingBottom: "abc", paddingTop: -3 } as unknown as TSpacing,
+  },
+  iconTooSmall: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, buttonIconSize: 2 },
 
   // What a bad publish could send: words and out-of-range numbers in the numeric fields.
   badLiveLayerValues: {

@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { SentNotification } from "@tiledev/sdk-tile-notification";
@@ -51,8 +52,27 @@ export interface NotificationList01Props {
   oneDayAgoLabel?: TText;
   /** `{count}` becomes how many days. */
   daysAgoLabel?: TText;
+  /** The day headings (with `groupByDay`). */
+  todayLabel?: TText;
+  yesterdayLabel?: TText;
+  /** Over everything sent before yesterday, and anything whose date can't be read. */
+  pastLabel?: TText;
 
   showImages?: TBoolean;
+  /**
+   * The rows under day headings: Today, Yesterday and Past, by the day each was sent on the phone's
+   * calendar. Default: off, one list.
+   */
+  groupByDay?: TBoolean;
+  /**
+   * A notification without an image keeps the image's place: a box with an icon, so every title starts
+   * on the same line. Default: off, no box.
+   */
+  showImagePlaceholder?: TBoolean;
+  /** The placeholder's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the default. */
+  placeholderIcon?: TText;
+  /** Default: "colors.muted". */
+  placeholderIconColor?: TColor;
   /** The thin line between rows. */
   showSeparators?: TBoolean;
   /** Lines of a notification's text before it's cut short, 1–6. */
@@ -71,6 +91,12 @@ export interface NotificationList01Props {
   accentColor?: TColor;
   /** Padding and margin of each row. Default: 12 above and below, 16 at the sides; the separator runs between the side paddings. */
   spacing?: TSpacing;
+  /** Default: "colors.text". */
+  dayHeadingColor?: TColor;
+  /** Over the default: heading, size 15, bold. */
+  dayHeadingTypography?: TTypography;
+  /** Padding and margin of each day heading. Default: 18 above, 4 below, 16 at the sides. */
+  dayHeadingSpacing?: TSpacing;
 }
 
 const DEFAULTS = {
@@ -84,6 +110,10 @@ const DEFAULTS = {
   hoursAgoLabel: "{count} hours ago",
   oneDayAgoLabel: "1 day ago",
   daysAgoLabel: "{count} days ago",
+  todayLabel: "Today",
+  yesterdayLabel: "Yesterday",
+  pastLabel: "Past",
+  placeholderIcon: "image-outline",
 };
 
 const MINUTE_MS = 60_000;
@@ -92,6 +122,7 @@ const SPACE_UNDER_LIST = 16;
 /** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
 const MAX_BOTTOM_INSET = 200;
 const SPACING: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 };
+const DAY_HEADING_SPACING: TSpacing = { paddingTop: 18, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -141,6 +172,38 @@ function timeAgo(sentAt: unknown, nowMs: number, labels: TimeAgoLabels): string 
   return days === 1 ? labels.oneDayAgoLabel : withCount(labels.daysAgoLabel, days);
 }
 
+type Day = "today" | "yesterday" | "past";
+/** The day headings, in the order they're drawn. */
+const DAYS: Day[] = ["today", "yesterday", "past"];
+
+/**
+ * The day heading a notification goes under, by the phone's calendar rather than 24-hour windows: at
+ * 00:30, one sent at 23:00 is Yesterday's. A date that can't be read goes under Past; one ahead of now
+ * (the phone's clock behind the store's) under Today.
+ */
+function dayOf(sentAt: unknown, now: Date): Day {
+  const sentMs = typeof sentAt === "string" ? Date.parse(sentAt) : Number.NaN;
+  if (!Number.isFinite(sentMs)) return "past";
+  // Counted in calendar days, not 24 hours back: a day is 23 or 25 hours when the clocks change.
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+  if (sentMs >= startOfToday) return "today";
+  return sentMs >= startOfYesterday ? "yesterday" : "past";
+}
+
+/** What the list draws: a day heading, or a notification's row. */
+type ListItem = { kind: "day"; day: Day } | { kind: "row"; notification: SentNotification };
+
+/** The rows in the order given, or each under its day's heading; a day with nothing sent has no heading. */
+function listItems(rows: SentNotification[], groupByDay: boolean, now: Date): ListItem[] {
+  if (!groupByDay) return rows.map((notification) => ({ kind: "row", notification }));
+  return DAYS.flatMap((day): ListItem[] => {
+    const sentThatDay = rows.filter((notification) => dayOf(notification.sentAt, now) === day);
+    if (sentThatDay.length === 0) return [];
+    return [{ kind: "day", day }, ...sentThatDay.map((notification): ListItem => ({ kind: "row", notification }))];
+  });
+}
+
 /** Words the SDK sent, or nothing for a value that isn't words. */
 const wordsOrNothing = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -161,6 +224,8 @@ function drawableNotifications(notifications: TList<SentNotification> | null | u
 
 interface RowLook {
   showImages: boolean;
+  /** The box drawn in place of a missing image; null: none. */
+  placeholder: { icon: keyof typeof Ionicons.glyphMap; color: string } | null;
   bodyLines: number;
   imageSize: number;
   imageRadius: number;
@@ -209,6 +274,15 @@ const Row = memo(function Row({ item, time, opens, showSeparator, look, onPress 
           resizeMode="cover"
           transition={0}
         />
+      ) : look.showImages && look.placeholder ? (
+        <View
+          style={[
+            styles.placeholder,
+            { width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground },
+          ]}
+        >
+          <Ionicons name={look.placeholder.icon} size={Math.round(look.imageSize / 2)} color={look.placeholder.color} />
+        </View>
       ) : null}
       <View style={styles.words}>
         {title ? (
@@ -244,8 +318,9 @@ const Row = memo(function Row({ item, time, opens, showSeparator, look, onPress 
 });
 
 /**
- * The notifications the store has sent, newest first as the screen passes them: a FlashList, the
- * screen's scroller, with its first-load spinner, its error with Retry, and pull-to-refresh. When
+ * The notifications the store has sent, newest first as the screen passes them, in one list or under
+ * day headings (Today, Yesterday, Past): a FlashList, the screen's scroller, with its first-load
+ * spinner, its error with Retry, and pull-to-refresh. When
  * there's nothing to show, the screen hides it (`hidden`) and shows its empty state instead. It takes
  * sdk-tile-notification's `SentNotification`s as they are; the screen says which ones open (`canOpen`)
  * and opens them (2026-10-13, "Way 1").
@@ -271,7 +346,14 @@ export default function NotificationList01({
   hoursAgoLabel,
   oneDayAgoLabel,
   daysAgoLabel,
+  todayLabel,
+  yesterdayLabel,
+  pastLabel,
   showImages = true,
+  groupByDay = false,
+  showImagePlaceholder = false,
+  placeholderIcon = DEFAULTS.placeholderIcon,
+  placeholderIconColor = "colors.muted",
   showSeparators = true,
   bodyLines = 3,
   titleColor = "colors.text",
@@ -284,6 +366,9 @@ export default function NotificationList01({
   separatorColor = "colors.hairline",
   accentColor = "colors.primary",
   spacing,
+  dayHeadingColor = "colors.text",
+  dayHeadingTypography,
+  dayHeadingSpacing,
 }: NotificationList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // A notification with neither a title nor a text has nothing to read, so it isn't drawn.
@@ -310,8 +395,13 @@ export default function NotificationList01({
   // What every row looks like, worked out once: rows draw again only when it changes.
   const look = useMemo<RowLook>(() => {
     const { paddingTop, paddingBottom, ...outerSpacing } = spacingStyle(spacing, SPACING);
+    const iconName = typeof placeholderIcon === "string" && placeholderIcon in Ionicons.glyphMap ? placeholderIcon : DEFAULTS.placeholderIcon;
     return {
       showImages,
+      placeholder:
+        showImagePlaceholder === true
+          ? { icon: iconName as keyof typeof Ionicons.glyphMap, color: getThemeValue(placeholderIconColor) }
+          : null,
       bodyLines: Math.round(clamp(bodyLines, 1, 6, 3)),
       imageSize: Math.round(clamp(imageSize, 40, 96, 56)),
       imageRadius: clamp(imageRadius, 0, 48, 8),
@@ -327,7 +417,8 @@ export default function NotificationList01({
         imageBackground: getThemeValue("colors.surface"),
       },
     };
-  }, [showImages, bodyLines, imageSize, imageRadius, spacing, titleTypography, bodyTypography, getThemeValue, titleColor, bodyColor, timeColor, separatorColor]);
+  }, [showImages, showImagePlaceholder, placeholderIcon, placeholderIconColor, bodyLines, imageSize, imageRadius, spacing, titleTypography,
+    bodyTypography, getThemeValue, titleColor, bodyColor, timeColor, separatorColor]);
 
   // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
   const latestOnOpen = useRef(onOpen);
@@ -356,25 +447,46 @@ export default function NotificationList01({
     oneDayAgoLabel: textOr(oneDayAgoLabel, DEFAULTS.oneDayAgoLabel),
     daysAgoLabel: textOr(daysAgoLabel, DEFAULTS.daysAgoLabel),
   };
-  const lastIndex = shownItems.length - 1;
-  // Separators go between rows, so the last row has none.
-  const renderItem: ListRenderItem<SentNotification> = ({ item, index }) => (
-    <Row
-      item={item}
-      time={timeAgo(item.sentAt, nowMs, timeLabels)}
-      // Only a notification the screen says opens is a button; without `canOpen`, none is.
-      opens={typeof canOpen === "function" && canOpen(item) === true}
-      showSeparator={showSeparators && index < lastIndex}
-      look={look}
-      onPress={open}
-    />
-  );
+  const items = listItems(shownItems, groupByDay === true, new Date(nowMs));
+  const dayWords: Record<Day, string> = {
+    today: textOr(todayLabel, DEFAULTS.todayLabel),
+    yesterday: textOr(yesterdayLabel, DEFAULTS.yesterdayLabel),
+    past: textOr(pastLabel, DEFAULTS.pastLabel),
+  };
+  const dayHeadingStyle = [
+    spacingStyle(dayHeadingSpacing, DAY_HEADING_SPACING),
+    { color: getThemeValue(dayHeadingColor) },
+    text("heading", { size: 15, weight: "700" }, dayHeadingTypography),
+  ];
+  const renderItem: ListRenderItem<ListItem> = ({ item, index }) => {
+    if (item.kind === "day") {
+      return (
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={dayHeadingStyle}>
+          {dayWords[item.day]}
+        </Text>
+      );
+    }
+    const { notification } = item;
+    return (
+      <Row
+        item={notification}
+        time={timeAgo(notification.sentAt, nowMs, timeLabels)}
+        // Only a notification the screen says opens is a button; without `canOpen`, none is.
+        opens={typeof canOpen === "function" && canOpen(notification) === true}
+        // Separators go between rows: none under the last row, or above a day's heading.
+        showSeparator={showSeparators && items[index + 1]?.kind === "row"}
+        look={look}
+        onPress={open}
+      />
+    );
+  };
   const retryWords = textOr(retryLabel, DEFAULTS.retryLabel);
 
   return (
     <FlashList
-      data={shownItems}
-      keyExtractor={(item) => item.id}
+      data={items}
+      keyExtractor={(item) => (item.kind === "day" ? `day-heading-${item.day}` : item.notification.id)}
+      getItemType={(item) => item.kind}
       renderItem={renderItem}
       // A new minute (or new words) draws the rows again.
       extraData={nowMs}
@@ -411,6 +523,7 @@ export default function NotificationList01({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 12 },
+  placeholder: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
   words: { flex: 1, gap: 2 },
   pressed: { opacity: 0.6 },
   centred: { flex: 1, alignItems: "center", justifyContent: "center" },

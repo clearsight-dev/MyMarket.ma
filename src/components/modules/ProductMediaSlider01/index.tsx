@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -28,6 +28,30 @@ const DOT_SIZE = 8;
 const DOT_GAP = 6;
 const PILL_HEIGHT = 32;
 const VISIBLE_DOTS = 7;
+/** The caption's colour over a playing video, unless the PM sets one. */
+const CAPTION_OVER_VIDEO = "rgba(255,255,255,0.85)";
+/** The gallery's own spacing: none, so the line under the photos sits right under them. */
+const NO_SPACING: TSpacing = {};
+const CAPTION_BELOW_SPACING: TSpacing = { paddingTop: 4, paddingRight: 16, paddingBottom: 8, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
 /** The full-screen gallery's photo to zoom into: Shopify never upscales, so this is the original wherever that is smaller. */
 const ZOOM_PIXELS = 2048;
 /** The full-screen gallery's thumbnail bar: up to 80 pt at 3×. */
@@ -80,15 +104,30 @@ export interface ProductMediaSlider01Props {
   bottomInset?: number;
 
   playVideosLabel?: TText;
-  /** Caption over a playing video. */
+  /** Caption of a playing video. */
   videoCaption?: TText;
   showVideoCaption?: TBoolean;
+  /**
+   * Where the caption sits: `overlay` (the default), over the playing video's foot; `below`, on the page
+   * under the square. Below, its line is kept under the gallery whenever the gallery has a video the app
+   * can play, and the words show only while that video does, so the page doesn't move as the shopper swipes.
+   */
+  videoCaptionPlacement?: TEnum<"overlay" | "below">;
+  /** The caption's colour. Default: white at 85% over the video; the muted text colour below it. */
+  videoCaptionColor?: TColor;
+  /** Padding and margin of the caption's line below the video. Default: 4 above, 8 below, 16 at the sides. */
+  videoCaptionSpacing?: TSpacing;
   showDots?: TBoolean;
   showPlayVideosPill?: TBoolean;
   showVideoControls?: TBoolean;
   showZoomButton?: TBoolean;
   /** The 2pt rule under the media, which the page's text sits on. */
   showDivider?: TBoolean;
+  /**
+   * Padding and margin of the gallery. The bottom padding is the room between the photos (and the
+   * caption below them) and the rule under them. Default: none.
+   */
+  spacing?: TSpacing;
 
   imageBackgroundColor?: TColor;
   dividerColor?: TColor;
@@ -403,12 +442,16 @@ export default function ProductMediaSlider01({
   playVideosLabel = DEFAULTS.playVideosLabel,
   videoCaption = DEFAULTS.videoCaption,
   showVideoCaption = true,
+  videoCaptionPlacement = "overlay",
+  videoCaptionColor,
+  videoCaptionSpacing,
   showDots = true,
   showPlayVideosPill = true,
   showVideoControls = true,
   showZoomButton = true,
   imageBackgroundColor,
   showDivider = true,
+  spacing,
   dividerColor,
   videoBackgroundColor,
   activeDotColor,
@@ -437,8 +480,9 @@ export default function ProductMediaSlider01({
   zoomPhotoNumberLabel,
 }: ProductMediaSlider01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  // A border on the slider's own box, below the square the slides fill.
+  // A border on the slider's own box, below the square the slides fill (and the caption and room under it).
   const divider = { borderBottomWidth: showDivider ? 2 : 0, borderBottomColor: getThemeValue(dividerColor ?? "colors.border") };
+  const root = [styles.root, spacingStyle(spacing, NO_SPACING), divider];
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width);
   const opening = Math.min(Math.max(0, Math.round(Number(initialIndex) || 0)), Math.max(0, media.length - 1));
@@ -450,7 +494,7 @@ export default function ProductMediaSlider01({
   // closed), and the page photo drawn blank while a photo is in flight, so it looks lifted off the page.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: MediaFrame | null } | null>(null);
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
-  const rootRef = useRef<View>(null);
+  const squareRef = useRef<View>(null);
   const listRef = useRef<FlatList<ProductMedia>>(null);
   const videoViewRef = useRef<VideoView | null>(null);
   const zoomPhotos = useMemo(() => zoomPhotosOf(media), [media]);
@@ -466,9 +510,9 @@ export default function ProductMediaSlider01({
     for (const photo of zoomPhotos) if (photo.thumbUrl) void Image.prefetch(photo.thumbUrl);
   }, [zoomEnabled, zoomPhotos]);
 
-  // The active slide fills the root, so the root's box is the photo's: measured for the photo to grow out of.
+  // The active slide fills the square, so the square's box is the photo's: measured for the photo to grow out of.
   const openZoom = useCallback((item: ProductMedia) => {
-    const view = rootRef.current;
+    const view = squareRef.current;
     if (!view) {
       setZoomedPhoto({ id: item.id, origin: null });
       return;
@@ -519,6 +563,13 @@ export default function ProductMediaSlider01({
   const active = media[activeIndex];
   const activeIsVideo = !!active && isPlayableVideo(active) && playVideos;
   const activeStill = active && !isVideoItem(active) && active.posterUrl ? active : null;
+  const zoomButtonShown = !activeIsVideo && canZoom && !!activeStill && !!showZoomButton;
+  // The caption under the square: its line is there whenever the gallery has a video the app can play
+  // (before the players start too), so the page under it never moves.
+  const captionBelow = videoCaptionPlacement === "below";
+  const captionLineBelow = captionBelow && !!showVideoCaption && firstPlayableVideoIndex >= 0;
+  const captionColor = getThemeValue(videoCaptionColor ?? (captionBelow ? "colors.muted" : CAPTION_OVER_VIDEO));
+  const captionText = text("body", { size: 15.75, weight: "600" });
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const next = event.nativeEvent.layout.width;
@@ -558,23 +609,25 @@ export default function ProductMediaSlider01({
 
   if (media.length === 0) {
     return (
-      <View onLayout={onLayout} style={[styles.empty, { backgroundColor: colors.lightBackground }, divider]}>
-        {!!placeholderUrl && (
-          // The card's own image: drawn from memory at once, then its request finishes from the cache.
-          <Image
-            source={{ uri: placeholderUrl }}
-            style={{ width, height: width }}
-            resizeMode="cover"
-            placeholder={{ memoryCacheKey: placeholderUrl }}
-            transition={0}
-          />
-        )}
+      <View style={root}>
+        <View onLayout={onLayout} style={[styles.empty, { backgroundColor: colors.lightBackground }]}>
+          {!!placeholderUrl && (
+            // The card's own image: drawn from memory at once, then its request finishes from the cache.
+            <Image
+              source={{ uri: placeholderUrl }}
+              style={{ width, height: width }}
+              resizeMode="cover"
+              placeholder={{ memoryCacheKey: placeholderUrl }}
+              transition={0}
+            />
+          )}
+        </View>
       </View>
     );
   }
 
-  return (
-    <View ref={rootRef} onLayout={onLayout} style={[styles.root, { height: width + divider.borderBottomWidth }, divider]}>
+  const square = (
+    <>
       <FlatList
         // A new gallery remounts on its own opening slide instead of flashing the old index.
         key={`${media.length}:${opening}`}
@@ -626,8 +679,8 @@ export default function ProductMediaSlider01({
         }
       />
 
-      {activeIsVideo && showVideoCaption && (
-        <Text allowFontScaling={fontScaling} pointerEvents="none" style={[styles.caption, text("body", { size: 15.75, weight: "600" })]}>
+      {!captionBelow && activeIsVideo && showVideoCaption && (
+        <Text allowFontScaling={fontScaling} pointerEvents="none" style={[styles.caption, { color: captionColor }, captionText]}>
           {videoCaption}
         </Text>
       )}
@@ -660,14 +713,20 @@ export default function ProductMediaSlider01({
           accessibilityRole="button"
           accessibilityLabel={playVideosLabel}
           onPress={() => goToIndex(firstPlayableVideoIndex)}
-          style={({ pressed }) => [styles.playPill, { backgroundColor: colors.controlButton.background }, pressed && styles.pressedStrong]}
+          style={({ pressed }) => [
+            styles.playPill,
+            // Above the zoom button when it shows, not under it (they shared the corner until 2026-10-14).
+            zoomButtonShown && styles.playPillAboveZoom,
+            { backgroundColor: colors.controlButton.background },
+            pressed && styles.pressedStrong,
+          ]}
         >
           <Text allowFontScaling={fontScaling} style={[{ color: colors.primary }, text("body", { size: 10.5, weight: "600" })]}>{playVideosLabel}</Text>
           <Ionicons name="play" size={11} color={colors.primary} style={styles.playPillIcon} />
         </Pressable>
       )}
 
-      {!activeIsVideo && canZoom && !!activeStill && showZoomButton && (
+      {zoomButtonShown && !!activeStill && (
         <View style={styles.rightControls}>
           <Control name="expand-outline" label={zoomLabel} onPress={() => openZoom(activeStill)} colors={colors.controlButton} />
         </View>
@@ -712,6 +771,26 @@ export default function ProductMediaSlider01({
           photoNumberLabel={zoomPhotoNumberLabel}
         />
       )}
+    </>
+  );
+
+  return (
+    // The square the slides fill, then the caption's line when it sits below, then the PM's room and the rule.
+    <View style={root}>
+      <View ref={squareRef} onLayout={onLayout} style={{ height: width }}>
+        {square}
+      </View>
+      {captionLineBelow && (
+        <Text
+          allowFontScaling={fontScaling}
+          // Kept in its place while a photo shows (see `captionLineBelow`), drawn and read only while the video plays.
+          accessibilityElementsHidden={!activeIsVideo}
+          importantForAccessibility={activeIsVideo ? "auto" : "no-hide-descendants"}
+          style={[spacingStyle(videoCaptionSpacing, CAPTION_BELOW_SPACING), { color: captionColor }, !activeIsVideo && styles.hidden, captionText]}
+        >
+          {videoCaption}
+        </Text>
+      )}
     </View>
   );
 }
@@ -724,7 +803,7 @@ const styles = StyleSheet.create({
   pressedStrong: { opacity: 0.8 },
   control: { alignItems: "center", justifyContent: "center", borderRadius: 9999, borderWidth: StyleSheet.hairlineWidth },
   muteButton: { position: "absolute", bottom: 12, left: 12 },
-  caption: { position: "absolute", bottom: 56, left: 14, color: "rgba(255,255,255,0.85)" },
+  caption: { position: "absolute", bottom: 56, left: 14 },
   dotsWrap: { position: "absolute", bottom: 12, left: 0, right: 0, alignItems: "center" },
   dotsPill: {
     height: PILL_HEIGHT,
@@ -747,6 +826,8 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     paddingHorizontal: 10,
   },
+  // The zoom button's corner (12 from the foot) plus its height and the 10 between controls.
+  playPillAboveZoom: { bottom: 12 + CONTROL_SIZE + 10 },
   playPillIcon: { marginLeft: 4 },
   rightControls: { position: "absolute", bottom: 12, right: 12, flexDirection: "row", alignItems: "center", gap: 10 },
 });

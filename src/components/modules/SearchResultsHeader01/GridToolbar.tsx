@@ -1,12 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, getCurrencyCode, isPriceFilterInput, parsePriceFilterInput, type Filter } from "@tiledev/sdk-shopify";
 import { LinearGradient } from "expo-linear-gradient";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useTheme } from "@/core/providers";
 
 /** Products per row the switch offers. */
 export type GridColumns = "1" | "2" | "3";
+
+/**
+ * How the bar draws its buttons. `pills`: Sort ▾ and Filter ▾ as two rounded buttons. `outlined`: an
+ * outlined Sort button with an icon and its words at the left, and a square outlined Filter button at
+ * the right with only its icon, and a dot while filters are applied.
+ */
+export type GridToolbarLayout = "pills" | "outlined";
 
 /** A filter the shopper applied, as its chip shows it. */
 export interface AppliedFilter {
@@ -70,11 +77,17 @@ export function appliedFiltersOf(filters: Filter[], selected: string[], priceWor
 }
 
 export interface GridToolbarProps {
+  /** Default "pills". */
+  layout?: GridToolbarLayout;
   showSort: boolean;
   showFilter: boolean;
   showLayoutSwitch: boolean;
   showAppliedFilters: boolean;
+  /** The sort button's words, also its name for screen readers unless `sortAccessibilityLabel` is given. */
   sortLabel: string;
+  /** For screen readers: the sort button. Empty or left out: its words. */
+  sortAccessibilityLabel?: string;
+  /** The filter button's words; in the outlined layout, which draws only its icon, its name for screen readers. */
   filterLabel: string;
   /** For screen readers: the filter button with filters applied. `{count}` becomes how many. */
   filterAppliedAccessibilityLabel: string;
@@ -93,8 +106,19 @@ export interface GridToolbarProps {
   removeFilterLabel: string;
   /** The page's own color, which the chip row fades into at its ends. */
   backgroundColor: string;
-  buttonColor: string;
+  /** The buttons' fill: the page shows through when left out in the outlined layout. */
+  buttonColor?: string;
   buttonTextColor: string;
+  /** The outlined layout's button borders. */
+  buttonBorderColor?: string;
+  /**
+   * The buttons' height, 28–52. Default 34 (pills), 36 (outlined). As the PM set it: anything that
+   * isn't a number (a bad publish) keeps the default.
+   */
+  buttonHeight?: unknown;
+  /** The buttons' corner radius, 0–26, as the PM set it. Default: half the height (pills), 6 (outlined). */
+  buttonCornerRadius?: unknown;
+  /** The chips, and the outlined filter button's dot while filters are applied. */
   chipColor: string;
   chipTextColor: string;
   /** The switch's chosen layout. */
@@ -107,7 +131,14 @@ export interface GridToolbarProps {
   /** Words at the bar's right, where the switch goes when it's hidden: the Waitlist's "5 items". */
   note?: string;
   noteColor?: string;
+  /** Drawn at the bar's left, with the buttons beside it at the right: the search results' title. */
+  heading?: ReactNode;
 }
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
 
 /**
  * The page's color, see-through, for the fades' clear end: a hex color with its alpha at 0. Any other
@@ -144,14 +175,17 @@ function LayoutPicture({ count, color }: { count: 1 | 2 | 3; color: string }) {
  * The bar over a product grid (decided 2026-10-08, Head of Engineering, from a recording of another
  * store's app): Sort and Filter as two rounded buttons, the products-per-row switch at the right, and
  * under them a chip for each filter applied, whose ✕ takes it off. The chips run to the screen's edges
- * and fade into the page where there are more to scroll to.
+ * and fade into the page where there are more to scroll to. The outlined layout (2026-10-14) draws the
+ * buttons as outlined boxes instead: Sort with an icon and its words, Filter a square icon.
  */
 export function GridToolbar({
+  layout = "pills",
   showSort,
   showFilter,
   showLayoutSwitch,
   showAppliedFilters,
   sortLabel,
+  sortAccessibilityLabel,
   filterLabel,
   filterAppliedAccessibilityLabel,
   onPressSort,
@@ -168,6 +202,9 @@ export function GridToolbar({
   backgroundColor,
   buttonColor,
   buttonTextColor,
+  buttonBorderColor,
+  buttonHeight,
+  buttonCornerRadius,
   chipColor,
   chipTextColor,
   activeColor,
@@ -176,6 +213,7 @@ export function GridToolbar({
   edgeRight,
   note,
   noteColor,
+  heading,
 }: GridToolbarProps) {
   const { text, fontScaling } = useTheme();
   // Which ends of the chip row have more chips beyond them: those ends fade.
@@ -185,12 +223,26 @@ export function GridToolbar({
   const moreOnLeft = scrolledTo > 1;
   const moreOnRight = contentWidth - rowWidth - scrolledTo > 1;
 
+  const outlined = layout === "outlined";
+  const height = clamp(buttonHeight, 28, 52, outlined ? 36 : 34);
+  const cornerRadius = clamp(buttonCornerRadius, 0, 26, outlined ? 6 : height / 2);
+  const buttonLook = {
+    height,
+    borderRadius: cornerRadius,
+    backgroundColor: buttonColor ?? "transparent",
+    borderColor: buttonBorderColor,
+  };
+  const filterName = appliedFilters.length
+    ? `${filterLabel}, ${filterAppliedAccessibilityLabel.split("{count}").join(String(appliedFilters.length))}`
+    : filterLabel;
+  const sortName = sortAccessibilityLabel || sortLabel;
+
   const button = (label: string, accessibilityLabel: string, onPress?: () => void) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { backgroundColor: buttonColor }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, buttonLook, pressed && styles.pressed]}
     >
       <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonTextColor }, text("body", { size: 14 })]}>
         {label}
@@ -206,45 +258,83 @@ export function GridToolbar({
   ];
   const chips = showAppliedFilters ? appliedFilters : [];
 
+  const noteText = note ? (
+    <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.note, { color: noteColor }, text("body", { size: 13 })]}>
+      {note}
+    </Text>
+  ) : null;
+  const layoutSwitch = showLayoutSwitch ? (
+    <View accessibilityRole="radiogroup" accessibilityLabel={layoutSwitchLabel} style={styles.layouts}>
+      {layouts.map((layoutChoice) => {
+        const chosen = layoutChoice.value === columns;
+        return (
+          <Pressable
+            key={layoutChoice.value}
+            accessibilityRole="radio"
+            accessibilityLabel={layoutChoice.label}
+            accessibilityState={{ selected: chosen }}
+            hitSlop={4}
+            onPress={() => onChangeColumns?.(layoutChoice.value)}
+            style={({ pressed }) => [styles.layout, pressed && styles.pressed]}
+          >
+            <LayoutPicture count={layoutChoice.count} color={chosen ? activeColor : inactiveColor} />
+          </Pressable>
+        );
+      })}
+    </View>
+  ) : null;
+
+  // The outlined layout: Sort at the left, then Filter (and the note and switch, if any) at the right.
+  const outlinedButtons = (
+    <>
+      {showSort ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={sortName}
+          onPress={onPressSort}
+          style={({ pressed }) => [styles.outlinedSort, buttonLook, pressed && styles.pressed]}
+        >
+          <Ionicons name="swap-vertical-outline" size={15} color={buttonTextColor} />
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.outlinedSortLabel, { color: buttonTextColor }, text("body", { size: 14 })]}>
+            {sortLabel}
+          </Text>
+        </Pressable>
+      ) : null}
+      {showFilter || noteText || layoutSwitch ? (
+        <View style={[styles.outlinedEnd, !heading && styles.outlinedEndPushedRight]}>
+          {showFilter ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={filterName}
+              onPress={onPressFilter}
+              style={({ pressed }) => [styles.outlinedFilter, buttonLook, { width: height }, pressed && styles.pressed]}
+            >
+              <Ionicons name="options-outline" size={Math.round(height / 2)} color={buttonTextColor} />
+              {appliedFilters.length ? <View testID="filters-applied-dot" style={[styles.filtersAppliedDot, { backgroundColor: chipColor }]} /> : null}
+            </Pressable>
+          ) : null}
+          {noteText}
+          {layoutSwitch}
+        </View>
+      ) : null}
+    </>
+  );
+
   return (
     <View style={styles.root}>
-      {showSort || showFilter || showLayoutSwitch || note ? (
-        <View style={styles.bar}>
-          {showSort ? button(sortLabel, sortLabel, onPressSort) : null}
-          {showFilter
-            ? button(
-                filterLabel,
-                appliedFilters.length
-                  ? `${filterLabel}, ${filterAppliedAccessibilityLabel.split("{count}").join(String(appliedFilters.length))}`
-                  : filterLabel,
-                onPressFilter,
-              )
-            : null}
-          {note ? (
-            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.note, { color: noteColor }, text("body", { size: 13 })]}>
-              {note}
-            </Text>
-          ) : null}
-          {showLayoutSwitch ? (
-            <View accessibilityRole="radiogroup" accessibilityLabel={layoutSwitchLabel} style={styles.layouts}>
-              {layouts.map((layout) => {
-                const chosen = layout.value === columns;
-                return (
-                  <Pressable
-                    key={layout.value}
-                    accessibilityRole="radio"
-                    accessibilityLabel={layout.label}
-                    accessibilityState={{ selected: chosen }}
-                    hitSlop={4}
-                    onPress={() => onChangeColumns?.(layout.value)}
-                    style={({ pressed }) => [styles.layout, pressed && styles.pressed]}
-                  >
-                    <LayoutPicture count={layout.count} color={chosen ? activeColor : inactiveColor} />
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
+      {heading || showSort || showFilter || showLayoutSwitch || note ? (
+        <View style={[styles.bar, heading ? styles.barBesideHeading : null]}>
+          {heading ? <View style={styles.heading}>{heading}</View> : null}
+          {outlined ? (
+            outlinedButtons
+          ) : (
+            <>
+              {showSort ? button(sortLabel, sortName, onPressSort) : null}
+              {showFilter ? button(filterLabel, filterName, onPressFilter) : null}
+              {noteText}
+              {layoutSwitch}
+            </>
+          )}
         </View>
       ) : null}
 
@@ -306,7 +396,16 @@ export function GridToolbar({
 const styles = StyleSheet.create({
   root: { gap: 12 },
   bar: { flexDirection: "row", alignItems: "center", gap: 8 },
-  button: { flexDirection: "row", alignItems: "center", gap: 10, height: 34, paddingLeft: 16, paddingRight: 12, borderRadius: 17, flexShrink: 1 },
+  // A title that wraps keeps the buttons level with its first line.
+  barBesideHeading: { alignItems: "flex-start" },
+  heading: { flex: 1, paddingRight: 4 },
+  button: { flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 16, paddingRight: 12, flexShrink: 1 },
+  outlinedSort: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, borderWidth: 1, flexShrink: 1 },
+  outlinedSortLabel: { flexShrink: 1 },
+  outlinedEnd: { flexDirection: "row", alignItems: "center", gap: 8 },
+  outlinedEndPushedRight: { marginLeft: "auto" },
+  outlinedFilter: { alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  filtersAppliedDot: { position: "absolute", top: -3, right: -3, width: 8, height: 8, borderRadius: 4 },
   // At the bar's right end.
   note: { marginLeft: "auto", flexShrink: 0 },
   layouts: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 10 },

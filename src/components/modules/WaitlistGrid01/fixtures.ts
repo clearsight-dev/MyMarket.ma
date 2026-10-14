@@ -228,6 +228,26 @@ export const fixtures = {
   // Every card's photo to the image cache (a list kept on the device: the Waitlist).
   prefetching: { ...waitlist, prefetchPhotos: true },
 
+  // The banded card in a frame: the bin beside the title, a line each for the price, the size and the date,
+  // and a band across every card's foot; no flags, as the band says where each size stands.
+  banded: {
+    items: [...cards, items.auctioned],
+    favoriteIds: [items.preorder.variant.product.id],
+    cardLayout: "band",
+    showCardBorder: true,
+    cardRadius: 16,
+    imageAspectRatio: "4:5",
+    showStatusFlag: false,
+    showAddedOn: true,
+    removeColor: "colors.destructive",
+    favoriteFillColor: "colors.background",
+  },
+  // Banded with the flags on: Being auctioned is a flag like the others.
+  bandedWithFlags: { items: [items.auctioned, items.waiting], cardLayout: "band" },
+  bandedBusy: { items: [{ ...items.preorder, busy: true }], cardLayout: "band" },
+  // A layout the grid doesn't know, and a fill that isn't a colour, from a bad publish.
+  badLayoutAndFill: { ...waitlist, cardLayout: "stacked" as "compact", favoriteFillColor: 42 as unknown as string },
+
   // The "Success!" sheet, once a card's add lands: the size just added.
   successSheet: { ...waitlist, ...justAdded },
   successSheetWithoutPhoto: {

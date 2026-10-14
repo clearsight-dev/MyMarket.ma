@@ -110,6 +110,19 @@ export interface ProductGrid01Props {
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
   cardColor?: TColor;
+  /**
+   * Padding round the product name and price, inside the card. Default: 8 at the sides and the bottom,
+   * 10 on top.
+   */
+  textSpacing?: TSpacing;
+  /** Gap between the product name and the price, 0–12. Default: 6. */
+  textGap?: TNumber;
+  /**
+   * A colour inside the star's outline on a product that isn't a favourite yet, so the photo doesn't
+   * show through it: the favourite icon's filled shape, drawn under the outline. Empty (the default):
+   * no fill.
+   */
+  favoriteFillColor?: TColor;
   accentColor?: TColor;
   productTitleColor?: TColor;
   priceColor?: TColor;
@@ -178,6 +191,9 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
 
 const SPACING: TSpacing = { paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
+
+/** Round the product name and price, inside the card. */
+const TEXT_SPACING: TSpacing = { paddingTop: 10, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -260,6 +276,10 @@ interface CardOptions {
   fit: "cover" | "contain";
   radius: number;
   border: boolean;
+  /** Round the name and price: the PM's over the tile's own, side by side. */
+  textSpacing: TSpacing;
+  /** Between the name and the price. */
+  textGap: number;
   titleLines: number;
   showFlag: boolean;
   showFavorites: boolean;
@@ -285,7 +305,9 @@ interface CardOptions {
 
 type CardColors = Record<
   | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
-  | "disabledBorder" | "bar" | "barText" | "otherDots",
+  | "disabledBorder" | "bar" | "barText" | "otherDots"
+  // Inside the star's outline; empty for none.
+  | "favoriteFill",
   string
 >;
 
@@ -336,6 +358,10 @@ const Card = memo(function Card({
     colorChoices.length > 1
       ? circleSize + (shownCircles - 1) * ((circleSize * 2) / 3) + (colorChoices.length > shownCircles ? 20 : 0)
       : 0;
+  const starSize = narrow ? 18 : 22;
+  // The star's fill sits under the outline of a product that isn't a favourite yet; a favourite's icon is filled already.
+  const starFilled = !!colors.favoriteFill && !favorite;
+  const { textSpacing } = cardOptions;
   return (
     <View
       style={[
@@ -388,7 +414,13 @@ const Card = memo(function Card({
             onPress={() => onToggleFavorite(product)}
             style={styles.favorite}
           >
-            <Ionicons name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon} size={narrow ? 18 : 22} color={colors.primary} />
+            {starFilled ? <Ionicons name={cardOptions.favoriteSavedIcon} size={starSize} color={colors.favoriteFill} /> : null}
+            <Ionicons
+              name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon}
+              size={starSize}
+              color={colors.primary}
+              style={starFilled ? styles.overFill : undefined}
+            />
           </Pressable>
         ) : null}
         {/* Across the photo's foot, beside the photo's link, never inside it. */}
@@ -423,7 +455,7 @@ const Card = memo(function Card({
           accessibilityRole="button"
           accessibilityLabel={product.title}
           onPress={() => onPress(product, { playVideo: false })}
-          style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+          style={({ pressed }) => [textSpacing, { gap: cardOptions.textGap }, pressed && styles.pressed]}
         >
           <Text
             allowFontScaling={fontScaling}
@@ -449,7 +481,15 @@ const Card = memo(function Card({
         {/* Over the price line's right end, beside the card's link rather than inside it, so a screen reader
             reads the colours on their own. */}
         {circlesWidth ? (
-          <View style={styles.colors}>
+          <View
+            style={[
+              styles.colors,
+              {
+                right: (textSpacing.paddingRight ?? 0) + (textSpacing.marginRight ?? 0),
+                bottom: (textSpacing.paddingBottom ?? 0) + (textSpacing.marginBottom ?? 0) + 1,
+              },
+            ]}
+          >
             <ColorCircles
               choices={colorChoices}
               maxCircles={cardOptions.maxColorCircles}
@@ -565,6 +605,9 @@ export default function ProductGrid01({
   cardRadius = 0,
   showCardBorder = false,
   cardColor = "colors.background",
+  textSpacing,
+  textGap = 6,
+  favoriteFillColor,
   accentColor = "colors.primary",
   productTitleColor = "colors.text",
   priceColor = "colors.text",
@@ -597,8 +640,10 @@ export default function ProductGrid01({
       bar: getThemeValue(quickAddBarColor),
       barText: getThemeValue(quickAddBarTextColor),
       otherDots: getThemeValue("colors.control"),
+      // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
+      favoriteFill: typeof favoriteFillColor === "string" && favoriteFillColor.trim() !== "" ? getThemeValue(favoriteFillColor) : "",
     }),
-    [getThemeValue, cardColor, productTitleColor, priceColor, accentColor, quickAddBarColor, quickAddBarTextColor],
+    [getThemeValue, cardColor, productTitleColor, priceColor, accentColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor],
   );
   const columnCount = Math.round(clamp(columns, 1, 3, 2));
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -650,6 +695,8 @@ export default function ProductGrid01({
       fit: imageFit === "contain" ? "contain" : "cover",
       radius,
       border: showCardBorder,
+      textSpacing: spacingStyle(textSpacing, TEXT_SPACING),
+      textGap: clamp(textGap, 0, 12, 6),
       titleLines: lines,
       showFlag,
       showFavorites,
@@ -674,7 +721,7 @@ export default function ProductGrid01({
       priceTypography,
     }),
     [columnCount, aspect, photos, photoWidth, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
-      imageFit, radius, showCardBorder, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
+      imageFit, radius, showCardBorder, textSpacing, textGap, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
       playVideoLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, showQuickAdd,
       addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon, productTitleTypography, priceTypography],
   );
@@ -829,14 +876,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   favorite: { position: "absolute", right: 7, top: 7 },
+  // The star's outline, over its fill.
+  overFill: { position: "absolute", top: 0, left: 0 },
   // Across the foot of the photo, the full width of the card.
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   barLabel: { textAlign: "center" },
   barLabelOff: { opacity: 0.6 },
-  body: { paddingHorizontal: 8, paddingTop: 10, paddingBottom: 8, gap: 6 },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, minHeight: 18 },
-  // On the price line's right end (its `paddingRight` keeps the room).
-  colors: { position: "absolute", right: 8, bottom: 9 },
+  // On the price line's right end (its `paddingRight` keeps the room), inside the text's spacing.
+  colors: { position: "absolute" },
   strike: { textDecorationLine: "line-through" },
   // The product page's outlined Add to Cart, card-sized. `marginTop: "auto"` puts it at the card's
   // foot, which the cell stretches to the row's tallest card.

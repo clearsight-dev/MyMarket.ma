@@ -4,18 +4,46 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 /**
+ * How a tab strip is spaced and lined, set where the navigator draws it (src/navigation/index.tsx). Each
+ * option left out keeps the base's look, so an app sets only what its design changes.
+ */
+export interface TabStripLook {
+  /** Room at each side of a tab's label. Default: 12 on a scrolling strip, 0 when the tabs share the width. */
+  tabSidePadding?: number;
+  /** Room above each label. Default: 10. */
+  tabTopPadding?: number;
+  /** Between a label and its underline. Default: 8. */
+  underlineGap?: number;
+  /** How thick the line under the strip is. Default: a hairline, the thinnest line the screen draws. */
+  bottomLineWidth?: number;
+  /** Room before the first tab and after the last. Default: 0. */
+  stripSidePadding?: number;
+}
+
+/** The base's look: what each `TabStripLook` option is when an app leaves it out. */
+const LOOK = {
+  tabSidePadding: 12,
+  equalTabSidePadding: 0,
+  tabTopPadding: 10,
+  underlineGap: 8,
+  bottomLineWidth: StyleSheet.hairlineWidth,
+  stripSidePadding: 0,
+};
+
+/**
  * A top-tab strip: the active label coloured and underlined. Tab labels are each screen's `options.title`
  * in the navigator (code, so changing tabs is an OTA).
  *
  * - **Scrolling** (Home's collections, the default): labels at their own width, the active one kept in
  *   view.
  * - **`equalWidths`** (the Cart's two tabs, decided 2026-10-04, Head of Engineering): the tabs share the
- *   width equally, each label centred, the underline across the whole tab.
+ *   width equally, each label centred, the underline across the whole tab (less any `tabSidePadding`).
  *
  * `activeColor` is the active label's and underline's colour, a theme token or a colour: the brand
  * colour by default; ink on Home's strip, as Amore's (decided 2026-10-05, Head of Engineering).
  * `labelOf` changes a tab's words (the Cart's count, "Cart (2)"); `bordered` off leaves the line under
- * the strip to whatever holds it (the Cart's bar, whose line runs under its back button too).
+ * the strip to whatever holds it (the Cart's bar, whose line runs under its back button too). The
+ * spacing and the line's thickness are `TabStripLook`.
  */
 export function TopTabBar({
   state,
@@ -25,17 +53,27 @@ export function TopTabBar({
   activeColor = "colors.primary",
   labelOf,
   bordered = true,
-}: MaterialTopTabBarProps & {
-  equalWidths?: boolean;
-  activeColor?: string;
-  labelOf?: (routeName: string, title: string) => string;
-  bordered?: boolean;
-}) {
+  tabSidePadding,
+  tabTopPadding = LOOK.tabTopPadding,
+  underlineGap = LOOK.underlineGap,
+  bottomLineWidth = LOOK.bottomLineWidth,
+  stripSidePadding = LOOK.stripSidePadding,
+}: MaterialTopTabBarProps &
+  TabStripLook & {
+    equalWidths?: boolean;
+    activeColor?: string;
+    labelOf?: (routeName: string, title: string) => string;
+    bordered?: boolean;
+  }) {
   const { theme, font, fontScaling, getThemeValue } = useTheme();
   const active = getThemeValue(activeColor);
   const scroll = useRef<ScrollView>(null);
   const offsets = useRef<Record<string, number>>({});
   const activeKey = state.routes[state.index]?.key;
+  const tabSpacing = {
+    paddingHorizontal: tabSidePadding ?? (equalWidths ? LOOK.equalTabSidePadding : LOOK.tabSidePadding),
+    paddingTop: tabTopPadding,
+  };
 
   const scrollTabIntoView = (key: string | undefined, animated: boolean) => {
     const tabOffset = key ? offsets.current[key] : undefined;
@@ -47,9 +85,12 @@ export function TopTabBar({
   return (
     <View
       accessibilityRole="tablist"
-      style={[bordered && styles.bar, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}
+      style={[
+        bordered && { borderBottomWidth: bottomLineWidth },
+        { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border },
+      ]}
     >
-      <TabRow equalWidths={equalWidths} scroll={scroll}>
+      <TabRow equalWidths={equalWidths} scroll={scroll} sidePadding={stripSidePadding}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const title = descriptors[route.key]?.options.title ?? route.name;
@@ -70,7 +111,7 @@ export function TopTabBar({
                 if (route.key === activeKey) scrollTabIntoView(route.key, false);
               }}
               onPress={onPress}
-              style={equalWidths ? styles.equalTab : styles.tab}
+              style={[equalWidths && styles.equalTab, tabSpacing]}
             >
               <Text
                 allowFontScaling={fontScaling}
@@ -84,7 +125,7 @@ export function TopTabBar({
                 {label}
               </Text>
               <View
-                style={[styles.indicator, { backgroundColor: focused ? active : "transparent" }]}
+                style={[styles.indicator, { marginTop: underlineGap, backgroundColor: focused ? active : "transparent" }]}
               />
             </Pressable>
           );
@@ -98,26 +139,31 @@ export function TopTabBar({
 function TabRow({
   equalWidths,
   scroll,
+  sidePadding,
   children,
 }: {
   equalWidths: boolean;
   scroll: RefObject<ScrollView | null>;
+  sidePadding: number;
   children: ReactNode;
 }) {
-  if (equalWidths) return <View style={styles.equalRow}>{children}</View>;
+  if (equalWidths) return <View style={[styles.equalRow, { paddingHorizontal: sidePadding }]}>{children}</View>;
   return (
-    <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView
+      ref={scroll}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: sidePadding }}
+    >
       {children}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { borderBottomWidth: StyleSheet.hairlineWidth },
-  tab: { paddingHorizontal: 12, paddingTop: 10 },
   equalRow: { flexDirection: "row" },
-  equalTab: { flex: 1, paddingTop: 10 },
+  equalTab: { flex: 1 },
   label: { fontSize: 15.75 },
   centredLabel: { textAlign: "center" },
-  indicator: { height: 3, borderRadius: 1.5, marginTop: 8 },
+  indicator: { height: 3, borderRadius: 1.5 },
 });

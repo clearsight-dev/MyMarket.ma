@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FlashList } from "@shopify/flash-list";
 import { LiveVideoTarget, type LiveStream, type Replay } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useReducer, type ReactNode } from "react";
 import { Platform, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -102,6 +102,19 @@ export interface LiveSalesRail01Props {
   cardWidthFraction?: TNumber;
   /** Card corner radius, 0–16. */
   cardRadius?: TNumber;
+  /** Gap between the cards, 4–24 (default 12): along the row, and between a grid's columns and rows. */
+  gap?: TNumber;
+  /**
+   * Padding and margin of the heading and the link beside it. The line under the heading keeps the
+   * same left and right. Default: 10.5 above and below, 14 at the left and 16 at the right, so the link
+   * lines up with the last card.
+   */
+  headingSpacing?: TSpacing;
+  /**
+   * One row only: padding and margin of the row of cards. The left and right padding are the space
+   * before the first card and after the last, and scroll with the cards. Default: 16 at the left and right.
+   */
+  cardRowSpacing?: TSpacing;
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** Default: "colors.muted". */
@@ -153,8 +166,36 @@ const DEFAULTS = {
 
 /** A `below` card's photo is this many times taller than it is wide. */
 const POSTER_HEIGHT_RATIO = 1.43;
-/** The grid: two columns, 16 from the screen's edges and 12 between the cards and the rows. */
-const GRID = { columns: 2, edge: 16, gap: 12 } as const;
+/** The grid: two columns, 16 from the screen's edges; the gap between the cards and the rows is `gap`. */
+const GRID = { columns: 2, edge: 16 } as const;
+/** Between two cards, unless the PM sets `gap`. */
+const CARD_GAP = 12;
+/** Between the heading and the link beside it. */
+const HEADING_TO_LINK = 14;
+/** Under the line under the heading. */
+const UNDER_SUBTITLE = 12;
+
+const HEADING_SPACING: TSpacing = { paddingTop: 10.5, paddingRight: 16, paddingBottom: 10.5, paddingLeft: 14 };
+const CARD_ROW_SPACING: TSpacing = { paddingRight: 16, paddingLeft: 16 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
 
 const MINUTE_MS = 60_000;
 const SCRIM = ["transparent", "rgba(0,0,0,0.78)", "#000"] as const;
@@ -222,13 +263,13 @@ function drawableReplays(replays: TList<Replay> | null | undefined): Replay[] {
 
 /**
  * Grid cell padding that gives every card the same width: the edges' padding on the outer cells and
- * the gap across each inner seam, the same total on every cell. Depends on the column only, so
- * nothing is measured.
+ * the gap across each inner seam, the same total on every cell. Depends on the column and the gap
+ * only, so nothing is measured.
  */
-function gridCellPadding(column: number) {
-  const share = (GRID.edge * 2 + (GRID.columns - 1) * GRID.gap) / GRID.columns;
-  const paddingLeft = GRID.edge - column * (share - GRID.gap);
-  return { paddingLeft, paddingRight: share - paddingLeft, paddingBottom: GRID.gap };
+function gridCellPadding(column: number, gapBetweenCards: number) {
+  const share = (GRID.edge * 2 + (GRID.columns - 1) * gapBetweenCards) / GRID.columns;
+  const paddingLeft = GRID.edge - column * (share - gapBetweenCards);
+  return { paddingLeft, paddingRight: share - paddingLeft, paddingBottom: gapBetweenCards };
 }
 
 /** 1.2k, 1.5M: a viewer count short enough for a badge. */
@@ -425,6 +466,9 @@ export default function LiveSalesRail01({
   actionAccessibilityLabel = DEFAULTS.actionAccessibilityLabel,
   cardWidthFraction = 0.42,
   cardRadius = 8,
+  gap = CARD_GAP,
+  headingSpacing,
+  cardRowSpacing,
   titleColor = "colors.text",
   titleTypography,
   subtitleColor = "colors.muted",
@@ -467,8 +511,9 @@ export default function LiveSalesRail01({
   // After every hook, so hiding never changes the hook order.
   if (hide || (!onAir && visibleReplays.length === 0)) return null;
 
+  const gapBetweenCards = clamp(gap, 4, 24, CARD_GAP);
   const width = isGrid
-    ? Math.floor((screenWidth - GRID.edge * 2 - GRID.gap * (GRID.columns - 1)) / GRID.columns)
+    ? Math.floor((screenWidth - GRID.edge * 2 - gapBetweenCards * (GRID.columns - 1)) / GRID.columns)
     : Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42));
   const radius = clamp(cardRadius, 0, 16, 8);
   const placeholder = getThemeValue("colors.surface");
@@ -601,12 +646,12 @@ export default function LiveSalesRail01({
 
   const actionShown = showAction && !!onPressAction && typeof actionLabel === "string" && !!actionLabel.trim();
   const subtitleShown = showSubtitle && typeof subtitle === "string" && !!subtitle.trim();
+  const headingBox = spacingStyle(headingSpacing, HEADING_SPACING);
   const headingText = showTitle ? (
     <Text
       allowFontScaling={fontScaling}
       accessibilityRole="header"
       style={[
-        styles.heading,
         actionShown && styles.headingBesideAction,
         { color: getThemeValue(titleColor) },
         text("heading", { size: 17.5, weight: "600" }, titleTypography),
@@ -618,7 +663,7 @@ export default function LiveSalesRail01({
   const heading = (
     <>
       {actionShown ? (
-        <View style={styles.headingRow}>
+        <View style={[styles.headingRow, headingBox]}>
           {headingText}
           <Pressable
             accessibilityRole="button"
@@ -636,11 +681,25 @@ export default function LiveSalesRail01({
             </Text>
           </Pressable>
         </View>
-      ) : (
-        headingText
-      )}
+      ) : headingText ? (
+        <View style={headingBox}>{headingText}</View>
+      ) : null}
       {subtitleShown ? (
-        <Text allowFontScaling={fontScaling} style={[styles.subtitleLine, { color: getThemeValue(subtitleColor) }, text("body", { size: 13 })]}>
+        <Text
+          allowFontScaling={fontScaling}
+          style={[
+            // In line with the heading: its left and right, and its own space under it.
+            {
+              paddingLeft: headingBox.paddingLeft,
+              paddingRight: headingBox.paddingRight,
+              marginLeft: headingBox.marginLeft,
+              marginRight: headingBox.marginRight,
+              paddingBottom: UNDER_SUBTITLE,
+            },
+            { color: getThemeValue(subtitleColor) },
+            text("body", { size: 13 }),
+          ]}
+        >
           {subtitle}
         </Text>
       ) : null}
@@ -657,7 +716,7 @@ export default function LiveSalesRail01({
         keyExtractor={(item) => (item.kind === "live" ? "live" : item.replay.id)}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={heading}
-        renderItem={({ item, index }) => <View style={gridCellPadding(index % GRID.columns)}>{renderCard(item)}</View>}
+        renderItem={({ item, index }) => <View style={gridCellPadding(index % GRID.columns, gapBetweenCards)}>{renderCard(item)}</View>}
         onEndReached={onEndReached}
         onEndReachedThreshold={0.5}
         refreshControl={
@@ -667,41 +726,43 @@ export default function LiveSalesRail01({
     );
   }
 
+  // The row's left and right padding scroll with the cards; the rest of its spacing goes around the row.
+  const { paddingLeft: rowStart, paddingRight: rowEnd, ...aroundRow } = spacingStyle(cardRowSpacing, CARD_ROW_SPACING);
   const rail = (
     <FlashList
       horizontal
       data={items}
       keyExtractor={(item) => (item.kind === "live" ? "live" : item.replay.id)}
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd }}
       // Each card carries the gap after it (FlashList positions items itself, so no `gap`).
-      renderItem={({ item, index }) => <View style={index < items.length - 1 && styles.after}>{renderCard(item)}</View>}
+      renderItem={({ item, index }) => (
+        <View style={index < items.length - 1 && { paddingRight: gapBetweenCards }}>{renderCard(item)}</View>
+      )}
     />
   );
 
   return (
     <View>
       {heading}
-      {cardsBelow ? (
-        // Words under the photo vary in height; a horizontal FlashList sizes itself to its tallest card.
-        rail
-      ) : (
-        // Cards are 2:3, so the rail's height is known up front.
-        <View style={{ height: Math.round(width * 1.5) }}>{rail}</View>
-      )}
+      <View style={aroundRow}>
+        {cardsBelow ? (
+          // Words under the photo vary in height; a horizontal FlashList sizes itself to its tallest card.
+          rail
+        ) : (
+          // Cards are 2:3, so the rail's height is known up front.
+          <View style={{ height: Math.round(width * 1.5) }}>{rail}</View>
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: { paddingHorizontal: 14, paddingVertical: 10.5 },
-  headingRow: { flexDirection: "row", alignItems: "center" },
+  headingRow: { flexDirection: "row", alignItems: "center", gap: HEADING_TO_LINK },
   headingBesideAction: { flexShrink: 1 },
-  // In line with the cards' right edge (the rail's 16).
-  action: { marginLeft: "auto", paddingRight: 16 },
-  subtitleLine: { paddingHorizontal: 14, paddingBottom: 12 },
-  list: { paddingHorizontal: 16 },
-  after: { paddingRight: 12 },
+  // At the heading's right edge: in line with the last card by default.
+  action: { marginLeft: "auto" },
   card: { aspectRatio: 2 / 3, overflow: "hidden" },
   video: { ...StyleSheet.absoluteFillObject },
   pressed: { opacity: 0.85 },

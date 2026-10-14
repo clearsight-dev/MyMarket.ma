@@ -118,4 +118,22 @@ export const fixtures = {
   filterSheetSomePicked: { ...withEveryFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
   // No results to head while the sheet is open: the filters applied left none.
   filterSheetOverHiddenHeader: { ...withEveryFacet, visible: false, count: 0 },
+
+  // The second layouts (2026-10-14; the sheets' files are CollectionHeader01's, whose tests cover them all).
+  // Outlined buttons beside the title: the order's words alone, a fuller name for screen readers.
+  outlinedBesideTitle: {
+    ...withEveryFacet,
+    selectedFilters: [inputs.dresses],
+    toolbarLayout: "outlined",
+    buttonsBesideTitle: true,
+    showLayoutSwitch: false,
+    sortLabel: "{sort}",
+    sortAccessibilityLabel: "Sort, now {sort}",
+    toolbarButtonHeight: 44,
+    toolbarButtonCornerRadius: 8,
+  },
+  // The orders the screen chose, in its order.
+  sortChoicesReordered: { ...searched, count: 24, sortChoices: ["relevance", "price-descending", "price-ascending"] },
+  sortTickList: { ...searched, count: 24, sortSheetLayout: "tickList", sortId: "price-ascending" },
+  filterSheetChips: { ...withEveryFacet, filterSheetLayout: "chips", filterSheetButtonCornerRadius: 24, selectedFilters: [] },
 } satisfies Record<string, SearchResultsHeader01Props>;

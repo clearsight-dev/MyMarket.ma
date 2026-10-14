@@ -70,6 +70,11 @@
           "prop": "actionColor",
           "label": "Link Color",
           "type": "color"
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Spacing",
+          "type": "spacing"
         }
       ]
     },
@@ -146,7 +151,7 @@
         },
         {
           "prop": "showTime",
-          "label": "Show How Long Ago",
+          "label": "Show the Time",
           "type": "boolean"
         },
         {
@@ -173,19 +178,23 @@
           "options": [
             {
               "value": "0.35",
-              "label": "Narrow"
+              "label": "Narrow (35% of the screen)"
+            },
+            {
+              "value": "0.36",
+              "label": "Narrow (36% of the screen)"
             },
             {
               "value": "0.42",
-              "label": "Standard"
+              "label": "Standard (42% of the screen)"
             },
             {
               "value": "0.5",
-              "label": "Wide"
+              "label": "Wide (50% of the screen)"
             },
             {
               "value": "0.6",
-              "label": "Extra wide"
+              "label": "Extra wide (60% of the screen)"
             }
           ]
         },
@@ -196,6 +205,19 @@
           "min": 0,
           "max": 16,
           "help": "0–16"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24"
+        },
+        {
+          "prop": "cardRowSpacing",
+          "label": "Card Row Spacing (one row; left and right scroll with the cards)",
+          "type": "spacing"
         },
         {
           "prop": "cardTitleTypography",

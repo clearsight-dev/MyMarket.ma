@@ -1,19 +1,32 @@
 {
   "name": "NotificationList01",
-  "description": "The notifications the store has sent, each with its image, title, text and how long ago, with pull-to-refresh.",
+  "description": "The notifications the store has sent, each with its image, title, text and how long ago, under day headings if chosen, with pull-to-refresh.",
   "categories": [
     "internal"
   ],
   "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
     "@shopify/flash-list": "2.0.2"
   },
   "liveLayer": {
     "rows": {
       "label": "Notifications",
+      "basic": [
+        {
+          "prop": "placeholderIcon",
+          "label": "Placeholder Icon",
+          "type": "icon"
+        }
+      ],
       "settings": [
         {
           "prop": "showImages",
           "label": "Show Images",
+          "type": "boolean"
+        },
+        {
+          "prop": "showImagePlaceholder",
+          "label": "Placeholder When There's No Image",
           "type": "boolean"
         },
         {
@@ -73,6 +86,11 @@
           "help": "0–48"
         },
         {
+          "prop": "placeholderIconColor",
+          "label": "Placeholder Icon Color",
+          "type": "color"
+        },
+        {
           "prop": "separatorColor",
           "label": "Separator Color",
           "type": "color"
@@ -80,6 +98,53 @@
         {
           "prop": "spacing",
           "label": "Row Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "days": {
+      "label": "Day Headings",
+      "basic": [
+        {
+          "prop": "todayLabel",
+          "label": "Today",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "yesterdayLabel",
+          "label": "Yesterday",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "pastLabel",
+          "label": "Earlier (Past)",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "groupByDay",
+          "label": "Group by Day (Today, Yesterday, Past)",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "dayHeadingColor",
+          "label": "Day Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "dayHeadingTypography",
+          "label": "Day Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "dayHeadingSpacing",
+          "label": "Day Heading Spacing",
           "type": "spacing"
         }
       ]

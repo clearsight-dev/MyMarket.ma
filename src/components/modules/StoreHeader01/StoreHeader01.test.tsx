@@ -65,6 +65,13 @@ describe("StoreHeader01, the middle", () => {
     expect(logoImage()).toHaveStyle({ height: 30, width: 120 });
   });
 
+  test("draws the logo as tall as the PM or the screen asks, past the cap, which holds only a logo sized by its width", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.logoTaller} />);
+    expect(logoImage()).toHaveStyle({ height: 38, width: 152 });
+    await renderTile(<StoreHeader01 {...fixtures.logoTallerAndSizedByWidth} />);
+    expect(logoImage()).toHaveStyle({ height: 30, width: 120 });
+  });
+
   test("never draws the logo taller than the cap, 35 unless the screen raises it", async () => {
     await renderTile(<StoreHeader01 {...fixtures.logoTooTall} />);
     expect(logoImage()).toHaveStyle({ height: 35, width: 70 });
@@ -220,6 +227,17 @@ describe("StoreHeader01, a bad publish", () => {
 
   test("a cap in words falls back to 35", async () => {
     await renderTile(<StoreHeader01 {...fixtures.badLogoCap} />);
+    expect(logoImage()).toHaveStyle({ height: 35, width: 140 });
+  });
+
+  test("keeps a logo height between 24 and 48, and one in words or cleared is 35", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.badLogoHeightTooTall} />);
+    expect(logoImage()).toHaveStyle({ height: 48, width: 192 });
+    await renderTile(<StoreHeader01 {...fixtures.badLogoHeightTooShort} />);
+    expect(logoImage()).toHaveStyle({ height: 24, width: 96 });
+    await renderTile(<StoreHeader01 {...fixtures.badLogoHeightInWords} />);
+    expect(logoImage()).toHaveStyle({ height: 35, width: 140 });
+    await renderTile(<StoreHeader01 {...fixtures.logoHeightCleared} />);
     expect(logoImage()).toHaveStyle({ height: 35, width: 140 });
   });
 

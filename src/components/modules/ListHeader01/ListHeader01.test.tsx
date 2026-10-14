@@ -58,6 +58,16 @@ describe("ListHeader01", () => {
     expect(heading).toHaveStyle({ paddingTop: 10.5, paddingRight: 14, paddingBottom: 10.5, paddingLeft: 14, gap: 4 });
   });
 
+  test("the PM's space between the title and the line replaces the default; a bad publish keeps it in 0–16", async () => {
+    const heading = () => screen.getByRole("header", { name: "Shop Past lives" }).parent?.parent;
+    await renderTile(<ListHeader01 {...fixtures.subtitleSpaced} />);
+    expect(heading()).toHaveStyle({ gap: 10.5 });
+    await renderTile(<ListHeader01 {...fixtures.subtitleGapNotANumber} />);
+    expect(heading()).toHaveStyle({ gap: 4 });
+    await renderTile(<ListHeader01 {...fixtures.subtitleGapTooLarge} />);
+    expect(heading()).toHaveStyle({ gap: 16 });
+  });
+
   test("the PM's colour and font for the line replace the default ones", async () => {
     await renderTile(<ListHeader01 {...fixtures.subtitleRestyled} />);
     expect(screen.getByText(PAST_SHOWS_LINE)).toHaveStyle({ color: "#5D4037", fontSize: 15, fontWeight: "600" });

@@ -12,8 +12,9 @@ export interface StoreHeader01Props {
   logo?: TImage | ImageSourcePropType;
   /** Logo width in px (the Theme panel's logo size, 40–200). Wins over `logoHeight`. */
   logoWidth?: TNumber;
+  /** How tall the logo draws when it isn't sized by its width, 24–48. Default: 35. */
   logoHeight?: TNumber;
-  /** Tallest the logo may draw (24–48), so a large brand logo can't blow up the header. */
+  /** Tallest a logo sized by its width may draw (24–48), so a large brand logo can't blow up the header. */
   logoMaxHeight?: TNumber;
   /** Width ÷ height (¼ to 10). Measured from the image when omitted. */
   logoAspectRatio?: TNumber;
@@ -64,6 +65,8 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const BUTTON = 40;
 /** The Theme panel's logo size slider. */
 const LOGO_WIDTH = { min: 40, max: 200 };
+/** How tall a logo may be, by its height or as a cap: the header's 40-point buttons, give or take. */
+const LOGO_HEIGHT = { min: 24, max: 48, default: 35 };
 /** From a logo four times taller than wide to one ten times wider than tall. */
 const LOGO_SHAPE = { min: 0.25, max: 10 };
 
@@ -130,8 +133,8 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
 export default function StoreHeader01({
   logo,
   logoWidth,
-  logoHeight = 35,
-  logoMaxHeight = 35,
+  logoHeight = LOGO_HEIGHT.default,
+  logoMaxHeight = LOGO_HEIGHT.default,
   logoAspectRatio,
   title = DEFAULTS.title,
   titleColor = "colors.primary",
@@ -188,9 +191,13 @@ export default function StoreHeader01({
     };
   }, [uri, givenShape]);
   const aspect = clamp(givenShape ?? measured ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
-  const maxHeight = clamp(logoMaxHeight, 24, 48, 35);
+  const maxHeight = clamp(logoMaxHeight, LOGO_HEIGHT.min, LOGO_HEIGHT.max, LOGO_HEIGHT.default);
   const widthInBounds = givenWidth ? clamp(givenWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.min) : undefined;
-  const height = Math.min(widthInBounds ? widthInBounds / aspect : logoHeight, maxHeight);
+  // Sized by its width, the logo stops at the cap; sized by its height, that height is held in bounds
+  // (a height cleared or in words is the default).
+  const height = widthInBounds
+    ? Math.min(widthInBounds / aspect, maxHeight)
+    : clamp(givenNumber(logoHeight) ?? LOGO_HEIGHT.default, LOGO_HEIGHT.min, LOGO_HEIGHT.max, LOGO_HEIGHT.default);
   // What screen readers hear for the heading: the store's name, or for a logo without one, the logo's label.
   const headingLabel = title || (source ? logoLabel || DEFAULTS.logoLabel : "");
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;

@@ -168,3 +168,57 @@ describe("ProductTitle01, as the variant page's header", () => {
     expect(photos()[0]).toHaveStyle({ borderRadius: 24 });
   });
 });
+
+describe("ProductTitle01, the chosen variant and a smaller share button", () => {
+  test("puts the chosen variant after the title, as part of the page's heading", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.selectedVariant} />);
+    expect(screen.getByRole("header", { name: "Lauren Leopard Dress - Olive Small" })).toBeOnTheScreen();
+  });
+
+  test("shows the title alone until the PM turns it on, or when a bad publish sends words for the switch", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.selectedVariantOff} />);
+    expect(screen.getByRole("header", { name: "Lauren Leopard Dress - Olive" })).toBeOnTheScreen();
+    await renderTile(<ProductTitle01 {...fixtures.badVariantSwitch} />);
+    expect(screen.getByRole("header", { name: "Lauren Leopard Dress - Olive" })).toBeOnTheScreen();
+  });
+
+  test("no heading of the variant alone while the name is loading, and the title alone with nothing to choose", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.selectedVariantNameNotLoadedYet} onShare={jest.fn()} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Small")).not.toBeOnTheScreen();
+    await renderTile(<ProductTitle01 {...fixtures.selectedVariantEmpty} />);
+    expect(screen.getByRole("header", { name: "Hand-Poured Candle" })).toBeOnTheScreen();
+  });
+
+  test("by default the share button is 44 with a 20 icon, ringed in the icon's colour", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.plain} onShare={jest.fn()} />);
+    const shareButton = screen.getByRole("button", { name: "Share" });
+    const iconColor = screen.getByTestId("icon:share-outline").props.color;
+    expect(shareButton).toHaveStyle({ width: 44, height: 44, borderColor: iconColor });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 20);
+  });
+
+  test("takes the PM's smaller button, icon and ring, and keeps a 44pt reach", async () => {
+    const onShare = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductTitle01 {...fixtures.smallShare} onShare={onShare} />);
+    const shareButton = screen.getByRole("button", { name: "Share" });
+    expect(shareButton).toHaveStyle({ width: 38, height: 38, borderColor: "#E8E8E8" });
+    expect(shareButton).toHaveProp("hitSlop", 3);
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 18);
+    await user.press(shareButton);
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  test("a bad publish keeps the tile's sizes, and sizes past the sliders' ends stop at them", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.badShareSizes} onShare={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Share" })).toHaveStyle({ width: 44, height: 44 });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 20);
+    await renderTile(<ProductTitle01 {...fixtures.shareSizesTooBig} onShare={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Share" })).toHaveStyle({ width: 56, height: 56 });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 28);
+    await renderTile(<ProductTitle01 {...fixtures.shareSizesTooSmall} onShare={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Share" })).toHaveStyle({ width: 32, height: 32 });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 14);
+  });
+});

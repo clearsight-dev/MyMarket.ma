@@ -32,6 +32,10 @@ export const fixtures = {
   subtitleBlank: { title: "Shop Past lives", subtitle: "   " },
   // What a bad publish could send where the line takes words.
   subtitleNotWords: { title: "Shop Past lives", subtitle: 42 as unknown as string },
+  // More space between the title and the line, and what a bad publish could send there.
+  subtitleSpaced: { title: "Shop Past lives", subtitle: PAST_SHOWS_LINE, subtitleGap: 10.5 },
+  subtitleGapNotANumber: { title: "Shop Past lives", subtitle: PAST_SHOWS_LINE, subtitleGap: "wide" as unknown as number },
+  subtitleGapTooLarge: { title: "Shop Past lives", subtitle: PAST_SHOWS_LINE, subtitleGap: 40 },
   // The screen hides it (e.g. "Live now" with no show on air).
   hiddenByScreen: { visible: false, title: "Live now", subtitle: PAST_SHOWS_LINE, count: 1 },
 } satisfies Record<string, ListHeader01Props>;

@@ -8,10 +8,17 @@ import { appliedFiltersOf, GridToolbar, type GridColumns } from "./GridToolbar";
 import { SortSheet } from "./SortSheet";
 
 /**
- * The orders the sort sheet offers for search results, in its order: sdk-shopify's `SearchSortId`s.
- * Shopify's search sorts by relevance (Recommended, how results open) or by price only.
+ * The orders the sort sheet offers for search results by default, in its order: sdk-shopify's
+ * `SearchSortId`s, every one it has. Shopify's search sorts by relevance (Recommended, how results
+ * open) or by price only.
  */
 const SORT_CHOICES = ["relevance", "price-ascending", "price-descending"] as const satisfies readonly SearchSortId[];
+
+/** The orders a screen asked for that sdk-shopify has, each once, in its order; all three when none are left. */
+function sortChoicesOf(requested: readonly SearchSortId[] | undefined): SearchSortId[] {
+  const known = (requested ?? []).filter((id, index, all) => SORT_CHOICES.includes(id) && all.indexOf(id) === index);
+  return known.length ? known : [...SORT_CHOICES];
+}
 
 export interface SearchResultsHeader01Props {
   llPath?: string;
@@ -43,6 +50,11 @@ export interface SearchResultsHeader01Props {
   sortId?: SearchSortId;
   /** The sort sheet's Apply: the order to put the results in. The sheet closes after it. */
   onSelectSort?: (id: SearchSortId) => void;
+  /**
+   * The orders the sort sheet offers, in its order: sdk-shopify's `SearchSortId`s. Default: all
+   * three, Recommended first. The screen's, not a Live Layer field.
+   */
+  sortChoices?: SearchSortId[];
 
   /** Products per row now: the switch shows it chosen. */
   columns?: TEnum<"1" | "2" | "3">;
@@ -62,10 +74,22 @@ export interface SearchResultsHeader01Props {
   showLayoutSwitch?: TBoolean;
   /** A chip under the buttons for each filter applied, whose ✕ takes it off. */
   showAppliedFilters?: TBoolean;
+  /**
+   * The Sort and Filter buttons' look: "pills" (default), Sort ▾ and Filter ▾ as rounded buttons;
+   * "outlined", an outlined Sort button with an icon and its words, and a square outlined Filter
+   * button with only its icon and a dot while filters are applied.
+   */
+  toolbarLayout?: TEnum<"pills" | "outlined">;
+  /** The buttons at the title's right instead of under the count. */
+  buttonsBesideTitle?: TBoolean;
+  /** The filter button's words; the outlined layout draws only its icon and reads them to screen readers. */
   filterLabel?: TText;
   /** For screen readers, after the filter button's label when filters are applied. `{count}` becomes how many. */
   filtersAppliedLabel?: TText;
+  /** The sort button's words. `{sort}` becomes the order chosen ("Sort: {sort}" reads "Sort: Recommended"). */
   sortLabel?: TText;
+  /** For screen readers: the sort button. `{sort}` becomes the order chosen. Empty reads the button's words. */
+  sortAccessibilityLabel?: TText;
   /** For screen readers: the switch, and each of its three choices. */
   layoutSwitchLabel?: TText;
   oneColumnLabel?: TText;
@@ -77,10 +101,16 @@ export interface SearchResultsHeader01Props {
   priceChipBetweenLabel?: TText;
   priceChipFromLabel?: TText;
   priceChipUpToLabel?: TText;
-  /** The Sort and Filter buttons. Default: "colors.surface". */
+  /** The Sort and Filter buttons. Default: "colors.surface" (pills); none, the page's own (outlined). */
   toolbarButtonColor?: TColor;
   /** Their words and arrows. Default: "colors.text". */
   toolbarButtonTextColor?: TColor;
+  /** The outlined buttons' border. Default: "colors.control". */
+  toolbarButtonBorderColor?: TColor;
+  /** The buttons' height, 28–52. Default: 34 (pills), 36 (outlined). */
+  toolbarButtonHeight?: TNumber;
+  /** The buttons' corner radius, 0–26. Default: round ends (pills), 6 (outlined). */
+  toolbarButtonCornerRadius?: TNumber;
   /** The chips. Default: "colors.text". */
   appliedFilterColor?: TColor;
   /** The chips' words and ✕ box. Default: "colors.background". */
@@ -88,6 +118,11 @@ export interface SearchResultsHeader01Props {
   /** The switch's chosen layout; the other two are "colors.control". Default: "colors.text". */
   layoutSwitchColor?: TColor;
 
+  /**
+   * The sort sheet's layout: "radioButtons" (default), a radio button per order and Apply; "tickList",
+   * a row per order with a ✓ on the chosen one, where a tap sorts and closes the sheet.
+   */
+  sortSheetLayout?: TEnum<"radioButtons" | "tickList">;
   sortSheetTitle?: TText;
   /** For screen readers: the sort sheet's close button and its backdrop. */
   sortCloseLabel?: TText;
@@ -104,6 +139,11 @@ export interface SearchResultsHeader01Props {
   /** Padding and margin. Default: 16 above and at the sides, 12 below. */
   spacing?: TSpacing;
 
+  /**
+   * The filter sheet's layout: "sections" (default), a section per facet that opens to tick boxes and
+   * Min and Max price fields; "chips", every facet open as a group of chips and a two-thumb price slider.
+   */
+  filterSheetLayout?: TEnum<"sections" | "chips">;
   // The filter sheet's words and look.
   filterSheetTitle?: TText;
   inStockLabel?: TText;
@@ -131,6 +171,8 @@ export interface SearchResultsHeader01Props {
   filterSheetTitleTypography?: TTypography;
   /** The sheets' top corner radius, 0–24. */
   filterSheetCornerRadius?: TNumber;
+  /** The sheets' buttons' corner radius (Clear, Apply), 0–24. Default 4. */
+  filterSheetButtonCornerRadius?: TNumber;
 }
 
 const DEFAULTS = {
@@ -193,7 +235,9 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
  * Filter buttons, the one, two or three products per row switch, and a chip for each filter applied.
  * With the sort and filter sheets the buttons open: the tile opens and closes them itself (a sheet is
  * part of the tile that opens it, §6.2 rule 13). The screen applies their picks and keeps the
- * shopper's layout.
+ * shopper's layout. Each part has a second layout, as CollectionHeader01's (2026-10-14): outlined
+ * buttons (`toolbarLayout`), here also beside the title (`buttonsBesideTitle`), a tick list that sorts
+ * on a tap (`sortSheetLayout`) and a sheet of chips with a price slider (`filterSheetLayout`).
  */
 export default function SearchResultsHeader01({
   visible = true,
@@ -205,6 +249,7 @@ export default function SearchResultsHeader01({
   onRemoveFilter,
   sortId = "relevance",
   onSelectSort,
+  sortChoices,
   columns = "2",
   onChangeColumns,
   title = DEFAULTS.title,
@@ -215,9 +260,12 @@ export default function SearchResultsHeader01({
   showSort = true,
   showLayoutSwitch = true,
   showAppliedFilters = true,
+  toolbarLayout = "pills",
+  buttonsBesideTitle = false,
   filterLabel = DEFAULTS.filterLabel,
   filtersAppliedLabel = DEFAULTS.filtersAppliedLabel,
   sortLabel = DEFAULTS.sortLabel,
+  sortAccessibilityLabel = "",
   layoutSwitchLabel = DEFAULTS.layoutSwitchLabel,
   oneColumnLabel = DEFAULTS.oneColumnLabel,
   twoColumnsLabel = DEFAULTS.twoColumnsLabel,
@@ -226,11 +274,15 @@ export default function SearchResultsHeader01({
   priceChipBetweenLabel = DEFAULTS.priceChipBetweenLabel,
   priceChipFromLabel = DEFAULTS.priceChipFromLabel,
   priceChipUpToLabel = DEFAULTS.priceChipUpToLabel,
-  toolbarButtonColor = "colors.surface",
+  toolbarButtonColor,
   toolbarButtonTextColor = "colors.text",
+  toolbarButtonBorderColor = "colors.control",
+  toolbarButtonHeight,
+  toolbarButtonCornerRadius,
   appliedFilterColor = "colors.text",
   appliedFilterTextColor = "colors.background",
   layoutSwitchColor = "colors.text",
+  sortSheetLayout = "radioButtons",
   sortSheetTitle = DEFAULTS.sortSheetTitle,
   sortCloseLabel = DEFAULTS.sortCloseLabel,
   sortApplyLabel = DEFAULTS.sortApplyLabel,
@@ -242,6 +294,7 @@ export default function SearchResultsHeader01({
   countColor = "colors.muted",
   countTypography,
   spacing,
+  filterSheetLayout = "sections",
   filterSheetTitle = DEFAULTS.filterSheetTitle,
   inStockLabel = DEFAULTS.inStockLabel,
   clearLabel = DEFAULTS.clearLabel,
@@ -260,6 +313,7 @@ export default function SearchResultsHeader01({
   filterSheetAccentColor = "colors.text",
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
+  filterSheetButtonCornerRadius = 4,
 }: SearchResultsHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
 
@@ -296,11 +350,13 @@ export default function SearchResultsHeader01({
     "price-ascending": sortPriceAscendingLabel || DEFAULTS.sortPriceAscendingLabel,
     "price-descending": sortPriceDescendingLabel || DEFAULTS.sortPriceDescendingLabel,
   };
+  const offered = sortChoicesOf(sortChoices);
   const currentSort: SearchSortId = SORT_CHOICES.includes(sortId) ? sortId : "relevance";
   const sortSheet = sortSheetMounted ? (
     <SortSheet
+      layout={sortSheetLayout === "tickList" ? "tickList" : "radioButtons"}
       visible={sortSheetOpen}
-      options={SORT_CHOICES.map((id) => ({ id, label: sortWords[id] }))}
+      options={offered.map((id) => ({ id, label: sortWords[id] }))}
       selected={currentSort}
       title={sortSheetTitle || DEFAULTS.sortSheetTitle}
       closeLabel={sortCloseLabel || DEFAULTS.sortCloseLabel}
@@ -309,6 +365,7 @@ export default function SearchResultsHeader01({
       accentColor={filterSheetAccentColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
+      buttonCornerRadius={filterSheetButtonCornerRadius}
       onSelect={(id) => {
         onSelectSort?.(id as SearchSortId);
         setSortSheetOpen(false);
@@ -320,6 +377,7 @@ export default function SearchResultsHeader01({
   // A heading, a control's words and a screen-reader label a PM emptied fall back to the default.
   const filterSheet = filterSheetMounted ? (
     <FilterSheet
+      layout={filterSheetLayout === "chips" ? "chips" : "sections"}
       visible={filterSheetOpen}
       filters={filters}
       selected={selectedFilters}
@@ -341,6 +399,7 @@ export default function SearchResultsHeader01({
       accentColor={filterSheetAccentColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
+      buttonCornerRadius={filterSheetButtonCornerRadius}
       onApply={(selected) => {
         onApplyFilters?.(selected);
         setFilterSheetOpen(false);
@@ -364,24 +423,33 @@ export default function SearchResultsHeader01({
   const found = showCount && typeof count === "number" ? countTemplate.split("{count}").join(String(count)) : "";
   const layout = spacingStyle(spacing, SPACING);
   const chosenColumns: GridColumns = columns === "1" || columns === "3" ? columns : "2";
+  const outlined = toolbarLayout === "outlined";
+  // The sort button's words and name, with the order chosen in place of `{sort}`.
+  const withSort = (template: string) => template.split("{sort}").join(sortWords[currentSort]);
+  const titleAndCount = (
+    <View>
+      <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 21, weight: "700" }, titleTypography)]}>
+        {heading}
+      </Text>
+      {found ? (
+        <Text allowFontScaling={fontScaling} style={[styles.count, { color: getThemeValue(countColor) }, text("body", { size: 14 }, countTypography)]}>{found}</Text>
+      ) : null}
+    </View>
+  );
 
   return (
     <>
       <View style={[styles.root, layout]}>
-        <View>
-          <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 21, weight: "700" }, titleTypography)]}>
-            {heading}
-          </Text>
-          {found ? (
-            <Text allowFontScaling={fontScaling} style={[styles.count, { color: getThemeValue(countColor) }, text("body", { size: 14 }, countTypography)]}>{found}</Text>
-          ) : null}
-        </View>
+        {buttonsBesideTitle ? null : titleAndCount}
         <GridToolbar
+          layout={outlined ? "outlined" : "pills"}
+          heading={buttonsBesideTitle ? titleAndCount : undefined}
           showSort={showSort}
           showFilter={showFilter}
           showLayoutSwitch={showLayoutSwitch}
           showAppliedFilters={showAppliedFilters}
-          sortLabel={sortLabel || DEFAULTS.sortLabel}
+          sortLabel={withSort(sortLabel || DEFAULTS.sortLabel)}
+          sortAccessibilityLabel={sortAccessibilityLabel ? withSort(sortAccessibilityLabel) : undefined}
           filterLabel={filterLabel || DEFAULTS.filterLabel}
           filterAppliedAccessibilityLabel={filtersAppliedLabel || DEFAULTS.filtersAppliedLabel}
           onPressSort={openSortSheet}
@@ -396,8 +464,11 @@ export default function SearchResultsHeader01({
           onRemoveFilter={onRemoveFilter}
           removeFilterLabel={removeFilterLabel || DEFAULTS.removeFilterLabel}
           backgroundColor={getThemeValue("colors.background")}
-          buttonColor={getThemeValue(toolbarButtonColor)}
+          buttonColor={toolbarButtonColor ? getThemeValue(toolbarButtonColor) : outlined ? undefined : getThemeValue("colors.surface")}
           buttonTextColor={getThemeValue(toolbarButtonTextColor)}
+          buttonBorderColor={getThemeValue(toolbarButtonBorderColor)}
+          buttonHeight={toolbarButtonHeight}
+          buttonCornerRadius={toolbarButtonCornerRadius}
           chipColor={getThemeValue(appliedFilterColor)}
           chipTextColor={getThemeValue(appliedFilterTextColor)}
           activeColor={getThemeValue(layoutSwitchColor)}

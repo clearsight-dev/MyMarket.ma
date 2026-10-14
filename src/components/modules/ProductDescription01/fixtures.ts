@@ -37,4 +37,22 @@ export const fixtures = {
   },
   // ...and a gap past the slider's end.
   badGapTooWide: { blocks: linenDress, blockGap: 99 },
+
+  // The accordion: a closed row that opens to the description.
+  accordion: { blocks: linenDress, layout: "accordion" },
+  // The PM's own words, icon and line colour.
+  accordionOwnLook: {
+    blocks: linenDress,
+    layout: "accordion",
+    accordionTitle: "Details",
+    accordionIcon: "information-circle-outline",
+    dividerColor: "#E8E8E8",
+  },
+  accordionNoIcon: { blocks: linenDress, layout: "accordion", showAccordionIcon: false },
+  // A PM who emptied the title: the row keeps its name.
+  accordionEmptiedTitle: { blocks: linenDress, layout: "accordion", accordionTitle: "" },
+  accordionNoDescription: { blocks: [], layout: "accordion" },
+  // What a bad publish could send: a layout the tile doesn't have, and an icon the app can't draw.
+  badLayout: { blocks: linenDress, layout: "folded" as "open" },
+  badAccordionIcon: { blocks: linenDress, layout: "accordion", accordionIcon: "not-an-icon" },
 } satisfies Record<string, ProductDescription01Props>;

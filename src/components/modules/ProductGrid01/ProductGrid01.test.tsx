@@ -1,9 +1,12 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
 import ProductGrid01 from "./index";
+
+const { colors } = THEME;
 
 /**
  * Each list of photos the grid sent to the image cache. The native image views are React Native's
@@ -377,6 +380,70 @@ describe("ProductGrid01", () => {
       expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(4);
       expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
       expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);
+    });
+  });
+
+  describe("the card's frame, the spacing round its words, and the star's fill", () => {
+    /** The card around a product's photo, and its words (the card's link, named for the product). */
+    const cardOf = (title: string) => screen.getByRole("imagebutton", { name: new RegExp(`^${title}`) }).parent?.parent;
+    const wordsOf = (title: string) => screen.getByRole("button", { name: title });
+    /** The stars drawn in a colour: a fill is the favourite icon's shape in the fill colour. */
+    const starsIn = (color: string) => screen.queryAllByTestId("icon:star").filter((icon) => icon.props.color === color);
+
+    test("by default: no border or corners, the words 8 in at the sides and bottom and 10 on top, 6 apart, and no fill in the star", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.cards} />);
+      expect(cardOf("Vintage Santa")).toHaveStyle({ borderWidth: 0, borderRadius: 0 });
+      expect(wordsOf("Vintage Santa")).toHaveStyle({ paddingTop: 10, paddingRight: 8, paddingBottom: 8, paddingLeft: 8, gap: 6 });
+      // One icon a star: the favourite's filled one, an outline on the rest.
+      expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
+      expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);
+    });
+
+    test("framed: a 1-point border in the theme's border colour with rounded corners round each card", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
+      for (const title of ["Vintage Santa", "Linen Dress", "Cotton Tee"]) {
+        expect(cardOf(title)).toHaveStyle({ borderWidth: 1, borderRadius: 8, borderColor: colors.border.light });
+      }
+    });
+
+    test("framed: the whole photo on the light grey, one photo a card with no dots, and no colours", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
+      const photo = screen.getByRole("imagebutton", { name: "Linen Dress" }).children[0];
+      expect(photo).toHaveProp("resizeMode", "contain");
+      expect(photo).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+      // A photo each, none hidden for swiping.
+      expect(screen.getAllByRole("imagebutton", { includeHiddenElements: true })).toHaveLength(4);
+      expect(screen.queryByLabelText(/colors:/)).not.toBeOnTheScreen();
+    });
+
+    test("framed: the PM's spacing round the name and price, and the gap between them", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
+      expect(wordsOf("Vintage Santa")).toHaveStyle({ paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8, gap: 3.5 });
+    });
+
+    test("framed: the favourite icon's shape in the fill colour sits under the outline of each product not yet a favourite", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
+      const fill = colors.background.light;
+      const notFavorites = screen.getAllByRole("button", { name: "Add to favorites" });
+      expect(notFavorites).toHaveLength(3);
+      expect(starsIn(fill)).toHaveLength(3);
+      notFavorites.forEach((star, index) => {
+        expect(star).toContainElement(starsIn(fill)[index]);
+        expect(star).toContainElement(screen.getAllByTestId("icon:star-outline")[index]);
+      });
+      // The favourite's own icon is filled already: one star, in the accent colour.
+      const favorite = screen.getByRole("button", { name: "Remove from favorites" });
+      expect(favorite).toBeSelected();
+      expect(starsIn(colors.primary.light)).toHaveLength(1);
+      expect(favorite).toContainElement(starsIn(colors.primary.light)[0]);
+    });
+
+    test("a bad publish in the spacing, the gap or the fill keeps the tile's own, and the colours keep their place", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.badTextValues} />);
+      expect(wordsOf("Vintage Santa")).toHaveStyle({ paddingTop: 10, paddingRight: 8, paddingBottom: 8, paddingLeft: 8, gap: 6 });
+      expect(screen.queryAllByTestId("icon:star")).toHaveLength(0);
+      expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(2);
+      expect(screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine").parent).toHaveStyle({ right: 8, bottom: 9 });
     });
   });
 

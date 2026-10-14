@@ -180,6 +180,19 @@
           "help": "0–16"
         },
         {
+          "prop": "textSpacing",
+          "label": "Spacing Round the Name and Price",
+          "type": "spacing"
+        },
+        {
+          "prop": "textGap",
+          "label": "Gap Between the Name and the Price",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12"
+        },
+        {
           "prop": "productTitleColor",
           "label": "Product Name Color",
           "type": "color"
@@ -202,6 +215,11 @@
         {
           "prop": "accentColor",
           "label": "Accent Color (hearts, spinners)",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteFillColor",
+          "label": "Favorite Icon Fill (inside the outline; empty for none)",
           "type": "color"
         }
       ]

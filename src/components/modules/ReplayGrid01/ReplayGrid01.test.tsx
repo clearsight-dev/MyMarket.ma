@@ -251,3 +251,58 @@ describe("ReplayGrid01", () => {
     expect(onPressReplay).toHaveBeenCalledWith(replays.sweaters);
   });
 });
+
+describe("ReplayGrid01, dates", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("writes the day and time each show was published instead of how long ago, on the card and in its name", async () => {
+    await renderTile(<ReplayGrid01 {...fixtures.dates} />);
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toBeOnTheScreen();
+    expect(screen.getByText("05 Jan 2026, 09:07 am")).toBeOnTheScreen();
+    expect(screen.getByText("31 Dec 2026, 12:30 am")).toBeOnTheScreen();
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(cardNames()).toEqual([
+      "Replay: Wednesday Live Show, 23 Sep 2026, 03:44 pm, 40 views",
+      "Replay: New Year Restock, 05 Jan 2026, 09:07 am, 12 views",
+      "Replay: Late Night Drop, 31 Dec 2026, 12:30 am, 3 views",
+    ]);
+  });
+
+  test("with the views pill off, each name is the title and the date", async () => {
+    await renderTile(<ReplayGrid01 {...fixtures.datesWithoutViews} />);
+    expect(screen.queryByTestId("icon:eye-outline")).not.toBeOnTheScreen();
+    expect(cardNames()).toEqual([
+      "Replay: Wednesday Live Show, 23 Sep 2026, 03:44 pm",
+      "Replay: New Year Restock, 05 Jan 2026, 09:07 am",
+      "Replay: Late Night Drop, 31 Dec 2026, 12:30 am",
+    ]);
+  });
+
+  test("the PM's month and am/pm words replace the defaults", async () => {
+    await renderTile(<ReplayGrid01 {...fixtures.datesRelabelled} />);
+    expect(screen.getByText("23 sept 2026, 03:44 PM")).toBeOnTheScreen();
+    expect(screen.getByText("05 janv 2026, 09:07 AM")).toBeOnTheScreen();
+  });
+
+  test("fewer than twelve months, and am/pm words cleared or not words, keep the defaults", async () => {
+    await renderTile(<ReplayGrid01 {...fixtures.datesWordsCleared} />);
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toBeOnTheScreen();
+    expect(screen.getByText("05 Jan 2026, 09:07 am")).toBeOnTheScreen();
+  });
+
+  test("the PM can hide the time, and a show without a usable date has none", async () => {
+    await renderTile(<ReplayGrid01 {...fixtures.datesHidden} />);
+    expect(screen.queryByText(/2026/)).not.toBeOnTheScreen();
+    await renderTile(<ReplayGrid01 {...fixtures.datesMissing} />);
+    expect(cardNames()).toEqual(["Replay: Boots and Booties, 87 views", "Replay: Cozy Sweater Try-On, 1200 views"]);
+    expect(screen.queryByText(/ago|NaN|Invalid/)).not.toBeOnTheScreen();
+  });
+
+  test("a date never moves, so it starts no minute timer", async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
+    await renderTile(<ReplayGrid01 {...fixtures.dates} />);
+    expect(setIntervalSpy.mock.calls.filter((call) => call[1] === MINUTE_MS)).toHaveLength(0);
+  });
+});

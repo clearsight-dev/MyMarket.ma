@@ -221,3 +221,25 @@ describe("ProductRecommendations01's product photos", () => {
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
   });
 });
+
+describe("ProductRecommendations01, the name and price inside the card", () => {
+  /** What holds a card's name and price. */
+  const textOf = (title: string) => screen.getByText(title).parent;
+
+  test("8 round them and 3.5 between them by default", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8, gap: 3.5 });
+  });
+
+  test("take the PM's spacing and gap, side by side over the tile's own", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownTextSpacing} />);
+    expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingTop: 10, paddingRight: 8, paddingBottom: 4, paddingLeft: 8, gap: 6 });
+  });
+
+  test("a bad publish keeps the tile's own on the sides it got wrong, and a gap past the slider's end stops at it", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.badTextSpacing} />);
+    expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingTop: 8, paddingLeft: 8, paddingBottom: 6, gap: 3.5 });
+    await renderTile(<ProductRecommendations01 {...fixtures.textGapTooWide} />);
+    expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ gap: 12 });
+  });
+});

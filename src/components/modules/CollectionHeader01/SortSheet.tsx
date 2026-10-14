@@ -5,6 +5,13 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
 
+/**
+ * How the sheet is laid out. `radioButtons`: a grabber, ✕ at the left and the title in the middle, a
+ * radio button per order, and Apply. `tickList`: the title at the left and ✕ at the right, a row per
+ * order with a ✓ on the chosen one and a line under each; a tap sorts and closes the sheet.
+ */
+export type SortSheetLayout = "radioButtons" | "tickList";
+
 /** One order the products can be in, with its words. */
 export interface SortSheetOption {
   id: string;
@@ -12,6 +19,8 @@ export interface SortSheetOption {
 }
 
 export interface SortSheetProps {
+  /** Default "radioButtons". */
+  layout?: SortSheetLayout;
   visible: boolean;
   options: SortSheetOption[];
   /** The order the products are in now: its row is chosen when the sheet opens. */
@@ -21,12 +30,14 @@ export interface SortSheetProps {
   closeLabel: string;
   applyLabel: string;
   backgroundColor: TColor;
-  /** The chosen row's dot and the Apply button. */
+  /** The chosen row's ✓ and the Apply button. */
   accentColor: TColor;
   titleTypography?: TTypography;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
-  /** Apply, with the order chosen. */
+  /** The Apply button's corner radius, 0–24. Default 4. */
+  buttonCornerRadius?: TNumber;
+  /** Apply (or, in the tick list, a row's tap), with the order chosen. */
   onSelect?: (id: string) => void;
   onClose?: () => void;
 }
@@ -40,10 +51,12 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
  * The sort sheet, laid out as the 2026-10-08 listing (decided by the Head of Engineering, from a
  * recording of another store's app): a grabber, ✕ at the left, the title in the middle, a round
  * radio button per order, and Apply. A row only chooses; Apply puts the products in that order, and
- * closing the sheet leaves them as they were. Part of the header that opens it (§6.2 rule 13), drawn
- * as its filter sheet is; SearchResultsHeader01 and CollectionHeader01 each hold a copy.
+ * closing the sheet leaves them as they were. The tick list (2026-10-14) is the other layout: a tap on
+ * an order sorts and closes. Part of the header that opens it (§6.2 rule 13), drawn as its filter
+ * sheet is; SearchResultsHeader01 and CollectionHeader01 each hold a copy.
  */
 export function SortSheet({
+  layout = "radioButtons",
   visible,
   options,
   selected,
@@ -54,12 +67,15 @@ export function SortSheet({
   accentColor,
   titleTypography,
   cornerRadius,
+  buttonCornerRadius,
   onSelect,
   onClose,
 }: SortSheetProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
   const radius = clamp(cornerRadius, 0, 24, 16);
+  const buttonRadius = clamp(buttonCornerRadius, 0, 24, 4);
+  const tickList = layout === "tickList";
   const colors = {
     text: getThemeValue("colors.text"),
     ink: getThemeValue(accentColor),
@@ -99,24 +115,54 @@ export function SortSheet({
             },
           ]}
         >
-          <View style={[styles.grabber, { backgroundColor: colors.grabber }]} />
-          <View style={styles.header}>
-            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
-              <Ionicons name="close" size={26} color={colors.text} />
-            </Pressable>
+          {tickList ? null : <View style={[styles.grabber, { backgroundColor: colors.grabber }]} />}
+          <View style={tickList ? styles.headerTitleAtLeft : styles.header}>
+            {tickList ? null : (
+              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
+                <Ionicons name="close" size={26} color={colors.text} />
+              </Pressable>
+            )}
             <Text
               allowFontScaling={fontScaling}
               accessibilityRole="header"
-              style={[styles.title, { color: colors.text }, text("heading", { size: 17, weight: "500" }, titleTypography)]}
+              style={[
+                tickList ? styles.titleAtLeft : styles.title,
+                { color: colors.text },
+                text("heading", { size: 17, weight: "500" }, titleTypography),
+              ]}
             >
               {title}
             </Text>
+            {tickList ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.closeAtRight}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            ) : null}
           </View>
           {/* Opened with the search box's keyboard up, an order takes the first tap, not the keyboard. */}
-          <ScrollView accessibilityRole="radiogroup" contentContainerStyle={styles.rows} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            accessibilityRole="radiogroup"
+            contentContainerStyle={tickList ? styles.tickRows : styles.rows}
+            keyboardShouldPersistTaps="handled"
+          >
             {options.map((option) => {
               const isChosen = option.id === chosen;
-              return (
+              return tickList ? (
+                <Pressable
+                  key={option.id}
+                  accessibilityRole="radio"
+                  accessibilityLabel={option.label}
+                  accessibilityState={{ selected: isChosen }}
+                  // One choice replaces the last: the tap sorts and closes, with no Apply to press.
+                  onPress={() => onSelect?.(option.id)}
+                  style={({ pressed }) => [styles.tickRow, { borderBottomColor: colors.line }, pressed && styles.pressed]}
+                >
+                  <Text allowFontScaling={fontScaling} style={[styles.tickLabel, { color: colors.text }, text("body", { size: 16 })]}>
+                    {option.label}
+                  </Text>
+                  {isChosen ? <Ionicons name="checkmark" size={20} color={colors.ink} /> : null}
+                </Pressable>
+              ) : (
                 <Pressable
                   key={option.id}
                   accessibilityRole="radio"
@@ -135,15 +181,17 @@ export function SortSheet({
               );
             })}
           </ScrollView>
-          <View style={[styles.footer, { borderTopColor: colors.line }]}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onSelect?.(chosen)}
-              style={({ pressed }) => [styles.apply, { backgroundColor: colors.ink }, pressed && styles.pressed]}
-            >
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.onInk }, text("body", { size: 15 })]}>{applyLabel}</Text>
-            </Pressable>
-          </View>
+          {tickList ? null : (
+            <View style={[styles.footer, { borderTopColor: colors.line }]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onSelect?.(chosen)}
+                style={({ pressed }) => [styles.apply, { backgroundColor: colors.ink, borderRadius: buttonRadius }, pressed && styles.pressed]}
+              >
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.onInk }, text("body", { size: 15 })]}>{applyLabel}</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
       </View>
     </Modal>
@@ -163,6 +211,21 @@ const styles = StyleSheet.create({
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   radioDot: { width: 12, height: 12, borderRadius: 6 },
   footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  apply: { height: 48, borderRadius: 4, alignItems: "center", justifyContent: "center" },
+  apply: { height: 48, alignItems: "center", justifyContent: "center" },
+  // The tick list: the title at the left and ✕ at the right, a line under each row.
+  headerTitleAtLeft: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12 },
+  titleAtLeft: { flex: 1 },
+  closeAtRight: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  tickRows: { paddingBottom: 8 },
+  tickRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  tickLabel: { flex: 1 },
   pressed: { opacity: 0.7 },
 });

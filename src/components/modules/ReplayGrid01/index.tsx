@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { Replay } from "@tiledev/sdk-apptile-live-selling";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
@@ -13,8 +13,9 @@ export interface ReplayGrid01Props {
   hidden?: boolean;
   /**
    * sdk-apptile-live-selling's `Replay`s, newest first (`useReplays().replays`). Each card draws its
-   * poster (`thumbnailUrl`; none: the card's plain colour), `title`, `viewCount` and how long ago it was
-   * `publishedAt` (none, or a date that can't be read: no time). One without an id is skipped.
+   * poster (`thumbnailUrl`; none: the card's plain colour), `title`, `viewCount` and when it was
+   * `publishedAt`, as `timeFormat` says (none, or a date that can't be read: no time). One without an
+   * id is skipped.
    */
   replays?: TList<Replay>;
   /** The first load: a spinner under the children until there are cards. */
@@ -51,7 +52,13 @@ export interface ReplayGrid01Props {
   thousandsSuffix?: TText;
   /** After a view count in millions: 1.5M. */
   millionsSuffix?: TText;
-  /** For screen readers: a card. `{title}` becomes the show; how long ago and its views follow. */
+  /** The month words in a `date` time, January to December, separated by spaces. Fewer than 12: the default. */
+  monthNames?: TText;
+  /** After a `date` time before noon. */
+  amLabel?: TText;
+  /** After a `date` time from noon. */
+  pmLabel?: TText;
+  /** For screen readers: a card. `{title}` becomes the show; its time and its views follow. */
   cardAccessibilityLabel?: TText;
   /** For screen readers: a show watched once. */
   oneViewLabel?: TText;
@@ -64,8 +71,10 @@ export interface ReplayGrid01Props {
 
   /** The views pill on each poster. */
   showViews?: TBoolean;
-  /** How long ago each show was published, under its title. */
+  /** When each show was published, under its title. */
   showTime?: TBoolean;
+  /** `relative` (the default): "5 minutes ago". `date`: "23 Sep 2026, 03:44 pm". */
+  timeFormat?: TEnum<"relative" | "date">;
 
   /**
    * Padding and margin of the cards. Left and right are the grid's edges, top and bottom the space
@@ -79,7 +88,7 @@ export interface ReplayGrid01Props {
   cardRadius?: TNumber;
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** How long ago. Default: "colors.muted". */
+  /** The time under the title. Default: "colors.muted". */
   timeColor?: TColor;
   /** The views pill. Default: the theme's wash for controls over video ("colors.scrim"). */
   viewsPillColor?: TColor;
@@ -98,6 +107,9 @@ const DEFAULTS = {
   daysAgoLabel: "{count} days ago",
   thousandsSuffix: "k",
   millionsSuffix: "M",
+  monthNames: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+  amLabel: "am",
+  pmLabel: "pm",
   cardAccessibilityLabel: "Replay: {title}",
   oneViewLabel: "1 view",
   viewsLabel: "{count} views",
@@ -158,6 +170,19 @@ function timeAgo(publishedAt: unknown, nowMs: number, words: Words): string {
   return days === 1 ? words.oneDayAgoLabel : withCount(words.daysAgoLabel, days);
 }
 
+/** "23 Sep 2026, 03:44 pm": the day a show was published, and the time. Empty without a usable date. */
+function dateLabel(publishedAt: unknown, words: Words): string {
+  const fromMs = typeof publishedAt === "string" && publishedAt ? Date.parse(publishedAt) : Number.NaN;
+  if (!Number.isFinite(fromMs)) return "";
+  const date = new Date(fromMs);
+  const givenMonths = words.monthNames.trim().split(/\s+/);
+  const months = givenMonths.length >= 12 ? givenMonths : DEFAULTS.monthNames.split(" ");
+  const twoDigits = (value: number) => String(value).padStart(2, "0");
+  const hour = date.getHours();
+  const meridiem = hour >= 12 ? words.pmLabel : words.amLabel;
+  return `${twoDigits(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()}, ${twoDigits(hour % 12 || 12)}:${twoDigits(date.getMinutes())} ${meridiem}`;
+}
+
 /** 1.2k, 1.5M: a view count short enough for a pill. */
 function shortCount(count: number, words: Words): string {
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}${words.millionsSuffix}`;
@@ -204,7 +229,7 @@ interface CardLook {
 
 interface CardProps {
   replay: Replay;
-  /** Already worded: "3 days ago", or empty. */
+  /** Already worded: "3 days ago" or the date, or empty. */
   time: string;
   /** Already shortened: "1.2k", or empty for no pill. */
   views: string;
@@ -213,7 +238,7 @@ interface CardProps {
   onPress: (replay: Replay) => void;
 }
 
-/** A recording: its poster with a play button and its views, then its title and how long ago. */
+/** A recording: its poster with a play button and its views, then its title and its time. */
 const Card = memo(function Card({ replay, time, views, accessibilityLabel, look, onPress }: CardProps) {
   const { text, fontScaling } = useTheme();
   return (
@@ -259,7 +284,7 @@ const Card = memo(function Card({ replay, time, views, accessibilityLabel, look,
 /**
  * The store's recorded shows, two to a row, newest first: a FlashList, the screen's scroller, with its
  * first-load spinner, pull-to-refresh, and the next page as the shopper nears the end. Each card is a
- * poster with its views, the title and how long ago; a tap opens that recording. Tiles that scroll above
+ * poster with its views, the title and how long ago (or the date); a tap opens that recording. Tiles that scroll above
  * the cards are its `children`. When there is nothing to list, the screen hides it (`hidden`) and shows
  * its own empty or error state instead. It takes sdk-apptile-live-selling's `Replay`s as they are and
  * words them itself (2026-10-13, "Way 1").
@@ -283,6 +308,9 @@ export default function ReplayGrid01({
   daysAgoLabel,
   thousandsSuffix,
   millionsSuffix,
+  monthNames,
+  amLabel,
+  pmLabel,
   cardAccessibilityLabel,
   oneViewLabel,
   viewsLabel,
@@ -290,6 +318,7 @@ export default function ReplayGrid01({
   loadingMoreLabel,
   showViews = true,
   showTime = true,
+  timeFormat = "relative",
   spacing,
   gap = 12,
   cardRadius = 10,
@@ -304,8 +333,10 @@ export default function ReplayGrid01({
   const replays = useMemo(() => drawableReplays(givenReplays), [givenReplays]);
 
   // "3 minutes ago" is worked out as the cards draw, so while the grid shows times it draws its cards
-  // again every minute: a grid left on screen never says a show is older or newer than it is.
-  const showsTimes = !hidden && showTime !== false && replays.length > 0;
+  // again every minute: a grid left on screen never says a show is older or newer than it is. A date
+  // never moves.
+  const datesShown = timeFormat === "date";
+  const showsTimes = !hidden && showTime !== false && !datesShown && replays.length > 0;
   const [minutesPassed, drawAgain] = useReducer((passed: number) => passed + 1, 0);
   useEffect(() => {
     if (!showsTimes) return;
@@ -324,6 +355,9 @@ export default function ReplayGrid01({
       daysAgoLabel: textOr(daysAgoLabel, DEFAULTS.daysAgoLabel),
       thousandsSuffix: textOr(thousandsSuffix, DEFAULTS.thousandsSuffix),
       millionsSuffix: textOr(millionsSuffix, DEFAULTS.millionsSuffix),
+      monthNames: textOr(monthNames, DEFAULTS.monthNames),
+      amLabel: textOr(amLabel, DEFAULTS.amLabel),
+      pmLabel: textOr(pmLabel, DEFAULTS.pmLabel),
       cardAccessibilityLabel: textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel),
       oneViewLabel: textOr(oneViewLabel, DEFAULTS.oneViewLabel),
       viewsLabel: textOr(viewsLabel, DEFAULTS.viewsLabel),
@@ -331,7 +365,8 @@ export default function ReplayGrid01({
       loadingMoreLabel: textOr(loadingMoreLabel, DEFAULTS.loadingMoreLabel),
     }),
     [justNowLabel, oneMinuteAgoLabel, minutesAgoLabel, oneHourAgoLabel, hoursAgoLabel, oneDayAgoLabel, daysAgoLabel,
-      thousandsSuffix, millionsSuffix, cardAccessibilityLabel, oneViewLabel, viewsLabel, loadingLabel, loadingMoreLabel],
+      thousandsSuffix, millionsSuffix, monthNames, amLabel, pmLabel, cardAccessibilityLabel, oneViewLabel, viewsLabel,
+      loadingLabel, loadingMoreLabel],
   );
 
   const look = useMemo<CardLook>(() => {
@@ -371,7 +406,7 @@ export default function ReplayGrid01({
 
   const renderItem = useCallback<ListRenderItem<Replay>>(
     ({ item, index }) => {
-      const time = showTime !== false ? timeAgo(item.publishedAt, Date.now(), words) : "";
+      const time = showTime === false ? "" : datesShown ? dateLabel(item.publishedAt, words) : timeAgo(item.publishedAt, Date.now(), words);
       const viewCount = typeof item.viewCount === "number" && Number.isFinite(item.viewCount) && item.viewCount >= 0 ? Math.floor(item.viewCount) : null;
       const shownViews = showViews !== false && viewCount !== null;
       const spokenViews = !shownViews ? "" : viewCount === 1 ? words.oneViewLabel : withCount(words.viewsLabel, viewCount);
@@ -402,7 +437,7 @@ export default function ReplayGrid01({
     },
     // `minutesPassed` isn't read inside: it is here so a new minute makes a new `renderItem`, which
     // draws the cards again with their times moved on.
-    [showTime, showViews, words, look, pressReplay, left, right, gapBetweenCards, top, bottom, marginTop, marginBottom, lastRow, minutesPassed],
+    [showTime, datesShown, showViews, words, look, pressReplay, left, right, gapBetweenCards, top, bottom, marginTop, marginBottom, lastRow, minutesPassed],
   );
 
   // After every hook, so hiding never changes the hook order.

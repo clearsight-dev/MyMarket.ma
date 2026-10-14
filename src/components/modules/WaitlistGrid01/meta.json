@@ -13,6 +13,21 @@
       "label": "Waitlist Cards",
       "settings": [
         {
+          "prop": "cardLayout",
+          "label": "Card Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "compact",
+              "label": "Compact (a button only when there's something to do)"
+            },
+            {
+              "value": "band",
+              "label": "Band (a band across the foot always says what to do or where it stands)"
+            }
+          ]
+        },
+        {
           "prop": "columns",
           "label": "Columns",
           "type": "enum",
@@ -176,6 +191,11 @@
           "type": "color"
         },
         {
+          "prop": "favoriteFillColor",
+          "label": "Favorite Icon Fill (inside the outline; empty for none)",
+          "type": "color"
+        },
+        {
           "prop": "favoriteSavedIcon",
           "label": "Favorite Icon (saved)",
           "type": "icon"
@@ -278,12 +298,12 @@
         },
         {
           "prop": "inCartButtonColor",
-          "label": "Greyed Button Color (already in cart)",
+          "label": "Greyed Button Color (already in cart; a band's words)",
           "type": "color"
         },
         {
           "prop": "inCartButtonTextColor",
-          "label": "Greyed Button Text Color",
+          "label": "Greyed Button Text Color (and a band's words)",
           "type": "color"
         }
       ]

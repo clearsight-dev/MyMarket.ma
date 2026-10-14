@@ -14,6 +14,10 @@ export const fixtures = {
   // A logo whose width would make it taller than the header allows.
   logoTooTall: { title: storeName, logo, logoWidth: 300, logoAspectRatio: 2 },
   logoTooTallWithHigherCap: { title: storeName, logo, logoWidth: 300, logoAspectRatio: 2, logoMaxHeight: 48 },
+  // The PM's (or the screen's) logo height, for a logo not sized by its width; the cap holds only a logo
+  // sized by its width.
+  logoTaller: { title: storeName, logo, logoAspectRatio: 4, logoHeight: 38 },
+  logoTallerAndSizedByWidth: { title: storeName, logo, logoAspectRatio: 4, logoHeight: 38, logoWidth: 120 },
   // No logo: the store's name in its place.
   storeName: { title: storeName },
   storeNameAndCount: { title: storeName, cartCount: 2 },
@@ -56,6 +60,11 @@ export const fixtures = {
     cartCount: "two" as unknown as number,
   },
   badLogoCap: { title: storeName, logo, logoWidth: 400, logoAspectRatio: 4, logoMaxHeight: "tall" as unknown as number },
+  // A logo height out of bounds (both ways), in words, and cleared.
+  badLogoHeightTooTall: { title: storeName, logo, logoAspectRatio: 4, logoHeight: 500 },
+  badLogoHeightTooShort: { title: storeName, logo, logoAspectRatio: 4, logoHeight: -10 },
+  badLogoHeightInWords: { title: storeName, logo, logoAspectRatio: 4, logoHeight: "tall" as unknown as number },
+  logoHeightCleared: { title: storeName, logo, logoAspectRatio: 4, logoHeight: "" as unknown as number },
   // A logo size in words (the Theme panel's), one below zero, and 0 (as if none were given).
   badLogoWidthInWords: { title: storeName, logo, logoWidth: "wide" as unknown as number, logoAspectRatio: 4 },
   badLogoWidthBelowZero: { title: storeName, logo, logoWidth: -120, logoAspectRatio: 4 },

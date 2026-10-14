@@ -803,6 +803,15 @@
         "label": "Store Name Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.logoHeight",
+        "label": "Logo Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
       }
     ]
   },
@@ -1365,6 +1374,12 @@
         "label": "Link Color",
         "type": "color",
         "advanced": false
+      },
+      {
+        "id": "home.tile1.headingSpacing",
+        "label": "Heading Spacing",
+        "type": "spacing",
+        "advanced": false
       }
     ]
   },
@@ -1464,7 +1479,7 @@
       },
       {
         "id": "home.tile1.showTime",
-        "label": "Show How Long Ago",
+        "label": "Show the Time",
         "type": "boolean",
         "advanced": false
       },
@@ -1502,19 +1517,23 @@
         "options": [
           {
             "value": "0.35",
-            "label": "Narrow"
+            "label": "Narrow (35% of the screen)"
+          },
+          {
+            "value": "0.36",
+            "label": "Narrow (36% of the screen)"
           },
           {
             "value": "0.42",
-            "label": "Standard"
+            "label": "Standard (42% of the screen)"
           },
           {
             "value": "0.5",
-            "label": "Wide"
+            "label": "Wide (50% of the screen)"
           },
           {
             "value": "0.6",
-            "label": "Extra wide"
+            "label": "Extra wide (60% of the screen)"
           }
         ],
         "advanced": false
@@ -1526,6 +1545,21 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "home.tile1.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 4,
+        "max": 24,
+        "help": "4–24",
+        "advanced": false
+      },
+      {
+        "id": "home.tile1.cardRowSpacing",
+        "label": "Card Row Spacing (one row; left and right scroll with the cards)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -1923,6 +1957,21 @@
         "advanced": false
       },
       {
+        "id": "home.tile2.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "home.tile2.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -1949,6 +1998,12 @@
       {
         "id": "home.tile2.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -2301,14 +2356,14 @@
     "fields": [
       {
         "id": "home.tile4.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "home.tile4.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -2325,6 +2380,22 @@
     ],
     "fields": [
       {
+        "id": "home.tile4.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "home.tile4.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -2339,6 +2410,13 @@
       {
         "id": "home.tile4.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -2364,6 +2442,30 @@
         "id": "home.tile4.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -2579,6 +2681,22 @@
     ],
     "fields": [
       {
+        "id": "home.tile4.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "home.tile4.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -2621,6 +2739,22 @@
       "Home"
     ],
     "fields": [
+      {
+        "id": "home.tile4.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "home.tile4.showInStock",
         "label": "Show In-Stock Option",
@@ -2684,6 +2818,15 @@
       {
         "id": "home.tile4.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -2963,6 +3106,21 @@
         "advanced": false
       },
       {
+        "id": "mostPopular.tile1.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "mostPopular.tile1.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -2989,6 +3147,12 @@
       {
         "id": "mostPopular.tile1.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -3341,14 +3505,14 @@
     "fields": [
       {
         "id": "mostPopular.tile2.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "mostPopular.tile2.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -3365,6 +3529,22 @@
     ],
     "fields": [
       {
+        "id": "mostPopular.tile2.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "mostPopular.tile2.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -3379,6 +3559,13 @@
       {
         "id": "mostPopular.tile2.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -3404,6 +3591,30 @@
         "id": "mostPopular.tile2.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -3619,6 +3830,22 @@
     ],
     "fields": [
       {
+        "id": "mostPopular.tile2.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "mostPopular.tile2.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -3661,6 +3888,22 @@
       "MostPopular"
     ],
     "fields": [
+      {
+        "id": "mostPopular.tile2.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "mostPopular.tile2.showInStock",
         "label": "Show In-Stock Option",
@@ -3724,6 +3967,15 @@
       {
         "id": "mostPopular.tile2.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -4003,6 +4255,21 @@
         "advanced": false
       },
       {
+        "id": "sale.tile1.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "sale.tile1.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -4029,6 +4296,12 @@
       {
         "id": "sale.tile1.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -4381,14 +4654,14 @@
     "fields": [
       {
         "id": "sale.tile2.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "sale.tile2.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -4405,6 +4678,22 @@
     ],
     "fields": [
       {
+        "id": "sale.tile2.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "sale.tile2.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -4419,6 +4708,13 @@
       {
         "id": "sale.tile2.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -4444,6 +4740,30 @@
         "id": "sale.tile2.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -4659,6 +4979,22 @@
     ],
     "fields": [
       {
+        "id": "sale.tile2.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "sale.tile2.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -4701,6 +5037,22 @@
       "Sale"
     ],
     "fields": [
+      {
+        "id": "sale.tile2.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "sale.tile2.showInStock",
         "label": "Show In-Stock Option",
@@ -4764,6 +5116,15 @@
       {
         "id": "sale.tile2.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -5043,6 +5404,21 @@
         "advanced": false
       },
       {
+        "id": "activewear.tile1.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "activewear.tile1.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -5069,6 +5445,12 @@
       {
         "id": "activewear.tile1.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -5421,14 +5803,14 @@
     "fields": [
       {
         "id": "activewear.tile2.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "activewear.tile2.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -5445,6 +5827,22 @@
     ],
     "fields": [
       {
+        "id": "activewear.tile2.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "activewear.tile2.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -5459,6 +5857,13 @@
       {
         "id": "activewear.tile2.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -5484,6 +5889,30 @@
         "id": "activewear.tile2.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -5699,6 +6128,22 @@
     ],
     "fields": [
       {
+        "id": "activewear.tile2.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "activewear.tile2.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -5741,6 +6186,22 @@
       "Activewear"
     ],
     "fields": [
+      {
+        "id": "activewear.tile2.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "activewear.tile2.showInStock",
         "label": "Show In-Stock Option",
@@ -5804,6 +6265,15 @@
       {
         "id": "activewear.tile2.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -6083,6 +6553,21 @@
         "advanced": false
       },
       {
+        "id": "tops.tile1.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "tops.tile1.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -6109,6 +6594,12 @@
       {
         "id": "tops.tile1.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -6461,14 +6952,14 @@
     "fields": [
       {
         "id": "tops.tile2.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "tops.tile2.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -6485,6 +6976,22 @@
     ],
     "fields": [
       {
+        "id": "tops.tile2.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "tops.tile2.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -6499,6 +7006,13 @@
       {
         "id": "tops.tile2.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -6524,6 +7038,30 @@
         "id": "tops.tile2.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -6739,6 +7277,22 @@
     ],
     "fields": [
       {
+        "id": "tops.tile2.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "tops.tile2.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -6781,6 +7335,22 @@
       "Tops"
     ],
     "fields": [
+      {
+        "id": "tops.tile2.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "tops.tile2.showInStock",
         "label": "Show In-Stock Option",
@@ -6844,6 +7414,15 @@
       {
         "id": "tops.tile2.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -7123,6 +7702,21 @@
         "advanced": false
       },
       {
+        "id": "shoesAndMore.tile1.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "shoesAndMore.tile1.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -7149,6 +7743,12 @@
       {
         "id": "shoesAndMore.tile1.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -7501,14 +8101,14 @@
     "fields": [
       {
         "id": "shoesAndMore.tile2.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "shoesAndMore.tile2.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -7525,6 +8125,22 @@
     ],
     "fields": [
       {
+        "id": "shoesAndMore.tile2.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "shoesAndMore.tile2.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -7539,6 +8155,13 @@
       {
         "id": "shoesAndMore.tile2.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -7564,6 +8187,30 @@
         "id": "shoesAndMore.tile2.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -7779,6 +8426,22 @@
     ],
     "fields": [
       {
+        "id": "shoesAndMore.tile2.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "shoesAndMore.tile2.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -7821,6 +8484,22 @@
       "ShoesAndMore"
     ],
     "fields": [
+      {
+        "id": "shoesAndMore.tile2.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "shoesAndMore.tile2.showInStock",
         "label": "Show In-Stock Option",
@@ -7884,6 +8563,15 @@
       {
         "id": "shoesAndMore.tile2.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -8179,7 +8867,7 @@
       },
       {
         "id": "product.tile1.videoCaption",
-        "label": "Caption Over a Video",
+        "label": "Video Caption",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -8214,6 +8902,22 @@
         "advanced": false
       },
       {
+        "id": "product.tile1.videoCaptionPlacement",
+        "label": "Video Caption Placement",
+        "type": "enum",
+        "options": [
+          {
+            "value": "overlay",
+            "label": "Over the video"
+          },
+          {
+            "value": "below",
+            "label": "Below the video"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "product.tile1.showVideoControls",
         "label": "Show Video Controls",
         "type": "boolean",
@@ -8243,9 +8947,27 @@
     ],
     "fields": [
       {
+        "id": "product.tile1.videoCaptionColor",
+        "label": "Video Caption Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.videoCaptionSpacing",
+        "label": "Video Caption Spacing (below the video)",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
         "id": "product.tile1.dividerColor",
         "label": "Line Under the Photos Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.spacing",
+        "label": "Spacing (bottom: room above the line under the photos)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -8453,6 +9175,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "product.tile2.title.settings",
+    "label": "Product Name",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile2.showSelectedVariant",
+        "label": "Show the Chosen Variant After the Name",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "product.tile2.title.style",
     "label": "Product Name",
@@ -8517,6 +9256,30 @@
         "id": "product.tile2.shareIconColor",
         "label": "Share Icon Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile2.shareBorderColor",
+        "label": "Share Button Ring Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile2.shareButtonSize",
+        "label": "Share Button Size",
+        "type": "slider",
+        "min": 32,
+        "max": 56,
+        "help": "32–56",
+        "advanced": false
+      },
+      {
+        "id": "product.tile2.shareIconSize",
+        "label": "Share Icon Size",
+        "type": "slider",
+        "min": 14,
+        "max": 28,
+        "help": "14–28",
         "advanced": false
       }
     ]
@@ -8774,6 +9537,33 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "product.tile4.layout.settings",
+    "label": "Layout",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile4.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "open",
+            "label": "Always open"
+          },
+          {
+            "value": "accordion",
+            "label": "Accordion: a row that opens when tapped"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "product.tile4.description.style",
     "label": "Description",
@@ -8814,6 +9604,70 @@
         "type": "text",
         "maxLength": 2,
         "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "product.tile4.accordion.basic",
+    "label": "Accordion",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile4.accordionTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "product.tile4.accordion.settings",
+    "label": "Accordion",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile4.showAccordionIcon",
+        "label": "Show the Icon Before the Title",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile4.accordion.style",
+    "label": "Accordion",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile4.accordionIcon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "product.tile4.accordionTitleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "product.tile4.dividerColor",
+        "label": "Line Color (above and below)",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -9114,6 +9968,21 @@
         "advanced": false
       },
       {
+        "id": "product.tile9.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "product.tile9.titleColor",
         "label": "Heading Color",
         "type": "color",
@@ -9354,6 +10223,21 @@
         "advanced": false
       },
       {
+        "id": "product.tile12.buttonIconSize",
+        "label": "Button Icon Size",
+        "type": "slider",
+        "min": 14,
+        "max": 28,
+        "help": "14–28",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.priceRowSpacing",
+        "label": "Price Row Spacing",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
         "id": "product.tile12.priceColor",
         "label": "Price Color",
         "type": "color",
@@ -9381,6 +10265,32 @@
         "id": "product.tile12.borderColor",
         "label": "Divider Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.topBorderWidth",
+        "label": "Line Above the Bar",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1",
+            "label": "1 pt"
+          },
+          {
+            "value": "hairline",
+            "label": "Hairline (one pixel)"
+          },
+          {
+            "value": "0",
+            "label": "None"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.spacing",
+        "label": "Bar Spacing (bottom: the least room under the buttons)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -9452,7 +10362,7 @@
     "type": "tile",
     "category": "basic",
     "id": "product.tile12.inCart.basic",
-    "label": "Already in Cart (every unit)",
+    "label": "View Cart (once the cart holds the size)",
     "screens": [
       "Product"
     ],
@@ -9476,6 +10386,35 @@
         "label": "Note When They Have the Last Few ({count} is how many)",
         "type": "text",
         "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile12.inCart.style",
+    "label": "View Cart (once the cart holds the size)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.viewCartButtonColor",
+        "label": "View Cart Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.viewCartTextColor",
+        "label": "View Cart Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.viewCartBorderColor",
+        "label": "View Cart Border Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -10288,6 +11227,21 @@
         "advanced": false
       },
       {
+        "id": "search.tile3.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "search.tile3.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -10314,6 +11268,12 @@
       {
         "id": "search.tile3.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -10692,14 +11652,14 @@
     "fields": [
       {
         "id": "search.tile4.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "search.tile4.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -10716,6 +11676,28 @@
     ],
     "fields": [
       {
+        "id": "search.tile4.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.buttonsBesideTitle",
+        "label": "Buttons Beside the Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "search.tile4.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -10730,6 +11712,13 @@
       {
         "id": "search.tile4.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -10755,6 +11744,30 @@
         "id": "search.tile4.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -10956,6 +11969,22 @@
     ],
     "fields": [
       {
+        "id": "search.tile4.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "search.tile4.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -10998,6 +12027,22 @@
       "Search"
     ],
     "fields": [
+      {
+        "id": "search.tile4.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "search.tile4.showInStock",
         "label": "Show In-Stock Option",
@@ -11061,6 +12106,15 @@
       {
         "id": "search.tile4.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -11586,6 +12640,21 @@
         "id": "search.tile8.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
         "advanced": false
       },
       {
@@ -20057,6 +21126,15 @@
         "advanced": false
       },
       {
+        "id": "storeCredit.tile4.subtitleGap",
+        "label": "Space Above the Line",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
         "id": "storeCredit.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
@@ -20801,6 +21879,23 @@
   },
   {
     "type": "tile",
+    "category": "basic",
+    "id": "notificationHistory.tile3.rows.basic",
+    "label": "Notifications",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile3.placeholderIcon",
+        "label": "Placeholder Icon",
+        "type": "icon",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "settings",
     "id": "notificationHistory.tile3.rows.settings",
     "label": "Notifications",
@@ -20811,6 +21906,12 @@
       {
         "id": "notificationHistory.tile3.showImages",
         "label": "Show Images",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile3.showImagePlaceholder",
+        "label": "Placeholder When There's No Image",
         "type": "boolean",
         "advanced": false
       },
@@ -20889,6 +21990,12 @@
         "advanced": false
       },
       {
+        "id": "notificationHistory.tile3.placeholderIconColor",
+        "label": "Placeholder Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "notificationHistory.tile3.separatorColor",
         "label": "Separator Color",
         "type": "color",
@@ -20897,6 +22004,84 @@
       {
         "id": "notificationHistory.tile3.spacing",
         "label": "Row Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "notificationHistory.tile3.days.basic",
+    "label": "Day Headings",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile3.todayLabel",
+        "label": "Today",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile3.yesterdayLabel",
+        "label": "Yesterday",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile3.pastLabel",
+        "label": "Earlier (Past)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "notificationHistory.tile3.days.settings",
+    "label": "Day Headings",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile3.groupByDay",
+        "label": "Group by Day (Today, Yesterday, Past)",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "notificationHistory.tile3.days.style",
+    "label": "Day Headings",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile3.dayHeadingColor",
+        "label": "Day Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile3.dayHeadingTypography",
+        "label": "Day Heading Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile3.dayHeadingSpacing",
+        "label": "Day Heading Spacing",
         "type": "spacing",
         "advanced": false
       }
@@ -21130,6 +22315,15 @@
         "id": "favorites.tile1.titleTypography",
         "label": "Store Name Font & Size",
         "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.logoHeight",
+        "label": "Logo Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; a logo size set in the Theme panel wins",
         "advanced": false
       }
     ]
@@ -21431,6 +22625,21 @@
         "advanced": false
       },
       {
+        "id": "favorites.tile2.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "favorites.tile2.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -21457,6 +22666,12 @@
       {
         "id": "favorites.tile2.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -21829,6 +23044,15 @@
         "advanced": false
       },
       {
+        "id": "favorites.tile3.subtitleGap",
+        "label": "Space Above the Line",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
         "id": "favorites.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
@@ -22130,6 +23354,15 @@
         "label": "Store Name Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.logoHeight",
+        "label": "Logo Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
       }
     ]
   },
@@ -22211,6 +23444,22 @@
       "Waitlist"
     ],
     "fields": [
+      {
+        "id": "waitlist.tile2.cardLayout",
+        "label": "Card Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "compact",
+            "label": "Compact (a button only when there's something to do)"
+          },
+          {
+            "value": "band",
+            "label": "Band (a band across the foot always says what to do or where it stands)"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "waitlist.tile2.columns",
         "label": "Columns",
@@ -22428,6 +23677,12 @@
         "advanced": false
       },
       {
+        "id": "waitlist.tile2.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "waitlist.tile2.favoriteSavedIcon",
         "label": "Favorite Icon (saved)",
         "type": "icon",
@@ -22576,13 +23831,13 @@
       },
       {
         "id": "waitlist.tile2.inCartButtonColor",
-        "label": "Greyed Button Color (already in cart)",
+        "label": "Greyed Button Color (already in cart; a band's words)",
         "type": "color",
         "advanced": false
       },
       {
         "id": "waitlist.tile2.inCartButtonTextColor",
-        "label": "Greyed Button Text Color",
+        "label": "Greyed Button Text Color (and a band's words)",
         "type": "color",
         "advanced": false
       }
@@ -23408,6 +24663,15 @@
         "label": "Store Name Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "shop.tile1.logoHeight",
+        "label": "Logo Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
       }
     ]
   },
@@ -24150,6 +25414,21 @@
         "advanced": false
       },
       {
+        "id": "collection.tile2.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      },
+      {
         "id": "collection.tile2.productTitleColor",
         "label": "Product Name Color",
         "type": "color",
@@ -24176,6 +25455,12 @@
       {
         "id": "collection.tile2.accentColor",
         "label": "Accent Color (hearts, spinners)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.favoriteFillColor",
+        "label": "Favorite Icon Fill (inside the outline; empty for none)",
         "type": "color",
         "advanced": false
       }
@@ -24510,14 +25795,14 @@
     "fields": [
       {
         "id": "collection.tile3.sortLabel",
-        "label": "Sort Button",
+        "label": "Sort Button ({sort} = the order chosen)",
         "type": "text",
-        "maxLength": 20,
+        "maxLength": 40,
         "advanced": false
       },
       {
         "id": "collection.tile3.filterLabel",
-        "label": "Filter Button",
+        "label": "Filter Button (the outlined look reads it to screen readers)",
         "type": "text",
         "maxLength": 20,
         "advanced": false
@@ -24534,6 +25819,22 @@
     ],
     "fields": [
       {
+        "id": "collection.tile3.toolbarLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pills",
+            "label": "Rounded buttons: Sort ▾ and Filter ▾"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined: Sort with the order chosen, Filter as an icon"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "collection.tile3.showSort",
         "label": "Show Sort Button",
         "type": "boolean",
@@ -24548,6 +25849,13 @@
       {
         "id": "collection.tile3.filtersAppliedLabel",
         "label": "Filters Applied ({count} = how many; screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.sortAccessibilityLabel",
+        "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -24573,6 +25881,30 @@
         "id": "collection.tile3.toolbarButtonTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.toolbarButtonBorderColor",
+        "label": "Button Border Color (outlined)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.toolbarButtonHeight",
+        "label": "Button Height",
+        "type": "slider",
+        "min": 28,
+        "max": 52,
+        "help": "28–52",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.toolbarButtonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 26,
+        "help": "0–26",
         "advanced": false
       }
     ]
@@ -24788,6 +26120,22 @@
     ],
     "fields": [
       {
+        "id": "collection.tile3.sortSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "radioButtons",
+            "label": "Radio buttons and Apply"
+          },
+          {
+            "value": "tickList",
+            "label": "List with a tick: a tap sorts"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "collection.tile3.sortCloseLabel",
         "label": "Close Button (screen reader)",
         "type": "text",
@@ -24830,6 +26178,22 @@
       "Collection"
     ],
     "fields": [
+      {
+        "id": "collection.tile3.filterSheetLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "sections",
+            "label": "Sections of tick boxes, Min and Max price"
+          },
+          {
+            "value": "chips",
+            "label": "Chips, price slider"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "collection.tile3.showInStock",
         "label": "Show In-Stock Option",
@@ -24893,6 +26257,15 @@
       {
         "id": "collection.tile3.filterSheetCornerRadius",
         "label": "Top Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.filterSheetButtonCornerRadius",
+        "label": "Buttons' Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
@@ -25053,6 +26426,15 @@
         "label": "Store Name Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.logoHeight",
+        "label": "Logo Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
       }
     ]
   },
@@ -25181,6 +26563,15 @@
         "id": "liveHub.tile2.subtitleTypography",
         "label": "Line Font & Size",
         "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile2.subtitleGap",
+        "label": "Space Above the Line",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -25480,6 +26871,15 @@
         "advanced": false
       },
       {
+        "id": "liveHub.tile4.subtitleGap",
+        "label": "Space Above the Line",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
@@ -25504,8 +26904,24 @@
       },
       {
         "id": "liveHub.tile5.showTime",
-        "label": "Show How Long Ago",
+        "label": "Show the Time",
         "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile5.timeFormat",
+        "label": "Time Format",
+        "type": "enum",
+        "options": [
+          {
+            "value": "relative",
+            "label": "How long ago (5 minutes ago)"
+          },
+          {
+            "value": "date",
+            "label": "Date and time (23 Sep 2026, 03:44 pm)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -25542,7 +26958,7 @@
       },
       {
         "id": "liveHub.tile5.timeColor",
-        "label": "How Long Ago Color",
+        "label": "Time Color",
         "type": "color",
         "advanced": false
       },
@@ -25652,6 +27068,27 @@
         "type": "text",
         "maxLength": 4,
         "advanced": false
+      },
+      {
+        "id": "liveHub.tile5.monthNames",
+        "label": "Month Words (Jan … Dec, spaces between)",
+        "type": "text",
+        "maxLength": 140,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile5.amLabel",
+        "label": "Morning Word (am)",
+        "type": "text",
+        "maxLength": 6,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile5.pmLabel",
+        "label": "Afternoon Word (pm)",
+        "type": "text",
+        "maxLength": 6,
+        "advanced": false
       }
     ]
   },
@@ -25666,7 +27103,7 @@
     "fields": [
       {
         "id": "liveHub.tile5.cardAccessibilityLabel",
-        "label": "Show Card ({title} = show title; how long ago and views follow)",
+        "label": "Show Card ({title} = show title; its time and views follow)",
         "type": "text",
         "maxLength": 60,
         "advanced": true
@@ -30452,6 +31889,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile1.title.settings",
+    "label": "Product Name",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile1.showSelectedVariant",
+        "label": "Show the Chosen Variant After the Name",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "variantSelector.tile1.title.style",
     "label": "Product Name",
@@ -30855,6 +32309,33 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile3.layout.settings",
+    "label": "Layout",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile3.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "open",
+            "label": "Always open"
+          },
+          {
+            "value": "accordion",
+            "label": "Accordion: a row that opens when tapped"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "variantSelector.tile3.description.style",
     "label": "Description",
@@ -30895,6 +32376,70 @@
         "type": "text",
         "maxLength": 2,
         "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "variantSelector.tile3.accordion.basic",
+    "label": "Accordion",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile3.accordionTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile3.accordion.settings",
+    "label": "Accordion",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile3.showAccordionIcon",
+        "label": "Show the Icon Before the Title",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile3.accordion.style",
+    "label": "Accordion",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile3.accordionIcon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile3.accordionTitleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile3.dividerColor",
+        "label": "Line Color (above and below)",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -31017,6 +32562,21 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile4.buttonIconSize",
+        "label": "Button Icon Size",
+        "type": "slider",
+        "min": 14,
+        "max": 28,
+        "help": "14–28",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.priceRowSpacing",
+        "label": "Price Row Spacing",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile4.priceColor",
         "label": "Price Color",
         "type": "color",
@@ -31044,6 +32604,32 @@
         "id": "variantSelector.tile4.borderColor",
         "label": "Divider Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.topBorderWidth",
+        "label": "Line Above the Bar",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1",
+            "label": "1 pt"
+          },
+          {
+            "value": "hairline",
+            "label": "Hairline (one pixel)"
+          },
+          {
+            "value": "0",
+            "label": "None"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.spacing",
+        "label": "Bar Spacing (bottom: the least room under the buttons)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -31115,7 +32701,7 @@
     "type": "tile",
     "category": "basic",
     "id": "variantSelector.tile4.inCart.basic",
-    "label": "Already in Cart (every unit)",
+    "label": "View Cart (once the cart holds the size)",
     "screens": [
       "VariantSelector"
     ],
@@ -31139,6 +32725,35 @@
         "label": "Note When They Have the Last Few ({count} is how many)",
         "type": "text",
         "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile4.inCart.style",
+    "label": "View Cart (once the cart holds the size)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.viewCartButtonColor",
+        "label": "View Cart Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.viewCartTextColor",
+        "label": "View Cart Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.viewCartBorderColor",
+        "label": "View Cart Border Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -31895,6 +33510,21 @@
         "id": "variantSelector.tile9.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.textSpacing",
+        "label": "Spacing Round the Name and Price",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.textGap",
+        "label": "Gap Between the Name and the Price",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
         "advanced": false
       },
       {

@@ -50,18 +50,33 @@
       "basic": [
         {
           "prop": "sortLabel",
-          "label": "Sort Button",
+          "label": "Sort Button ({sort} = the order chosen)",
           "type": "text",
-          "maxLength": 20
+          "maxLength": 40
         },
         {
           "prop": "filterLabel",
-          "label": "Filter Button",
+          "label": "Filter Button (the outlined look reads it to screen readers)",
           "type": "text",
           "maxLength": 20
         }
       ],
       "settings": [
+        {
+          "prop": "toolbarLayout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "pills",
+              "label": "Rounded buttons: Sort ▾ and Filter ▾"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined: Sort with the order chosen, Filter as an icon"
+            }
+          ]
+        },
         {
           "prop": "showSort",
           "label": "Show Sort Button",
@@ -77,6 +92,12 @@
           "label": "Filters Applied ({count} = how many; screen reader)",
           "type": "text",
           "maxLength": 40
+        },
+        {
+          "prop": "sortAccessibilityLabel",
+          "label": "Sort Button ({sort} = the order chosen; screen reader; empty reads the button)",
+          "type": "text",
+          "maxLength": 40
         }
       ],
       "style": [
@@ -89,6 +110,27 @@
           "prop": "toolbarButtonTextColor",
           "label": "Button Text Color",
           "type": "color"
+        },
+        {
+          "prop": "toolbarButtonBorderColor",
+          "label": "Button Border Color (outlined)",
+          "type": "color"
+        },
+        {
+          "prop": "toolbarButtonHeight",
+          "label": "Button Height",
+          "type": "slider",
+          "min": 28,
+          "max": 52,
+          "help": "28–52"
+        },
+        {
+          "prop": "toolbarButtonCornerRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 26,
+          "help": "0–26"
         }
       ]
     },
@@ -230,6 +272,21 @@
       ],
       "settings": [
         {
+          "prop": "sortSheetLayout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "radioButtons",
+              "label": "Radio buttons and Apply"
+            },
+            {
+              "value": "tickList",
+              "label": "List with a tick: a tap sorts"
+            }
+          ]
+        },
+        {
           "prop": "sortCloseLabel",
           "label": "Close Button (screen reader)",
           "type": "text",
@@ -256,6 +313,21 @@
         }
       ],
       "settings": [
+        {
+          "prop": "filterSheetLayout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "sections",
+              "label": "Sections of tick boxes, Min and Max price"
+            },
+            {
+              "value": "chips",
+              "label": "Chips, price slider"
+            }
+          ]
+        },
         {
           "prop": "showInStock",
           "label": "Show In-Stock Option",
@@ -303,6 +375,14 @@
         {
           "prop": "filterSheetCornerRadius",
           "label": "Top Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "filterSheetButtonCornerRadius",
+          "label": "Buttons' Rounded Corners",
           "type": "slider",
           "min": 0,
           "max": 24,

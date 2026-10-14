@@ -1,4 +1,5 @@
 import type { LiveStream, Replay } from "@tiledev/sdk-apptile-live-selling";
+import type { TSpacing } from "@tiledev/types";
 import type { LiveSalesRail01Props } from "./index";
 
 const MINUTE = 60_000;
@@ -240,6 +241,31 @@ export const fixtures = {
 
   // The grid: two columns that scroll the page, every show it is given (no row limit).
   grid: { replays: fiveReplays, layout: "grid", cardStyle: "below", maxReplays: 3 },
+  gridWithGap: { replays: fiveReplays, layout: "grid", cardStyle: "below", gap: 8 },
+
+  // The PM's spacing: the heading's, the row's (its ends scroll with the cards) and the gap between cards.
+  spaced: {
+    replays: someReplays,
+    title: "Past Streams",
+    showAction: true,
+    showSubtitle: true,
+    subtitle: "Every show, saved.",
+    cardStyle: "below",
+    headingSpacing: { paddingTop: 20, paddingRight: 12, paddingBottom: 12, paddingLeft: 12 },
+    cardRowSpacing: { paddingLeft: 8, paddingRight: 8, marginBottom: 10 },
+    gap: 16,
+  },
+  // What a bad publish could send: words and negatives in the spacing, and gaps out of range.
+  badSpacing: {
+    replays: someReplays,
+    title: "Past Streams",
+    showAction: true,
+    headingSpacing: { paddingTop: "lots", paddingLeft: -2, marginTop: "6" } as unknown as TSpacing,
+    cardRowSpacing: { paddingLeft: "wide", paddingRight: -8, marginBottom: "10" } as unknown as TSpacing,
+    gap: "big" as unknown as number,
+  },
+  gapTooLarge: { replays: someReplays, gap: 90 },
+  gapTooSmall: { replays: someReplays, gap: 1 },
   gridOverlayCards: { ...onAir, replays: someReplays, layout: "grid" },
 
   // The live card playing the show (the screen says so), with the words on the photo and under it.

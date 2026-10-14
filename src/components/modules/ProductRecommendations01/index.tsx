@@ -57,6 +57,10 @@ export interface ProductRecommendations01Props {
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
   cardColor?: TColor;
+  /** Padding round the product name and price, inside the card (as ProductGrid01's). Default: 8 on every side. */
+  textSpacing?: TSpacing;
+  /** Gap between the product name and the price, 0–12 (as ProductGrid01's). Default: 3.5. */
+  textGap?: TNumber;
   titleColor?: TColor;
   titleTypography?: TTypography;
   productTitleColor?: TColor;
@@ -74,6 +78,7 @@ const DEFAULTS = {
   cartIcon: "cart-outline",
 } as const;
 const SPACING: TSpacing = { marginTop: 24 };
+const TEXT_SPACING: TSpacing = { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -114,6 +119,10 @@ interface CardStyle {
   fit: "cover" | "contain";
   radius: number;
   border: boolean;
+  /** Round the name and price. */
+  textSpacing: TSpacing;
+  /** Between the name and the price. */
+  textGap: number;
   lines: number;
   showCompareAt: boolean;
   colors: {
@@ -189,7 +198,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress,
         ) : (
           <View style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: cardStyle.colors.lightBackground }]} />
         )}
-        <View style={styles.body}>
+        <View style={[cardStyle.textSpacing, { gap: cardStyle.textGap }]}>
           <Text allowFontScaling={fontScaling} numberOfLines={cardStyle.lines} style={[{ color: cardStyle.colors.title }, text("body", { size: 12.25, weight: "500" }, cardStyle.productTitleTypography)]}>
             {product.title}
           </Text>
@@ -266,6 +275,8 @@ export default function ProductRecommendations01({
   cardRadius,
   showCardBorder = true,
   cardColor,
+  textSpacing,
+  textGap,
   titleColor,
   titleTypography,
   productTitleColor,
@@ -284,6 +295,8 @@ export default function ProductRecommendations01({
       fit: imageFit === "contain" ? "contain" : "cover",
       radius: clamp(cardRadius, 0, 16, 8),
       border: showCardBorder,
+      textSpacing: spacingStyle(textSpacing, TEXT_SPACING),
+      textGap: clamp(textGap, 0, 12, 3.5),
       lines: Math.round(clamp(titleLines, 1, 3, 2)),
       showCompareAt: showCompareAtPrice,
       colors: {
@@ -306,6 +319,8 @@ export default function ProductRecommendations01({
       imageFit,
       cardRadius,
       showCardBorder,
+      textSpacing,
+      textGap,
       titleLines,
       showCompareAtPrice,
       getThemeValue,
@@ -378,7 +393,6 @@ const styles = StyleSheet.create({
   // The list stretches each item to the row's tallest card; this card then fills its item.
   rowHeight: { flexGrow: 1 },
   image: { width: "100%" },
-  body: { padding: 8, gap: 3.5 },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   strike: { textDecorationLine: "line-through" },
   // The product page's outlined Add to Cart, card-sized, at the card's foot.

@@ -1,6 +1,6 @@
 {
   "name": "ProductTitle01",
-  "description": "The product's title row: an optional photo, the title, auction badge, favourite star, share button and low-stock note.",
+  "description": "The product's title row: an optional photo, the title and chosen variant, auction badge, favourite star, share button and low-stock note.",
   "categories": [
     "PDP"
   ],
@@ -10,6 +10,13 @@
   "liveLayer": {
     "title": {
       "label": "Product Name",
+      "settings": [
+        {
+          "prop": "showSelectedVariant",
+          "label": "Show the Chosen Variant After the Name",
+          "type": "boolean"
+        }
+      ],
       "style": [
         {
           "prop": "titleColor",
@@ -134,6 +141,27 @@
           "prop": "shareIconColor",
           "label": "Share Icon Color",
           "type": "color"
+        },
+        {
+          "prop": "shareBorderColor",
+          "label": "Share Button Ring Color",
+          "type": "color"
+        },
+        {
+          "prop": "shareButtonSize",
+          "label": "Share Button Size",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56"
+        },
+        {
+          "prop": "shareIconSize",
+          "label": "Share Icon Size",
+          "type": "slider",
+          "min": 14,
+          "max": 28,
+          "help": "14–28"
         }
       ]
     },

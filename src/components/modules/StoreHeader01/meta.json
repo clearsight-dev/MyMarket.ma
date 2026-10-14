@@ -81,6 +81,14 @@
           "prop": "titleTypography",
           "label": "Store Name Font & Size",
           "type": "typography"
+        },
+        {
+          "prop": "logoHeight",
+          "label": "Logo Height",
+          "type": "slider",
+          "min": 24,
+          "max": 48,
+          "help": "24–48; a logo size set in the Theme panel wins"
         }
       ]
     },

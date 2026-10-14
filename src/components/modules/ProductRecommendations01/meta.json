@@ -130,6 +130,19 @@
           "type": "color"
         },
         {
+          "prop": "textSpacing",
+          "label": "Spacing Round the Name and Price",
+          "type": "spacing"
+        },
+        {
+          "prop": "textGap",
+          "label": "Gap Between the Name and the Price",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12"
+        },
+        {
           "prop": "titleColor",
           "label": "Heading Color",
           "type": "color"

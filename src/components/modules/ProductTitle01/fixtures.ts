@@ -59,4 +59,20 @@ export const fixtures = {
     favoriteNotSavedIcon: 42 as unknown as string,
   },
   photoTooRound: { title: "Ivory Lace Midi Dress", imageUrl: PHOTO, imageRadius: 99 },
+
+  // The chosen variant after the title, when the PM turns it on.
+  selectedVariant: { title: "Lauren Leopard Dress - Olive", selectedVariantLabel: "Small", showSelectedVariant: true },
+  // The screen gives the variant, but the PM hasn't turned it on (the default).
+  selectedVariantOff: { title: "Lauren Leopard Dress - Olive", selectedVariantLabel: "Small" },
+  // Turned on, before the product's name arrived: no heading of the variant alone.
+  selectedVariantNameNotLoadedYet: { selectedVariantLabel: "Small", showSelectedVariant: true },
+  // Turned on, for a product with nothing to choose (an empty label).
+  selectedVariantEmpty: { title: "Hand-Poured Candle", selectedVariantLabel: "", showSelectedVariant: true },
+  // A smaller share button with a light ring and icon.
+  smallShare: { title: "Ivory Lace Midi Dress", shareButtonSize: 38, shareIconSize: 18, shareBorderColor: "#E8E8E8" },
+  // What a bad publish could send: words for the switch and the sizes, sizes past the sliders' ends.
+  badVariantSwitch: { title: "Lauren Leopard Dress - Olive", selectedVariantLabel: "Small", showSelectedVariant: "yes" as unknown as boolean },
+  badShareSizes: { title: "Ivory Lace Midi Dress", shareButtonSize: "big" as unknown as number, shareIconSize: "small" as unknown as number },
+  shareSizesTooBig: { title: "Ivory Lace Midi Dress", shareButtonSize: 99, shareIconSize: 99 },
+  shareSizesTooSmall: { title: "Ivory Lace Midi Dress", shareButtonSize: 4, shareIconSize: 4 },
 } satisfies Record<string, ProductTitle01Props>;

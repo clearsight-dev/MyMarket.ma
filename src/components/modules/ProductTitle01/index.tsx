@@ -9,6 +9,11 @@ type IconName = keyof typeof Ionicons.glyphMap;
 export interface ProductTitle01Props {
   llPath?: string;
   title?: string;
+  /**
+   * The chosen variant ("Olive / Small": sdk-shopify's `selection.label`), drawn after the title when
+   * `showSelectedVariant` is on: "Lauren Dress Olive / Small".
+   */
+  selectedVariantLabel?: string;
   /** The product is live in an auction: shows the badge. */
   auctioned?: boolean;
   /** Few left: shows the low-stock line. */
@@ -22,6 +27,8 @@ export interface ProductTitle01Props {
   onToggleFavorite?: () => void;
 
   showShare?: TBoolean;
+  /** The chosen variant after the title, when the screen gives one. Off by default. */
+  showSelectedVariant?: TBoolean;
   showLowStock?: TBoolean;
   /** The photo beside the title, when the screen gives one. */
   showImage?: TBoolean;
@@ -45,6 +52,12 @@ export interface ProductTitle01Props {
   badgeTextColor?: TColor;
   lowStockColor?: TColor;
   shareIconColor?: TColor;
+  /** The share button's ring. Default: the share icon's colour. */
+  shareBorderColor?: TColor;
+  /** The share button's size, 32–56. Default 44. */
+  shareButtonSize?: TNumber;
+  /** The share icon's size, 14–28. Default 20. */
+  shareIconSize?: TNumber;
   /** The star, saved or not: it fills in rather than changing colour. */
   favoriteColor?: TColor;
   /** The photo's shape, width to height. */
@@ -103,13 +116,15 @@ const iconOr = (name: unknown, fallback: IconName) =>
   (typeof name === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, name) ? name : fallback) as IconName;
 
 /**
- * The PDP's title row: the title, the auction badge, a share button, and the low-stock line under it.
+ * The PDP's title row: the title (and, when the PM turns it on, the chosen variant after it), the
+ * auction badge, a share button, and the low-stock line under it.
  * On the variant page it is the product sheet's header (2026-10-05): the chosen variant's
  * photo beside the title and the favourite star at the end of the row. Each shows only when the screen
  * gives it one (a photo, something for the star to do), so the product page's row is unchanged.
  */
 export default function ProductTitle01({
   title,
+  selectedVariantLabel,
   auctioned = false,
   lowStock = false,
   onShare,
@@ -117,6 +132,7 @@ export default function ProductTitle01({
   isFavorite = false,
   onToggleFavorite,
   showShare = true,
+  showSelectedVariant = false,
   showLowStock = true,
   showImage = true,
   showFavorite = true,
@@ -133,6 +149,9 @@ export default function ProductTitle01({
   badgeTextColor,
   lowStockColor,
   shareIconColor,
+  shareBorderColor,
+  shareButtonSize,
+  shareIconSize,
   favoriteColor,
   imageAspectRatio,
   imageRadius,
@@ -144,6 +163,10 @@ export default function ProductTitle01({
     text: getThemeValue(titleColor ?? "colors.text"),
   };
   const shareInk = getThemeValue(shareIconColor ?? "colors.text");
+  const shareSize = clamp(shareButtonSize, 32, 56, 44);
+  const shareButtonStyle = { width: shareSize, height: shareSize, borderColor: shareBorderColor ? getThemeValue(shareBorderColor) : shareInk };
+  // The chosen variant follows the title as part of the heading, only once the title is there.
+  const chosenVariant = showSelectedVariant === true && title && typeof selectedVariantLabel === "string" ? selectedVariantLabel.trim() : "";
   const photo = showImage && imageUrl ? imageUrl : null;
   const photoStyle = {
     width: PHOTO_WIDTH,
@@ -164,7 +187,7 @@ export default function ProductTitle01({
             accessibilityRole={title ? "header" : undefined}
             style={[{ color: colors.text }, text("heading", { size: 17.5, lineHeight: 24.5 }, titleTypography)]}
           >
-            {title}
+            {chosenVariant ? `${title} ${chosenVariant}` : title}
           </Text>
           {auctioned && (
             <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor ?? "colors.primary") }]}>
@@ -201,10 +224,12 @@ export default function ProductTitle01({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={shareLabel || DEFAULTS.shareLabel}
+            // A smaller button keeps a 44pt reach.
+            hitSlop={Math.max(0, (44 - shareSize) / 2)}
             onPress={onShare}
-            style={({ pressed }) => [styles.share, { borderColor: shareInk }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.share, shareButtonStyle, pressed && styles.pressed]}
           >
-            <Ionicons name="share-outline" size={20} color={shareInk} />
+            <Ionicons name="share-outline" size={clamp(shareIconSize, 14, 28, 20)} color={shareInk} />
           </Pressable>
         )}
       </View>
@@ -224,6 +249,6 @@ const styles = StyleSheet.create({
   badge: { alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 8 },
   // 2pt down puts the star level with the title's capitals.
   favorite: { paddingTop: 2 },
-  share: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 9999, borderWidth: 1 },
+  share: { alignItems: "center", justifyContent: "center", borderRadius: 9999, borderWidth: 1 },
   pressed: { opacity: 0.7 },
 });

@@ -190,4 +190,27 @@ export const fixtures = {
   photosBadFit: { products: [products.santa], imageFit: "stretch" as unknown as "cover" },
   // Every card's photo to the image cache (a list kept on the device: Favorites).
   prefetching: { products: [products.santa, products.sizedPhoto, products.noPhoto, products.threePhotos], prefetchPhotos: true },
+
+  // A framed card: a border with rounded corners round the whole card, the whole photo, one photo with no
+  // dots, no colours, the name and price 8 in from every edge with a small gap, and a fill inside the star.
+  framedCards: {
+    products: [products.santa, products.onSale, products.threePhotos, products.fiveColors],
+    favoriteIds: [products.onSale.id],
+    showCardBorder: true,
+    cardRadius: 8,
+    imageFit: "contain",
+    photosPerCard: 1,
+    showPhotoDots: false,
+    showColors: false,
+    textSpacing: { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 },
+    textGap: 3.5,
+    favoriteFillColor: "colors.background",
+  },
+  // What a bad publish could send to the text's spacing, its gap and the star's fill.
+  badTextValues: {
+    products: [products.santa, products.fiveColors],
+    textSpacing: { paddingTop: "wide", paddingLeft: -2 } as unknown as TSpacing,
+    textGap: "big" as unknown as number,
+    favoriteFillColor: 42 as unknown as string,
+  },
 } satisfies Record<string, ProductGrid01Props>;

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, sizedImageUrl, type Money, type PurchaseMode } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TNumber, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
@@ -127,6 +127,23 @@ export interface ProductPageBottomBar01Props {
   labelTypography?: TTypography;
   /** Button corner radius, 0–26. */
   buttonRadius?: TNumber;
+  /** The icons on the buttons (cart, bell, heart, − and +), 14–28. Default 20. */
+  buttonIconSize?: TNumber;
+  /** Padding and margin of the row holding the selection and the price. Default: 16 on every side. */
+  priceRowSpacing?: TSpacing;
+  /** View Cart's fill, in both layouts. Default: the bar's button fill. */
+  viewCartButtonColor?: TColor;
+  /** View Cart's words and icon. Default: the bar's button words. */
+  viewCartTextColor?: TColor;
+  /** View Cart's ring. Default: the bar's button colour. */
+  viewCartBorderColor?: TColor;
+  /** The line along the bar's top, in the divider colour: `1` (1pt, the default), `hairline` (one pixel) or `0` (none). */
+  topBorderWidth?: TEnum<"1" | "hairline" | "0">;
+  /**
+   * Padding and margin of the whole bar. The bottom padding is the least room under the buttons: on a
+   * phone whose home bar needs more, the screen's `bottomInset` wins. Default: 16 at the bottom.
+   */
+  spacing?: TSpacing;
   /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. */
   disabledButtonColor?: TColor;
   disabledTextColor?: TColor;
@@ -177,6 +194,29 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
+
+const PRICE_ROW_SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
+const BAR_SPACING: TSpacing = { paddingBottom: 16 };
+const TOP_BORDER_WIDTHS: Record<string, number> = { "1": 1, hairline: StyleSheet.hairlineWidth, "0": 0 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
 
 /**
  * The product page's bottom bar and what follows from it, in one tile: price + Add to Cart; price +
@@ -254,6 +294,13 @@ export default function ProductPageBottomBar01({
   priceTypography,
   labelTypography,
   buttonRadius,
+  buttonIconSize,
+  priceRowSpacing,
+  viewCartButtonColor,
+  viewCartTextColor,
+  viewCartBorderColor,
+  topBorderWidth,
+  spacing,
   disabledButtonColor,
   disabledTextColor,
   sheetBackgroundColor,
@@ -276,7 +323,14 @@ export default function ProductPageBottomBar01({
     outline: getThemeValue("colors.control"),
     border: getThemeValue(borderColor ?? "colors.border"),
   };
+  // View Cart's own look; unset, it is the bar's other buttons'.
+  const viewCart = {
+    fill: viewCartButtonColor ? getThemeValue(viewCartButtonColor) : colors.buttonFill,
+    border: viewCartBorderColor ? getThemeValue(viewCartBorderColor) : colors.primary,
+    content: viewCartTextColor ? getThemeValue(viewCartTextColor) : colors.buttonContent,
+  };
   const radius = clamp(buttonRadius, 0, 26, 26);
+  const iconSize = clamp(buttonIconSize, 14, 28, 20);
   const label = text("body", { size: 14, weight: "600" }, labelTypography);
 
   // The sheet mounts the first time it opens, so it costs the page's first frame nothing.
@@ -287,17 +341,26 @@ export default function ProductPageBottomBar01({
     if (sheetVisible) setSheetMounted(true);
   }, [sheetVisible]);
 
+  const barSpacing = spacingStyle(spacing, BAR_SPACING);
   const container = {
+    ...barSpacing,
     backgroundColor: getThemeValue(backgroundColor ?? "colors.background"),
     borderTopColor: colors.border,
-    paddingBottom: Math.max(bottomInset, 16),
+    borderTopWidth: TOP_BORDER_WIDTHS[String(topBorderWidth)] ?? 1,
+    paddingBottom: Math.max(bottomInset, barSpacing.paddingBottom ?? 16),
   };
 
   // The button's own padding above stays only while a line separates it from the price.
   const lineUnderPrice = showPriceDivider !== false;
   const buttonsUnderPrice = [styles.ctaWrap, !lineUnderPrice && styles.ctaUnderPrice];
   const priceRow = (
-    <View style={[styles.priceRow, lineUnderPrice && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+    <View
+      style={[
+        styles.priceRow,
+        spacingStyle(priceRowSpacing, PRICE_ROW_SPACING),
+        lineUnderPrice && { borderBottomWidth: 1, borderBottomColor: colors.border },
+      ]}
+    >
       <Text allowFontScaling={fontScaling} style={[styles.selection, { color: colors.text }, text("body", { size: 14 })]} numberOfLines={1}>
         {selectionLabel ? `${selectionPrefix} ${selectionLabel}` : ""}
       </Text>
@@ -335,6 +398,7 @@ export default function ProductPageBottomBar01({
     const leftIcon: IconName =
       mode === "soldOut" || preorderNotInCart ? "notifications-outline" : mode === "heldInOtherCarts" ? "heart-outline" : (cartIcon as IconName);
     const busy = adding || updating;
+    const leftContent = leftJoinsWaitlist ? colors.buttonContent : viewCart.content;
     // + is off once the cart holds every unit (`allInCart`), and while a change is in flight. A pre-order
     // has no stock to run out of, as in the cart.
     const canIncrease = buttonAdds && !busy;
@@ -343,17 +407,22 @@ export default function ProductPageBottomBar01({
     // Preauthorize Now waits, busy, for the product's sizes and while an add is in flight.
     const preorderInactive = adding || pending;
     bottomBar = (
-      <View style={[styles.root, container]}>
+      <View style={container}>
         {priceRow}
         <View style={[buttonsUnderPrice, styles.twoButtons]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={leftLabel}
             onPress={leftJoinsWaitlist ? onAddToWaitlist : onViewCart}
-            style={({ pressed }) => [styles.cta, styles.half, outlinedButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.cta,
+              styles.half,
+              leftJoinsWaitlist ? outlinedButton : { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border },
+              pressed && styles.pressed,
+            ]}
           >
-            {(leftJoinsWaitlist || showCartIcon) && <Ionicons name={leftIcon} size={20} color={colors.buttonContent} />}
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]} numberOfLines={1}>
+            {(leftJoinsWaitlist || showCartIcon) && <Ionicons name={leftIcon} size={iconSize} color={leftContent} />}
+            <Text allowFontScaling={fontScaling} style={[{ color: leftContent }, label]} numberOfLines={1}>
               {leftLabel}
             </Text>
           </Pressable>
@@ -400,7 +469,7 @@ export default function ProductPageBottomBar01({
                 onPress={onDecrease}
                 style={({ pressed }) => [styles.stepperButton, pressed && styles.pressed]}
               >
-                <Ionicons name="remove" size={20} color={busy ? colors.outline : colors.buttonContent} />
+                <Ionicons name="remove" size={iconSize} color={busy ? colors.outline : colors.buttonContent} />
               </Pressable>
               <View accessible accessibilityLabel={quantityLabel.split("{count}").join(String(inCartCount))} style={styles.stepperCount}>
                 {busy ? (
@@ -422,7 +491,7 @@ export default function ProductPageBottomBar01({
                 onPress={onIncrease}
                 style={({ pressed }) => [styles.stepperButton, pressed && styles.pressed]}
               >
-                <Ionicons name="add" size={20} color={canIncrease ? colors.buttonContent : colors.outline} />
+                <Ionicons name="add" size={iconSize} color={canIncrease ? colors.buttonContent : colors.outline} />
               </Pressable>
             </View>
           )}
@@ -436,7 +505,7 @@ export default function ProductPageBottomBar01({
      * and a ? that shows the details under it. Before: the title as a heading over the message, always.
      */
     bottomBar = (
-      <View style={[styles.root, container]}>
+      <View style={container}>
         <View style={styles.auctionLine}>
           <Ionicons name="hammer-outline" size={18} color={colors.text} />
           <Text allowFontScaling={fontScaling} style={[styles.auctionTitle, { color: colors.text }, text("body", { size: 14, weight: "600" })]}>
@@ -466,7 +535,7 @@ export default function ProductPageBottomBar01({
   } else if (mode === "soldOut" || mode === "heldInOtherCarts") {
     const waitlistButtonLabel = signedIn ? waitlistLabel : loginToWaitlistLabel;
     bottomBar = (
-      <View style={[styles.root, container]}>
+      <View style={container}>
         <View style={styles.oos}>
           {/* Above the waitlist button, the copy carries the divider as its bottom border. */}
           <View style={[styles.oosCopy, styles.oosCopyDivided, { borderBottomColor: colors.border }]}>
@@ -488,7 +557,7 @@ export default function ProductPageBottomBar01({
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name="heart-outline" size={20} color={colors.buttonContent} />
+            <Ionicons name="heart-outline" size={iconSize} color={colors.buttonContent} />
             <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]}>{waitlistButtonLabel}</Text>
           </Pressable>
         </View>
@@ -498,11 +567,11 @@ export default function ProductPageBottomBar01({
     const inCart = mode === "allInCart";
     const preorder = mode === "preorder";
     const inactive = !inCart && (soldOut || adding || pending);
-    const buttonContentColor = soldOut && !inCart ? colors.secondaryText : colors.buttonContent;
+    const buttonContentColor = inCart ? viewCart.content : soldOut ? colors.secondaryText : colors.buttonContent;
     const buttonLabel = inCart ? viewCartLabel : soldOut ? soldOutLabel : preorder ? preorderLabel || DEFAULTS.preorderLabel : addToCartLabel;
     const note = inCartCount > 1 ? inCartNoteMany.split("{count}").join(String(inCartCount)) : inCartNote;
     bottomBar = (
-      <View style={[styles.root, container]}>
+      <View style={container}>
         {priceRow}
         <View style={buttonsUnderPrice}>
           {inCart ? <Text allowFontScaling={fontScaling} style={[styles.note, { color: colors.secondaryText }, text("body", { size: 14 })]}>{note}</Text> : null}
@@ -514,7 +583,9 @@ export default function ProductPageBottomBar01({
             onPress={inCart ? onViewCart : preorder ? onPreorder : onAddToCart}
             style={({ pressed }) => [
               styles.cta,
-              { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: soldOut && !inCart ? colors.outline : colors.primary },
+              inCart
+                ? { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border }
+                : { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: soldOut ? colors.outline : colors.primary },
               pending && !inCart && styles.pending,
               pressed && styles.pressed,
             ]}
@@ -523,7 +594,7 @@ export default function ProductPageBottomBar01({
               <ActivityIndicator color={colors.buttonContent} />
             ) : (
               <>
-                {showCartIcon && <Ionicons name={cartIcon as IconName} size={20} color={buttonContentColor} />}
+                {showCartIcon && <Ionicons name={cartIcon as IconName} size={iconSize} color={buttonContentColor} />}
                 <Text allowFontScaling={fontScaling} style={[{ color: buttonContentColor }, label]}>{buttonLabel}</Text>
               </>
             )}
@@ -713,15 +784,8 @@ function SuccessSheet({
 }
 
 const styles = StyleSheet.create({
-  root: { borderTopWidth: 1 },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
+  // Its padding is the PM's spacing (`priceRowSpacing`), 16 on every side by default.
+  priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   selection: { flex: 1 },
   priceGroup: { flexDirection: "row", alignItems: "center", gap: 8 },
   strike: { textDecorationLine: "line-through" },

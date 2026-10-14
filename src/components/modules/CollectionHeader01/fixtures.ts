@@ -189,4 +189,69 @@ export const fixtures = {
   sortLabelsCleared: { sortSheetTitle: "", sortCloseLabel: "", sortApplyLabel: "", sortFeaturedLabel: "" },
   // What a bad publish could send: an order the sheet doesn't have.
   sortUnknownOrder: { sortId: "random" as unknown as "featured" },
+
+  // The second layouts (2026-10-14). The outlined bar: Sort with the order chosen, Filter as an icon.
+  outlined: {
+    toolbarLayout: "outlined",
+    showLayoutSwitch: false,
+    sortId: "created-descending",
+    sortLabel: "Sort: {sort}",
+    sortCreatedDescendingLabel: "Date, new to old",
+    filters: everyFacet,
+    selectedFilters: [],
+  },
+  outlinedFiltered: {
+    toolbarLayout: "outlined",
+    showLayoutSwitch: false,
+    filters: everyFacet,
+    selectedFilters: [inputs.ivory, inputs.inStock],
+    appliedFilterColor: "#C2185B",
+  },
+  // The search results' look: taller buttons, the order's words alone, and a fuller name for screen readers.
+  outlinedTall: {
+    toolbarLayout: "outlined",
+    toolbarButtonHeight: 44,
+    toolbarButtonCornerRadius: 8,
+    sortLabel: "{sort}",
+    sortAccessibilityLabel: "Sort, now {sort}",
+  },
+  outlinedRecolored: { toolbarLayout: "outlined", toolbarButtonColor: "#FFF8E7", toolbarButtonBorderColor: "#C2185B" },
+  outlinedWithSwitch: { toolbarLayout: "outlined", columns: "1" },
+  // What a bad publish could send: words and numbers past the bounds for the buttons' size, and looks the tile doesn't have.
+  toolbarBadSizes: {
+    toolbarLayout: "outlined",
+    toolbarButtonHeight: "tall" as unknown as number,
+    toolbarButtonCornerRadius: 99,
+  },
+  pillsTooSmall: { toolbarButtonHeight: 10 },
+  unknownLayouts: {
+    ...withEveryFacet,
+    toolbarLayout: "grid" as unknown as "pills",
+    sortSheetLayout: "wheel" as unknown as "tickList",
+    filterSheetLayout: "cards" as unknown as "chips",
+  },
+
+  // The tick list: a tap sorts and closes.
+  sortTickList: { sortSheetLayout: "tickList", sortId: "price-ascending", sortSheetTitle: "Sort by" },
+  // The orders the screen chose, in its order; ones sdk-shopify doesn't have, and repeats, are left out.
+  sortChoicesReordered: {
+    sortChoices: ["featured", "best-selling", "price-ascending", "price-descending", "created-descending"],
+  },
+  sortChoicesWithUnknown: { sortChoices: ["random" as unknown as "featured", "price-descending", "price-descending"] },
+  sortChoicesEmpty: { sortChoices: [] },
+  sortButtonRounded: { filterSheetButtonCornerRadius: 24 },
+
+  // The chips layout of the filter sheet: every facet open as chips, the price a slider.
+  filterSheetChips: { ...withEveryFacet, filterSheetLayout: "chips", selectedFilters: [], filterSheetAccentColor: "#C2185B" },
+  filterSheetChipsSomePicked: {
+    ...withEveryFacet,
+    filterSheetLayout: "chips",
+    selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty],
+  },
+  filterSheetChipsCountsHidden: { ...withEveryFacet, filterSheetLayout: "chips", showFilterCounts: false },
+  filterSheetChipsPriceHidden: { ...withEveryFacet, filterSheetLayout: "chips", showPriceFilter: false },
+  filterSheetChipsRounded: { ...withEveryFacet, filterSheetLayout: "chips", filterSheetButtonCornerRadius: 24 },
+  // What a bad publish could send for the buttons' corners: a word, or past 24.
+  filterSheetButtonsBadRadius: { ...withEveryFacet, filterSheetButtonCornerRadius: "round" as unknown as number },
+  filterSheetButtonsRadiusTooLarge: { ...withEveryFacet, filterSheetButtonCornerRadius: 99 },
 } satisfies Record<string, CollectionHeader01Props>;

@@ -207,3 +207,58 @@ describe("SearchResultsHeader01, the filter sheet", () => {
     expect(screen.queryByText(/Showing Results/)).not.toBeOnTheScreen();
   });
 });
+
+// The second layouts (2026-10-14). The sheets are the same files as CollectionHeader01's (byte for
+// byte), whose tests cover every case.
+describe("SearchResultsHeader01, the second layouts", () => {
+  test("outlined buttons beside the title, the count under it; the order's words alone", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.outlinedBesideTitle} />);
+    const title = screen.getByRole("header", { name: 'Showing Results for "linen"' });
+    const sort = screen.getByRole("button", { name: "Sort, now Recommended" });
+    const filter = screen.getByRole("button", { name: "Filter, 1 applied" });
+    expect(screen.getByText("Recommended")).toBeOnTheScreen();
+    expect(screen.getByText("found 24 items")).toBeOnTheScreen();
+    expect(sort).toHaveStyle({ height: 44, borderRadius: 8, borderWidth: 1 });
+    expect(filter).toHaveStyle({ width: 44, height: 44 });
+    expect(screen.getByTestId("filters-applied-dot")).toBeOnTheScreen();
+    // One row: the title's block, then the buttons.
+    const row = sort.parent as HostElement;
+    expect(row).toContainElement(title);
+    expect(row).toHaveStyle({ flexDirection: "row", alignItems: "flex-start" });
+    expect(screen.getByRole("button", { name: "Remove filter: Dresses" })).toBeOnTheScreen();
+    await user.press(sort);
+    expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
+  });
+
+  test("the screen's orders, in its order", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortChoicesReordered} />);
+    await openSortSheet(user);
+    const orders = screen.getAllByRole("radio").map((row) => row.props.accessibilityLabel).filter((label) => !/per row$/.test(label));
+    expect(orders).toEqual(["Recommended", "Price: High to Low", "Price: Low to High"]);
+  });
+
+  test("the tick list sorts and closes on a tap", async () => {
+    const onSelectSort = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortTickList} onSelectSort={onSelectSort} />);
+    await openSortSheet(user);
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("radio", { name: "Price: High to Low" }));
+    expect(onSelectSort).toHaveBeenCalledWith("price-descending");
+    expect(screen.queryByRole("header", { name: "Sort" })).not.toBeOnTheScreen();
+  });
+
+  test("the chips sheet: every facet open as chips, the price a slider, round buttons", async () => {
+    const onApplyFilters = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetChips} onApplyFilters={onApplyFilters} />);
+    await openFilterSheet(user);
+    await user.press(screen.getByRole("checkbox", { name: "Tops (8)" }));
+    expect(screen.getByLabelText("Minimum price").props.accessibilityRole).toBe("adjustable");
+    expect(screen.getByRole("button", { name: "Apply Filters" })).toHaveStyle({ borderRadius: 24 });
+    await user.press(screen.getByRole("button", { name: "Apply Filters" }));
+    expect(onApplyFilters).toHaveBeenCalledWith([inputs.tops]);
+  });
+});
