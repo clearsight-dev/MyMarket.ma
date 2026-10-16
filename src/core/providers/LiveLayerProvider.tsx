@@ -275,12 +275,17 @@ export function useLL<T = unknown>(path: readonly string[]): T | undefined {
  * Editor edits win over published values; `null`/`undefined` never overwrite a default.
  * Hoist `defaults` to module scope so the result stays referentially stable.
  *
+ * `defaults` is optional (2026-10-16): without it the result is only what is published, and the tile
+ * fills every prop left unset with its own default, as a tile dropped in the dashboard is wired
+ * (`useLLGroup<CollectionsGrid01Props>(["shop", "tile40"])`: the type is named, as nothing infers it). An
+ * app's own values then come from its published Live Layer, not from the screen.
+ *
  * `appSettings` (optional) are the app-wide values this instance takes unless it has its own: the
  * Settings panel's Common Buttons (`useCommonButtons`), passed explicitly at the call site. Order,
  * lowest first: the tile's built-in default, `appSettings`, the screen's `defaults`, the instance's
  * published value, the editor's unsaved edit. Keep `appSettings` stable (memoised).
  */
-export function useLLGroup<T extends object>(path: readonly string[], defaults: T, appSettings?: Partial<T>): T {
+export function useLLGroup<T extends object>(path: readonly string[], defaults?: T, appSettings?: Partial<T>): T {
   const context = useContext(LiveLayerContext);
   const config = context?.config ?? EMPTY;
   const dirty = context?.dirty ?? EMPTY;
@@ -296,6 +301,7 @@ export function useLLGroup<T extends object>(path: readonly string[], defaults: 
         if (value != null) out[key] = value;
       }
     }
+    // A tile's props are all optional, so without defaults the published values are still a `T`.
     return out as T;
   }, [config, dirty, defaults, appSettings, pathKey]);
 }

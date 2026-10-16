@@ -4,8 +4,9 @@
  *
  * - Each tile gets `llPath="<screen>.tile<N>"` FIRST, a string literal, unique in the screen, where
  *   `<screen>` is the folder name with a lower-case first letter (`MostPopular` → `mostPopular`).
- * - Then the spread of its own `useLLGroup([<screen>, "tile<N>"], DEFAULTS)`, with DEFAULTS declared
- *   at module scope, one group per tile instance.
+ * - Then the spread of its own `useLLGroup([<screen>, "tile<N>"], DEFAULTS?)`, one group per tile
+ *   instance. DEFAULTS are optional (2026-10-16: a dropped tile's own defaults fill what is unset);
+ *   when given they are a module-scope constant, or `undefined` before app settings.
  * - No tile rendered in a `.map`, passed as a prop, or inside another tile. The one documented
  *   exception: tiles that scroll above a grid that is the screen's scroller are its children
  *   (`ProductGrid01`, `WaitlistGrid01`, `CartLineList01`, `ReplayGrid01`; §6.4).
@@ -44,7 +45,7 @@ for (const folder of screens) {
     }
   }
 
-  // `const x = useLLGroup(["screen", "tileN"], DEFAULTS)`.
+  // `const x = useLLGroup(["screen", "tileN"], DEFAULTS?, appSettings?)`.
   const groups = new Map();
   walk(sourceFile, (node) => {
     if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name) || !node.initializer) return;
@@ -56,8 +57,10 @@ for (const folder of screens) {
       report.add(sourceFile, callExpression, "useLLGroup path must be a literal [screen, tile] pair");
       return;
     }
-    if (!defaults || !ts.isIdentifier(defaults) || !moduleScope.has(defaults.text)) {
-      report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]) needs its DEFAULTS as a module-scope constant`);
+    // No defaults, `undefined` (app settings only), or a module-scope constant (a stable reference).
+    const noDefaults = !defaults || (ts.isIdentifier(defaults) && defaults.text === "undefined");
+    if (!noDefaults && !(ts.isIdentifier(defaults) && moduleScope.has(defaults.text))) {
+      report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): its DEFAULTS, when given, are a module-scope constant`);
     }
     groups.set(node.name.text, { path: pathSegments.join("."), node: callExpression, used: 0 });
   });
