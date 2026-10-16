@@ -18,6 +18,8 @@
  *
  *   node scripts/wiring-from-screens.mjs            writes src/components/modules/<Tile>/wiring.json
  *   node scripts/wiring-from-screens.mjs --check    exits 1 when a placed tile's wiring.json differs
+ *   node scripts/wiring-from-screens.mjs --missing  writes only tiles that have none (an app's own tiles,
+ *                                                   beside the base's copied ones)
  *
  * Tiles no screen places keep a hand-written wiring.json; check:tiles checks every one.
  */
@@ -280,9 +282,14 @@ for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {
 }
 
 const check = process.argv.includes("--check");
+const missingOnly = process.argv.includes("--missing");
 const differ = [];
 for (const [tile, { wiring, from }] of [...wirings].sort()) {
   const file = path.join(ROOT, MODULES, tile, "wiring.json");
+  if (missingOnly && fs.existsSync(file)) {
+    wirings.delete(tile);
+    continue;
+  }
   const out = JSON.stringify(wiring, null, 2) + "\n";
   if (check) {
     if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== out) differ.push(`${tile} (from ${from})`);
