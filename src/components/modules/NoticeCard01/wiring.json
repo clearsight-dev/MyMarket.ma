@@ -1,0 +1,42 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "NoticeCard01"
+      ],
+      "types": [
+        "NoticeCard01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/notifications",
+      "names": [
+        "usePushNotifications"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "showToast",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "react-native",
+      "names": [
+        "Alert",
+        "Linking"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const COPY = {\n  deniedTitle: \"Notifications are off\",\n  deniedMessage: \"Notifications are turned off for this app in your device settings. Turn them on there to receive updates.\",\n  openSettings: \"Open Settings\",\n  cancel: \"Cancel\",\n  turnOnFailed: \"Couldn't turn on notifications. Try again later.\",\n};",
+    "const openPhoneSettings = () => void Linking.openSettings().catch(() => undefined);"
+  ],
+  "classLevel": [
+    "const push = usePushNotifications({\n    onDenied: () =>\n      Alert.alert(COPY.deniedTitle, COPY.deniedMessage, [\n        { text: COPY.cancel, style: \"cancel\" },\n        { text: COPY.openSettings, onPress: openPhoneSettings },\n      ]),\n    onCouldNotTurnOn: () => showToast(COPY.turnOnFailed, \"error\"),\n  });",
+    "const $group = useLLGroup<NoticeCard01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<NoticeCard01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  visible={push.permission === \"denied\"}\n  onPressAction={openPhoneSettings}\n/>"
+}

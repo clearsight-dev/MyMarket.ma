@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "StoreCreditBalance01"
+      ],
+      "types": [
+        "StoreCreditBalance01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useStoreCreditPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const credit = useStoreCreditPage();",
+    "useFocusEffect(credit.viewed);",
+    "const $group = useLLGroup<StoreCreditBalance01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<StoreCreditBalance01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={credit.signedOut}\n  balance={credit.balance}\n  loading={credit.balanceLoading}\n  error={credit.balanceFailed}\n/>"
+}

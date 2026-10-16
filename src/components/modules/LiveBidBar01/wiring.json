@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveBidBar01"
+      ],
+      "types": [
+        "LiveBidBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveAuction",
+      "names": [
+        "useLiveAuction"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
+    "const $group = useLLGroup<LiveBidBar01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LiveBidBar01 llPath=\"$screen.$tile\" {...$group} {...auction.bidBar} />"
+}

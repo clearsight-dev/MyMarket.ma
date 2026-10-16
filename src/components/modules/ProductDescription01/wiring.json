@@ -1,0 +1,98 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductDescription01"
+      ],
+      "types": [
+        "ProductDescription01Props",
+        "ProductPageBottomBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAnalytics",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/auction",
+      "names": [
+        "isAuctioned"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE",
+        "PRODUCT_PAGE_IMAGE"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "DefaultEvents",
+        "productParams",
+        "waitlistSubscriptionEvent"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useProductPage",
+        "useSignIn"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useEffect",
+        "useState"
+      ]
+    },
+    {
+      "from": "react-native",
+      "names": [
+        "InteractionManager"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const BOTTOM_BAR: Partial<ProductPageBottomBar01Props> = {\n  layout: \"twoButtons\",\n  buttonColor: \"colors.primary\",\n  buttonTextColor: \"colors.onPrimary\",\n};",
+    "type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: \"1\" } }, \"Product\">;"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { handle, playVideo } = useRoute<ProductRoute>().params ?? {};",
+    "const analytics = useAnalytics();",
+    "const [pageFinishedOpening, setPageFinishedOpening] = useState(false);",
+    "const [sheetVisible, setSheetVisible] = useState(false);",
+    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));\n    return () => task.cancel();\n  }, []);",
+    "const commonButtons = useCommonButtons();",
+    "const bottomBar = useLLGroup([\"product\", \"tile12\"], BOTTOM_BAR, commonButtons.productPageBottomBar);",
+    "const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate(\"SignIn\", { method }), alertOnFailure: true });",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed.\n    onView: (product) => analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product)),\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\") setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n    onSignInNeeded: () => void signIn.start(),\n    onJoinedWaitlist: (joined) => {\n      // What gets the shopper a push when it's back: the platform's automation selects on this event.\n      if (joined.added) {\n        const subscribed = waitlistSubscriptionEvent(joined);\n        analytics.track(subscribed.name, subscribed.properties);\n      }\n      nav.navigate(\"Tabs\", { screen: \"Waitlist\" });\n    },\n  });",
+    "const $group = useLLGroup<ProductDescription01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ProductDescription01 llPath=\"$screen.$tile\" {...$group} blocks={productPage.description.blocks} />"
+}

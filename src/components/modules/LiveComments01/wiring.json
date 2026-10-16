@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveComments01"
+      ],
+      "types": [
+        "LiveComments01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const $group = useLLGroup<LiveComments01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LiveComments01 llPath=\"$screen.$tile\" {...$group} {...page.chat.comments} />"
+}

@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ReplayPlayer01"
+      ],
+      "types": [
+        "ReplayPlayer01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useReplayPage",
+      "names": [
+        "useReplayPage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useReplayPage();",
+    "const $group = useLLGroup<ReplayPlayer01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ReplayPlayer01 llPath=\"$screen.$tile\" {...$group} {...page.player} />"
+}

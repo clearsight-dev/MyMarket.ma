@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "RewardsBubble01"
+      ],
+      "types": [
+        "RewardsBubble01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<RewardsBubble01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<RewardsBubble01 llPath=\"$screen.$tile\" {...$group} />"
+}

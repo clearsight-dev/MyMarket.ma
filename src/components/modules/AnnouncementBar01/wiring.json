@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "AnnouncementBar01"
+      ],
+      "types": [
+        "AnnouncementBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<AnnouncementBar01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<AnnouncementBar01 llPath=\"$screen.$tile\" {...$group} />"
+}

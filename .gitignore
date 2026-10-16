@@ -3,6 +3,8 @@ node_modules/
 
 # expo / metro
 .expo/
+# Screens built from each tile's wiring.json by scripts/check-wiring.mjs; kept only when it fails.
+.wiring-check/
 dist/
 web-build/
 expo-env.d.ts

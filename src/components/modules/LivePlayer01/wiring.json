@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LivePlayer01"
+      ],
+      "types": [
+        "LivePlayer01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const $group = useLLGroup<LivePlayer01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LivePlayer01 llPath=\"$screen.$tile\" {...$group} {...page.player} />"
+}

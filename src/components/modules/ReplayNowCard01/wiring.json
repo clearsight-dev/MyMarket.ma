@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ReplayNowCard01"
+      ],
+      "types": [
+        "ReplayNowCard01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useReplayPage",
+      "names": [
+        "useReplayPage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useReplayPage();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<ReplayNowCard01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.showProductCards);"
+  ],
+  "node": "<ReplayNowCard01 llPath=\"$screen.$tile\" {...$group} {...page.nowCard} />"
+}

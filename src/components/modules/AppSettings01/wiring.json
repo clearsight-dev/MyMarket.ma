@@ -1,0 +1,46 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "AppSettings01"
+      ],
+      "types": [
+        "AppSettings01Props",
+        "AppSettingsRow",
+        "CustomerAccountRow"
+      ]
+    },
+    {
+      "from": "@/core/hooks/notifications",
+      "names": [
+        "usePushNotifications"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {\n  orderHistory: \"OrderHistory\",\n  storeCredit: \"StoreCredit\",\n  notifications: \"Notifications\",\n  accessibility: \"Accessibility\",\n};"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const push = usePushNotifications();",
+    "const $group = useLLGroup<AppSettings01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<AppSettings01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  notificationsOn={push.permission === null ? null : push.enabled}\n  onPressRow={(row) => nav.navigate(ROUTES[row])}\n/>"
+}

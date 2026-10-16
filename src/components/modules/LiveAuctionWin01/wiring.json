@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveAuctionWin01"
+      ],
+      "types": [
+        "LiveAuctionWin01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveAuction",
+      "names": [
+        "useLiveAuction"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
+    "const $group = useLLGroup<LiveAuctionWin01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LiveAuctionWin01 llPath=\"$screen.$tile\" {...$group} {...auction.win} />"
+}

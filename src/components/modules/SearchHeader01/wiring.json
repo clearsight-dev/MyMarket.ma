@@ -1,0 +1,74 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "SearchHeader01"
+      ],
+      "types": [
+        "ProductRecommendations01Props",
+        "SearchHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAnalytics",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "DefaultEvents",
+        "searchParams"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCart",
+        "useSearchPage"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const RECOMMENDED: ProductRecommendations01Props = {\n  title: \"Recommended for you\",\n  collectionHandle: \"most-popular\",\n  cardWidthFraction: 0.46,\n};",
+    "type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, \"Search\">;"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const analytics = useAnalytics();",
+    "const routeQuery = useRoute<SearchRoute>().params?.query;",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<SearchHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);",
+    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, commonButtons.productRecommendations);",
+    "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
+    "const { itemCount } = useCart();"
+  ],
+  "node": "<SearchHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  value={search.term}\n  onChangeText={search.setTerm}\n  cartCount={itemCount}\n  onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate(\"Tabs\", { screen: \"Home\" }))}\n  onPressCart={() => nav.navigate(\"Cart\")}\n/>"
+}

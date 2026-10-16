@@ -1,0 +1,80 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "WaitlistGrid01"
+      ],
+      "types": [
+        "WaitlistGrid01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/auction",
+      "names": [
+        "isAuctioned"
+      ]
+    },
+    {
+      "from": "@/navigation/checkoutRoutes",
+      "names": [
+        "checkoutRoutes"
+      ]
+    },
+    {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCheckout",
+        "useWaitlistPage",
+        "useWishlist"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const waitlist = useWaitlistPage({ isBlocked: isAuctioned });",
+    "useFocusEffect(waitlist.viewed);",
+    "const wishlist = useWishlist();",
+    "const checkout = useCheckout(checkoutRoutes(nav, waitlist.dismissAdded));",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<WaitlistGrid01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.waitlistCards);"
+  ],
+  "node": "<WaitlistGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={waitlist.status === \"empty\"}\n  items={waitlist.items}\n  favoriteIds={wishlist.ids}\n  loading={waitlist.status === \"loading\"}\n  error={waitlist.status === \"failed\"}\n  noMatch={waitlist.noMatch}\n  onRetry={waitlist.retry}\n  prefetchPhotos\n  onPressItem={(item, { playVideo }) => openProductPage(nav, item.variant.product.handle, { playVideo })}\n  onToggleFavorite={(item) => void wishlist.toggle(item.variant.product.id)}\n  onRemove={(item) => waitlist.remove(item.id)}\n  onPreorder={(item) => waitlist.preorder(item.id)}\n  onAddToCart={(item) => waitlist.addToCart(item.id)}\n  addedVariant={waitlist.justAdded}\n  checkingOut={checkout.preparing}\n  onCloseSheet={waitlist.dismissAdded}\n  onCheckout={() => void checkout.start()}\n  bottomInset={insets.bottom}\n/>"
+}

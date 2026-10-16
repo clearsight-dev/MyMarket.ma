@@ -1,0 +1,45 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "AccountProfile01"
+      ],
+      "types": [
+        "AccountProfile01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCustomer",
+        "useSignIn"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const customer = useCustomer();",
+    "const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate(\"SignIn\", { method }) });",
+    "const $group = useLLGroup<AccountProfile01Props>([\"$screen\", \"$tile\"]);",
+    "const status = customer.restoring ? \"restoring\" : customer.loggedIn ? \"signedIn\" : \"signedOut\";"
+  ],
+  "node": "<AccountProfile01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  status={status}\n  customer={customer.customer}\n  busy={signIn.signingIn}\n  error={signIn.failed}\n  onPressSignIn={signIn.start}\n  onSaveProfile={customer.updateProfile}\n/>"
+}

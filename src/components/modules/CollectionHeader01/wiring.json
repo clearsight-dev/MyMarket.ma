@@ -1,0 +1,50 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CollectionHeader01"
+      ],
+      "types": [
+        "CollectionHeader01Props",
+        "ProductGrid01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCollectionPage",
+        "useGridColumns"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const GRID: ProductGrid01Props = { collectionHandle: \"all\" };"
+  ],
+  "classLevel": [
+    "const commonButtons = useCommonButtons();",
+    "const grid = useLLGroup([\"home\", \"tile2\"], GRID, commonButtons.productCards);",
+    "const $group = useLLGroup<CollectionHeader01Props>([\"$screen\", \"$tile\"]);",
+    "const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });",
+    "const { columns, setColumns } = useGridColumns(grid.columns);"
+  ],
+  "node": "<CollectionHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  filters={products.availableFilters}\n  selectedFilters={products.selectedFilters}\n  onApplyFilters={products.setFilters}\n  onRemoveFilter={products.removeFilter}\n  sortId={products.sortId}\n  onSelectSort={products.setSortId}\n  columns={columns}\n  onChangeColumns={setColumns}\n/>"
+}

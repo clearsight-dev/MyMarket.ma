@@ -1,0 +1,45 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ReplayShopBar01"
+      ],
+      "types": [
+        "ReplayShopBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useReplayPage",
+      "names": [
+        "useReplayPage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const page = useReplayPage();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<ReplayShopBar01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);"
+  ],
+  "node": "<ReplayShopBar01 llPath=\"$screen.$tile\" {...$group} {...page.shopBar} bottomInset={insets.bottom} />"
+}

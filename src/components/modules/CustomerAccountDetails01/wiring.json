@@ -1,0 +1,46 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CustomerAccountDetails01"
+      ],
+      "types": [
+        "AppSettingsRow",
+        "CustomerAccountDetails01Props",
+        "CustomerAccountRow"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useStoreCredit"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {\n  orderHistory: \"OrderHistory\",\n  storeCredit: \"StoreCredit\",\n  notifications: \"Notifications\",\n  accessibility: \"Accessibility\",\n};"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const credit = useStoreCredit();",
+    "const $group = useLLGroup<CustomerAccountDetails01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CustomerAccountDetails01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  storeCredit={credit.balance}\n  onPressRow={(row) => nav.navigate(ROUTES[row])}\n/>"
+}

@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ClipReel01"
+      ],
+      "types": [
+        "ClipReel01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<ClipReel01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ClipReel01 llPath=\"$screen.$tile\" {...$group} />"
+}

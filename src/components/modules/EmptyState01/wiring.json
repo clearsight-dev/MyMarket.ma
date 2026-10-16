@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "EmptyState01"
+      ],
+      "types": [
+        "EmptyState01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useReplayPage",
+      "names": [
+        "useReplayPage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useReplayPage();",
+    "const $group = useLLGroup<EmptyState01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<EmptyState01 llPath=\"$screen.$tile\" {...$group} {...page.missing} />"
+}

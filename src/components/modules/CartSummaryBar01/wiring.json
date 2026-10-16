@@ -1,0 +1,71 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartSummaryBar01"
+      ],
+      "types": [
+        "CartSummaryBar01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "showToast",
+        "useAnalytics",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "DefaultEvents"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useItemsYouWonPage"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCustomer"
+      ],
+      "types": [
+        "Product"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const analytics = useAnalytics();",
+    "const customer = useCustomer();",
+    "const wins = useItemsYouWonPage<Product>({\n    signedIn: customer.loggedIn,\n    restoring: customer.restoring,\n    onCheckoutStarted: (checkout) => analytics.track(DefaultEvents.INITIATE_CHECKOUT, { ...checkout, source: \"auctionWins\" }),\n    // The Checkout page, on the wins' own link: production's `checkoutUrl` override.\n    onCheckoutReady: ({ checkoutUrl }) => nav.navigate(\"Checkout\", { checkoutUrl, source: \"auctionWins\" }),\n    onCheckoutFailed: (message) => showToast(message, \"error\"),\n  });",
+    "useFocusEffect(wins.viewed);",
+    "const hasWins = wins.rows.length > 0;",
+    "const $group = useLLGroup<CartSummaryBar01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CartSummaryBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!hasWins}\n  amounts={{ subtotalNow: wins.total, orderDiscount: null, orderDiscountCodes: [], storeCredit: null, totalNow: null }}\n  checkingOut={wins.checkingOut}\n  checkoutDisabled={!hasWins}\n  onCheckout={wins.checkout}\n  bottomInset={insets.bottom}\n/>"
+}

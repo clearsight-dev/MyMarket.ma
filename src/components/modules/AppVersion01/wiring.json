@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "AppVersion01"
+      ],
+      "types": [
+        "AppVersion01Props"
+      ]
+    },
+    {
+      "from": "@/config",
+      "names": [
+        "APP_VERSION",
+        "REF_NUMBER"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<AppVersion01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<AppVersion01 llPath=\"$screen.$tile\" {...$group} version={APP_VERSION} refNumber={REF_NUMBER} />"
+}

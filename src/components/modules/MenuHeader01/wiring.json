@@ -1,0 +1,24 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "MenuHeader01"
+      ],
+      "types": [
+        "MenuHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<MenuHeader01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<MenuHeader01 llPath=\"$screen.$tile\" {...$group} />"
+}

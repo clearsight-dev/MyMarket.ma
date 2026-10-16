@@ -1,0 +1,52 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveProductCard01"
+      ],
+      "types": [
+        "LiveProductCard01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveAuction",
+      "names": [
+        "useLiveAuction"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveShop",
+      "names": [
+        "useLiveShop"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const shop = useLiveShop();",
+    "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<LiveProductCard01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.showProductCards);"
+  ],
+  "node": "<LiveProductCard01 llPath=\"$screen.$tile\" {...$group} {...shop.productCard} {...auction.productCard} />"
+}

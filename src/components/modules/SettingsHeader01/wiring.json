@@ -1,0 +1,35 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "SettingsHeader01"
+      ],
+      "types": [
+        "SettingsHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<SettingsHeader01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<SettingsHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate(\"Account\"))}\n/>"
+}

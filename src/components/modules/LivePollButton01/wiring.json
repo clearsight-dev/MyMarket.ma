@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LivePollButton01"
+      ],
+      "types": [
+        "LivePollButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveGiveawaysAndPolls",
+      "names": [
+        "useLiveGiveawaysAndPolls"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const giveawaysAndPolls = useLiveGiveawaysAndPolls();",
+    "const $group = useLLGroup<LivePollButton01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LivePollButton01 llPath=\"$screen.$tile\" {...$group} {...giveawaysAndPolls.pollButton} />"
+}

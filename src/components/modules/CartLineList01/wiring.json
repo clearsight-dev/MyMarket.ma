@@ -1,0 +1,51 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartLineList01"
+      ],
+      "types": [
+        "CartLineList01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLL",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/log",
+      "names": [
+        "captureError"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCartPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const cart = useCartPage({\n    // Shopify lists the newest line first; the Cart shows the oldest first, so a line added here lands at\n    // the bottom and the list stays where the shopper is (decided 2026-10-09, Head of Engineering).\n    lineOrder: \"oldestFirst\",\n    appDiscountCode: useLL<string>([\"settings\", \"cart\", \"appDiscountCode\"]),\n    onError: captureError,\n  });",
+    "useFocusEffect(cart.viewed);",
+    "const $group = useLLGroup<CartLineList01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<CartLineList01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  lines={cart.lines}\n  loading={cart.status === \"loading\"}\n  hidden={cart.status === \"empty\"}\n  scrollToLineId={cart.justAddedLineId}\n  onIncrease={cart.increase}\n  onDecrease={cart.decrease}\n  onRemove={cart.remove}\n  onOpenProduct={(handle) => nav.navigate(\"Product\", { handle })}\n/>"
+}

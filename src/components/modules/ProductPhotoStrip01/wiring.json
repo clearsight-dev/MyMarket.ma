@@ -1,0 +1,123 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductPhotoStrip01"
+      ],
+      "types": [
+        "ProductPageBottomBar01Props",
+        "ProductPhotoStrip01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useAnalytics",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/services/liveRoom",
+      "types": [
+        "LiveRoomAnnouncement"
+      ]
+    },
+    {
+      "from": "@/core/utils/auction",
+      "names": [
+        "isAuctioned"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE",
+        "PRODUCT_PAGE_IMAGE"
+      ]
+    },
+    {
+      "from": "@/navigation/variantPage",
+      "names": [
+        "reportShowAdd"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-analytics-core",
+      "names": [
+        "waitlistSubscriptionEvent"
+      ],
+      "types": [
+        "AddedFromShow"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useProductPage",
+        "useSignIn"
+      ],
+      "types": [
+        "AttributionSource",
+        "CartLineAttribute"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useEffect",
+        "useState"
+      ]
+    },
+    {
+      "from": "react-native",
+      "names": [
+        "InteractionManager"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const BOTTOM_BAR: ProductPageBottomBar01Props = {\n  showPriceDivider: false,\n  buttonColor: \"colors.text\",\n  buttonTextColor: \"colors.background\",\n  buttonRadius: 2,\n  labelTypography: { textTransform: \"uppercase\", letterSpacing: 0.5 },\n};",
+    "type VariantSelectorRoute = RouteProp<\n  {\n    VariantSelector: {\n      handle: string;\n      variantId?: string;\n      lineAttributes?: CartLineAttribute[];\n      addedFromShow?: AddedFromShow;\n      attributionSource?: AttributionSource;\n      announceToLiveRoom?: LiveRoomAnnouncement;\n      beingAuctioned?: boolean;\n    };\n  },\n  \"VariantSelector\"\n>;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const analytics = useAnalytics();",
+    "const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =\n  useRoute<VariantSelectorRoute>().params;",
+    "const close = () => nav.goBack();",
+    "const commonButtons = useCommonButtons();",
+    "const bottomBar = useLLGroup([\"variantSelector\", \"tile4\"], BOTTOM_BAR, commonButtons.productPageBottomBar);",
+    "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
+    "const [sheetOpened, setSheetOpened] = useState(false);",
+    "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
+    "const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate(\"SignIn\", { method }), alertOnFailure: true });",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    // The product page's auction rule (the `SEARCH-BLOCKED` tag); a lot on an auction show is always under auction.\n    isBlocked: beingAuctioned ? () => true : isAuctioned,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    attributes: lineAttributes?.length ? lineAttributes : undefined,\n    source: attributionSource,\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: (_result, { product, variant }) => {\n      if (product) reportShowAdd({ addedFromShow, announceToLiveRoom }, analytics.track, product, variant);\n      if (bottomBar.layout !== \"twoButtons\") setSuccessSheetVisible(true);\n    },\n    onSignInNeeded: () => void signIn.start(),\n    onJoinedWaitlist: (joined) => {\n      if (joined.added) {\n        const subscribed = waitlistSubscriptionEvent(joined);\n        analytics.track(subscribed.name, subscribed.properties);\n      }\n      close();\n    },\n  });",
+    "const $group = useLLGroup<ProductPhotoStrip01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ProductPhotoStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  media={productPage.media.items}\n  loading={!productPage.product && !productPage.notFound && !productPage.error}\n  topInset={insets.top}\n  bottomInset={insets.bottom}\n/>"
+}

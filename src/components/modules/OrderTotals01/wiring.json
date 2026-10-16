@@ -1,0 +1,50 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "OrderTotals01"
+      ],
+      "types": [
+        "OrderTotals01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect",
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useOrder"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type OrderRoute = RouteProp<{ Order: { id?: string } }, \"Order\">;"
+  ],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { id } = useRoute<OrderRoute>().params ?? {};",
+    "const order = useOrder(id, { onBoughtAgain: () => nav.navigate(\"Cart\") });",
+    "useFocusEffect(order.viewed);",
+    "const shown = order.order;",
+    "const $group = useLLGroup<OrderTotals01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<OrderTotals01 llPath=\"$screen.$tile\" {...$group} hidden={!shown} order={shown} />"
+}

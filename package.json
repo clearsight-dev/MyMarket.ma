@@ -14,8 +14,10 @@
     "check:screens": "node scripts/check-screens.mjs",
     "check:tiles": "node scripts/check-tiles.mjs",
     "check:app-links": "node scripts/check-app-links.mjs",
+    "check:wiring": "node scripts/check-wiring.mjs",
+    "wiring": "node scripts/wiring-from-screens.mjs",
     "tile:check": "tile check",
-    "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run check:app-links && npm run schema:check && npm run tile:check && npm test",
+    "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run check:app-links && npm run check:wiring && npm run schema:check && npm run tile:check && npm test",
     "ota:deploy": "npm run live-layer:snapshot && tile ota deploy && node scripts/upload-ota-sourcemaps.mjs"
   },
   "dependencies": {

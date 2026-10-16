@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveReactionButton01"
+      ],
+      "types": [
+        "LiveReactionButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const $group = useLLGroup<LiveReactionButton01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LiveReactionButton01 llPath=\"$screen.$tile\" {...$group} {...page.chat.reactionButton} />"
+}

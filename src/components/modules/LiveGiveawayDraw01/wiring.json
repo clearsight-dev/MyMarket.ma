@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveGiveawayDraw01"
+      ],
+      "types": [
+        "LiveGiveawayDraw01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveGiveawaysAndPolls",
+      "names": [
+        "useLiveGiveawaysAndPolls"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const giveawaysAndPolls = useLiveGiveawaysAndPolls();",
+    "const $group = useLLGroup<LiveGiveawayDraw01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LiveGiveawayDraw01 llPath=\"$screen.$tile\" {...$group} {...giveawaysAndPolls.giveawayDraw} />"
+}

@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ReplayComments01"
+      ],
+      "types": [
+        "ReplayComments01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useReplayPage",
+      "names": [
+        "useReplayPage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useReplayPage();",
+    "const $group = useLLGroup<ReplayComments01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ReplayComments01 llPath=\"$screen.$tile\" {...$group} {...page.comments} />"
+}

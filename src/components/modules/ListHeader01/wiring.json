@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ListHeader01"
+      ],
+      "types": [
+        "ListHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useStoreCreditPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const credit = useStoreCreditPage();",
+    "useFocusEffect(credit.viewed);",
+    "const $group = useLLGroup<ListHeader01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ListHeader01 llPath=\"$screen.$tile\" {...$group} visible={credit.historyShown} />"
+}

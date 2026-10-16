@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveHeader01"
+      ],
+      "types": [
+        "LiveHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useLivePage();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<LiveHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);"
+  ],
+  "node": "<LiveHeader01 llPath=\"$screen.$tile\" {...$group} {...page.header} />"
+}

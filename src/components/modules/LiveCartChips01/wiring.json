@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveCartChips01"
+      ],
+      "types": [
+        "LiveCartChips01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveShop",
+      "names": [
+        "useLiveShop"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const shop = useLiveShop();",
+    "const $group = useLLGroup<LiveCartChips01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<LiveCartChips01 llPath=\"$screen.$tile\" {...$group} {...shop.cartChips} />"
+}

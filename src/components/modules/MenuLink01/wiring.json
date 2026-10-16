@@ -1,0 +1,32 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "MenuLink01"
+      ],
+      "types": [
+        "MenuLink01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/services/storeLinks",
+      "names": [
+        "openWebPage"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "const openLink = openWebPage;"
+  ],
+  "classLevel": [
+    "const $group = useLLGroup<MenuLink01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<MenuLink01 llPath=\"$screen.$tile\" {...$group} onPress={openLink} />"
+}

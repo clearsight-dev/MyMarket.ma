@@ -1,0 +1,46 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "CartOrderNote01"
+      ],
+      "types": [
+        "CartOrderNote01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLL",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/log",
+      "names": [
+        "captureError"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCartPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const cart = useCartPage({\n    // Shopify lists the newest line first; the Cart shows the oldest first, so a line added here lands at\n    // the bottom and the list stays where the shopper is (decided 2026-10-09, Head of Engineering).\n    lineOrder: \"oldestFirst\",\n    appDiscountCode: useLL<string>([\"settings\", \"cart\", \"appDiscountCode\"]),\n    onError: captureError,\n  });",
+    "useFocusEffect(cart.viewed);",
+    "const $group = useLLGroup<CartOrderNote01Props>([\"$screen\", \"$tile\"]);",
+    "const hasLines = cart.lines.length > 0;"
+  ],
+  "node": "<CartOrderNote01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!hasLines}\n  note={cart.note.value}\n  onSave={cart.note.save}\n/>"
+}

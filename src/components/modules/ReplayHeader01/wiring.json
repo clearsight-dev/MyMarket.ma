@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ReplayHeader01"
+      ],
+      "types": [
+        "ReplayHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useReplayPage",
+      "names": [
+        "useReplayPage"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const page = useReplayPage();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<ReplayHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);"
+  ],
+  "node": "<ReplayHeader01 llPath=\"$screen.$tile\" {...$group} {...page.header} />"
+}

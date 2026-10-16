@@ -1,0 +1,59 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveShopButton01"
+      ],
+      "types": [
+        "LiveShopButton01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveAuction",
+      "names": [
+        "useLiveAuction"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLivePage",
+      "names": [
+        "useLivePage"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useLiveShop",
+      "names": [
+        "useLiveShop"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const page = useLivePage();",
+    "const shop = useLiveShop();",
+    "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<LiveShopButton01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);"
+  ],
+  "node": "<LiveShopButton01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...shop.shopButton}\n  {...auction.shopButton}\n  bottomInset={insets.bottom}\n/>"
+}

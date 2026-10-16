@@ -1,0 +1,38 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "StoreHeader01"
+      ],
+      "types": [
+        "StoreHeader01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useStoreHeader",
+      "names": [
+        "useStoreHeader"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const storeHeader = useStoreHeader();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);"
+  ],
+  "node": "<StoreHeader01 llPath=\"$screen.$tile\" {...$group} {...storeHeader} />"
+}

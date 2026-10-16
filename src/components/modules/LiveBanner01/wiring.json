@@ -1,0 +1,51 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "LiveBanner01"
+      ],
+      "types": [
+        "LiveBanner01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useOngoingLive"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useState"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { liveNow: live } = useOngoingLive();",
+    "const [dismissedStream, setDismissedStream] = useState<string | null>(null);",
+    "const $group = useLLGroup<LiveBanner01Props>([\"$screen\", \"$tile\"]);",
+    "const bannerVisible = Boolean(live) && dismissedStream !== live?.streamingId;",
+    "const openLive = () => live && nav.navigate(\"Live\", { streamId: live.streamingId });"
+  ],
+  "node": "<LiveBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  visible={bannerVisible}\n  onPress={openLive}\n  onDismiss={() => setDismissedStream(live?.streamingId ?? null)}\n/>"
+}
