@@ -413,9 +413,36 @@
           "label": "In-Stock Option Text",
           "type": "text",
           "maxLength": 40
+        },
+        {
+          "prop": "priceMinLabel",
+          "label": "Min Price Field",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "priceMaxLabel",
+          "label": "Max Price Field",
+          "type": "text",
+          "maxLength": 20
         }
       ],
-      "settings": [],
+      "settings": [
+        {
+          "prop": "priceMinAccessibilityLabel",
+          "label": "Min Price Field (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "priceMaxAccessibilityLabel",
+          "label": "Max Price Field (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ],
       "style": []
     },
     "filterSheetButtons": {

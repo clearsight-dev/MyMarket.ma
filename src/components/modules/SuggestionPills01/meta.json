@@ -43,6 +43,26 @@
       "label": "Pills",
       "basic": [
         {
+          "prop": "items",
+          "label": "Pills",
+          "type": "list",
+          "maxItems": 15,
+          "help": "Up to 15. A pill needs its words and a collection; a tap opens the collection.",
+          "itemFields": [
+            {
+              "prop": "title",
+              "label": "Pill Text",
+              "type": "text",
+              "maxLength": 30
+            },
+            {
+              "prop": "collectionHandle",
+              "label": "Collection",
+              "type": "shopifyCollectionHandle"
+            }
+          ]
+        },
+        {
           "prop": "icon",
           "label": "Icon Before the Words",
           "type": "icon"

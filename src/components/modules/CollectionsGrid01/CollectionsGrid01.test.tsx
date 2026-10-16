@@ -128,3 +128,11 @@ describe("CollectionsGrid01", () => {
     expect(card("Tops")).toHaveStyle({ width: "50%" });
   });
 });
+
+describe("CollectionsGrid01, a long list", () => {
+  test("draws the first 15 cards and no more: the Live Layer field's limit", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.tooMany} />);
+    expect(cardNames()).toHaveLength(15);
+    expect(cardNames()[14]).toMatch(/^Collection 15/);
+  });
+});

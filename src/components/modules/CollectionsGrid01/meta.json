@@ -38,7 +38,33 @@
     },
     "cards": {
       "label": "Cards",
-      "basic": [],
+      "basic": [
+        {
+          "prop": "items",
+          "label": "Cards",
+          "type": "list",
+          "maxItems": 15,
+          "help": "Up to 15. A card needs its text and a collection; a tap opens the collection.",
+          "itemFields": [
+            {
+              "prop": "title",
+              "label": "Card Text",
+              "type": "text",
+              "maxLength": 30
+            },
+            {
+              "prop": "collectionHandle",
+              "label": "Collection",
+              "type": "shopifyCollectionHandle"
+            },
+            {
+              "prop": "imageUrl",
+              "label": "Photo (link)",
+              "type": "url"
+            }
+          ]
+        }
+      ],
       "settings": [
         {
           "prop": "columns",

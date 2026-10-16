@@ -21,7 +21,7 @@
         {
           "prop": "collectionHandle",
           "label": "Opens (Collection)",
-          "type": "shopifyCollection"
+          "type": "shopifyCollectionHandle"
         }
       ],
       "settings": [

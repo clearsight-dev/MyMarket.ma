@@ -485,7 +485,14 @@ if (problems.length) {
 }
 
 // ─── Emit ─────────────────────────────────────────────────────────────────────────────────────────
-const toField = (id, { prop, ...rest }) => ({ id, ...rest, advanced: rest.advanced ?? false });
+// A list's columns: the dashboard keys each row's values by the last part of a column's id
+// (`shop.tile38.items.title` → `{ title }`), the item type's own keys.
+const toField = (id, { prop, itemFields, ...rest }) => ({
+  id,
+  ...rest,
+  ...(itemFields ? { itemFields: itemFields.map((column) => toField(`${id}.${column.prop}`, column)) } : {}),
+  advanced: rest.advanced ?? false,
+});
 
 const tileGroups = INSTANCES.flatMap(([llPath, tile, screens, { omit = [], omitFields = [] } = {}]) =>
   Object.entries(TILE_SECTIONS[tile]).filter(([key]) => !omit.includes(key)).flatMap(([key, section]) =>

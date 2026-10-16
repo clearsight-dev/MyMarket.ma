@@ -3,6 +3,9 @@ import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } f
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
+/** The most circles drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `maxItems`). */
+const MAX_ITEMS = 15;
+
 /** One circle: a collection's photo with its name on it. */
 export interface CollectionsCarouselItem {
   /** The circle's words. A circle without them is left out. */
@@ -92,7 +95,7 @@ export default function CollectionsCarousel01({
     const handle = typeof item?.collectionHandle === "string" ? item.collectionHandle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";
     return handle && words ? [{ handle, words, imageUrl: typeof item.imageUrl === "string" && item.imageUrl ? item.imageUrl : null }] : [];
-  });
+  }).slice(0, MAX_ITEMS);
   if (circles.length === 0) return null;
 
   const headingShown = showTitle && typeof title === "string" && !!title.trim();

@@ -129,10 +129,22 @@ export const INTEGRATION_CODES = new Set([
   "zapiet",
 ]);
 
-/** The PM panel's controls (the dashboard renders each). */
+/**
+ * The PM panel's controls (the dashboard renders each; tile-web-v2-shopify's `LiveLayerFieldType`).
+ * `list` is a repeater: one row per item, a column per `itemFields` entry (added 2026-10-16: the lists a
+ * PM fills, a grid's cards, had no field at all). `shopifyCollectionHandle` is the collection picker that
+ * stores a handle; the dashboard's `shopifyCollection` stores the whole record (`{ id, handle, title,
+ * image }`), which no tile here takes, so it isn't allowed (fixed 2026-10-16: three fields used it for a
+ * handle).
+ */
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url", "shopifyCollection",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url",
+  "shopifyCollectionHandle", "list",
 ]);
+/** What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`). */
+const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "icon", "shopifyCollectionHandle"]);
+/** The most rows a list field may declare: lists are drawn without recycling, so 15 by §6.4's list rule. */
+const LIST_MAX_ITEMS = 15;
 const FIELD_GROUPS = ["basic", "settings", "style"];
 const DESCRIPTION_MAX = 160;
 
@@ -143,9 +155,23 @@ export const readTileMeta = (tile) => JSON.parse(fs.readFileSync(path.join(ROOT,
 
 /** The optional props of `<Tile>Props`: what a Live Layer field may set. */
 export function propsOf(tile) {
+  return new Set(Object.keys(propTypesOf(tile)));
+}
+
+/** Each optional prop of `<Tile>Props` with its type as written ("TList<CollectionsGridItem>"). */
+function propTypesOf(tile) {
   const source = fs.readFileSync(path.join(ROOT, MODULES, tile, "index.tsx"), "utf8");
   const body = source.match(new RegExp(`export interface ${tile}Props \\{([\\s\\S]*?)\\n\\}`))?.[1] ?? "";
-  return new Set([...body.matchAll(/^ {2}(\w+)\?:/gm)].map((match) => match[1]));
+  return Object.fromEntries([...body.matchAll(/^ {2}(\w+)\?:\s*([^;]+);/gm)].map((match) => [match[1], match[2].trim()]));
+}
+
+/** The keys of a list prop's item type (`items?: TList<CollectionsGridItem>` → title, collectionHandle, …). */
+function listItemKeysOf(tile, prop) {
+  const itemType = propTypesOf(tile)[prop]?.match(/^TList<(\w+)>$/)?.[1];
+  if (!itemType) return null;
+  const source = fs.readFileSync(path.join(ROOT, MODULES, tile, "index.tsx"), "utf8");
+  const body = source.match(new RegExp(`export interface ${itemType} \\{([\\s\\S]*?)\\n\\}`))?.[1];
+  return body ? new Set([...body.matchAll(/^ {2}(\w+)\??:/gm)].map((match) => match[1])) : null;
 }
 
 /** A control the PM can't push out of bounds: text has a length, numbers a range, choices options. */
@@ -154,6 +180,12 @@ export function fieldBoundsProblems(id, field) {
   if ((field.type === "text" || field.type === "textarea") && !field.maxLength) problems.push(`${id}: text needs maxLength`);
   if ((field.type === "slider" || field.type === "number") && (field.min == null || field.max == null)) problems.push(`${id}: ${field.type} needs min and max`);
   if (field.type === "enum" && !field.options?.length) problems.push(`${id}: enum needs options`);
+  if (field.type === "list") {
+    if (!Number.isInteger(field.maxItems) || field.maxItems < 1 || field.maxItems > LIST_MAX_ITEMS) {
+      problems.push(`${id}: list needs maxItems, 1–${LIST_MAX_ITEMS} (the tile draws no more)`);
+    }
+    if (!Array.isArray(field.itemFields) || field.itemFields.length === 0) problems.push(`${id}: list needs itemFields, a column each`);
+  }
   return problems;
 }
 
@@ -197,11 +229,30 @@ export function checkTileMeta(tile, meta) {
       for (const field of section?.[group] ?? []) {
         const id = `liveLayer.${key}.${group}.${field.prop}`;
         if (!props.has(field.prop)) problems.push(`"${id}": not a prop of ${tile}Props`);
-        if (!FIELD_TYPES.has(field.type)) problems.push(`"${id}": type "${field.type}" is not a PM control (${[...FIELD_TYPES].join(", ")})`);
+        if (!FIELD_TYPES.has(field.type)) {
+          const hint = field.type === "shopifyCollection" ? ": it stores the collection's whole record; a handle is shopifyCollectionHandle" : "";
+          problems.push(`"${id}": type "${field.type}" is not a PM control (${[...FIELD_TYPES].join(", ")})${hint}`);
+        }
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
         problems.push(...fieldBoundsProblems(`"${id}"`, field));
+        if (field.type === "list") problems.push(...listColumnProblems(tile, id, field));
       }
     }
+  }
+  return problems;
+}
+
+/** A list's columns: each a key of the item type, a control the list editor draws, labelled and bounded. */
+function listColumnProblems(tile, id, field) {
+  const problems = [];
+  const keys = listItemKeysOf(tile, field.prop);
+  if (!keys) return [`"${id}": a list is a TList<Item> prop, with Item an interface in the tile's own file`];
+  for (const column of field.itemFields ?? []) {
+    const columnId = `${id}.${column.prop}`;
+    if (!keys.has(column.prop)) problems.push(`"${columnId}": not a key of the list's item type`);
+    if (!LIST_CELL_TYPES.has(column.type)) problems.push(`"${columnId}": a list column is one of ${[...LIST_CELL_TYPES].join(", ")}`);
+    if (typeof column.label !== "string" || !column.label) problems.push(`"${columnId}" needs a "label"`);
+    problems.push(...fieldBoundsProblems(`"${columnId}"`, column));
   }
   return problems;
 }

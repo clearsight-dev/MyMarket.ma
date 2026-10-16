@@ -81,3 +81,11 @@ describe("SuggestionPills01", () => {
     expect(drawnByTile()[0] as HostElement).toHaveStyle({ marginTop: 16 });
   });
 });
+
+describe("SuggestionPills01, a long list", () => {
+  test("draws the first 15 pills and no more: the Live Layer field's limit", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.tooMany} />);
+    expect(pillNames()).toHaveLength(15);
+    expect(pillNames()[14]).toMatch(/^Collection 15/);
+  });
+});

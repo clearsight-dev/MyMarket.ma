@@ -9,6 +9,8 @@ const pills = [
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
+  // 20 pills, more than the 15 the tile draws (a PM's list is bounded, 2026-10-16).
+  tooMany: { items: Array.from({ length: 20 }, (_, index) => ({ title: `Collection ${index + 1}`, collectionHandle: `collection-${index + 1}` })) },
   byCategory: { title: "Shop by category", items: pills },
   noHeading: { items: pills },
   headingHidden: { title: "Shop by category", showTitle: false, items: pills },

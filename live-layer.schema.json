@@ -1741,7 +1741,7 @@
       {
         "id": "home.tile2.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -2850,6 +2850,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "home.tile4.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile4.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile4.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "home.tile4.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -2890,7 +2929,7 @@
       {
         "id": "mostPopular.tile1.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -3999,6 +4038,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "mostPopular.tile2.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "MostPopular"
+    ],
+    "fields": [
+      {
+        "id": "mostPopular.tile2.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "mostPopular.tile2.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -4039,7 +4117,7 @@
       {
         "id": "sale.tile1.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -5148,6 +5226,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "sale.tile2.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "sale.tile2.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "Sale"
+    ],
+    "fields": [
+      {
+        "id": "sale.tile2.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "sale.tile2.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -5188,7 +5305,7 @@
       {
         "id": "activewear.tile1.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -6297,6 +6414,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "activewear.tile2.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "activewear.tile2.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "Activewear"
+    ],
+    "fields": [
+      {
+        "id": "activewear.tile2.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "activewear.tile2.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -6337,7 +6493,7 @@
       {
         "id": "tops.tile1.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -7446,6 +7602,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "tops.tile2.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "tops.tile2.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "Tops"
+    ],
+    "fields": [
+      {
+        "id": "tops.tile2.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "tops.tile2.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -7486,7 +7681,7 @@
       {
         "id": "shoesAndMore.tile1.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -8595,6 +8790,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "shoesAndMore.tile2.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "ShoesAndMore"
+    ],
+    "fields": [
+      {
+        "id": "shoesAndMore.tile2.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "shoesAndMore.tile2.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -8677,6 +8911,46 @@
         "id": "activewear.tile3.titleTypography",
         "label": "Heading Font & Size",
         "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "activewear.tile3.cards.basic",
+    "label": "Cards",
+    "screens": [
+      "Activewear"
+    ],
+    "fields": [
+      {
+        "id": "activewear.tile3.items",
+        "label": "Cards",
+        "type": "list",
+        "maxItems": 15,
+        "help": "Up to 15. A card needs its text and a collection; a tap opens the collection.",
+        "itemFields": [
+          {
+            "id": "activewear.tile3.items.title",
+            "label": "Card Text",
+            "type": "text",
+            "maxLength": 30,
+            "advanced": false
+          },
+          {
+            "id": "activewear.tile3.items.collectionHandle",
+            "label": "Collection",
+            "type": "shopifyCollectionHandle",
+            "advanced": false
+          },
+          {
+            "id": "activewear.tile3.items.imageUrl",
+            "label": "Photo (link)",
+            "type": "url",
+            "advanced": false
+          }
+        ],
         "advanced": false
       }
     ]
@@ -8790,6 +9064,46 @@
         "id": "tops.tile3.titleTypography",
         "label": "Heading Font & Size",
         "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "tops.tile3.cards.basic",
+    "label": "Cards",
+    "screens": [
+      "Tops"
+    ],
+    "fields": [
+      {
+        "id": "tops.tile3.items",
+        "label": "Cards",
+        "type": "list",
+        "maxItems": 15,
+        "help": "Up to 15. A card needs its text and a collection; a tap opens the collection.",
+        "itemFields": [
+          {
+            "id": "tops.tile3.items.title",
+            "label": "Card Text",
+            "type": "text",
+            "maxLength": 30,
+            "advanced": false
+          },
+          {
+            "id": "tops.tile3.items.collectionHandle",
+            "label": "Collection",
+            "type": "shopifyCollectionHandle",
+            "advanced": false
+          },
+          {
+            "id": "tops.tile3.items.imageUrl",
+            "label": "Photo (link)",
+            "type": "url",
+            "advanced": false
+          }
+        ],
         "advanced": false
       }
     ]
@@ -8997,6 +9311,12 @@
       {
         "id": "product.tile1.controlBackgroundColor",
         "label": "Button Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.controlBorderColor",
+        "label": "Button Border",
         "type": "color",
         "advanced": false
       },
@@ -11011,7 +11331,7 @@
       {
         "id": "search.tile3.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -12138,6 +12458,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "search.tile4.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "search.tile4.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile4.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "search.tile4.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
@@ -12419,6 +12778,29 @@
     ],
     "fields": [
       {
+        "id": "search.tile7.items",
+        "label": "Pills",
+        "type": "list",
+        "maxItems": 15,
+        "help": "Up to 15. A pill needs its words and a collection; a tap opens the collection.",
+        "itemFields": [
+          {
+            "id": "search.tile7.items.title",
+            "label": "Pill Text",
+            "type": "text",
+            "maxLength": 30,
+            "advanced": false
+          },
+          {
+            "id": "search.tile7.items.collectionHandle",
+            "label": "Collection",
+            "type": "shopifyCollectionHandle",
+            "advanced": false
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "search.tile7.icon",
         "label": "Icon Before the Words",
         "type": "icon",
@@ -12503,7 +12885,7 @@
       {
         "id": "search.tile8.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       }
     ]
@@ -14541,6 +14923,12 @@
         "label": "Cancel Button",
         "type": "text",
         "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "account.tile17.confirmIcon",
+        "label": "Confirmation Icon",
+        "type": "icon",
         "advanced": false
       }
     ]
@@ -22409,7 +22797,7 @@
       {
         "id": "favorites.tile2.collectionHandle",
         "label": "Show Products From (Collection)",
-        "type": "shopifyCollection",
+        "type": "shopifyCollectionHandle",
         "advanced": false
       },
       {
@@ -24804,6 +25192,46 @@
   },
   {
     "type": "tile",
+    "category": "basic",
+    "id": "shop.tile38.cards.basic",
+    "label": "Cards",
+    "screens": [
+      "Shop"
+    ],
+    "fields": [
+      {
+        "id": "shop.tile38.items",
+        "label": "Cards",
+        "type": "list",
+        "maxItems": 15,
+        "help": "Up to 15. A card needs its text and a collection; a tap opens the collection.",
+        "itemFields": [
+          {
+            "id": "shop.tile38.items.title",
+            "label": "Card Text",
+            "type": "text",
+            "maxLength": 30,
+            "advanced": false
+          },
+          {
+            "id": "shop.tile38.items.collectionHandle",
+            "label": "Collection",
+            "type": "shopifyCollectionHandle",
+            "advanced": false
+          },
+          {
+            "id": "shop.tile38.items.imageUrl",
+            "label": "Photo (link)",
+            "type": "url",
+            "advanced": false
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "settings",
     "id": "shop.tile38.cards.settings",
     "label": "Cards",
@@ -24911,6 +25339,46 @@
         "id": "shop.tile39.titleTypography",
         "label": "Heading Font & Size",
         "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "shop.tile39.circles.basic",
+    "label": "Circles",
+    "screens": [
+      "Shop"
+    ],
+    "fields": [
+      {
+        "id": "shop.tile39.items",
+        "label": "Circles",
+        "type": "list",
+        "maxItems": 15,
+        "help": "Up to 15. A circle needs its text and a collection; a tap opens the collection.",
+        "itemFields": [
+          {
+            "id": "shop.tile39.items.title",
+            "label": "Circle Text",
+            "type": "text",
+            "maxLength": 30,
+            "advanced": false
+          },
+          {
+            "id": "shop.tile39.items.collectionHandle",
+            "label": "Collection",
+            "type": "shopifyCollectionHandle",
+            "advanced": false
+          },
+          {
+            "id": "shop.tile39.items.imageUrl",
+            "label": "Photo (link)",
+            "type": "url",
+            "advanced": false
+          }
+        ],
         "advanced": false
       }
     ]
@@ -26289,6 +26757,45 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "collection.tile3.priceMinLabel",
+        "label": "Min Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.priceMaxLabel",
+        "label": "Max Price Field",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "collection.tile3.filterSheetOptions.settings",
+    "label": "Filters Sheet Options",
+    "screens": [
+      "Collection"
+    ],
+    "fields": [
+      {
+        "id": "collection.tile3.priceMinAccessibilityLabel",
+        "label": "Min Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "collection.tile3.priceMaxAccessibilityLabel",
+        "label": "Max Price Field (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },

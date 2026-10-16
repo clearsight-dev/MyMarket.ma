@@ -123,6 +123,11 @@
           "type": "color"
         },
         {
+          "prop": "controlBorderColor",
+          "label": "Button Border",
+          "type": "color"
+        },
+        {
           "prop": "controlIconColor",
           "label": "Button Icon Color",
           "type": "color"

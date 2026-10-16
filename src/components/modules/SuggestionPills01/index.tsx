@@ -3,6 +3,9 @@ import type { TBoolean, TColor, TList, TSpacing, TText, TTypography } from "@til
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
+/** The most pills drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `maxItems`). */
+const MAX_ITEMS = 15;
+
 /** One pill: words, and the collection a tap opens. */
 export interface SuggestionPill {
   /** The pill's words. A pill without them is left out. */
@@ -94,7 +97,7 @@ export default function SuggestionPills01({
     const handle = typeof item?.collectionHandle === "string" ? item.collectionHandle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";
     return handle && words ? [{ handle, words }] : [];
-  });
+  }).slice(0, MAX_ITEMS);
   if (hide || pills.length === 0) return null;
 
   const headingShown = showTitle && typeof title === "string" && !!title.trim();

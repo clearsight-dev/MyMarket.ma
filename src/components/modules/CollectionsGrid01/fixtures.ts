@@ -12,6 +12,8 @@ const fourCards = [cards.dresses, cards.tops, cards.shoes, cards.sale];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
+  // 20 cards, more than the 15 the tile draws (a PM's list is bounded, 2026-10-16).
+  tooMany: { items: Array.from({ length: 20 }, (_, index) => ({ title: `Collection ${index + 1}`, collectionHandle: `collection-${index + 1}`, imageUrl: null })) },
   shopAll: { title: "SHOP ALL:", items: fourCards },
   noHeading: { items: fourCards },
   headingHidden: { title: "SHOP ALL:", showTitle: false, items: fourCards },

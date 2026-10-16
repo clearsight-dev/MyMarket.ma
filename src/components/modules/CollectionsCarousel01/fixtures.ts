@@ -11,6 +11,8 @@ const threeCircles = [circles.featured, circles.popular, circles.sets];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
+  // 20 circles, more than the 15 the tile draws (a PM's list is bounded, 2026-10-16).
+  tooMany: { items: Array.from({ length: 20 }, (_, index) => ({ title: `Collection ${index + 1}`, collectionHandle: `collection-${index + 1}`, imageUrl: null })) },
   byCollections: { title: "Shop by Collections", items: threeCircles },
   noHeading: { items: threeCircles },
   headingHidden: { title: "Shop by Collections", showTitle: false, items: threeCircles },

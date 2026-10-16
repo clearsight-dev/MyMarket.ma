@@ -20,7 +20,7 @@
         {
           "prop": "collectionHandle",
           "label": "Show Products From (Collection)",
-          "type": "shopifyCollection"
+          "type": "shopifyCollectionHandle"
         }
       ],
       "settings": [

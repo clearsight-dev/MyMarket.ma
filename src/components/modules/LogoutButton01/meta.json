@@ -89,6 +89,11 @@
           "label": "Cancel Button",
           "type": "text",
           "maxLength": 20
+        },
+        {
+          "prop": "confirmIcon",
+          "label": "Confirmation Icon",
+          "type": "icon"
         }
       ],
       "settings": [

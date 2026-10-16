@@ -111,3 +111,11 @@ describe("CollectionsCarousel01", () => {
     expect(drawnByTile()[0] as HostElement).toHaveStyle({ paddingTop: 16, paddingLeft: 16 });
   });
 });
+
+describe("CollectionsCarousel01, a long list", () => {
+  test("draws the first 15 circles and no more: the Live Layer field's limit", async () => {
+    await renderTile(<CollectionsCarousel01 {...fixtures.tooMany} />);
+    expect(circleNames()).toHaveLength(15);
+    expect(circleNames()[14]).toMatch(/^Collection 15/);
+  });
+});
