@@ -1,0 +1,584 @@
+{
+  "accessibility": {
+    "tile1": {
+      "title": "Accessibility",
+      "showCart": false,
+      "showDivider": false
+    },
+    "tile2": {
+      "title": "Font Preferences",
+      "titleTypography": {
+        "fontSize": 21
+      },
+      "spacing": {
+        "paddingTop": 16,
+        "paddingRight": 16,
+        "paddingBottom": 16,
+        "paddingLeft": 16
+      }
+    },
+    "tile3": {
+      "label": "Dynamic Font Size",
+      "description": "Uses your device settings to show bigger,\neasier-to-read text."
+    }
+  },
+  "account": {
+    "tile1": {
+      "title": "My Account",
+      "showCart": false
+    },
+    "tile7": {
+      "title": "Account"
+    },
+    "tile8": {
+      "dividerColor": "colors.text"
+    },
+    "tile9": {
+      "title": "Settings"
+    },
+    "tile10": {
+      "dividerColor": "colors.text"
+    },
+    "tile11": {
+      "title": "Links"
+    },
+    "tile12": {
+      "label": "App Policy",
+      "url": "https://skandi-apparel.apptile.io/policies/privacy-policy",
+      "dividerColor": "colors.text"
+    },
+    "tile13": {
+      "label": "Contact Us",
+      "url": "https://skandi-apparel.apptile.io/pages/contact",
+      "dividerColor": "colors.text"
+    },
+    "tile14": {
+      "label": "Shipping",
+      "url": "https://skandi-apparel.apptile.io/policies/shipping-policy",
+      "dividerColor": "colors.text"
+    },
+    "tile15": {
+      "label": "Returns",
+      "url": "https://skandi-apparel.apptile.io/policies/refund-policy",
+      "dividerColor": "colors.text"
+    },
+    "tile16": {
+      "label": "WIN A CAR!",
+      "url": "",
+      "dividerColor": "colors.text"
+    }
+  },
+  "activewear": {
+    "tile1": {
+      "collectionHandle": "active-tops"
+    },
+    "tile3": {
+      "title": "Activewear",
+      "items": [
+        {
+          "title": "Tops",
+          "collectionHandle": "active-tops",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
+        },
+        {
+          "title": "Bottoms",
+          "collectionHandle": "active-bottoms",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488"
+        },
+        {
+          "title": "Sets",
+          "collectionHandle": "active-sets",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
+        }
+      ]
+    },
+    "tile2": {
+      "title": "Activewear",
+      "showTitle": false
+    }
+  },
+  "cartItems": {
+    "tile1": {
+      "icon": "cart-outline",
+      "title": "Your cart is empty",
+      "message": "Once you add something it shows up here, ready when you are.",
+      "actionLabel": "Start Shopping"
+    },
+    "tile2": {
+      "preOrderLabel": "Pre-Authorized at {amount}",
+      "preOrderNote": "Pay {amount} when it ships"
+    }
+  },
+  "checkout": {
+    "tile1": {
+      "title": "Checkout",
+      "titleAlign": "left",
+      "backIcon": "close",
+      "backLabel": "Close checkout",
+      "showCart": false,
+      "showSecureBadge": true,
+      "showDivider": true
+    }
+  },
+  "collection": {
+    "tile1": {
+      "showDivider": false,
+      "showFavorites": true
+    },
+    "tile3": {
+      "showTitle": false
+    }
+  },
+  "favorites": {
+    "tile1": {
+      "title": "Amore Fashion"
+    },
+    "tile4": {
+      "title": "There's nothing in your favorites.",
+      "message": "If there's a product you like, tap the star, and it will show up in the list here!",
+      "actionLabel": "Explore Products"
+    },
+    "tile3": {
+      "title": "Favorites",
+      "countLabel": "{count} saved"
+    }
+  },
+  "home": {
+    "tile2": {
+      "collectionHandle": "all"
+    },
+    "tile1": {
+      "title": "Past Streams",
+      "cardStyle": "below",
+      "timeFormat": "date",
+      "cardWidthFraction": 0.36,
+      "cardRadius": 10,
+      "showAction": true
+    },
+    "tile4": {
+      "title": "Featured",
+      "showTitle": false
+    }
+  },
+  "homeLayout": {
+    "tile1": {
+      "title": "Amore Fashion"
+    },
+    "tile2": {
+      "message": "WELCOME TO OUR STORE"
+    },
+    "tile4": {
+      "url": ""
+    }
+  },
+  "itemsYouWon": {
+    "tile1": {
+      "icon": "trophy-outline",
+      "title": "",
+      "message": "Sign in to see the items you've won.",
+      "actionLabel": "Sign In",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    },
+    "tile2": {
+      "icon": "trophy-outline",
+      "title": "",
+      "message": "There are currently no items you've won!",
+      "actionLabel": "Continue Shopping",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    }
+  },
+  "live": {
+    "tile3": {
+      "hostName": "Amore Fashion"
+    }
+  },
+  "liveHub": {
+    "tile1": {
+      "title": "Amore Fashion"
+    },
+    "tile6": {
+      "icon": "tv-outline",
+      "title": "No shows yet",
+      "message": "When the team goes live, the recording lands here so you can shop it any time.",
+      "actionLabel": "Start Shopping"
+    },
+    "tile7": {
+      "icon": "cloud-offline-outline",
+      "title": "Couldn't load the shows",
+      "message": "Check your connection and give it another go.",
+      "actionLabel": "Try again"
+    },
+    "tile2": {
+      "title": "Live now"
+    },
+    "tile4": {
+      "title": "Shop Past lives",
+      "subtitle": "Watch a sale back and shop everything the host held up."
+    }
+  },
+  "mostPopular": {
+    "tile1": {
+      "collectionHandle": "most-popular"
+    },
+    "tile2": {
+      "title": "Most Popular",
+      "showTitle": false
+    }
+  },
+  "notificationHistory": {
+    "tile1": {
+      "title": "Notifications",
+      "showCart": false,
+      "showDivider": false
+    },
+    "tile2": {
+      "icon": "notifications-outline",
+      "title": "No notifications yet",
+      "message": "Offers, live sale reminders and product drops will show up here."
+    }
+  },
+  "notifications": {
+    "tile1": {
+      "title": "Notifications",
+      "showCart": false,
+      "showDivider": false
+    },
+    "tile2": {
+      "title": "Notification Preference",
+      "titleTypography": {
+        "fontSize": 21
+      },
+      "spacing": {
+        "paddingTop": 16,
+        "paddingRight": 16,
+        "paddingBottom": 16,
+        "paddingLeft": 16
+      }
+    },
+    "tile3": {
+      "label": "General",
+      "description": "Push notifications about your orders,\ndeliveries, and account on your device.",
+      "confirmTurnOff": true
+    },
+    "tile4": {
+      "icon": "notifications-off-outline",
+      "title": "Notifications are off for this app",
+      "message": "You turned them off in your device settings, so we can't switch them back on from here.",
+      "actionLabel": "Open Settings"
+    }
+  },
+  "order": {
+    "tile1": {
+      "title": "Order Details"
+    }
+  },
+  "orderHistory": {
+    "tile1": {
+      "title": "Order History",
+      "showCart": false
+    },
+    "tile2": {
+      "icon": "log-in-outline",
+      "title": "Sign in to view your orders",
+      "message": "Your order history will appear here once you sign in.",
+      "actionLabel": "Sign In"
+    },
+    "tile3": {
+      "icon": "cube-outline",
+      "title": "No orders yet",
+      "message": "When you place an order, it will show up here.",
+      "actionLabel": "Start Shopping"
+    }
+  },
+  "product": {
+    "tile3": {
+      "accentColor": "colors.text"
+    },
+    "tile5": {
+      "scrimColor": "colors.text"
+    },
+    "tile12": {
+      "layout": "twoButtons",
+      "buttonColor": "colors.primary",
+      "buttonTextColor": "colors.onPrimary"
+    }
+  },
+  "replay": {
+    "tile7": {
+      "icon": "videocam-off-outline",
+      "title": "This show has ended",
+      "message": "There's no recording to watch right now. Have a look at what else is on.",
+      "actionLabel": "Keep Shopping"
+    },
+    "tile5": {
+      "hostName": "Amore Fashion"
+    },
+    "tile4": {
+      "buyLabel": "Buy"
+    },
+    "tile6": {
+      "barLabel": "Shop this show",
+      "sheetTitle": "All Products",
+      "onScreenLabel": "ON SCREEN"
+    }
+  },
+  "sale": {
+    "tile1": {
+      "collectionHandle": "sale"
+    },
+    "tile2": {
+      "title": "Sale",
+      "showTitle": false
+    }
+  },
+  "search": {
+    "tile7": {
+      "title": "Shop by category",
+      "items": [
+        {
+          "title": "Tops",
+          "collectionHandle": "tops"
+        },
+        {
+          "title": "T-Shirts",
+          "collectionHandle": "t-shirts"
+        },
+        {
+          "title": "Active Tops",
+          "collectionHandle": "active-tops"
+        },
+        {
+          "title": "Active Bottoms",
+          "collectionHandle": "active-bottoms"
+        },
+        {
+          "title": "Cardigans",
+          "collectionHandle": "cardigans"
+        },
+        {
+          "title": "Shoes & Accessories",
+          "collectionHandle": "shoes-accessories"
+        },
+        {
+          "title": "Sale",
+          "collectionHandle": "sale"
+        }
+      ]
+    },
+    "tile8": {
+      "title": "Recommended for you",
+      "collectionHandle": "most-popular",
+      "cardWidthFraction": 0.46
+    },
+    "tile2": {
+      "icon": "search-outline",
+      "title": "Looking for something? Start searching!",
+      "titleStyle": "display",
+      "circleSize": 160,
+      "iconSize": 72
+    },
+    "tile5": {
+      "icon": "close-circle-outline",
+      "title": "We couldn’t find any results for \"{query}\"",
+      "message": "But don’t worry! Check out our products to discover something new!",
+      "titleStyle": "display",
+      "circleSize": 160,
+      "iconSize": 72,
+      "fill": false
+    }
+  },
+  "shoesAndMore": {
+    "tile1": {
+      "collectionHandle": "shoes-accessories"
+    },
+    "tile2": {
+      "title": "Shoes & More",
+      "showTitle": false
+    }
+  },
+  "shop": {
+    "tile1": {
+      "title": "Amore Fashion",
+      "showNotifications": false
+    },
+    "tile38": {
+      "title": "SHOP ALL:",
+      "items": [
+        {
+          "title": "Activewear",
+          "collectionHandle": "active-tops",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
+        },
+        {
+          "title": "Tops",
+          "collectionHandle": "tops",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
+        },
+        {
+          "title": "Shoes + Accessories",
+          "collectionHandle": "shoes-accessories",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094"
+        },
+        {
+          "title": "Sale",
+          "collectionHandle": "sale",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125"
+        }
+      ]
+    },
+    "tile39": {
+      "title": "Shop by Collections",
+      "items": [
+        {
+          "title": "Featured",
+          "collectionHandle": "all",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/f8940461ffff4b529e2bb4ad14c8a26d.jpg?v=1671020754"
+        },
+        {
+          "title": "Most Popular",
+          "collectionHandle": "most-popular",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/bbed36512caf41fa991dfa4b566f34f5-Max.jpg?v=1671022366"
+        },
+        {
+          "title": "Active Sets",
+          "collectionHandle": "active-sets",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
+        },
+        {
+          "title": "Active Bottoms",
+          "collectionHandle": "active-bottoms",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488"
+        },
+        {
+          "title": "Storm Breaker",
+          "collectionHandle": "storm-breaker",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/storm-breaker.png?v=1766593694"
+        },
+        {
+          "title": "Neutrals",
+          "collectionHandle": "neutrals",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/b93ad8583ea54524bf07323b07d20057-Max.jpg?v=1671019956"
+        }
+      ]
+    }
+  },
+  "storeCredit": {
+    "tile1": {
+      "title": "Store Credit"
+    },
+    "tile2": {
+      "icon": "wallet-outline",
+      "title": "Sign in to see your credit",
+      "message": "Your store credit and the transactions behind it will appear here once you sign in.",
+      "actionLabel": "Sign In"
+    },
+    "tile4": {
+      "title": "Activity",
+      "showCount": false,
+      "spacing": {
+        "paddingTop": 0,
+        "paddingRight": 16,
+        "paddingBottom": 4,
+        "paddingLeft": 16
+      }
+    }
+  },
+  "tops": {
+    "tile1": {
+      "collectionHandle": "tops"
+    },
+    "tile3": {
+      "title": "Tops",
+      "items": [
+        {
+          "title": "All",
+          "collectionHandle": "tops",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
+        },
+        {
+          "title": "T-Shirts",
+          "collectionHandle": "t-shirts",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/6e5126512a814504a54c7a8f628dadd1-Max.jpg?v=1671019051"
+        },
+        {
+          "title": "Cardigans",
+          "collectionHandle": "cardigans",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/7edd538fbd124dc4a9137484eaf1041c-Max.jpg?v=1671025248"
+        },
+        {
+          "title": "Sweaters",
+          "collectionHandle": "sweater-pullover",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/5f159b3fa31c47b1a6647d87b03bac4a-Max.jpg?v=1671024806"
+        }
+      ]
+    },
+    "tile2": {
+      "title": "Tops",
+      "showTitle": false
+    }
+  },
+  "variantSelector": {
+    "tile8": {
+      "imageAspectRatio": "2:3",
+      "cardWidth": 180,
+      "cardRadius": 0,
+      "showDots": true,
+      "spacing": {
+        "paddingTop": 8,
+        "paddingRight": 0,
+        "paddingLeft": 0
+      }
+    },
+    "tile1": {
+      "showImage": false,
+      "spacing": {
+        "paddingTop": 14,
+        "paddingRight": 16,
+        "paddingLeft": 16
+      },
+      "titleTypography": {
+        "fontSize": 16,
+        "fontWeight": "400"
+      }
+    },
+    "tile2": {
+      "chipRadius": 0,
+      "chipHeight": 44,
+      "selectedStyle": "outlined",
+      "soldOutStyle": "crossedOut",
+      "accentColor": "colors.text"
+    },
+    "tile7": {
+      "icon": "alert-circle-outline",
+      "title": "Couldn't load this product",
+      "message": "Check your connection and try again.",
+      "actionLabel": "Close"
+    },
+    "tile4": {
+      "showPriceDivider": false,
+      "buttonColor": "colors.text",
+      "buttonTextColor": "colors.background",
+      "buttonRadius": 2,
+      "labelTypography": {
+        "textTransform": "uppercase",
+        "letterSpacing": 0.5
+      }
+    }
+  },
+  "waitlist": {
+    "tile1": {
+      "title": "Amore Fashion"
+    },
+    "tile4": {
+      "title": "There's nothing in your waitlist.",
+      "message": "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
+      "actionLabel": "Explore Products"
+    }
+  }
+}

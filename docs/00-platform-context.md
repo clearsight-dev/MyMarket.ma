@@ -347,6 +347,13 @@ expo-secure-store throws on any other character in a key ("Invalid key provided 
 - **`npm run ota:deploy` takes the copy itself** (it runs the snapshot first), so an update ships the latest publish. Commit the file it wrote.
 - Nothing published for an environment is `null`, and the app then starts from the phone's cache or the tiles' defaults as before.
 
+### Moving a screen's defaults into the Live Layer (2026-10-16)
+
+An app's own values live in its published Live Layer, not its screens (docs/ARCHITECTURE.md §7.4). Moving them is three steps, in this order, per app and environment; the screens keep their defaults until the last one, or the app would show the tiles' neutral defaults:
+1. **`node scripts/live-layer-from-screens.mjs --out live-layer/screen-defaults.json`** reads each tile instance's `useLLGroup` defaults from the source (literals, spreads, constants, app.json, template strings, plain arithmetic) and keeps the tile's Live Layer fields: `{ [screen]: { [tile]: values } }`. A prop that isn't a field stays in the screen (listed), and so does anything it can't read (listed, to move by hand). A photo embedded as a `data:` URI belongs on a CDN (a Shopify collection's or file's link), not in the Live Layer.
+2. **Publish it** for the base layer (category ""): `node scripts/live-layer-publish.mjs --env dev --file live-layer/screen-defaults.json` is a dry run; with `TILE_API_URL`, your own `TILE_USER_TOKEN` and `--yes` it publishes through tile-backend's `POST /api/apps/:appId/live-layer/:env/publish`, filling only keys not already published. **`tile live-layer publish` can't do it: the CLI's Live Layer command is hidden and its writes are turned off in its code** (found 2026-10-16: "Live Layer publishing is disabled"). Publishing is outward-facing: ask first, dev before prod.
+3. **`npm run live-layer:snapshot`**, commit the copy, then take the moved values out of the screens.
+
 ### Build numbers: app.json carries the last one used
 
 - **Every store or preview build's version and build number go into `app.json` and are committed before the build** (`version`, `ios.buildNumber`, `android.versionCode`). Don't set them for one build only with `--version-name` / `--version-code`: the next person reads `app.json` and picks a number that is already taken.
