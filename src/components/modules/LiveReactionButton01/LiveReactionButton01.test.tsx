@@ -133,8 +133,8 @@ describe("LiveReactionButton01", () => {
     expect(screen.getByTestId("icon:happy-outline")).toHaveProp("size", 26);
     await user.press(reactionButton);
     expect(screen.getByTestId("icon:happy")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: "#FFFFFF38" });
-    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: "#1C17148c", width: 44, borderRadius: 22 });
+    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: `${THEME.colors.background.light}38` });
+    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}8c`, width: 44, borderRadius: 22 });
   });
 
   test("takes its look from the Live Layer, theme tokens included", async () => {
@@ -155,8 +155,8 @@ describe("LiveReactionButton01", () => {
     expect(screen.getByTestId("icon:happy-outline")).toHaveProp("color", THEME.colors.background.light);
     await user.press(screen.getByRole("button", { name: "Reactions" }));
     expect(screen.getByTestId("icon:happy")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: "#FFFFFF38" });
-    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: "#1C17148c" });
+    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: `${THEME.colors.background.light}38` });
+    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}8c` });
     // A number for an emoji: that slot's default emoji, not a missing reaction.
     expect(screen.getByRole("button", { name: "Heart eyes" })).toBeOnTheScreen();
     expect(screen.getByText("😍")).toBeOnTheScreen();

@@ -208,7 +208,7 @@ describe("LiveCommentBox01", () => {
     await renderBox(fixtures.needsAName);
     expect(field().parent).toHaveStyle({ height: 44, borderRadius: 9999, paddingLeft: 16, backgroundColor: THEME.colors.text.light });
     expect(field()).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15 });
-    expect(field()).toHaveProp("placeholderTextColor", "#FFFFFFa6");
+    expect(field()).toHaveProp("placeholderTextColor", `${THEME.colors.background.light}a6`);
     const send = screen.getByRole("button", { name: "Send comment" });
     expect(send).toHaveStyle({ width: 44, height: 44 });
     expect(screen.getByTestId("icon:send")).toHaveProp("color", THEME.colors.background.light);

@@ -4,6 +4,7 @@ import { AccessibilityInfo } from "react-native";
 import { drawnByTile, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import ReplayPlayer01 from "./index";
+import { THEME } from "@/core/providers";
 
 /** Every host element of a type on screen. */
 function allOfType(type: string): HostElement[] {
@@ -172,7 +173,7 @@ describe("ReplayPlayer01", () => {
   test("takes its colours from the Live Layer, theme tokens included", async () => {
     await renderTile(<ReplayPlayer01 {...fixtures.restyled} />);
     expect(root()).toHaveStyle({ backgroundColor: "#202020" });
-    expect(spinners()[0]).toHaveProp("color", "#6C5444");
+    expect(spinners()[0]).toHaveProp("color", THEME.colors.primary.light);
   });
 
   test("a bad publish still renders: a word for the swipe switch leaves swiping on, a bad colour keeps the default", async () => {
