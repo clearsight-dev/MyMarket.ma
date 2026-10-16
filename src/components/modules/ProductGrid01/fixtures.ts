@@ -86,6 +86,8 @@ export const products = {
     options: [{ id: "o3", name: "Colour", values: ["Olive", "Beige"] }],
     variants: [variant(101, "Olive", undefined, "Colour"), variant(102, "Beige", undefined, "Colour")],
   }),
+  // A metafield the app fetches with every product (sdk-shopify's `productMetafields`), for the line under the name.
+  withFit: product(12, "Gold Bangle", { metafields: { "custom.fit": "  One Size  " } }),
   oneColor: product(11, "Plain Cap", {
     options: [{ id: "o4", name: "Color", values: ["Red"] }],
     variants: [variant(111, "Red")],
@@ -212,5 +214,32 @@ export const fixtures = {
     textSpacing: { paddingTop: "wide", paddingLeft: -2 } as unknown as TSpacing,
     textGap: "big" as unknown as number,
     favoriteFillColor: 42 as unknown as string,
+  },
+  // A listing card centred on a white backdrop, with a line under the name, badges, and no price on a lot.
+  listingLook: {
+    products: [products.withFit, products.onSale, products.soldOut, products.inAuction],
+    textAlign: "center",
+    photoBackgroundColor: "colors.elevated",
+    subtitleMetafield: "custom.fit",
+    subtitleColor: "colors.accent",
+    showSoldOutBadge: true,
+    showSaleBadge: true,
+    hidePriceWhenFlagged: true,
+    showFlag: false,
+    favoriteColor: "colors.accent",
+  },
+  saleBadgeRelabelled: { products: [products.onSale], showSaleBadge: true, saleBadgeLabel: "{amount} off" },
+  // The auction badge, when shown, is the only badge: no sold-out or saving badge beside it.
+  flagBeatsBadges: { products: [products.inAuction], showSoldOutBadge: true, showSaleBadge: true },
+  // What a bad publish could send to the new options.
+  badCardOptions: {
+    products: [products.withFit, products.onSale, products.soldOut],
+    textAlign: "right" as unknown as "left",
+    subtitleMetafield: 42 as unknown as string,
+    showSoldOutBadge: "yes" as unknown as boolean,
+    showSaleBadge: true,
+    saleBadgeLabel: "",
+    hidePriceWhenFlagged: "yes" as unknown as boolean,
+    favoriteColor: "  ",
   },
 } satisfies Record<string, ProductGrid01Props>;

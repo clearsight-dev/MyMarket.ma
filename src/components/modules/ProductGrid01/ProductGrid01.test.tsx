@@ -508,3 +508,93 @@ describe("ProductGrid01, photos to the image cache", () => {
     expect(mockPrefetchImages.mock.lastCall?.[0]).toEqual(["https://cdn.shopify.com/s/files/1/product-1.jpg?width=660"]);
   });
 });
+
+/** The views styled with `backgroundColor` (a card's photo frame, a badge), outermost first. */
+function filledWith(color: string): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    const style = [element.props.style].flat(Infinity).filter(Boolean) as { backgroundColor?: string }[];
+    if (style.some((entry) => entry.backgroundColor === color)) found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+/** Whether anything inside `root` is drawn in `color` (an icon's `color` prop, or its style's). */
+function drawsIn(root: HostElement, color: string): boolean {
+  const style = [root.props.style].flat(Infinity).filter(Boolean) as { color?: string }[];
+  if (root.props.color === color || style.some((entry) => entry.color === color)) return true;
+  return root.children.some((child) => typeof child !== "string" && drawsIn(child, color));
+}
+
+describe("ProductGrid01, a listing card's look", () => {
+  test("centres the name, the line under it and the price", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(screen.getByText("Gold Bangle")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("One Size")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("$12.99").parent).toHaveStyle({ justifyContent: "center" });
+  });
+
+  test("shows a product metafield under the name, trimmed, in the line's colour; a product without it has no line", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(screen.getByText("One Size")).toHaveStyle({ color: colors.accent.light });
+    // The name, the line and the price, in their order.
+    expect(screen.getByRole("button", { name: "Gold Bangle, One Size, $42.99" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Gilded Frame, $12.99" })).toBeOnTheScreen();
+  });
+
+  test("a Sold Out badge on a product that can't be bought, and a saving badge on one on sale", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: colors.text.light });
+    expect(soldOut.parent).toHaveStyle({ backgroundColor: colors.border.light, position: "absolute", left: 6, top: 6 });
+    const saving = screen.getByText("Save $7.00");
+    expect(saving).toHaveStyle({ color: colors.onPrimary.light });
+    expect(saving.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    await renderTile(<ProductGrid01 {...fixtures.saleBadgeRelabelled} />);
+    expect(screen.getByText("$7.00 off")).toBeOnTheScreen();
+  });
+
+  test("the auction badge, when shown, is the only badge", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.flagBeatsBadges} />);
+    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
+  });
+
+  test("no price on a product being auctioned, and its name says none", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(screen.getByRole("button", { name: "Auction Bowl" })).toBeOnTheScreen();
+    expect(screen.getAllByText("$42.99")).toHaveLength(2);
+    expect(screen.queryByText("Being Auctioned")).not.toBeOnTheScreen();
+  });
+
+  test("the colour behind the photo, and the favourite icon's own colour (the spinners keep the accent)", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(filledWith(colors.elevated.light).length).toBeGreaterThanOrEqual(4);
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.accent.light)).toBe(true);
+  });
+
+  test("off by default: left-aligned, no line, no badges, the price shown, the star in the accent", async () => {
+    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0], fixtures.listingLook.products[2]]} />);
+    expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(filledWith(colors.surface.light).length).toBeGreaterThanOrEqual(2);
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.primary.light)).toBe(true);
+  });
+
+  test("a bad publish: an unknown alignment is left, a metafield key that isn't words is no line, cleared words fall back", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.badCardOptions} />);
+    expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
+    // "yes" isn't on: no sold-out badge.
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.getByText("Save $7.00")).toBeOnTheScreen();
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.primary.light)).toBe(true);
+  });
+});

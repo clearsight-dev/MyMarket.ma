@@ -163,6 +163,21 @@
           "prop": "showCardBorder",
           "label": "Show Card Border",
           "type": "boolean"
+        },
+        {
+          "prop": "textAlign",
+          "label": "Name and Price Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
         }
       ],
       "style": [
@@ -221,6 +236,85 @@
           "prop": "favoriteFillColor",
           "label": "Favorite Icon Fill (inside the outline; empty for none)",
           "type": "color"
+        },
+        {
+          "prop": "photoBackgroundColor",
+          "label": "Color Behind the Photo",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Favorite Icon Color",
+          "type": "color"
+        }
+      ]
+    },
+    "subtitle": {
+      "label": "Line Under the Name",
+      "settings": [
+        {
+          "prop": "subtitleMetafield",
+          "label": "Product Metafield to Show (namespace.key; empty: none)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "subtitleColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "subtitleTypography",
+          "label": "Line Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "badges": {
+      "label": "Badges on the Photo",
+      "basic": [
+        {
+          "prop": "saleBadgeLabel",
+          "label": "Saving Badge ({amount} = the saving)",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showSoldOutBadge",
+          "label": "Show a Sold Out Badge",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSaleBadge",
+          "label": "Show a Saving Badge",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "soldOutBadgeColor",
+          "label": "Sold Out Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "soldOutBadgeTextColor",
+          "label": "Sold Out Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "saleBadgeColor",
+          "label": "Saving Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "saleBadgeTextColor",
+          "label": "Saving Badge Text Color",
+          "type": "color"
         }
       ]
     },
@@ -269,7 +363,7 @@
         },
         {
           "prop": "soldOutLabel",
-          "label": "Sold Out Button",
+          "label": "Sold Out Words (button and badge)",
           "type": "text",
           "maxLength": 24
         }
@@ -336,6 +430,11 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "hidePriceWhenFlagged",
+          "label": "Hide the Price on a Product With the Tag",
+          "type": "boolean"
         }
       ]
     },
