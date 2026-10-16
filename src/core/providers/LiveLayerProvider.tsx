@@ -14,13 +14,13 @@ import { AppState, Platform } from "react-native";
 /** `[cat1, cat2]`, the two-level taxonomy. `["default", "default"]` is the base layer. */
 export type Cats = [string, string];
 
-interface ManifestLayer {
+export interface ManifestLayer {
   version: number;
   blobKey: string;
   updatedAt: string;
 }
 
-interface Manifest {
+export interface Manifest {
   generatedAt: string;
   layers: Record<string, ManifestLayer>;
 }
@@ -30,6 +30,20 @@ interface ConfigBlob {
 }
 
 type Config = Record<string, unknown>;
+
+/**
+ * A copy of the app's published Live Layer for one environment, bundled into the build and each
+ * over-the-air update (`npm run live-layer:snapshot`, src/config/liveLayerSnapshot.json): what a launch
+ * shows before the network answers, so a first launch, or one offline, has the app's own values rather
+ * than the tiles' neutral defaults (decided 2026-10-16, Head of Engineering, "B").
+ */
+export interface LiveLayerSnapshot {
+  /** When it was fetched (ISO). */
+  fetchedAt: string;
+  manifest: Manifest;
+  /** Each layer's published values, by its file's key (`ManifestLayer.blobKey`). */
+  files: Record<string, Config>;
+}
 
 /** The resolved file as persisted, tagged with the taxonomy it was resolved for. */
 interface CachedFile {
@@ -98,6 +112,21 @@ interface LiveLayerProviderProps {
   foregroundMinIntervalMs?: number;
   requestTimeoutMs?: number;
   initialCats?: Cats;
+  /** The bundled copy of what is published for this `env`; null when nothing was. */
+  snapshot?: LiveLayerSnapshot | null;
+}
+
+/** The bundled copy's file for the taxonomy a launch starts on: shown on the first render. */
+function startFromSnapshot(snapshot: LiveLayerSnapshot | null | undefined, endpoint: string, cats: Cats) {
+  if (!snapshot?.manifest) return null;
+  const layer = layerFor(snapshot.manifest, cats);
+  const file = layer ? snapshot.files?.[layer.blobKey] : undefined;
+  return { manifest: snapshot.manifest, config: file ?? EMPTY, url: layer && file ? `${endpoint}/${layer.blobKey}` : null };
+}
+
+/** Whether manifest `a` was published after `b`. */
+function isNewer(a: Manifest, b: Manifest): boolean {
+  return Date.parse(a.generatedAt) > Date.parse(b.generatedAt);
 }
 
 export function LiveLayerProvider({
@@ -109,17 +138,22 @@ export function LiveLayerProvider({
   foregroundMinIntervalMs = 15_000,
   requestTimeoutMs = 10_000,
   initialCats = BASE_CATS,
+  snapshot,
 }: LiveLayerProviderProps) {
-  const [manifest, setManifest] = useState<Manifest | null>(null);
-  const [config, setConfig] = useState<Config>(EMPTY);
+  // The bundled copy, read once: the first render already has the app's own values.
+  const [start] = useState(() => startFromSnapshot(snapshot, endpoint, initialCats));
+  const [manifest, setManifest] = useState<Manifest | null>(start?.manifest ?? null);
+  const [config, setConfig] = useState<Config>(start?.config ?? EMPTY);
   const [dirty, setDirty] = useState<Config>(EMPTY);
   const [cats, setCatsState] = useState<Cats>(initialCats);
 
   const manifestKey = `liveLayer.manifest.${appId}.${env}`;
   const blobKey = `liveLayer.blob.${appId}.${env}`;
 
-  const manifestJson = useRef<string | null>(null);
-  const blobUrl = useRef<string | null>(null);
+  const manifestJson = useRef<string | null>(start ? JSON.stringify(start.manifest) : null);
+  const blobUrl = useRef<string | null>(start?.url ?? null);
+  /** The network has answered: nothing cached may replace what it gave. */
+  const networkAnswered = useRef(false);
   const inFlight = useRef<Promise<void> | null>(null);
   const lastFetchAt = useRef(0);
   /** The taxonomy this launch starts on; the warm-start cache is only used if it matches. */
@@ -134,12 +168,14 @@ export function LiveLayerProvider({
           AsyncStorage.getItem(manifestKey),
           AsyncStorage.getItem(blobKey),
         ]);
-        if (!stillMounted) return;
-        if (rawManifest && !manifestJson.current) {
-          manifestJson.current = rawManifest;
-          setManifest(JSON.parse(rawManifest) as Manifest);
-        }
-        if (rawBlob && !blobUrl.current) {
+        if (!stillMounted || networkAnswered.current) return;
+        const cachedManifest = rawManifest ? (JSON.parse(rawManifest) as Manifest) : null;
+        // The phone's copy unless the bundled one is newer (an update brought a later copy).
+        const cacheWins = !!cachedManifest && (!start || isNewer(cachedManifest, start.manifest));
+        if (!cacheWins || !cachedManifest || !rawManifest) return;
+        manifestJson.current = rawManifest;
+        setManifest(cachedManifest);
+        if (rawBlob) {
           const cached = JSON.parse(rawBlob) as CachedFile;
           // Only a file cached for the taxonomy this launch starts on.
           if (cached.layerKey === startLayerKey) {
@@ -154,7 +190,7 @@ export function LiveLayerProvider({
     return () => {
       stillMounted = false;
     };
-  }, [manifestKey, blobKey, startLayerKey]);
+  }, [manifestKey, blobKey, startLayerKey, start]);
 
   const refresh = useCallback((): Promise<void> => {
     if (inFlight.current) return inFlight.current;
@@ -166,6 +202,7 @@ export function LiveLayerProvider({
           `${endpoint}/live-layer/${appId}/${env}/manifest.json?t=${Date.now()}`,
           requestTimeoutMs,
         );
+        networkAnswered.current = true;
         const serialized = JSON.stringify(next);
         if (serialized === manifestJson.current) return;
         manifestJson.current = serialized;

@@ -341,6 +341,12 @@ expo-secure-store throws on any other character in a key ("Invalid key provided 
 - **Fix:** publish the package and depend on the npm version. For a one-off, a `.tileignore` replaces both the `.gitignore` files and the baseline, so it can keep `dist/`. It then has to list everything else that must stay out as well.
 - Found 2026-09-30 on Amore's TestFlight build, which vendored `@tiledev/sdk-tile-notification` 0.2.0 before it was published.
 
+### Before every build and update: the Live Layer copy
+
+- **`npm run live-layer:snapshot` before every store build, then commit `src/config/liveLayerSnapshot.json`** (2026-10-16): the build carries a copy of what the app has published to its Live Layer, shown on a launch's first render (docs/ARCHITECTURE.md §7.1). `tile build create --source upload` packs the working folder, so the copy it ships is whatever the file holds. `npm run live-layer:snapshot -- --check` says whether it matches what is published.
+- **`npm run ota:deploy` takes the copy itself** (it runs the snapshot first), so an update ships the latest publish. Commit the file it wrote.
+- Nothing published for an environment is `null`, and the app then starts from the phone's cache or the tiles' defaults as before.
+
 ### Build numbers: app.json carries the last one used
 
 - **Every store or preview build's version and build number go into `app.json` and are committed before the build** (`version`, `ios.buildNumber`, `android.versionCode`). Don't set them for one build only with `--version-name` / `--version-code`: the next person reads `app.json` and picks a number that is already taken.

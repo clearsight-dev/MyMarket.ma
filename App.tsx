@@ -7,7 +7,7 @@ import type { ComponentType } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
-import { CART_SOURCE_NAME, ENV, LOGROCKET, SENTRY, SHOPIFY, TILE, WAITLIST, WISHLIST } from "@/config";
+import { CART_SOURCE_NAME, ENV, LIVE_LAYER_SNAPSHOT, LOGROCKET, SENTRY, SHOPIFY, TILE, WAITLIST, WISHLIST } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
 import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
@@ -99,7 +99,7 @@ function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ErrorBoundaryProvider>
-          <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV}>
+          <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV} snapshot={LIVE_LAYER_SNAPSHOT}>
             <ThemeProvider>
               <AnalyticsProvider>
                 <TileNotificationProvider>

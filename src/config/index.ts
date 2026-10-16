@@ -1,6 +1,8 @@
 import { TileUpdater } from "@tiledev/tile-updater";
 import { Platform } from "react-native";
 import app from "../../app.json";
+import type { LiveLayerSnapshot } from "@/core/providers/LiveLayerProvider";
+import liveLayerSnapshots from "./liveLayerSnapshot.json";
 
 /**
  * Everything comes from app.json. It is imported directly rather than read through
@@ -38,6 +40,15 @@ export const APP_VERSION = app.expo.version;
 export const REF_NUMBER = extra.refNumber;
 
 export const TILE = extra.tile;
+
+/**
+ * The bundled copy of what this build's environment has published to its Live Layer, shown on a launch's
+ * first render (`npm run live-layer:snapshot` before every build and update; docs/ARCHITECTURE.md §7.1).
+ * Null when nothing is published.
+ */
+export const LIVE_LAYER_SNAPSHOT: LiveLayerSnapshot | null =
+  // Through `unknown`: the file's own type is whatever was published, which TypeScript reads field by field.
+  (liveLayerSnapshots as unknown as Record<TileEnv, LiveLayerSnapshot | null>)[ENV] ?? null;
 
 export const SHOPIFY = extra.shopify;
 
