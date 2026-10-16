@@ -1,0 +1,123 @@
+{
+  "name": "ImageBanner01",
+  "description": "One picture across the screen at its own shape, optionally a link to a collection, with optional words at its foot over a shade.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "banner": {
+      "label": "Banner",
+      "basic": [
+        {
+          "prop": "imageUrl",
+          "label": "Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture address. Set its shape below to match."
+        },
+        {
+          "prop": "collectionHandle",
+          "label": "Opens (Collection)",
+          "type": "shopifyCollectionHandle",
+          "help": "Empty: the banner is a picture only."
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Picture (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Banner",
+          "type": "boolean"
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Picture Shape (width ÷ height)",
+          "type": "slider",
+          "min": 0.25,
+          "max": 4,
+          "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cornerRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "words": {
+      "label": "Words Over the Picture",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Words (empty: none)",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "titleAlign",
+          "label": "Words Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Bottom left"
+            },
+            {
+              "value": "center",
+              "label": "Bottom centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Words Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "titleInset",
+          "label": "Words' Distance From the Edges",
+          "type": "slider",
+          "min": 0,
+          "max": 40,
+          "help": "0–40"
+        },
+        {
+          "prop": "shadeStrength",
+          "label": "Shade Under the Words (%)",
+          "type": "slider",
+          "min": 0,
+          "max": 80,
+          "help": "0: none. A dark fade over the picture's lower third."
+        }
+      ]
+    }
+  }
+}

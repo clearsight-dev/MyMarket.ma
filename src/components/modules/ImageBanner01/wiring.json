@@ -1,0 +1,35 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ImageBanner01"
+      ],
+      "types": [
+        "ImageBanner01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<ImageBanner01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+}
