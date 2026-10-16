@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
-import { StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CartLineList01,
@@ -77,53 +78,71 @@ export default function CartItems() {
   const summary = useLLGroup(["cartItems", "tile5"], SUMMARY);
   const hasLines = cart.lines.length > 0;
 
+  // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer
+  // shrinks for the keyboard, and the note at the list's foot sat under it (2026-10-16). Here the screen
+  // makes the room, as the Live screen does for its comment box; on iOS the list lifts the note with its
+  // own insets (CartLineList01), so this stays off there. KeyboardAvoidingView measures itself in its
+  // parent but the keyboard in the window, so it's told where this screen starts in the window (under the
+  // header and the Cart's tabs), less the safe area the summary bar already keeps clear.
+  const rootRef = useRef<View>(null);
+  const [screenTop, setScreenTop] = useState(0);
+  const measureScreenTop = () => rootRef.current?.measureInWindow((_x, y) => setScreenTop(y));
+
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <EmptyState01
-        llPath="cartItems.tile1"
-        {...empty}
-        visible={cart.status === "empty"}
-        onAction={() => nav.navigate("Tabs", { screen: "Home" })}
-      />
-      <CartLineList01
-        llPath="cartItems.tile2"
-        {...lines}
-        lines={cart.lines}
-        loading={cart.status === "loading"}
-        hidden={cart.status === "empty"}
-        scrollToLineId={cart.justAddedLineId}
-        onIncrease={cart.increase}
-        onDecrease={cart.decrease}
-        onRemove={cart.remove}
-        onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+    <View ref={rootRef} onLayout={measureScreenTop} style={[styles.root, { backgroundColor: theme.colors.background }]}>
+      <KeyboardAvoidingView
+        testID="keyboard-room"
+        enabled={Platform.OS === "android"}
+        behavior="padding"
+        keyboardVerticalOffset={screenTop - insets.bottom}
+        style={styles.root}
       >
-        <CartOrderNote01 llPath="cartItems.tile3" {...note} hidden={!hasLines} note={cart.note.value} onSave={cart.note.save} />
-      </CartLineList01>
-      <CartStoreCredit01
-        llPath="cartItems.tile4"
-        {...storeCredit}
-        hidden={!hasLines}
-        status={credit.status}
-        balance={credit.balance}
-        applied={credit.applied}
-        errorText={credit.errorMessage}
-        disabledNote={credit.blockedMessage}
-        suggestedAmount={credit.suggestedAmount}
-        onApply={credit.apply}
-        onRemove={credit.remove}
-      />
-      <CartSummaryBar01
-        llPath="cartItems.tile5"
-        {...summary}
-        hidden={!hasLines}
-        amounts={cart.amounts}
-        checkingOut={cart.checkout.starting}
-        checkoutDisabled={!hasLines}
-        onCheckout={() => void checkout.follow(cart.checkout.start())}
-        expiredVisible={!!expired}
-        onCloseExpired={() => nav.setParams({ expired: undefined })}
-        bottomInset={insets.bottom}
-      />
+        <EmptyState01
+          llPath="cartItems.tile1"
+          {...empty}
+          visible={cart.status === "empty"}
+          onAction={() => nav.navigate("Tabs", { screen: "Home" })}
+        />
+        <CartLineList01
+          llPath="cartItems.tile2"
+          {...lines}
+          lines={cart.lines}
+          loading={cart.status === "loading"}
+          hidden={cart.status === "empty"}
+          scrollToLineId={cart.justAddedLineId}
+          onIncrease={cart.increase}
+          onDecrease={cart.decrease}
+          onRemove={cart.remove}
+          onOpenProduct={(handle) => nav.navigate("Product", { handle })}
+        >
+          <CartOrderNote01 llPath="cartItems.tile3" {...note} hidden={!hasLines} note={cart.note.value} onSave={cart.note.save} />
+        </CartLineList01>
+        <CartStoreCredit01
+          llPath="cartItems.tile4"
+          {...storeCredit}
+          hidden={!hasLines}
+          status={credit.status}
+          balance={credit.balance}
+          applied={credit.applied}
+          errorText={credit.errorMessage}
+          disabledNote={credit.blockedMessage}
+          suggestedAmount={credit.suggestedAmount}
+          onApply={credit.apply}
+          onRemove={credit.remove}
+        />
+        <CartSummaryBar01
+          llPath="cartItems.tile5"
+          {...summary}
+          hidden={!hasLines}
+          amounts={cart.amounts}
+          checkingOut={cart.checkout.starting}
+          checkoutDisabled={!hasLines}
+          onCheckout={() => void checkout.follow(cart.checkout.start())}
+          expiredVisible={!!expired}
+          onCloseExpired={() => nav.setParams({ expired: undefined })}
+          bottomInset={insets.bottom}
+        />
+      </KeyboardAvoidingView>
     </View>
   );
 }

@@ -101,6 +101,45 @@ describe("ProductPhotoStrip01, the strip", () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.square} />);
     expect(screen.queryAllByTestId("strip-dot")).toHaveLength(0);
   });
+
+  // Three 175 pt photos in a 358 pt strip: it scrolls at most 197 pt, which leaves the second photo at
+  // its start, so the dots only ever marked the first two (2026-10-16).
+  test("the dots follow the strip as it scrolls, and mark the last photo once it is at its end", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.threeWideWithDots} />);
+    await stripIsLaidOut();
+    const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");
+    const colorsOfDots = () => screen.getAllByTestId("strip-dot").map((dot) => StyleSheet.flatten(dot.props.style).backgroundColor);
+    // Unscrolled, the first photo is marked: its dot's colour is the marked one.
+    const markedColor = colorsOfDots()[0];
+    const marked = () => colorsOfDots().map((color) => color === markedColor);
+    expect(marked()).toEqual([true, false, false]);
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 185, y: 0 } } });
+    expect(marked()).toEqual([false, true, false]);
+    // 3 × 175 + 2 × 10 = 545 wide, in 358: the end is at 187.
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 187, y: 0 } } });
+    expect(marked()).toEqual([false, false, true]);
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+    expect(marked()).toEqual([true, false, false]);
+  });
+
+  test("too few photos to fill the strip sit at its left, or centred when the PM asks", async () => {
+    const rowOf = () => {
+      const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");
+      return StyleSheet.flatten(scroller.props.contentContainerStyle as StyleProp<ViewStyle>);
+    };
+    await renderTile(<ProductPhotoStrip01 {...fixtures.onePhoto} />);
+    expect(rowOf().justifyContent).toBeUndefined();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.onePhotoCentred} />);
+    // As wide as the strip, the photo in its middle; more photos than fit still scroll from the left.
+    expect(rowOf()).toMatchObject({ flexGrow: 1, justifyContent: "center" });
+    await renderTile(<ProductPhotoStrip01 {...fixtures.unknownAlign} />);
+    expect(rowOf().justifyContent).toBeUndefined();
+  });
+
+  test("the plain cards holding the place while the photos load are centred too", async () => {
+    await renderTile(<ProductPhotoStrip01 media={[]} loading align="center" />);
+    expect(screen.getByRole("progressbar", { name: "Loading photos" })).toHaveStyle({ justifyContent: "center" });
+  });
 });
 
 /** The full-screen gallery's outermost view, modal to a screen reader; null while it is closed. */

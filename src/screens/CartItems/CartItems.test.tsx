@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import type { Cart, CartLine, CartPage, UseCartPageOptions } from "@tiledev/sdk-shopify";
+import { Keyboard, Platform, View } from "react-native";
 import { renderTile } from "@/test/renderTile";
 import CartItems from "./index";
 
@@ -191,5 +192,52 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
     expect(screen.getByText("Expired items in your cart")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Got it" }));
     expect(mockSetParams).toHaveBeenCalledWith({ expired: undefined });
+  });
+});
+
+// The order note's keyboard (2026-10-16): Android draws edge to edge, so its window no longer shrinks for
+// the keyboard and the screen makes the room; iOS lifts the note with the list's own insets.
+describe("room for the keyboard", () => {
+  /** The keyboard's listeners, by event, as the screen added them. */
+  let keyboardListeners: Record<string, (event: unknown) => void>;
+  beforeEach(() => {
+    keyboardListeners = {};
+    jest.spyOn(Keyboard, "addListener").mockImplementation(((eventName: string, listener: (event: unknown) => void) => {
+      keyboardListeners[eventName] = listener;
+      return { remove: () => undefined };
+    }) as unknown as typeof Keyboard.addListener);
+    // Under the header and the Cart's tabs: the screen starts 150 down an 844 pt window and reaches its foot.
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(0, 150, 390, 694));
+  });
+
+  /** The screen laid out: its frame in its parent, and where it starts in the window. */
+  async function screenIsLaidOut() {
+    const room = screen.getByTestId("keyboard-room");
+    // KeyboardAvoidingView keeps the event (`persist`), as React's own events allow.
+    const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 694 } }, persist: () => undefined };
+    await fireEvent(room, "layout", layout);
+    await fireEvent(room.parent!, "layout", layout);
+  }
+
+  /** A 300 pt keyboard up, its top 544 down the window. */
+  const keyboardUp = { endCoordinates: { screenX: 0, screenY: 544, width: 390, height: 300 }, duration: 0, easing: "keyboard" };
+
+  test("on Android the screen ends where the keyboard starts, less the safe area the bar keeps clear", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    await renderTile(<CartItems />);
+    await screenIsLaidOut();
+    await act(async () => keyboardListeners.keyboardDidShow?.(keyboardUp));
+    // The keyboard covers the screen's last 300; the summary bar already keeps the 34 under it clear.
+    expect(screen.getByTestId("keyboard-room")).toHaveStyle({ paddingBottom: 266 });
+    await act(async () => keyboardListeners.keyboardDidHide?.(null));
+    expect(screen.getByTestId("keyboard-room")).toHaveStyle({ paddingBottom: 0 });
+  });
+
+  test("on iOS it makes none: the list's own insets lift the note", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    await renderTile(<CartItems />);
+    await screenIsLaidOut();
+    await act(async () => keyboardListeners.keyboardWillChangeFrame?.(keyboardUp));
+    expect(screen.getByTestId("keyboard-room")).not.toHaveStyle({ paddingBottom: 266 });
   });
 });

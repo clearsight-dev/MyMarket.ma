@@ -453,7 +453,9 @@ const Card = memo(function Card({
       <View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={product.title}
+          // What it shows, in its order: the title, then the price (as the recommendations' cards read).
+          // With only the title, a screen reader never said what a product costs (2026-10-16).
+          accessibilityLabel={`${product.title}, ${formatMoney(product.priceRange.min)}`}
           onPress={() => onPress(product, { playVideo: false })}
           style={({ pressed }) => [textSpacing, { gap: cardOptions.textGap }, pressed && styles.pressed]}
         >

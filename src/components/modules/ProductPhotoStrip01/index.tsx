@@ -46,8 +46,13 @@ export interface ProductPhotoStrip01Props {
   /** Card width, 96–240 (240 since 2026-10-08: the Add to Bag sheet's tall photos, the next one peeking in). */
   cardWidth?: TNumber;
   /**
-   * A dot per photo under the strip, the photo at the strip's start marked; with it, a swipe stops on a
-   * photo. Off by default.
+   * Where the photos sit when there are too few to fill the strip's width: at its left, or centred
+   * (2026-10-16). More photos than fit scroll from the left either way. Default left.
+   */
+  align?: TEnum<"left" | "center">;
+  /**
+   * A dot per photo under the strip, the photo at the strip's start marked (the last one once the strip
+   * is scrolled to its end); with it, a swipe stops on a photo. Off by default.
    */
   showDots?: TBoolean;
   /** Card corner radius, 0–24. */
@@ -219,6 +224,7 @@ export default function ProductPhotoStrip01({
   loadingLabel = DEFAULTS.loadingLabel,
   imageAspectRatio,
   cardWidth,
+  align,
   cardRadius,
   imageBackgroundColor,
   spacing,
@@ -239,8 +245,8 @@ export default function ProductPhotoStrip01({
   // (null while it is closed), and the card drawn blank while its photo is in the gallery.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: Rect | null } | null>(null);
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
-  // The photo at the strip's start, for the dots.
-  const [firstShown, setFirstShown] = useState(0);
+  // The photo the dots mark: the one at the strip's start, or the last once the strip is at its end.
+  const [markedPhoto, setMarkedPhoto] = useState(0);
   const listRef = useRef<FlatList<StripPhoto>>(null);
   // How far the strip has scrolled, how wide it is, and where its first card sits when unscrolled
   // (window coordinates, worked out from the tapped card). With the cards' fixed size and gap, they say
@@ -268,6 +274,10 @@ export default function ProductPhotoStrip01({
   };
   /** From one card's left edge to the next one's. */
   const cardStep = look.width + CARD_GAP;
+  // Too few photos to fill the strip sit centred when the PM asks; the row is then as wide as the strip.
+  const rowStyle = align === "center" ? [styles.row, styles.centred] : styles.row;
+  /** How far the strip can scroll: its last card's right edge against the strip's. */
+  const furthestScroll = () => Math.max(0, photos.length * cardStep - CARD_GAP - stripWidth.current);
   const labelTemplate = photoLabel || DEFAULTS.photoLabel;
   const tapToZoomTemplate = tapToZoomLabel || DEFAULTS.tapToZoomLabel;
   const nameOf = (photo: StripPhoto, index: number) =>
@@ -308,8 +318,7 @@ export default function ProductPhotoStrip01({
     const outOfView = cardLeft < 0 || cardLeft + look.width > stripWidth.current;
     if (stripWidth.current > 0 && outOfView) {
       // Centred, or against an end where the strip can't scroll that far.
-      const furthest = Math.max(0, photos.length * cardStep - CARD_GAP - stripWidth.current);
-      scrolledBy.current = Math.min(furthest, Math.max(0, index * cardStep - (stripWidth.current - look.width) / 2));
+      scrolledBy.current = Math.min(furthestScroll(), Math.max(0, index * cardStep - (stripWidth.current - look.width) / 2));
       listRef.current?.scrollToOffset({ offset: scrolledBy.current, animated: false });
     }
     const cardBox = cardBoxAt(index);
@@ -333,7 +342,7 @@ export default function ProductPhotoStrip01({
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
-          style={styles.row}
+          style={rowStyle}
         >
           {Array.from({ length: LOADING_CARDS }, (_, index) => (
             <View key={index} style={look} />
@@ -347,24 +356,27 @@ export default function ProductPhotoStrip01({
           keyExtractor={(photo) => photo.id}
           extraData={liftedPhotoId}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.row}
+          contentContainerStyle={rowStyle}
           initialNumToRender={4}
           windowSize={3}
           onLayout={(event) => {
             stripWidth.current = event.nativeEvent.layout.width;
           }}
           onScroll={(event) => {
-            scrolledBy.current = event.nativeEvent.contentOffset.x;
+            const scrolled = event.nativeEvent.contentOffset.x;
+            scrolledBy.current = scrolled;
+            if (!showDots) return;
+            // The photo at the start, as the strip moves. The strip can't scroll its last photos to the
+            // start, so at its end the last one is marked: with only the start's photo, the last dot was
+            // never reached (2026-10-16, three photos in a 390 pt sheet stopped on the second).
+            const atEnd = stripWidth.current > 0 && scrolled >= furthestScroll() - 1;
+            const atStart = Math.min(photos.length - 1, Math.max(0, Math.round(scrolled / cardStep)));
+            setMarkedPhoto(atEnd ? photos.length - 1 : atStart);
           }}
           scrollEventThrottle={16}
-          // With dots, a swipe stops on a photo, and the dots follow the photo at the start.
+          // With dots, a swipe stops on a photo.
           snapToInterval={showDots ? cardStep : undefined}
           decelerationRate={showDots ? "fast" : "normal"}
-          onMomentumScrollEnd={
-            showDots
-              ? (event) => setFirstShown(Math.min(photos.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / cardStep))))
-              : undefined
-          }
           renderItem={({ item, index }) => (
             <StripCard
               photo={item}
@@ -382,7 +394,7 @@ export default function ProductPhotoStrip01({
             <View
               key={photo.id}
               testID="strip-dot"
-              style={[styles.dot, { backgroundColor: getThemeValue(index === firstShown ? "colors.text" : "colors.control") }]}
+              style={[styles.dot, { backgroundColor: getThemeValue(index === markedPhoto ? "colors.text" : "colors.control") }]}
             />
           ))}
         </View>
@@ -418,6 +430,7 @@ export default function ProductPhotoStrip01({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: CARD_GAP },
+  centred: { flexGrow: 1, justifyContent: "center" },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6, paddingTop: 10 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   hidden: { opacity: 0 },

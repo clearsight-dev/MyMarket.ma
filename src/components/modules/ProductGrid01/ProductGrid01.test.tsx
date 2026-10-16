@@ -23,7 +23,8 @@ describe("ProductGrid01", () => {
     await renderTile(<ProductGrid01 {...fixtures.cards} />);
     for (const product of fixtures.cards.products) {
       expect(screen.getByRole("imagebutton", { name: new RegExp(`^${product.title}`) })).toBeOnTheScreen();
-      expect(screen.getByRole("button", { name: product.title })).toBeOnTheScreen();
+      // A screen reader hears what the title's button shows: the title, then the price.
+      expect(screen.getByRole("button", { name: `${product.title}, $${product.priceRange.min.amount}` })).toBeOnTheScreen();
     }
     expect(screen.getAllByText("$42.99")).toHaveLength(3);
     expect(screen.getByText("$12.99")).toBeOnTheScreen();
@@ -40,7 +41,7 @@ describe("ProductGrid01", () => {
     await renderTile(<ProductGrid01 {...fixtures.cards} onPressProduct={onPressProduct} />);
     await user.press(screen.getByRole("imagebutton", { name: "Tree Ornaments, play video" }));
     expect(onPressProduct).toHaveBeenLastCalledWith(products.withVideo, { playVideo: true });
-    await user.press(screen.getByRole("button", { name: "Vintage Santa" }));
+    await user.press(screen.getByRole("button", { name: /^Vintage Santa, / }));
     expect(onPressProduct).toHaveBeenLastCalledWith(products.santa, { playVideo: false });
   });
 
@@ -128,7 +129,7 @@ describe("ProductGrid01", () => {
     await renderTile(<ProductGrid01 {...fixtures.loadingNextPage} />);
     expect(screen.getAllByRole("progressbar")).toHaveLength(1);
     expect(screen.getByRole("progressbar", { name: "Loading more products" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Vintage Santa" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Vintage Santa, / })).toBeOnTheScreen();
   });
 
   test("draws the tiles in its children above the cards", async () => {
@@ -386,7 +387,7 @@ describe("ProductGrid01", () => {
   describe("the card's frame, the spacing round its words, and the star's fill", () => {
     /** The card around a product's photo, and its words (the card's link, named for the product). */
     const cardOf = (title: string) => screen.getByRole("imagebutton", { name: new RegExp(`^${title}`) }).parent?.parent;
-    const wordsOf = (title: string) => screen.getByRole("button", { name: title });
+    const wordsOf = (title: string) => screen.getByRole("button", { name: new RegExp(`^${title}, `) });
     /** The stars drawn in a colour: a fill is the favourite icon's shape in the fill colour. */
     const starsIn = (color: string) => screen.queryAllByTestId("icon:star").filter((icon) => icon.props.color === color);
 

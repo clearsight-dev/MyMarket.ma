@@ -33221,6 +33221,22 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile8.align",
+        "label": "Alignment (too few photos to fill the strip)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile8.cardRadius",
         "label": "Photo Rounded Corners",
         "type": "slider",

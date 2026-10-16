@@ -125,6 +125,12 @@ export const fixtures = {
   },
   tooWide: { ...withInsets([strip.front, strip.back]), cardWidth: 999, cardRadius: 999 },
   tallWithDots: { ...withInsets([strip.front, strip.back]), imageAspectRatio: "2:3", cardWidth: 180, cardRadius: 0, showDots: true },
+  // Three wide photos with dots: the strip can't scroll the last one to its start (2026-10-16).
+  threeWideWithDots: { ...withInsets([strip.front, strip.back, strip.detail]), imageAspectRatio: "2:3", cardWidth: 175, showDots: true },
+  // One photo, centred when the PM asks (2026-10-16); left by default.
+  onePhotoCentred: { ...withInsets([strip.front]), align: "center" as const },
+  // What a bad publish could send for the alignment: the tile's own, left.
+  unknownAlign: { ...withInsets([strip.front]), align: "middle" as "center" },
 
   // The full-screen photo gallery.
   fivePhotos,

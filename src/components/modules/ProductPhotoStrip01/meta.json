@@ -47,6 +47,21 @@
           "help": "96–240"
         },
         {
+          "prop": "align",
+          "label": "Alignment (too few photos to fill the strip)",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        },
+        {
           "prop": "cardRadius",
           "label": "Photo Rounded Corners",
           "type": "slider",
