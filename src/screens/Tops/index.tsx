@@ -25,10 +25,10 @@ const HEADER: CollectionHeader01Props = { title: "Tops", showTitle: false };
 const SHELVES: CollectionsGrid01Props = {
   title: "Tops",
   items: [
-    { title: "All", collectionHandle: "tops", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155" },
-    { title: "T-Shirts", collectionHandle: "t-shirts", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/6e5126512a814504a54c7a8f628dadd1-Max.jpg?v=1671019051" },
-    { title: "Cardigans", collectionHandle: "cardigans", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/7edd538fbd124dc4a9137484eaf1041c-Max.jpg?v=1671025248" },
-    { title: "Sweaters", collectionHandle: "sweater-pullover", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/5f159b3fa31c47b1a6647d87b03bac4a-Max.jpg?v=1671024806" },
+    { type: "collection", id: "gid://shopify/Collection/430453424443", handle: "tops", title: "All", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155" },
+    { type: "collection", id: "gid://shopify/Collection/430453686587", handle: "t-shirts", title: "T-Shirts", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/6e5126512a814504a54c7a8f628dadd1-Max.jpg?v=1671019051" },
+    { type: "collection", id: "gid://shopify/Collection/430460830011", handle: "cardigans", title: "Cardigans", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/7edd538fbd124dc4a9137484eaf1041c-Max.jpg?v=1671025248" },
+    { type: "collection", id: "gid://shopify/Collection/430460764475", handle: "sweater-pullover", title: "Sweaters", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/5f159b3fa31c47b1a6647d87b03bac4a-Max.jpg?v=1671024806" },
   ],
 };
 

@@ -1,19 +1,23 @@
 import type { TSpacing, TTypography } from "@tiledev/types";
-import type { CollectionsGrid01Props, CollectionsGridItem } from "./index";
+import type { CollectionsGrid01Props } from "./index";
+
+/** A collection the PM picked, as the dashboard's collection list keeps it: its handle, the item's words and picture. */
+const pick = (handle: string, title: string, image: string | null = null) =>
+  ({ type: "collection", id: `gid://shopify/Collection/${handle}`, handle, title, image }) as const;
 
 const cards = {
-  dresses: { title: "Dresses", collectionHandle: "dresses", imageUrl: "https://cdn.example.com/collections/dresses.jpg" },
-  tops: { title: "Tops", collectionHandle: "tops", imageUrl: "https://cdn.example.com/collections/tops.jpg" },
-  shoes: { title: "Shoes + Accessories", collectionHandle: "shoes-accessories", imageUrl: "https://cdn.example.com/collections/shoes.jpg" },
-  sale: { title: "Sale", collectionHandle: "sale", imageUrl: "https://cdn.example.com/collections/sale.jpg" },
-} satisfies Record<string, CollectionsGridItem>;
+  dresses: pick("dresses", "Dresses", "https://cdn.example.com/collections/dresses.jpg"),
+  tops: pick("tops", "Tops", "https://cdn.example.com/collections/tops.jpg"),
+  shoes: pick("shoes-accessories", "Shoes + Accessories", "https://cdn.example.com/collections/shoes.jpg"),
+  sale: pick("sale", "Sale", "https://cdn.example.com/collections/sale.jpg"),
+};
 
 const fourCards = [cards.dresses, cards.tops, cards.shoes, cards.sale];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // 20 cards, more than the 15 the tile draws (a PM's list is bounded, 2026-10-16).
-  tooMany: { items: Array.from({ length: 20 }, (_, index) => ({ title: `Collection ${index + 1}`, collectionHandle: `collection-${index + 1}`, imageUrl: null })) },
+  tooMany: { items: Array.from({ length: 20 }, (_, index) => pick(`collection-${index + 1}`, `Collection ${index + 1}`)) },
   shopAll: { title: "SHOP ALL:", items: fourCards },
   noHeading: { items: fourCards },
   headingHidden: { title: "SHOP ALL:", showTitle: false, items: fourCards },
@@ -21,19 +25,19 @@ export const fixtures = {
   threePerRowInWords: { items: fourCards, columns: "3" as unknown as number },
   onePerRow: { items: fourCards, columns: 1 },
   // A card with no photo still shows its name, over a plain square.
-  noPhoto: { items: [{ title: "New Arrivals", collectionHandle: "new-arrivals" }, cards.tops] },
+  noPhoto: { items: [pick("new-arrivals", "New Arrivals"), cards.tops] },
   // Cards that can't open anything, or have no words, are left out; spaces round a handle are trimmed.
   someUnusable: {
     items: [
-      { title: "Dresses", collectionHandle: "  dresses  ", imageUrl: cards.dresses.imageUrl },
-      { title: "", collectionHandle: "tops" },
-      { title: "Shoes", collectionHandle: "" },
-      { title: "Sale", collectionHandle: 42 as unknown as string },
+      pick("  dresses  ", "Dresses", cards.dresses.image),
+      pick("tops", ""),
+      pick("", "Shoes"),
+      pick(42 as unknown as string, "Sale"),
     ],
   },
   noCards: { title: "SHOP ALL:", items: [] },
-  onlyUnusableCards: { title: "SHOP ALL:", items: [{ title: "", collectionHandle: "" }] },
-  itemsNotAList: { title: "SHOP ALL:", items: "dresses" as unknown as CollectionsGridItem[] },
+  onlyUnusableCards: { title: "SHOP ALL:", items: [pick("", "")] },
+  itemsNotAList: { title: "SHOP ALL:", items: "dresses" as unknown as CollectionsGrid01Props["items"] },
 
   // The PM's look.
   restyled: {

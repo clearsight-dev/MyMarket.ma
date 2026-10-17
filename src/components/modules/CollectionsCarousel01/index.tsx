@@ -1,20 +1,10 @@
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TShopifyCollectionList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
-/** The most circles drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `maxItems`). */
+/** The most circles drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `max`). */
 const MAX_ITEMS = 15;
-
-/** One circle: a collection's photo with its name on it. */
-export interface CollectionsCarouselItem {
-  /** The circle's words. A circle without them is left out. */
-  title: string;
-  /** The collection the circle opens, by its Shopify handle. A circle without one is left out. */
-  collectionHandle: string;
-  /** The circle's photo. Without one the circle is plain. */
-  imageUrl?: string | null;
-}
 
 export interface CollectionsCarousel01Props {
   llPath?: string;
@@ -22,8 +12,12 @@ export interface CollectionsCarousel01Props {
   title?: TText;
   /** Default: on. */
   showTitle?: TBoolean;
-  /** The circles, in order. */
-  items?: TList<CollectionsCarouselItem>;
+  /**
+   * The circles, in order: collections the PM picked (the dashboard's collection list, 2026-10-18). A
+   * circle shows its `title` and `image`, which start as the collection's and the PM can change, and opens
+   * its `handle`. A circle without words or a handle is left out; one without an image is plain.
+   */
+  items?: TShopifyCollectionList;
   /** Each circle's width, 80–160 (default 125). */
   circleSize?: TNumber;
 
@@ -92,9 +86,9 @@ export default function CollectionsCarousel01({
 }: CollectionsCarousel01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const circles = (Array.isArray(items) ? items : []).flatMap((item) => {
-    const handle = typeof item?.collectionHandle === "string" ? item.collectionHandle.trim() : "";
+    const handle = typeof item?.handle === "string" ? item.handle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";
-    return handle && words ? [{ handle, words, imageUrl: typeof item.imageUrl === "string" && item.imageUrl ? item.imageUrl : null }] : [];
+    return handle && words ? [{ handle, words, imageUrl: typeof item.image === "string" && item.image ? item.image : null }] : [];
   }).slice(0, MAX_ITEMS);
   if (circles.length === 0) return null;
 

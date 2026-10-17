@@ -42,27 +42,9 @@
         {
           "prop": "items",
           "label": "Cards",
-          "type": "list",
-          "maxItems": 15,
-          "help": "Up to 15. A card needs its text and a collection; a tap opens the collection.",
-          "itemFields": [
-            {
-              "prop": "title",
-              "label": "Card Text",
-              "type": "text",
-              "maxLength": 30
-            },
-            {
-              "prop": "collectionHandle",
-              "label": "Collection",
-              "type": "shopifyCollectionHandle"
-            },
-            {
-              "prop": "imageUrl",
-              "label": "Photo (link)",
-              "type": "url"
-            }
-          ]
+          "type": "shopifyCollectionList",
+          "max": 15,
+          "help": "Up to 15. A card shows its collection's name and photo and opens it; click a card to change its words or photo."
         }
       ],
       "settings": [

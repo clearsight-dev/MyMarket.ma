@@ -192,6 +192,10 @@ export function fieldBoundsProblems(id, field) {
   if ((field.type === "text" || field.type === "textarea") && !field.maxLength) problems.push(`${id}: text needs maxLength`);
   if ((field.type === "slider" || field.type === "number") && (field.min == null || field.max == null)) problems.push(`${id}: ${field.type} needs min and max`);
   if (field.type === "enum" && !field.options?.length) problems.push(`${id}: enum needs options`);
+  // The dashboard's collection and product lists read `max` (ShopifyResourceListPicker); a list's rows `maxItems`.
+  if ((field.type === "shopifyCollectionList" || field.type === "shopifyProductList") && (!Number.isInteger(field.max) || field.max < 1 || field.max > LIST_MAX_ITEMS)) {
+    problems.push(`${id}: ${field.type} needs max, 1–${LIST_MAX_ITEMS} (the tile draws no more)`);
+  }
   if (field.type === "list") {
     if (!Number.isInteger(field.maxItems) || field.maxItems < 1 || field.maxItems > LIST_MAX_ITEMS) {
       problems.push(`${id}: list needs maxItems, 1–${LIST_MAX_ITEMS} (the tile draws no more)`);

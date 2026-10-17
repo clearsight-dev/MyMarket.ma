@@ -25,9 +25,9 @@ const HEADER: CollectionHeader01Props = { title: "Activewear", showTitle: false 
 const SHELVES: CollectionsGrid01Props = {
   title: "Activewear",
   items: [
-    { title: "Tops", collectionHandle: "active-tops", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138" },
-    { title: "Bottoms", collectionHandle: "active-bottoms", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488" },
-    { title: "Sets", collectionHandle: "active-sets", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171" },
+    { type: "collection", id: "gid://shopify/Collection/430458667323", handle: "active-tops", title: "Tops", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138" },
+    { type: "collection", id: "gid://shopify/Collection/430458700091", handle: "active-bottoms", title: "Bottoms", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488" },
+    { type: "collection", id: "gid://shopify/Collection/430458732859", handle: "active-sets", title: "Sets", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171" },
   ],
 };
 

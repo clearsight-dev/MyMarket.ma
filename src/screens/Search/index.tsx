@@ -37,13 +37,13 @@ const PROMPT: EmptyState01Props = {
 const CATEGORIES: SuggestionPills01Props = {
   title: "Shop by category",
   items: [
-    { title: "Tops", collectionHandle: "tops" },
-    { title: "T-Shirts", collectionHandle: "t-shirts" },
-    { title: "Active Tops", collectionHandle: "active-tops" },
-    { title: "Active Bottoms", collectionHandle: "active-bottoms" },
-    { title: "Cardigans", collectionHandle: "cardigans" },
-    { title: "Shoes & Accessories", collectionHandle: "shoes-accessories" },
-    { title: "Sale", collectionHandle: "sale" },
+    { type: "collection", id: "gid://shopify/Collection/430453424443", handle: "tops", title: "Tops", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155" },
+    { type: "collection", id: "gid://shopify/Collection/430453686587", handle: "t-shirts", title: "T-Shirts", image: null },
+    { type: "collection", id: "gid://shopify/Collection/430458667323", handle: "active-tops", title: "Active Tops", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138" },
+    { type: "collection", id: "gid://shopify/Collection/430458700091", handle: "active-bottoms", title: "Active Bottoms", image: null },
+    { type: "collection", id: "gid://shopify/Collection/430460830011", handle: "cardigans", title: "Cardigans", image: null },
+    { type: "collection", id: "gid://shopify/Collection/430457192763", handle: "shoes-accessories", title: "Shoes & Accessories", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094" },
+    { type: "collection", id: "gid://shopify/Collection/443693957435", handle: "sale", title: "Sale", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125" },
   ],
 };
 const RECOMMENDED: ProductRecommendations01Props = {

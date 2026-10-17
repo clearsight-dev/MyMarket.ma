@@ -12,8 +12,8 @@ export { default as CheckoutWebView01, type CheckoutWebView01Props } from "./Che
 export { default as ClipReel01, type ClipReel01Props, type ClipReelItem } from "./ClipReel01";
 export { default as CollectionHeader01, type CollectionHeader01Props } from "./CollectionHeader01";
 export { default as CollectionLink01, type CollectionLink01Props } from "./CollectionLink01";
-export { default as CollectionsCarousel01, type CollectionsCarousel01Props, type CollectionsCarouselItem } from "./CollectionsCarousel01";
-export { default as CollectionsGrid01, type CollectionsGrid01Props, type CollectionsGridItem } from "./CollectionsGrid01";
+export { default as CollectionsCarousel01, type CollectionsCarousel01Props } from "./CollectionsCarousel01";
+export { default as CollectionsGrid01, type CollectionsGrid01Props } from "./CollectionsGrid01";
 export {
   default as CustomerAccountDetails01,
   type CustomerAccountDetails01Props,
@@ -84,7 +84,7 @@ export { default as ShopifySignIn01, type ShopifySignIn01Props } from "./Shopify
 export { default as StoreCreditBalance01, type StoreCreditBalance01Props } from "./StoreCreditBalance01";
 export { default as StoreCreditLedger01, type StoreCreditLedger01Props } from "./StoreCreditLedger01";
 export { default as StoreHeader01, type StoreHeader01Props } from "./StoreHeader01";
-export { default as SuggestionPills01, type SuggestionPill, type SuggestionPills01Props } from "./SuggestionPills01";
+export { default as SuggestionPills01, type SuggestionPills01Props } from "./SuggestionPills01";
 export { default as VariantSelector01, type VariantSelector01Props } from "./VariantSelector01";
 export { default as WaitlistGrid01, type WaitlistGrid01Props } from "./WaitlistGrid01";
 export { default as WaitlistHeader01, type WaitlistHeader01Props } from "./WaitlistHeader01";

@@ -1,20 +1,10 @@
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TShopifyCollectionList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** The most cards drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `maxItems`). */
+/** The most cards drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `max`). */
 const MAX_ITEMS = 15;
-
-/** One card: a collection's photo with its name under it. */
-export interface CollectionsGridItem {
-  /** The card's words. A card without them is left out. */
-  title: string;
-  /** The collection the card opens, by its Shopify handle. A card without one is left out. */
-  collectionHandle: string;
-  /** The card's photo. Without one the card shows a plain square. */
-  imageUrl?: string | null;
-}
 
 export interface CollectionsGrid01Props {
   llPath?: string;
@@ -22,8 +12,12 @@ export interface CollectionsGrid01Props {
   title?: TText;
   /** Default: on. */
   showTitle?: TBoolean;
-  /** The cards, in order. */
-  items?: TList<CollectionsGridItem>;
+  /**
+   * The cards, in order: collections the PM picked (the dashboard's collection list, 2026-10-18). A card
+   * shows its `title` and `image`, which start as the collection's and the PM can change, and opens its
+   * `handle`. A card without words or a handle is left out; one without an image shows a plain square.
+   */
+  items?: TShopifyCollectionList;
   /** Cards per row, 1–3 (default 2). Anything else: the default. */
   columns?: TNumber;
 
@@ -94,9 +88,9 @@ export default function CollectionsGrid01({
 }: CollectionsGrid01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const cards = (Array.isArray(items) ? items : []).flatMap((item) => {
-    const handle = typeof item?.collectionHandle === "string" ? item.collectionHandle.trim() : "";
+    const handle = typeof item?.handle === "string" ? item.handle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";
-    return handle && words ? [{ handle, words, imageUrl: typeof item.imageUrl === "string" && item.imageUrl ? item.imageUrl : null }] : [];
+    return handle && words ? [{ handle, words, imageUrl: typeof item.image === "string" && item.image ? item.image : null }] : [];
   }).slice(0, MAX_ITEMS);
   if (cards.length === 0) return null;
 

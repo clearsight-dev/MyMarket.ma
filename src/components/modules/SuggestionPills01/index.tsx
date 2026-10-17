@@ -1,18 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TShopifyCollectionList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
-/** The most pills drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `maxItems`). */
+/** The most pills drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `max`). */
 const MAX_ITEMS = 15;
-
-/** One pill: words, and the collection a tap opens. */
-export interface SuggestionPill {
-  /** The pill's words. A pill without them is left out. */
-  title: string;
-  /** The collection the pill opens, by its Shopify handle. A pill without one is left out. */
-  collectionHandle: string;
-}
 
 export interface SuggestionPills01Props {
   llPath?: string;
@@ -22,8 +14,12 @@ export interface SuggestionPills01Props {
   showTitle?: TBoolean;
   /** Default: off. */
   hide?: TBoolean;
-  /** The pills, in order. */
-  items?: TList<SuggestionPill>;
+  /**
+   * The pills, in order: collections the PM picked (the dashboard's collection list, 2026-10-18). A pill
+   * shows its `title`, which starts as the collection's name and the PM can change, and opens its
+   * `handle`. A pill without words or a handle is left out. Pills have no picture: `image` is unused.
+   */
+  items?: TShopifyCollectionList;
   /** The icon before each pill's words (Ionicons). Default: "trending-up". */
   icon?: TText;
   /** Default: on. */
@@ -132,7 +128,7 @@ export default function SuggestionPills01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const pills = (Array.isArray(items) ? items : []).flatMap((item) => {
-    const handle = typeof item?.collectionHandle === "string" ? item.collectionHandle.trim() : "";
+    const handle = typeof item?.handle === "string" ? item.handle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";
     return handle && words ? [{ handle, words }] : [];
   }).slice(0, MAX_ITEMS);
