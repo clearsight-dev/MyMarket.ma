@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -14,11 +14,18 @@ export interface MenuLink01Props {
   icon?: TText;
   showIcon?: TBoolean;
   showChevron?: TBoolean;
+  /** The row's line: under it (`divided`), or all round it (`outlined`). */
   showDivider?: TBoolean;
+  /** `divided` (the default): a line under the row. `outlined`: a 1pt border on all four sides. Both in `dividerColor`. */
+  rowStyle?: TEnum<"divided" | "outlined">;
 
   textColor?: TColor;
   iconColor?: TColor;
   dividerColor?: TColor;
+  /** The row's fill. Default: none. */
+  rowColor?: TColor;
+  /** The row's corner radius, 0–16 (default 0, square). */
+  rowCornerRadius?: TNumber;
   labelTypography?: TTypography;
   /** Padding and margin of the row. Default: 18 above and below, 16 at the sides. */
   spacing?: TSpacing;
@@ -48,12 +55,18 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
 const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|tel:[+\d][\d\s()-]*)$/i;
 
 /**
- * One link row: an icon, its label, a chevron. Each link is its own tile, so every one has its own
- * text, link, icon and look. Renders nothing without a label or a usable link: a row that promises
- * a page and opens nothing is worse than no row.
+ * One link row: an icon, its label, a chevron, over a divider or in an outlined box. Each link is its
+ * own tile, so every one has its own text, link, icon and look. Renders nothing without a label or a
+ * usable link: a row that promises a page and opens nothing is worse than no row.
  */
 export default function MenuLink01({
   label = DEFAULTS.label,
@@ -62,9 +75,12 @@ export default function MenuLink01({
   showIcon = true,
   showChevron = true,
   showDivider = true,
+  rowStyle = "divided",
   textColor = "colors.text",
   iconColor = "colors.text",
   dividerColor = "colors.border",
+  rowColor,
+  rowCornerRadius,
   labelTypography,
   spacing,
   onPress,
@@ -76,6 +92,8 @@ export default function MenuLink01({
     icon: getThemeValue(iconColor),
   };
   const iconName = (typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName;
+  const lineWidth = showDivider ? 1 : 0;
+  const lineColor = getThemeValue(dividerColor);
 
   return (
     <Pressable
@@ -86,8 +104,12 @@ export default function MenuLink01({
         styles.row,
         {
           ...spacingStyle(spacing, SPACING),
-          borderBottomWidth: showDivider ? 1 : 0,
-          borderBottomColor: getThemeValue(dividerColor),
+          // An unknown style is `divided`.
+          ...(rowStyle === "outlined"
+            ? { borderWidth: lineWidth, borderColor: lineColor }
+            : { borderBottomWidth: lineWidth, borderBottomColor: lineColor }),
+          backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+          borderRadius: clamp(rowCornerRadius, 0, 16, 0),
         },
         pressed && styles.pressed,
       ]}

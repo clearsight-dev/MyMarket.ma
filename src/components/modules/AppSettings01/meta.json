@@ -86,11 +86,32 @@
         {
           "prop": "showDividers",
           "label": "Show Dividers",
-          "type": "boolean"
+          "type": "boolean",
+          "help": "Off: no line under each row, or round each row when outlined."
         },
         {
           "prop": "showChevrons",
           "label": "Show Arrows",
+          "type": "boolean"
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "type": "enum",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided (a line under each row)"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined (a border round each row)"
+            }
+          ]
+        },
+        {
+          "prop": "showIcons",
+          "label": "Show Icons",
           "type": "boolean"
         }
       ],
@@ -113,7 +134,21 @@
         {
           "prop": "dividerColor",
           "label": "Divider Color",
+          "type": "color",
+          "help": "The outline's color too, when the rows are outlined."
+        },
+        {
+          "prop": "rowColor",
+          "label": "Row Color",
           "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Row Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
         },
         {
           "prop": "rowSpacing",

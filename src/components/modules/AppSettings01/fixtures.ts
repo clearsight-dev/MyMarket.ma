@@ -24,6 +24,12 @@ export const fixtures = {
     notificationsIcon: "megaphone-outline",
     accessibilityIcon: "eye-outline",
   },
+  // A box per row: outlined, filled and rounded, without icons.
+  outlinedRows: { notificationsOn: true, rowStyle: "outlined", rowColor: "colors.surface", rowCornerRadius: 8, showIcons: false },
+  outlinedRowsWithoutLines: { notificationsOn: true, rowStyle: "outlined", showDividers: false },
+  // An unknown row style, and a word and a number out of 0–16 for the corners.
+  badRowLook: { notificationsOn: true, rowStyle: "boxed" as unknown as "outlined", rowCornerRadius: "round" as unknown as number },
+  badRowCornersTooLarge: { notificationsOn: true, rowStyle: "outlined", rowCornerRadius: 40 },
   // What a bad publish could send: icon names that don't exist, and words and negatives in the spacing.
   badLiveLayerValues: {
     notificationsOn: true,

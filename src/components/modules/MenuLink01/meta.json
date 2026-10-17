@@ -39,7 +39,23 @@
         {
           "prop": "showDivider",
           "label": "Show Divider",
-          "type": "boolean"
+          "type": "boolean",
+          "help": "Off: no line under the row, or round the row when outlined."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "type": "enum",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided (a line under the row)"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined (a border round the row)"
+            }
+          ]
         }
       ],
       "style": [
@@ -66,7 +82,21 @@
         {
           "prop": "dividerColor",
           "label": "Divider Color",
+          "type": "color",
+          "help": "The outline's color too, when the row is outlined."
+        },
+        {
+          "prop": "rowColor",
+          "label": "Row Color",
           "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Row Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
         },
         {
           "prop": "spacing",
