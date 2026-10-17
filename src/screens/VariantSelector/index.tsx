@@ -166,7 +166,7 @@ export default function VariantSelector() {
     // The SDK's landed add only (a refusal is `onRefused`).
     onAdded: (_result, { product, variant }) => {
       if (product) reportShowAdd({ addedFromShow, announceToLiveRoom }, analytics.track, product, variant);
-      if (bottomBar.layout !== "twoButtons") setSuccessSheetVisible(true);
+      if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);
     },
     onSignInNeeded: () => void signIn.start(),
     onJoinedWaitlist: (joined) => {

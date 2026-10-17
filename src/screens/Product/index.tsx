@@ -105,7 +105,8 @@ export default function Product() {
     // Once per product, without a variant: the price the card showed.
     onView: (product) => analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product)),
     onAdded: () => {
-      if (bottomBar.layout !== "twoButtons") setSheetVisible(true);
+      // "Success!" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.
+      if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSheetVisible(true);
     },
     // "You May Also Like": below the fold, read after the push animation, in the grids' card size.
     recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },
