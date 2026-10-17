@@ -1,6 +1,6 @@
 {
   "name": "CartLineList01",
-  "description": "The cart's lines, each with its photo, size, price, pre-order and reservation notes, a quantity stepper and remove.",
+  "description": "The cart's lines, as rows or cards, each with its photo, size, price, pre-order and reservation notes, a quantity stepper and remove.",
   "categories": [
     "cart"
   ],
@@ -29,6 +29,12 @@
           "label": "Before a Giveaway Prize's Price",
           "type": "text",
           "maxLength": 20
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out (a line that can't be bought)",
+          "type": "text",
+          "maxLength": 20
         }
       ],
       "settings": [
@@ -40,6 +46,71 @@
         {
           "prop": "showDividers",
           "label": "Show Dividers",
+          "type": "boolean"
+        },
+        {
+          "prop": "lineStyle",
+          "label": "Line Style",
+          "type": "enum",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "prop": "sizePlacement",
+          "label": "Size Position",
+          "type": "enum",
+          "options": [
+            {
+              "value": "below",
+              "label": "Under the title"
+            },
+            {
+              "value": "besideTitle",
+              "label": "Beside the title"
+            }
+          ]
+        },
+        {
+          "prop": "priceShows",
+          "label": "Price Shows",
+          "type": "enum",
+          "options": [
+            {
+              "value": "unit",
+              "label": "One unit's price"
+            },
+            {
+              "value": "lineTotal",
+              "label": "The line's total"
+            }
+          ]
+        },
+        {
+          "prop": "stepperStyle",
+          "label": "Quantity Buttons",
+          "type": "enum",
+          "options": [
+            {
+              "value": "circles",
+              "label": "Round buttons"
+            },
+            {
+              "value": "box",
+              "label": "One outlined box"
+            }
+          ]
+        },
+        {
+          "prop": "showSoldOut",
+          "label": "Show Sold Out",
           "type": "boolean"
         }
       ],
@@ -59,6 +130,71 @@
           "min": 0,
           "max": 48,
           "help": "0–48"
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "5:7",
+              "label": "Portrait 5:7"
+            }
+          ]
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill the shape (crops the edges)"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color (cards)",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners (cards)",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Card Padding (cards)",
+          "type": "spacing"
+        },
+        {
+          "prop": "cardGap",
+          "label": "Gap Between Cards (cards)",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
         },
         {
           "prop": "titleColor",
@@ -106,13 +242,18 @@
           "type": "color"
         },
         {
+          "prop": "soldOutColor",
+          "label": "Sold Out Color",
+          "type": "color"
+        },
+        {
           "prop": "accentColor",
           "label": "Spinner Color",
           "type": "color"
         },
         {
           "prop": "spacing",
-          "label": "Row Spacing",
+          "label": "Row Spacing (with cards: round the cards)",
           "type": "spacing"
         }
       ]

@@ -21,6 +21,8 @@ export interface LineSpec {
   fullPrice?: string | null;
   busy?: boolean;
   service?: boolean;
+  /** The size can't be bought any more. */
+  soldOut?: boolean;
 }
 
 const usd = (text: string): Money => ({ amount: text.replace(/[^0-9.]/g, ""), currencyCode: "USD" });
@@ -38,12 +40,18 @@ export function cartLine(spec: LineSpec): CartPageLine {
     merchandise: {
       id: `gid://shopify/ProductVariant/${spec.id}`,
       title: spec.variantTitle ?? "Default Title",
+      availableForSale: spec.soldOut !== true,
       price,
       image: spec.imageUrl ? { url: spec.imageUrl, altText: null, width: null, height: null } : null,
     },
     product: { id: `gid://shopify/Product/${spec.id}`, title: spec.title, handle: spec.handle ?? `product-${spec.id}` },
     attributes: [],
     sellingPlanId: spec.preOrder ? "gid://shopify/SellingPlan/1" : null,
+    cost: {
+      totalAmount: { amount: (Number(price.amount) * spec.quantity).toFixed(2), currencyCode: "USD" },
+      amountPerQuantity: price,
+      compareAtAmountPerQuantity: null,
+    },
   } as unknown as CartLine;
   return {
     id: spec.id,
@@ -236,6 +244,39 @@ export const fixtures = {
     spacing: { paddingTop: 8, paddingBottom: 8, marginLeft: 4 },
   },
   pmSpinnerColor: { lines: cartLines([{ ...lines.dress, busy: true }]), accentColor: "#BBBBBB" },
+  // Each line on a card: the stack 8 in from the edges, the cards in their own defaults.
+  cards: {
+    lines: cartLines([lines.dress, lines.prizeEarrings, lines.lastBowClips]),
+    lineStyle: "cards",
+    spacing: { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 },
+  },
+  cardsRestyled: {
+    lines: cartLines([lines.dress, lines.lastBowClips]),
+    lineStyle: "cards",
+    cardColor: "colors.surface",
+    cardRadius: 10,
+    cardSpacing: { paddingTop: 12, paddingRight: 12, paddingBottom: 12, paddingLeft: 12 },
+    cardGap: 20,
+  },
+  // A boutique's line: a tall photo shown whole on white, the size beside the title, the line's total,
+  // the box stepper, and words on a line that sold out.
+  boutiqueLine: {
+    lines: cartLines([lines.dress, { ...lines.lastBowClips, soldOut: true }]),
+    imageSize: 90,
+    imageAspectRatio: "5:7",
+    imageFit: "contain",
+    imageBackgroundColor: "#FFFFFF",
+    sizePlacement: "besideTitle",
+    sizeLabel: "{size}",
+    priceShows: "lineTotal",
+    stepperStyle: "box",
+    showSoldOut: true,
+    soldOutColor: "colors.accent",
+  },
+  boutiqueLineUpdating: { lines: cartLines([{ ...lines.dress, busy: true }]), stepperStyle: "box" },
+  // A line that sold out beside one that didn't, every line option left as it is.
+  soldOutLine: { lines: cartLines([lines.dress, { ...lines.lastBowClips, soldOut: true }]) },
+  soldOutWordsCleared: { lines: cartLines([{ ...lines.lastBowClips, soldOut: true }]), showSoldOut: true, soldOutLabel: "" },
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.
   badLiveLayerValues: {
@@ -246,5 +287,24 @@ export const fixtures = {
     sizeLabel: 3 as unknown as string,
     showRemoveButton: "yes" as unknown as boolean,
     spacing: { paddingTop: "lots", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
+  },
+  // What a bad publish could send to the line options: choices that don't exist, and words and
+  // out-of-range numbers for the cards.
+  badLineOptions: {
+    lines: cartLines([lines.dress, { ...lines.lastBowClips, soldOut: true }]),
+    lineStyle: "grid" as unknown as "cards",
+    imageAspectRatio: "9:16" as unknown as "1:1",
+    imageFit: "stretch" as unknown as "cover",
+    sizePlacement: "above" as unknown as "below",
+    priceShows: "both" as unknown as "unit",
+    stepperStyle: "pill" as unknown as "box",
+    showSoldOut: "yes" as unknown as boolean,
+  },
+  badCardValues: {
+    lines: cartLines([lines.dress, lines.lastBowClips]),
+    lineStyle: "cards",
+    cardRadius: 99,
+    cardGap: "wide" as unknown as number,
+    cardSpacing: { paddingTop: -3, paddingLeft: "lots" } as unknown as TSpacing,
   },
 } satisfies Record<string, CartLineList01Props>;
