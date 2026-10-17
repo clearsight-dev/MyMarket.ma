@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollection, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useMemo } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -15,7 +15,7 @@ export interface ProductRecommendations01Props {
    * screen loads it and passes `products` in; the product page's row is Shopify's recommendations
    * and has no collection.
    */
-  collectionHandle?: TShopifyCollection;
+  collectionHandle?: TShopifyCollectionHandle;
   /** `useProductPage().recommendations.products` (sdk-shopify), card-sized images. */
   products?: TList<Product>;
   onPressProduct?: (product: Product) => void;

@@ -5,7 +5,7 @@ import type {
   TEnum,
   TImage,
   TNumber,
-  TShopifyCollection,
+  TShopifyCollectionHandle,
   TSpacing,
   TText,
   TTypography,
@@ -28,7 +28,7 @@ export interface ImageBanner01Props {
   /** What screen readers say for the banner. Empty: its heading, else the default. */
   accessibilityLabel?: TText;
   /** The collection a tap opens, by its Shopify handle. Empty: the banner is a picture, not a link. */
-  collectionHandle?: TShopifyCollection;
+  collectionHandle?: TShopifyCollectionHandle;
   /** A page a tap opens instead of the collection (https only), through `onPressUrl`. */
   linkUrl?: TUrl;
   /** Default: off. */

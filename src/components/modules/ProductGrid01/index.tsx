@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollection, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { usePrefetchImages } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
@@ -15,7 +15,7 @@ export interface ProductGrid01Props {
   listTile?: string;
   llPath?: string;
   /** The collection this grid shows. The screen loads it and passes `products` in. */
-  collectionHandle?: TShopifyCollection;
+  collectionHandle?: TShopifyCollectionHandle;
   /** The screen isn't showing a grid right now (search, before anything is typed). Nothing renders. */
   hidden?: boolean;
   products?: TList<Product>;

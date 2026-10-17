@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -8,7 +8,7 @@ export interface CollectionLink01Props {
   /** The row's text. Empty hides the row. */
   title?: TText;
   /** The collection the row opens, by its Shopify handle. Empty hides the row. */
-  collectionHandle?: TText;
+  collectionHandle?: TShopifyCollectionHandle;
   /** Default: off (production's rows had no arrow). */
   showChevron?: TBoolean;
   /** Default: on. */

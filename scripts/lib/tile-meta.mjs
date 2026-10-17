@@ -135,12 +135,24 @@ export const INTEGRATION_CODES = new Set([
  * PM fills, a grid's cards, had no field at all). `shopifyCollectionHandle` is the collection picker that
  * stores a handle; the dashboard's `shopifyCollection` stores the whole record (`{ id, handle, title,
  * image }`), which no tile here takes, so it isn't allowed (fixed 2026-10-16: three fields used it for a
- * handle).
+ * handle). `shopifyCollectionList` and `shopifyProductList` are the dashboard's list pickers
+ * (tile-web-v2-shopify #73, 2026-10-18): collections or products the PM picks, in order, each
+ * `{ type, id, handle, title, image }`.
  */
 const FIELD_TYPES = new Set([
   "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url",
-  "shopifyCollectionHandle", "list",
+  "shopifyCollectionHandle", "shopifyCollectionList", "shopifyProductList", "list",
 ]);
+/**
+ * The type a Shopify field's prop is written with (`@tiledev/types` 0.2.0). The dashboard picks a control
+ * from the prop's type as well as from `meta.json`, so the two must agree (found 2026-10-18: three tiles
+ * typed a handle `TShopifyCollection`, which the dashboard reads as the whole record).
+ */
+const PROP_TYPE_OF_FIELD = {
+  shopifyCollectionHandle: "TShopifyCollectionHandle",
+  shopifyCollectionList: "TShopifyCollectionList",
+  shopifyProductList: "TShopifyProductList",
+};
 /** What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`). */
 const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "icon", "shopifyCollectionHandle"]);
 /** The most rows a list field may declare: lists are drawn without recycling, so 15 by §6.4's list rule. */
@@ -220,6 +232,7 @@ export function checkTileMeta(tile, meta) {
     return problems;
   }
   const props = propsOf(tile);
+  const propTypes = propTypesOf(tile);
   for (const [key, section] of Object.entries(sections)) {
     if (typeof section?.label !== "string" || !section.label) problems.push(`"liveLayer.${key}" needs a "label"`);
     for (const extra of Object.keys(section ?? {})) {
@@ -229,6 +242,10 @@ export function checkTileMeta(tile, meta) {
       for (const field of section?.[group] ?? []) {
         const id = `liveLayer.${key}.${group}.${field.prop}`;
         if (!props.has(field.prop)) problems.push(`"${id}": not a prop of ${tile}Props`);
+        const propType = PROP_TYPE_OF_FIELD[field.type];
+        if (propType && props.has(field.prop) && propTypes[field.prop] !== propType) {
+          problems.push(`"${id}": a ${field.type} field's prop is typed ${propType}, not ${propTypes[field.prop]}`);
+        }
         if (!FIELD_TYPES.has(field.type)) {
           const hint = field.type === "shopifyCollection" ? ": it stores the collection's whole record; a handle is shopifyCollectionHandle" : "";
           problems.push(`"${id}": type "${field.type}" is not a PM control (${[...FIELD_TYPES].join(", ")})${hint}`);

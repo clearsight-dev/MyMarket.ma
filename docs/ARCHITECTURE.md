@@ -161,6 +161,7 @@ Why this split:
 Every tile follows these rules:
 1. **Default export** named `<Name><NN>`, for example `ProductGrid01`, with a typed `<Name>Props` exported alongside it.
 2. **Props typed with `@tiledev/types`** for anything a PM or developer can set. Data props use SDK types.
+    - **A Shopify field's prop is typed for what it keeps** (`@tiledev/types` 0.2.0, 2026-10-18): a collection's handle is `TShopifyCollectionHandle`; `TShopifyCollection` is the whole record (`{ id, handle, title, image }`); a list the PM picks is `TShopifyCollectionList` or `TShopifyProductList`. The dashboard chooses a control from the prop's type as well as from `meta.json`, so `check:tiles` checks they agree. Found 2026-10-18: `ProductGrid01`, `ProductRecommendations01` and `ImageBanner01` typed a handle `TShopifyCollection`, and `CollectionLink01` typed it `TText`.
 3. **Screens read, tiles render.** A tile never calls `useLL`/`useLLGroup`, never fetches config and never knows a route name. Everything it shows arrives as a prop. The screen passes an **`llPath`** prop naming the Live Layer namespace its values came from (§6.4).
 4. **Vendored, never edited in place.** Tiles live in `tiles-public` and are copied byte for byte into `src/components/modules/`. An edit made in the app is silently reverted by the next sync.
 5. **Never imports another tile.** Shared pieces are primitives (kit) or contract code.
