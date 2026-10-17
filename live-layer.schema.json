@@ -12308,6 +12308,13 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "search.tile1.cancelLabel",
+        "label": "Cancel Word",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
       }
     ]
   },
@@ -12329,6 +12336,28 @@
       {
         "id": "search.tile1.showCart",
         "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "search.tile1.closeButton",
+        "label": "Close Button",
+        "type": "enum",
+        "options": [
+          {
+            "value": "backArrow",
+            "label": "Back arrow at the left"
+          },
+          {
+            "value": "cancelWord",
+            "label": "Cancel word at the right"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "search.tile1.showFieldIcon",
+        "label": "Show Magnifier in the Field",
         "type": "boolean",
         "advanced": false
       }
@@ -13400,6 +13429,12 @@
     ],
     "fields": [
       {
+        "id": "search.tile4.showTitle",
+        "label": "Show Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "search.tile4.showCount",
         "label": "Show Count",
         "type": "boolean",
@@ -14350,6 +14385,74 @@
         "label": "Spacing",
         "type": "spacing",
         "advanced": false
+      },
+      {
+        "id": "search.tile7.pillColor",
+        "label": "Pill Color (empty: none)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.pillBorderColor",
+        "label": "Pill Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.pillBorderWidth",
+        "label": "Pill Outline",
+        "type": "enum",
+        "options": [
+          {
+            "value": "0",
+            "label": "None"
+          },
+          {
+            "value": "hairline",
+            "label": "Hairline (one pixel)"
+          },
+          {
+            "value": "1",
+            "label": "1 pt"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.pillCornerRadius",
+        "label": "Pill Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.pillSpacing",
+        "label": "Pill Spacing",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.pillGap",
+        "label": "Gap Between Pills",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.selectedPillColor",
+        "label": "Chosen Pill Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile7.selectedLabelColor",
+        "label": "Chosen Pill Words Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -15021,6 +15124,12 @@
         "advanced": false
       },
       {
+        "id": "account.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "account.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -15064,6 +15173,12 @@
       {
         "id": "account.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "account.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -15194,6 +15309,13 @@
       {
         "id": "account.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "account.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -16940,6 +17062,12 @@
         "advanced": false
       },
       {
+        "id": "notifications.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "notifications.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -16983,6 +17111,12 @@
       {
         "id": "notifications.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "notifications.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -17113,6 +17247,13 @@
       {
         "id": "notifications.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "notifications.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -17599,6 +17740,12 @@
         "advanced": false
       },
       {
+        "id": "accessibility.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "accessibility.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -17642,6 +17789,12 @@
       {
         "id": "accessibility.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "accessibility.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -17772,6 +17925,13 @@
       {
         "id": "accessibility.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "accessibility.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -20250,6 +20410,12 @@
         "advanced": false
       },
       {
+        "id": "checkout.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "checkout.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -20293,6 +20459,12 @@
       {
         "id": "checkout.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "checkout.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -20423,6 +20595,13 @@
       {
         "id": "checkout.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "checkout.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -20800,6 +20979,12 @@
         "advanced": false
       },
       {
+        "id": "orderHistory.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "orderHistory.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -20843,6 +21028,12 @@
       {
         "id": "orderHistory.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -20973,6 +21164,13 @@
       {
         "id": "orderHistory.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "orderHistory.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -21609,6 +21807,12 @@
         "advanced": false
       },
       {
+        "id": "order.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "order.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -21652,6 +21856,12 @@
       {
         "id": "order.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "order.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -21782,6 +21992,13 @@
       {
         "id": "order.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "order.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -22746,6 +22963,12 @@
         "advanced": false
       },
       {
+        "id": "storeCredit.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "storeCredit.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -22789,6 +23012,12 @@
       {
         "id": "storeCredit.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -22919,6 +23148,13 @@
       {
         "id": "storeCredit.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "storeCredit.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -23689,6 +23925,12 @@
         "advanced": false
       },
       {
+        "id": "notificationHistory.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "notificationHistory.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -23732,6 +23974,12 @@
       {
         "id": "notificationHistory.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -23862,6 +24110,13 @@
       {
         "id": "notificationHistory.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "notificationHistory.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -27648,6 +27903,12 @@
         "advanced": false
       },
       {
+        "id": "collection.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "collection.tile1.showDivider",
         "label": "Show Bottom Divider",
         "type": "boolean",
@@ -27691,6 +27952,12 @@
       {
         "id": "collection.tile1.favoritesIcon",
         "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile1.searchIcon",
+        "label": "Search Icon",
         "type": "icon",
         "advanced": false
       },
@@ -27821,6 +28088,13 @@
       {
         "id": "collection.tile1.favoritesLabel",
         "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "collection.tile1.searchLabel",
+        "label": "Search Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true
