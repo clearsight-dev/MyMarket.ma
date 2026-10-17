@@ -1336,6 +1336,8 @@ Design stays as the production app's, except for design choices that are decided
 
 **`check:tiles` instead of ESLint** (this section said ESLint until 2026-10-02). The tile rules are a per-tile allowlist read from `meta.json`, tile boundaries, and names checked against the folder. A short script on the TypeScript compiler (already installed) checks them directly and shares its parser with `check:screens`. ESLint would need a custom plugin for the same checks, and adds dependencies. Still left to review: accessibility, merchant residue, and English outside `DEFAULTS` (§6.2 rules 9 and 10).
 
+**A tile test that checks a theme colour reads it from `THEME`** (`THEME.colors.accent.light`, `` `${THEME.colors.text.light}8c` ``), never as a hex. Every client app is a copy of the base with its own theme, and its copy of the tests must pass unchanged; a hex a test sets on the tile itself is fine. Written 2026-10-17, after eight tile tests (seven live tiles and StoreHeader01's unread dot) failed in a client copy with nothing wrong.
+
 ## 13. Agent guidance
 
 - **AGENTS.md** is short and strict. It covers:

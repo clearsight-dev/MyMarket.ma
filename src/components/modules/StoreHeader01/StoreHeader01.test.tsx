@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Image, StyleSheet } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import StoreHeader01 from "./index";
@@ -320,7 +321,7 @@ describe("StoreHeader01, menu and wishlist", () => {
     expect(screen.queryByText("4")).not.toBeOnTheScreen();
     const bell = screen.getByRole("button", { name: "Notifications, 4" });
     const dot = bell.children.find((child) => typeof child !== "string" && StyleSheet.flatten(child.props.style)?.width === 8) as HostElement;
-    expect(StyleSheet.flatten(dot.props.style)).toMatchObject({ backgroundColor: "#A94D62", borderRadius: 4 });
+    expect(StyleSheet.flatten(dot.props.style)).toMatchObject({ backgroundColor: THEME.colors.accent.light, borderRadius: 4 });
   });
 
   test("the base layout gains a menu first and a wishlist before the cart, with the PM's icon and words", async () => {
