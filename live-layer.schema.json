@@ -16068,6 +16068,14 @@
         "type": "text",
         "maxLength": 30,
         "advanced": false
+      },
+      {
+        "id": "account.tile2.bannerImage",
+        "label": "Banner Picture (card layout)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address across the top, with the card pulled up over its foot. Empty: no banner.",
+        "advanced": false
       }
     ]
   },
@@ -16081,9 +16089,40 @@
     ],
     "fields": [
       {
+        "id": "account.tile2.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "centred",
+            "label": "Centred, with a button"
+          },
+          {
+            "value": "card",
+            "label": "Card under a banner"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "account.tile2.showEditProfile",
         "label": "Show Edit Profile Button",
         "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.showEmail",
+        "label": "Show Email (card layout)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.bannerAspectRatio",
+        "label": "Banner Shape (width ÷ height)",
+        "type": "slider",
+        "min": 1,
+        "max": 3,
+        "help": "1–3: 1 is a square, 1.8 a wide strip",
         "advanced": false
       }
     ]
@@ -16128,6 +16167,42 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.emailColor",
+        "label": "Email Color (card layout)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.emailTypography",
+        "label": "Email Font & Size (card layout)",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.cardColor",
+        "label": "Card Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.avatarColor",
+        "label": "Avatar Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.avatarIconColor",
+        "label": "Avatar Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.avatarRingColor",
+        "label": "Avatar Ring Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -16208,6 +16283,12 @@
       "Account"
     ],
     "fields": [
+      {
+        "id": "account.tile2.showMarketingConsent",
+        "label": "Show Email Marketing Consent",
+        "type": "boolean",
+        "advanced": false
+      },
       {
         "id": "account.tile2.closeLabel",
         "label": "Close Button (screen reader)",
@@ -16519,11 +16600,34 @@
         "id": "account.tile8.showDividers",
         "label": "Show Dividers",
         "type": "boolean",
+        "help": "Off: no line under each row, or round each row when outlined.",
         "advanced": false
       },
       {
         "id": "account.tile8.showChevrons",
         "label": "Show Arrows",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "account.tile8.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under each row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round each row)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "account.tile8.showIcons",
+        "label": "Show Icons",
         "type": "boolean",
         "advanced": false
       }
@@ -16560,6 +16664,22 @@
         "id": "account.tile8.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the rows are outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile8.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile8.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -16640,6 +16760,59 @@
         "id": "account.tile9.spacing",
         "label": "Spacing",
         "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "account.tile10.notificationHistory.basic",
+    "label": "Notification Center Row",
+    "screens": [
+      "Account"
+    ],
+    "fields": [
+      {
+        "id": "account.tile10.notificationHistoryLabel",
+        "label": "Label",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "account.tile10.notificationHistory.settings",
+    "label": "Notification Center Row",
+    "screens": [
+      "Account"
+    ],
+    "fields": [
+      {
+        "id": "account.tile10.showNotificationHistory",
+        "label": "Show Notification Center",
+        "type": "boolean",
+        "help": "A row, drawn first, to the notifications the store has sent.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "account.tile10.notificationHistory.style",
+    "label": "Notification Center Row",
+    "screens": [
+      "Account"
+    ],
+    "fields": [
+      {
+        "id": "account.tile10.notificationHistoryIcon",
+        "label": "Icon",
+        "type": "icon",
         "advanced": false
       }
     ]
@@ -16787,11 +16960,34 @@
         "id": "account.tile10.showDividers",
         "label": "Show Dividers",
         "type": "boolean",
+        "help": "Off: no line under each row, or round each row when outlined.",
         "advanced": false
       },
       {
         "id": "account.tile10.showChevrons",
         "label": "Show Arrows",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "account.tile10.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under each row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round each row)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "account.tile10.showIcons",
+        "label": "Show Icons",
         "type": "boolean",
         "advanced": false
       }
@@ -16828,6 +17024,22 @@
         "id": "account.tile10.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the rows are outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile10.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile10.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -16963,6 +17175,23 @@
         "id": "account.tile12.showDivider",
         "label": "Show Divider",
         "type": "boolean",
+        "help": "Off: no line under the row, or round the row when outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile12.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under the row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round the row)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -17004,6 +17233,22 @@
         "id": "account.tile12.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the row is outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile12.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile12.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -17065,6 +17310,23 @@
         "id": "account.tile13.showDivider",
         "label": "Show Divider",
         "type": "boolean",
+        "help": "Off: no line under the row, or round the row when outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile13.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under the row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round the row)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -17106,6 +17368,22 @@
         "id": "account.tile13.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the row is outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile13.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile13.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -17167,6 +17445,23 @@
         "id": "account.tile14.showDivider",
         "label": "Show Divider",
         "type": "boolean",
+        "help": "Off: no line under the row, or round the row when outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile14.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under the row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round the row)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -17208,6 +17503,22 @@
         "id": "account.tile14.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the row is outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile14.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile14.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -17269,6 +17580,23 @@
         "id": "account.tile15.showDivider",
         "label": "Show Divider",
         "type": "boolean",
+        "help": "Off: no line under the row, or round the row when outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile15.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under the row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round the row)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -17310,6 +17638,22 @@
         "id": "account.tile15.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the row is outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile15.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile15.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -17371,6 +17715,23 @@
         "id": "account.tile16.showDivider",
         "label": "Show Divider",
         "type": "boolean",
+        "help": "Off: no line under the row, or round the row when outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile16.rowStyle",
+        "label": "Row Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided (a line under the row)"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined (a border round the row)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -17412,6 +17773,22 @@
         "id": "account.tile16.dividerColor",
         "label": "Divider Color",
         "type": "color",
+        "help": "The outline's color too, when the row is outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile16.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile16.rowCornerRadius",
+        "label": "Row Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -22797,6 +23174,33 @@
   },
   {
     "type": "tile",
+    "category": "basic",
+    "id": "orderHistory.tile4.rows.basic",
+    "label": "Orders",
+    "screens": [
+      "OrderHistory"
+    ],
+    "fields": [
+      {
+        "id": "orderHistory.tile4.orderLabel",
+        "label": "Words Before the Order Number",
+        "type": "text",
+        "maxLength": 20,
+        "help": "Like \"Order ID:\". Empty: none.",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.totalLabel",
+        "label": "Words Before the Total",
+        "type": "text",
+        "maxLength": 20,
+        "help": "Like \"Total:\". Empty: none.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "settings",
     "id": "orderHistory.tile4.rows.settings",
     "label": "Orders",
@@ -22805,9 +23209,26 @@
     ],
     "fields": [
       {
+        "id": "orderHistory.tile4.rowStyle",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "rows",
+            "label": "Rows with dividers"
+          },
+          {
+            "value": "cards",
+            "label": "Cards (the status in a pill)"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "orderHistory.tile4.showDividers",
         "label": "Show Dividers",
         "type": "boolean",
+        "help": "Rows only: cards have a border instead.",
         "advanced": false
       },
       {
@@ -22873,6 +23294,39 @@
         "id": "orderHistory.tile4.spacing",
         "label": "Row Spacing",
         "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.cardColor",
+        "label": "Card Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.cardRadius",
+        "label": "Card Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.statusPillColor",
+        "label": "Status Pill Color (cards)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.statusPillTextColor",
+        "label": "Status Pill Text Color (cards)",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -25874,6 +26328,24 @@
         "label": "Days Ago ({count} = how many)",
         "type": "text",
         "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "notificationHistory.tile3.times.settings",
+    "label": "Times",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile3.showTime",
+        "label": "Show Time",
+        "type": "boolean",
+        "help": "How long ago each was sent, under its text.",
         "advanced": false
       }
     ]
