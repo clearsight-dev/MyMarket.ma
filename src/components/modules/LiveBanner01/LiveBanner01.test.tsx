@@ -1,5 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import LiveBanner01 from "./index";
@@ -72,6 +73,49 @@ describe("LiveBanner01", () => {
     expect(gradient()).toHaveStyle({ borderRadius: 10 });
     await renderTile(<LiveBanner01 {...fixtures.squareCorners} />);
     expect(gradient()).toHaveStyle({ borderRadius: 0 });
+  });
+});
+
+describe("LiveBanner01, the strip", () => {
+  const stripName = "We are LIVE NOW! Tap to watch";
+
+  test("a full-width bar in one colour with the title centred: no camera, message, close button or corners", async () => {
+    await renderTile(<LiveBanner01 {...fixtures.strip} />);
+    const strip = screen.getByRole("button", { name: stripName });
+    expect(strip).toHaveStyle({ backgroundColor: THEME.colors.primary.light, paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 });
+    expect(strip.parent).not.toHaveStyle({ marginLeft: 12 });
+    expect(screen.getByText(stripName)).toHaveStyle({ color: THEME.colors.onPrimary.light, textAlign: "center", fontSize: 15, fontWeight: "400" });
+    expect(screen.queryByTestId("icon:videocam")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Join us now for a live shopping experience.")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Dismiss live banner" })).not.toBeOnTheScreen();
+  });
+
+  test("a tap opens the show; the PM can set the words left and the spacing", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveBanner01 {...fixtures.strip} textAlign="left" spacing={{ paddingTop: 12, marginBottom: 4 }} onPress={onPress} />);
+    const strip = screen.getByRole("button", { name: stripName });
+    expect(screen.getByText(stripName)).toHaveStyle({ textAlign: "left" });
+    expect(strip).toHaveStyle({ paddingTop: 12, paddingBottom: 8 });
+    expect(strip.parent).toHaveStyle({ marginBottom: 4 });
+    await user.press(strip);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("LiveBanner01, a card's alignment and spacing", () => {
+  test("by default the words are left, 12 round them (36 at the ✕), 12 in from the screen's sides", async () => {
+    await renderTile(<LiveBanner01 {...fixtures.onAir} />);
+    expect(screen.getByText("We are live now!")).toHaveStyle({ textAlign: "left" });
+    expect(gradient()).toHaveStyle({ paddingTop: 12, paddingRight: 36, paddingBottom: 12, paddingLeft: 12 });
+    expect(screen.getByRole("button", { name: bannerName }).parent).toHaveStyle({ marginLeft: 12, marginRight: 12 });
+  });
+
+  test("the PM can centre the words and change the spacing, side by side", async () => {
+    await renderTile(<LiveBanner01 {...fixtures.centredCard} />);
+    expect(screen.getByText("We are live now!")).toHaveStyle({ textAlign: "center" });
+    expect(gradient()).toHaveStyle({ paddingTop: 16, paddingRight: 36, paddingBottom: 16, paddingLeft: 12 });
+    expect(screen.getByRole("button", { name: bannerName }).parent).toHaveStyle({ marginLeft: 0, marginRight: 0 });
   });
 });
 

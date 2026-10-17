@@ -33,6 +33,36 @@
           "type": "boolean"
         },
         {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "card",
+              "label": "Card (camera, title, message, close button)"
+            },
+            {
+              "value": "strip",
+              "label": "Strip (full width, title only)"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        },
+        {
           "prop": "dismissible",
           "label": "Let Shoppers Dismiss It",
           "type": "boolean"
@@ -88,6 +118,11 @@
           "min": 0,
           "max": 20,
           "help": "0–20"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
         }
       ]
     }
