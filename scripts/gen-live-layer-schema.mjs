@@ -15,10 +15,17 @@
  *   tile field  id `<llPath>.<prop>` — the prop the screen spreads into the tile
  *   app group   type "app", category = the Settings panel heading ("Alerts & Toasts")
  *
+ * INSTANCES is kept by hand, so it is checked against the screens: every tile a screen places (its literal
+ * `llPath`) must be listed with that tile, and every listed instance placed (added 2026-10-17, after new
+ * placements went unlisted with nothing failing).
+ *
  * Rules: every field is read by the app and bounded — text has maxLength, numbers are sliders with
  * min/max, choices are enums. The tile clamps the same bounds, so a bad publish still can't break it.
  */
 import fs from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+import { ROOT, attributesOf, parse, tagName, walk } from "./lib/ast.mjs";
 import { fieldBoundsProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
 
 const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
@@ -479,6 +486,29 @@ for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
   );
   for (const prop of omitFields) if (!props.includes(prop)) problems.push(`${id}: omits the field "${prop}", which ${tile} has no field for`);
 }
+
+// INSTANCES against the screens: what each `src/screens/<Name>/index.tsx` places, by its literal llPath.
+const TILE_NAME = /^[A-Z][A-Za-z]*\d{2}$/;
+const placed = new Map();
+for (const folder of fs.readdirSync(path.join(ROOT, "src/screens"))) {
+  if (!fs.existsSync(path.join(ROOT, "src/screens", folder, "index.tsx"))) continue;
+  const sourceFile = parse(`src/screens/${folder}/index.tsx`);
+  walk(sourceFile, (node) => {
+    const name = tagName(node);
+    if (!name || !TILE_NAME.test(name)) return;
+    const first = attributesOf(node)[0];
+    if (!first || !ts.isJsxAttribute(first) || first.name.getText(sourceFile) !== "llPath") return;
+    const value = ts.isStringLiteral(first.initializer) ? first.initializer.text : undefined;
+    if (value) placed.set(value, { tile: name, screen: folder });
+  });
+}
+const listed = new Map(INSTANCES.map(([id, tile]) => [id, tile]));
+for (const [llPath, { tile, screen }] of placed) {
+  if (!listed.has(llPath)) problems.push(`${llPath}: ${screen} places ${tile} here, but INSTANCES doesn't list it`);
+  else if (listed.get(llPath) !== tile) problems.push(`${llPath}: ${screen} places ${tile}, but INSTANCES lists ${listed.get(llPath)}`);
+}
+for (const [llPath, tile] of listed) if (!placed.has(llPath)) problems.push(`${llPath}: INSTANCES lists ${tile}, but no screen places it`);
+
 if (problems.length) {
   console.error(`live-layer schema problems:\n  ${problems.join("\n  ")}`);
   process.exit(1);
