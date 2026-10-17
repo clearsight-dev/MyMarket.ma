@@ -38,7 +38,7 @@ describe("useCommonButtons", () => {
       favoriteNotSavedIcon: "heart-outline",
     };
     expect(result.current.productCards).toEqual({ addToCartLabel: "Add to Bag", cartIcon: "bag-handle-outline", showQuickAdd: true, ...favorites });
-    expect(result.current.productRecommendations).toEqual({ addToCartLabel: "Add to Bag", cartIcon: "bag-handle-outline", showQuickAdd: true });
+    expect(result.current.productRecommendations).toEqual({ addToCartLabel: "Add to Bag", cartIcon: "bag-handle-outline", showQuickAdd: true, ...favorites });
     expect(result.current.productPageBottomBar).toEqual({ addToCartLabel: "Add to Bag", waitlistLabel: "Notify Me When Back", cartIcon: "bag-handle-outline" });
     expect(result.current.productPageControls).toEqual({ cartIcon: "bag-handle-outline", ...favorites });
     expect(result.current.waitlistCards).toEqual({ addToCartLabel: "Add to Bag", ...favorites });

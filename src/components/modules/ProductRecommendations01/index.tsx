@@ -23,9 +23,79 @@ export interface ProductRecommendations01Props {
   onQuickAdd?: (product: Product) => void;
   /** IDs of the products being added to the cart right now: their buttons show a spinner. */
   addingProductIds?: TList<string>;
+  /** IDs of the shopper's favourites: their icon shows as saved. */
+  favoriteIds?: TList<string>;
+  /** The favourite icon. The screen decides what it does (sdk-shopify's `useWishlist().toggle`). */
+  onToggleFavorite?: (product: Product) => void;
+  /** View All, at the heading's right. The screen decides where it goes. */
+  onPressViewAll?: () => void;
+
+  /** A View All button at the heading's right. Shown only with `onPressViewAll`. Default: off. */
+  showViewAll?: TBoolean;
+  /** View All's words. Default: "View All". */
+  viewAllLabel?: TText;
+  /** For screen readers: View All. `{viewAllLabel}` becomes its words and `{title}` the heading. */
+  viewAllAccessibilityLabel?: TText;
+  /** The colour of View All's words. Default: "colors.text". */
+  viewAllColor?: TColor;
+  /** The colour of View All's outline. Default: "colors.text". */
+  viewAllBorderColor?: TColor;
+  /** View All's outline, 0–2. Default: 1. */
+  viewAllBorderWidth?: TNumber;
+  /** View All's corner radius, 0–20. Default: 0 (square). */
+  viewAllCornerRadius?: TNumber;
+  viewAllTypography?: TTypography;
+
+  /** A favourite icon on each photo's top right, in a 34pt circle (as ProductGrid01's). Default: off. */
+  showFavorites?: TBoolean;
+  /** An Ionicons name: the icon on a favourite. */
+  favoriteSavedIcon?: TText;
+  /** An Ionicons name: the icon on a product that isn't a favourite yet. */
+  favoriteNotSavedIcon?: TText;
+  /** For screen readers: the icon on a product that isn't a favourite yet. */
+  addFavoriteLabel?: TText;
+  /** For screen readers: the icon on a favourite. */
+  removeFavoriteLabel?: TText;
+  /** The favourite icon's colour. Default: "colors.primary". */
+  favoriteColor?: TColor;
+  /** The circle behind the favourite icon. Default: "colors.elevated". */
+  favoriteBackgroundColor?: TColor;
+
+  /** A badge at the photo's top left on a product that can't be bought, in `soldOutLabel`'s words. Default: off. */
+  showSoldOutBadge?: TBoolean;
+  /** Default: "colors.border". */
+  soldOutBadgeColor?: TColor;
+  /** Default: "colors.text". */
+  soldOutBadgeTextColor?: TColor;
+  /** A badge at the photo's top left on a product on sale, with what it saves. Default: off. */
+  showSaleBadge?: TBoolean;
+  /** The sale badge's words: `{amount}` becomes the saving. Default: "Save {amount}". */
+  saleBadgeLabel?: TText;
+  /** Default: "colors.primary". */
+  saleBadgeColor?: TColor;
+  /** Default: "colors.onPrimary". */
+  saleBadgeTextColor?: TColor;
+  /** Both badges' font and size. */
+  badgeTypography?: TTypography;
 
   /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
   showQuickAdd?: TBoolean;
+  /**
+   * How Add to Cart is drawn: `outlined` (the default), a rounded outline with the cart icon; `filled`, a
+   * square-cornered plate as wide as the card, with no icon.
+   */
+  quickAddButton?: TEnum<"outlined" | "filled">;
+  /** The button's colour: its outline, or its plate when filled. Default: "colors.primary". */
+  quickAddColor?: TColor;
+  /** The button's words and icon. Default: "colors.primary", or "colors.onPrimary" when filled. */
+  quickAddTextColor?: TColor;
+  /**
+   * The disabled button's colour on a product that can't be bought: its outline, or its plate when
+   * filled. Default: "colors.control".
+   */
+  soldOutButtonColor?: TColor;
+  /** The disabled button's words and icon. Default: "colors.muted". */
+  soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /**
    * For screen readers: the Add to Cart button. `{addToCartLabel}` becomes the button's word (Add to
@@ -47,6 +117,10 @@ export interface ProductRecommendations01Props {
   spacing?: TSpacing;
   /** Card width as a share of the screen, 0.3–0.6. */
   cardWidthFraction?: TNumber;
+  /** Cards drawn at most, 1–10. Default: 10 (both of the app's lists send 10 or fewer). */
+  maxProducts?: TNumber;
+  /** Gap between cards, 4–24. Default: 12. */
+  gap?: TNumber;
   imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
@@ -57,10 +131,16 @@ export interface ProductRecommendations01Props {
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
   cardColor?: TColor;
+  /** Default: "colors.border". */
+  cardBorderColor?: TColor;
+  /** Padding inside the card, round the photo and the name and price. Default: none. */
+  cardSpacing?: TSpacing;
   /** Padding round the product name and price, inside the card (as ProductGrid01's). Default: 8 on every side. */
   textSpacing?: TSpacing;
   /** Gap between the product name and the price, 0–12 (as ProductGrid01's). Default: 3.5. */
   textGap?: TNumber;
+  /** Where the name and price sit across the card: `left` (default) or `center`. */
+  textAlign?: TEnum<"left" | "center">;
   titleColor?: TColor;
   titleTypography?: TTypography;
   productTitleColor?: TColor;
@@ -76,6 +156,13 @@ const DEFAULTS = {
   soldOutLabel: "Sold out",
   addingLabel: "Adding to cart",
   cartIcon: "cart-outline",
+  viewAllLabel: "View All",
+  viewAllAccessibilityLabel: "{viewAllLabel}: {title}",
+  addFavoriteLabel: "Add to favorites",
+  removeFavoriteLabel: "Remove from favorites",
+  favoriteSavedIcon: "star",
+  favoriteNotSavedIcon: "star-outline",
+  saleBadgeLabel: "Save {amount}",
 } as const;
 const SPACING: TSpacing = { marginTop: 24 };
 const TEXT_SPACING: TSpacing = { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 };
@@ -108,6 +195,13 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 const hasDiscount = (product: Product) =>
   Number(product.compareAtPriceRange?.min.amount ?? 0) > Number(product.priceRange.min.amount);
 
+/** What a product on sale saves (its compare-at price less its price), as money; null when it isn't on sale. */
+function savingOf(product: Product): string | null {
+  if (!hasDiscount(product) || !product.compareAtPriceRange) return null;
+  const saving = Number(product.compareAtPriceRange.min.amount) - Number(product.priceRange.min.amount);
+  return formatMoney({ amount: saving.toFixed(2), currencyCode: product.priceRange.min.currencyCode });
+}
+
 /** The PM's Ionicons name, or the default when the icon set has no icon by that name. */
 function iconOrDefault(name: string | undefined, fallback: IconName): IconName {
   return typeof name === "string" && name in Ionicons.glyphMap ? (name as IconName) : fallback;
@@ -119,12 +213,21 @@ interface CardStyle {
   fit: "cover" | "contain";
   radius: number;
   border: boolean;
+  /** Inside the card, round the photo and the name and price. */
+  spacing: TSpacing;
+  /** How far the photo sits from the card's top, left and right (the card's spacing), so the badge and the favourite icon sit on it. */
+  photoInset: { top: number; left: number; right: number };
   /** Round the name and price. */
   textSpacing: TSpacing;
   /** Between the name and the price. */
   textGap: number;
+  textAlign: "left" | "center";
   lines: number;
   showCompareAt: boolean;
+  quickAddButton: "outlined" | "filled";
+  showSoldOutBadge: boolean;
+  showSaleBadge: boolean;
+  saleBadgeLabel: string;
   colors: {
     card: string;
     border: string;
@@ -132,11 +235,20 @@ interface CardStyle {
     title: string;
     price: string;
     secondaryText: string;
-    primary: string;
-    disabledBorder: string;
+    quickAdd: string;
+    quickAddText: string;
+    soldOutButton: string;
+    soldOutButtonText: string;
+    soldOutBadge: string;
+    soldOutBadgeText: string;
+    saleBadge: string;
+    saleBadgeText: string;
+    favorite: string;
+    favoriteBackground: string;
   };
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
+  badgeTypography?: TTypography;
 }
 
 /** The Add to Cart button's words and icon, for every card. */
@@ -149,23 +261,50 @@ interface QuickAddOptions {
   cartIcon: IconName;
 }
 
+/** The favourite icon's icons and screen-reader words, for every card. */
+interface FavoriteOptions {
+  show: boolean;
+  favoriteSavedIcon: IconName;
+  favoriteNotSavedIcon: IconName;
+  addFavoriteLabel: string;
+  removeFavoriteLabel: string;
+}
+
 interface CardProps {
   product: Product;
   cardStyle: CardStyle;
   quickAdd: QuickAddOptions;
+  favoriteButton: FavoriteOptions;
   /** The screen is adding this product to the cart: its button shows a spinner. */
   adding: boolean;
+  /** The product is one of the shopper's favourites. */
+  favorite: boolean;
   onPress?: (product: Product) => void;
   onQuickAdd?: (product: Product) => void;
+  onToggleFavorite?: (product: Product) => void;
 }
 
-const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress, onQuickAdd }: CardProps) {
+const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, adding, favorite, onPress, onQuickAdd, onToggleFavorite }: CardProps) {
   const { text, fontScaling } = useTheme();
+  const { colors, photoInset } = cardStyle;
   const image = product.featuredImage?.url ?? product.images[0]?.url;
   const price = formatMoney(product.priceRange.min);
   const canBuy = product.availableForSale;
   const buttonLabel = canBuy ? quickAdd.addToCartLabel : quickAdd.soldOutLabel;
-  const buttonContentColor = canBuy ? cardStyle.colors.primary : cardStyle.colors.secondaryText;
+  const buttonColor = canBuy ? colors.quickAdd : colors.soldOutButton;
+  const buttonContentColor = canBuy ? colors.quickAddText : colors.soldOutButtonText;
+  const filled = cardStyle.quickAddButton === "filled";
+  // Outlined: the card's colour inside an outline in the button's colour. Filled: a plate in the button's colour.
+  const buttonLook = filled ? [styles.quickAddFilled, { backgroundColor: buttonColor }] : { backgroundColor: colors.card, borderColor: buttonColor };
+  const centred = cardStyle.textAlign === "center";
+  // One badge at most: sold out, then the saving (ProductGrid01's order; this card has no auction badge).
+  const saving = cardStyle.showSaleBadge && canBuy ? savingOf(product) : null;
+  const badge: { label: string; fill: string; ink: string } | null =
+    cardStyle.showSoldOutBadge && !canBuy
+      ? { label: quickAdd.soldOutLabel, fill: colors.soldOutBadge, ink: colors.soldOutBadgeText }
+      : saving
+        ? { label: cardStyle.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
+        : null;
   return (
     <View
       style={[
@@ -174,8 +313,8 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress,
           width: cardStyle.width,
           borderRadius: cardStyle.radius,
           borderWidth: cardStyle.border ? 1 : 0,
-          borderColor: cardStyle.colors.border,
-          backgroundColor: cardStyle.colors.card,
+          borderColor: colors.border,
+          backgroundColor: colors.card,
         },
         // With a button, every card is the row's height, so the buttons line up.
         quickAdd.show && styles.rowHeight,
@@ -185,27 +324,31 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress,
         accessibilityRole="button"
         accessibilityLabel={`${product.title}, ${price}`}
         onPress={() => onPress?.(product)}
-        style={({ pressed }) => pressed && styles.pressed}
+        style={({ pressed }) => [cardStyle.spacing, pressed && styles.pressed]}
       >
         {image ? (
           // The grids' card size: the same image the grid drew, and what the page draws first.
           <Image
             source={{ uri: image }}
-            style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: cardStyle.colors.lightBackground }]}
+            style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: colors.lightBackground }]}
             resizeMode={cardStyle.fit}
             transition={0}
           />
         ) : (
-          <View style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: cardStyle.colors.lightBackground }]} />
+          <View style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: colors.lightBackground }]} />
         )}
         <View style={[cardStyle.textSpacing, { gap: cardStyle.textGap }]}>
-          <Text allowFontScaling={fontScaling} numberOfLines={cardStyle.lines} style={[{ color: cardStyle.colors.title }, text("body", { size: 12.25, weight: "500" }, cardStyle.productTitleTypography)]}>
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={cardStyle.lines}
+            style={[{ color: colors.title }, centred && styles.centred, text("body", { size: 12.25, weight: "500" }, cardStyle.productTitleTypography)]}
+          >
             {product.title}
           </Text>
-          <View style={styles.priceRow}>
-            <Text allowFontScaling={fontScaling} style={[{ color: cardStyle.colors.price }, text("body", { size: 12.25, weight: "700" }, cardStyle.priceTypography)]}>{price}</Text>
+          <View style={[styles.priceRow, centred && styles.priceRowCentred]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, cardStyle.priceTypography)]}>{price}</Text>
             {cardStyle.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
-              <Text allowFontScaling={fontScaling} style={[styles.strike, { color: cardStyle.colors.secondaryText }, text("body", { size: 12.25, weight: "500" }, cardStyle.priceTypography)]}>
+              <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 12.25, weight: "500" }, cardStyle.priceTypography)]}>
                 {formatMoney(product.compareAtPriceRange.min)}
               </Text>
             ) : null}
@@ -213,11 +356,45 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress,
         </View>
       </Pressable>
 
+      {/* On the photo's top left, beside the card's link: square, its words on one line. */}
+      {badge ? (
+        <View
+          pointerEvents="none"
+          style={[styles.badge, { top: photoInset.top + 6, left: photoInset.left + 6, backgroundColor: badge.fill }]}
+        >
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: badge.ink }, text("body", { size: 12 }, cardStyle.badgeTypography)]}>
+            {badge.label}
+          </Text>
+        </View>
+      ) : null}
+      {/* On the photo's top right, beside the card's link, never inside it. */}
+      {favoriteButton.show ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? favoriteButton.removeFavoriteLabel : favoriteButton.addFavoriteLabel}
+          accessibilityState={{ selected: favorite }}
+          // A 44pt target round the 34pt circle.
+          hitSlop={5}
+          onPress={() => onToggleFavorite?.(product)}
+          style={({ pressed }) => [
+            styles.favorite,
+            { top: photoInset.top + 6, right: photoInset.right + 6, backgroundColor: colors.favoriteBackground },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Ionicons
+            name={favorite ? favoriteButton.favoriteSavedIcon : favoriteButton.favoriteNotSavedIcon}
+            size={18}
+            color={colors.favorite}
+          />
+        </Pressable>
+      ) : null}
+
       {/* Beside the card's link, never inside it; at the card's foot, so a row's buttons line up. */}
       {quickAdd.show ? (
         adding ? (
-          <View style={[styles.quickAdd, { backgroundColor: cardStyle.colors.card, borderColor: cardStyle.colors.primary }]}>
-            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={quickAdd.addingLabel} color={cardStyle.colors.primary} />
+          <View style={[styles.quickAdd, buttonLook]}>
+            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={quickAdd.addingLabel} color={buttonContentColor} />
           </View>
         ) : (
           <Pressable
@@ -230,13 +407,9 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, adding, onPress,
             accessibilityState={{ disabled: !canBuy }}
             disabled={!canBuy}
             onPress={() => onQuickAdd?.(product)}
-            style={({ pressed }) => [
-              styles.quickAdd,
-              { backgroundColor: cardStyle.colors.card, borderColor: canBuy ? cardStyle.colors.primary : cardStyle.colors.disabledBorder },
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.quickAdd, buttonLook, pressed && styles.pressed]}
           >
-            <Ionicons name={quickAdd.cartIcon} size={16} color={buttonContentColor} />
+            {filled ? null : <Ionicons name={quickAdd.cartIcon} size={16} color={buttonContentColor} />}
             <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.quickAddLabel, { color: buttonContentColor }, text("body", { size: 12.25, weight: "600" })]}>
               {buttonLabel}
             </Text>
@@ -257,7 +430,38 @@ export default function ProductRecommendations01({
   onPressProduct,
   onQuickAdd,
   addingProductIds = [],
+  favoriteIds = [],
+  onToggleFavorite,
+  onPressViewAll,
+  showViewAll = false,
+  viewAllLabel = DEFAULTS.viewAllLabel,
+  viewAllAccessibilityLabel = DEFAULTS.viewAllAccessibilityLabel,
+  viewAllColor,
+  viewAllBorderColor,
+  viewAllBorderWidth,
+  viewAllCornerRadius,
+  viewAllTypography,
+  showFavorites = false,
+  favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
+  favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
+  addFavoriteLabel = DEFAULTS.addFavoriteLabel,
+  removeFavoriteLabel = DEFAULTS.removeFavoriteLabel,
+  favoriteColor,
+  favoriteBackgroundColor,
+  showSoldOutBadge = false,
+  soldOutBadgeColor,
+  soldOutBadgeTextColor,
+  showSaleBadge = false,
+  saleBadgeLabel = DEFAULTS.saleBadgeLabel,
+  saleBadgeColor,
+  saleBadgeTextColor,
+  badgeTypography,
   showQuickAdd = false,
+  quickAddButton = "outlined",
+  quickAddColor,
+  quickAddTextColor,
+  soldOutButtonColor,
+  soldOutButtonTextColor,
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,
@@ -268,6 +472,8 @@ export default function ProductRecommendations01({
   hide = false,
   spacing,
   cardWidthFraction,
+  maxProducts,
+  gap,
   imageAspectRatio = "1:1",
   imageFit = "cover",
   titleLines = "2",
@@ -275,8 +481,11 @@ export default function ProductRecommendations01({
   cardRadius,
   showCardBorder = true,
   cardColor,
+  cardBorderColor,
+  cardSpacing,
   textSpacing,
   textGap,
+  textAlign = "left",
   titleColor,
   titleTypography,
   productTitleColor,
@@ -287,50 +496,91 @@ export default function ProductRecommendations01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   // One object while nothing it depends on changes: the cards are memoised on it.
-  const cardStyle = useMemo<CardStyle>(
-    () => ({
+  const cardStyle = useMemo<CardStyle>(() => {
+    const cardSpacingBox = spacingStyle(cardSpacing, {});
+    // Anything but "filled" (a bad publish included) is the outline.
+    const filled = quickAddButton === "filled";
+    return {
       width: Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42)),
       aspect: ASPECT[imageAspectRatio] ?? 1,
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
       radius: clamp(cardRadius, 0, 16, 8),
       border: showCardBorder,
+      spacing: cardSpacingBox,
+      photoInset: {
+        top: (cardSpacingBox.paddingTop ?? 0) + (cardSpacingBox.marginTop ?? 0),
+        left: (cardSpacingBox.paddingLeft ?? 0) + (cardSpacingBox.marginLeft ?? 0),
+        right: (cardSpacingBox.paddingRight ?? 0) + (cardSpacingBox.marginRight ?? 0),
+      },
       textSpacing: spacingStyle(textSpacing, TEXT_SPACING),
       textGap: clamp(textGap, 0, 12, 3.5),
+      // Anything but "center" (a bad publish included) is left.
+      textAlign: textAlign === "center" ? "center" : "left",
       lines: Math.round(clamp(titleLines, 1, 3, 2)),
       showCompareAt: showCompareAtPrice,
+      quickAddButton: filled ? "filled" : "outlined",
+      showSoldOutBadge: showSoldOutBadge === true,
+      showSaleBadge: showSaleBadge === true,
+      saleBadgeLabel: (typeof saleBadgeLabel === "string" && saleBadgeLabel) || DEFAULTS.saleBadgeLabel,
       colors: {
         card: getThemeValue(cardColor ?? "colors.elevated"),
-        border: getThemeValue("colors.border"),
+        border: getThemeValue(cardBorderColor ?? "colors.border"),
         lightBackground: getThemeValue("colors.surface"),
         title: getThemeValue(productTitleColor ?? "colors.text"),
         price: getThemeValue(priceColor ?? "colors.text"),
         secondaryText: getThemeValue("colors.muted"),
-        primary: getThemeValue("colors.primary"),
-        disabledBorder: getThemeValue("colors.control"),
+        quickAdd: getThemeValue(quickAddColor ?? "colors.primary"),
+        quickAddText: getThemeValue(quickAddTextColor ?? (filled ? "colors.onPrimary" : "colors.primary")),
+        soldOutButton: getThemeValue(soldOutButtonColor ?? "colors.control"),
+        soldOutButtonText: getThemeValue(soldOutButtonTextColor ?? "colors.muted"),
+        soldOutBadge: getThemeValue(soldOutBadgeColor ?? "colors.border"),
+        soldOutBadgeText: getThemeValue(soldOutBadgeTextColor ?? "colors.text"),
+        saleBadge: getThemeValue(saleBadgeColor ?? "colors.primary"),
+        saleBadgeText: getThemeValue(saleBadgeTextColor ?? "colors.onPrimary"),
+        favorite: getThemeValue(favoriteColor ?? "colors.primary"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor ?? "colors.elevated"),
       },
       productTitleTypography,
       priceTypography,
-    }),
-    [
-      screenWidth,
-      cardWidthFraction,
-      imageAspectRatio,
-      imageFit,
-      cardRadius,
-      showCardBorder,
-      textSpacing,
-      textGap,
-      titleLines,
-      showCompareAtPrice,
-      getThemeValue,
-      cardColor,
-      productTitleColor,
-      priceColor,
-      productTitleTypography,
-      priceTypography,
-    ],
-  );
+      badgeTypography,
+    };
+  }, [
+    screenWidth,
+    cardWidthFraction,
+    imageAspectRatio,
+    imageFit,
+    cardRadius,
+    showCardBorder,
+    cardSpacing,
+    textSpacing,
+    textGap,
+    textAlign,
+    titleLines,
+    showCompareAtPrice,
+    quickAddButton,
+    showSoldOutBadge,
+    showSaleBadge,
+    saleBadgeLabel,
+    getThemeValue,
+    cardColor,
+    cardBorderColor,
+    productTitleColor,
+    priceColor,
+    quickAddColor,
+    quickAddTextColor,
+    soldOutButtonColor,
+    soldOutButtonTextColor,
+    soldOutBadgeColor,
+    soldOutBadgeTextColor,
+    saleBadgeColor,
+    saleBadgeTextColor,
+    favoriteColor,
+    favoriteBackgroundColor,
+    productTitleTypography,
+    priceTypography,
+    badgeTypography,
+  ]);
   const quickAdd = useMemo<QuickAddOptions>(
     () => ({
       show: showQuickAdd,
@@ -343,40 +593,103 @@ export default function ProductRecommendations01({
     }),
     [showQuickAdd, addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon],
   );
+  const favoriteButton = useMemo<FavoriteOptions>(
+    () => ({
+      show: showFavorites === true,
+      favoriteSavedIcon: iconOrDefault(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon),
+      favoriteNotSavedIcon: iconOrDefault(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon),
+      // A label the PM cleared falls back to its default: the icon always has a name.
+      addFavoriteLabel: addFavoriteLabel || DEFAULTS.addFavoriteLabel,
+      removeFavoriteLabel: removeFavoriteLabel || DEFAULTS.removeFavoriteLabel,
+    }),
+    [showFavorites, favoriteSavedIcon, favoriteNotSavedIcon, addFavoriteLabel, removeFavoriteLabel],
+  );
   const productsBeingAdded = useMemo(() => new Set(addingProductIds), [addingProductIds]);
+  const favorites = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const shownProducts = useMemo(() => products.slice(0, Math.round(clamp(maxProducts, 1, 10, 10))), [products, maxProducts]);
+  const gapBetweenCards = clamp(gap, 4, 24, 12);
   // What the list redraws its cards for: a card's own props say which of them changed.
-  const cardInputs = useMemo(() => ({ cardStyle, quickAdd, productsBeingAdded }), [cardStyle, quickAdd, productsBeingAdded]);
-  if (hide || products.length === 0) return null;
+  const cardInputs = useMemo(
+    () => ({ cardStyle, quickAdd, favoriteButton, productsBeingAdded, favorites, gapBetweenCards }),
+    [cardStyle, quickAdd, favoriteButton, productsBeingAdded, favorites, gapBetweenCards],
+  );
+  if (hide || shownProducts.length === 0) return null;
+
+  const viewAllShown = showViewAll === true && !!onPressViewAll;
+  // A label the PM cleared falls back to its default: the button always has a name.
+  const viewAllWords = (typeof viewAllLabel === "string" && viewAllLabel) || DEFAULTS.viewAllLabel;
+  const viewAllName = (typeof viewAllAccessibilityLabel === "string" && viewAllAccessibilityLabel) || DEFAULTS.viewAllAccessibilityLabel;
+  const heading = showTitle ? (
+    <Text
+      allowFontScaling={fontScaling}
+      accessibilityRole="header"
+      style={[
+        viewAllShown ? styles.headingBesideViewAll : styles.heading,
+        { color: getThemeValue(titleColor ?? "colors.text") },
+        text("heading", { size: 17.5, weight: "600" }, titleTypography),
+      ]}
+    >
+      {title}
+    </Text>
+  ) : null;
 
   return (
     <View style={spacingStyle(spacing, SPACING)}>
-      {showTitle ? (
-        <Text
-          allowFontScaling={fontScaling}
-          accessibilityRole="header"
-          style={[styles.heading, { color: getThemeValue(titleColor ?? "colors.text") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
-        >
-          {title}
-        </Text>
-      ) : null}
+      {viewAllShown ? (
+        <View style={styles.headingRow}>
+          {heading}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={viewAllName
+              .split("{viewAllLabel}")
+              .join(viewAllWords)
+              .split("{title}")
+              .join(title)}
+            hitSlop={8}
+            onPress={onPressViewAll}
+            style={({ pressed }) => [
+              styles.viewAll,
+              {
+                borderColor: getThemeValue(viewAllBorderColor ?? "colors.text"),
+                borderWidth: clamp(viewAllBorderWidth, 0, 2, 1),
+                borderRadius: clamp(viewAllCornerRadius, 0, 20, 0),
+              },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[{ color: getThemeValue(viewAllColor ?? "colors.text") }, text("body", { size: 12.25, weight: "600" }, viewAllTypography)]}
+            >
+              {viewAllWords}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        heading
+      )}
       {/* At most 10 cards: FlatList (FlashList is for lists over 15). */}
       <FlatList
         horizontal
-        data={products}
+        data={shownProducts}
         keyExtractor={(product) => product.id}
         extraData={cardInputs}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.list}
         // Each card carries the gap after it.
         renderItem={({ item, index }) => (
-          <View style={index < products.length - 1 && styles.after}>
+          <View style={index < shownProducts.length - 1 && { paddingRight: gapBetweenCards }}>
             <Card
               product={item}
               cardStyle={cardStyle}
               quickAdd={quickAdd}
+              favoriteButton={favoriteButton}
               adding={productsBeingAdded.has(item.id)}
+              favorite={favorites.has(item.id)}
               onPress={onPressProduct}
               onQuickAdd={onQuickAdd}
+              onToggleFavorite={onToggleFavorite}
             />
           </View>
         )}
@@ -387,14 +700,24 @@ export default function ProductRecommendations01({
 
 const styles = StyleSheet.create({
   heading: { paddingHorizontal: 16, paddingBottom: 12 },
+  // The heading with View All at its right: the heading's own padding, round both.
+  headingRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
+  headingBesideViewAll: { flexShrink: 1 },
+  // At the row's right edge, with or without a heading.
+  viewAll: { marginLeft: "auto", paddingVertical: 6, paddingHorizontal: 12 },
   list: { paddingHorizontal: 16 },
-  after: { paddingRight: 12 },
   card: { overflow: "hidden" },
   // The list stretches each item to the row's tallest card; this card then fills its item.
   rowHeight: { flexGrow: 1 },
   image: { width: "100%" },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
+  priceRowCentred: { justifyContent: "center" },
+  centred: { textAlign: "center" },
   strike: { textDecorationLine: "line-through" },
+  // At the photo's top left (its `top` and `left` follow the card's spacing): square, its words on one line.
+  badge: { position: "absolute", paddingVertical: 2, paddingHorizontal: 6, maxWidth: "70%" },
+  // A 34pt circle at the photo's top right (its `top` and `right` follow the card's spacing).
+  favorite: { position: "absolute", width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   // The product page's outlined Add to Cart, card-sized, at the card's foot.
   quickAdd: {
     height: 40,
@@ -409,6 +732,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 20,
   },
+  // Filled: a square-cornered plate as wide as the card, at its foot.
+  quickAddFilled: { marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderRadius: 0 },
   quickAddLabel: { flexShrink: 1 },
   pressed: { opacity: 0.85 },
 });

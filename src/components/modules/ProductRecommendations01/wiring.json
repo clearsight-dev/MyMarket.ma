@@ -63,7 +63,8 @@
       "from": "@tiledev/sdk-shopify",
       "names": [
         "useQuickAdd",
-        "useSearchPage"
+        "useSearchPage",
+        "useWishlist"
       ]
     }
   ],
@@ -77,7 +78,8 @@
     "const commonButtons = useCommonButtons();",
     "const $group = useLLGroup<ProductRecommendations01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productRecommendations);",
     "const $search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: $group.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
+    "const wishlist = useWishlist();",
     "const quickAdd = useQuickAdd(quickAddRoutes(nav));"
   ],
-  "node": "<ProductRecommendations01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$search.recommended}\n  onPressProduct={(product) => openProductPage(nav, product.handle)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n  hide={$search.searching || !!$group.hide}\n/>"
+  "node": "<ProductRecommendations01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$search.recommended}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProductPage(nav, product.handle)}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n  hide={$search.searching || !!$group.hide}\n/>"
 }

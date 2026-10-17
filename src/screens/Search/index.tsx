@@ -128,7 +128,9 @@ export default function Search() {
         llPath="search.tile8"
         {...recommended}
         products={search.recommended}
+        favoriteIds={wishlist.ids}
         onPressProduct={(product) => openProductPage(nav, product.handle)}
+        onToggleFavorite={(product) => void wishlist.toggle(product)}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}
         hide={search.searching || !!recommended.hide}

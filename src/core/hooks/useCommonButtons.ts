@@ -78,8 +78,8 @@ export function useCommonButtons() {
     return {
       /** ProductGrid01, LiveShopButton01 and ReplayShopBar01's cards, and every product card to come (§6.2 rule 15). */
       productCards: setOnly({ addToCartLabel, cartIcon, showQuickAdd, ...favorites, ...photos }),
-      /** ProductRecommendations01 (its cards have no favourite star). */
-      productRecommendations: setOnly({ addToCartLabel, cartIcon, showQuickAdd, ...photos }),
+      /** ProductRecommendations01 (its favourite icon is off unless its own field turns it on). */
+      productRecommendations: setOnly({ addToCartLabel, cartIcon, showQuickAdd, ...favorites, ...photos }),
       /** ProductPageBottomBar01. */
       productPageBottomBar: setOnly({ addToCartLabel, waitlistLabel: addToWaitlistLabel, cartIcon }),
       /** PdpOverlayControls01. */
