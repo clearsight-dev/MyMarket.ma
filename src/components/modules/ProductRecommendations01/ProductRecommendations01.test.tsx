@@ -225,6 +225,15 @@ describe("ProductRecommendations01's product photos", () => {
   });
 });
 
+describe("ProductRecommendations01, a 5:7 photo and its ground", () => {
+  test("the surface colour behind the photo by default; the PM's shape and colour when set", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardShape} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardShape} imageAspectRatio="5:7" imageBackgroundColor="#FFFFFF" />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 5 / 7, backgroundColor: "#FFFFFF" });
+  });
+});
+
 describe("ProductRecommendations01, the name and price inside the card", () => {
   /** What holds a card's name and price. */
   const textOf = (title: string) => screen.getByText(title).parent;

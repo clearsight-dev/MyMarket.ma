@@ -11664,6 +11664,10 @@
           {
             "value": "2:3",
             "label": "Portrait 2:3"
+          },
+          {
+            "value": "5:7",
+            "label": "5:7 Portrait"
           }
         ],
         "advanced": false
@@ -11855,6 +11859,12 @@
       {
         "id": "product.tile9.favoriteBackgroundColor",
         "label": "Circle Behind the Favorite Icon",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.imageBackgroundColor",
+        "label": "Photo Background Color",
         "type": "color",
         "advanced": false
       }
@@ -15257,6 +15267,10 @@
           {
             "value": "2:3",
             "label": "Portrait 2:3"
+          },
+          {
+            "value": "5:7",
+            "label": "5:7 Portrait"
           }
         ],
         "advanced": false
@@ -15448,6 +15462,12 @@
       {
         "id": "search.tile8.favoriteBackgroundColor",
         "label": "Circle Behind the Favorite Icon",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.imageBackgroundColor",
+        "label": "Photo Background Color",
         "type": "color",
         "advanced": false
       }
@@ -39247,6 +39267,10 @@
           {
             "value": "2:3",
             "label": "Portrait 2:3"
+          },
+          {
+            "value": "5:7",
+            "label": "5:7 Portrait"
           }
         ],
         "advanced": false
@@ -39438,6 +39462,12 @@
       {
         "id": "variantSelector.tile9.favoriteBackgroundColor",
         "label": "Circle Behind the Favorite Icon",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.imageBackgroundColor",
+        "label": "Photo Background Color",
         "type": "color",
         "advanced": false
       }

@@ -79,6 +79,10 @@
             {
               "value": "2:3",
               "label": "Portrait 2:3"
+            },
+            {
+              "value": "5:7",
+              "label": "5:7 Portrait"
             }
           ]
         },
@@ -237,6 +241,11 @@
         {
           "prop": "favoriteBackgroundColor",
           "label": "Circle Behind the Favorite Icon",
+          "type": "color"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background Color",
           "type": "color"
         }
       ]

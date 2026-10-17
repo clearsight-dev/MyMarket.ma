@@ -121,7 +121,9 @@ export interface ProductRecommendations01Props {
   maxProducts?: TNumber;
   /** Gap between cards, 4–24. Default: 12. */
   gap?: TNumber;
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3" | "5:7">;
+  /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
+  imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
   /** Lines of product title, 1–3. */
@@ -185,7 +187,7 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "5:7": 5 / 7 };
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
@@ -475,6 +477,7 @@ export default function ProductRecommendations01({
   maxProducts,
   gap,
   imageAspectRatio = "1:1",
+  imageBackgroundColor = "colors.surface",
   imageFit = "cover",
   titleLines = "2",
   showCompareAtPrice = true,
@@ -526,7 +529,7 @@ export default function ProductRecommendations01({
       colors: {
         card: getThemeValue(cardColor ?? "colors.elevated"),
         border: getThemeValue(cardBorderColor ?? "colors.border"),
-        lightBackground: getThemeValue("colors.surface"),
+        lightBackground: getThemeValue(imageBackgroundColor),
         title: getThemeValue(productTitleColor ?? "colors.text"),
         price: getThemeValue(priceColor ?? "colors.text"),
         secondaryText: getThemeValue("colors.muted"),
