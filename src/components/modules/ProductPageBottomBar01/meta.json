@@ -120,6 +120,11 @@
           "type": "color"
         },
         {
+          "prop": "selectionColor",
+          "label": "Selection Words Color (beside the price)",
+          "type": "color"
+        },
+        {
           "prop": "priceTypography",
           "label": "Price Font & Size",
           "type": "typography"

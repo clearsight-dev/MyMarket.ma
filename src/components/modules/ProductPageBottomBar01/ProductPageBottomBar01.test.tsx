@@ -394,6 +394,15 @@ describe("ProductPageBottomBar01, a filled button", () => {
   });
 });
 
+describe("ProductPageBottomBar01, the selection words' colour", () => {
+  test("ink by default; the PM's colour when set, so they read on a dark bar", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: THEME.colors.text.light });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} backgroundColor="#030303" selectionColor="#FFFFFF" />);
+    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: "#FFFFFF" });
+  });
+});
+
 describe("ProductPageBottomBar01, the line under the price", () => {
   /** The row holding the chosen size and its price. */
   const priceRow = () => screen.getByText("Your Selection: Ivory / L").parent;

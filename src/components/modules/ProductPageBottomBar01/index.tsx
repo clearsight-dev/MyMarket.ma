@@ -163,6 +163,8 @@ export interface ProductPageBottomBar01Props {
   backgroundColor?: TColor;
   borderColor?: TColor;
   priceColor?: TColor;
+  /** "Your Selection: M" beside the price. Default: the theme's ink ("colors.text"). */
+  selectionColor?: TColor;
   priceTypography?: TTypography;
   labelTypography?: TTypography;
   /** Button corner radius, 0–26. */
@@ -367,6 +369,7 @@ export default function ProductPageBottomBar01({
   backgroundColor,
   borderColor,
   priceColor,
+  selectionColor,
   priceTypography,
   labelTypography,
   buttonRadius,
@@ -456,7 +459,11 @@ export default function ProductPageBottomBar01({
         lineUnderPrice && { borderBottomWidth: 1, borderBottomColor: colors.border },
       ]}
     >
-      <Text allowFontScaling={fontScaling} style={[styles.selection, { color: colors.text }, text("body", { size: 14 })]} numberOfLines={1}>
+      <Text
+        allowFontScaling={fontScaling}
+        style={[styles.selection, { color: selectionColor ? getThemeValue(selectionColor) : colors.text }, text("body", { size: 14 })]}
+        numberOfLines={1}
+      >
         {selectionLabel ? `${selectionPrefix} ${selectionLabel}` : ""}
       </Text>
       <View style={styles.priceGroup}>

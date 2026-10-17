@@ -12327,6 +12327,12 @@
         "advanced": false
       },
       {
+        "id": "product.tile12.selectionColor",
+        "label": "Selection Words Color (beside the price)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile12.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -37432,6 +37438,12 @@
       {
         "id": "variantSelector.tile4.priceColor",
         "label": "Price Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.selectionColor",
+        "label": "Selection Words Color (beside the price)",
         "type": "color",
         "advanced": false
       },
