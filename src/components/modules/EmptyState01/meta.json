@@ -1,6 +1,6 @@
 {
   "name": "EmptyState01",
-  "description": "What a list or page shows when it has nothing: an icon, a title, a message and an optional button.",
+  "description": "What a list or page shows when it has nothing: an icon or a picture, a title, a message and an optional button.",
   "categories": [
     "others"
   ],
@@ -81,12 +81,19 @@
       ]
     },
     "icon": {
-      "label": "Icon",
+      "label": "Icon or Picture",
       "style": [
         {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
+        },
+        {
+          "prop": "image",
+          "label": "Picture (in place of the icon and circle)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture address. Empty: the icon in its circle."
         },
         {
           "prop": "iconColor",
@@ -113,6 +120,22 @@
           "min": 24,
           "max": 96,
           "help": "24–96"
+        },
+        {
+          "prop": "imageWidth",
+          "label": "Picture Width",
+          "type": "slider",
+          "min": 40,
+          "max": 320,
+          "help": "40–320"
+        },
+        {
+          "prop": "imageHeight",
+          "label": "Picture Height",
+          "type": "slider",
+          "min": 40,
+          "max": 400,
+          "help": "40–400"
         }
       ]
     },

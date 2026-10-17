@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { Image } from "@tiledev/react-native-performant-image";
+import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -31,6 +32,15 @@ export interface EmptyState01Props {
   circleSize?: TNumber;
   /** Icon size, 24–96. */
   iconSize?: TNumber;
+  /**
+   * A picture in place of the icon and its circle: an https:// address, or a picture inside the app's
+   * code (a `data:image/…` address). Empty (the default), or any other address: the icon in its circle.
+   */
+  image?: TImage;
+  /** The picture's width, 40–320 (default 100). It is shown whole inside its width and height. */
+  imageWidth?: TNumber;
+  /** The picture's height, 40–400 (default 120). */
+  imageHeight?: TNumber;
   titleColor?: TColor;
   titleTypography?: TTypography;
   messageColor?: TColor;
@@ -72,9 +82,17 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
+function drawableAddress(image: unknown): string | null {
+  if (typeof image !== "string") return null;
+  const address = image.trim();
+  return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
+}
+
 /**
- * An icon in a tinted circle, a title, a message and an optional button: a list or page with nothing to
- * show. With no words at all it still draws its icon (decided 2026-10-04, Head of Engineering).
+ * An icon in a tinted circle (or a picture in its place), a title, a message and an optional button: a
+ * list or page with nothing to show. With no words at all it still draws its icon (decided 2026-10-04,
+ * Head of Engineering).
  */
 export default function EmptyState01({
   visible = true,
@@ -89,6 +107,9 @@ export default function EmptyState01({
   iconColor = "colors.emptyIcon",
   circleSize,
   iconSize,
+  image,
+  imageWidth,
+  imageHeight,
   titleColor = "colors.text",
   titleTypography,
   messageColor = "colors.muted",
@@ -101,6 +122,7 @@ export default function EmptyState01({
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible) return null;
   const circle = clamp(circleSize, 80, 200, 134);
+  const pictureAddress = drawableAddress(image);
   const iconName = (typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName;
   const titleBase =
     titleStyle === "display"
@@ -109,9 +131,18 @@ export default function EmptyState01({
 
   return (
     <View style={[fill ? styles.fill : null, styles.block, spacingStyle(spacing, fill ? SPACING : SPACING_TOP)]}>
-      <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor) }]}>
-        <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor)} />
-      </View>
+      {pictureAddress ? (
+        // Decoration, as the icon is: the title and message say what the state is.
+        <Image
+          source={{ uri: pictureAddress }}
+          resizeMode="contain"
+          style={{ width: clamp(imageWidth, 40, 320, 100), height: clamp(imageHeight, 40, 400, 120) }}
+        />
+      ) : (
+        <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor) }]}>
+          <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor)} />
+        </View>
+      )}
       {title ? (
         <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: getThemeValue(titleColor) }, titleBase]}>
           {title}

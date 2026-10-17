@@ -1,6 +1,8 @@
 import type { TSpacing } from "@tiledev/types";
 import type { EmptyState01Props } from "./index";
 
+const picture = "https://cdn.example.com/art/empty-cart.png";
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // A whole-screen state with a way out (Favorites).
@@ -35,6 +37,15 @@ export const fixtures = {
   notShowing: { visible: false, title: "There's nothing in your favorites.", actionLabel: "Explore Products" },
   iconOnly: {},
   unknownIcon: { icon: "not-an-icon", title: "Nothing here yet." },
+  // A picture in place of the icon and its circle, at the PM's size: an empty cart's art.
+  withPicture: {
+    image: picture,
+    imageWidth: 100,
+    imageHeight: 120,
+    message: "There are currently no items in your cart !",
+    actionLabel: "Continue Shopping",
+  },
+  pictureAtDefaultSize: { image: picture, title: "Your wishlist is empty!" },
 
   // What a bad publish could send: words and out-of-range numbers in the numeric and list fields.
   badLiveLayerValues: {
@@ -53,4 +64,9 @@ export const fixtures = {
     iconSize: "small" as unknown as number,
     buttonRadius: 99,
   },
+  // A picture address that isn't https, and picture sizes in words or out of range.
+  pictureNotHttps: { image: "http://cdn.example.com/art/empty-cart.png", title: "Nothing here yet." },
+  pictureNotWords: { image: 42 as unknown as string, title: "Nothing here yet." },
+  pictureSizeInWords: { image: picture, imageWidth: "wide" as unknown as number, imageHeight: "tall" as unknown as number },
+  pictureSizeOutOfRange: { image: picture, imageWidth: 900, imageHeight: 10 },
 } satisfies Record<string, EmptyState01Props>;
