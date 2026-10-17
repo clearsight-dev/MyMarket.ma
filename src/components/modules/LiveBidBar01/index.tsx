@@ -119,6 +119,8 @@ export interface LiveBidBar01Props {
   accentColor?: TColor;
   /** The Custom button and the slide's track. */
   trackColor?: TColor;
+  /** The 1pt border round the Custom button and the track. Empty: `trackColor`, so it doesn't show. */
+  outlineColor?: TColor;
   /** The words on the track and the Custom button. */
   trackTextColor?: TColor;
   /** The words on the green slide. */
@@ -336,6 +338,7 @@ export default function LiveBidBar01({
   showQuickBids = true,
   accentColor = BID_GREEN,
   trackColor = "colors.text",
+  outlineColor,
   trackTextColor = "colors.background",
   slideTextColor = "colors.onPrimary",
   clockColor = "colors.text",
@@ -522,7 +525,8 @@ export default function LiveBidBar01({
   const nextShown = money(next);
   const clock = clockWords(msLeft);
   const added = Math.max(0, Math.round(numberOr(extendedSeconds, 30)));
-  const half = { backgroundColor: trackFill, borderColor: trackFill };
+  // The Custom button's and the track's fill and border: the border is the fill unless the PM outlines them.
+  const half = { backgroundColor: trackFill, borderColor: getThemeValue(colorOr(outlineColor, colorOr(trackColor, "colors.text"))) };
   const highestWords = wordsOr(highestBidLabel, DEFAULTS.highestBidLabel);
 
   return (

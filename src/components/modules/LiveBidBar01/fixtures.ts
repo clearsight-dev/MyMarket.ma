@@ -117,6 +117,10 @@ export const fixtures = {
     clockColor: "colors.primary",
     spacing: { paddingLeft: 4, marginBottom: 6 } as TSpacing,
   },
+  // A see-through Custom button and track, outlined.
+  outlined: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "transparent", outlineColor: "colors.accent" },
+  // The outline cleared: the border is the background again.
+  outlineCleared: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "#00000099", outlineColor: "" },
   // What a bad publish could send: words where words go are numbers, colours aren't colours, spacing is broken.
   badLiveLayerValues: {
     highestBid: 45,
@@ -125,6 +129,7 @@ export const fixtures = {
     bidLabel: 7 as unknown as string,
     customLabel: false as unknown as string,
     accentColor: 5 as unknown as string,
+    outlineColor: 8 as unknown as string,
     termsText: 3 as unknown as string,
     notSentLabel: 42 as unknown as string,
     spacing: { paddingTop: "abc", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,
