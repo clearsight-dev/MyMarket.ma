@@ -262,3 +262,37 @@ describe("SearchResultsHeader01, the second layouts", () => {
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.tops]);
   });
 });
+
+describe("SearchResultsHeader01, without the title", () => {
+  /** The tile's own block: the title and count (when either shows), then the buttons. */
+  const tileBlock = () => drawnByTile()[0] as HostElement;
+
+  test("on by default, the count 4 under it", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.results} />);
+    expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toBeOnTheScreen();
+    expect(screen.getByText("found 24 items")).toHaveStyle({ paddingTop: 4 });
+    expect(tileBlock().children).toHaveLength(2);
+  });
+
+  test("off: no heading at all, the count alone with nothing above it, the buttons as they were", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.titleHidden} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/Showing Results/)).not.toBeOnTheScreen();
+    expect(screen.getByText("found 24 items")).not.toHaveStyle({ paddingTop: 4 });
+    expect(screen.getByRole("button", { name: "Sort" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Filter" })).toBeOnTheScreen();
+  });
+
+  test("off with the count off too: nothing over the buttons, so no gap above them", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.titleAndCountHidden} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByText("found 24 items")).not.toBeOnTheScreen();
+    expect(tileBlock().children).toHaveLength(1);
+    expect(tileBlock()).toContainElement(screen.getByRole("button", { name: "Sort" }));
+  });
+
+  test("a word from a bad publish keeps the title", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.showTitleAsWord} />);
+    expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toBeOnTheScreen();
+  });
+});

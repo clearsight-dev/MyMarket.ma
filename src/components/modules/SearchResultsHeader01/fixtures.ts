@@ -136,4 +136,10 @@ export const fixtures = {
   sortChoicesReordered: { ...searched, count: 24, sortChoices: ["relevance", "price-descending", "price-ascending"] },
   sortTickList: { ...searched, count: 24, sortSheetLayout: "tickList", sortId: "price-ascending" },
   filterSheetChips: { ...withEveryFacet, filterSheetLayout: "chips", filterSheetButtonCornerRadius: 24, selectedFilters: [] },
+
+  // No heading over the results: the count alone, or nothing over the buttons.
+  titleHidden: { ...searched, count: 24, showTitle: false },
+  titleAndCountHidden: { ...searched, count: 24, showTitle: false, showCount: false },
+  // What a bad publish could send: a word for the switch, which keeps the title.
+  showTitleAsWord: { ...searched, count: 24, showTitle: "no" as unknown as boolean },
 } satisfies Record<string, SearchResultsHeader01Props>;

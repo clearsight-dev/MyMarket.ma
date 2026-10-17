@@ -34,6 +34,11 @@
       ],
       "settings": [
         {
+          "prop": "showTitle",
+          "label": "Show Title",
+          "type": "boolean"
+        },
+        {
           "prop": "showCount",
           "label": "Show Count",
           "type": "boolean"

@@ -63,6 +63,8 @@ export interface SearchResultsHeader01Props {
 
   /** `{query}` becomes the term searched. */
   title?: TText;
+  /** The heading over the results. Default: on. Off, there is none; the count can still show. */
+  showTitle?: TBoolean;
   /** `{count}` becomes the number of matches. */
   countLabel?: TText;
   /** The count when exactly one matched. */
@@ -253,6 +255,7 @@ export default function SearchResultsHeader01({
   columns = "2",
   onChangeColumns,
   title = DEFAULTS.title,
+  showTitle = true,
   countLabel = DEFAULTS.countLabel,
   countLabelOne = DEFAULTS.countLabelOne,
   showCount = true,
@@ -426,16 +429,20 @@ export default function SearchResultsHeader01({
   const outlined = toolbarLayout === "outlined";
   // The sort button's words and name, with the order chosen in place of `{sort}`.
   const withSort = (template: string) => template.split("{sort}").join(sortWords[currentSort]);
-  const titleAndCount = (
-    <View>
-      <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 21, weight: "700" }, titleTypography)]}>
-        {heading}
-      </Text>
-      {found ? (
-        <Text allowFontScaling={fontScaling} style={[styles.count, { color: getThemeValue(countColor) }, text("body", { size: 14 }, countTypography)]}>{found}</Text>
-      ) : null}
-    </View>
-  );
+  // With neither the title nor the count, nothing: no empty heading, and no gap above the buttons.
+  const titleAndCount =
+    showTitle || found ? (
+      <View>
+        {showTitle ? (
+          <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 21, weight: "700" }, titleTypography)]}>
+            {heading}
+          </Text>
+        ) : null}
+        {found ? (
+          <Text allowFontScaling={fontScaling} style={[showTitle ? styles.count : null, { color: getThemeValue(countColor) }, text("body", { size: 14 }, countTypography)]}>{found}</Text>
+        ) : null}
+      </View>
+    ) : null;
 
   return (
     <>
