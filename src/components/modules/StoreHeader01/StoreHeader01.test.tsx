@@ -298,3 +298,46 @@ describe("StoreHeader01, a bad publish", () => {
     expect(screen.getByRole("button", { name: "Cart, 2" })).toBeOnTheScreen();
   });
 });
+
+/** The buttons' names in the order they're drawn, left to right. */
+const buttonNames = () => screen.getAllByRole("button").map((button) => button.props.accessibilityLabel as string);
+
+describe("StoreHeader01, menu and wishlist", () => {
+  test("menu first: menu and search left; notifications, wishlist and account right; the cart left out", async () => {
+    const onPressMenu = jest.fn();
+    const onPressWishlist = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<StoreHeader01 {...fixtures.menuFirst} onPressMenu={onPressMenu} onPressWishlist={onPressWishlist} />);
+    expect(buttonNames()).toEqual(["Menu", "Search", "Notifications, 4", "Wishlist, 3", "Account"]);
+    await user.press(screen.getByRole("button", { name: "Menu" }));
+    await user.press(screen.getByRole("button", { name: "Wishlist, 3" }));
+    expect(onPressMenu).toHaveBeenCalledTimes(1);
+    expect(onPressWishlist).toHaveBeenCalledTimes(1);
+  });
+
+  test("an unread dot instead of the count, in the accent", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.menuFirst} />);
+    expect(screen.queryByText("4")).not.toBeOnTheScreen();
+    const bell = screen.getByRole("button", { name: "Notifications, 4" });
+    const dot = bell.children.find((child) => typeof child !== "string" && StyleSheet.flatten(child.props.style)?.width === 8) as HostElement;
+    expect(StyleSheet.flatten(dot.props.style)).toMatchObject({ backgroundColor: "#A94D62", borderRadius: 4 });
+  });
+
+  test("the base layout gains a menu first and a wishlist before the cart, with the PM's icon and words", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.wishlistAndMenu} />);
+    expect(buttonNames()).toEqual(["Open menu", "Account", "Notifications", "Search", "Wishlist, 2", "Cart"]);
+    expect(screen.getByText("2")).toBeOnTheScreen();
+  });
+
+  test("off by default: no menu, no wishlist, the cart shown", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.storeName} />);
+    expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart"]);
+  });
+
+  test("a bad publish: an unknown layout is the base's, words aren't on, an unknown icon is the heart, a cleared label its default", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.badButtons} />);
+    // "yes" isn't on and "no" isn't off: no menu, the cart kept; an unknown mark is the count.
+    expect(buttonNames()).toEqual(["Account", "Notifications, 2", "Search", "Wishlist", "Cart"]);
+    expect(screen.getByText("2")).toBeOnTheScreen();
+  });
+});

@@ -30,6 +30,8 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCart: () => ({ itemCount: 0 }),
+  // The header's wishlist button reads the saved products' count.
+  useWishlist: () => ({ ids: [] }),
 }));
 jest.mock("@/core/hooks/notifications", () => ({ useUnreadNotificationCount: () => 0 }));
 jest.mock("@/core/providers", () => ({

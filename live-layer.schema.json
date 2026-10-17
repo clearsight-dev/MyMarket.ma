@@ -745,6 +745,56 @@
         "label": "Show Bottom Divider",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.buttonLayout",
+        "label": "Button Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "accountLeft",
+            "label": "Account left"
+          },
+          {
+            "value": "menuLeft",
+            "label": "Menu left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.showMenu",
+        "label": "Show Menu Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.showWishlist",
+        "label": "Show Wishlist Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.notificationBadge",
+        "label": "Unread Notifications Mark",
+        "type": "enum",
+        "options": [
+          {
+            "value": "count",
+            "label": "Count"
+          },
+          {
+            "value": "dot",
+            "label": "Dot"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -811,6 +861,18 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.wishlistIcon",
+        "label": "Wishlist Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.dotColor",
+        "label": "Unread Dot Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -888,6 +950,20 @@
       {
         "id": "homeLayout.tile1.logoLabel",
         "label": "Logo (when there is no store name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "homeLayout.tile1.menuLabel",
+        "label": "Menu Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "homeLayout.tile1.wishlistLabel",
+        "label": "Wishlist Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -23708,6 +23784,56 @@
         "label": "Show Bottom Divider",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "favorites.tile1.buttonLayout",
+        "label": "Button Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "accountLeft",
+            "label": "Account left"
+          },
+          {
+            "value": "menuLeft",
+            "label": "Menu left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.showMenu",
+        "label": "Show Menu Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.showWishlist",
+        "label": "Show Wishlist Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.notificationBadge",
+        "label": "Unread Notifications Mark",
+        "type": "enum",
+        "options": [
+          {
+            "value": "count",
+            "label": "Count"
+          },
+          {
+            "value": "dot",
+            "label": "Dot"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -23769,6 +23895,18 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.wishlistIcon",
+        "label": "Wishlist Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile1.dotColor",
+        "label": "Unread Dot Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -23836,6 +23974,20 @@
       {
         "id": "favorites.tile1.logoLabel",
         "label": "Logo (when there is no store name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "favorites.tile1.menuLabel",
+        "label": "Menu Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "favorites.tile1.wishlistLabel",
+        "label": "Wishlist Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -24897,6 +25049,56 @@
         "label": "Show Bottom Divider",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.buttonLayout",
+        "label": "Button Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "accountLeft",
+            "label": "Account left"
+          },
+          {
+            "value": "menuLeft",
+            "label": "Menu left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.showMenu",
+        "label": "Show Menu Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.showWishlist",
+        "label": "Show Wishlist Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.notificationBadge",
+        "label": "Unread Notifications Mark",
+        "type": "enum",
+        "options": [
+          {
+            "value": "count",
+            "label": "Count"
+          },
+          {
+            "value": "dot",
+            "label": "Dot"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -24958,6 +25160,18 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.wishlistIcon",
+        "label": "Wishlist Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.dotColor",
+        "label": "Unread Dot Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -25025,6 +25239,20 @@
       {
         "id": "waitlist.tile1.logoLabel",
         "label": "Logo (when there is no store name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "waitlist.tile1.menuLabel",
+        "label": "Menu Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "waitlist.tile1.wishlistLabel",
+        "label": "Wishlist Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -26206,6 +26434,56 @@
         "label": "Show Bottom Divider",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "shop.tile1.buttonLayout",
+        "label": "Button Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "accountLeft",
+            "label": "Account left"
+          },
+          {
+            "value": "menuLeft",
+            "label": "Menu left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.showMenu",
+        "label": "Show Menu Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.showWishlist",
+        "label": "Show Wishlist Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.notificationBadge",
+        "label": "Unread Notifications Mark",
+        "type": "enum",
+        "options": [
+          {
+            "value": "count",
+            "label": "Count"
+          },
+          {
+            "value": "dot",
+            "label": "Dot"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -26267,6 +26545,18 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.wishlistIcon",
+        "label": "Wishlist Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.dotColor",
+        "label": "Unread Dot Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -26334,6 +26624,20 @@
       {
         "id": "shop.tile1.logoLabel",
         "label": "Logo (when there is no store name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "shop.tile1.menuLabel",
+        "label": "Menu Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "shop.tile1.wishlistLabel",
+        "label": "Wishlist Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -28239,6 +28543,56 @@
         "label": "Show Bottom Divider",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.buttonLayout",
+        "label": "Button Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "accountLeft",
+            "label": "Account left"
+          },
+          {
+            "value": "menuLeft",
+            "label": "Menu left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.showMenu",
+        "label": "Show Menu Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.showWishlist",
+        "label": "Show Wishlist Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.notificationBadge",
+        "label": "Unread Notifications Mark",
+        "type": "enum",
+        "options": [
+          {
+            "value": "count",
+            "label": "Count"
+          },
+          {
+            "value": "dot",
+            "label": "Dot"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -28300,6 +28654,18 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.wishlistIcon",
+        "label": "Wishlist Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.dotColor",
+        "label": "Unread Dot Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -28367,6 +28733,20 @@
       {
         "id": "liveHub.tile1.logoLabel",
         "label": "Logo (when there is no store name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "liveHub.tile1.menuLabel",
+        "label": "Menu Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "liveHub.tile1.wishlistLabel",
+        "label": "Wishlist Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true

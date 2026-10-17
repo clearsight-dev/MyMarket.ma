@@ -44,6 +44,51 @@
           "prop": "showDivider",
           "label": "Show Bottom Divider",
           "type": "boolean"
+        },
+        {
+          "prop": "buttonLayout",
+          "label": "Button Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "accountLeft",
+              "label": "Account left"
+            },
+            {
+              "value": "menuLeft",
+              "label": "Menu left"
+            }
+          ]
+        },
+        {
+          "prop": "showMenu",
+          "label": "Show Menu Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showWishlist",
+          "label": "Show Wishlist Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCart",
+          "label": "Show Cart Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "notificationBadge",
+          "label": "Unread Notifications Mark",
+          "type": "enum",
+          "options": [
+            {
+              "value": "count",
+              "label": "Count"
+            },
+            {
+              "value": "dot",
+              "label": "Dot"
+            }
+          ]
         }
       ],
       "style": [
@@ -89,6 +134,16 @@
           "min": 24,
           "max": 48,
           "help": "24–48; a logo size set in the Theme panel wins"
+        },
+        {
+          "prop": "wishlistIcon",
+          "label": "Wishlist Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "dotColor",
+          "label": "Unread Dot Color",
+          "type": "color"
         }
       ]
     },
@@ -141,6 +196,20 @@
         {
           "prop": "logoLabel",
           "label": "Logo (when there is no store name)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "menuLabel",
+          "label": "Menu Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "wishlistLabel",
+          "label": "Wishlist Button (screen reader)",
           "type": "text",
           "maxLength": 40,
           "advanced": true

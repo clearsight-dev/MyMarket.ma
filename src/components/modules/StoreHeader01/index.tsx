@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TImage, TNumber, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TImage, TNumber, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useState } from "react";
 import { type ImageSourcePropType, Pressable, StyleSheet, Text, View } from "react-native";
@@ -25,6 +25,25 @@ export interface StoreHeader01Props {
   showAccount?: TBoolean;
   showNotifications?: TBoolean;
   showSearch?: TBoolean;
+  /** A menu button. Default: off. */
+  showMenu?: TBoolean;
+  /** A wishlist button, with the saved products' count. Default: off. */
+  showWishlist?: TBoolean;
+  /** The cart button. Default: on (the shopper's way to checkout). */
+  showCart?: TBoolean;
+  /**
+   * Where the buttons sit. `accountLeft` (default): account and notifications left, search, wishlist
+   * and cart right (the menu first on the left). `menuLeft`: menu and search left; notifications,
+   * wishlist, account and cart right.
+   */
+  buttonLayout?: TEnum<"accountLeft" | "menuLeft">;
+  /** The notifications button's unread mark: the `count` (default) or a `dot`. */
+  notificationBadge?: TEnum<"count" | "dot">;
+  /** The unread dot's colour. Default: "colors.accent". */
+  dotColor?: TColor;
+  /** The wishlist button's icon, an Ionicons name. Default: "heart-outline". */
+  wishlistIcon?: TText;
+  wishlistCount?: TNumber;
   /** Draw the round outline on the account and cart buttons. */
   showButtonRings?: TBoolean;
   showDivider?: TBoolean;
@@ -42,12 +61,16 @@ export interface StoreHeader01Props {
   notificationsLabel?: TText;
   searchLabel?: TText;
   cartLabel?: TText;
+  menuLabel?: TText;
+  wishlistLabel?: TText;
   /** For screen readers, the logo when the store's name is empty. */
   logoLabel?: TText;
   onPressAccount?: () => void;
   onPressNotifications?: () => void;
   onPressSearch?: () => void;
   onPressCart?: () => void;
+  onPressMenu?: () => void;
+  onPressWishlist?: () => void;
 }
 
 const DEFAULTS = {
@@ -58,6 +81,9 @@ const DEFAULTS = {
   searchLabel: "Search",
   cartLabel: "Cart",
   logoLabel: "Store logo",
+  menuLabel: "Menu",
+  wishlistLabel: "Wishlist",
+  wishlistIcon: "heart-outline",
 };
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -98,10 +124,12 @@ interface IconButtonProps {
   badge?: number;
   badgeColor: string;
   badgeTextColor: string;
+  /** Draw the badge as a dot of this colour instead of the count. */
+  dot?: string;
   onPress?: () => void;
 }
 
-function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, onPress }: IconButtonProps) {
+function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, dot, onPress }: IconButtonProps) {
   const { text, fontScaling } = useTheme();
   const a11y = badge > 0 ? `${label}, ${badge}` : label;
   return (
@@ -117,7 +145,9 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
       ]}
     >
       <Ionicons name={icon} size={22} color={color} />
-      {badge > 0 ? (
+      {badge > 0 && dot ? (
+        <View style={[styles.dot, { backgroundColor: dot }]} />
+      ) : badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: badgeColor }]}>
           <Text allowFontScaling={fontScaling} style={[{ color: badgeTextColor }, text("body", { size: 10, weight: "700" })]}>{badgeText(badge)}</Text>
         </View>
@@ -127,8 +157,9 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
 }
 
 /**
- * Account and notifications on the left, the brand logo in the middle, search and cart on the right.
- * The cart button is always shown: it's the shopper's way to checkout.
+ * Account and notifications on the left, the brand logo in the middle, search and cart on the right;
+ * or, laid out menu-first, menu and search on the left and the rest on the right. A menu and a
+ * wishlist button are there to switch on, and the cart (shown by default) to switch off.
  */
 export default function StoreHeader01({
   logo,
@@ -142,6 +173,14 @@ export default function StoreHeader01({
   showAccount = true,
   showNotifications = true,
   showSearch = true,
+  showMenu = false,
+  showWishlist = false,
+  showCart = true,
+  buttonLayout = "accountLeft",
+  notificationBadge = "count",
+  dotColor = "colors.accent",
+  wishlistIcon = DEFAULTS.wishlistIcon,
+  wishlistCount = 0,
   showButtonRings = true,
   showDivider = true,
   unreadCount = 0,
@@ -158,10 +197,14 @@ export default function StoreHeader01({
   searchLabel = DEFAULTS.searchLabel,
   cartLabel = DEFAULTS.cartLabel,
   logoLabel = DEFAULTS.logoLabel,
+  menuLabel = DEFAULTS.menuLabel,
+  wishlistLabel = DEFAULTS.wishlistLabel,
   onPressAccount,
   onPressNotifications,
   onPressSearch,
   onPressCart,
+  onPressMenu,
+  onPressWishlist,
 }: StoreHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const shared = {
@@ -201,6 +244,51 @@ export default function StoreHeader01({
   // What screen readers hear for the heading: the store's name, or for a logo without one, the logo's label.
   const headingLabel = title || (source ? logoLabel || DEFAULTS.logoLabel : "");
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
+  const wishlistIconName = (
+    typeof wishlistIcon === "string" && wishlistIcon in Ionicons.glyphMap ? wishlistIcon : DEFAULTS.wishlistIcon
+  ) as IconName;
+  const menuFirst = buttonLayout === "menuLeft";
+  // `false` is off; anything else a bad publish could send keeps the default.
+  const cartShown = showCart !== false;
+
+  const menuButton = showMenu === true ? (
+    <IconButton icon="menu-outline" label={menuLabel || DEFAULTS.menuLabel} onPress={onPressMenu} {...shared} />
+  ) : null;
+  const accountButton = showAccount ? (
+    <IconButton icon="person-outline" label={accountLabel || DEFAULTS.accountLabel} bordered={showButtonRings} onPress={onPressAccount} {...shared} />
+  ) : null;
+  const notificationsButton = showNotifications ? (
+    <IconButton
+      icon="notifications-outline"
+      label={notificationsLabel || DEFAULTS.notificationsLabel}
+      badge={wholeCount(unreadCount)}
+      dot={notificationBadge === "dot" ? getThemeValue(dotColor) : undefined}
+      onPress={onPressNotifications}
+      {...shared}
+    />
+  ) : null;
+  const searchButton = showSearch ? (
+    <IconButton icon="search-outline" label={searchLabel || DEFAULTS.searchLabel} onPress={onPressSearch} {...shared} />
+  ) : null;
+  const wishlistButton = showWishlist === true ? (
+    <IconButton
+      icon={wishlistIconName}
+      label={wishlistLabel || DEFAULTS.wishlistLabel}
+      badge={wholeCount(wishlistCount)}
+      onPress={onPressWishlist}
+      {...shared}
+    />
+  ) : null;
+  const cartButton = cartShown ? (
+    <IconButton
+      icon={cartIconName}
+      label={cartLabel || DEFAULTS.cartLabel}
+      bordered={showButtonRings}
+      badge={wholeCount(cartCount)}
+      onPress={onPressCart}
+      {...shared}
+    />
+  ) : null;
 
   return (
     <SafeAreaView
@@ -213,18 +301,9 @@ export default function StoreHeader01({
     >
       <View style={styles.row}>
         <View style={styles.side}>
-          {showAccount ? (
-            <IconButton icon="person-outline" label={accountLabel || DEFAULTS.accountLabel} bordered={showButtonRings} onPress={onPressAccount} {...shared} />
-          ) : null}
-          {showNotifications ? (
-            <IconButton
-              icon="notifications-outline"
-              label={notificationsLabel || DEFAULTS.notificationsLabel}
-              badge={wholeCount(unreadCount)}
-              onPress={onPressNotifications}
-              {...shared}
-            />
-          ) : null}
+          {menuButton}
+          {menuFirst ? searchButton : accountButton}
+          {menuFirst ? null : notificationsButton}
         </View>
 
         <View
@@ -247,17 +326,10 @@ export default function StoreHeader01({
         </View>
 
         <View style={[styles.side, styles.end]}>
-          {showSearch ? (
-            <IconButton icon="search-outline" label={searchLabel || DEFAULTS.searchLabel} onPress={onPressSearch} {...shared} />
-          ) : null}
-          <IconButton
-            icon={cartIconName}
-            label={cartLabel || DEFAULTS.cartLabel}
-            bordered={showButtonRings}
-            badge={wholeCount(cartCount)}
-            onPress={onPressCart}
-            {...shared}
-          />
+          {menuFirst ? notificationsButton : searchButton}
+          {wishlistButton}
+          {menuFirst ? accountButton : null}
+          {cartButton}
         </View>
       </View>
     </SafeAreaView>
@@ -272,6 +344,8 @@ const styles = StyleSheet.create({
   title: { letterSpacing: 0.5 },
   button: { width: BUTTON, height: BUTTON, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.5 },
+  // The unread mark as a dot, at the bell's top right.
+  dot: { position: "absolute", top: 8, right: 9, width: 8, height: 8, borderRadius: 4 },
   badge: {
     position: "absolute",
     top: 0,
