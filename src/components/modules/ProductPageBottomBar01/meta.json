@@ -1,6 +1,6 @@
 {
   "name": "ProductPageBottomBar01",
-  "description": "The product page's bottom bar: price and Add to Cart or Preauthorize Now, the cart or quantity, the waitlist when sold out, and the \"Success!\" sheet.",
+  "description": "The product page's bottom bar: price and Add to Cart or Preauthorize Now, the cart or quantity, the sold-out waitlist, and the \"Success!\" and Notify Me sheets.",
   "categories": [
     "PDP"
   ],
@@ -468,6 +468,60 @@
           "min": 0,
           "max": 16,
           "help": "0–16"
+        }
+      ]
+    },
+    "waitlistSheet": {
+      "label": "Notify Me Sheet (after the waitlist button)",
+      "basic": [
+        {
+          "prop": "waitlistSheetSignedOutTitle",
+          "label": "Heading When Signed Out",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "waitlistSheetSignedOutMessage",
+          "label": "Message When Signed Out",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "waitlistSheetSignedInTitle",
+          "label": "Heading When Signed In",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "waitlistSheetSignedInMessage",
+          "label": "Message When Signed In",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "waitlistSheetLoginLabel",
+          "label": "Sign In Button (signed out)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "waitlistSheetCloseLabel",
+          "label": "Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "waitlistSheetBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "waitlistSheetButtonColor",
+          "label": "Sign In Button Color",
+          "type": "color"
         }
       ]
     }

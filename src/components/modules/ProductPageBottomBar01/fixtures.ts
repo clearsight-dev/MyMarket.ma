@@ -178,6 +178,33 @@ export const fixtures = {
   },
   badBlockedLayout: { ...chosen, mode: "blocked", blockedLayout: 7 as unknown as "message" },
 
+  // The Notify Me sheet the screen opens after the waitlist button: signed out, with its sign-in button;
+  // signed in, the words alone.
+  waitlistSheetSignedOut: { ...chosen, mode: "soldOut", signedIn: false, waitlistSheetVisible: true },
+  waitlistSheetSignedIn: { ...chosen, mode: "soldOut", waitlistSheetVisible: true },
+  // The PM's words and colours; the sheet's own signed-in flag over the bar's.
+  waitlistSheetOwnLook: {
+    ...chosen,
+    mode: "soldOut",
+    waitlistSheetVisible: true,
+    waitlistSheetSignedIn: false,
+    waitlistSheetSignedOutTitle: "Log in to get notified",
+    waitlistSheetSignedOutMessage: "Sign in to hear when it's back.",
+    waitlistSheetLoginLabel: "Log in",
+    waitlistSheetCloseLabel: "Dismiss",
+    waitlistSheetBackgroundColor: "colors.surface",
+    waitlistSheetButtonColor: "colors.accent",
+  },
+  // A PM emptied the fields: each keeps its default.
+  waitlistSheetEmptiedWords: {
+    ...chosen,
+    mode: "soldOut",
+    waitlistSheetVisible: true,
+    waitlistSheetSignedInTitle: "",
+    waitlistSheetSignedInMessage: "",
+    waitlistSheetCloseLabel: "",
+  },
+
   // What a bad publish could send: words and out-of-range numbers in the numeric fields.
   badLiveLayerValues: {
     ...chosen,

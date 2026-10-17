@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, sizedImageUrl, type Money, type PurchaseMode } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { ToastHost, useTheme } from "@/core/providers";
 
@@ -79,6 +79,14 @@ export interface ProductPageBottomBar01Props {
   onCloseSheet?: () => void;
   onCheckout?: () => void;
 
+  /** The Notify Me sheet, after the waitlist button. It opens only when the screen says so. */
+  waitlistSheetVisible?: boolean;
+  /** Which words it shows: signed in, that the shopper is on the list; signed out, why to sign in, with a button. Default: `signedIn`. */
+  waitlistSheetSignedIn?: boolean;
+  onCloseWaitlistSheet?: () => void;
+  /** The signed-out sheet's button: the screen closes the sheet and opens sign-in. */
+  onSignIn?: () => void;
+
   addToCartLabel?: TText;
   /** The button for a sold-out size the store takes pre-orders for. Emptied, it keeps its default. */
   preorderLabel?: TText;
@@ -138,6 +146,15 @@ export interface ProductPageBottomBar01Props {
   checkoutLabel?: TText;
   continueLabel?: TText;
   closeLabel?: TText;
+  /** The Notify Me sheet's heading and message, signed out and signed in. Emptied, each keeps its default. */
+  waitlistSheetSignedOutTitle?: TText;
+  waitlistSheetSignedOutMessage?: TText;
+  waitlistSheetSignedInTitle?: TText;
+  waitlistSheetSignedInMessage?: TText;
+  /** The signed-out sheet's button. */
+  waitlistSheetLoginLabel?: TText;
+  /** For screen readers: the Notify Me sheet's close button, and its backdrop. */
+  waitlistSheetCloseLabel?: TText;
 
   accentColor?: TColor;
   buttonColor?: TColor;
@@ -186,6 +203,10 @@ export interface ProductPageBottomBar01Props {
   sheetRadius?: TNumber;
   /** Sheet photo corner radius, 0–16. */
   thumbRadius?: TNumber;
+  /** Default: "colors.elevated", as the "Success!" sheet. */
+  waitlistSheetBackgroundColor?: TColor;
+  /** The sign-in button's fill. Default: the bar's accent colour (`accentColor`). */
+  waitlistSheetButtonColor?: TColor;
 }
 
 const DEFAULTS = {
@@ -215,6 +236,12 @@ const DEFAULTS = {
   checkoutLabel: "Proceed to Checkout",
   continueLabel: "Continue Shopping",
   closeLabel: "Close",
+  waitlistSheetSignedOutTitle: "Sign in to get notified",
+  waitlistSheetSignedOutMessage: "Sign in or create an account to hear when this product is back.",
+  waitlistSheetSignedInTitle: "You're all set",
+  waitlistSheetSignedInMessage: "We'll let you know as soon as this product is back in stock.",
+  waitlistSheetLoginLabel: "Sign in",
+  waitlistSheetCloseLabel: "Close",
 };
 
 const THUMB = 96;
@@ -256,6 +283,8 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
  * "Success!" sheet once an add lands, with Proceed to Checkout and Continue Shopping. The sheet stays
  * up with a spinner while checkout opens, rather than dismissing onto an unchanged screen. A sold-out
  * size the store takes pre-orders for keeps the price, with Preauthorize Now in place of Add to Cart.
+ * The Notify Me sheet the screen opens after the waitlist button says the shopper is on the list, or,
+ * signed out, why to sign in, with a button that does.
  *
  * `layout: "twoButtons"` is the other bar: Add to Cart until the cart holds the size, then View Cart
  * beside a − n + stepper (+ off once the cart holds every unit, never for a pre-order); Notify Me or
@@ -289,6 +318,10 @@ export default function ProductPageBottomBar01({
   checkingOut = false,
   onCloseSheet,
   onCheckout,
+  waitlistSheetVisible = false,
+  waitlistSheetSignedIn = signedIn,
+  onCloseWaitlistSheet,
+  onSignIn,
   addToCartLabel = DEFAULTS.addToCartLabel,
   preorderLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,
@@ -322,6 +355,12 @@ export default function ProductPageBottomBar01({
   checkoutLabel = DEFAULTS.checkoutLabel,
   continueLabel = DEFAULTS.continueLabel,
   closeLabel = DEFAULTS.closeLabel,
+  waitlistSheetSignedOutTitle,
+  waitlistSheetSignedOutMessage,
+  waitlistSheetSignedInTitle,
+  waitlistSheetSignedInMessage,
+  waitlistSheetLoginLabel,
+  waitlistSheetCloseLabel,
   accentColor,
   buttonColor,
   buttonTextColor,
@@ -350,6 +389,8 @@ export default function ProductPageBottomBar01({
   sheetHeadingTypography,
   sheetRadius,
   thumbRadius,
+  waitlistSheetBackgroundColor,
+  waitlistSheetButtonColor,
 }: ProductPageBottomBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const priceText = moneyText(price);
@@ -380,13 +421,17 @@ export default function ProductPageBottomBar01({
   const iconSize = clamp(buttonIconSize, 14, 28, 20);
   const label = text("body", { size: 14, weight: "600" }, labelTypography);
 
-  // The sheet mounts the first time it opens, so it costs the page's first frame nothing.
+  // The sheet mounts the first time it opens, so it costs the page's first frame nothing. So does Notify Me's.
   const [sheetMounted, setSheetMounted] = useState(sheetVisible);
+  const [waitlistSheetMounted, setWaitlistSheetMounted] = useState(waitlistSheetVisible);
   // In an auction, the details under the one line: shown once the ? is tapped, hidden again by it.
   const [auctionDetailsShown, setAuctionDetailsShown] = useState(false);
   useEffect(() => {
     if (sheetVisible) setSheetMounted(true);
   }, [sheetVisible]);
+  useEffect(() => {
+    if (waitlistSheetVisible) setWaitlistSheetMounted(true);
+  }, [waitlistSheetVisible]);
 
   const barSpacing = spacingStyle(spacing, BAR_SPACING);
   const container = {
@@ -672,9 +717,17 @@ export default function ProductPageBottomBar01({
     );
   }
 
+  // Notify Me's words for who the shopper is; an emptied field keeps its default, so the heading always has words.
+  const waitlistSheetTitle = waitlistSheetSignedIn
+    ? waitlistSheetSignedInTitle || DEFAULTS.waitlistSheetSignedInTitle
+    : waitlistSheetSignedOutTitle || DEFAULTS.waitlistSheetSignedOutTitle;
+  const waitlistSheetMessage = waitlistSheetSignedIn
+    ? waitlistSheetSignedInMessage || DEFAULTS.waitlistSheetSignedInMessage
+    : waitlistSheetSignedOutMessage || DEFAULTS.waitlistSheetSignedOutMessage;
+
   return (
     <>
-      {/* A hidden bar keeps its sheet: one already open stays until the screen closes it. */}
+      {/* A hidden bar keeps its sheets: one already open stays until the screen closes it. */}
       {hidden ? null : bottomBar}
       {sheetMounted ? (
         <SuccessSheet
@@ -697,6 +750,21 @@ export default function ProductPageBottomBar01({
           headingTypography={sheetHeadingTypography}
           radius={sheetRadius}
           thumbRadius={thumbRadius}
+        />
+      ) : null}
+      {waitlistSheetMounted ? (
+        <WaitlistSheet
+          visible={waitlistSheetVisible}
+          signedIn={waitlistSheetSignedIn}
+          bottomInset={bottomInset}
+          onClose={onCloseWaitlistSheet}
+          onSignIn={onSignIn}
+          title={waitlistSheetTitle}
+          message={waitlistSheetMessage}
+          loginLabel={waitlistSheetLoginLabel || DEFAULTS.waitlistSheetLoginLabel}
+          closeLabel={waitlistSheetCloseLabel || DEFAULTS.waitlistSheetCloseLabel}
+          backgroundColor={waitlistSheetBackgroundColor}
+          buttonColor={waitlistSheetButtonColor ? getThemeValue(waitlistSheetButtonColor) : colors.primary}
         />
       ) : null}
     </>
@@ -752,7 +820,6 @@ function SuccessSheet({
   const colors = {
     primary: getThemeValue(accentColor ?? "colors.primary"),
     text: getThemeValue("colors.text"),
-    secondaryText: getThemeValue("colors.muted"),
     border: getThemeValue("colors.border"),
     lightBackground: getThemeValue("colors.surface"),
   };
@@ -760,6 +827,161 @@ function SuccessSheet({
   const radius = clamp(radiusField, 0, 24, 16);
   const thumb = { width: THUMB, height: THUMB, borderRadius: clamp(thumbRadius, 0, 16, 8), backgroundColor: colors.lightBackground };
   const action = text("body", { size: 14, weight: "600" });
+
+  return (
+    <SheetFrame
+      visible={visible}
+      heading={heading}
+      closeLabel={closeLabel}
+      bottomInset={bottomInset}
+      onClose={onClose}
+      sheetColor={sheet}
+      backdropColor={getThemeValue(backdropColor ?? "colors.backdrop")}
+      radius={radius}
+      headingTypography={headingTypography}
+    >
+      <View style={[styles.line, { borderBottomColor: colors.border }]}>
+        {imageUrl ? (
+          <Image source={{ uri: imageUrl }} style={thumb} resizeMode="cover" transition={0} />
+        ) : (
+          <View style={thumb} />
+        )}
+        <View style={styles.lineBody}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.text }, text("body", { size: 14, lineHeight: 21 })]}>
+            {title}
+          </Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("body", { size: 14, weight: "700" })]}>{price}</Text>
+        </View>
+      </View>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={checkoutLabel}
+          accessibilityState={{ disabled: checkingOut, busy: checkingOut }}
+          disabled={checkingOut}
+          onPress={onCheckout}
+          style={({ pressed }) => [styles.action, { backgroundColor: colors.primary }, pressed && styles.pressedStrong]}
+        >
+          {checkingOut ? <ActivityIndicator color={onAccent} /> : <Text allowFontScaling={fontScaling} style={[{ color: onAccent }, action]}>{checkoutLabel}</Text>}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={continueLabel}
+          accessibilityState={{ disabled: checkingOut }}
+          disabled={checkingOut}
+          onPress={onClose}
+          style={({ pressed }) => [
+            styles.action,
+            styles.outlined,
+            { backgroundColor: sheet, borderColor: colors.primary },
+            checkingOut && styles.disabled,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.primary }, action]}>{continueLabel}</Text>
+        </Pressable>
+      </View>
+    </SheetFrame>
+  );
+}
+
+interface WaitlistSheetProps {
+  visible: boolean;
+  /** Signed in: the words alone. Signed out: the sign-in button under them. */
+  signedIn: boolean;
+  bottomInset: number;
+  onClose?: () => void;
+  onSignIn?: () => void;
+  title: string;
+  message: string;
+  loginLabel: string;
+  closeLabel: string;
+  backgroundColor?: TColor;
+  /** The sign-in button's fill, resolved. */
+  buttonColor: string;
+}
+
+/** Notify Me's sheet: that the shopper is on the list, or, signed out, why to sign in and a button that does. */
+function WaitlistSheet({
+  visible,
+  signedIn,
+  bottomInset,
+  onClose,
+  onSignIn,
+  title,
+  message,
+  loginLabel,
+  closeLabel,
+  backgroundColor,
+  buttonColor,
+}: WaitlistSheetProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const onButton = getThemeValue("colors.onPrimary");
+
+  return (
+    <SheetFrame
+      visible={visible}
+      heading={title}
+      closeLabel={closeLabel}
+      bottomInset={bottomInset}
+      onClose={onClose}
+      sheetColor={getThemeValue(backgroundColor ?? "colors.elevated")}
+      backdropColor={getThemeValue("colors.backdrop")}
+      radius={16}
+    >
+      <Text allowFontScaling={fontScaling} style={[styles.waitlistMessage, { color: getThemeValue("colors.text") }, text("body", { size: 14, lineHeight: 21 })]}>
+        {message}
+      </Text>
+      {signedIn ? null : (
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={loginLabel}
+            onPress={onSignIn}
+            style={({ pressed }) => [styles.action, { backgroundColor: buttonColor }, pressed && styles.pressedStrong]}
+          >
+            <Text allowFontScaling={fontScaling} style={[{ color: onButton }, text("body", { size: 14, weight: "600" })]}>{loginLabel}</Text>
+          </Pressable>
+        </View>
+      )}
+    </SheetFrame>
+  );
+}
+
+interface SheetFrameProps {
+  visible: boolean;
+  heading: string;
+  closeLabel: string;
+  bottomInset: number;
+  onClose?: () => void;
+  /** The sheet's and the backdrop's colours, resolved. */
+  sheetColor: string;
+  backdropColor: string;
+  radius: number;
+  headingTypography?: TTypography;
+  children: ReactNode;
+}
+
+/** The bar's sheets alike: up from the bottom over a dimmed backdrop, a heading with a close button, then what each shows. */
+function SheetFrame({
+  visible,
+  heading,
+  closeLabel,
+  bottomInset,
+  onClose,
+  sheetColor,
+  backdropColor,
+  radius,
+  headingTypography,
+  children,
+}: SheetFrameProps) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const colors = {
+    text: getThemeValue("colors.text"),
+    secondaryText: getThemeValue("colors.muted"),
+    border: getThemeValue("colors.border"),
+    lightBackground: getThemeValue("colors.surface"),
+  };
 
   return (
     <Modal
@@ -777,12 +999,12 @@ function SuccessSheet({
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
         />
         <View
           accessibilityViewIsModal
           style={{
-            backgroundColor: sheet,
+            backgroundColor: sheetColor,
             borderTopLeftRadius: radius,
             borderTopRightRadius: radius,
             paddingBottom: Math.max(bottomInset, 16),
@@ -803,47 +1025,7 @@ function SuccessSheet({
               <Ionicons name="close" size={18} color={colors.secondaryText} />
             </Pressable>
           </View>
-          <View style={[styles.line, { borderBottomColor: colors.border }]}>
-            {imageUrl ? (
-              <Image source={{ uri: imageUrl }} style={thumb} resizeMode="cover" transition={0} />
-            ) : (
-              <View style={thumb} />
-            )}
-            <View style={styles.lineBody}>
-              <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.text }, text("body", { size: 14, lineHeight: 21 })]}>
-                {title}
-              </Text>
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("body", { size: 14, weight: "700" })]}>{price}</Text>
-            </View>
-          </View>
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={checkoutLabel}
-              accessibilityState={{ disabled: checkingOut, busy: checkingOut }}
-              disabled={checkingOut}
-              onPress={onCheckout}
-              style={({ pressed }) => [styles.action, { backgroundColor: colors.primary }, pressed && styles.pressedStrong]}
-            >
-              {checkingOut ? <ActivityIndicator color={onAccent} /> : <Text allowFontScaling={fontScaling} style={[{ color: onAccent }, action]}>{checkoutLabel}</Text>}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={continueLabel}
-              accessibilityState={{ disabled: checkingOut }}
-              disabled={checkingOut}
-              onPress={onClose}
-              style={({ pressed }) => [
-                styles.action,
-                styles.outlined,
-                { backgroundColor: sheet, borderColor: colors.primary },
-                checkingOut && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.primary }, action]}>{continueLabel}</Text>
-            </Pressable>
-          </View>
+          {children}
         </View>
       </View>
       {/* Its own host: a Modal draws above the app-root toast. */}
@@ -898,6 +1080,8 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, borderBottomWidth: 1 },
   lineBody: { flex: 1, gap: 6 },
   actions: { gap: 12, padding: 16 },
+  // Notify Me's words under the heading; the sign-in button's own padding sits under them.
+  waitlistMessage: { textAlign: "center", paddingHorizontal: 16, paddingTop: 16 },
   action: { height: 52, alignItems: "center", justifyContent: "center", borderRadius: 26 },
   outlined: { borderWidth: 1 },
   disabled: { opacity: 0.5 },

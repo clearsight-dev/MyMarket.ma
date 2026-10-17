@@ -11,9 +11,9 @@ const { colors } = THEME;
 /** The line just added in the sheet: its photo first, then its title and price. */
 const addedLine = () => screen.getByText("Linen Shirt Dress").parent?.parent;
 
-/** The sheet's window, which Android's back button reaches: the Modal holding the heading. */
-function sheetWindow() {
-  let element: HostElement | null = screen.getByRole("header", { name: "Success!" });
+/** A sheet's window, which Android's back button reaches: the Modal holding its heading. */
+function sheetWindow(heading = "Success!") {
+  let element: HostElement | null = screen.getByRole("header", { name: heading });
   while (element && element.type !== "Modal") element = element.parent;
   if (!element) throw new Error("the sheet isn't open");
   return element;
@@ -669,5 +669,73 @@ describe("ProductPageBottomBar01, the auction notice's layout and colours", () =
     expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.text.light);
     await renderTile(<ProductPageBottomBar01 {...fixtures.badBlockedLayout} />);
     expect(screen.getByRole("button", { name: "More about this auction" })).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPageBottomBar01, the Notify Me sheet", () => {
+  /** The sheet itself: the view holding its heading's row. */
+  const sheetOf = (heading: string) => screen.getByRole("header", { name: heading }).parent?.parent;
+
+  test("isn't there until the screen opens it", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} />);
+    expect(screen.queryByText("Sign in to get notified")).not.toBeOnTheScreen();
+    expect(screen.queryByText("You're all set")).not.toBeOnTheScreen();
+  });
+
+  test("signed out: why to sign in, and a button that does; Close, the backdrop and Android's back button close it", async () => {
+    const onSignIn = jest.fn();
+    const onCloseWaitlistSheet = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} onSignIn={onSignIn} onCloseWaitlistSheet={onCloseWaitlistSheet} />);
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toBeOnTheScreen();
+    expect(screen.getByText("Sign in or create an account to hear when this product is back.")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Sign in" }));
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+    expect(onCloseWaitlistSheet).not.toHaveBeenCalled();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    await user.press(backdrop("Close"));
+    await fireEvent(sheetWindow("Sign in to get notified"), "requestClose");
+    expect(onCloseWaitlistSheet).toHaveBeenCalledTimes(3);
+  });
+
+  test("signed in: that the shopper is on the list, and no button but Close", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedIn} />);
+    expect(screen.getByRole("header", { name: "You're all set" })).toBeOnTheScreen();
+    expect(screen.getByText("We'll let you know as soon as this product is back in stock.")).toBeOnTheScreen();
+    expect(within(sheetWindow("You're all set")).getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeOnTheScreen();
+  });
+
+  test("screen readers reach each of its buttons on its own; the backdrop is a Close button beside the sheet", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
+    for (const name of ["Close", "Sign in"]) {
+      expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
+    }
+    expect(backdrop("Close")).toBeEmptyElement();
+  });
+
+  test("by default the sheet is the raised colour and the sign-in button takes the bar's accent", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
+    expect(sheetOf("Sign in to get notified")).toHaveStyle({ backgroundColor: colors.elevated.light });
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Sign in")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} accentColor="colors.accent" />);
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.accent.light });
+  });
+
+  test("the PM's words and colours; the sheet's own signed-in flag wins over the bar's", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetOwnLook} />);
+    expect(screen.getByRole("header", { name: "Log in to get notified" })).toBeOnTheScreen();
+    expect(screen.getByText("Sign in to hear when it's back.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
+    expect(sheetOf("Log in to get notified")).toHaveStyle({ backgroundColor: colors.surface.light });
+  });
+
+  test("emptied words keep their defaults", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetEmptiedWords} />);
+    expect(screen.getByRole("header", { name: "You're all set" })).toBeOnTheScreen();
+    expect(screen.getByText("We'll let you know as soon as this product is back in stock.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
   });
 });
