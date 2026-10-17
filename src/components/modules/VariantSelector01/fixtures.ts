@@ -68,4 +68,40 @@ export const fixtures = {
     chipRadius: -6,
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "8" } as unknown as TSpacing,
   },
+  // A bar at the foot of the page: white on black, the prompt at the start of the row ("Size :"),
+  // small chips sized by their padding, and the chosen one's words in black on white.
+  footerBar: {
+    groups: [color, size],
+    backgroundColor: "#030303",
+    promptPlacement: "inline",
+    selectedPromptTemplate: "{option} :",
+    chipRadius: 8,
+    chipPaddingVertical: 3,
+    chipPaddingHorizontal: 6,
+    chipBorderColor: "#FFFFFF",
+    accentColor: "#FFFFFF",
+    selectedValueColor: "#030303",
+    valueColor: "#FFFFFF",
+    promptColor: "#FFFFFF",
+    showStockCounts: false,
+    soldOutStyle: "crossedOut",
+  },
+  // The prompt inline beside chips of the fixed height, with the PM's words after a choice.
+  inlinePrompt: { groups: [size], promptPlacement: "inline", selectedPromptTemplate: "{value} chosen ({option})" },
+  // Chips sized by their padding, the chosen one outlined: its thicker outline comes off its padding.
+  paddedOutlined: { groups: [soldOutSize], chipPaddingVertical: 4, selectedStyle: "outlined" },
+  // Only the room at the sides: the fixed height stays.
+  sidePaddingOnly: { groups: [size], chipPaddingHorizontal: 6 },
+  // The screen hides the chips (a bar at the foot carries them).
+  hidden: { groups: [color, size], hidden: true },
+  // What a bad publish could send to the new options.
+  badNewOptions: {
+    groups: [color, size],
+    promptPlacement: "beside" as "above",
+    selectedPromptTemplate: "",
+    chipPaddingVertical: "roomy" as unknown as TNumber,
+    chipPaddingHorizontal: 40,
+    backgroundColor: "  ",
+  },
+  paddingBelowZero: { groups: [size], chipPaddingVertical: -3 },
 } satisfies Record<string, VariantSelector01Props>;

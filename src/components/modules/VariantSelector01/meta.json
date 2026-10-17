@@ -16,6 +16,12 @@
           "maxLength": 40
         },
         {
+          "prop": "selectedPromptTemplate",
+          "label": "Prompt After a Choice ({option} = option name, {value} = the choice)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
           "prop": "waitlistLabel",
           "label": "Under a Sold-Out Option",
           "type": "text",
@@ -29,6 +35,21 @@
         }
       ],
       "settings": [
+        {
+          "prop": "promptPlacement",
+          "label": "Prompt Placement",
+          "type": "enum",
+          "options": [
+            {
+              "value": "above",
+              "label": "Above the options"
+            },
+            {
+              "value": "inline",
+              "label": "At the start of the row"
+            }
+          ]
+        },
         {
           "prop": "showStockCounts",
           "label": "Show Stock Counts",
@@ -85,6 +106,22 @@
           "help": "32–56"
         },
         {
+          "prop": "chipPaddingVertical",
+          "label": "Option Padding Above & Below (instead of the height)",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "chipPaddingHorizontal",
+          "label": "Option Padding at the Sides",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
           "prop": "chipRadius",
           "label": "Option Rounded Corners",
           "type": "slider",
@@ -108,6 +145,11 @@
           "type": "color"
         },
         {
+          "prop": "selectedValueColor",
+          "label": "Selected Option Text Color",
+          "type": "color"
+        },
+        {
           "prop": "valueTypography",
           "label": "Option Font & Size",
           "type": "typography"
@@ -115,6 +157,11 @@
         {
           "prop": "countColor",
           "label": "Stock Count Color",
+          "type": "color"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
           "type": "color"
         },
         {
