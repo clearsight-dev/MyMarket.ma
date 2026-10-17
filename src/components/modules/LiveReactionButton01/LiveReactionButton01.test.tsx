@@ -162,3 +162,73 @@ describe("LiveReactionButton01", () => {
     expect(screen.getByText("😍")).toBeOnTheScreen();
   });
 });
+
+/** The picture in place of the icon. */
+const buttonPicture = () => screen.getByRole("button", { name: "Reactions" }).children.find((drawn): drawn is HostElement => typeof drawn !== "string" && drawn.type === "Image");
+
+describe("LiveReactionButton01, a single button and a picture", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("off by default: the smiley, and a tap opens the tray", async () => {
+    const user = userEvent.setup();
+    const onReact = jest.fn();
+    await renderTile(<LiveReactionButton01 {...fixtures.ready} onReact={onReact} />);
+    expect(buttonPicture()).toBeUndefined();
+    await user.press(screen.getByRole("button", { name: "Reactions" }));
+    expect(tray()).toBeDefined();
+    expect(onReact).not.toHaveBeenCalled();
+  });
+
+  test("a single picture button sends reaction 1 at once, with no tray, each tap", async () => {
+    const user = userEvent.setup();
+    const onReact = jest.fn();
+    await renderTile(<LiveReactionButton01 {...fixtures.singlePicture} onReact={onReact} />);
+    const button = screen.getByRole("button", { name: "Reactions" });
+    // Nothing opens, so no open or closed state.
+    expect(button.props.accessibilityState?.expanded).toBeUndefined();
+    expect(screen.queryByTestId("icon:happy-outline")).not.toBeOnTheScreen();
+    expect(buttonPicture()).toHaveProp("source", { uri: "https://cdn.example.com/sparkle.png" });
+    expect(buttonPicture()).toHaveStyle({ width: 26, height: 26 });
+    await user.press(button);
+    await user.press(button);
+    expect(onReact).toHaveBeenCalledTimes(2);
+    expect(onReact).toHaveBeenLastCalledWith("https://cdn.example.com/heart.png");
+    expect(tray()).toBeUndefined();
+    expect(screen.queryByRole("button", { name: "Fire" })).not.toBeOnTheScreen();
+  });
+
+  test("a single button with reaction 1 cleared sends the next reaction; without a picture it keeps the smiley", async () => {
+    const user = userEvent.setup();
+    const onReact = jest.fn();
+    await renderTile(<LiveReactionButton01 {...fixtures.singleWithoutReaction1} onReact={onReact} />);
+    expect(screen.getByTestId("icon:happy-outline")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Reactions" }));
+    expect(onReact).toHaveBeenCalledWith("https://cdn.example.com/fire.png");
+  });
+
+  test("the tray's button can show a picture too, 30 by default, kept while the tray is open", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LiveReactionButton01 {...fixtures.trayPicture} />);
+    expect(buttonPicture()).toHaveStyle({ width: 30, height: 30 });
+    await user.press(screen.getByRole("button", { name: "Reactions" }));
+    expect(tray()).toBeDefined();
+    expect(buttonPicture()).toHaveProp("source", { uri: "https://cdn.example.com/sparkle.png" });
+    expect(screen.queryByTestId("icon:happy")).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish still renders: an unknown style opens the tray, an http picture is the smiley, a size is kept to 20–40", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LiveReactionButton01 {...fixtures.badPictureValues} />);
+    expect(buttonPicture()).toBeUndefined();
+    expect(screen.getByTestId("icon:happy-outline")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Reactions" }));
+    expect(tray()).toBeDefined();
+    await renderTile(<LiveReactionButton01 {...fixtures.pictureTooBig} />);
+    expect(buttonPicture()).toHaveStyle({ width: 40, height: 40 });
+  });
+});

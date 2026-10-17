@@ -57,6 +57,15 @@ export const fixtures = {
     trayColor: "#00000099",
     spacing: { marginLeft: 6 } as TSpacing,
   },
+  // One picture button that sends reaction 1 at once, with no tray.
+  singlePicture: { ...reactions, buttonStyle: "single", buttonPictureUrl: "https://cdn.example.com/sparkle.png", pictureSize: 26 },
+  // A single button whose reaction 1 is cleared: it sends the next one.
+  singleWithoutReaction1: { ...reactions, buttonStyle: "single", reaction1Emoji: "" },
+  // The tray's button with a picture at its default size.
+  trayPicture: { ...reactions, buttonPictureUrl: "https://cdn.example.com/sparkle.png" },
+  // What a bad publish could send for these: an unknown style, an http picture, a size out of range.
+  badPictureValues: { ...reactions, buttonStyle: "burst" as "tray", buttonPictureUrl: "http://cdn.example.com/sparkle.png", pictureSize: 90 },
+  pictureTooBig: { ...reactions, buttonPictureUrl: "https://cdn.example.com/sparkle.png", pictureSize: 90 },
   // What a bad publish could send: an icon Ionicons doesn't have, numbers where colours and an emoji
   // go, a broken spacing.
   badLiveLayerValues: {

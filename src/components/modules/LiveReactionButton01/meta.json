@@ -20,6 +20,28 @@
           "prop": "openIcon",
           "label": "Icon While the Tray Is Open",
           "type": "icon"
+        },
+        {
+          "prop": "buttonPictureUrl",
+          "label": "Picture in Place of the Icon (https only; empty: the icon)",
+          "type": "url"
+        }
+      ],
+      "settings": [
+        {
+          "prop": "buttonStyle",
+          "label": "What a Tap Does",
+          "type": "enum",
+          "options": [
+            {
+              "value": "tray",
+              "label": "Opens the Tray of Reactions"
+            },
+            {
+              "value": "single",
+              "label": "Sends Reaction 1 at Once (no tray)"
+            }
+          ]
         }
       ],
       "style": [
@@ -37,6 +59,14 @@
           "prop": "iconColor",
           "label": "Icon Color",
           "type": "color"
+        },
+        {
+          "prop": "pictureSize",
+          "label": "Picture Size",
+          "type": "slider",
+          "min": 20,
+          "max": 40,
+          "help": "20–40"
         },
         {
           "prop": "trayColor",
