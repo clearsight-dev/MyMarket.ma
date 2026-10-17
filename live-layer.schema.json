@@ -10412,6 +10412,13 @@
         "type": "text",
         "maxLength": 30,
         "advanced": false
+      },
+      {
+        "id": "product.tile1.badgeLabel",
+        "label": "Badge Words",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
       }
     ]
   },
@@ -10425,9 +10432,45 @@
     ],
     "fields": [
       {
+        "id": "product.tile1.aspectRatio",
+        "label": "Photo Shape",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "Square"
+          },
+          {
+            "value": "4:5",
+            "label": "Portrait 4:5"
+          },
+          {
+            "value": "3:4",
+            "label": "Portrait 3:4"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "product.tile1.showDots",
         "label": "Show Dots",
         "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.dotsStyle",
+        "label": "Dots Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pill",
+            "label": "On a pill"
+          },
+          {
+            "value": "plain",
+            "label": "Plain"
+          }
+        ],
         "advanced": false
       },
       {
@@ -10473,6 +10516,24 @@
       {
         "id": "product.tile1.showDivider",
         "label": "Show Line Under the Photos",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.showShareButton",
+        "label": "Show Share Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.showFavoriteButton",
+        "label": "Show Favorite Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.showBadge",
+        "label": "Show a Badge (on a product the page marks)",
         "type": "boolean",
         "advanced": false
       }
@@ -10557,6 +10618,65 @@
         "id": "product.tile1.accentColor",
         "label": "Accent Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.actionButtonColor",
+        "label": "Share & Favorite Button Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.actionIconColor",
+        "label": "Share & Favorite Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.actionButtonSize",
+        "label": "Share & Favorite Button Size",
+        "type": "slider",
+        "min": 32,
+        "max": 56,
+        "help": "32–56",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.favoriteSavedIcon",
+        "label": "Favorite Icon (saved)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.favoriteNotSavedIcon",
+        "label": "Favorite Icon (not saved)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.badgeImage",
+        "label": "Badge Picture",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address behind the badge's words. Empty: a pill in the badge color.",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.badgeColor",
+        "label": "Badge Color (without a picture)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile1.badgeIcon",
+        "label": "Badge Icon",
+        "type": "icon",
         "advanced": false
       }
     ]
@@ -10695,6 +10815,27 @@
         "label": "Fullscreen Button",
         "type": "text",
         "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "product.tile1.shareLabel",
+        "label": "Share Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "product.tile1.addFavoriteLabel",
+        "label": "Add to Favorites",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "product.tile1.removeFavoriteLabel",
+        "label": "Remove from Favorites",
+        "type": "text",
+        "maxLength": 40,
         "advanced": true
       },
       {
@@ -10958,6 +11099,13 @@
         "advanced": false
       },
       {
+        "id": "product.tile3.selectedPromptTemplate",
+        "label": "Prompt After a Choice ({option} = option name, {value} = the choice)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
         "id": "product.tile3.waitlistLabel",
         "label": "Under a Sold-Out Option",
         "type": "text",
@@ -10982,6 +11130,22 @@
       "Product"
     ],
     "fields": [
+      {
+        "id": "product.tile3.promptPlacement",
+        "label": "Prompt Placement",
+        "type": "enum",
+        "options": [
+          {
+            "value": "above",
+            "label": "Above the options"
+          },
+          {
+            "value": "inline",
+            "label": "At the start of the row"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "product.tile3.showStockCounts",
         "label": "Show Stock Counts",
@@ -11053,6 +11217,24 @@
         "advanced": false
       },
       {
+        "id": "product.tile3.chipPaddingVertical",
+        "label": "Option Padding Above & Below (instead of the height)",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "product.tile3.chipPaddingHorizontal",
+        "label": "Option Padding at the Sides",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
         "id": "product.tile3.chipRadius",
         "label": "Option Rounded Corners",
         "type": "slider",
@@ -11080,6 +11262,12 @@
         "advanced": false
       },
       {
+        "id": "product.tile3.selectedValueColor",
+        "label": "Selected Option Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile3.valueTypography",
         "label": "Option Font & Size",
         "type": "typography",
@@ -11088,6 +11276,12 @@
       {
         "id": "product.tile3.countColor",
         "label": "Stock Count Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile3.backgroundColor",
+        "label": "Background Color",
         "type": "color",
         "advanced": false
       },
@@ -12054,6 +12248,12 @@
         "label": "Show the Line Between Price and Button",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "product.tile12.showPrice",
+        "label": "Show the Price and Selection",
+        "type": "boolean",
+        "advanced": false
       }
     ]
   },
@@ -12081,6 +12281,18 @@
       {
         "id": "product.tile12.buttonTextColor",
         "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.oneButtonDisabledColor",
+        "label": "Sold Out Button Color (one button)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.oneButtonDisabledTextColor",
+        "label": "Sold Out Button Text Color (one button)",
         "type": "color",
         "advanced": false
       },
@@ -12231,6 +12443,39 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "product.tile12.outOfStock.settings",
+    "label": "Out of Stock",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.outOfStockLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "noteAndButton",
+            "label": "Title, message and button"
+          },
+          {
+            "value": "button",
+            "label": "Button only"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.showWaitlistIcon",
+        "label": "Show the Heart on the Waitlist Button",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "product.tile12.inCart.basic",
     "label": "View Cart (once the cart holds the size)",
@@ -12242,7 +12487,7 @@
         "id": "product.tile12.viewCartLabel",
         "label": "View Cart Button",
         "type": "text",
-        "maxLength": 30,
+        "maxLength": 40,
         "advanced": false
       },
       {
@@ -12257,6 +12502,23 @@
         "label": "Note When They Have the Last Few ({count} is how many)",
         "type": "text",
         "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "product.tile12.inCart.settings",
+    "label": "View Cart (once the cart holds the size)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.showInCartNote",
+        "label": "Show the Note Above View Cart",
+        "type": "boolean",
         "advanced": false
       }
     ]
@@ -12308,7 +12570,7 @@
       },
       {
         "id": "product.tile12.auctionMessage",
-        "label": "Details (under the ?)",
+        "label": "Details (under the ?, or alone)",
         "type": "text",
         "maxLength": 120,
         "advanced": false
@@ -12319,6 +12581,56 @@
         "type": "text",
         "maxLength": 60,
         "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "product.tile12.auction.settings",
+    "label": "In an Auction",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.blockedLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "titleAndDetails",
+            "label": "Title, with the details under a ?"
+          },
+          {
+            "value": "message",
+            "label": "Details only, centred"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile12.auction.style",
+    "label": "In an Auction",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.noticeBackgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.noticeTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -12457,6 +12769,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "product.tile12.sheet.settings",
+    "label": "Added to Cart Sheet",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.successSheet",
+        "label": "Open the Sheet After an Add",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "product.tile12.sheet.style",
     "label": "Added to Cart Sheet",
@@ -12504,6 +12833,82 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "product.tile12.waitlistSheet.basic",
+    "label": "Notify Me Sheet (after the waitlist button)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.waitlistSheetSignedOutTitle",
+        "label": "Heading When Signed Out",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetSignedOutMessage",
+        "label": "Message When Signed Out",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetSignedInTitle",
+        "label": "Heading When Signed In",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetSignedInMessage",
+        "label": "Message When Signed In",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetLoginLabel",
+        "label": "Sign In Button (signed out)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetCloseLabel",
+        "label": "Close Button (screen reader)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile12.waitlistSheet.style",
+    "label": "Notify Me Sheet (after the waitlist button)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.waitlistSheetBackgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetButtonColor",
+        "label": "Sign In Button Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -36129,6 +36534,13 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile2.selectedPromptTemplate",
+        "label": "Prompt After a Choice ({option} = option name, {value} = the choice)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile2.waitlistLabel",
         "label": "Under a Sold-Out Option",
         "type": "text",
@@ -36153,6 +36565,22 @@
       "VariantSelector"
     ],
     "fields": [
+      {
+        "id": "variantSelector.tile2.promptPlacement",
+        "label": "Prompt Placement",
+        "type": "enum",
+        "options": [
+          {
+            "value": "above",
+            "label": "Above the options"
+          },
+          {
+            "value": "inline",
+            "label": "At the start of the row"
+          }
+        ],
+        "advanced": false
+      },
       {
         "id": "variantSelector.tile2.showStockCounts",
         "label": "Show Stock Counts",
@@ -36224,6 +36652,24 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile2.chipPaddingVertical",
+        "label": "Option Padding Above & Below (instead of the height)",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile2.chipPaddingHorizontal",
+        "label": "Option Padding at the Sides",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile2.chipRadius",
         "label": "Option Rounded Corners",
         "type": "slider",
@@ -36251,6 +36697,12 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile2.selectedValueColor",
+        "label": "Selected Option Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile2.valueTypography",
         "label": "Option Font & Size",
         "type": "typography",
@@ -36259,6 +36711,12 @@
       {
         "id": "variantSelector.tile2.countColor",
         "label": "Stock Count Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile2.backgroundColor",
+        "label": "Background Color",
         "type": "color",
         "advanced": false
       },
@@ -36491,6 +36949,12 @@
         "label": "Show the Line Between Price and Button",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.showPrice",
+        "label": "Show the Price and Selection",
+        "type": "boolean",
+        "advanced": false
       }
     ]
   },
@@ -36518,6 +36982,18 @@
       {
         "id": "variantSelector.tile4.buttonTextColor",
         "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.oneButtonDisabledColor",
+        "label": "Sold Out Button Color (one button)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.oneButtonDisabledTextColor",
+        "label": "Sold Out Button Text Color (one button)",
         "type": "color",
         "advanced": false
       },
@@ -36668,6 +37144,39 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile4.outOfStock.settings",
+    "label": "Out of Stock",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.outOfStockLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "noteAndButton",
+            "label": "Title, message and button"
+          },
+          {
+            "value": "button",
+            "label": "Button only"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.showWaitlistIcon",
+        "label": "Show the Heart on the Waitlist Button",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "variantSelector.tile4.inCart.basic",
     "label": "View Cart (once the cart holds the size)",
@@ -36679,7 +37188,7 @@
         "id": "variantSelector.tile4.viewCartLabel",
         "label": "View Cart Button",
         "type": "text",
-        "maxLength": 30,
+        "maxLength": 40,
         "advanced": false
       },
       {
@@ -36694,6 +37203,23 @@
         "label": "Note When They Have the Last Few ({count} is how many)",
         "type": "text",
         "maxLength": 80,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile4.inCart.settings",
+    "label": "View Cart (once the cart holds the size)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.showInCartNote",
+        "label": "Show the Note Above View Cart",
+        "type": "boolean",
         "advanced": false
       }
     ]
@@ -36745,7 +37271,7 @@
       },
       {
         "id": "variantSelector.tile4.auctionMessage",
-        "label": "Details (under the ?)",
+        "label": "Details (under the ?, or alone)",
         "type": "text",
         "maxLength": 120,
         "advanced": false
@@ -36756,6 +37282,56 @@
         "type": "text",
         "maxLength": 60,
         "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile4.auction.settings",
+    "label": "In an Auction",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.blockedLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "titleAndDetails",
+            "label": "Title, with the details under a ?"
+          },
+          {
+            "value": "message",
+            "label": "Details only, centred"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile4.auction.style",
+    "label": "In an Auction",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.noticeBackgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.noticeTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -36894,6 +37470,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile4.sheet.settings",
+    "label": "Added to Cart Sheet",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.successSheet",
+        "label": "Open the Sheet After an Add",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "variantSelector.tile4.sheet.style",
     "label": "Added to Cart Sheet",
@@ -36941,6 +37534,82 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "variantSelector.tile4.waitlistSheet.basic",
+    "label": "Notify Me Sheet (after the waitlist button)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.waitlistSheetSignedOutTitle",
+        "label": "Heading When Signed Out",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetSignedOutMessage",
+        "label": "Message When Signed Out",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetSignedInTitle",
+        "label": "Heading When Signed In",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetSignedInMessage",
+        "label": "Message When Signed In",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetLoginLabel",
+        "label": "Sign In Button (signed out)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetCloseLabel",
+        "label": "Close Button (screen reader)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile4.waitlistSheet.style",
+    "label": "Notify Me Sheet (after the waitlist button)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.waitlistSheetBackgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetButtonColor",
+        "label": "Sign In Button Color",
+        "type": "color",
         "advanced": false
       }
     ]
