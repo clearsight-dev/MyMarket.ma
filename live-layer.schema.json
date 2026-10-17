@@ -11274,6 +11274,37 @@
           }
         ],
         "advanced": false
+      },
+      {
+        "id": "product.tile9.showFavorites",
+        "label": "Show Favorite Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.textAlign",
+        "label": "Name and Price Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.maxProducts",
+        "label": "Most Cards Shown",
+        "type": "slider",
+        "min": 1,
+        "max": 10,
+        "help": "1–10",
+        "advanced": false
       }
     ]
   },
@@ -11302,6 +11333,15 @@
         "advanced": false
       },
       {
+        "id": "product.tile9.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 4,
+        "max": 24,
+        "help": "4–24",
+        "advanced": false
+      },
+      {
         "id": "product.tile9.cardRadius",
         "label": "Card Rounded Corners",
         "type": "slider",
@@ -11320,6 +11360,18 @@
         "id": "product.tile9.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.cardSpacing",
+        "label": "Spacing Inside the Card (round the photo and the words)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -11372,6 +11424,194 @@
         "label": "Price Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "product.tile9.favoriteSavedIcon",
+        "label": "Favorite Icon (a favorite)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.favoriteNotSavedIcon",
+        "label": "Favorite Icon (not a favorite yet)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.favoriteColor",
+        "label": "Favorite Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.favoriteBackgroundColor",
+        "label": "Circle Behind the Favorite Icon",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "product.tile9.viewAll.basic",
+    "label": "View All",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile9.viewAllLabel",
+        "label": "View All Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "product.tile9.viewAll.settings",
+    "label": "View All",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile9.showViewAll",
+        "label": "Show View All",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile9.viewAll.style",
+    "label": "View All",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile9.viewAllColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.viewAllBorderColor",
+        "label": "Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.viewAllBorderWidth",
+        "label": "Border Width",
+        "type": "slider",
+        "min": 0,
+        "max": 2,
+        "help": "0–2",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.viewAllCornerRadius",
+        "label": "Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 20,
+        "help": "0–20",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.viewAllTypography",
+        "label": "Font & Size",
+        "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "product.tile9.badges.basic",
+    "label": "Badges on the Photo",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile9.saleBadgeLabel",
+        "label": "Saving Badge ({amount} = the saving)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "product.tile9.badges.settings",
+    "label": "Badges on the Photo",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile9.showSoldOutBadge",
+        "label": "Show a Sold Out Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.showSaleBadge",
+        "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile9.badges.style",
+    "label": "Badges on the Photo",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile9.soldOutBadgeColor",
+        "label": "Sold Out Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.soldOutBadgeTextColor",
+        "label": "Sold Out Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.saleBadgeColor",
+        "label": "Saving Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.saleBadgeTextColor",
+        "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.badgeTypography",
+        "label": "Badge Font & Size",
+        "type": "typography",
+        "advanced": false
       }
     ]
   },
@@ -11393,7 +11633,7 @@
       },
       {
         "id": "product.tile9.soldOutLabel",
-        "label": "Sold Out Button",
+        "label": "Sold Out Words (button and badge)",
         "type": "text",
         "maxLength": 24,
         "advanced": false
@@ -11414,6 +11654,22 @@
         "label": "Show Add to Cart Button",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "product.tile9.quickAddButton",
+        "label": "Add to Cart Button",
+        "type": "enum",
+        "options": [
+          {
+            "value": "outlined",
+            "label": "Outlined, with the cart icon"
+          },
+          {
+            "value": "filled",
+            "label": "Filled, as wide as the card"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -11430,6 +11686,30 @@
         "id": "product.tile9.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.quickAddColor",
+        "label": "Button Color (outline, or fill)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.quickAddTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.soldOutButtonColor",
+        "label": "Sold Out Button Color (outline, or fill)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile9.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -11455,6 +11735,27 @@
         "label": "Adding to Cart Spinner",
         "type": "text",
         "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "product.tile9.addFavoriteLabel",
+        "label": "Favorite Button (not a favorite yet)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "product.tile9.removeFavoriteLabel",
+        "label": "Favorite Button (already a favorite)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "product.tile9.viewAllAccessibilityLabel",
+        "label": "View All ({viewAllLabel} = its words, {title} = the heading)",
+        "type": "text",
+        "maxLength": 60,
         "advanced": true
       }
     ]
@@ -14162,6 +14463,37 @@
           }
         ],
         "advanced": false
+      },
+      {
+        "id": "search.tile8.showFavorites",
+        "label": "Show Favorite Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.textAlign",
+        "label": "Name and Price Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.maxProducts",
+        "label": "Most Cards Shown",
+        "type": "slider",
+        "min": 1,
+        "max": 10,
+        "help": "1–10",
+        "advanced": false
       }
     ]
   },
@@ -14190,6 +14522,15 @@
         "advanced": false
       },
       {
+        "id": "search.tile8.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 4,
+        "max": 24,
+        "help": "4–24",
+        "advanced": false
+      },
+      {
         "id": "search.tile8.cardRadius",
         "label": "Card Rounded Corners",
         "type": "slider",
@@ -14208,6 +14549,18 @@
         "id": "search.tile8.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.cardSpacing",
+        "label": "Spacing Inside the Card (round the photo and the words)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -14260,6 +14613,194 @@
         "label": "Price Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "search.tile8.favoriteSavedIcon",
+        "label": "Favorite Icon (a favorite)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.favoriteNotSavedIcon",
+        "label": "Favorite Icon (not a favorite yet)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.favoriteColor",
+        "label": "Favorite Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.favoriteBackgroundColor",
+        "label": "Circle Behind the Favorite Icon",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "search.tile8.viewAll.basic",
+    "label": "View All",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile8.viewAllLabel",
+        "label": "View All Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "search.tile8.viewAll.settings",
+    "label": "View All",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile8.showViewAll",
+        "label": "Show View All",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "search.tile8.viewAll.style",
+    "label": "View All",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile8.viewAllColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.viewAllBorderColor",
+        "label": "Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.viewAllBorderWidth",
+        "label": "Border Width",
+        "type": "slider",
+        "min": 0,
+        "max": 2,
+        "help": "0–2",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.viewAllCornerRadius",
+        "label": "Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 20,
+        "help": "0–20",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.viewAllTypography",
+        "label": "Font & Size",
+        "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "search.tile8.badges.basic",
+    "label": "Badges on the Photo",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile8.saleBadgeLabel",
+        "label": "Saving Badge ({amount} = the saving)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "search.tile8.badges.settings",
+    "label": "Badges on the Photo",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile8.showSoldOutBadge",
+        "label": "Show a Sold Out Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.showSaleBadge",
+        "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "search.tile8.badges.style",
+    "label": "Badges on the Photo",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile8.soldOutBadgeColor",
+        "label": "Sold Out Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.soldOutBadgeTextColor",
+        "label": "Sold Out Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.saleBadgeColor",
+        "label": "Saving Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.saleBadgeTextColor",
+        "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.badgeTypography",
+        "label": "Badge Font & Size",
+        "type": "typography",
+        "advanced": false
       }
     ]
   },
@@ -14281,7 +14822,7 @@
       },
       {
         "id": "search.tile8.soldOutLabel",
-        "label": "Sold Out Button",
+        "label": "Sold Out Words (button and badge)",
         "type": "text",
         "maxLength": 24,
         "advanced": false
@@ -14302,6 +14843,22 @@
         "label": "Show Add to Cart Button",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "search.tile8.quickAddButton",
+        "label": "Add to Cart Button",
+        "type": "enum",
+        "options": [
+          {
+            "value": "outlined",
+            "label": "Outlined, with the cart icon"
+          },
+          {
+            "value": "filled",
+            "label": "Filled, as wide as the card"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -14318,6 +14875,30 @@
         "id": "search.tile8.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.quickAddColor",
+        "label": "Button Color (outline, or fill)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.quickAddTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.soldOutButtonColor",
+        "label": "Sold Out Button Color (outline, or fill)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -14343,6 +14924,27 @@
         "label": "Adding to Cart Spinner",
         "type": "text",
         "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "search.tile8.addFavoriteLabel",
+        "label": "Favorite Button (not a favorite yet)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "search.tile8.removeFavoriteLabel",
+        "label": "Favorite Button (already a favorite)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "search.tile8.viewAllAccessibilityLabel",
+        "label": "View All ({viewAllLabel} = its words, {title} = the heading)",
+        "type": "text",
+        "maxLength": 60,
         "advanced": true
       }
     ]
@@ -28898,6 +29500,13 @@
         "advanced": false
       },
       {
+        "id": "liveHub.tile3.liveAuctionLabel",
+        "label": "Live Pill Text on Auction Shows (empty: as above)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile3.auctionLabel",
         "label": "Auction Pill Text",
         "type": "text",
@@ -28921,6 +29530,41 @@
       {
         "id": "liveHub.tile3.productsLabel",
         "label": "Products Pill ({count} = how many)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.summaryFromLabel",
+        "label": "Summary, Before the Lowest Price",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.summaryBidsFromLabel",
+        "label": "Summary, Before the Lowest Opening Bid (auction shows)",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.summaryNudge",
+        "label": "Summary, Last Words (empty: none)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.summarySeparator",
+        "label": "Summary, Between Its Parts",
+        "type": "text",
+        "maxLength": 8,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.buttonLabel",
+        "label": "Button Text",
         "type": "text",
         "maxLength": 24,
         "advanced": false
@@ -28959,6 +29603,33 @@
         "label": "Show Auction Pill (auction shows)",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.showSummary",
+        "label": "Show a Summary Under the Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.showButton",
+        "label": "Show a Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.showProductPhotos",
+        "label": "Show Product Photos",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.maxProductPhotos",
+        "label": "Product Photos (then +N)",
+        "type": "slider",
+        "min": 1,
+        "max": 5,
+        "help": "1–5",
+        "advanced": false
       }
     ]
   },
@@ -28996,12 +29667,39 @@
         "advanced": false
       },
       {
+        "id": "liveHub.tile3.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.productPhotoRingColor",
+        "label": "Ring Round the Product Photos",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile3.cardRadius",
         "label": "Card Rounded Corners",
         "type": "slider",
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.cardAspectRatio",
+        "label": "Card Shape (width over height)",
+        "type": "slider",
+        "min": 0.6,
+        "max": 1.6,
+        "help": "0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide",
         "advanced": false
       },
       {
@@ -35779,6 +36477,37 @@
           }
         ],
         "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.showFavorites",
+        "label": "Show Favorite Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.textAlign",
+        "label": "Name and Price Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.maxProducts",
+        "label": "Most Cards Shown",
+        "type": "slider",
+        "min": 1,
+        "max": 10,
+        "help": "1–10",
+        "advanced": false
       }
     ]
   },
@@ -35807,6 +36536,15 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile9.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 4,
+        "max": 24,
+        "help": "4–24",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile9.cardRadius",
         "label": "Card Rounded Corners",
         "type": "slider",
@@ -35825,6 +36563,18 @@
         "id": "variantSelector.tile9.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.cardSpacing",
+        "label": "Spacing Inside the Card (round the photo and the words)",
+        "type": "spacing",
         "advanced": false
       },
       {
@@ -35877,6 +36627,194 @@
         "label": "Price Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.favoriteSavedIcon",
+        "label": "Favorite Icon (a favorite)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.favoriteNotSavedIcon",
+        "label": "Favorite Icon (not a favorite yet)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.favoriteColor",
+        "label": "Favorite Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.favoriteBackgroundColor",
+        "label": "Circle Behind the Favorite Icon",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "variantSelector.tile9.viewAll.basic",
+    "label": "View All",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile9.viewAllLabel",
+        "label": "View All Button",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile9.viewAll.settings",
+    "label": "View All",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile9.showViewAll",
+        "label": "Show View All",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile9.viewAll.style",
+    "label": "View All",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile9.viewAllColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.viewAllBorderColor",
+        "label": "Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.viewAllBorderWidth",
+        "label": "Border Width",
+        "type": "slider",
+        "min": 0,
+        "max": 2,
+        "help": "0–2",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.viewAllCornerRadius",
+        "label": "Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 20,
+        "help": "0–20",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.viewAllTypography",
+        "label": "Font & Size",
+        "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "variantSelector.tile9.badges.basic",
+    "label": "Badges on the Photo",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile9.saleBadgeLabel",
+        "label": "Saving Badge ({amount} = the saving)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile9.badges.settings",
+    "label": "Badges on the Photo",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile9.showSoldOutBadge",
+        "label": "Show a Sold Out Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.showSaleBadge",
+        "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile9.badges.style",
+    "label": "Badges on the Photo",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile9.soldOutBadgeColor",
+        "label": "Sold Out Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.soldOutBadgeTextColor",
+        "label": "Sold Out Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.saleBadgeColor",
+        "label": "Saving Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.saleBadgeTextColor",
+        "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.badgeTypography",
+        "label": "Badge Font & Size",
+        "type": "typography",
+        "advanced": false
       }
     ]
   },
@@ -35898,7 +36836,7 @@
       },
       {
         "id": "variantSelector.tile9.soldOutLabel",
-        "label": "Sold Out Button",
+        "label": "Sold Out Words (button and badge)",
         "type": "text",
         "maxLength": 24,
         "advanced": false
@@ -35919,6 +36857,22 @@
         "label": "Show Add to Cart Button",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.quickAddButton",
+        "label": "Add to Cart Button",
+        "type": "enum",
+        "options": [
+          {
+            "value": "outlined",
+            "label": "Outlined, with the cart icon"
+          },
+          {
+            "value": "filled",
+            "label": "Filled, as wide as the card"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -35935,6 +36889,30 @@
         "id": "variantSelector.tile9.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.quickAddColor",
+        "label": "Button Color (outline, or fill)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.quickAddTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.soldOutButtonColor",
+        "label": "Sold Out Button Color (outline, or fill)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile9.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -35960,6 +36938,27 @@
         "label": "Adding to Cart Spinner",
         "type": "text",
         "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "variantSelector.tile9.addFavoriteLabel",
+        "label": "Favorite Button (not a favorite yet)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "variantSelector.tile9.removeFavoriteLabel",
+        "label": "Favorite Button (already a favorite)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "variantSelector.tile9.viewAllAccessibilityLabel",
+        "label": "View All ({viewAllLabel} = its words, {title} = the heading)",
+        "type": "text",
+        "maxLength": 60,
         "advanced": true
       }
     ]
