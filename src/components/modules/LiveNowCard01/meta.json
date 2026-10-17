@@ -38,6 +38,12 @@
           "maxLength": 40
         },
         {
+          "prop": "titleTemplate",
+          "label": "Show Title as Drawn ({title} = the show's title)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
           "prop": "oneProductLabel",
           "label": "Products Pill, 1 Product",
           "type": "text",
@@ -78,9 +84,38 @@
           "label": "Button Text",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "watchLabel",
+          "label": "Watch Pill Text (banner, on the picture; empty: none)",
+          "type": "text",
+          "maxLength": 24
         }
       ],
       "settings": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Overlay (the words over the picture)"
+            },
+            {
+              "value": "banner",
+              "label": "Banner (the title above a picture of a set height, one tag on it)"
+            }
+          ]
+        },
+        {
+          "prop": "posterHeight",
+          "label": "Picture Height (banner)",
+          "type": "slider",
+          "min": 160,
+          "max": 320,
+          "help": "160–320"
+        },
         {
           "prop": "showViewerCount",
           "label": "Show Viewer Count (when known)",
@@ -128,7 +163,7 @@
       "style": [
         {
           "prop": "liveColor",
-          "label": "Live Pill Color",
+          "label": "Live Pill Color (the banner's tag too)",
           "type": "color"
         },
         {
@@ -137,8 +172,31 @@
           "type": "color"
         },
         {
+          "prop": "pillRadius",
+          "label": "Pill Rounded Corners (unset: fully round)",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "watchPillColor",
+          "label": "Watch Pill Color (banner)",
+          "type": "color"
+        },
+        {
+          "prop": "watchIcon",
+          "label": "Watch Pill Icon (banner)",
+          "type": "icon"
+        },
+        {
           "prop": "posterTextColor",
           "label": "Words & Icons on the Poster",
+          "type": "color"
+        },
+        {
+          "prop": "titleColor",
+          "label": "Show Title Color (banner, above the picture)",
           "type": "color"
         },
         {

@@ -2,11 +2,13 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LiveVideoTarget, type LiveStream, type LiveStreamProduct } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useReducer, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
 
 export interface LiveNowCard01Props {
   llPath?: string;
@@ -35,6 +37,14 @@ export interface LiveNowCard01Props {
    */
   videoActive?: boolean;
 
+  /**
+   * `overlay` (the default): the words over the poster, the card's shape set by `cardAspectRatio`.
+   * `banner`: the title above a poster of a set height (`posterHeight`), which holds one tag at its top
+   * left and, when `watchLabel` has words, a pill in its middle.
+   */
+  layout?: TEnum<"overlay" | "banner">;
+  /** The title as drawn. `{title}` becomes the show's title ("Now Live: {title}"). Default: the title alone. */
+  titleTemplate?: TText;
   /** The pill that says the show is on air. */
   liveLabel?: TText;
   /** The same pill on an auction show. Empty: `liveLabel`. */
@@ -57,6 +67,10 @@ export interface LiveNowCard01Props {
   summarySeparator?: TText;
   /** The button's words. */
   buttonLabel?: TText;
+  /** The banner's pill in the middle of the poster ("Watch Now"). Empty: no pill. */
+  watchLabel?: TText;
+  /** An Ionicons name: the icon before the watch pill's words. None, or one Ionicons doesn't have: `expand-outline`. */
+  watchIcon?: TText;
   /** When the show started, under a minute ago. The minute, hour and day words work the same way. */
   justNowLabel?: TText;
   oneMinuteAgoLabel?: TText;
@@ -93,15 +107,23 @@ export interface LiveNowCard01Props {
   /** How many photos, 1–5 (default 3). */
   maxProductPhotos?: TNumber;
 
-  /** The card's width over its height, 0.6–1.6 (default 1.28, wider than tall). */
+  /** The card's width over its height, 0.6–1.6 (default 1.28, wider than tall). Not the banner's. */
   cardAspectRatio?: TNumber;
+  /** The banner's poster height, 160–320 (default 240). */
+  posterHeight?: TNumber;
   /** The LIVE pill. Default: the theme's ink ("colors.text"). */
   liveColor?: TColor;
   /** The other pills. Default: the theme's wash for controls over video ("colors.scrim"). */
   pillColor?: TColor;
   /** The words and icons on the poster. */
   posterTextColor?: TColor;
+  /** The banner's title, above the poster. Default: the theme's ink ("colors.text"). */
+  titleColor?: TColor;
   titleTypography?: TTypography;
+  /** The pills' corners, 0–16 (the banner's tag too). None: fully round. */
+  pillRadius?: TNumber;
+  /** The banner's watch pill. Default: the theme's wash for controls over video ("colors.scrim"). */
+  watchPillColor?: TColor;
   /** Default: the theme's page colour ("colors.background"). */
   buttonColor?: TColor;
   /** Default: the brand colour ("colors.primary"). */
@@ -115,6 +137,7 @@ export interface LiveNowCard01Props {
 }
 
 const DEFAULTS = {
+  titleTemplate: "{title}",
   liveLabel: "LIVE",
   auctionLabel: "AUCTION",
   titleFallback: "Live now",
@@ -124,6 +147,7 @@ const DEFAULTS = {
   summaryBidsFromLabel: "bids from",
   summarySeparator: "  •  ",
   buttonLabel: "Watch Now",
+  watchIcon: "expand-outline" as IconName,
   justNowLabel: "just now",
   oneMinuteAgoLabel: "1 minute ago",
   minutesAgoLabel: "{count} minutes ago",
@@ -139,6 +163,10 @@ const DEFAULTS = {
 
 /** The card's width over its height by default, wider than tall: the host in their room. */
 const CARD_SHAPE = 1.28;
+/** The banner's poster height by default. */
+const POSTER_HEIGHT = 240;
+/** A radius past any pill's height: fully round. */
+const ROUND = 999;
 const MINUTE_MS = 60_000;
 /** Darkens the bottom of the poster, so the title and time read on any photo. */
 const SCRIM = ["transparent", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.85)"] as const;
@@ -169,6 +197,10 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
+
+/** An Ionicons name the app can draw (its own name, not one every object has, like "constructor"), else the default. */
+const iconOr = (name: unknown, fallback: IconName): IconName =>
+  typeof name === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, name) ? (name as IconName) : fallback;
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
@@ -220,10 +252,10 @@ function shortCount(count: number, suffixes: Pick<typeof DEFAULTS, "thousandsSuf
 }
 
 /** A pill on the poster: an icon and a few words. */
-function Pill({ icon, label, fill, ink }: { icon: ReactNode; label: string; fill: string; ink: string }) {
+function Pill({ icon, label, fill, ink, corners }: { icon: ReactNode; label: string; fill: string; ink: string; corners: number }) {
   const { text, fontScaling } = useTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: fill }]}>
+    <View style={[styles.pill, { backgroundColor: fill, borderRadius: corners }]}>
       {icon}
       <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 13, weight: "600" })]}>
         {label}
@@ -242,7 +274,13 @@ function Pill({ icon, label, fill, ink }: { icon: ReactNode; label: string; fill
  * `LiveStream` as it is, with the session's viewer count beside it (2026-10-13, "Way 1").
  *
  * Each off by default: a summary under the title, and at the foot a button and the products' photos.
- * The button is part of the card, so the card stays one button.
+ * The button is part of the card, so the card stays one button. A template for the title, and square pills.
+ *
+ * **The banner** (`layout`, off by default): the title (with the summary and the time) above the
+ * poster, which is `posterHeight` tall; on it one tag at the top left, the auction words on an auction
+ * show (`liveAuctionLabel`, else `auctionLabel`) and `liveLabel` on any other, and a watch pill in the
+ * middle when `watchLabel` has words. The viewer count, the products pill, the button and the product
+ * photos are the overlay's, and the card's shape is the poster's height. The whole banner is one button.
  */
 export default function LiveNowCard01({
   live = null,
@@ -250,6 +288,8 @@ export default function LiveNowCard01({
   viewerCount = null,
   onPress,
   videoActive = false,
+  layout = "overlay",
+  titleTemplate,
   liveLabel,
   liveAuctionLabel,
   auctionLabel,
@@ -261,6 +301,8 @@ export default function LiveNowCard01({
   summaryNudge,
   summarySeparator,
   buttonLabel,
+  watchLabel,
+  watchIcon,
   justNowLabel,
   oneMinuteAgoLabel,
   minutesAgoLabel,
@@ -281,10 +323,14 @@ export default function LiveNowCard01({
   showProductPhotos = false,
   maxProductPhotos = 3,
   cardAspectRatio = CARD_SHAPE,
+  posterHeight = POSTER_HEIGHT,
   liveColor = "colors.text",
   pillColor = "colors.scrim",
   posterTextColor = "#FFFFFF",
+  titleColor = "colors.text",
   titleTypography,
+  pillRadius,
+  watchPillColor = "colors.scrim",
   buttonColor = "colors.background",
   buttonTextColor = "colors.primary",
   productPhotoRingColor = "colors.primary",
@@ -307,7 +353,9 @@ export default function LiveNowCard01({
   if (!live || typeof live !== "object") return null;
 
   const ink = getThemeValue(posterTextColor);
-  const title = textOr(live.title, textOr(titleFallback, DEFAULTS.titleFallback));
+  const showTitle = textOr(live.title, textOr(titleFallback, DEFAULTS.titleFallback));
+  // The title as drawn; a screen reader hears the show's own title in the card's name.
+  const title = textOr(titleTemplate, DEFAULTS.titleTemplate).split("{title}").join(showTitle);
   const time = showTime !== false
     ? timeAgo(live.startedAtMs, Date.now(), {
         justNowLabel: textOr(justNowLabel, DEFAULTS.justNowLabel),
@@ -333,6 +381,8 @@ export default function LiveNowCard01({
   const auctionWords = showAuction !== false && isAuctionShow ? textOr(auctionLabel, DEFAULTS.auctionLabel) : "";
   const liveWords = (isAuctionShow && textOr(liveAuctionLabel, "")) || textOr(liveLabel, DEFAULTS.liveLabel);
   const pillFill = getThemeValue(pillColor);
+  // Unset, empty or not a number: fully round, as the pills have always been.
+  const pillCorners = pillRadius == null || String(pillRadius).trim() === "" ? ROUND : clamp(pillRadius, 0, 16, ROUND);
 
   // The summary's parts: how many products, where their prices start and the PM's nudge, each left out
   // when there is none.
@@ -366,10 +416,89 @@ export default function LiveNowCard01({
   const ringColor = getThemeValue(productPhotoRingColor);
   const hasMoreAtTheFoot = summary !== "" || buttonWords !== "" || photographedProducts.length > 0;
 
+  const cardName = textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel).split("{title}").join(showTitle);
+  const cardCorners = clamp(cardRadius, 0, 24, 16);
+  // The show, over its poster: the first frame paints over it. Muted, as a card is a picture nobody asked
+  // to hear, without changing the shopper's own sound setting. Not touchable, or the native video view
+  // keeps the tap meant for the card.
+  const posterAndShow = (
+    <>
+      {typeof live.thumbnailUrl === "string" && live.thumbnailUrl ? (
+        <Image source={{ uri: live.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      ) : null}
+      {videoActive === true && Platform.OS !== "web" ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <LiveVideoTarget active muted style={styles.video} />
+        </View>
+      ) : null}
+    </>
+  );
+
+  if (layout === "banner") {
+    // One tag: the auction words on an auction show, LIVE on any other.
+    const tagWords = isAuctionShow ? textOr(liveAuctionLabel, "") || textOr(auctionLabel, DEFAULTS.auctionLabel) : textOr(liveLabel, DEFAULTS.liveLabel);
+    const watchWords = textOr(watchLabel, "");
+    const titleInk = getThemeValue(titleColor);
+    // The card's name: the title, then what else the banner says, each once.
+    const bannerName = [cardName, isAuctionShow ? tagWords : "", time, ...summaryParts]
+      .filter((part, place, parts) => part && parts.indexOf(part) === place)
+      .join(", ");
+    return (
+      <View style={spacingStyle(spacing, SPACING)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={bannerName} onPress={onPress} style={({ pressed }) => pressed && styles.pressed}>
+          {/* The words above the poster, on the page. */}
+          <View style={styles.bannerWords}>
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={2}
+              style={[{ color: titleInk }, text("heading", { size: 17, weight: "600", lineHeight: 22 }, titleTypography)]}
+            >
+              {title}
+            </Text>
+            {summary ? (
+              <Text allowFontScaling={fontScaling} numberOfLines={2} style={[styles.summary, { color: titleInk }, text("body", { size: 13 })]}>
+                {summary}
+              </Text>
+            ) : null}
+            {time ? (
+              <Text allowFontScaling={fontScaling} style={[styles.time, { color: titleInk }, text("caption", { size: 12 })]}>
+                {time}
+              </Text>
+            ) : null}
+          </View>
+          <View
+            style={[
+              styles.poster,
+              { height: clamp(posterHeight, 160, 320, POSTER_HEIGHT), borderRadius: cardCorners, backgroundColor: getThemeValue("colors.surface") },
+            ]}
+          >
+            {posterAndShow}
+            <View style={[styles.tag, { backgroundColor: getThemeValue(liveColor), borderRadius: pillCorners }]}>
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: ink }, text("body", { size: 12, lineHeight: 18 })]}>
+                {tagWords}
+              </Text>
+            </View>
+            {watchWords ? (
+              // Part of the banner's button, so a tap on it opens the show as the banner does.
+              <View pointerEvents="none" style={styles.middle}>
+                <View style={[styles.watchPill, { backgroundColor: getThemeValue(watchPillColor) }]}>
+                  <Ionicons name={iconOr(watchIcon, DEFAULTS.watchIcon)} size={20} color={ink} />
+                  <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: ink }, text("body", { size: 14, lineHeight: 21 })]}>
+                    {watchWords}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
+          </View>
+        </Pressable>
+      </View>
+    );
+  }
+
   // One name for the whole card, which is one button: its title, then what else it shows, each once
   // (the summary's product count is the products pill's words).
   const accessibilityLabel = [
-    textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel).split("{title}").join(title),
+    cardName,
     viewers === null ? "" : withCount(textOr(watchingLabel, DEFAULTS.watchingLabel), viewers),
     auctionWords,
     productsWords,
@@ -389,23 +518,13 @@ export default function LiveNowCard01({
           styles.card,
           {
             aspectRatio: clamp(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
-            borderRadius: clamp(cardRadius, 0, 24, 16),
+            borderRadius: cardCorners,
             backgroundColor: getThemeValue("colors.surface"),
           },
           pressed && styles.pressed,
         ]}
       >
-        {typeof live.thumbnailUrl === "string" && live.thumbnailUrl ? (
-          <Image source={{ uri: live.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} />
-        ) : null}
-        {/* The show, over its poster: the first frame paints over it. Muted, as a card is a picture nobody
-            asked to hear, without changing the shopper's own sound setting. Not touchable, or the native
-            video view keeps the tap meant for the card. */}
-        {videoActive === true && Platform.OS !== "web" ? (
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-            <LiveVideoTarget active muted style={styles.video} />
-          </View>
-        ) : null}
+        {posterAndShow}
         {/* Taller under a summary, a button or photos, so the title above them still reads. */}
         <LinearGradient colors={SCRIM} locations={SCRIM_STOPS} style={[styles.scrim, hasMoreAtTheFoot && styles.tallScrim]} />
         {/* The pills along the top and the words along the bottom: one layer over the whole poster. */}
@@ -416,6 +535,7 @@ export default function LiveNowCard01({
               label={liveWords}
               fill={getThemeValue(liveColor)}
               ink={ink}
+              corners={pillCorners}
             />
             {viewers !== null ? (
               <Pill
@@ -426,10 +546,11 @@ export default function LiveNowCard01({
                 })}
                 fill={pillFill}
                 ink={ink}
+                corners={pillCorners}
               />
             ) : null}
             {auctionWords ? (
-              <Pill icon={<MaterialCommunityIcons name="gavel" size={14} color={ink} />} label={auctionWords} fill={pillFill} ink={ink} />
+              <Pill icon={<MaterialCommunityIcons name="gavel" size={14} color={ink} />} label={auctionWords} fill={pillFill} ink={ink} corners={pillCorners} />
             ) : null}
           </View>
           {/* The words, then the button and the photos: one block along the bottom. */}
@@ -460,6 +581,7 @@ export default function LiveNowCard01({
                   label={productsWords}
                   fill={pillFill}
                   ink={ink}
+                  corners={pillCorners}
                 />
               ) : null}
             </View>
@@ -520,7 +642,8 @@ const styles = StyleSheet.create({
   // Fills the card, so the pills sit at the top and the words at the bottom.
   overlay: { ...StyleSheet.absoluteFillObject, padding: 12, justifyContent: "space-between" },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  // Its corners are `pillRadius` (fully round by default).
+  pill: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 5 },
   footer: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   // Takes the room left beside the products pill, so a long title wraps rather than pushing it off.
   words: { flex: 1 },
@@ -535,4 +658,11 @@ const styles = StyleSheet.create({
   // Each circle after the first overlaps the one before it.
   overlapping: { marginLeft: -10 },
   centred: { alignItems: "center", justifyContent: "center" },
+  // The banner: its words, 8 above the poster; the poster, its tag 10 in from the top left, and the
+  // watch pill in its middle.
+  bannerWords: { marginBottom: 8 },
+  poster: { width: "100%", overflow: "hidden" },
+  tag: { position: "absolute", top: 10, left: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  middle: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  watchPill: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: ROUND },
 });

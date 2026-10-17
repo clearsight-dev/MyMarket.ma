@@ -342,3 +342,103 @@ describe("LiveNowCard01, a summary, a button and product photos", () => {
     expect(screen.queryByText("Watch Now")).not.toBeOnTheScreen();
   });
 });
+
+describe("LiveNowCard01, a title template, square pills and the banner", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  /** The banner's poster: the box the show's picture fills. */
+  const poster = () => allOfType("Image")[0].parent as HostElement;
+
+  test("off by default: the overlay, the show's title alone, round pills and no watch pill", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    expect(screen.getByText("Fall Boutique Haul")).toBeOnTheScreen();
+    expect(pillOf("LIVE")).toHaveStyle({ borderRadius: 999 });
+    expect(pillOf("1.2k")).toHaveStyle({ borderRadius: 999 });
+    expect(card()).toHaveStyle({ aspectRatio: 1.28 });
+    expect(screen.queryByTestId("icon:expand-outline")).not.toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", FULL_CARD);
+  });
+
+  test("the overlay draws the PM's title template and square pills; a screen reader hears the show's own title", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.titledSquarePills} />);
+    expect(screen.getByText("Now Live: Fall Boutique Haul")).toBeOnTheScreen();
+    for (const words of ["LIVE", "1.2k", "AUCTION", "8 Products"]) expect(pillOf(words)).toHaveStyle({ borderRadius: 4 });
+    expect(card()).toHaveProp("accessibilityLabel", FULL_CARD);
+  });
+
+  test("the banner: the title above a 240 poster, one LIVE tag at its top left, the watch pill in its middle, one button", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveNowCard01 {...fixtures.banner} onPress={onPress} />);
+    const title = screen.getByText("Now Live:Sunday Restock");
+    expect(title).toHaveStyle({ color: THEME.colors.text.light });
+    // The words first, then the poster, in the one button.
+    const words = title.parent as HostElement;
+    expect(words).toHaveStyle({ marginBottom: 8 });
+    expect(words.parent?.children.indexOf(words)).toBe(0);
+    expect(words.parent?.children.indexOf(poster())).toBe(1);
+    expect(poster()).toHaveStyle({ height: 240, borderRadius: 12, overflow: "hidden" });
+    expect(allOfType("Image")[0]).toHaveProp("source", { uri: "https://cdn.example.com/live/restock.jpg" });
+    // One tag, and none of the overlay's other pills.
+    expect(pillOf("LIVE")).toHaveStyle({ position: "absolute", top: 10, left: 10, borderRadius: 6, backgroundColor: "#fb4f4f" });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: "#FFFFFF", fontSize: 12 });
+    expect(pillOf("LIVE").parent).toBe(poster());
+    for (const words of ["1.2k", "1 Product", "AUCTION"]) expect(screen.queryByText(words)).not.toBeOnTheScreen();
+    const watch = pillOf("Watch Now");
+    expect(watch).toHaveStyle({ backgroundColor: "#00000080", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 });
+    expect(screen.getByTestId("icon:expand-outline")).toHaveProp("size", 20);
+    expect(watch.parent).toHaveStyle({ alignItems: "center", justifyContent: "center" });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Sunday Restock, 1 hour ago");
+    await user.press(screen.getByText("Watch Now"));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  test("the banner's tag on an auction show says the auction words, the PM's own LIVE words first", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.bannerAuction} />);
+    expect(screen.getByText("AUCTION")).toBeOnTheScreen();
+    expect(screen.queryByText("LIVE")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:gavel")).not.toBeOnTheScreen();
+    expect(card()).toHaveProp("accessibilityLabel", "Live now: Fall Boutique Haul, AUCTION, 12 minutes ago");
+    await renderTile(<LiveNowCard01 {...fixtures.bannerAuctionOwnWords} />);
+    expect(screen.getByText("LIVE AUCTION")).toBeOnTheScreen();
+    expect(screen.queryByText("BIDDING")).not.toBeOnTheScreen();
+  });
+
+  test("the banner keeps the summary and the time above the poster; the button and the product photos are the overlay's", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.bannerWithTheFoot} />);
+    const summary = screen.getByText("8 Products  •  bids from $10.00  •  Tap to bid");
+    expect(summary.parent).toBe(screen.getByText("Fall Boutique Haul").parent);
+    expect(summary).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByText("12 minutes ago")).toBeOnTheScreen();
+    expect(screen.queryByText("Watch Now")).not.toBeOnTheScreen();
+    // The poster is the one picture.
+    expect(allOfType("Image")).toHaveLength(1);
+  });
+
+  test("the banner's height, icon and title colour from the Live Layer; the show plays over its poster; no words, no pill", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.bannerRestyled} />);
+    expect(poster()).toHaveStyle({ height: 300 });
+    expect(screen.getByTestId("icon:play")).toBeOnTheScreen();
+    expect(screen.getByText("Join")).toBeOnTheScreen();
+    expect(screen.getByText("Sunday Restock")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByTestId("live-video")).toHaveProp("muted", true);
+    await renderTile(<LiveNowCard01 {...fixtures.bannerNoWatchPill} />);
+    expect(screen.queryByTestId("icon:expand-outline")).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish still renders: an unknown layout is the overlay, corners round or kept to 16, a height of 240 or at most 320", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.badLayoutValues} />);
+    expect(card()).toHaveStyle({ aspectRatio: 1.28 });
+    expect(pillOf("LIVE")).toHaveStyle({ borderRadius: 999 });
+    await renderTile(<LiveNowCard01 {...fixtures.badBannerValues} />);
+    expect(poster()).toHaveStyle({ height: 240 });
+    expect(pillOf("LIVE")).toHaveStyle({ borderRadius: 16 });
+    expect(screen.getByTestId("icon:expand-outline")).toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.bannerTooTall} />);
+    expect(poster()).toHaveStyle({ height: 320 });
+  });
+});

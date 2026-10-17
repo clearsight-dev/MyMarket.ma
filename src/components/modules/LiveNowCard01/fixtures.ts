@@ -185,6 +185,56 @@ export const fixtures = {
   restockLiveWords: { live: restockShow, liveAuctionLabel: "LIVE AUCTION" },
   tallCard: { live: auctionShow, cardAspectRatio: 0.8 },
   cardShapeOutOfRange: { live: auctionShow, cardAspectRatio: 3 },
+  // The overlay with the PM's title template and square pills.
+  titledSquarePills: { live: auctionShow, viewerCount: 1240, titleTemplate: "Now Live: {title}", pillRadius: 4 },
+
+  // The banner on an ordinary show: the title above the poster, one LIVE tag, a watch pill in the middle.
+  banner: {
+    live: restockShow,
+    viewerCount: 1240,
+    layout: "banner",
+    titleTemplate: "Now Live:{title}",
+    watchLabel: "Watch Now",
+    watchPillColor: "#00000080",
+    liveColor: "#fb4f4f",
+    pillRadius: 6,
+    cardRadius: 12,
+  },
+  // The banner on an auction show: the tag says the auction words, the PM's own when there are some.
+  bannerAuction: { live: auctionShow, viewerCount: 1240, layout: "banner" },
+  bannerAuctionOwnWords: { live: auctionShow, layout: "banner", liveAuctionLabel: "LIVE AUCTION", auctionLabel: "BIDDING" },
+  // The banner with the overlay's foot turned on: the summary goes above the poster; the button and photos don't show.
+  bannerWithTheFoot: {
+    live: auctionShowWithPhotos,
+    viewerCount: 1240,
+    layout: "banner",
+    showSummary: true,
+    summaryNudge: "Tap to bid",
+    showButton: true,
+    showProductPhotos: true,
+  },
+  // A taller poster, the PM's icon and title colour, no watch words: no pill; and the show playing over it.
+  bannerRestyled: {
+    live: restockShow,
+    layout: "banner",
+    posterHeight: 300,
+    watchLabel: "Join",
+    watchIcon: "play",
+    titleColor: "colors.primary",
+    videoActive: true,
+  },
+  bannerNoWatchPill: { live: restockShow, layout: "banner", watchLabel: "  " },
+  // What a bad publish could send for these: an unknown layout, words where numbers go, an icon Ionicons doesn't have.
+  badLayoutValues: { live: auctionShow, viewerCount: 1240, layout: "grid" as "overlay", pillRadius: "round" as unknown as number },
+  badBannerValues: {
+    live: restockShow,
+    layout: "banner",
+    posterHeight: "tall" as unknown as number,
+    watchLabel: "Watch Now",
+    watchIcon: "constructor",
+    pillRadius: 99,
+  },
+  bannerTooTall: { live: restockShow, layout: "banner", posterHeight: 999 },
   // What a bad publish could send for the foot and the shape: words where numbers and switches go.
   badFootValues: {
     live: auctionShowWithPhotos,
