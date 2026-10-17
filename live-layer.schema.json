@@ -1146,6 +1146,38 @@
         "advanced": false
       },
       {
+        "id": "homeLayout.tile3.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "card",
+            "label": "Card (camera, title, message, close button)"
+          },
+          {
+            "value": "strip",
+            "label": "Strip (full width, title only)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile3.textAlign",
+        "label": "Text Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "homeLayout.tile3.dismissible",
         "label": "Let Shoppers Dismiss It",
         "type": "boolean",
@@ -1223,6 +1255,12 @@
         "min": 0,
         "max": 20,
         "help": "0–20",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile3.spacing",
+        "label": "Spacing",
+        "type": "spacing",
         "advanced": false
       }
     ]
@@ -1642,6 +1680,21 @@
         "id": "home.tile1.cardTitleTypography",
         "label": "Show Title Font & Size",
         "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "home.tile1.timeColor",
+        "label": "Date & Time Color (words under the photo)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile1.playButtonSize",
+        "label": "Play Button Size (words under the photo)",
+        "type": "slider",
+        "min": 36,
+        "max": 64,
+        "help": "36–64",
         "advanced": false
       },
       {

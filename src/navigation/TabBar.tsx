@@ -37,7 +37,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     <SafeAreaView
       edges={["bottom"]}
       style={{
-        backgroundColor: theme.colors.background,
+        // The raised ground (cards, headers): the page's own colour in this app, white over a grey page in others.
+        backgroundColor: theme.colors.elevated,
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: theme.colors.border,
       }}
