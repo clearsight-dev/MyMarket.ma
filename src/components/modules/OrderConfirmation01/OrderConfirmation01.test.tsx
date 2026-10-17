@@ -1,7 +1,8 @@
-import { describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
-import { drawnByTile, renderTile } from "@/test/renderTile";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import OrderConfirmation01 from "./index";
 
@@ -143,5 +144,107 @@ describe("OrderConfirmation01, a bad publish", () => {
     expect(screen.getByTestId("icon:checkmark-circle")).toHaveProp("size", 120);
     await renderTile(<OrderConfirmation01 {...fixtures.iconTooSmall} />);
     expect(screen.getByTestId("icon:checkmark-circle")).toHaveProp("size", 32);
+  });
+});
+
+/** The confetti: hidden from screen readers, so found among the hidden elements. */
+const confetti = () => screen.queryByTestId("order-confetti", { includeHiddenElements: true });
+
+/** What the column draws, in its order. */
+function drawnInColumn(): (HostElement | string)[] {
+  const drawn = column();
+  if (!drawn || typeof drawn === "string") throw new Error("the column isn't drawn");
+  return drawn.children;
+}
+
+/** The pictures drawn (the illustration's image view). */
+function pictures(): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === "Image") found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+describe("OrderConfirmation01, a celebration", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("a picture in place of the icon and its circle, as wide as the column and half as tall, shown whole", async () => {
+    await renderTile(<OrderConfirmation01 {...fixtures.celebration} />);
+    const [picture] = pictures();
+    expect(picture).toHaveProp("source", { uri: "https://cdn.example.com/order-placed.gif" });
+    expect(picture).toHaveProp("resizeMode", "contain");
+    expect(picture).toHaveStyle({ width: "100%", aspectRatio: 2 });
+    expect(screen.queryByTestId("icon:checkmark-circle")).not.toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: TITLE })).toBeOnTheScreen();
+  });
+
+  test("one burst of confetti over the column, once the phone says it allows motion", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    await renderTile(<OrderConfirmation01 {...fixtures.celebration} />);
+    expect(confetti()?.children).toHaveLength(80);
+    expect(confetti()).toHaveProp("pointerEvents", "none");
+    expect(drawnInColumn().at(-1)).toBe(confetti());
+  });
+
+  test("no confetti with reduce motion on", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderTile(<OrderConfirmation01 {...fixtures.celebration} />);
+    expect(confetti()).toBeNull();
+  });
+
+  test("the button at 80%, with the PM's corners", async () => {
+    await renderTile(<OrderConfirmation01 {...fixtures.celebration} />);
+    expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({ width: "80%", maxWidth: 340, borderRadius: 2, height: 46 });
+  });
+
+  test("View Orders: an underlined link above the button that asks the page to open the orders", async () => {
+    const onViewOrders = jest.fn();
+    const onContinue = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<OrderConfirmation01 {...fixtures.celebration} onViewOrders={onViewOrders} onContinue={onContinue} />);
+    const link = screen.getByRole("link", { name: "View Orders" });
+    expect(screen.getByText("View Orders")).toHaveStyle({ textDecorationLine: "underline", fontSize: 14, color: THEME.colors.text.light });
+    const drawn = drawnInColumn();
+    expect(drawn.indexOf(link)).toBe(drawn.indexOf(screen.getByRole("button", { name: "Continue Shopping" })) - 1);
+    await user.press(link);
+    expect(onViewOrders).toHaveBeenCalledTimes(1);
+    expect(onContinue).not.toHaveBeenCalled();
+    await renderTile(<OrderConfirmation01 {...fixtures.celebrationRelabelled} />);
+    expect(screen.getByText("My orders")).toHaveStyle({ color: THEME.colors.accent.light });
+  });
+
+  test("no View Orders for a guest: the page passes no way to the orders", async () => {
+    await renderTile(<OrderConfirmation01 {...fixtures.viewOrdersForGuest} />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+  });
+
+  test("off by default: the icon in its circle, no confetti, no link, the full-width button with 8 corners", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    await renderTile(<OrderConfirmation01 {...fixtures.signedIn} onViewOrders={() => undefined} />);
+    expect(pictures()).toHaveLength(0);
+    expect(circleAround("checkmark-circle")).toHaveStyle({ width: 134 });
+    expect(confetti()).toBeNull();
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({ width: "100%", borderRadius: 8 });
+  });
+
+  test("a bad publish: a picture that isn't https is the icon, switches that aren't on are off, the corners held at 24", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    await renderTile(<OrderConfirmation01 {...fixtures.badCelebrationValues} />);
+    expect(pictures()).toHaveLength(0);
+    expect(screen.getByTestId("icon:checkmark-circle")).toBeOnTheScreen();
+    expect(confetti()).toBeNull();
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({ width: "100%", borderRadius: 24 });
+  });
+
+  test("a PM who empties the link's words gets View Orders back", async () => {
+    await renderTile(<OrderConfirmation01 {...fixtures.badCelebrationValues} showViewOrders />);
+    expect(screen.getByRole("link", { name: "View Orders" })).toHaveTextContent("View Orders");
   });
 });

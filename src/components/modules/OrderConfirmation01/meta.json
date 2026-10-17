@@ -1,6 +1,6 @@
 {
   "name": "OrderConfirmation01",
-  "description": "The thank-you page after an order: a tick, a thank-you, the order number, where the confirmation went, and Continue Shopping.",
+  "description": "The thank-you page after an order: a tick or a picture, a thank-you, the order number, where the confirmation went, View Orders and Continue Shopping.",
   "categories": [
     "internal"
   ],
@@ -40,6 +40,11 @@
         {
           "prop": "showOrderNumber",
           "label": "Show Order Number",
+          "type": "boolean"
+        },
+        {
+          "prop": "showConfetti",
+          "label": "Show Confetti",
           "type": "boolean"
         }
       ],
@@ -85,6 +90,13 @@
       "label": "Icon",
       "style": [
         {
+          "prop": "illustration",
+          "label": "Picture Instead of the Icon",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon."
+        },
+        {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
@@ -110,13 +122,26 @@
       ]
     },
     "button": {
-      "label": "Continue Shopping Button",
+      "label": "Buttons",
       "basic": [
         {
           "prop": "continueLabel",
           "label": "Button Text",
           "type": "text",
           "maxLength": 30
+        },
+        {
+          "prop": "viewOrdersLabel",
+          "label": "View Orders Link Text",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showViewOrders",
+          "label": "Show View Orders Link (signed-in shoppers)",
+          "type": "boolean"
         }
       ],
       "style": [
@@ -128,6 +153,34 @@
         {
           "prop": "buttonTextColor",
           "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "buttonWidth",
+          "label": "Button Width",
+          "type": "enum",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full width"
+            },
+            {
+              "value": "80%",
+              "label": "80% of the width"
+            }
+          ]
+        },
+        {
+          "prop": "viewOrdersColor",
+          "label": "View Orders Link Color",
           "type": "color"
         }
       ]

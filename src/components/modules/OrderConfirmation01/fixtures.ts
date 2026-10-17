@@ -63,6 +63,37 @@ export const fixtures = {
     continueLabel: [] as unknown as string,
     spacing: { paddingLeft: "wide", paddingRight: -1, paddingTop: "12", marginTop: "lots" } as unknown as TSpacing,
   },
+  // A celebration: a picture in place of the icon, confetti, a square-cornered button at 80%, and a link
+  // to the shopper's orders.
+  celebration: {
+    ...signedIn,
+    illustration: "https://cdn.example.com/order-placed.gif",
+    showConfetti: true,
+    buttonRadius: 2,
+    buttonWidth: "80%",
+    showViewOrders: true,
+    onViewOrders: () => undefined,
+  },
+  celebrationRelabelled: {
+    ...signedIn,
+    showViewOrders: true,
+    onViewOrders: () => undefined,
+    viewOrdersLabel: "My orders",
+    viewOrdersColor: "colors.accent",
+  },
+  // The link on, but a guest: the page passes no way to the orders, so there is no link.
+  viewOrdersForGuest: { ...page, showViewOrders: true },
+  // What a bad publish could send to the new fields: a picture that isn't https, choices and numbers out of range.
+  badCelebrationValues: {
+    ...signedIn,
+    illustration: "http://example.com/plain.gif",
+    showConfetti: "yes" as unknown as boolean,
+    buttonRadius: 99,
+    buttonWidth: "half" as unknown as "full",
+    showViewOrders: "yes" as unknown as boolean,
+    onViewOrders: () => undefined,
+    viewOrdersLabel: "",
+  },
   iconTooBig: { ...signedIn, iconSize: 500 },
   iconTooSmall: { ...signedIn, iconSize: 2 },
 } satisfies Record<string, OrderConfirmation01Props>;
