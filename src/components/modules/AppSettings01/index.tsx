@@ -5,7 +5,7 @@ import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type AppSettingsRow = "notifications" | "accessibility";
+export type AppSettingsRow = "notificationHistory" | "notifications" | "accessibility";
 
 export interface AppSettings01Props {
   llPath?: string;
@@ -15,11 +15,16 @@ export interface AppSettings01Props {
   notificationsOnLabel?: TText;
   notificationsOffLabel?: TText;
 
+  /** The row to the notifications the store has sent, drawn first. */
+  notificationHistoryLabel?: TText;
   notificationsLabel?: TText;
   accessibilityLabel?: TText;
   /** Ionicons names. An unknown name falls back to the default icon. */
+  notificationHistoryIcon?: TText;
   notificationsIcon?: TText;
   accessibilityIcon?: TText;
+  /** Default: off. */
+  showNotificationHistory?: TBoolean;
   showNotifications?: TBoolean;
   showAccessibility?: TBoolean;
   /** The Enabled/Disabled pill on the Notifications row. */
@@ -48,10 +53,12 @@ export interface AppSettings01Props {
 }
 
 const DEFAULTS = {
+  notificationHistoryLabel: "Notification Center",
   notificationsLabel: "Notifications",
   notificationsOnLabel: "Enabled",
   notificationsOffLabel: "Disabled",
   accessibilityLabel: "Accessibility",
+  notificationHistoryIcon: "notifications-outline",
   notificationsIcon: "notifications-outline",
   accessibilityIcon: "options-outline",
 };
@@ -86,17 +93,21 @@ const icon = (name: unknown, fallback: string) =>
   (typeof name === "string" && name in Ionicons.glyphMap ? name : fallback) as IconName;
 
 /**
- * The app's own settings rows: Notifications (with its status) and Accessibility. Either can be hidden,
- * and a row without a label isn't drawn. With neither row drawn, the tile renders nothing.
+ * The app's own settings rows: Notification Center (off by default), Notifications (with its status)
+ * and Accessibility. Each can be hidden, and a row without a label isn't drawn. With no row drawn, the
+ * tile renders nothing.
  */
 export default function AppSettings01({
   notificationsOn,
   notificationsOnLabel,
   notificationsOffLabel,
+  notificationHistoryLabel = DEFAULTS.notificationHistoryLabel,
   notificationsLabel = DEFAULTS.notificationsLabel,
   accessibilityLabel = DEFAULTS.accessibilityLabel,
+  notificationHistoryIcon = DEFAULTS.notificationHistoryIcon,
   notificationsIcon = DEFAULTS.notificationsIcon,
   accessibilityIcon = DEFAULTS.accessibilityIcon,
+  showNotificationHistory = false,
   showNotifications = true,
   showAccessibility = true,
   showNotificationsStatus = true,
@@ -116,9 +127,10 @@ export default function AppSettings01({
 }: AppSettings01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // A row without a label would be a blank row that can still be tapped, read out as just its status.
+  const notificationHistoryRowVisible = showNotificationHistory === true && !!notificationHistoryLabel;
   const notificationsRowVisible = showNotifications && !!notificationsLabel;
   const accessibilityRowVisible = showAccessibility && !!accessibilityLabel;
-  if (!notificationsRowVisible && !accessibilityRowVisible) return null;
+  if (!notificationHistoryRowVisible && !notificationsRowVisible && !accessibilityRowVisible) return null;
   const colors = {
     text: getThemeValue(textColor),
     icon: getThemeValue(iconColor),
@@ -163,6 +175,9 @@ export default function AppSettings01({
 
   return (
     <View>
+      {notificationHistoryRowVisible
+        ? row("notificationHistory", icon(notificationHistoryIcon, DEFAULTS.notificationHistoryIcon), notificationHistoryLabel)
+        : null}
       {notificationsRowVisible
         ? row("notifications", icon(notificationsIcon, DEFAULTS.notificationsIcon), notificationsLabel, showNotificationsStatus ? notificationsStatus : null)
         : null}

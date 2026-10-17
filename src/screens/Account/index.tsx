@@ -32,6 +32,7 @@ import { usePushNotifications } from "@/core/hooks/notifications";
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   orderHistory: "OrderHistory",
   storeCredit: "StoreCredit",
+  notificationHistory: "NotificationHistory",
   notifications: "Notifications",
   accessibility: "Accessibility",
 };

@@ -1,6 +1,6 @@
 {
   "name": "AppSettings01",
-  "description": "The app's own settings rows: Notifications, with its status, and Accessibility.",
+  "description": "The app's own settings rows: Notification Center, Notifications with its status, and Accessibility.",
   "categories": [
     "menu"
   ],
@@ -8,6 +8,32 @@
     "@expo/vector-icons": "^15.0.3"
   },
   "liveLayer": {
+    "notificationHistory": {
+      "label": "Notification Center Row",
+      "basic": [
+        {
+          "prop": "notificationHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showNotificationHistory",
+          "label": "Show Notification Center",
+          "type": "boolean",
+          "help": "A row, drawn first, to the notifications the store has sent."
+        }
+      ],
+      "style": [
+        {
+          "prop": "notificationHistoryIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ]
+    },
     "notifications": {
       "label": "Notifications Row",
       "basic": [

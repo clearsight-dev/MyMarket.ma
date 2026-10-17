@@ -96,6 +96,48 @@ describe("AppSettings01", () => {
     expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
   });
 
+  test("the Notification Center row is off by default, even with its label set", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsOn} />);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.queryByText("Notification Center")).not.toBeOnTheScreen();
+    await renderTile(<AppSettings01 {...fixtures.notificationHistoryLabelWithoutSwitch} />);
+    expect(screen.queryByRole("button", { name: "Inbox" })).not.toBeOnTheScreen();
+  });
+
+  test("turned on, Notification Center comes first with its bell and arrow, and a tap tells the screen", async () => {
+    const onPressRow = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<AppSettings01 {...fixtures.withNotificationHistory} onPressRow={onPressRow} />);
+    expect(screen.getAllByRole("button").map((button) => button.props.accessibilityLabel)).toEqual([
+      "Notification Center",
+      "Notifications, Enabled",
+      "Accessibility",
+    ]);
+    // The bell, as on the Notifications row.
+    expect(screen.getAllByTestId("icon:notifications-outline")).toHaveLength(2);
+    expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(3);
+    await user.press(screen.getByRole("button", { name: "Notification Center" }));
+    expect(onPressRow).toHaveBeenCalledWith("notificationHistory");
+  });
+
+  test("Notification Center takes the PM's words and icon; cleared words take the row out; alone, it still draws", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationHistoryInPmWords} />);
+    expect(screen.getAllByRole("button")[0]).toHaveProp("accessibilityLabel", "Inbox");
+    expect(screen.getByTestId("icon:mail-outline")).toBeOnTheScreen();
+
+    await renderTile(<AppSettings01 {...fixtures.notificationHistoryLabelCleared} />);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+
+    await renderTile(<AppSettings01 {...fixtures.notificationHistoryOnly} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Notification Center" })).toBeOnTheScreen();
+  });
+
+  test("an icon name that doesn't exist draws the bell", async () => {
+    await renderTile(<AppSettings01 {...fixtures.badNotificationHistoryIcon} />);
+    expect(screen.getAllByTestId("icon:notifications-outline")).toHaveLength(2);
+  });
+
   test("by default the rows are divided: a line under each only, no fill, square corners, each with its icon", async () => {
     await renderTile(<AppSettings01 {...fixtures.notificationsOn} />);
     for (const name of ["Notifications, Enabled", "Accessibility"]) {
