@@ -132,6 +132,8 @@ const withInsets = (items: ProductMedia[]) => ({ media: items, ...insets });
 
 /** The page's square gallery at the top of an iPhone 15: the box a tapped photo grows out of. */
 export const pageGalleryBox: MediaFrame = { x: 0, y: 0, width: 390, height: 390 };
+/** The same gallery in portrait, 3:4. */
+export const portraitGalleryBox: MediaFrame = { x: 0, y: 0, width: 390, height: 520 };
 
 /** The grid card's own image, already in memory when the page opens. */
 export const cardImageUrl = `${CDN}/linen-dress-front_660x.jpg`;
@@ -266,4 +268,68 @@ export const fixtures = {
   },
   // ...and numbers past each slider's end.
   zoomBadNumbersOutOfRange: { ...fivePhotosOpeningOnBack, zoomThumbnailSize: 10, maxZoom: 99 },
+
+  // Portrait photos (3:4), and the 4:5 box the card's image sits in while the product's media loads.
+  portraitPhotos: { ...withInsets(photos), aspectRatio: "3:4" },
+  portraitWhileLoading: { media: [], placeholderUrl: cardImageUrl, aspectRatio: "4:5", ...insets },
+  portraitWithNothingYet: { media: [], aspectRatio: "3:4" },
+  // Plain dots: no pill behind them, the ones not on screen in a see-through black.
+  plainDots: { ...withInsets(photos), dotsStyle: "plain", activeDotColor: "colors.text", inactiveDotColor: "#00000066" },
+  // Share and favourite buttons on the photo; the screen passes what they do.
+  shareAndFavorite: { ...withInsets(photos), showShareButton: true, showFavoriteButton: true },
+  // ...in the PM's own look: a pale circle, accent hearts, a smaller button and their own words.
+  shareAndFavoriteOwnLook: {
+    ...withInsets(photos),
+    showShareButton: true,
+    showFavoriteButton: true,
+    actionButtonColor: "#F9F9F9",
+    actionIconColor: "colors.accent",
+    actionButtonSize: 40,
+    favoriteSavedIcon: "heart",
+    favoriteNotSavedIcon: "heart-outline",
+    shareLabel: "Share this product",
+    addFavoriteLabel: "Add to wishlist",
+    removeFavoriteLabel: "Remove from wishlist",
+  },
+  // A badge the page shows on this product: a pill, and the same words over a picture with the PM's icon.
+  badge: { ...withInsets(photos), showBadge: true, badgeVisible: true, badgeLabel: "Early Access" },
+  badgeOnPicture: {
+    ...withInsets(photos),
+    showBadge: true,
+    badgeVisible: true,
+    badgeLabel: "Early Access",
+    badgeImage: "https://cdn.shopify.com/s/files/1/0640/5373/files/early-access-ribbon.png",
+    badgeTextColor: "#F9F9F9",
+    badgeIcon: "lock-closed-outline",
+  },
+  // The badge is on, but the page doesn't mark this product.
+  badgeNotForThisProduct: { ...withInsets(photos), showBadge: true, badgeVisible: false, badgeLabel: "Early Access" },
+  // The badge and the buttons while the product's media loads, so they don't jump in when it arrives.
+  badgeAndButtonsWhileLoading: {
+    media: [],
+    placeholderUrl: cardImageUrl,
+    showShareButton: true,
+    showFavoriteButton: true,
+    showBadge: true,
+    badgeVisible: true,
+    badgeLabel: "Early Access",
+    ...insets,
+  },
+  // What a bad publish could send to the new options.
+  badLookOptions: {
+    ...withInsets(photos),
+    aspectRatio: "16:9" as "1:1",
+    dotsStyle: "dashes" as "pill",
+    showShareButton: "yes" as unknown as boolean,
+    showFavoriteButton: true,
+    actionButtonSize: "big" as unknown as TNumber,
+    favoriteNotSavedIcon: "love-heart",
+    addFavoriteLabel: "",
+    showBadge: true,
+    badgeVisible: true,
+    badgeLabel: 42 as unknown as string,
+    badgeImage: "ftp://example.com/badge.png",
+    badgeIcon: "sparkle-badge",
+  },
+  actionButtonTooBig: { ...withInsets(photos), showFavoriteButton: true, actionButtonSize: 99 },
 } satisfies Record<string, ProductMediaSlider01Props>;

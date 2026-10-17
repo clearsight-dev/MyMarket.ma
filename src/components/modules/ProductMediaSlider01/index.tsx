@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +17,7 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import { useTheme } from "@/core/providers";
-import type { ZoomPhoto } from "./shared";
+import { clamp, type ZoomPhoto } from "./shared";
 import ZoomGallery from "./ZoomGallery";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -28,6 +28,16 @@ const DOT_SIZE = 8;
 const DOT_GAP = 6;
 const PILL_HEIGHT = 32;
 const VISIBLE_DOTS = 7;
+/** Plain dots (no pill): each dot's size, and the active one's. */
+const PLAIN_DOT_SIZE = 7;
+const PLAIN_ACTIVE_DOT_SIZE = 8;
+/** Each photo shape's width over its height. */
+const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+/** Behind the share and favourite icons, unless the PM sets a colour: white at 80%. */
+const ACTION_BUTTON_WASH = "rgba(255,255,255,0.8)";
+/** The badge at the photo's top left: its width, and its shape (width over height). */
+const BADGE_WIDTH = 160;
+const BADGE_ASPECT = 3.55;
 /** The caption's colour over a playing video, unless the PM sets one. */
 const CAPTION_OVER_VIDEO = "rgba(255,255,255,0.85)";
 /** The gallery's own spacing: none, so the line under the photos sits right under them. */
@@ -88,7 +98,7 @@ export interface ProductMediaSlider01Props {
   pickCount?: number;
   /**
    * An image already on the device (the card that was tapped), drawn under the opening slide until
-   * its own image arrives, so the gallery is never an empty square.
+   * its own image arrives, so the gallery is never an empty frame.
    */
   placeholderUrl?: string | null;
   /** Video players start only once this is true. The screen sets it after the first paint. */
@@ -102,6 +112,17 @@ export interface ProductMediaSlider01Props {
   /** Safe-area insets for the full-screen gallery's controls and thumbnail bar; the screen passes them. */
   topInset?: number;
   bottomInset?: number;
+  /** Shares the product. The share button shows only while this is passed (and `showShareButton` is on). */
+  onShare?: () => void;
+  /** Whether the product is a favourite: the favourite button's icon and words. */
+  isFavorite?: boolean;
+  /** Omitted where there is nothing to favourite, rather than an inert star. */
+  onToggleFavorite?: () => void;
+  /**
+   * Whether the badge applies to this product, such as one in early access: the screen decides. It shows
+   * only while this is true and `showBadge` is on. Default: false.
+   */
+  badgeVisible?: boolean;
 
   playVideosLabel?: TText;
   /** Caption of a playing video. */
@@ -109,7 +130,7 @@ export interface ProductMediaSlider01Props {
   showVideoCaption?: TBoolean;
   /**
    * Where the caption sits: `overlay` (the default), over the playing video's foot; `below`, on the page
-   * under the square. Below, its line is kept under the gallery whenever the gallery has a video the app
+   * under the frame. Below, its line is kept under the gallery whenever the gallery has a video the app
    * can play, and the words show only while that video does, so the page doesn't move as the shopper swipes.
    */
   videoCaptionPlacement?: TEnum<"overlay" | "below">;
@@ -128,6 +149,45 @@ export interface ProductMediaSlider01Props {
    * caption below them) and the rule under them. Default: none.
    */
   spacing?: TSpacing;
+  /**
+   * The photos' shape, width to height: `1:1` (the default, square), or the portrait `4:5` or `3:4`. The
+   * loading box and an empty gallery take the same shape, so nothing moves when the photos arrive.
+   */
+  aspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
+  /**
+   * How the dots are drawn: `pill` (the default), on a rounded bar in `controlBackgroundColor`; `plain`,
+   * the dots alone, 16 above the photo's foot, a little smaller (7, and 8 for the one on screen).
+   */
+  dotsStyle?: TEnum<"pill" | "plain">;
+  /** A share button at the photo's top right. Default: off. */
+  showShareButton?: TBoolean;
+  /** A favourite button at the photo's top right, under the share button when both show. Default: off. */
+  showFavoriteButton?: TBoolean;
+  /** The circle behind the share and favourite icons. Default: white at 80%. */
+  actionButtonColor?: TColor;
+  /** The share and favourite icons. Default: "colors.text". */
+  actionIconColor?: TColor;
+  /** The share and favourite buttons' size, 32–56. Default: 44. */
+  actionButtonSize?: TNumber;
+  /** The favourite button's icon on a favourite. An Ionicons name; a name Ionicons doesn't have draws the default. */
+  favoriteSavedIcon?: TText;
+  /** The favourite button's icon on a product that isn't a favourite yet. An Ionicons name, as above. */
+  favoriteNotSavedIcon?: TText;
+  /** A badge at the photo's top left, shown while the screen passes `badgeVisible`. Default: off. */
+  showBadge?: TBoolean;
+  /** The badge's words. Default: none, the icon alone. */
+  badgeLabel?: TText;
+  /**
+   * A picture drawn behind the badge's icon and words (an https:// address, or a `data:image/…` one).
+   * Default: none, and the badge is a pill in `badgeColor`.
+   */
+  badgeImage?: TImage;
+  /** The pill behind the badge without a picture. Default: "colors.primary". */
+  badgeColor?: TColor;
+  /** The badge's icon and words. Default: "colors.onPrimary". */
+  badgeTextColor?: TColor;
+  /** The badge's icon. An Ionicons name; a name Ionicons doesn't have draws the default. */
+  badgeIcon?: TText;
 
   imageBackgroundColor?: TColor;
   dividerColor?: TColor;
@@ -151,6 +211,9 @@ export interface ProductMediaSlider01Props {
   playLabel?: TText;
   pauseLabel?: TText;
   fullscreenLabel?: TText;
+  shareLabel?: TText;
+  addFavoriteLabel?: TText;
+  removeFavoriteLabel?: TText;
 
   /** The full-screen photo gallery's thumbnail bar. */
   showZoomThumbnails?: TBoolean;
@@ -186,7 +249,28 @@ const DEFAULTS = {
   playLabel: "Play",
   pauseLabel: "Pause",
   fullscreenLabel: "Fullscreen",
-};
+  shareLabel: "Share",
+  addFavoriteLabel: "Add to favorites",
+  removeFavoriteLabel: "Remove from favorites",
+  favoriteSavedIcon: "star",
+  favoriteNotSavedIcon: "star-outline",
+  badgeIcon: "star-outline",
+} as const;
+
+/** The PM's Ionicons name, or the default when the icon set has no icon by that name. */
+function iconOrDefault(name: unknown, fallback: IconName): IconName {
+  return typeof name === "string" && name in Ionicons.glyphMap ? (name as IconName) : fallback;
+}
+
+/** Words the PM set; an emptied field (or one that isn't words) falls back to the default. */
+const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value) || fallback;
+
+/** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
+function drawableAddress(imageUrl: unknown): string | null {
+  if (typeof imageUrl !== "string") return null;
+  const address = imageUrl.trim();
+  return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
+}
 
 const isVideoItem = (item: ProductMedia) => item.kind === "video" || item.kind === "external-video";
 
@@ -198,6 +282,8 @@ function Control({
   onPress,
   label,
   size = CONTROL_SIZE,
+  iconSize = size * 0.45,
+  selected,
   colors,
   style,
 }: {
@@ -205,6 +291,9 @@ function Control({
   onPress: () => void;
   label: string;
   size?: number;
+  iconSize?: number;
+  /** For a control that is on or off (the favourite button): a screen reader hears which. */
+  selected?: boolean;
   colors: { background: string; border: string; icon: string };
   style?: object;
 }) {
@@ -212,6 +301,7 @@ function Control({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       hitSlop={8}
       onPress={onPress}
       style={({ pressed }) => [
@@ -221,7 +311,7 @@ function Control({
         style,
       ]}
     >
-      <Ionicons name={name} size={size * 0.45} color={colors.icon} />
+      <Ionicons name={name} size={iconSize} color={colors.icon} />
     </Pressable>
   );
 }
@@ -229,6 +319,7 @@ function Control({
 function ImageSlide({
   item,
   width,
+  height,
   background,
   placeholderUrl,
   hidden = false,
@@ -237,6 +328,7 @@ function ImageSlide({
 }: {
   item: ProductMedia;
   width: number;
+  height: number;
   background: string;
   placeholderUrl?: string | null;
   hidden?: boolean;
@@ -244,7 +336,7 @@ function ImageSlide({
   /** What a screen reader says for the photo when a tap zooms it. */
   tapToZoomLabel: string;
 }) {
-  const box = { width, height: width };
+  const box = { width, height };
   // The card's image, still in memory under its URL: drawn natively in the same frame as the view,
   // until this slide's own image replaces it.
   const placeholder = placeholderUrl && placeholderUrl !== item.posterUrl ? { memoryCacheKey: placeholderUrl } : undefined;
@@ -277,6 +369,7 @@ function ImageSlide({
 function VideoSlide({
   item,
   width,
+  height,
   muted,
   isActive,
   paused,
@@ -287,6 +380,7 @@ function VideoSlide({
 }: {
   item: ProductMedia;
   width: number;
+  height: number;
   muted: boolean;
   isActive: boolean;
   paused: boolean;
@@ -311,11 +405,11 @@ function VideoSlide({
   }, [player, isActive, paused]);
 
   return (
-    <View style={{ width, height: width, backgroundColor: background }}>
+    <View style={{ width, height, backgroundColor: background }}>
       <VideoView
         ref={isActive ? viewRef : undefined}
         player={player}
-        style={{ width, height: width }}
+        style={{ width, height }}
         contentFit="contain"
         // Native controls only in fullscreen: inline they duplicate the overlay controls.
         nativeControls={fullscreen}
@@ -333,6 +427,7 @@ function MediaDots({
   activeColor,
   inactiveColor,
   background,
+  plain,
   goToMediaLabel,
 }: {
   count: number;
@@ -341,14 +436,18 @@ function MediaDots({
   activeColor: string;
   inactiveColor: string;
   background: string;
+  /** The dots alone, smaller and lower, with no pill behind them. */
+  plain: boolean;
   /** `{number}` becomes the item a dot goes to. */
   goToMediaLabel: string;
 }) {
   const scrollRef = useRef<ScrollView | null>(null);
-  const stride = DOT_SIZE + DOT_GAP;
+  const dotSize = plain ? PLAIN_DOT_SIZE : DOT_SIZE;
+  const activeDotSize = plain ? PLAIN_ACTIVE_DOT_SIZE : DOT_SIZE + 2;
+  const stride = dotSize + DOT_GAP;
   const width = Math.min(count, VISIBLE_DOTS) * stride + 12;
 
-  // The pill keeps the active dot in view once there are more than seven.
+  // The row keeps the active dot in view once there are more than seven.
   useEffect(() => {
     const target = Math.max(0, (activeIndex - Math.floor(VISIBLE_DOTS / 2)) * stride);
     scrollRef.current?.scrollTo({ x: target, animated: true });
@@ -356,12 +455,12 @@ function MediaDots({
 
   if (count <= 1) return null;
   return (
-    <View pointerEvents="box-none" style={styles.dotsWrap}>
-      <View style={[styles.dotsPill, { width, backgroundColor: background }]}>
+    <View pointerEvents="box-none" style={[styles.dotsWrap, plain && styles.dotsWrapPlain]}>
+      <View style={plain ? [styles.dotsPlain, { width }] : [styles.dotsPill, { width, backgroundColor: background }]}>
         <ScrollView ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dotsRow}>
           {Array.from({ length: count }).map((_, index) => {
             const active = index === activeIndex;
-            const size = active ? DOT_SIZE + 2 : DOT_SIZE;
+            const size = active ? activeDotSize : dotSize;
             return (
               <Pressable
                 key={index}
@@ -414,11 +513,13 @@ function zoomPhotosOf(media: ProductMedia[]): ZoomPhoto[] {
 }
 
 /**
- * The PDP's square media pager: images and videos, a dots pill, a "Play Videos" shortcut while an
- * image shows, mute / pause / fullscreen while a video does, and a zoom control on stills.
+ * The PDP's media pager, square or portrait (`aspectRatio`): images and videos, dots (on a pill or
+ * plain), a "Play Videos" shortcut while an image shows, mute / pause / fullscreen while a video does,
+ * and a zoom control on stills. Optionally share and favourite buttons at its top right and a badge at
+ * its top left, which scroll with the page.
  *
  * A tapped still (or the zoom control) opens the full-screen photo gallery, part of this tile
- * (`ZoomGallery.native.tsx`, `ZoomGallery.tsx` on web): the photo grows out of the page's square and
+ * (`ZoomGallery.native.tsx`, `ZoomGallery.tsx` on web): the photo grows out of the page's frame and
  * shrinks back into it on close. The page's copy is hidden only once the flying copy has drawn, and the
  * pager moves to the photo the gallery closes on before it lands.
  *
@@ -439,6 +540,10 @@ export default function ProductMediaSlider01({
   zoomEnabled = true,
   topInset,
   bottomInset,
+  onShare,
+  isFavorite = false,
+  onToggleFavorite,
+  badgeVisible = false,
   playVideosLabel = DEFAULTS.playVideosLabel,
   videoCaption = DEFAULTS.videoCaption,
   showVideoCaption = true,
@@ -452,6 +557,21 @@ export default function ProductMediaSlider01({
   imageBackgroundColor,
   showDivider = true,
   spacing,
+  aspectRatio = "1:1",
+  dotsStyle = "pill",
+  showShareButton = false,
+  showFavoriteButton = false,
+  actionButtonColor,
+  actionIconColor,
+  actionButtonSize,
+  favoriteSavedIcon,
+  favoriteNotSavedIcon,
+  showBadge = false,
+  badgeLabel = "",
+  badgeImage,
+  badgeColor,
+  badgeTextColor,
+  badgeIcon,
   dividerColor,
   videoBackgroundColor,
   activeDotColor,
@@ -469,6 +589,9 @@ export default function ProductMediaSlider01({
   playLabel = DEFAULTS.playLabel,
   pauseLabel = DEFAULTS.pauseLabel,
   fullscreenLabel = DEFAULTS.fullscreenLabel,
+  shareLabel,
+  addFavoriteLabel,
+  removeFavoriteLabel,
   showZoomThumbnails,
   showZoomCounter,
   zoomThumbnailSize,
@@ -480,11 +603,14 @@ export default function ProductMediaSlider01({
   zoomPhotoNumberLabel,
 }: ProductMediaSlider01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  // A border on the slider's own box, below the square the slides fill (and the caption and room under it).
+  // A border on the slider's own box, below the frame the slides fill (and the caption and room under it).
   const divider = { borderBottomWidth: showDivider ? 2 : 0, borderBottomColor: getThemeValue(dividerColor ?? "colors.border") };
   const root = [styles.root, spacingStyle(spacing, NO_SPACING), divider];
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width);
+  // The frame's shape: anything but a shape the tile has (a bad publish included) is square, as before.
+  const aspect = ASPECT[String(aspectRatio)] ?? 1;
+  const height = width / aspect;
   const opening = Math.min(Math.max(0, Math.round(Number(initialIndex) || 0)), Math.max(0, media.length - 1));
   const [activeIndex, setActiveIndex] = useState(opening);
   const [isMuted, setIsMuted] = useState(true);
@@ -494,7 +620,7 @@ export default function ProductMediaSlider01({
   // closed), and the page photo drawn blank while a photo is in flight, so it looks lifted off the page.
   const [zoomedPhoto, setZoomedPhoto] = useState<{ id: string; origin: MediaFrame | null } | null>(null);
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
-  const squareRef = useRef<View>(null);
+  const frameRef = useRef<View>(null);
   const listRef = useRef<FlatList<ProductMedia>>(null);
   const videoViewRef = useRef<VideoView | null>(null);
   const zoomPhotos = useMemo(() => zoomPhotosOf(media), [media]);
@@ -510,15 +636,16 @@ export default function ProductMediaSlider01({
     for (const photo of zoomPhotos) if (photo.thumbUrl) void Image.prefetch(photo.thumbUrl);
   }, [zoomEnabled, zoomPhotos]);
 
-  // The active slide fills the square, so the square's box is the photo's: measured for the photo to grow out of.
+  // The active slide fills the frame, so the frame's box is the photo's: measured for the photo to grow
+  // out of, its height too, as a portrait frame isn't square.
   const openZoom = useCallback((item: ProductMedia) => {
-    const view = squareRef.current;
+    const view = frameRef.current;
     if (!view) {
       setZoomedPhoto({ id: item.id, origin: null });
       return;
     }
-    view.measureInWindow((x, y, frameWidth) => {
-      setZoomedPhoto({ id: item.id, origin: { x, y, width: frameWidth, height: frameWidth } });
+    view.measureInWindow((x, y, frameWidth, frameHeight) => {
+      setZoomedPhoto({ id: item.id, origin: { x, y, width: frameWidth, height: frameHeight } });
     });
   }, []);
 
@@ -550,7 +677,80 @@ export default function ProductMediaSlider01({
       icon: getThemeValue(controlIconColor ?? "colors.videoIcon"),
     },
     primary: getThemeValue(accentColor ?? "colors.primary"),
+    actionButton: {
+      background: getThemeValue(actionButtonColor ?? ACTION_BUTTON_WASH),
+      border: "transparent",
+      icon: getThemeValue(actionIconColor ?? "colors.text"),
+    },
+    badge: getThemeValue(badgeColor ?? "colors.primary"),
+    badgeText: getThemeValue(badgeTextColor ?? "colors.onPrimary"),
   };
+
+  // The share and favourite buttons, each only while the screen passes what it does ("yes" from a bad
+  // publish isn't on). The favourite's names, icons and words are PdpOverlayControls01's, so the app's
+  // Common Buttons settings can feed both.
+  const shareShown = showShareButton === true && !!onShare;
+  const favoriteShown = showFavoriteButton === true && !!onToggleFavorite;
+  const actionSize = clamp(actionButtonSize, 32, 56, 44);
+  const favoriteIcon = isFavorite
+    ? iconOrDefault(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon)
+    : iconOrDefault(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon);
+  const favoriteLabel = isFavorite
+    ? wordsOr(removeFavoriteLabel, DEFAULTS.removeFavoriteLabel)
+    : wordsOr(addFavoriteLabel, DEFAULTS.addFavoriteLabel);
+  const badgeShown = showBadge === true && badgeVisible === true;
+  const badgeWords = typeof badgeLabel === "string" ? badgeLabel.trim() : "";
+  const badgePicture = drawableAddress(badgeImage);
+
+  // Over the frame, with photos or without, so they don't jump in as the photos arrive.
+  const badgeAndButtons = (
+    <>
+      {badgeShown && (
+        <View pointerEvents="none" style={[styles.badge, !badgePicture && { backgroundColor: colors.badge, borderRadius: 9999 }]}>
+          {!!badgePicture && (
+            // A backdrop to the words, not a picture to describe.
+            <Image
+              source={{ uri: badgePicture }}
+              accessible={false}
+              style={StyleSheet.absoluteFill}
+              resizeMode="contain"
+            />
+          )}
+          <Ionicons name={iconOrDefault(badgeIcon, DEFAULTS.badgeIcon)} size={18} color={colors.badgeText} />
+          {!!badgeWords && (
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.badgeWords, { color: colors.badgeText }, text("body", { size: 14, weight: "700" })]}>
+              {badgeWords}
+            </Text>
+          )}
+        </View>
+      )}
+      {(shareShown || favoriteShown) && (
+        <View pointerEvents="box-none" style={styles.actionButtons}>
+          {shareShown && (
+            <Control
+              name="share-outline"
+              label={wordsOr(shareLabel, DEFAULTS.shareLabel)}
+              size={actionSize}
+              iconSize={actionSize / 2}
+              onPress={() => onShare?.()}
+              colors={colors.actionButton}
+            />
+          )}
+          {favoriteShown && (
+            <Control
+              name={favoriteIcon}
+              label={favoriteLabel}
+              selected={isFavorite}
+              size={actionSize}
+              iconSize={actionSize / 2}
+              onPress={() => onToggleFavorite?.()}
+              colors={colors.actionButton}
+            />
+          )}
+        </View>
+      )}
+    </>
+  );
 
   // What the cells read besides their item: FlatList re-renders them when this changes.
   const cellState = useMemo(
@@ -564,7 +764,7 @@ export default function ProductMediaSlider01({
   const activeIsVideo = !!active && isPlayableVideo(active) && playVideos;
   const activeStill = active && !isVideoItem(active) && active.posterUrl ? active : null;
   const zoomButtonShown = !activeIsVideo && canZoom && !!activeStill && !!showZoomButton;
-  // The caption under the square: its line is there whenever the gallery has a video the app can play
+  // The caption under the frame: its line is there whenever the gallery has a video the app can play
   // (before the players start too), so the page under it never moves.
   const captionBelow = videoCaptionPlacement === "below";
   const captionLineBelow = captionBelow && !!showVideoCaption && firstPlayableVideoIndex >= 0;
@@ -610,23 +810,24 @@ export default function ProductMediaSlider01({
   if (media.length === 0) {
     return (
       <View style={root}>
-        <View onLayout={onLayout} style={[styles.empty, { backgroundColor: colors.lightBackground }]}>
+        <View onLayout={onLayout} style={[styles.empty, { aspectRatio: aspect, backgroundColor: colors.lightBackground }]}>
           {!!placeholderUrl && (
             // The card's own image: drawn from memory at once, then its request finishes from the cache.
             <Image
               source={{ uri: placeholderUrl }}
-              style={{ width, height: width }}
+              style={{ width, height }}
               resizeMode="cover"
               placeholder={{ memoryCacheKey: placeholderUrl }}
               transition={0}
             />
           )}
+          {badgeAndButtons}
         </View>
       </View>
     );
   }
 
-  const square = (
+  const slidesAndControls = (
     <>
       <FlatList
         // A new gallery remounts on its own opening slide instead of flashing the old index.
@@ -657,6 +858,7 @@ export default function ProductMediaSlider01({
             <VideoSlide
               item={item}
               width={width}
+              height={height}
               muted={isMuted}
               isActive={index === activeIndex}
               paused={isPaused}
@@ -669,6 +871,7 @@ export default function ProductMediaSlider01({
             <ImageSlide
               item={item}
               width={width}
+              height={height}
               background={colors.lightBackground}
               placeholderUrl={index === opening ? placeholderUrl : null}
               hidden={item.id === liftedPhotoId}
@@ -704,6 +907,7 @@ export default function ProductMediaSlider01({
           activeColor={colors.activeDot}
           inactiveColor={colors.inactiveDot}
           background={colors.controlButton.background}
+          plain={dotsStyle === "plain"}
           goToMediaLabel={goToMediaLabel}
         />
       )}
@@ -749,6 +953,8 @@ export default function ProductMediaSlider01({
         </View>
       )}
 
+      {badgeAndButtons}
+
       {/* Over the whole screen (a Modal of its own), whatever its place in the page. */}
       {zoomEnabled && !!zoomedPhoto && (
         <ZoomGallery
@@ -775,10 +981,10 @@ export default function ProductMediaSlider01({
   );
 
   return (
-    // The square the slides fill, then the caption's line when it sits below, then the PM's room and the rule.
+    // The frame the slides fill, then the caption's line when it sits below, then the PM's room and the rule.
     <View style={root}>
-      <View ref={squareRef} onLayout={onLayout} style={{ height: width }}>
-        {square}
+      <View ref={frameRef} onLayout={onLayout} style={{ height }}>
+        {slidesAndControls}
       </View>
       {captionLineBelow && (
         <Text
@@ -797,7 +1003,7 @@ export default function ProductMediaSlider01({
 
 const styles = StyleSheet.create({
   root: { width: "100%" },
-  empty: { width: "100%", aspectRatio: 1 },
+  empty: { width: "100%" },
   hidden: { opacity: 0 },
   pressed: { opacity: 0.7 },
   pressedStrong: { opacity: 0.8 },
@@ -814,6 +1020,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: 6,
   },
+  // Plain: the dots alone, lower, with no pill behind them.
+  dotsWrapPlain: { bottom: 16 },
+  dotsPlain: { flexDirection: "row", alignItems: "center", justifyContent: "center", overflow: "hidden", paddingHorizontal: 6 },
   dotsRow: { alignItems: "center" },
   playPill: {
     position: "absolute",
@@ -830,4 +1039,20 @@ const styles = StyleSheet.create({
   playPillAboveZoom: { bottom: 12 + CONTROL_SIZE + 10 },
   playPillIcon: { marginLeft: 4 },
   rightControls: { position: "absolute", bottom: 12, right: 12, flexDirection: "row", alignItems: "center", gap: 10 },
+  // Share over favourite, at the top right.
+  actionButtons: { position: "absolute", top: 20, right: 20, gap: 12 },
+  // At the top left, from the edge: its icon and words centred over the picture, or on the pill.
+  badge: {
+    position: "absolute",
+    top: 18,
+    left: 0,
+    width: BADGE_WIDTH,
+    aspectRatio: BADGE_ASPECT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+  },
+  badgeWords: { flexShrink: 1 },
 });

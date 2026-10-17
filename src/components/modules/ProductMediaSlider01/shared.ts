@@ -95,7 +95,7 @@ export function containRect(aspect: number, width: number, height: number): Rect
   return { x: (width - fittedWidth) / 2, y: (height - fittedHeight) / 2, width: fittedWidth, height: fittedHeight };
 }
 
-/** The photo filling `box` (`cover`), centred: how the page's square gallery draws it. */
+/** The photo filling `box` (`cover`), centred: how the page's gallery draws it, square or portrait. */
 export function coverRect(aspect: number, box: Rect): Rect {
   "worklet";
   const fittedWidth = aspect < box.width / box.height ? box.width : box.height * aspect;

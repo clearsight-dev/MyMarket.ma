@@ -1,6 +1,6 @@
 {
   "name": "ProductMediaSlider01",
-  "description": "The product's photos and videos as a square, swipeable gallery with dots and video controls, and a full-screen photo gallery to zoom in.",
+  "description": "The product's photos and videos as a swipeable gallery, square or portrait, with dots, video controls and a full-screen photo gallery to zoom in.",
   "categories": [
     "PDP"
   ],
@@ -27,13 +27,53 @@
           "label": "Video Caption",
           "type": "text",
           "maxLength": 30
+        },
+        {
+          "prop": "badgeLabel",
+          "label": "Badge Words",
+          "type": "text",
+          "maxLength": 30
         }
       ],
       "settings": [
         {
+          "prop": "aspectRatio",
+          "label": "Photo Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            }
+          ]
+        },
+        {
           "prop": "showDots",
           "label": "Show Dots",
           "type": "boolean"
+        },
+        {
+          "prop": "dotsStyle",
+          "label": "Dots Style",
+          "type": "enum",
+          "options": [
+            {
+              "value": "pill",
+              "label": "On a pill"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
         },
         {
           "prop": "showPlayVideosPill",
@@ -73,6 +113,21 @@
         {
           "prop": "showDivider",
           "label": "Show Line Under the Photos",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShareButton",
+          "label": "Show Share Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavoriteButton",
+          "label": "Show Favorite Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBadge",
+          "label": "Show a Badge (on a product the page marks)",
           "type": "boolean"
         }
       ],
@@ -136,6 +191,56 @@
           "prop": "accentColor",
           "label": "Accent Color",
           "type": "color"
+        },
+        {
+          "prop": "actionButtonColor",
+          "label": "Share & Favorite Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "actionIconColor",
+          "label": "Share & Favorite Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionButtonSize",
+          "label": "Share & Favorite Button Size",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favorite Icon (saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favorite Icon (not saved)",
+          "type": "icon"
+        },
+        {
+          "prop": "badgeImage",
+          "label": "Badge Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture address behind the badge's words. Empty: a pill in the badge color."
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color (without a picture)",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeIcon",
+          "label": "Badge Icon",
+          "type": "icon"
         }
       ]
     },
@@ -246,6 +351,27 @@
           "label": "Fullscreen Button",
           "type": "text",
           "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "shareLabel",
+          "label": "Share Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Add to Favorites",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Remove from Favorites",
+          "type": "text",
+          "maxLength": 40,
           "advanced": true
         },
         {
