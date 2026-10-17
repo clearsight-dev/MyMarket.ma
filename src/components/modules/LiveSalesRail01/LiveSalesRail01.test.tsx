@@ -268,6 +268,23 @@ describe("LiveSalesRail01, words under the photo", () => {
     expect(cardNames()).toEqual(["Live: Fall Boutique Haul, 12 minutes ago", "Replay: Cozy Sweater Try-On, 1 hour ago"]);
   });
 
+  test("the time's colour and the play button's size are the PM's; the size stays 36–64", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelow} timeColor="#B07A6E" playButtonSize={44} />);
+    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: "#B07A6E" });
+    const play = screen.getAllByTestId("icon:play")[0];
+    expect(play).toHaveProp("size", 20);
+    expect(play.parent).toHaveStyle({ width: 44, height: 44, borderRadius: 22 });
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelow} playButtonSize={100} />);
+    expect(screen.getAllByTestId("icon:play")[0].parent).toHaveStyle({ width: 64, height: 64 });
+  });
+
+  test("by default the play button is 56 with a 26 glyph", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelow} />);
+    const play = screen.getAllByTestId("icon:play")[0];
+    expect(play).toHaveProp("size", 26);
+    expect(play.parent).toHaveStyle({ width: 56, height: 56, borderRadius: 28 });
+  });
+
   test("a tap opens the live show or the replay", async () => {
     const onPressLive = jest.fn();
     const onPressReplay = jest.fn();

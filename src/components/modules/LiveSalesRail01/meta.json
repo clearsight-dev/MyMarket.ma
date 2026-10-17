@@ -225,6 +225,19 @@
           "type": "typography"
         },
         {
+          "prop": "timeColor",
+          "label": "Date & Time Color (words under the photo)",
+          "type": "color"
+        },
+        {
+          "prop": "playButtonSize",
+          "label": "Play Button Size (words under the photo)",
+          "type": "slider",
+          "min": 36,
+          "max": 64,
+          "help": "36–64"
+        },
+        {
           "prop": "liveColor",
           "label": "Live Badge Color",
           "type": "color"
