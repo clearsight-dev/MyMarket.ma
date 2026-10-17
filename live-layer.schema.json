@@ -2222,6 +2222,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "home.tile2.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -2243,6 +2257,12 @@
       {
         "id": "home.tile2.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -2278,6 +2298,18 @@
       {
         "id": "home.tile2.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -3561,6 +3593,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -3582,6 +3628,12 @@
       {
         "id": "mostPopular.tile1.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -3617,6 +3669,18 @@
       {
         "id": "mostPopular.tile1.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -4900,6 +4964,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "sale.tile1.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -4921,6 +4999,12 @@
       {
         "id": "sale.tile1.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -4956,6 +5040,18 @@
       {
         "id": "sale.tile1.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -6239,6 +6335,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "activewear.tile1.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -6260,6 +6370,12 @@
       {
         "id": "activewear.tile1.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -6295,6 +6411,18 @@
       {
         "id": "activewear.tile1.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -7578,6 +7706,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "tops.tile1.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -7599,6 +7741,12 @@
       {
         "id": "tops.tile1.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -7634,6 +7782,18 @@
       {
         "id": "tops.tile1.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -8917,6 +9077,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -8938,6 +9112,12 @@
       {
         "id": "shoesAndMore.tile1.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -8973,6 +9153,18 @@
       {
         "id": "shoesAndMore.tile1.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -10711,6 +10903,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "product.tile2.auction.settings",
+    "label": "Auction Badge",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile2.showAuctionBadge",
+        "label": "Show Auction Badge",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "product.tile2.auction.style",
     "label": "Auction Badge",
@@ -10992,6 +11201,12 @@
       {
         "id": "product.tile4.showAccordionIcon",
         "label": "Show the Icon Before the Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "product.tile4.accordionStartsOpen",
+        "label": "Start Open",
         "type": "boolean",
         "advanced": false
       }
@@ -12609,7 +12824,7 @@
     "type": "tile",
     "category": "style",
     "id": "search.tile2.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "Search"
     ],
@@ -12618,6 +12833,14 @@
         "id": "search.tile2.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "search.tile2.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -12648,6 +12871,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "search.tile2.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "search.tile2.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -13048,6 +13289,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "search.tile3.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -13069,6 +13324,12 @@
       {
         "id": "search.tile3.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -13104,6 +13365,18 @@
       {
         "id": "search.tile3.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -14157,7 +14430,7 @@
     "type": "tile",
     "category": "style",
     "id": "search.tile5.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "Search"
     ],
@@ -14166,6 +14439,14 @@
         "id": "search.tile5.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "search.tile5.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -14196,6 +14477,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "search.tile5.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "search.tile5.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -18218,7 +18517,7 @@
     "type": "tile",
     "category": "style",
     "id": "cartItems.tile1.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "CartItems"
     ],
@@ -18227,6 +18526,14 @@
         "id": "cartItems.tile1.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile1.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -18257,6 +18564,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile1.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile1.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -19515,7 +19840,7 @@
     "type": "tile",
     "category": "style",
     "id": "itemsYouWon.tile1.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "ItemsYouWon"
     ],
@@ -19524,6 +19849,14 @@
         "id": "itemsYouWon.tile1.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile1.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -19554,6 +19887,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile1.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile1.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -19700,7 +20051,7 @@
     "type": "tile",
     "category": "style",
     "id": "itemsYouWon.tile2.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "ItemsYouWon"
     ],
@@ -19709,6 +20060,14 @@
         "id": "itemsYouWon.tile2.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile2.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -19739,6 +20098,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile2.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile2.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -21287,7 +21664,7 @@
     "type": "tile",
     "category": "style",
     "id": "orderHistory.tile2.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "OrderHistory"
     ],
@@ -21296,6 +21673,14 @@
         "id": "orderHistory.tile2.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile2.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -21326,6 +21711,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile2.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile2.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -21472,7 +21875,7 @@
     "type": "tile",
     "category": "style",
     "id": "orderHistory.tile3.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "OrderHistory"
     ],
@@ -21481,6 +21884,14 @@
         "id": "orderHistory.tile3.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile3.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -21511,6 +21922,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile3.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile3.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -23271,7 +23700,7 @@
     "type": "tile",
     "category": "style",
     "id": "storeCredit.tile2.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "StoreCredit"
     ],
@@ -23280,6 +23709,14 @@
         "id": "storeCredit.tile2.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile2.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -23310,6 +23747,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile2.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile2.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -24233,7 +24688,7 @@
     "type": "tile",
     "category": "style",
     "id": "notificationHistory.tile2.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "NotificationHistory"
     ],
@@ -24242,6 +24697,14 @@
         "id": "notificationHistory.tile2.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile2.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -24272,6 +24735,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile2.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile2.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -25268,6 +25749,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "favorites.tile2.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -25289,6 +25784,12 @@
       {
         "id": "favorites.tile2.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -25324,6 +25825,18 @@
       {
         "id": "favorites.tile2.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -25828,7 +26341,7 @@
     "type": "tile",
     "category": "style",
     "id": "favorites.tile4.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "Favorites"
     ],
@@ -25837,6 +26350,14 @@
         "id": "favorites.tile4.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile4.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -25867,6 +26388,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile4.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile4.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -26850,7 +27389,7 @@
     "type": "tile",
     "category": "style",
     "id": "waitlist.tile4.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "Waitlist"
     ],
@@ -26859,6 +27398,14 @@
         "id": "waitlist.tile4.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile4.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -26889,6 +27436,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile4.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile4.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -28459,6 +29024,20 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "collection.tile2.outOfStockBadgeLabel",
+        "label": "Out of Stock Badge",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.unavailableBadgeLabel",
+        "label": "Unavailable Words (badge and button)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -28480,6 +29059,12 @@
       {
         "id": "collection.tile2.showSaleBadge",
         "label": "Show a Saving Badge",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.showStockBadge",
+        "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
         "type": "boolean",
         "advanced": false
       }
@@ -28515,6 +29100,18 @@
       {
         "id": "collection.tile2.saleBadgeTextColor",
         "label": "Saving Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.stockBadgeColor",
+        "label": "Stock Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.stockBadgeTextColor",
+        "label": "Stock Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -30519,7 +31116,7 @@
     "type": "tile",
     "category": "style",
     "id": "liveHub.tile6.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "LiveTab"
     ],
@@ -30528,6 +31125,14 @@
         "id": "liveHub.tile6.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile6.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -30558,6 +31163,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile6.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile6.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -30704,7 +31327,7 @@
     "type": "tile",
     "category": "style",
     "id": "liveHub.tile7.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "LiveTab"
     ],
@@ -30713,6 +31336,14 @@
         "id": "liveHub.tile7.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile7.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -30743,6 +31374,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile7.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile7.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -31899,7 +32548,7 @@
     "type": "tile",
     "category": "style",
     "id": "replay.tile7.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "Replay"
     ],
@@ -31908,6 +32557,14 @@
         "id": "replay.tile7.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "replay.tile7.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -31938,6 +32595,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "replay.tile7.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "replay.tile7.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
@@ -35399,6 +36074,23 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile1.auction.settings",
+    "label": "Auction Badge",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile1.showAuctionBadge",
+        "label": "Show Auction Badge",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "variantSelector.tile1.auction.style",
     "label": "Auction Badge",
@@ -35680,6 +36372,12 @@
       {
         "id": "variantSelector.tile3.showAccordionIcon",
         "label": "Show the Icon Before the Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile3.accordionStartsOpen",
+        "label": "Start Open",
         "type": "boolean",
         "advanced": false
       }
@@ -36357,7 +37055,7 @@
     "type": "tile",
     "category": "style",
     "id": "variantSelector.tile7.icon.style",
-    "label": "Icon",
+    "label": "Icon or Picture",
     "screens": [
       "VariantSelector"
     ],
@@ -36366,6 +37064,14 @@
         "id": "variantSelector.tile7.icon",
         "label": "Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile7.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -36396,6 +37102,24 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile7.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile7.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
         "advanced": false
       }
     ]
