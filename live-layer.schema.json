@@ -31683,6 +31683,13 @@
         "advanced": false
       },
       {
+        "id": "liveHub.tile3.titleTemplate",
+        "label": "Show Title as Drawn ({title} = the show's title)",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile3.oneProductLabel",
         "label": "Products Pill, 1 Product",
         "type": "text",
@@ -31730,6 +31737,13 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.watchLabel",
+        "label": "Watch Pill Text (banner, on the picture; empty: none)",
+        "type": "text",
+        "maxLength": 24,
+        "advanced": false
       }
     ]
   },
@@ -31742,6 +31756,31 @@
       "LiveTab"
     ],
     "fields": [
+      {
+        "id": "liveHub.tile3.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "overlay",
+            "label": "Overlay (the words over the picture)"
+          },
+          {
+            "value": "banner",
+            "label": "Banner (the title above a picture of a set height, one tag on it)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.posterHeight",
+        "label": "Picture Height (banner)",
+        "type": "slider",
+        "min": 160,
+        "max": 320,
+        "help": "160–320",
+        "advanced": false
+      },
       {
         "id": "liveHub.tile3.showViewerCount",
         "label": "Show Viewer Count (when known)",
@@ -31806,7 +31845,7 @@
     "fields": [
       {
         "id": "liveHub.tile3.liveColor",
-        "label": "Live Pill Color",
+        "label": "Live Pill Color (the banner's tag too)",
         "type": "color",
         "advanced": false
       },
@@ -31817,8 +31856,35 @@
         "advanced": false
       },
       {
+        "id": "liveHub.tile3.pillRadius",
+        "label": "Pill Rounded Corners (unset: fully round)",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.watchPillColor",
+        "label": "Watch Pill Color (banner)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.watchIcon",
+        "label": "Watch Pill Icon (banner)",
+        "type": "icon",
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile3.posterTextColor",
         "label": "Words & Icons on the Poster",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile3.titleColor",
+        "label": "Show Title Color (banner, above the picture)",
         "type": "color",
         "advanced": false
       },
@@ -33327,6 +33393,12 @@
         "advanced": false
       },
       {
+        "id": "replay.tile5.hostOnRight",
+        "label": "The Host's Comments on the Right",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "replay.tile5.maxHeightPercent",
         "label": "Chat Height at Most (% of the screen)",
         "type": "slider",
@@ -33349,6 +33421,12 @@
       {
         "id": "replay.tile5.bubbleColor",
         "label": "Comment Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "replay.tile5.hostBubbleColor",
+        "label": "The Host's Comment Background (empty: as above)",
         "type": "color",
         "advanced": false
       },
@@ -34112,6 +34190,20 @@
         "advanced": false
       },
       {
+        "id": "live.tile2.auctionLiveLabel",
+        "label": "Live Pill Text on Auction Shows (empty: as above)",
+        "type": "text",
+        "maxLength": 16,
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.backText",
+        "label": "Words Beside the Back Arrow (empty: none)",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      },
+      {
         "id": "live.tile2.thousandsSuffix",
         "label": "Thousands Ending (the k in 1.2k)",
         "type": "text",
@@ -34143,6 +34235,12 @@
         "advanced": false
       },
       {
+        "id": "live.tile2.showLiveDot",
+        "label": "Show the Dot Before LIVE",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
         "id": "live.tile2.showClock",
         "label": "Show How Long It's Been On",
         "type": "boolean",
@@ -34170,6 +34268,22 @@
         "id": "live.tile2.showCart",
         "label": "Show the Cart Button",
         "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.statusPlacement",
+        "label": "Where the Live & Viewers Pills Sit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Beside Back"
+          },
+          {
+            "value": "right",
+            "label": "At the Right End (with the sound, picture-in-picture and cart buttons off)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -34209,8 +34323,14 @@
       },
       {
         "id": "live.tile2.iconColor",
-        "label": "Back Arrow & Button Icon Color",
+        "label": "Back Arrow, Its Words & Button Icon Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.backTextTypography",
+        "label": "Back Words Font & Size",
+        "type": "typography",
         "advanced": false
       },
       {
@@ -34256,6 +34376,15 @@
         "id": "live.tile2.pillTypography",
         "label": "Pill Font & Size",
         "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.pillRadius",
+        "label": "Pill Rounded Corners (unset: fully round)",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
         "advanced": false
       },
       {
@@ -34454,6 +34583,26 @@
         "max": 40,
         "help": "10–40",
         "advanced": false
+      },
+      {
+        "id": "live.tile3.rightSide",
+        "label": "Comments on the Right",
+        "type": "enum",
+        "options": [
+          {
+            "value": "own",
+            "label": "The Shopper's Own"
+          },
+          {
+            "value": "staff",
+            "label": "The Host's & Moderators'"
+          },
+          {
+            "value": "none",
+            "label": "None (all on the left)"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -34475,6 +34624,12 @@
       {
         "id": "live.tile3.ownBubbleColor",
         "label": "The Shopper's Own Comment Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile3.staffBubbleColor",
+        "label": "Host & Moderator Comment Background (empty: the Comment Background)",
         "type": "color",
         "advanced": false
       },
@@ -34751,6 +34906,39 @@
         "label": "Icon While the Tray Is Open",
         "type": "icon",
         "advanced": false
+      },
+      {
+        "id": "live.tile5.buttonPictureUrl",
+        "label": "Picture in Place of the Icon (https only; empty: the icon)",
+        "type": "url",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "live.tile5.button.settings",
+    "label": "Reaction Button",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile5.buttonStyle",
+        "label": "What a Tap Does",
+        "type": "enum",
+        "options": [
+          {
+            "value": "tray",
+            "label": "Opens the Tray of Reactions"
+          },
+          {
+            "value": "single",
+            "label": "Sends Reaction 1 at Once (no tray)"
+          }
+        ],
+        "advanced": false
       }
     ]
   },
@@ -34779,6 +34967,15 @@
         "id": "live.tile5.iconColor",
         "label": "Icon Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile5.pictureSize",
+        "label": "Picture Size",
+        "type": "slider",
+        "min": 20,
+        "max": 40,
+        "help": "20–40",
         "advanced": false
       },
       {
@@ -35409,6 +35606,33 @@
         "label": "Button",
         "type": "text",
         "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "live.tile11.button.settings",
+    "label": "Shop Button",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile11.buttonStyle",
+        "label": "Button Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill (icon and word)"
+          },
+          {
+            "value": "thumbnail",
+            "label": "Thumbnail (another lot's photo, the word under it in white)"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -36611,6 +36835,12 @@
       {
         "id": "live.tile23.trackColor",
         "label": "Custom Button & Track Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile23.outlineColor",
+        "label": "Custom Button & Track Border (empty: the background)",
         "type": "color",
         "advanced": false
       },

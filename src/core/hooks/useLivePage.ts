@@ -274,6 +274,8 @@ export function useLivePage() {
     },
     header: {
       ended: status === "ended",
+      // An auction show: the header's own LIVE words for one (LiveHeader01 `auctionLiveLabel`).
+      isAuction: !!show?.isAuction,
       // The header counts its clock up from it on its own (the SDK's `useShowClock`), so the screen isn't drawn each second.
       startedAt: sessionShow?.startedAtMs ?? null,
       // Known once the room has said: 0 means it hasn't yet.
