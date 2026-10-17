@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import type { ReactElement } from "react";
-import { AccessibilityInfo, type RefreshControlProps } from "react-native";
+import { AccessibilityInfo, StyleSheet, type RefreshControlProps } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -26,6 +26,8 @@ function allOfType(type: string, root: HostElement = screen.container): HostElem
 }
 
 const row = (name: string) => screen.getByRole("button", { name });
+/** A row's own style, every layer flattened into one. */
+const styleOf = (element: HostElement) => StyleSheet.flatten(element.props.style);
 const scroller = () => allOfType("RCTScrollView")[0];
 /** The pull-to-refresh the list's scroller carries (React Native's stand-in draws none of its props); undefined when it can't be pulled. */
 const pullToRefresh = () => scroller().props.refreshControl as ReactElement<RefreshControlProps> | undefined;
@@ -247,6 +249,100 @@ describe("OrderList01", () => {
     await renderTile(<OrderList01 {...fixtures.pmDividerAndSpacing} />);
     expect(row(FULFILLED)).toHaveStyle({ borderBottomColor: "#555555", paddingTop: 10, paddingBottom: 10, paddingLeft: 24, paddingRight: 24 });
     expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", "#666666");
+  });
+
+  test("cards: a bordered card per order; the status upper-cased in a pill at the top left, the chevron at the top right; the name and date left, the total right", async () => {
+    const onPressOrder = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<OrderList01 {...fixtures.cards} onPressOrder={onPressOrder} />);
+    const card = row("Order ID: #1004, Sep 28, 2026, Fulfilled, Total: $79.90");
+    expect(card).toHaveStyle({
+      borderWidth: 1,
+      borderColor: THEME.colors.border.light,
+      borderRadius: 12,
+      backgroundColor: THEME.colors.elevated.light,
+      paddingTop: 12,
+      paddingLeft: 12,
+      marginTop: 8,
+      marginBottom: 8,
+      marginLeft: 16,
+      marginRight: 16,
+    });
+    expect(styleOf(card).borderBottomWidth).toBeUndefined();
+    expect(allOfType("Text", card)).toHaveLength(4);
+
+    const status = screen.getByText("Fulfilled");
+    expect(status).toHaveStyle({ textTransform: "uppercase", color: THEME.colors.text.light, fontSize: 12 });
+    expect(status.parent).toHaveStyle({ backgroundColor: THEME.colors.surface.light, borderRadius: 4 });
+    const top = status.parent?.parent;
+    expect(top).toHaveStyle({ flexDirection: "row" });
+    const chevron = allOfType("View", card).find((view) => view.props.testID === "icon:chevron-forward");
+    expect(chevron).toBeDefined();
+    expect(top?.children.at(-1)).toBe(chevron);
+
+    const name = screen.getByText("Order ID: #1004");
+    expect(name.parent).toBe(screen.getByText("Sep 28, 2026").parent);
+    expect(name.parent?.parent).toHaveStyle({ flexDirection: "row" });
+    expect(name.parent?.parent?.children.at(-1)).toBe(screen.getByText("Total: $79.90"));
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(4);
+    await user.press(row("Order ID: #1001, Jul 27, 2026, Cancelled, Total: $24.50"));
+    expect(onPressOrder).toHaveBeenCalledWith("gid://shopify/Order/5098");
+  });
+
+  test("cards take the PM's colours, border, corners and spacing", async () => {
+    await renderTile(<OrderList01 {...fixtures.cardsInPmLook} />);
+    expect(row(FULFILLED)).toHaveStyle({
+      backgroundColor: "#FAFAFA",
+      borderColor: "#CDCDCD",
+      borderRadius: 6,
+      marginTop: 15,
+      marginLeft: 15,
+      paddingTop: 6,
+      paddingRight: 6,
+    });
+    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: "#111111" });
+    expect(screen.getByText("Fulfilled").parent).toHaveStyle({ backgroundColor: "#F3F3F3" });
+    expect(screen.getByText("Sep 28, 2026")).toHaveStyle({ color: "#7B2D26" });
+  });
+
+  test("a card without a status the tile knows has the chevron alone at the top; without the chevron too, no top line", async () => {
+    await renderTile(<OrderList01 {...fixtures.cardsUnknownStatus} />);
+    const chevron = screen.getByTestId("icon:chevron-forward");
+    expect(chevron.parent?.children).toHaveLength(1);
+    expect(chevron.parent?.parent).toBe(row("#1012, Oct 2, 2026, $9.00"));
+
+    await renderTile(<OrderList01 {...fixtures.cardsUnknownStatusWithoutChevron} />);
+    // The card holds only its middle line: the name and date, and the total.
+    expect(row("#1012, Oct 2, 2026, $9.00").children).toHaveLength(1);
+  });
+
+  test("by default the orders are rows, as today: no card border or pill, the status stacked under the date", async () => {
+    await renderTile(<OrderList01 {...fixtures.orders} />);
+    const first = row(FULFILLED);
+    expect(styleOf(first).borderWidth).toBeUndefined();
+    expect(styleOf(first).borderRadius).toBeUndefined();
+    expect(styleOf(first).backgroundColor).toBeUndefined();
+    expect(screen.getByText("Fulfilled").parent).toBe(screen.getByText("Sep 28, 2026").parent);
+    expect(styleOf(screen.getByText("Fulfilled")).textTransform).toBeUndefined();
+  });
+
+  test("the PM's words before the number and the total show in rows too, and are read out", async () => {
+    await renderTile(<OrderList01 {...fixtures.rowsWithWords} />);
+    expect(screen.getByText("Order #1004")).toBeOnTheScreen();
+    expect(screen.getByText("Total: $79.90")).toBeOnTheScreen();
+    expect(row("Order #1004, Sep 28, 2026, Fulfilled, Total: $79.90")).toHaveStyle({ borderBottomWidth: 1 });
+  });
+
+  test("a bad publish of the cards: an unknown style is rows, words that aren't words are none, corners keep 12 or are held to 24", async () => {
+    await renderTile(<OrderList01 {...fixtures.badCardLook} />);
+    expect(row(FULFILLED)).toHaveStyle({ borderBottomWidth: 1 });
+    expect(styleOf(row(FULFILLED)).borderWidth).toBeUndefined();
+    await renderTile(<OrderList01 {...fixtures.badCardRadius} />);
+    expect(row(FULFILLED)).toHaveStyle({ borderWidth: 1, borderRadius: 12 });
+    await renderTile(<OrderList01 {...fixtures.badCardRadiusTooLarge} />);
+    expect(row(FULFILLED)).toHaveStyle({ borderRadius: 24 });
   });
 
   test("a bad publish still draws every row, with its own words and spacing for what it got wrong", async () => {

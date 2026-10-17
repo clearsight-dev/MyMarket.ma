@@ -118,6 +118,33 @@ export const fixtures = {
     chevronColor: "#666666",
     spacing: { paddingTop: 10, paddingBottom: 10, paddingLeft: 24, paddingRight: 24 },
   },
+  // A card per order: the status in a pill, the PM's words before the number and the total.
+  cards: { orders: fourOrders, rowStyle: "cards", orderLabel: "Order ID:", totalLabel: "Total:" },
+  cardsInPmLook: {
+    orders: [orders.fulfilled],
+    rowStyle: "cards",
+    cardColor: "#FAFAFA",
+    cardBorderColor: "#CDCDCD",
+    cardRadius: 6,
+    statusPillColor: "#F3F3F3",
+    statusPillTextColor: "#111111",
+    detailsColor: "#7B2D26",
+    spacing: { marginTop: 15, marginBottom: 15, marginLeft: 15, marginRight: 15, paddingTop: 6, paddingBottom: 6, paddingLeft: 6, paddingRight: 6 },
+  },
+  // A status the tile doesn't know: no pill, the chevron alone at the top. Without the chevron too: no top line.
+  cardsUnknownStatus: { orders: [order("unknown-status", "#1012", onDay(2026, 10, 2), "returned" as OrderProgress, usd("9.00"))], rowStyle: "cards" },
+  cardsUnknownStatusWithoutChevron: {
+    orders: [order("unknown-status", "#1012", onDay(2026, 10, 2), "returned" as OrderProgress, usd("9.00"))],
+    rowStyle: "cards",
+    showChevron: false,
+  },
+  // The words before the number and the total, in the rows.
+  rowsWithWords: { orders: fourOrders, orderLabel: "Order", totalLabel: "Total:" },
+  // What a bad publish could send to the cards: an unknown style, words that aren't words, and a word and
+  // a number out of 0–24 for the corners.
+  badCardLook: { orders: fourOrders, rowStyle: "tiles" as unknown as "cards", orderLabel: 7 as unknown as string, totalLabel: "   " },
+  badCardRadius: { orders: [orders.fulfilled], rowStyle: "cards", cardRadius: "round" as unknown as number },
+  badCardRadiusTooLarge: { orders: [orders.fulfilled], rowStyle: "cards", cardRadius: 99 },
   // What a bad publish could send: words where numbers and switches belong, and words and negatives
   // in the spacing.
   badLiveLayerValues: {

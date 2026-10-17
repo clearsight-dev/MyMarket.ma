@@ -1,6 +1,6 @@
 {
   "name": "OrderList01",
-  "description": "The signed-in customer's past orders, each with its number, date, status and total, with pull-to-refresh and more as they scroll.",
+  "description": "The signed-in customer's past orders, as rows or cards, each with its number, date, status and total, with pull-to-refresh and more as they scroll.",
   "categories": [
     "customerAccount"
   ],
@@ -11,11 +11,43 @@
   "liveLayer": {
     "rows": {
       "label": "Orders",
+      "basic": [
+        {
+          "prop": "orderLabel",
+          "label": "Words Before the Order Number",
+          "type": "text",
+          "maxLength": 20,
+          "help": "Like \"Order ID:\". Empty: none."
+        },
+        {
+          "prop": "totalLabel",
+          "label": "Words Before the Total",
+          "type": "text",
+          "maxLength": 20,
+          "help": "Like \"Total:\". Empty: none."
+        }
+      ],
       "settings": [
+        {
+          "prop": "rowStyle",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "rows",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards (the status in a pill)"
+            }
+          ]
+        },
         {
           "prop": "showDividers",
           "label": "Show Dividers",
-          "type": "boolean"
+          "type": "boolean",
+          "help": "Rows only: cards have a border instead."
         },
         {
           "prop": "showChevron",
@@ -63,6 +95,34 @@
           "prop": "spacing",
           "label": "Row Spacing",
           "type": "spacing"
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "statusPillColor",
+          "label": "Status Pill Color (cards)",
+          "type": "color"
+        },
+        {
+          "prop": "statusPillTextColor",
+          "label": "Status Pill Text Color (cards)",
+          "type": "color"
         }
       ]
     },
