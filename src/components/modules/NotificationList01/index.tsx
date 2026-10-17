@@ -52,6 +52,8 @@ export interface NotificationList01Props {
   oneDayAgoLabel?: TText;
   /** `{count}` becomes how many days. */
   daysAgoLabel?: TText;
+  /** How long ago each was sent, under its text ("18 hours ago"). Default: on. */
+  showTime?: TBoolean;
   /** The day headings (with `groupByDay`). */
   todayLabel?: TText;
   yesterdayLabel?: TText;
@@ -346,6 +348,7 @@ export default function NotificationList01({
   hoursAgoLabel,
   oneDayAgoLabel,
   daysAgoLabel,
+  showTime = true,
   todayLabel,
   yesterdayLabel,
   pastLabel,
@@ -470,7 +473,8 @@ export default function NotificationList01({
     return (
       <Row
         item={notification}
-        time={timeAgo(notification.sentAt, nowMs, timeLabels)}
+        // Only an explicit off hides the time: it's on by default.
+        time={showTime === false ? "" : timeAgo(notification.sentAt, nowMs, timeLabels)}
         // Only a notification the screen says opens is a button; without `canOpen`, none is.
         opens={typeof canOpen === "function" && canOpen(notification) === true}
         // Separators go between rows: none under the last row, or above a day's heading.

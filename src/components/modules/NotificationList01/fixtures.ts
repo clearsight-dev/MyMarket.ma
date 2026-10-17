@@ -140,6 +140,10 @@ export const fixtures = {
     oneDayAgoLabel: "",
     daysAgoLabel: "",
   },
+  // The times hidden, in one list and under day headings; a bad publish of the switch keeps them.
+  timesHidden: { notifications: sent, canOpen: opensWhenLinked, showTime: false },
+  timesHiddenByDay: { notifications: overDays, groupByDay: true, showTime: false },
+  timesSwitchNotABoolean: { notifications: sent, showTime: "no" as unknown as boolean },
   partlyEmpty: {
     notifications: [
       sentNotification({ id: "only-title", title: "Only a title", body: null, sentAt: sentMinutesAgo(2 * HOUR), link: appLink("collections/new") }),

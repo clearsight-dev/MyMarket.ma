@@ -194,6 +194,14 @@
           "type": "text",
           "maxLength": 30
         }
+      ],
+      "settings": [
+        {
+          "prop": "showTime",
+          "label": "Show Time",
+          "type": "boolean",
+          "help": "How long ago each was sent, under its text."
+        }
       ]
     },
     "states": {
