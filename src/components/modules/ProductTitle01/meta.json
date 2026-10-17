@@ -200,6 +200,13 @@
           "maxLength": 40
         }
       ],
+      "settings": [
+        {
+          "prop": "showAuctionBadge",
+          "label": "Show Auction Badge",
+          "type": "boolean"
+        }
+      ],
       "style": [
         {
           "prop": "badgeColor",

@@ -222,3 +222,21 @@ describe("ProductTitle01, the chosen variant and a smaller share button", () => 
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 14);
   });
 });
+
+describe("ProductTitle01, turning the auction badge off", () => {
+  test("off: no badge on a product being auctioned, and the title as before", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.auctionBadgeHidden} />);
+    expect(screen.getByRole("header", { name: "Vintage Cameo Brooch" })).toBeOnTheScreen();
+    expect(screen.queryByText("This item is being auctioned")).not.toBeOnTheScreen();
+  });
+
+  test("on by default: the badge on a product being auctioned", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.auctioned} />);
+    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
+  });
+
+  test("a bad publish of words for the switch keeps the badge", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.badAuctionBadgeSwitch} />);
+    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
+  });
+});

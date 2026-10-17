@@ -30,6 +30,8 @@ export interface ProductTitle01Props {
   /** The chosen variant after the title, when the screen gives one. Off by default. */
   showSelectedVariant?: TBoolean;
   showLowStock?: TBoolean;
+  /** The auction badge on a product being auctioned. Off: no badge, even when `auctioned`. Default: on. */
+  showAuctionBadge?: TBoolean;
   /** The photo beside the title, when the screen gives one. */
   showImage?: TBoolean;
   /** The favourite star, when the screen gives it something to do. */
@@ -134,6 +136,7 @@ export default function ProductTitle01({
   showShare = true,
   showSelectedVariant = false,
   showLowStock = true,
+  showAuctionBadge = true,
   showImage = true,
   showFavorite = true,
   auctionLabel = DEFAULTS.auctionLabel,
@@ -168,6 +171,8 @@ export default function ProductTitle01({
   // The chosen variant follows the title as part of the heading, only once the title is there.
   const chosenVariant = showSelectedVariant === true && title && typeof selectedVariantLabel === "string" ? selectedVariantLabel.trim() : "";
   const photo = showImage && imageUrl ? imageUrl : null;
+  // Only a PM's "off" hides the badge; anything else (a bad publish included) keeps it, as before.
+  const auctionBadgeShown = auctioned && showAuctionBadge !== false;
   const photoStyle = {
     width: PHOTO_WIDTH,
     height: Math.round(PHOTO_WIDTH / (ASPECT[String(imageAspectRatio)] ?? ASPECT["3:4"])),
@@ -189,7 +194,7 @@ export default function ProductTitle01({
           >
             {chosenVariant ? `${title} ${chosenVariant}` : title}
           </Text>
-          {auctioned && (
+          {auctionBadgeShown && (
             <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor ?? "colors.primary") }]}>
               <Text
                 allowFontScaling={fontScaling}
