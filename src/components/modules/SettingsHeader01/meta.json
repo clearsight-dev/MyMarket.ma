@@ -61,6 +61,11 @@
           "type": "boolean"
         },
         {
+          "prop": "showSearch",
+          "label": "Show Search Button",
+          "type": "boolean"
+        },
+        {
           "prop": "showDivider",
           "label": "Show Bottom Divider",
           "type": "boolean"
@@ -90,6 +95,11 @@
         {
           "prop": "favoritesIcon",
           "label": "Favorites Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "searchIcon",
+          "label": "Search Icon",
           "type": "icon"
         },
         {
@@ -174,6 +184,13 @@
         {
           "prop": "favoritesLabel",
           "label": "Favorites Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "searchLabel",
+          "label": "Search Button",
           "type": "text",
           "maxLength": 40,
           "advanced": true
