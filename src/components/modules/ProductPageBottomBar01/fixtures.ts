@@ -137,6 +137,47 @@ export const fixtures = {
   },
   iconTooSmall: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, buttonIconSize: 2 },
 
+  // A bar without the price: the button at the bar's own top (12 here), on a phone without a home bar.
+  noPrice: { ...chosen, mode: "buy", showPrice: false, spacing: { paddingTop: 12, paddingBottom: 12 }, bottomInset: 0 },
+  noPriceTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, showPrice: false },
+  // Every unit in the cart: View Cart alone, with longer words and no note above it.
+  allInCartWithoutNote: {
+    ...chosen,
+    mode: "allInCart",
+    inCartCount: 1,
+    showPrice: false,
+    showInCartNote: false,
+    viewCartLabel: "That's all we have - go to your cart",
+  },
+  // Sold out: the waitlist button alone, without its heart; 16 under the bar's top, or at it without the price.
+  outOfStockButtonOnly: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showWaitlistIcon: false, waitlistLabel: "Notify Me" },
+  outOfStockButtonOnlyNoPrice: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showPrice: false, spacing: { paddingTop: 12 } },
+  // A combination the store doesn't sell, in the PM's own disabled colours.
+  noSuchCombinationOwnColors: { ...chosen, mode: "buy", soldOut: true, oneButtonDisabledColor: "#D8D8D8", oneButtonDisabledTextColor: "#9B9B9B" },
+  // In an auction: the message alone, centred, on a band of its own under a dark bar.
+  auctionMessageOnly: {
+    ...chosen,
+    mode: "blocked",
+    blockedLayout: "message",
+    backgroundColor: "#030303",
+    noticeBackgroundColor: "colors.surface",
+    noticeTextColor: "colors.accent",
+  },
+  auctionMessageEmptied: { ...chosen, mode: "blocked", blockedLayout: "message", auctionMessage: "" },
+  auctionOwnColors: { ...chosen, mode: "blocked", noticeBackgroundColor: "colors.surface", noticeTextColor: "colors.accent" },
+  // The screen has no bar to show (no size it can offer); a sheet already open stays.
+  hidden: { ...chosen, mode: "buy", hidden: true },
+  hiddenWithSheetOpen: { ...chosen, mode: "buy", hidden: true, sheetVisible: true, sheetTitle: "Linen Shirt Dress" },
+  // What a bad publish could send to the switches and layouts: words, and a layout the tile doesn't have.
+  badSoldOutOptions: {
+    ...chosen,
+    mode: "soldOut",
+    showPrice: "no" as unknown as boolean,
+    outOfStockLayout: "sideways" as "button",
+    showWaitlistIcon: "no" as unknown as boolean,
+  },
+  badBlockedLayout: { ...chosen, mode: "blocked", blockedLayout: 7 as unknown as "message" },
+
   // What a bad publish could send: words and out-of-range numbers in the numeric fields.
   badLiveLayerValues: {
     ...chosen,

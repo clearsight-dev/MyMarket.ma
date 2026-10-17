@@ -60,6 +60,11 @@
           "prop": "showPriceDivider",
           "label": "Show the Line Between Price and Button",
           "type": "boolean"
+        },
+        {
+          "prop": "showPrice",
+          "label": "Show the Price and Selection",
+          "type": "boolean"
         }
       ],
       "style": [
@@ -76,6 +81,16 @@
         {
           "prop": "buttonTextColor",
           "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "oneButtonDisabledColor",
+          "label": "Sold Out Button Color (one button)",
+          "type": "color"
+        },
+        {
+          "prop": "oneButtonDisabledTextColor",
+          "label": "Sold Out Button Text Color (one button)",
           "type": "color"
         },
         {
@@ -193,6 +208,28 @@
           "type": "text",
           "maxLength": 30
         }
+      ],
+      "settings": [
+        {
+          "prop": "outOfStockLayout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "noteAndButton",
+              "label": "Title, message and button"
+            },
+            {
+              "value": "button",
+              "label": "Button only"
+            }
+          ]
+        },
+        {
+          "prop": "showWaitlistIcon",
+          "label": "Show the Heart on the Waitlist Button",
+          "type": "boolean"
+        }
       ]
     },
     "inCart": {
@@ -202,7 +239,7 @@
           "prop": "viewCartLabel",
           "label": "View Cart Button",
           "type": "text",
-          "maxLength": 30
+          "maxLength": 40
         },
         {
           "prop": "inCartNote",
@@ -215,6 +252,13 @@
           "label": "Note When They Have the Last Few ({count} is how many)",
           "type": "text",
           "maxLength": 80
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showInCartNote",
+          "label": "Show the Note Above View Cart",
+          "type": "boolean"
         }
       ],
       "style": [
@@ -246,7 +290,7 @@
         },
         {
           "prop": "auctionMessage",
-          "label": "Details (under the ?)",
+          "label": "Details (under the ?, or alone)",
           "type": "text",
           "maxLength": 120
         },
@@ -256,6 +300,35 @@
           "type": "text",
           "maxLength": 60,
           "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "blockedLayout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "titleAndDetails",
+              "label": "Title, with the details under a ?"
+            },
+            {
+              "value": "message",
+              "label": "Details only, centred"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "noticeBackgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "noticeTextColor",
+          "label": "Text Color",
+          "type": "color"
         }
       ]
     },
@@ -350,6 +423,13 @@
           "type": "text",
           "maxLength": 30,
           "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "successSheet",
+          "label": "Open the Sheet After an Add",
+          "type": "boolean"
         }
       ],
       "style": [

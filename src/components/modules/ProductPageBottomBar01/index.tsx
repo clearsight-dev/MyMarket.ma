@@ -48,6 +48,8 @@ export interface ProductPageBottomBar01Props {
   adding?: boolean;
   /** No variant matches the selection. */
   soldOut?: boolean;
+  /** The screen shows no bar right now: the bar draws nothing. A sheet it opened stays until the screen closes it. */
+  hidden?: boolean;
   /** The waitlist needs an account; the label says so when signed out. */
   signedIn?: boolean;
   /** Bottom safe-area inset; the screen passes it (the sheet, a Modal, has none of its own). */
@@ -110,6 +112,27 @@ export interface ProductPageBottomBar01Props {
   showCartIcon?: TBoolean;
   /** The line between the price and the button. Off, the button sits closer under the price (the variant page). */
   showPriceDivider?: TBoolean;
+  /** The row with the chosen size and its price. Off: no row, and the button sits at the bar's own top (`spacing.paddingTop`). Default: on. */
+  showPrice?: TBoolean;
+  /** One button, the cart holding every unit: the note above View Cart. Default: on. */
+  showInCartNote?: TBoolean;
+  /**
+   * Whether an add opens the "Success!" sheet. The screen reads it: it opens the sheet (`sheetVisible`) only
+   * while this is on. Default: on.
+   */
+  successSheet?: TBoolean;
+  /**
+   * One button, sold out or fully reserved: `noteAndButton` (the default), the title and message over the
+   * waitlist button; `button`, the waitlist button alone.
+   */
+  outOfStockLayout?: TEnum<"noteAndButton" | "button">;
+  /** One button: the heart on the waitlist button. Default: on. */
+  showWaitlistIcon?: TBoolean;
+  /**
+   * In an auction: `titleAndDetails` (the default), the gavel and the title with a ? that shows the details;
+   * `message`, the details (`auctionMessage`) alone, centred.
+   */
+  blockedLayout?: TEnum<"titleAndDetails" | "message">;
   cartIcon?: TText;
   sheetHeading?: TText;
   checkoutLabel?: TText;
@@ -147,6 +170,14 @@ export interface ProductPageBottomBar01Props {
   /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. */
   disabledButtonColor?: TColor;
   disabledTextColor?: TColor;
+  /** One button, a combination the store doesn't sell ("Sold out"): its fill and ring. Default: the bar's fill, ringed in the control colour. */
+  oneButtonDisabledColor?: TColor;
+  /** Its words and icon. Default: "colors.muted". */
+  oneButtonDisabledTextColor?: TColor;
+  /** In an auction: the band behind the notice, under the safe area too. Default: the bar's `backgroundColor`. */
+  noticeBackgroundColor?: TColor;
+  /** In an auction: the gavel and the title, or the message alone. Default: "colors.text". */
+  noticeTextColor?: TColor;
   sheetBackgroundColor?: TColor;
   sheetBackdropColor?: TColor;
   sheetAccentColor?: TColor;
@@ -243,6 +274,7 @@ export default function ProductPageBottomBar01({
   pending = false,
   adding = false,
   soldOut = false,
+  hidden = false,
   signedIn = false,
   bottomInset = 16,
   onAddToCart,
@@ -280,6 +312,11 @@ export default function ProductPageBottomBar01({
   quantityLabel = DEFAULTS.quantityLabel,
   showCartIcon = true,
   showPriceDivider = true,
+  showPrice = true,
+  showInCartNote = true,
+  outOfStockLayout = "noteAndButton",
+  showWaitlistIcon = true,
+  blockedLayout = "titleAndDetails",
   cartIcon = DEFAULTS.cartIcon,
   sheetHeading = DEFAULTS.sheetHeading,
   checkoutLabel = DEFAULTS.checkoutLabel,
@@ -303,6 +340,10 @@ export default function ProductPageBottomBar01({
   spacing,
   disabledButtonColor,
   disabledTextColor,
+  oneButtonDisabledColor,
+  oneButtonDisabledTextColor,
+  noticeBackgroundColor,
+  noticeTextColor,
   sheetBackgroundColor,
   sheetBackdropColor,
   sheetAccentColor,
@@ -329,6 +370,12 @@ export default function ProductPageBottomBar01({
     border: viewCartBorderColor ? getThemeValue(viewCartBorderColor) : colors.primary,
     content: viewCartTextColor ? getThemeValue(viewCartTextColor) : colors.buttonContent,
   };
+  // One button's "Sold out" look; unset, the bar's fill ringed in the control colour, with muted words.
+  const soldOutButton = {
+    fill: oneButtonDisabledColor ? getThemeValue(oneButtonDisabledColor) : colors.buttonFill,
+    ring: oneButtonDisabledColor ? getThemeValue(oneButtonDisabledColor) : colors.outline,
+    content: oneButtonDisabledTextColor ? getThemeValue(oneButtonDisabledTextColor) : colors.secondaryText,
+  };
   const radius = clamp(buttonRadius, 0, 26, 26);
   const iconSize = clamp(buttonIconSize, 14, 28, 20);
   const label = text("body", { size: 14, weight: "600" }, labelTypography);
@@ -350,10 +397,13 @@ export default function ProductPageBottomBar01({
     paddingBottom: Math.max(bottomInset, barSpacing.paddingBottom ?? 16),
   };
 
-  // The button's own padding above stays only while a line separates it from the price.
+  // A bad publish (neither true nor false) keeps the price, as it keeps the line.
+  const priceShown = showPrice !== false;
+  // The button's own padding above stays only while a line separates it from the price. Without the
+  // price, the bar's own top (`spacing.paddingTop`) is all the room above it.
   const lineUnderPrice = showPriceDivider !== false;
-  const buttonsUnderPrice = [styles.ctaWrap, !lineUnderPrice && styles.ctaUnderPrice];
-  const priceRow = (
+  const buttonsUnderPrice = [styles.ctaWrap, !(priceShown && lineUnderPrice) && styles.ctaUnderPrice];
+  const priceRow = priceShown ? (
     <View
       style={[
         styles.priceRow,
@@ -373,7 +423,7 @@ export default function ProductPageBottomBar01({
         )}
       </View>
     </View>
-  );
+  ) : null;
   const outlinedButton = { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary };
 
   let bottomBar;
@@ -499,16 +549,26 @@ export default function ProductPageBottomBar01({
       </View>
     );
   } else if (mode === "blocked") {
+    // The notice's own band and words; unset, the bar's background and the text colour.
+    const noticeBand = { ...container, backgroundColor: noticeBackgroundColor ? getThemeValue(noticeBackgroundColor) : container.backgroundColor };
+    const noticeWords = noticeTextColor ? getThemeValue(noticeTextColor) : colors.text;
     /**
      * One slim line (decided 2026-10-05, Head of Engineering: "This item is being auctioned bottom bar
      * is really big make it smaller and put more details hidden under a ? icon"): the gavel, the title,
      * and a ? that shows the details under it. Before: the title as a heading over the message, always.
+     * `blockedLayout: "message"` is the details alone, centred, with nothing to tap.
      */
-    bottomBar = (
-      <View style={container}>
+    bottomBar = blockedLayout === "message" ? (
+      <View style={noticeBand}>
+        <Text allowFontScaling={fontScaling} style={[styles.auctionNotice, { color: noticeWords }, text("body", { size: 13, lineHeight: 19 })]}>
+          {auctionMessage || DEFAULTS.auctionMessage}
+        </Text>
+      </View>
+    ) : (
+      <View style={noticeBand}>
         <View style={styles.auctionLine}>
-          <Ionicons name="hammer-outline" size={18} color={colors.text} />
-          <Text allowFontScaling={fontScaling} style={[styles.auctionTitle, { color: colors.text }, text("body", { size: 14, weight: "600" })]}>
+          <Ionicons name="hammer-outline" size={18} color={noticeWords} />
+          <Text allowFontScaling={fontScaling} style={[styles.auctionTitle, { color: noticeWords }, text("body", { size: 14, weight: "600" })]}>
             {auctionTitle}
           </Text>
           <Pressable
@@ -534,30 +594,34 @@ export default function ProductPageBottomBar01({
     );
   } else if (mode === "soldOut" || mode === "heldInOtherCarts") {
     const waitlistButtonLabel = signedIn ? waitlistLabel : loginToWaitlistLabel;
+    const buttonAlone = outOfStockLayout === "button";
     bottomBar = (
       <View style={container}>
-        <View style={styles.oos}>
+        {/* The button alone sits where Add to Cart does: at the bar's own top when the price is hidden. */}
+        <View style={[styles.oos, buttonAlone && !priceShown && styles.ctaUnderPrice]}>
           {/* Above the waitlist button, the copy carries the divider as its bottom border. */}
-          <View style={[styles.oosCopy, styles.oosCopyDivided, { borderBottomColor: colors.border }]}>
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "700" })]}>
-              {outOfStockTitle}
-            </Text>
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 14, lineHeight: 21 })]}>
-              {outOfStockMessage}
-            </Text>
-          </View>
+          {buttonAlone ? null : (
+            <View style={[styles.oosCopy, styles.oosCopyDivided, { borderBottomColor: colors.border }]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "700" })]}>
+                {outOfStockTitle}
+              </Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 14, lineHeight: 21 })]}>
+                {outOfStockMessage}
+              </Text>
+            </View>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={waitlistButtonLabel}
             onPress={onAddToWaitlist}
             style={({ pressed }) => [
               styles.cta,
-              styles.ctaGap,
+              !buttonAlone && styles.ctaGap,
               { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name="heart-outline" size={iconSize} color={colors.buttonContent} />
+            {showWaitlistIcon !== false && <Ionicons name="heart-outline" size={iconSize} color={colors.buttonContent} />}
             <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]}>{waitlistButtonLabel}</Text>
           </Pressable>
         </View>
@@ -567,14 +631,16 @@ export default function ProductPageBottomBar01({
     const inCart = mode === "allInCart";
     const preorder = mode === "preorder";
     const inactive = !inCart && (soldOut || adding || pending);
-    const buttonContentColor = inCart ? viewCart.content : soldOut ? colors.secondaryText : colors.buttonContent;
+    const buttonContentColor = inCart ? viewCart.content : soldOut ? soldOutButton.content : colors.buttonContent;
     const buttonLabel = inCart ? viewCartLabel : soldOut ? soldOutLabel : preorder ? preorderLabel || DEFAULTS.preorderLabel : addToCartLabel;
     const note = inCartCount > 1 ? inCartNoteMany.split("{count}").join(String(inCartCount)) : inCartNote;
     bottomBar = (
       <View style={container}>
         {priceRow}
         <View style={buttonsUnderPrice}>
-          {inCart ? <Text allowFontScaling={fontScaling} style={[styles.note, { color: colors.secondaryText }, text("body", { size: 14 })]}>{note}</Text> : null}
+          {inCart && showInCartNote !== false ? (
+            <Text allowFontScaling={fontScaling} style={[styles.note, { color: colors.secondaryText }, text("body", { size: 14 })]}>{note}</Text>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={buttonLabel}
@@ -585,7 +651,9 @@ export default function ProductPageBottomBar01({
               styles.cta,
               inCart
                 ? { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border }
-                : { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: soldOut ? colors.outline : colors.primary },
+                : soldOut
+                  ? { borderRadius: radius, backgroundColor: soldOutButton.fill, borderColor: soldOutButton.ring }
+                  : { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
               pending && !inCart && styles.pending,
               pressed && styles.pressed,
             ]}
@@ -606,7 +674,8 @@ export default function ProductPageBottomBar01({
 
   return (
     <>
-      {bottomBar}
+      {/* A hidden bar keeps its sheet: one already open stays until the screen closes it. */}
+      {hidden ? null : bottomBar}
       {sheetMounted ? (
         <SuccessSheet
           visible={sheetVisible}
@@ -808,6 +877,8 @@ const styles = StyleSheet.create({
   // own box never reaches it on iOS's new architecture).
   detailsButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginVertical: -6 },
   auctionDetails: { paddingHorizontal: 16, paddingTop: 2 },
+  // The message alone: 6 above, as the title's line has, and 20 at the sides.
+  auctionNotice: { textAlign: "center", paddingHorizontal: 20, paddingTop: 6 },
   pending: { opacity: 0.6 },
   pressed: { opacity: 0.7 },
   pressedStrong: { opacity: 0.8 },
