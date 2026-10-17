@@ -5,9 +5,10 @@ import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures } from "./fixtures";
+import { BANNER, fixtures } from "./fixtures";
 import AccountProfile01 from "./index";
 
+const { colors } = THEME;
 const CONSENT = "I agree to receive promotional e-mail communications for products, services, and offers.";
 
 type SaveProfile = (changes: ProfileChanges) => Promise<boolean>;
@@ -215,6 +216,139 @@ describe("AccountProfile01, a bad publish", () => {
   });
 });
 
+/** The pictures drawn: the card layout's banner, when it has one. */
+function pictures(element: HostElement = screen.container): HostElement[] {
+  const own = element.type === "Image" ? [element] : [];
+  return [...own, ...element.children.flatMap((child) => (typeof child === "string" ? [] : pictures(child)))];
+}
+
+describe("AccountProfile01, the card layout", () => {
+  test("signed in: the banner edge to edge, the card pulled up 48 over its foot and 20 in; an avatar, the name, then the email; the card opens Edit Profile", async () => {
+    const onSaveProfile = saveProfile();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.cardSignedIn} onSaveProfile={onSaveProfile} />);
+    const [banner] = pictures();
+    expect(pictures()).toHaveLength(1);
+    expect(banner).toHaveProp("source", { uri: BANNER });
+    expect(banner).toHaveProp("resizeMode", "cover");
+    expect(banner).toHaveStyle({ width: "100%", aspectRatio: 1.8 });
+
+    // The whole card is the one button: no Edit Profile button beside it.
+    const card = screen.getByRole("button", { name: "Sarah Mitchell, sarah.mitchell@example.com, Edit Profile" });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByText("Edit Profile")).not.toBeOnTheScreen();
+    expect(card).toHaveStyle({ flexDirection: "row", padding: 18, backgroundColor: colors.surface.light });
+    expect(card.parent).toHaveStyle({ marginTop: -48, paddingHorizontal: 20 });
+    expect(card).toHaveTextContent("Sarah Mitchellsarah.mitchell@example.com");
+
+    const person = screen.getByTestId("icon:person");
+    expect(person.props).toMatchObject({ size: 26, color: colors.background.light });
+    expect(person.parent).toHaveStyle({
+      width: "13%",
+      aspectRatio: 1,
+      borderWidth: 1,
+      backgroundColor: colors.text.light,
+      borderColor: colors.border.light,
+    });
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.text.light, fontWeight: "700" });
+    expect(screen.getByText("sarah.mitchell@example.com")).toHaveStyle({ color: colors.muted.light, fontSize: 14 });
+
+    await user.press(card);
+    expect(within(sheet()).getByRole("header", { name: "Edit Profile" })).toBeOnTheScreen();
+    expect(onSaveProfile).not.toHaveBeenCalled();
+  });
+
+  test("signed out: the title over the Sign In words; the whole card signs in, with a spinner at its right while that runs", async () => {
+    const onPressSignIn = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.cardSignedOut} onPressSignIn={onPressSignIn} />);
+    const card = screen.getByRole("button", { name: "Sign In" });
+    expect(card).toHaveTextContent("You are not signed in.Sign In");
+    expect(screen.getByText("Sign In")).toHaveStyle({ color: colors.muted.light });
+    expect(spinners()).toHaveLength(0);
+    await user.press(card);
+    expect(onPressSignIn).toHaveBeenCalledTimes(1);
+
+    await renderTile(<AccountProfile01 {...fixtures.cardSigningIn} onPressSignIn={onPressSignIn} />);
+    const busyCard = screen.getByRole("button", { name: "Sign In" });
+    expect(busyCard).toBeBusy();
+    expect(busyCard).toBeDisabled();
+    expect(screen.getByText("You are not signed in.")).toBeOnTheScreen();
+    expect(spinners()).toHaveLength(1);
+    expect(spinners()[0].parent).toBe(busyCard);
+    expect(busyCard.children.at(-1)).toBe(spinners()[0]);
+    await user.press(busyCard);
+    expect(onPressSignIn).toHaveBeenCalledTimes(1);
+  });
+
+  test("while the stored session is read: the avatar and a spinner screen readers announce, neither state, nothing to tap", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardReadingStoredSession} />);
+    const spinner = screen.getByRole("progressbar", { name: "Loading your account" });
+    expect(insideAnotherControl(spinner)).toBe(false);
+    expect(spinners()).toHaveLength(1);
+    expect(screen.getByTestId("icon:person")).toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/./)).not.toBeOnTheScreen();
+  });
+
+  test("without a banner the card isn't pulled up; the store-unreachable message sits under it", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardWithoutBanner} />);
+    expect(pictures()).toHaveLength(0);
+    // Without a way to save, the card is no button.
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    expect(screen.getByText("Sarah Mitchell").parent?.parent?.parent).toHaveStyle({ marginTop: 8, paddingHorizontal: 20 });
+
+    await renderTile(<AccountProfile01 {...fixtures.cardSignInFailed} />);
+    const message = screen.getByText("Couldn't reach the store. Check your connection and try again.");
+    expect(message).toHaveProp("accessibilityLiveRegion", "polite");
+    expect(message).toHaveStyle({ marginTop: 8, color: colors.destructive.light });
+    expect(screen.getByRole("button", { name: "Sign In" })).toBeEnabled();
+    for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", false);
+  });
+
+  test("the email shows once for a shopper known only by email, and the PM can hide it", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardByEmail} />);
+    expect(screen.getAllByText("sarah.mitchell@example.com")).toHaveLength(1);
+    await renderTile(<AccountProfile01 {...fixtures.cardEmailHidden} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: "Sarah Mitchell, Edit Profile" })).toBeOnTheScreen();
+    expect(screen.queryByText("sarah.mitchell@example.com")).not.toBeOnTheScreen();
+  });
+
+  test("takes the PM's banner shape, card and avatar colours, and type", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardInPmLook} onSaveProfile={saveProfile()} />);
+    expect(pictures()[0]).toHaveStyle({ aspectRatio: 2.5 });
+    expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle({ backgroundColor: "#F2F2F2" });
+    expect(screen.getByTestId("icon:person").props).toMatchObject({ color: "#F9F9F9" });
+    expect(screen.getByTestId("icon:person").parent).toHaveStyle({ backgroundColor: "#000000", borderColor: "#C7C7C7" });
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ fontSize: 20, fontWeight: "700" });
+    expect(screen.getByText("sarah.mitchell@example.com")).toHaveStyle({ color: "#555555", fontSize: 15 });
+  });
+
+  test("the card's fields set while the layout is centred draw nothing new: no banner, avatar or email", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardFieldsWithoutLayout} onSaveProfile={saveProfile()} />);
+    expect(pictures()).toHaveLength(0);
+    expect(screen.queryByTestId("icon:person")).not.toBeOnTheScreen();
+    expect(screen.queryByText("sarah.mitchell@example.com")).not.toBeOnTheScreen();
+    expect(screen.getByText("Sarah Mitchell")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Edit Profile" })).toBeOnTheScreen();
+  });
+
+  test("a bad publish: an unknown layout is centred, a banner that isn't https isn't drawn, and its shape keeps 1.8 or is held to 3", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.badLayout} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: "Edit Profile" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:person")).not.toBeOnTheScreen();
+
+    await renderTile(<AccountProfile01 {...fixtures.badBanner} />);
+    expect(pictures()).toHaveLength(0);
+    expect(screen.getByText("Sarah Mitchell").parent?.parent?.parent).toHaveStyle({ marginTop: 8 });
+
+    await renderTile(<AccountProfile01 {...fixtures.badBannerShape} />);
+    expect(pictures()[0]).toHaveStyle({ aspectRatio: 1.8 });
+    await renderTile(<AccountProfile01 {...fixtures.badBannerShapeTooWide} />);
+    expect(pictures()[0]).toHaveStyle({ aspectRatio: 3 });
+  });
+});
+
 describe("AccountProfile01, the Edit Profile sheet", () => {
   test("shows Edit Profile, Information, the names, the email locked, the consent off, and Update Profile off", async () => {
     const user = userEvent.setup();
@@ -240,7 +374,6 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     const user = userEvent.setup();
     await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={saveProfile()} />);
     const editProfile = await openSheet(user);
-    const { colors } = THEME;
 
     const person = editProfile.getByTestId("icon:person-outline");
     expect(person.props).toMatchObject({ size: 26, color: colors.primary.light });
@@ -575,6 +708,19 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
     await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
     expect(editProfile.getByRole("progressbar", { name: "Saving your profile" })).toBeOnTheScreen();
+  });
+
+  test("the PM can take the consent switch out: the sheet saves the names alone", async () => {
+    const onSaveProfile = saveProfile();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfileNoConsent} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    expect(editProfile.queryByRole("switch")).not.toBeOnTheScreen();
+    expect(editProfile.queryByText(CONSENT)).not.toBeOnTheScreen();
+    expect(editProfile.getByLabelText("First Name")).toHaveDisplayValue("Sarah");
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    expect(onSaveProfile).toHaveBeenCalledWith({ firstName: "Sara" });
   });
 
   test("the sheet's top corners: 16 by default, a word keeps 16, and numbers outside 0–24 are held inside it", async () => {

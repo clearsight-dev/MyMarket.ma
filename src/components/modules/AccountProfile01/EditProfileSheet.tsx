@@ -35,6 +35,8 @@ export interface EditProfileSheetProps {
   lastNameLabel: string;
   emailLabel: string;
   marketingLabel: string;
+  /** The email-marketing switch. Off, the sheet never changes the consent. */
+  showMarketingConsent: boolean;
   saveLabel: string;
   saveErrorText: string;
   closeLabel: string;
@@ -77,7 +79,8 @@ function changedValues(
  * Update Profile, pinned at the bottom. Production's Edit Profile page, drawn as a sheet that is part
  * of AccountProfile01, the tile whose button opens it (docs/ARCHITECTURE.md §6.2 rule 13; decided
  * 2026-10-04, Head of Engineering). Update Profile saves the names and the consent together; production
- * saved the consent the moment it was flipped.
+ * saved the consent the moment it was flipped. A PM can take the consent switch out
+ * (`showMarketingConsent`): the sheet then never changes it.
  */
 export function EditProfileSheet({
   visible,
@@ -90,6 +93,7 @@ export function EditProfileSheet({
   lastNameLabel,
   emailLabel,
   marketingLabel,
+  showMarketingConsent,
   saveLabel,
   saveErrorText,
   closeLabel,
@@ -269,19 +273,21 @@ export function EditProfileSheet({
                 {field({ label: emailLabel, icon: "mail-outline", value: wordsOf(profileAtOpening?.email), locked: true })}
               </View>
 
-              <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
-                <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: colors.text }, text("body", { size: 14, lineHeight: 22 })]}>
-                  {marketingLabel}
-                </Text>
-                <Switch
-                  value={acceptsMarketing}
-                  onValueChange={setAcceptsMarketing}
-                  disabled={saving}
-                  accessibilityLabel={marketingLabel}
-                  accessibilityState={{ checked: acceptsMarketing, disabled: saving }}
-                  trackColor={{ true: colors.accent, false: getThemeValue("colors.control") }}
-                />
-              </View>
+              {showMarketingConsent ? (
+                <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
+                  <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: colors.text }, text("body", { size: 14, lineHeight: 22 })]}>
+                    {marketingLabel}
+                  </Text>
+                  <Switch
+                    value={acceptsMarketing}
+                    onValueChange={setAcceptsMarketing}
+                    disabled={saving}
+                    accessibilityLabel={marketingLabel}
+                    accessibilityState={{ checked: acceptsMarketing, disabled: saving }}
+                    trackColor={{ true: colors.accent, false: getThemeValue("colors.control") }}
+                  />
+                </View>
+              ) : null}
 
               {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
               {saveFailed ? (

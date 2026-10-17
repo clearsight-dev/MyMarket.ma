@@ -1,6 +1,8 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "@tiledev/react-native-performant-image";
 import type { Customer, ProfileChanges } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TText, TTypography } from "@tiledev/types";
-import { useEffect, useState } from "react";
+import type { TBoolean, TColor, TEnum, TImage, TNumber, TText, TTypography } from "@tiledev/types";
+import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 import { EditProfileSheet } from "./EditProfileSheet";
@@ -44,6 +46,30 @@ export interface AccountProfile01Props {
   /** Button corner radius, 0–24. */
   buttonRadius?: TNumber;
 
+  /**
+   * `centred` (the default): the name over an Edit Profile or Sign In button. `card`: a banner picture
+   * with a card pulled up over its foot, holding an avatar, the name and the email; the whole card is
+   * the button (Edit Profile signed in, Sign In signed out).
+   */
+  layout?: TEnum<"centred" | "card">;
+  /** The picture across the top in the card layout: an https:// address. Empty: no banner, and the card isn't pulled up. */
+  bannerImage?: TImage;
+  /** The banner's width over its height, 1–3 (default 1.8). */
+  bannerAspectRatio?: TNumber;
+  /** The card's fill. Default: "colors.surface". */
+  cardColor?: TColor;
+  /** The avatar's circle. Default: "colors.text". */
+  avatarColor?: TColor;
+  /** The person icon inside the avatar. Default: "colors.background". */
+  avatarIconColor?: TColor;
+  /** The thin ring round the avatar. Default: "colors.border". */
+  avatarRingColor?: TColor;
+  /** The email under the name in the card layout, signed in. Default: on. */
+  showEmail?: TBoolean;
+  /** The line under the name in the card layout: the email signed in, the Sign In words signed out. Default: "colors.muted". */
+  emailColor?: TColor;
+  emailTypography?: TTypography;
+
   onPressSignIn?: () => void;
 
   /**
@@ -64,6 +90,8 @@ export interface AccountProfile01Props {
   emailLabel?: TText;
   /** Beside the email-marketing switch, and the switch's name for screen readers. */
   marketingLabel?: TText;
+  /** The email-marketing switch in the sheet. Default: on. Off, the sheet never changes the consent. */
+  showMarketingConsent?: TBoolean;
   saveLabel?: TText;
   /** Under the fields when the store didn't take the changes. */
   saveErrorText?: TText;
@@ -99,6 +127,13 @@ const DEFAULTS = {
   savingLabel: "Saving your profile",
 };
 
+/**
+ * How far the card is pulled up over the banner's foot. A constant, not a spacing field: spacing can't be
+ * negative. The card stays inside the tile's own bounds (the banner and the card are siblings), as
+ * Android stops sending taps to a view drawn outside its parent.
+ */
+const CARD_OVER_BANNER = 48;
+
 /** The PM's words, or the default when they're cleared (or aren't words at all). */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
@@ -109,6 +144,13 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 /** Words from the store, or empty for a value that isn't words. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
+function drawableAddress(imageUrl: unknown): string | null {
+  if (typeof imageUrl !== "string") return null;
+  const address = imageUrl.trim();
+  return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
+}
 
 /**
  * The name the account shows: the first and last name, or the email when the store has no name; null
@@ -123,6 +165,7 @@ function nameOf(customer: Customer | null | undefined): string | null {
  * The top of the account screen: who is signed in, or the way to sign in. Signed in, Edit Profile opens
  * the Edit Profile sheet, which is part of this tile; the screen saves what it sends (`onSaveProfile`).
  * The screen passes sdk-shopify's customer as it is; the tile works out the name (2026-10-13, "Way 1").
+ * Centred (the default) or as a card under a banner (`layout`), where the card itself is the button.
  */
 export default function AccountProfile01({
   status = "signedOut",
@@ -142,6 +185,16 @@ export default function AccountProfile01({
   errorColor = "colors.destructive",
   titleTypography,
   buttonRadius,
+  layout = "centred",
+  bannerImage,
+  bannerAspectRatio,
+  cardColor = "colors.surface",
+  avatarColor = "colors.text",
+  avatarIconColor = "colors.background",
+  avatarRingColor = "colors.border",
+  showEmail = true,
+  emailColor = "colors.muted",
+  emailTypography,
   onPressSignIn,
   onSaveProfile,
   editProfileTitle,
@@ -150,6 +203,7 @@ export default function AccountProfile01({
   lastNameLabel,
   emailLabel,
   marketingLabel,
+  showMarketingConsent = true,
   saveLabel,
   saveErrorText,
   closeLabel,
@@ -187,17 +241,136 @@ export default function AccountProfile01({
   // Sign In is the only way to sign in, so a cleared label keeps the default rather than a blank button.
   const signInText = signInLabel || DEFAULTS.signInLabel;
 
-  if (status === "restoring") {
-    return (
-      <View style={styles.block}>
-        <ActivityIndicator
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
-          color={colors.primary}
-        />
+  const sheet =
+    canEditProfile && onSaveProfile && editProfileOpenings > 0 ? (
+      <EditProfileSheet
+        key={editProfileOpenings}
+        visible={editProfileOpen}
+        customer={customer && typeof customer === "object" ? customer : null}
+        onSave={onSaveProfile}
+        onClose={() => setEditProfileOpen(false)}
+        title={textOr(editProfileTitle, DEFAULTS.editProfileTitle)}
+        informationTitle={textOr(informationTitle, DEFAULTS.informationTitle)}
+        firstNameLabel={textOr(firstNameLabel, DEFAULTS.firstNameLabel)}
+        lastNameLabel={textOr(lastNameLabel, DEFAULTS.lastNameLabel)}
+        emailLabel={textOr(emailLabel, DEFAULTS.emailLabel)}
+        marketingLabel={textOr(marketingLabel, DEFAULTS.marketingLabel)}
+        showMarketingConsent={showMarketingConsent !== false}
+        saveLabel={textOr(saveLabel, DEFAULTS.saveLabel)}
+        saveErrorText={textOr(saveErrorText, DEFAULTS.saveErrorText)}
+        closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
+        savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
+        backgroundColor={editProfileSheetBackgroundColor}
+        accentColor={editProfileSheetAccentColor}
+        fieldBorderColor={editProfileSheetFieldBorderColor}
+        cornerRadius={editProfileSheetCornerRadius}
+      />
+    ) : null;
+  const loadingSpinner = (
+    <ActivityIndicator
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
+      color={colors.primary}
+    />
+  );
+  const errorMessage = (style: object) =>
+    error && errorText ? (
+      <Text allowFontScaling={fontScaling} accessibilityLiveRegion="polite" style={[style, { color: getThemeValue(errorColor) }, text("body", { size: 13 })]}>
+        {errorText}
+      </Text>
+    ) : null;
+
+  if (layout === "card") {
+    const banner = drawableAddress(bannerImage);
+    const signedIn = status === "signedIn";
+    // The email shows once: a shopper the store knows only by email has it as the name already.
+    const email = signedIn && showEmail !== false && customer && typeof customer === "object" ? wordsOf(customer.email) : "";
+    const title = signedIn ? name || welcomeTitle : signedOutTitle;
+    const line = signedIn ? (email !== title ? email : "") : signInText;
+    const cardStyle = [styles.card, { backgroundColor: getThemeValue(cardColor) }];
+    const avatar = (
+      <View style={[styles.avatar, { backgroundColor: getThemeValue(avatarColor), borderColor: getThemeValue(avatarRingColor) }]}>
+        <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor)} />
       </View>
     );
+    const words = (
+      <View style={styles.cardWords}>
+        {title ? <Text allowFontScaling={fontScaling} numberOfLines={1} style={titleStyle}>{title}</Text> : null}
+        {line ? (
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: getThemeValue(emailColor) }, text("body", { size: 14 }, emailTypography)]}>
+            {line}
+          </Text>
+        ) : null}
+      </View>
+    );
+
+    let card: ReactNode;
+    if (status === "restoring") {
+      // Neither state while the stored session is read: the spinner in the words' place, and nothing to tap.
+      card = (
+        <View style={cardStyle}>
+          {avatar}
+          <View style={styles.cardWords}>{loadingSpinner}</View>
+        </View>
+      );
+    } else if (signedIn) {
+      card = canEditProfile ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={[title, line, editProfileLabel].filter(Boolean).join(", ")}
+          onPress={openEditProfile}
+          style={({ pressed }) => [cardStyle, pressed && styles.pressed]}
+        >
+          {avatar}
+          {words}
+        </Pressable>
+      ) : (
+        <View style={cardStyle}>
+          {avatar}
+          {words}
+        </View>
+      );
+    } else {
+      // Signed out, the card is named by what it does, as the Sign In button is.
+      card = (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={signInText}
+          accessibilityState={{ disabled: busy, busy }}
+          disabled={busy}
+          onPress={onPressSignIn}
+          style={({ pressed }) => [cardStyle, pressed && styles.pressed]}
+        >
+          {avatar}
+          {words}
+          {busy ? <ActivityIndicator color={colors.primary} /> : null}
+        </Pressable>
+      );
+    }
+
+    return (
+      <>
+        <View style={styles.cardBlock}>
+          {banner ? (
+            <Image
+              source={{ uri: banner }}
+              resizeMode="cover"
+              style={[styles.banner, { aspectRatio: clamp(bannerAspectRatio, 1, 3, 1.8) }]}
+            />
+          ) : null}
+          <View style={[styles.cardInset, banner ? styles.cardOverBanner : styles.cardWithoutBanner]}>
+            {card}
+            {status !== "restoring" && !signedIn ? errorMessage(styles.cardError) : null}
+          </View>
+        </View>
+        {sheet}
+      </>
+    );
+  }
+
+  if (status === "restoring") {
+    return <View style={styles.block}>{loadingSpinner}</View>;
   }
 
   if (status === "signedIn") {
@@ -216,29 +389,7 @@ export default function AccountProfile01({
             </Pressable>
           ) : null}
         </View>
-        {canEditProfile && onSaveProfile && editProfileOpenings > 0 ? (
-          <EditProfileSheet
-            key={editProfileOpenings}
-            visible={editProfileOpen}
-            customer={customer && typeof customer === "object" ? customer : null}
-            onSave={onSaveProfile}
-            onClose={() => setEditProfileOpen(false)}
-            title={textOr(editProfileTitle, DEFAULTS.editProfileTitle)}
-            informationTitle={textOr(informationTitle, DEFAULTS.informationTitle)}
-            firstNameLabel={textOr(firstNameLabel, DEFAULTS.firstNameLabel)}
-            lastNameLabel={textOr(lastNameLabel, DEFAULTS.lastNameLabel)}
-            emailLabel={textOr(emailLabel, DEFAULTS.emailLabel)}
-            marketingLabel={textOr(marketingLabel, DEFAULTS.marketingLabel)}
-            saveLabel={textOr(saveLabel, DEFAULTS.saveLabel)}
-            saveErrorText={textOr(saveErrorText, DEFAULTS.saveErrorText)}
-            closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
-            savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
-            backgroundColor={editProfileSheetBackgroundColor}
-            accentColor={editProfileSheetAccentColor}
-            fieldBorderColor={editProfileSheetFieldBorderColor}
-            cornerRadius={editProfileSheetCornerRadius}
-          />
-        ) : null}
+        {sheet}
       </>
     );
   }
@@ -261,11 +412,7 @@ export default function AccountProfile01({
       >
         {busy ? <ActivityIndicator color={onAccent} /> : <Text allowFontScaling={fontScaling} style={label}>{signInText}</Text>}
       </Pressable>
-      {error && errorText ? (
-        <Text allowFontScaling={fontScaling} accessibilityLiveRegion="polite" style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 13 })]}>
-          {errorText}
-        </Text>
-      ) : null}
+      {errorMessage(styles.error)}
     </View>
   );
 }
@@ -276,4 +423,15 @@ const styles = StyleSheet.create({
   signIn: { paddingHorizontal: 24 },
   pressed: { opacity: 0.8 },
   error: { textAlign: "center" },
+  // The card layout: the banner edge to edge, the card 20 in from the sides.
+  cardBlock: { paddingBottom: 16 },
+  banner: { width: "100%" },
+  cardInset: { paddingHorizontal: 20 },
+  cardOverBanner: { marginTop: -CARD_OVER_BANNER },
+  cardWithoutBanner: { marginTop: 8 },
+  card: { flexDirection: "row", alignItems: "center", gap: 16, padding: 18 },
+  // 13% of the card's width, so it grows with the screen; a radius past half of any width keeps it round.
+  avatar: { width: "13%", aspectRatio: 1, borderRadius: 999, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  cardWords: { flex: 1, alignItems: "flex-start", justifyContent: "center" },
+  cardError: { marginTop: 8 },
 });
