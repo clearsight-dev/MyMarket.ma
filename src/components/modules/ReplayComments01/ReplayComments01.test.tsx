@@ -138,3 +138,38 @@ describe("ReplayComments01", () => {
     expect(scrollers()[0]).toHaveStyle({ maxHeight: Math.round(844 * 0.4) });
   });
 });
+
+describe("ReplayComments01, the host's comments set apart", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  /** The host's comment and someone else's, as the chat draws them. */
+  const hostComment = () => screen.getByLabelText(/: Guys please avoid sensitive comments$/);
+  const shopperComment = () => screen.getByLabelText("sahil: Hello");
+
+  test("off by default: the host's comments are drawn like everyone's, on the left", async () => {
+    await renderTile(<ReplayComments01 {...fixtures.talking} />);
+    expect(hostComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+    expect(shopperComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+  });
+
+  test("the host's comments in their own colour on the right, everyone else's as before", async () => {
+    await renderTile(<ReplayComments01 {...fixtures.hostSetApart} />);
+    expect(hostComment()).toHaveStyle({ backgroundColor: THEME.colors.accent.light, alignSelf: "flex-end" });
+    expect(shopperComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+  });
+
+  test("a cleared host colour takes everyone's", async () => {
+    await renderTile(<ReplayComments01 {...fixtures.hostColorCleared} />);
+    expect(hostComment()).toHaveStyle({ backgroundColor: "#00000099" });
+  });
+
+  test("a bad publish still renders: everyone's colour, and \"yes\" isn't on", async () => {
+    await renderTile(<ReplayComments01 {...fixtures.hostBadValues} />);
+    expect(hostComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+  });
+});

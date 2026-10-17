@@ -37,6 +37,11 @@
           "type": "boolean"
         },
         {
+          "prop": "hostOnRight",
+          "label": "The Host's Comments on the Right",
+          "type": "boolean"
+        },
+        {
           "prop": "maxHeightPercent",
           "label": "Chat Height at Most (% of the screen)",
           "type": "slider",
@@ -49,6 +54,11 @@
         {
           "prop": "bubbleColor",
           "label": "Comment Background",
+          "type": "color"
+        },
+        {
+          "prop": "hostBubbleColor",
+          "label": "The Host's Comment Background (empty: as above)",
           "type": "color"
         },
         {

@@ -46,6 +46,10 @@ export interface ReplayComments01Props {
   maxHeightPercent?: TNumber;
 
   bubbleColor?: TColor;
+  /** The host's own comments. Empty: `bubbleColor`, as everyone's. */
+  hostBubbleColor?: TColor;
+  /** The host's own comments sit on the right, everyone else's on the left. Default: off, all on the left. */
+  hostOnRight?: TBoolean;
   authorColor?: TColor;
   textColor?: TColor;
   toggleColor?: TColor;
@@ -119,7 +123,8 @@ function useReduceMotion() {
  * A recorded show's chat, revealed as the video plays: the screen passes what had been said up to
  * that point, and the pane keeps the newest in view unless the shopper has scrolled up to read back.
  * It takes at most a share of the screen (22% by default), so the video stays the show. The host's own
- * comments are drawn under the store's name. A button puts the chat away and brings it back; it shows
+ * comments are drawn under the store's name; they can have a colour of their own and sit on the right
+ * (both off by default: drawn like everyone's). A button puts the chat away and brings it back; it shows
  * only when the recording has a chat, and not over an empty pane before anyone has spoken. Read only:
  * nobody is here to reply to.
  */
@@ -135,6 +140,8 @@ export default function ReplayComments01({
   showToggle = true,
   maxHeightPercent,
   bubbleColor = "colors.scrim",
+  hostBubbleColor,
+  hostOnRight = false,
   authorColor = "#FFFFFF",
   textColor = "#FFFFFF",
   toggleColor = "colors.scrim",
@@ -178,6 +185,8 @@ export default function ReplayComments01({
   const host = hostName || DEFAULTS.hostName;
   const maxHeight = Math.round((screenHeight * clamp(maxHeightPercent, 10, 40, DEFAULTS.maxHeightPercent)) / 100);
   const bubble = getThemeValue(colorOr(bubbleColor, "colors.scrim"));
+  // The host's own comments: their own colour when the PM gave one, else everyone's.
+  const hostBubble = getThemeValue(colorOr(hostBubbleColor, colorOr(bubbleColor, "colors.scrim")));
   const authorInk = getThemeValue(colorOr(authorColor, "#FFFFFF"));
   const textInk = getThemeValue(colorOr(textColor, "#FFFFFF"));
   const toggleInk = getThemeValue(colorOr(toggleTextColor, "#FFFFFF"));
@@ -198,7 +207,16 @@ export default function ReplayComments01({
           {comments.map((comment) => {
             const author = comment.fromHost ? host : comment.author;
             return (
-              <View key={comment.id} accessible accessibilityLabel={`${author}: ${comment.text}`} style={[styles.bubble, { backgroundColor: bubble }]}>
+              <View
+                key={comment.id}
+                accessible
+                accessibilityLabel={`${author}: ${comment.text}`}
+                style={[
+                  styles.bubble,
+                  { backgroundColor: comment.fromHost ? hostBubble : bubble },
+                  comment.fromHost && hostOnRight === true && styles.onTheRight,
+                ]}
+              >
                 <Text allowFontScaling={fontScaling} style={[{ color: authorInk }, text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography)]}>
                   {author}
                 </Text>
@@ -233,6 +251,7 @@ const styles = StyleSheet.create({
   root: { gap: 8 },
   pane: { gap: 6, paddingVertical: 4 },
   bubble: { maxWidth: "70%", alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  onTheRight: { alignSelf: "flex-end" },
   toggle: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
   pressed: { opacity: 0.7 },
 });
