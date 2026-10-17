@@ -1,6 +1,6 @@
 {
   "name": "CartSummaryBar01",
-  "description": "The cart's pinned checkout bar: the subtotal or discount breakdown, Checkout, and the expired-items dialog.",
+  "description": "The cart's pinned checkout bar: the subtotal, the breakdown or the total with a bill sheet, Checkout, and the expired-items dialog.",
   "categories": [
     "cart"
   ],
@@ -13,7 +13,7 @@
       "basic": [
         {
           "prop": "subtotalLabel",
-          "label": "Subtotal",
+          "label": "Subtotal ({count} = how many items)",
           "type": "text",
           "maxLength": 30
         },
@@ -46,6 +46,53 @@
           "label": "Amount Taken Off ({amount} = the discount or credit)",
           "type": "text",
           "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "detailsLabel",
+          "label": "View Details Link (total with details)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "detailsTitle",
+          "label": "Bill Details Title",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "totalPayableLabel",
+          "label": "Bill Details Amount to Pay",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "summaryLayout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "rows",
+              "label": "Rows"
+            },
+            {
+              "value": "totalWithDetails",
+              "label": "Total with a View Details link"
+            }
+          ]
+        },
+        {
+          "prop": "showStruckTotal",
+          "label": "Show the Price Before Discounts (total with details)",
+          "type": "boolean"
+        },
+        {
+          "prop": "detailsCloseLabel",
+          "label": "Bill Details Close Button (screen reader)",
+          "type": "text",
+          "maxLength": 40,
           "advanced": true
         }
       ],
@@ -84,6 +131,11 @@
           "prop": "amountTypography",
           "label": "Amount to Pay Font & Size",
           "type": "typography"
+        },
+        {
+          "prop": "detailsColor",
+          "label": "View Details Link Color",
+          "type": "color"
         }
       ]
     },
@@ -99,6 +151,12 @@
         {
           "prop": "footnote",
           "label": "Note Behind the ⓘ",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "blockedMessage",
+          "label": "Under the Button While Checkout Is Held Back",
           "type": "text",
           "maxLength": 80
         }
@@ -131,6 +189,16 @@
         {
           "prop": "buttonTextColor",
           "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "disabledButtonColor",
+          "label": "Button Color While Off (empty: dimmed)",
+          "type": "color"
+        },
+        {
+          "prop": "disabledButtonTextColor",
+          "label": "Button Text Color While Off",
           "type": "color"
         },
         {
@@ -167,6 +235,11 @@
         {
           "prop": "footnoteBubbleTextColor",
           "label": "Note Bubble Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "blockedMessageColor",
+          "label": "Held Back Message Color",
           "type": "color"
         }
       ]

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
@@ -47,6 +47,7 @@ function textsDrawn(element: HostElement = screen.container): HostElement[] {
 
 afterEach(() => {
   jest.useRealTimers();
+  jest.restoreAllMocks();
 });
 
 // Option A, decided 2026-10-08 by the Head of Engineering: the amount to pay on Checkout, the shipping note
@@ -326,5 +327,161 @@ describe("CartSummaryBar01", () => {
     } finally {
       saveFontScaling(false);
     }
+  });
+});
+
+/** The Bill Details sheet's window, while it's open (the expired dialog stays closed in these tests). */
+const sheet = () => {
+  const window = findDialog();
+  if (!window) throw new Error("the sheet isn't open");
+  return within(window);
+};
+const detailsLink = (name = "View details") => screen.getByRole("button", { name });
+
+describe("CartSummaryBar01, the total with details", () => {
+  test("the total over View details at the left; the amount to pay at the right, the subtotal struck under it", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
+    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: colors.muted.light });
+    expect(screen.getByLabelText("Total, $32.20")).toBeOnTheScreen();
+    expect(screen.getByText("View details")).toHaveStyle({ fontSize: 12.25, color: colors.primary.light });
+    expect(detailsLink()).toContainElement(screen.getByText("View details"));
+    expect(shown("$32.20")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.text.light });
+    const struck = shown("$58.00");
+    expect(struck).toHaveStyle({ textDecorationLine: "line-through", fontSize: 11, color: colors.muted.light });
+    expect(struck).toHaveProp("accessibilityElementsHidden", true);
+    expect(struck.parent).toHaveStyle({ alignItems: "flex-end" });
+    // The lines are in the sheet, not on the bar.
+    expect(screen.queryByText(/Subtotal|Discount|Store Credit/)).not.toBeOnTheScreen();
+    expect(info()).toBeOnTheScreen();
+    expect(checkout("Checkout · $32.20")).toBeOnTheScreen();
+    expect(findDialog()).toBeUndefined();
+  });
+
+  test("View details opens Bill Details: the bar's lines and Total Payable in bold; ✕, the backdrop and Android's back close it", async () => {
+    const user = userEvent.setup();
+    await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
+    await user.press(detailsLink());
+    const opened = sheet();
+    expect(opened.getByRole("header", { name: "Bill Details" })).toHaveStyle({ fontWeight: "700", color: colors.text.light });
+    for (const line of ["Subtotal, $58.00", "Discount (SAVE10), −$5.80", "Store Credit, −$20.00", "Total Payable, $32.20"]) {
+      expect(opened.getByLabelText(line)).toHaveProp("accessible", true);
+    }
+    expect(opened.getByText("−$5.80")).toHaveStyle({ color: colors.success.light });
+    expect(opened.getByText("Total Payable")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: colors.text.light });
+    expect(opened.getByText("$32.20")).toHaveStyle({ fontWeight: "700" });
+    expect(opened.queryByLabelText(/^Total, /)).not.toBeOnTheScreen();
+    expect(insideAnotherControl(opened.getByRole("button", { name: "Close bill details" }))).toBe(false);
+    await user.press(opened.getByRole("button", { name: "Close bill details" }));
+    expect(findDialog()).toBeUndefined();
+    await user.press(detailsLink());
+    await user.press(backdrop("Close bill details"));
+    expect(findDialog()).toBeUndefined();
+    await user.press(detailsLink());
+    const window = findDialog();
+    if (!window) throw new Error("the sheet isn't open");
+    await fireEvent(window, "requestClose");
+    expect(findDialog()).toBeUndefined();
+  });
+
+  test("with nothing off: the subtotal is the amount to pay, nothing struck; the sheet has the subtotal and Total Payable", async () => {
+    const user = userEvent.setup();
+    await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetailsNothingOff} />);
+    expect(screen.getByLabelText("Total, $6.99")).toBeOnTheScreen();
+    expect(screen.getAllByText("$6.99", { includeHiddenElements: true })).toHaveLength(1);
+    await user.press(detailsLink());
+    expect(sheet().getByLabelText("Subtotal, $6.99")).toBeOnTheScreen();
+    expect(sheet().getByLabelText("Total Payable, $6.99")).toBeOnTheScreen();
+    expect(sheet().queryByText(/Discount|Store Credit/)).not.toBeOnTheScreen();
+  });
+
+  test("the PM's words and link colour; the struck subtotal can be turned off", async () => {
+    const user = userEvent.setup();
+    await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetailsRestyled} />);
+    expect(screen.getByText("See the bill")).toHaveStyle({ color: colors.accent.light });
+    notShown("$58.00");
+    await user.press(detailsLink("See the bill"));
+    expect(sheet().getByRole("header", { name: "Your bill" })).toBeOnTheScreen();
+    expect(sheet().getByLabelText("To pay now, $52.20")).toBeOnTheScreen();
+    await user.press(sheet().getByRole("button", { name: "Close the bill" }));
+    expect(findDialog()).toBeUndefined();
+  });
+
+  test("hidden, the bar takes its sheet with it; shown again, the sheet stays closed", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
+    await user.press(detailsLink());
+    expect(findDialog()).toBeDefined();
+    await rerender(<CartSummaryBar01 {...fixtures.totalWithDetails} hidden />);
+    expect(drawnByTile()).toHaveLength(0);
+    await rerender(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
+    expect(findDialog()).toBeUndefined();
+    expect(detailsLink()).toBeOnTheScreen();
+  });
+
+  test("off by default: the lines on the bar, no link, nothing struck", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.discountAndCredit} />);
+    expect(screen.queryByRole("button", { name: "View details" })).not.toBeOnTheScreen();
+    expect(shown("$58.00")).not.toHaveStyle({ textDecorationLine: "line-through" });
+    expect(screen.getByLabelText("Subtotal, $58.00")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Total, $32.20")).toBeOnTheScreen();
+  });
+});
+
+describe("CartSummaryBar01, checkout held back", () => {
+  test("held back: the button is off and dimmed, and the PM's words say why under it, as an alert", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const onCheckout = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CartSummaryBar01 {...fixtures.blocked} onCheckout={onCheckout} />);
+    expect(checkout()).toBeDisabled();
+    expect(checkout()).toHaveStyle({ opacity: 0.6, backgroundColor: colors.primary.light });
+    await user.press(checkout());
+    expect(onCheckout).not.toHaveBeenCalled();
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Please customize your items to checkout");
+    expect(alert).toHaveStyle({ color: colors.destructive.light, textAlign: "center", marginTop: 8, fontSize: 14 });
+    expect(alert).toHaveProp("accessibilityLiveRegion", "polite");
+    expect(alert.parent).toContainElement(checkout());
+    expect(announce).toHaveBeenCalledWith("Please customize your items to checkout");
+  });
+
+  test("the PM's colours for the button while it's off, undimmed; with only the fill set, the words keep theirs", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.blockedPmColors} />);
+    expect(checkout()).toHaveStyle({ backgroundColor: "#E0E0E0" });
+    expect(checkout()).not.toHaveStyle({ opacity: 0.6 });
+    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByRole("alert")).toHaveStyle({ color: colors.accent.light });
+    await renderTile(<CartSummaryBar01 {...fixtures.disabledPmFill} />);
+    expect(checkout()).toBeDisabled();
+    expect(checkout()).toHaveStyle({ backgroundColor: "#E0E0E0" });
+    expect(checkout()).not.toHaveStyle({ opacity: 0.6 });
+    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("held back without words is just off; words while nothing is held back show nothing", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.blockedWithoutMessage} />);
+    expect(checkout()).toBeDisabled();
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    await renderTile(<CartSummaryBar01 {...fixtures.messageWithoutBlock} />);
+    expect(checkout()).toBeEnabled();
+    expect(checkout()).not.toHaveStyle({ opacity: 0.6 });
+    expect(screen.queryByText("Please customize your items to checkout")).not.toBeOnTheScreen();
+  });
+
+  test("{count} in the subtotal's words is how many items; without a count, the default words", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.itemCount} />);
+    expect(screen.getByLabelText("3 Items: Total (excluding delivery), $85.00")).toBeOnTheScreen();
+    await renderTile(<CartSummaryBar01 {...fixtures.countUnknown} />);
+    expect(screen.getByLabelText("Subtotal, $85.00")).toBeOnTheScreen();
+    expect(screen.queryByText(/\{count\}/)).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish: an unknown layout is the rows, words that aren't words are none, a count that isn't a number the default words", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.badLayoutValues} />);
+    expect(screen.queryByRole("button", { name: "View details" })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Subtotal, $58.00")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Total, $52.20")).toBeOnTheScreen();
+    expect(checkout()).toBeDisabled();
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
   });
 });
