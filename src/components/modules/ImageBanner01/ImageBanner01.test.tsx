@@ -2,8 +2,11 @@ import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { processColor, StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
 import ImageBanner01 from "./index";
+
+const { colors } = THEME;
 
 /** The picture the tile drew (the image view inside its frame). */
 function picture(): HostElement {
@@ -97,7 +100,7 @@ describe("ImageBanner01, a bad publish", () => {
   });
 });
 
-/** The shade the tile drew over the picture, if any: the element carrying the gradient's colours. */
+/** The fade the tile drew over the picture, if any: the element carrying the gradient's colours. */
 function shade(): HostElement | undefined {
   let found: HostElement | undefined;
   const visit = (element: HostElement) => {
@@ -108,49 +111,87 @@ function shade(): HostElement | undefined {
   return found;
 }
 
-/** The shade's colours as the native view gets them: clear, then black at `strength`. */
+/** The fade's colours as the native view gets them: clear, then black at `strength`. */
 const shadeColors = (strength: number) => [processColor("rgba(0,0,0,0)"), processColor(`rgba(0,0,0,${strength})`)];
 
-describe("ImageBanner01, words and shade", () => {
-  test("words sit at the foot, bottom left 20 in, bold in the colour on the brand; the link is named by them", async () => {
+describe("ImageBanner01, words over the picture", () => {
+  test("a heading at the foot, 20 in, left, bold in the colour on the brand; the whole banner one link named by it", async () => {
     const onPress = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<ImageBanner01 {...fixtures.words} onPress={onPress} />);
-    const words = screen.getByText("NEW ARRIVALS");
-    expect(words).toHaveStyle({ color: "#FFFFFF", fontWeight: "700" });
-    expect(words.parent).toHaveStyle({ position: "absolute", left: 20, right: 20, bottom: 20, alignItems: "flex-start" });
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} onPress={onPress} />);
+    const heading = screen.getByText("NEW ARRIVALS");
+    expect(heading).toHaveStyle({ color: "#FFFFFF", fontWeight: "700" });
+    expect(heading.parent).toHaveStyle({ position: "absolute", bottom: 20, paddingLeft: 20, paddingRight: 20, alignItems: "flex-start" });
     expect(picture()).toHaveStyle({ aspectRatio: 16 / 9 });
     await user.press(screen.getByRole("link", { name: "NEW ARRIVALS" }));
     expect(onPress).toHaveBeenCalledWith("new-arrivals");
   });
 
-  test("the shade fades in over the picture's lower third, to the PM's strength", async () => {
-    await renderTile(<ImageBanner01 {...fixtures.words} />);
+  test("a lower fade from where the PM says, to the PM's darkness", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} />);
     expect(shade()).toHaveProp("colors", shadeColors(0.3));
     expect(shade()).toHaveProp("locations", [0.7, 1]);
-    await renderTile(<ImageBanner01 {...fixtures.shadeOnly} />);
-    expect(shade()).toBeDefined();
+  });
+
+  test("at the top: heading, line and button plate, centred; a whole-height fade; a tap opens the page", async () => {
+    const onPressUrl = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.wordsOverTop} onPressUrl={onPressUrl} />);
+    expect(screen.getByText("Made to order").parent).toHaveStyle({ top: 42, alignItems: "center" });
+    expect(screen.getByText("Made to order")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("Made to order").props.numberOfLines).toBe(2);
+    expect(screen.getByText("Tell us what you have in mind")).toHaveStyle({ marginTop: 4 });
+    const plate = screen.getByText("SUBMIT A REQUEST").parent;
+    expect(plate).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: colors.border.light, marginTop: 10 });
+    expect(shade()).toHaveProp("colors", shadeColors(1));
+    expect(shade()).toHaveProp("locations", [0, 1]);
+    await user.press(screen.getByRole("link", { name: "Made to order" }));
+    expect(onPressUrl).toHaveBeenCalledWith("https://example.com/pages/request");
+  });
+
+  test("words set without a layout draw nothing but the picture", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsWithoutLayout} />);
     expect(screen.queryByText(/./)).not.toBeOnTheScreen();
-  });
-
-  test("centred words, at the PM's distance from the edges", async () => {
-    await renderTile(<ImageBanner01 {...fixtures.wordsCentred} />);
-    expect(screen.getByText("Workshop").parent).toHaveStyle({ left: 12, right: 12, bottom: 12, alignItems: "center" });
     expect(shade()).toBeUndefined();
+    expect(screen.getByRole("image", { name: "Banner" })).toBeOnTheScreen();
   });
+});
 
-  test("without words or a shade, the picture stands alone", async () => {
-    await renderTile(<ImageBanner01 {...fixtures.picture} />);
-    expect(shade()).toBeUndefined();
-    expect(screen.queryByText(/./)).not.toBeOnTheScreen();
+describe("ImageBanner01, words beside the picture", () => {
+  test("the picture on the right, the words left on the banner's colour; only the full-width button is a link", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.wordsBeside} onPress={onPress} />);
+    const heading = screen.getByText("ADD A CHARM");
+    expect(heading).toHaveStyle({ color: colors.text.light });
+    const row = heading.parent?.parent;
+    expect(row).toHaveStyle({ flexDirection: "row-reverse", backgroundColor: colors.surface.light });
+    expect(heading.parent).toHaveStyle({ paddingRight: 16, alignItems: "flex-start" });
+    expect(screen.getByText("Explore").parent).toHaveStyle({ backgroundColor: colors.accent.light, borderRadius: 4, alignSelf: "stretch" });
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("image", { name: "ADD A CHARM" })).toBeOnTheScreen();
+    await user.press(screen.getByRole("link", { name: "Explore" }));
+    expect(onPress).toHaveBeenCalledWith("charms");
   });
+});
 
-  test("a bad publish: spaces are no words, a shade over 80 is held to 80, an inset out of range to 40", async () => {
+describe("ImageBanner01, a bad publish of the words", () => {
+  test("an unknown layout is the picture; spaces are no heading", async () => {
     await renderTile(<ImageBanner01 {...fixtures.badWords} />);
     expect(screen.queryByText(/./)).not.toBeOnTheScreen();
-    expect(shade()).toHaveProp("colors", shadeColors(0.8));
     expect(screen.getByRole("image", { name: "Banner" })).toBeOnTheScreen();
-    await renderTile(<ImageBanner01 {...fixtures.wordsBadInset} />);
-    expect(screen.getByText("Workshop").parent).toHaveStyle({ left: 40, bottom: 40 });
+  });
+
+  test("numbers out of range are held, and a page that isn't https leaves the collection link", async () => {
+    const onPress = jest.fn();
+    const onPressUrl = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.badWordsOver} onPress={onPress} onPressUrl={onPressUrl} />);
+    expect(screen.getByText("Workshop").parent).toHaveStyle({ bottom: 300 });
+    expect(screen.getByText("Workshop").props.numberOfLines).toBe(3);
+    expect(shade()).toHaveProp("colors", shadeColors(1));
+    await user.press(screen.getByRole("link", { name: "Workshop" }));
+    expect(onPress).toHaveBeenCalledWith("workshop");
+    expect(onPressUrl).not.toHaveBeenCalled();
   });
 });

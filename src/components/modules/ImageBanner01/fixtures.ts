@@ -30,16 +30,67 @@ export const fixtures = {
   shapeOutOfRange: { imageUrl, aspectRatio: 40 },
   shapeInWords: { imageUrl, aspectRatio: "2" as unknown as number },
 
-  // Words at the foot, over a shade: a collection's banner.
-  words: { imageUrl, aspectRatio: 16 / 9, title: "NEW ARRIVALS", collectionHandle: "new-arrivals", shadeStrength: 30 },
-  wordsCentred: { imageUrl, title: "Workshop", titleAlign: "center", titleInset: 12 },
-  shadeOnly: { imageUrl, shadeStrength: 30 },
-  // Spaces only are no words; words in the number fields keep the defaults; a shade over 80 is held to 80.
+  // Words over the picture: a heading at the foot over a lower fade, the whole banner one link.
+  wordsOver: {
+    imageUrl,
+    aspectRatio: 16 / 9,
+    layout: "wordsOver",
+    heading: "NEW ARRIVALS",
+    collectionHandle: "new-arrivals",
+    wordsAlign: "left",
+    wordsOffset: 20,
+    wordsSpacing: { paddingLeft: 20, paddingRight: 20 },
+    scrim: "bottom",
+    scrimStart: 0.7,
+    scrimOpacity: 0.3,
+  },
+  // At the top: a heading, a line and a button plate, centred, over the whole-height fade; opens a page.
+  wordsOverTop: {
+    imageUrl,
+    layout: "wordsOver",
+    heading: "Made to order",
+    subheading: "Tell us what you have in mind",
+    buttonLabel: "SUBMIT A REQUEST",
+    linkUrl: "https://example.com/pages/request",
+    wordsPosition: "top",
+    wordsOffset: 42,
+    headingLines: "2",
+    scrim: "full",
+    scrimOpacity: 1,
+    buttonBorderColor: "colors.border",
+    buttonBorderWidth: 1,
+  },
+  // Beside the picture, on the right: words left-aligned, a full-width button that is the only link.
+  wordsBeside: {
+    imageUrl,
+    layout: "wordsBeside",
+    picturePosition: "right",
+    heading: "ADD A CHARM",
+    subheading: "Make it yours",
+    buttonLabel: "Explore",
+    collectionHandle: "charms",
+    buttonWidth: "full",
+    buttonColor: "colors.accent",
+    buttonCornerRadius: 4,
+    backgroundColor: "colors.surface",
+  },
+  // Words set, but the layout is the picture: none drawn.
+  wordsWithoutLayout: { imageUrl, heading: "Hidden", buttonLabel: "Nope" },
+  // What a bad publish could send to the words: an unknown layout, spaces, numbers out of range, a page that isn't https.
   badWords: {
     imageUrl,
-    title: "   ",
-    titleInset: "far" as unknown as number,
-    shadeStrength: 200,
+    layout: "collage" as unknown as "picture",
+    heading: "   ",
   },
-  wordsBadInset: { imageUrl, title: "Workshop", titleInset: 400 },
+  badWordsOver: {
+    imageUrl,
+    layout: "wordsOver",
+    heading: "Workshop",
+    wordsOffset: 900,
+    headingLines: "9" as unknown as "1",
+    scrim: "bottom",
+    scrimOpacity: 7,
+    linkUrl: "http://example.com/insecure",
+    collectionHandle: "workshop",
+  },
 } satisfies Record<string, ImageBanner01Props>;

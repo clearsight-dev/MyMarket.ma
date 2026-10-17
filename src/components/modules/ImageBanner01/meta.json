@@ -1,6 +1,6 @@
 {
   "name": "ImageBanner01",
-  "description": "One picture across the screen at its own shape, optionally a link to a collection, with optional words at its foot over a shade.",
+  "description": "One picture across the screen at its own shape, alone or with a heading, a line and a button over it or beside it; a link to a collection or a page.",
   "categories": [
     "image-banner"
   ],
@@ -30,6 +30,31 @@
           "type": "text",
           "maxLength": 120,
           "advanced": true
+        },
+        {
+          "prop": "heading",
+          "label": "Heading (empty: none)",
+          "type": "text",
+          "maxLength": 80
+        },
+        {
+          "prop": "subheading",
+          "label": "Line Under the Heading (empty: none)",
+          "type": "text",
+          "maxLength": 160
+        },
+        {
+          "prop": "buttonLabel",
+          "label": "Button (empty: none)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "linkUrl",
+          "label": "Opens (Page)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// page a tap opens instead of the collection."
         }
       ],
       "settings": [
@@ -45,6 +70,120 @@
           "min": 0.25,
           "max": 4,
           "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip"
+        },
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "picture",
+              "label": "Picture only"
+            },
+            {
+              "value": "wordsOver",
+              "label": "Words over the picture"
+            },
+            {
+              "value": "wordsBeside",
+              "label": "Words beside the picture"
+            }
+          ]
+        },
+        {
+          "prop": "picturePosition",
+          "label": "Picture Side (words beside)",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "prop": "wordsPosition",
+          "label": "Words Position (words over)",
+          "type": "enum",
+          "options": [
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            }
+          ]
+        },
+        {
+          "prop": "wordsOffset",
+          "label": "Words' Distance From That Edge",
+          "type": "slider",
+          "min": 0,
+          "max": 300,
+          "help": "0–300"
+        },
+        {
+          "prop": "headingLines",
+          "label": "Heading Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "buttonWidth",
+          "label": "Button Width",
+          "type": "enum",
+          "options": [
+            {
+              "value": "fit",
+              "label": "Fit the words"
+            },
+            {
+              "value": "full",
+              "label": "Full width"
+            }
+          ]
+        },
+        {
+          "prop": "scrim",
+          "label": "Dark Fade Over the Picture",
+          "type": "enum",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "bottom",
+              "label": "Lower part"
+            },
+            {
+              "value": "full",
+              "label": "Whole height"
+            }
+          ]
         }
       ],
       "style": [
@@ -64,58 +203,127 @@
       ]
     },
     "words": {
-      "label": "Words Over the Picture",
-      "basic": [
-        {
-          "prop": "title",
-          "label": "Words (empty: none)",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
+      "label": "Words and Button",
       "settings": [
         {
-          "prop": "titleAlign",
+          "prop": "wordsAlign",
           "label": "Words Alignment",
           "type": "enum",
           "options": [
             {
               "value": "left",
-              "label": "Bottom left"
+              "label": "Left"
             },
             {
               "value": "center",
-              "label": "Bottom centre"
+              "label": "Centre"
             }
           ]
         }
       ],
       "style": [
         {
-          "prop": "titleColor",
-          "label": "Words Color",
+          "prop": "headingColor",
+          "label": "Heading Color",
           "type": "color"
         },
         {
-          "prop": "titleTypography",
-          "label": "Words Font & Size",
+          "prop": "headingTypography",
+          "label": "Heading Font & Size",
           "type": "typography"
         },
         {
-          "prop": "titleInset",
-          "label": "Words' Distance From the Edges",
+          "prop": "subheadingColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "subheadingTypography",
+          "label": "Line Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "wordsSpacing",
+          "label": "Words Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "wordsGap",
+          "label": "Gap Under the Heading",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "buttonGap",
+          "label": "Gap Above the Button",
           "type": "slider",
           "min": 0,
           "max": 40,
           "help": "0–40"
         },
         {
-          "prop": "shadeStrength",
-          "label": "Shade Under the Words (%)",
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderWidth",
+          "label": "Button Border Width",
           "type": "slider",
           "min": 0,
-          "max": 80,
-          "help": "0: none. A dark fade over the picture's lower third."
+          "max": 2,
+          "help": "0–2"
+        },
+        {
+          "prop": "buttonCornerRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "buttonTypography",
+          "label": "Button Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Banner Color (words beside)",
+          "type": "color"
+        }
+      ]
+    },
+    "scrim": {
+      "label": "Dark Fade",
+      "style": [
+        {
+          "prop": "scrimOpacity",
+          "label": "Fade Darkness at the Foot",
+          "type": "slider",
+          "min": 0,
+          "max": 1,
+          "help": "0–1"
+        },
+        {
+          "prop": "scrimStart",
+          "label": "Where a Lower Fade Starts (share of the height)",
+          "type": "slider",
+          "min": 0,
+          "max": 0.9,
+          "help": "0–0.9"
         }
       ]
     }

@@ -24,6 +24,12 @@
         "NavigationProp",
         "ParamListBase"
       ]
+    },
+    {
+      "from": "@/core/services/storeLinks",
+      "names": [
+        "openWebPage"
+      ]
     }
   ],
   "rootLevel": [],
@@ -31,5 +37,5 @@
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const $group = useLLGroup<ImageBanner01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n/>"
 }
