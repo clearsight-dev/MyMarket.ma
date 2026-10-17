@@ -145,6 +145,42 @@ export const fixtures = {
   // A PM's clock alone (no LIVE word), and LIVE alone (no clock).
   clockOnly: { startedAt: startedAgo(TWELVE_MINUTES), viewerCount: 48, showLiveBadge: false },
   liveOnly: { startedAt: startedAgo(TWELVE_MINUTES), viewerCount: 48, showClock: false },
+  // An auction show with words beside back, its own LIVE words, square pills with no dot and no clock,
+  // the buttons off and the pills at the right end.
+  backWordsAndPillsRight: {
+    startedAt: startedAgo(TWELVE_MINUTES),
+    viewerCount: 48,
+    isAuction: true,
+    backShrinks: true,
+    backText: "Back",
+    backTextTypography: { fontSize: 15 },
+    auctionLiveLabel: "LIVE AUCTION",
+    showLiveDot: false,
+    pillRadius: 4,
+    showClock: false,
+    showMute: false,
+    showPip: false,
+    showCart: false,
+    statusPlacement: "right",
+  },
+  // The pills asked for at the right with the cart still on: they stay beside back.
+  pillsRightWithTheCart: { startedAt: startedAgo(TWELVE_MINUTES), viewerCount: 48, showMute: false, showPip: false, statusPlacement: "right" },
+  // The auction words on a show that isn't an auction, and an auction show without them: LIVE either way.
+  auctionWordsOrdinaryShow: { startedAt: startedAgo(TWELVE_MINUTES), auctionLiveLabel: "LIVE AUCTION" },
+  auctionShowWithoutItsWords: { startedAt: startedAgo(TWELVE_MINUTES), isAuction: true, auctionLiveLabel: " " },
+  // What a bad publish could send for these: corners out of range or not a number, an unknown place, words for a switch.
+  badPillValues: {
+    startedAt: startedAgo(TWELVE_MINUTES),
+    viewerCount: 48,
+    pillRadius: 40,
+    statusPlacement: "middle" as "left",
+    showLiveDot: "no" as unknown as boolean,
+    backText: 7 as unknown as string,
+    showMute: false,
+    showPip: false,
+    showCart: false,
+  },
+  pillCornersNotANumber: { startedAt: startedAgo(TWELVE_MINUTES), viewerCount: 48, pillRadius: "square" as unknown as number },
   // Every pill switched off but the buttons on: back sits beside sound.
   pillsOff: { startedAt: startedAgo(TWELVE_MINUTES), viewerCount: 48, cartCount: 1, backShrinks: true, showLiveBadge: false, showClock: false, showViewerCount: false },
 } satisfies Record<string, LiveHeader01Props>;

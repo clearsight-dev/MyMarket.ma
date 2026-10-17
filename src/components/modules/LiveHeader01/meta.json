@@ -18,6 +18,18 @@
           "maxLength": 12
         },
         {
+          "prop": "auctionLiveLabel",
+          "label": "Live Pill Text on Auction Shows (empty: as above)",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "backText",
+          "label": "Words Beside the Back Arrow (empty: none)",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
           "prop": "thousandsSuffix",
           "label": "Thousands Ending (the k in 1.2k)",
           "type": "text",
@@ -34,6 +46,11 @@
         {
           "prop": "showLiveBadge",
           "label": "Show the Live Pill",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLiveDot",
+          "label": "Show the Dot Before LIVE",
           "type": "boolean"
         },
         {
@@ -60,6 +77,21 @@
           "prop": "showCart",
           "label": "Show the Cart Button",
           "type": "boolean"
+        },
+        {
+          "prop": "statusPlacement",
+          "label": "Where the Live & Viewers Pills Sit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Beside Back"
+            },
+            {
+              "value": "right",
+              "label": "At the Right End (with the sound, picture-in-picture and cart buttons off)"
+            }
+          ]
         }
       ],
       "style": [
@@ -85,8 +117,13 @@
         },
         {
           "prop": "iconColor",
-          "label": "Back Arrow & Button Icon Color",
+          "label": "Back Arrow, Its Words & Button Icon Color",
           "type": "color"
+        },
+        {
+          "prop": "backTextTypography",
+          "label": "Back Words Font & Size",
+          "type": "typography"
         },
         {
           "prop": "buttonSize",
@@ -125,6 +162,14 @@
           "prop": "pillTypography",
           "label": "Pill Font & Size",
           "type": "typography"
+        },
+        {
+          "prop": "pillRadius",
+          "label": "Pill Rounded Corners (unset: fully round)",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
         },
         {
           "prop": "cartColor",

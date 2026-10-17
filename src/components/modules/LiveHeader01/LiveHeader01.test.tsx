@@ -314,3 +314,64 @@ describe("LiveHeader01, one row with LIVE always whole", () => {
     expect(within(pieces()[1]).getByText("LIVE")).toBeOnTheScreen();
   });
 });
+
+describe("LiveHeader01, words beside back, an auction's LIVE words, square pills, the pills at the right", () => {
+  /** The dot before the LIVE word, when it shows. */
+  const dotBeforeLive = () => pillOf("LIVE AUCTION").children.length > 1;
+
+  test("off by default: the arrow alone, the dot, round pills, beside back; LIVE on an auction show without its own words", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.playing} startedAt={startedAgo(TWELVE_MINUTES)} isAuction />);
+    expect(button("Minimise live stream")).toHaveStyle({ width: 26, height: 26 });
+    expect(within(button("Minimise live stream")).queryByText(/./)).toBeNull();
+    expect(pillOf("LIVE").children).toHaveLength(2);
+    expect(pillOf("LIVE")).toHaveStyle({ borderRadius: 9999 });
+    expect(pillOf("00:12:23")).toHaveStyle({ borderRadius: 9999 });
+    expect(pillOf("48")).toHaveStyle({ borderRadius: 9999 });
+    const [, status] = pieces();
+    expect(within(status).getByText("LIVE")).toBeOnTheScreen();
+    expect(styleOf(status).marginLeft).toBeUndefined();
+    expect(status).toHaveStyle({ flexDirection: "row" });
+  });
+
+  test("an auction show with the PM's words: \"Back\" beside the arrow, LIVE AUCTION with no dot, square pills at the right end", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.backWordsAndPillsRight} />);
+    const back = button("Minimise live stream");
+    expect(back).toHaveStyle({ width: "auto", height: 26, flexDirection: "row" });
+    expect(within(back).getByText("Back")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15 });
+    expect(screen.getByText("LIVE AUCTION")).toBeOnTheScreen();
+    expect(dotBeforeLive()).toBe(false);
+    expect(pillOf("LIVE AUCTION")).toHaveStyle({ borderRadius: 4 });
+    expect(pillOf("48")).toHaveStyle({ borderRadius: 4 });
+    // At the right end, mirrored: LIVE outermost.
+    const [, status] = pieces();
+    expect(status).toHaveStyle({ marginLeft: "auto", flexDirection: "row-reverse" });
+    expect(screen.queryByText(ANY_CLOCK)).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
+
+  test("the pills stay beside back while any button at the right end is switched on", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.pillsRightWithTheCart} />);
+    const [, status, cart] = pieces();
+    expect(styleOf(status).marginLeft).toBeUndefined();
+    expect(status).toHaveStyle({ flexDirection: "row" });
+    expect(cart.props.accessibilityLabel).toBe("Cart");
+  });
+
+  test("the auction words only on an auction show; empty, an auction show says LIVE", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.auctionWordsOrdinaryShow} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(screen.queryByText("LIVE AUCTION")).not.toBeOnTheScreen();
+    await renderTile(<LiveHeader01 {...fixtures.auctionShowWithoutItsWords} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+  });
+
+  test("a bad publish still renders: corners kept to 16 or round, beside back, the dot, the arrow alone", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.badPillValues} />);
+    expect(pillOf("LIVE")).toHaveStyle({ borderRadius: 16 });
+    expect(pillOf("LIVE").children).toHaveLength(2);
+    expect(styleOf(pieces()[1]).marginLeft).toBeUndefined();
+    expect(button("Close live stream")).toHaveStyle({ width: 26 });
+    await renderTile(<LiveHeader01 {...fixtures.pillCornersNotANumber} />);
+    expect(pillOf("48")).toHaveStyle({ borderRadius: 9999 });
+  });
+});
