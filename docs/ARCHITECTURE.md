@@ -240,7 +240,7 @@ A screen **reads the Live Layer once per tile instance and renders tiles**. This
 const HERO: Partial<HeroBanner01Props> = { title: "New Arrivals", ctaLabel: "Shop Now" };
 
 export default function Home() {
-  const nav = useNavigation();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();   // never untyped: §9
   const { itemCount } = useCart();
   const header = useLLGroup(["home", "tile1"], HEADER);
   const hero = useLLGroup(["home", "tile2"], HERO);   // published values laid over HERO
@@ -1278,6 +1278,7 @@ A new group or extension name would fail signing at App Store export. `expo conf
 
 ## 9. Navigation
 
+- **Screens and hooks type `useNavigation` loosely: `useNavigation<NavigationProp<ParamListBase>>()`, never bare `useNavigation()`.** The app's route types (`RootParamList`) are worked out from the navigator's config, which imports every screen; a screen that reads them back makes them circular, and TypeScript fails them with TS2312 ("An interface can only extend an object type…") on `interface RootParamList extends RootStackParamList`. Whether it fails depends on the order TypeScript reads the files in, so adding any screen can set it off far from the cause (found 2026-10-17: `Placeholder` read them, and only placing it in a tab bar showed it).
 - **`src/navigation/index.tsx` default-exports the navigator component.** The dashboard's reader starts from that default export; a named export left it with an empty Screens tree.
 - The route names and params stay **the same** as production, so deep links, push payloads and analytics screen names keep working.
 - Linking keeps `products/:handle`, `collections/:handle`, `live-selling/:streamId`, `store-credit`, `cohost` and `build-info`; a store page with no screen opens in the in-app browser (below). `build-info` isn't a route: the navigator skips it (`linking.filter`) and `BuildInfoPanel` opens the debug panel over the current screen. amore-v2 adds `live` (the Live tab) and `replays/:feedId`.
