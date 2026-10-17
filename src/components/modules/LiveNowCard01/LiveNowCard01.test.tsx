@@ -219,3 +219,126 @@ describe("LiveNowCard01", () => {
     expect(card()).toHaveProp("accessibilityLabel", "Live now: Live now, 8 Products");
   });
 });
+
+/** The products' photos at the card's foot (the poster is the card's other picture). */
+const productPhotos = () => allOfType("Image").filter((image) => String(image.props.source?.uri).includes("/products/"));
+
+describe("LiveNowCard01, a summary, a button and product photos", () => {
+  test("off by default: no summary, button or photos, the LIVE pill's own words and today's shape", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.photographedShowOnly} />);
+    expect(screen.queryByText(/from/)).not.toBeOnTheScreen();
+    expect(screen.queryByText("Watch Now")).not.toBeOnTheScreen();
+    expect(productPhotos()).toHaveLength(0);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(card()).toHaveStyle({ aspectRatio: 1.28 });
+    expect(card()).toHaveProp("accessibilityLabel", FULL_CARD);
+  });
+
+  test("a summary under the title on an auction show: how many products, the lowest opening bid and the nudge", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.summaryButtonAndPhotos} />);
+    const summary = screen.getByText("8 Products  •  bids from $10.00  •  Tap to bid");
+    expect(summary).toHaveStyle({ color: "#FFFFFF", fontSize: 13 });
+    // Between the title and the time.
+    const words = screen.getByText("Fall Boutique Haul").parent as HostElement;
+    expect(words.children[1]).toBe(summary);
+    expect(words.children[2]).toBe(screen.getByText("12 minutes ago"));
+    // In the card's name after what else it shows, its count said once.
+    expect(card()).toHaveProp("accessibilityLabel", `${FULL_CARD}, bids from $10.00, Tap to bid`);
+  });
+
+  test("an ordinary show's summary starts at its lowest price, in the PM's words, separator and currency", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.restockSummary} />);
+    expect(screen.getByText("2 Products | starting at €18.50")).toBeOnTheScreen();
+  });
+
+  test("the summary leaves out a price no product has, and a screen reader hears the count once", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.unpricedSummary} />);
+    // The products pill and the summary.
+    expect(screen.getAllByText("8 Products")).toHaveLength(2);
+    expect(card()).toHaveProp("accessibilityLabel", FULL_CARD);
+  });
+
+  test("every summary and button word the PM cleared falls back to its default; an empty nudge is none", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.summaryWordsCleared} />);
+    expect(screen.getByText("2 Products  •  from $18.50")).toBeOnTheScreen();
+    expect(screen.getByText("Watch Now")).toBeOnTheScreen();
+  });
+
+  test("a round Watch Now button at the foot opens the show as the card does, and the card stays one button", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveNowCard01 {...fixtures.summaryButtonAndPhotos} onPress={onPress} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    const button = screen.getByText("Watch Now");
+    expect(button).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 14, fontWeight: "600" });
+    expect(button.parent).toHaveStyle({ height: 36, borderRadius: 999, backgroundColor: THEME.colors.background.light });
+    await user.press(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  test("the PM's button words and colours replace the defaults", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.buttonRestyled} />);
+    const button = screen.getByText("Join the Show");
+    expect(button).toHaveStyle({ color: "#FAFAFA" });
+    expect(button.parent).toHaveStyle({ backgroundColor: "#111111" });
+  });
+
+  test("the first three products' photos in rings beside the button, then +5 for the rest, all hidden from screen readers", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.summaryButtonAndPhotos} />);
+    const photos = productPhotos();
+    expect(photos.map((photo) => photo.props.source)).toEqual(
+      [1, 2, 3].map((place) => ({ uri: `https://cdn.example.com/products/lot-${place}.jpg` })),
+    );
+    expect(photos[0].parent).toHaveStyle({ width: 36, height: 36, borderRadius: 18, borderColor: THEME.colors.primary.light });
+    expect(photos[1].parent).toHaveStyle({ marginLeft: -10 });
+    // In the row the button starts.
+    expect(photos[0].parent?.parent?.parent).toBe(screen.getByText("Watch Now").parent?.parent);
+    expect(screen.queryByText("+5")).not.toBeOnTheScreen();
+    const rest = screen.getByText("+5", { includeHiddenElements: true });
+    expect(rest.parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light, marginLeft: -10 });
+  });
+
+  test("the PM's photo count and ring, kept to 1–5; without a button the photos sit at the foot alone", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.twoPhotos} />);
+    expect(productPhotos()).toHaveLength(2);
+    expect(productPhotos()[0].parent).toHaveStyle({ borderColor: "#FFD700" });
+    expect(screen.getByText("+6", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText("Watch Now")).not.toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.photosOutOfRange} />);
+    expect(productPhotos()).toHaveLength(5);
+    expect(screen.getByText("+3", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  test("no +N when every product's photo fits, and no circles when no product has a photo", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.allPhotosFit} />);
+    expect(productPhotos()).toHaveLength(2);
+    expect(screen.queryByText(/^\+/, { includeHiddenElements: true })).not.toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.noProductPhotos} />);
+    expect(productPhotos()).toHaveLength(0);
+    expect(screen.queryByText(/^\+/, { includeHiddenElements: true })).not.toBeOnTheScreen();
+  });
+
+  test("the LIVE pill says the PM's auction words on an auction show, and LIVE on any other", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.auctionLiveWords} />);
+    expect(screen.getByText("LIVE AUCTION")).toBeOnTheScreen();
+    expect(pillOf("LIVE AUCTION")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    await renderTile(<LiveNowCard01 {...fixtures.restockLiveWords} />);
+    expect(screen.getByText("LIVE")).toBeOnTheScreen();
+    expect(screen.queryByText("LIVE AUCTION")).not.toBeOnTheScreen();
+  });
+
+  test("the PM's card shape, kept to 0.6–1.6", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.tallCard} />);
+    expect(card()).toHaveStyle({ aspectRatio: 0.8 });
+    await renderTile(<LiveNowCard01 {...fixtures.cardShapeOutOfRange} />);
+    expect(card()).toHaveStyle({ aspectRatio: 1.6 });
+  });
+
+  test("a bad publish still renders: today's shape, three photos, and \"yes\" isn't on", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.badFootValues} />);
+    expect(card()).toHaveStyle({ aspectRatio: 1.28 });
+    expect(productPhotos()).toHaveLength(3);
+    expect(screen.queryByText(/bids from/)).not.toBeOnTheScreen();
+    expect(screen.queryByText("Watch Now")).not.toBeOnTheScreen();
+  });
+});

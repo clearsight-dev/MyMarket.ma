@@ -1,6 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { LiveVideoTarget, type LiveStream } from "@tiledev/sdk-apptile-live-selling";
+import { LiveVideoTarget, type LiveStream, type LiveStreamProduct } from "@tiledev/sdk-apptile-live-selling";
 import { Image } from "@tiledev/react-native-performant-image";
+import { formatMoney } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useReducer, type ReactNode } from "react";
@@ -13,9 +14,13 @@ export interface LiveNowCard01Props {
    * The show on air right now: sdk-apptile-live-selling's `LiveStream` (`useOngoingLive().liveNow`).
    * The card draws its `title`, poster (`thumbnailUrl`; none: the card's plain colour), how long ago it
    * started (`startedAtMs`; none: no time), the AUCTION pill (`isAuction`) and how many products the host
-   * has lined up (`products.length`; not a list: no products pill). Nothing renders without one.
+   * has lined up (`products.length`; not a list: no products pill). The summary reads the products'
+   * `price`s (on an auction show their `baseBidPrice`s), and the product photos their `thumbnailUrl`s.
+   * Nothing renders without one.
    */
   live?: LiveStream | null;
+  /** The shop's currency ("USD"): the products' prices and opening bids are in it. */
+  currencyCode?: string;
   /**
    * How many are watching: the app's live session's `viewerCount`, once its room has said it (the
    * session is in this show's room). Null while it isn't known: no viewer pill.
@@ -32,6 +37,8 @@ export interface LiveNowCard01Props {
 
   /** The pill that says the show is on air. */
   liveLabel?: TText;
+  /** The same pill on an auction show. Empty: `liveLabel`. */
+  liveAuctionLabel?: TText;
   /** The pill on an auction show. */
   auctionLabel?: TText;
   /** The title of a show that has none. */
@@ -40,6 +47,16 @@ export interface LiveNowCard01Props {
   oneProductLabel?: TText;
   /** The products pill. `{count}` becomes how many. */
   productsLabel?: TText;
+  /** In the summary, before the lowest price: "from $12.00". */
+  summaryFromLabel?: TText;
+  /** In the summary on an auction show, before the lowest opening bid: "bids from $10.00". */
+  summaryBidsFromLabel?: TText;
+  /** The summary's last words ("Tap to join"). Empty: none. */
+  summaryNudge?: TText;
+  /** Between the summary's parts. */
+  summarySeparator?: TText;
+  /** The button's words. */
+  buttonLabel?: TText;
   /** When the show started, under a minute ago. The minute, hour and day words work the same way. */
   justNowLabel?: TText;
   oneMinuteAgoLabel?: TText;
@@ -64,7 +81,20 @@ export interface LiveNowCard01Props {
   showTime?: TBoolean;
   showProductCount?: TBoolean;
   showAuction?: TBoolean;
+  /**
+   * A line under the title: how many products (the products pill's words), where their prices start (on
+   * an auction show, their opening bids) and `summaryNudge`, each left out when there is none. Default: off.
+   */
+  showSummary?: TBoolean;
+  /** A round button at the card's foot, which opens the show as the card does. Default: off. */
+  showButton?: TBoolean;
+  /** The first products' photos, overlapping circles beside the button, then "+N" for the rest. Default: off. */
+  showProductPhotos?: TBoolean;
+  /** How many photos, 1–5 (default 3). */
+  maxProductPhotos?: TNumber;
 
+  /** The card's width over its height, 0.6–1.6 (default 1.28, wider than tall). */
+  cardAspectRatio?: TNumber;
   /** The LIVE pill. Default: the theme's ink ("colors.text"). */
   liveColor?: TColor;
   /** The other pills. Default: the theme's wash for controls over video ("colors.scrim"). */
@@ -72,6 +102,12 @@ export interface LiveNowCard01Props {
   /** The words and icons on the poster. */
   posterTextColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: the theme's page colour ("colors.background"). */
+  buttonColor?: TColor;
+  /** Default: the brand colour ("colors.primary"). */
+  buttonTextColor?: TColor;
+  /** The ring round each product photo. Default: the brand colour ("colors.primary"). */
+  productPhotoRingColor?: TColor;
   /** Card corner radius, 0–24. */
   cardRadius?: TNumber;
   /** Padding and margin around the card. Default: 16 at the sides, 8 below. */
@@ -84,6 +120,10 @@ const DEFAULTS = {
   titleFallback: "Live now",
   oneProductLabel: "1 Product",
   productsLabel: "{count} Products",
+  summaryFromLabel: "from",
+  summaryBidsFromLabel: "bids from",
+  summarySeparator: "  •  ",
+  buttonLabel: "Watch Now",
   justNowLabel: "just now",
   oneMinuteAgoLabel: "1 minute ago",
   minutesAgoLabel: "{count} minutes ago",
@@ -97,7 +137,7 @@ const DEFAULTS = {
   watchingLabel: "{count} watching",
 };
 
-/** Wider than tall: the host in their room. */
+/** The card's width over its height by default, wider than tall: the host in their room. */
 const CARD_SHAPE = 1.28;
 const MINUTE_MS = 60_000;
 /** Darkens the bottom of the poster, so the title and time read on any photo. */
@@ -157,6 +197,21 @@ function timeAgo(fromMs: unknown, nowMs: number, words: TimeAgoWords): string {
   return days === 1 ? words.oneDayAgoLabel : withCount(words.daysAgoLabel, days);
 }
 
+/**
+ * The lowest price among the show's products, or on an auction show their lowest opening bid
+ * (`baseBidPrice`). A product with none, or with 0 (a lot the host didn't price), is left out; null
+ * when none has one.
+ */
+function lowestPrice(products: unknown, isAuctionShow: boolean): number | null {
+  if (!Array.isArray(products)) return null;
+  let lowest: number | null = null;
+  for (const product of products as (Partial<LiveStreamProduct> | null)[]) {
+    const amount = Number(isAuctionShow ? product?.baseBidPrice : product?.price);
+    if (Number.isFinite(amount) && amount > 0 && (lowest === null || amount < lowest)) lowest = amount;
+  }
+  return lowest;
+}
+
 /** 1.2k, 1.5M: a viewer count short enough for a pill. */
 function shortCount(count: number, suffixes: Pick<typeof DEFAULTS, "thousandsSuffix" | "millionsSuffix">): string {
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}${suffixes.millionsSuffix}`;
@@ -185,17 +240,27 @@ function Pill({ icon, label, fill, ink }: { icon: ReactNode; label: string; fill
  * of Engineering: "the Live tab's 'Live now' card plays the show muted"). The whole card is one button
  * that opens the show. Nothing renders when nothing is on air. It takes sdk-apptile-live-selling's
  * `LiveStream` as it is, with the session's viewer count beside it (2026-10-13, "Way 1").
+ *
+ * Each off by default: a summary under the title, and at the foot a button and the products' photos.
+ * The button is part of the card, so the card stays one button.
  */
 export default function LiveNowCard01({
   live = null,
+  currencyCode = "USD",
   viewerCount = null,
   onPress,
   videoActive = false,
   liveLabel,
+  liveAuctionLabel,
   auctionLabel,
   titleFallback,
   oneProductLabel,
   productsLabel,
+  summaryFromLabel,
+  summaryBidsFromLabel,
+  summaryNudge,
+  summarySeparator,
+  buttonLabel,
   justNowLabel,
   oneMinuteAgoLabel,
   minutesAgoLabel,
@@ -211,10 +276,18 @@ export default function LiveNowCard01({
   showTime = true,
   showProductCount = true,
   showAuction = true,
+  showSummary = false,
+  showButton = false,
+  showProductPhotos = false,
+  maxProductPhotos = 3,
+  cardAspectRatio = CARD_SHAPE,
   liveColor = "colors.text",
   pillColor = "colors.scrim",
   posterTextColor = "#FFFFFF",
   titleTypography,
+  buttonColor = "colors.background",
+  buttonTextColor = "colors.primary",
+  productPhotoRingColor = "colors.primary",
   cardRadius = 16,
   spacing,
 }: LiveNowCard01Props) {
@@ -247,26 +320,63 @@ export default function LiveNowCard01({
       })
     : "";
   const viewers = showViewerCount !== false ? knownCount(viewerCount) : null;
-  const products = showProductCount !== false && Array.isArray(live.products) ? live.products.length : null;
-  const productsWords =
-    products === null
+  const productCount = Array.isArray(live.products) ? live.products.length : null;
+  // "8 Products": the products pill's words, and the summary's first part.
+  const productCountWords =
+    productCount === null
       ? ""
-      : products === 1
+      : productCount === 1
         ? textOr(oneProductLabel, DEFAULTS.oneProductLabel)
-        : withCount(textOr(productsLabel, DEFAULTS.productsLabel), products);
-  const auctionWords = showAuction !== false && live.isAuction === true ? textOr(auctionLabel, DEFAULTS.auctionLabel) : "";
-  const liveWords = textOr(liveLabel, DEFAULTS.liveLabel);
+        : withCount(textOr(productsLabel, DEFAULTS.productsLabel), productCount);
+  const productsWords = showProductCount !== false ? productCountWords : "";
+  const isAuctionShow = live.isAuction === true;
+  const auctionWords = showAuction !== false && isAuctionShow ? textOr(auctionLabel, DEFAULTS.auctionLabel) : "";
+  const liveWords = (isAuctionShow && textOr(liveAuctionLabel, "")) || textOr(liveLabel, DEFAULTS.liveLabel);
   const pillFill = getThemeValue(pillColor);
 
-  // One name for the whole card, which is one button: its title, then what else it shows.
+  // The summary's parts: how many products, where their prices start and the PM's nudge, each left out
+  // when there is none.
+  const lowest = showSummary === true ? lowestPrice(live.products, isAuctionShow) : null;
+  const fromWords = isAuctionShow
+    ? textOr(summaryBidsFromLabel, DEFAULTS.summaryBidsFromLabel)
+    : textOr(summaryFromLabel, DEFAULTS.summaryFromLabel);
+  const currency = typeof currencyCode === "string" && currencyCode ? currencyCode : "USD";
+  const summaryParts =
+    showSummary === true
+      ? [
+          productCountWords,
+          lowest === null ? "" : `${fromWords} ${formatMoney({ amount: String(lowest), currencyCode: currency })}`,
+          typeof summaryNudge === "string" ? summaryNudge.trim() : "",
+        ].filter(Boolean)
+      : [];
+  const summary = summaryParts.join(textOr(summarySeparator, DEFAULTS.summarySeparator));
+
+  const buttonWords = showButton === true ? textOr(buttonLabel, DEFAULTS.buttonLabel) : "";
+  // The first products with a photo, and how many products are left for the "+N".
+  const photographedProducts =
+    showProductPhotos === true && Array.isArray(live.products)
+      ? live.products
+          .filter(
+            (product): product is LiveStreamProduct & { thumbnailUrl: string } =>
+              typeof product?.thumbnailUrl === "string" && product.thumbnailUrl !== "",
+          )
+          .slice(0, Math.round(clamp(maxProductPhotos, 1, 5, 3)))
+      : [];
+  const otherProducts = photographedProducts.length > 0 && productCount !== null ? productCount - photographedProducts.length : 0;
+  const ringColor = getThemeValue(productPhotoRingColor);
+  const hasMoreAtTheFoot = summary !== "" || buttonWords !== "" || photographedProducts.length > 0;
+
+  // One name for the whole card, which is one button: its title, then what else it shows, each once
+  // (the summary's product count is the products pill's words).
   const accessibilityLabel = [
     textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel).split("{title}").join(title),
     viewers === null ? "" : withCount(textOr(watchingLabel, DEFAULTS.watchingLabel), viewers),
     auctionWords,
     productsWords,
     time,
+    ...summaryParts,
   ]
-    .filter(Boolean)
+    .filter((part, place, parts) => part && parts.indexOf(part) === place)
     .join(", ");
 
   return (
@@ -277,7 +387,11 @@ export default function LiveNowCard01({
         onPress={onPress}
         style={({ pressed }) => [
           styles.card,
-          { borderRadius: clamp(cardRadius, 0, 24, 16), backgroundColor: getThemeValue("colors.surface") },
+          {
+            aspectRatio: clamp(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
+            borderRadius: clamp(cardRadius, 0, 24, 16),
+            backgroundColor: getThemeValue("colors.surface"),
+          },
           pressed && styles.pressed,
         ]}
       >
@@ -292,7 +406,8 @@ export default function LiveNowCard01({
             <LiveVideoTarget active muted style={styles.video} />
           </View>
         ) : null}
-        <LinearGradient colors={SCRIM} locations={SCRIM_STOPS} style={styles.scrim} />
+        {/* Taller under a summary, a button or photos, so the title above them still reads. */}
+        <LinearGradient colors={SCRIM} locations={SCRIM_STOPS} style={[styles.scrim, hasMoreAtTheFoot && styles.tallScrim]} />
         {/* The pills along the top and the words along the bottom: one layer over the whole poster. */}
         <View style={styles.overlay}>
           <View style={styles.pills}>
@@ -317,28 +432,77 @@ export default function LiveNowCard01({
               <Pill icon={<MaterialCommunityIcons name="gavel" size={14} color={ink} />} label={auctionWords} fill={pillFill} ink={ink} />
             ) : null}
           </View>
-          <View style={styles.footer}>
-            <View style={styles.words}>
-              <Text
-                allowFontScaling={fontScaling}
-                numberOfLines={2}
-                style={[{ color: ink }, text("heading", { size: 17, weight: "600", lineHeight: 22 }, titleTypography)]}
-              >
-                {title}
-              </Text>
-              {time ? (
-                <Text allowFontScaling={fontScaling} style={[styles.time, { color: ink }, text("caption", { size: 12 })]}>
-                  {time}
+          {/* The words, then the button and the photos: one block along the bottom. */}
+          <View>
+            <View style={styles.footer}>
+              <View style={styles.words}>
+                <Text
+                  allowFontScaling={fontScaling}
+                  numberOfLines={2}
+                  style={[{ color: ink }, text("heading", { size: 17, weight: "600", lineHeight: 22 }, titleTypography)]}
+                >
+                  {title}
                 </Text>
+                {summary ? (
+                  <Text allowFontScaling={fontScaling} numberOfLines={2} style={[styles.summary, { color: ink }, text("body", { size: 13 })]}>
+                    {summary}
+                  </Text>
+                ) : null}
+                {time ? (
+                  <Text allowFontScaling={fontScaling} style={[styles.time, { color: ink }, text("caption", { size: 12 })]}>
+                    {time}
+                  </Text>
+                ) : null}
+              </View>
+              {productsWords ? (
+                <Pill
+                  icon={<MaterialCommunityIcons name="shopping-outline" size={15} color={ink} />}
+                  label={productsWords}
+                  fill={pillFill}
+                  ink={ink}
+                />
               ) : null}
             </View>
-            {productsWords ? (
-              <Pill
-                icon={<MaterialCommunityIcons name="shopping-outline" size={15} color={ink} />}
-                label={productsWords}
-                fill={pillFill}
-                ink={ink}
-              />
+            {buttonWords || photographedProducts.length > 0 ? (
+              <View style={styles.foot}>
+                {/* Part of the card's button, so a tap on it opens the show as the card does. */}
+                {buttonWords ? (
+                  <View style={[styles.button, { backgroundColor: getThemeValue(buttonColor) }]}>
+                    <Text
+                      allowFontScaling={fontScaling}
+                      numberOfLines={1}
+                      style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}
+                    >
+                      {buttonWords}
+                    </Text>
+                  </View>
+                ) : null}
+                {/* Pictures only: screen readers hear how many products from the card's name. */}
+                {photographedProducts.length > 0 ? (
+                  <View style={styles.photos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    {photographedProducts.map((product, place) => (
+                      <View
+                        key={`${product.storeProductId}-${place}`}
+                        style={[
+                          styles.photo,
+                          { borderColor: ringColor, backgroundColor: getThemeValue("colors.surface") },
+                          place > 0 && styles.overlapping,
+                        ]}
+                      >
+                        <Image source={{ uri: product.thumbnailUrl }} resizeMode="cover" style={styles.photoPicture} />
+                      </View>
+                    ))}
+                    {/* A disc in the ring's colour, so it reads as one with the rings beside it. */}
+                    {otherProducts > 0 ? (
+                      <View style={[styles.photo, styles.overlapping, styles.centred, { borderColor: ringColor, backgroundColor: ringColor }]}>
+                        <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 12, weight: "600" })]}>
+                          {`+${otherProducts}`}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
+              </View>
             ) : null}
           </View>
         </View>
@@ -348,10 +512,11 @@ export default function LiveNowCard01({
 }
 
 const styles = StyleSheet.create({
-  card: { width: "100%", aspectRatio: CARD_SHAPE, overflow: "hidden" },
+  card: { width: "100%", overflow: "hidden" },
   video: { ...StyleSheet.absoluteFillObject },
   pressed: { opacity: 0.85 },
   scrim: { position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" },
+  tallScrim: { height: "70%" },
   // Fills the card, so the pills sit at the top and the words at the bottom.
   overlay: { ...StyleSheet.absoluteFillObject, padding: 12, justifyContent: "space-between" },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -359,5 +524,15 @@ const styles = StyleSheet.create({
   footer: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   // Takes the room left beside the products pill, so a long title wraps rather than pushing it off.
   words: { flex: 1 },
+  summary: { marginTop: 4 },
   time: { marginTop: 2, opacity: 0.82 },
+  // The button, then the photos, in a row under the words.
+  foot: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+  button: { height: 36, paddingHorizontal: 18, borderRadius: 999, justifyContent: "center" },
+  photos: { flexDirection: "row" },
+  photo: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, overflow: "hidden" },
+  photoPicture: { width: "100%", height: "100%" },
+  // Each circle after the first overlaps the one before it.
+  overlapping: { marginLeft: -10 },
+  centred: { alignItems: "center", justifyContent: "center" },
 });

@@ -22,6 +22,20 @@ const lots = (count: number): LiveStreamProduct[] =>
     sellId: null,
   }));
 
+/** What each product costs: the lowest, 12.00, isn't the first. */
+const LOT_PRICES = ["42.00", "18.50", "65.00", "24.00", "30.00", "55.00", "12.00", "38.00"];
+/** Where bidding opens on each product of an auction show: one the host didn't price (null, or 0) has none, so the lowest is 10. */
+const OPENING_BIDS = [15, 10, null, 25, 0, 20, 30, 12];
+
+/** `count` products with their photos, prices and opening bids. */
+const photographedLots = (count: number): LiveStreamProduct[] =>
+  lots(count).map((lot, index) => ({
+    ...lot,
+    thumbnailUrl: `https://cdn.example.com/products/lot-${index + 1}.jpg`,
+    price: LOT_PRICES[index % LOT_PRICES.length],
+    baseBidPrice: OPENING_BIDS[index % OPENING_BIDS.length],
+  }));
+
 /** What a test says about the show; the rest of sdk-apptile-live-selling's `LiveStream` is filled in. */
 type ShowSpec = Pick<LiveStream, "title" | "thumbnailUrl" | "startedAtMs"> & Partial<LiveStream>;
 
@@ -68,6 +82,12 @@ const restockShow = liveStream({
   startedAtMs: minutesAgo(60),
   products: lots(1),
 });
+
+/** The auction show with its products' photos, prices and opening bids. */
+const auctionShowWithPhotos: LiveStream = { ...auctionShow, products: photographedLots(8) };
+
+/** Not an auction: two products with photos, the lower priced 18.50. */
+const restockShowWithPhotos: LiveStream = { ...restockShow, products: photographedLots(2) };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -126,5 +146,52 @@ export const fixtures = {
   badShowFields: {
     live: { ...auctionShow, title: 42, thumbnailUrl: {}, startedAtMs: "noon", isAuction: "yes" } as unknown as LiveStream,
     viewerCount: -5,
+  },
+
+  // The card with everything at its foot: a summary under the title, a Watch Now button and the products' photos.
+  summaryButtonAndPhotos: {
+    live: auctionShowWithPhotos,
+    viewerCount: 1240,
+    showSummary: true,
+    summaryNudge: "Tap to bid",
+    showButton: true,
+    showProductPhotos: true,
+  },
+  // The same show with none of them turned on.
+  photographedShowOnly: { live: auctionShowWithPhotos, viewerCount: 1240 },
+  // An ordinary show's summary in the PM's words, separator and currency.
+  restockSummary: { live: restockShowWithPhotos, showSummary: true, summaryFromLabel: "starting at", summarySeparator: " | ", currencyCode: "EUR" },
+  // No product has an opening bid, and there is no nudge: the summary is the count alone.
+  unpricedSummary: { live: auctionShow, viewerCount: 1240, showSummary: true },
+  // Every summary and button word cleared: each falls back to its default, and an empty nudge is none.
+  summaryWordsCleared: {
+    live: restockShowWithPhotos,
+    showSummary: true,
+    summaryFromLabel: "",
+    summarySeparator: " ",
+    summaryNudge: "  ",
+    showButton: true,
+    buttonLabel: "",
+  },
+  buttonRestyled: { live: auctionShowWithPhotos, showButton: true, buttonLabel: "Join the Show", buttonColor: "#111111", buttonTextColor: "#FAFAFA" },
+  // Two photos in the PM's ring and no button: the photos sit at the foot on their own.
+  twoPhotos: { live: auctionShowWithPhotos, showProductPhotos: true, maxProductPhotos: 2, productPhotoRingColor: "#FFD700" },
+  photosOutOfRange: { live: auctionShowWithPhotos, showProductPhotos: true, maxProductPhotos: 99 },
+  // Every product's photo fits: no "+N".
+  allPhotosFit: { live: restockShowWithPhotos, showProductPhotos: true },
+  // No product has a photo: no circles.
+  noProductPhotos: { live: auctionShow, showProductPhotos: true },
+  auctionLiveWords: { live: auctionShow, viewerCount: 1240, liveAuctionLabel: "LIVE AUCTION" },
+  restockLiveWords: { live: restockShow, liveAuctionLabel: "LIVE AUCTION" },
+  tallCard: { live: auctionShow, cardAspectRatio: 0.8 },
+  cardShapeOutOfRange: { live: auctionShow, cardAspectRatio: 3 },
+  // What a bad publish could send for the foot and the shape: words where numbers and switches go.
+  badFootValues: {
+    live: auctionShowWithPhotos,
+    cardAspectRatio: "wide" as unknown as number,
+    maxProductPhotos: "many" as unknown as number,
+    showProductPhotos: true,
+    showSummary: "yes" as unknown as boolean,
+    showButton: "yes" as unknown as boolean,
   },
 } satisfies Record<string, LiveNowCard01Props>;
