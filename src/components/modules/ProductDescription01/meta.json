@@ -78,6 +78,11 @@
           "prop": "showAccordionIcon",
           "label": "Show the Icon Before the Title",
           "type": "boolean"
+        },
+        {
+          "prop": "accordionStartsOpen",
+          "label": "Start Open",
+          "type": "boolean"
         }
       ],
       "style": [

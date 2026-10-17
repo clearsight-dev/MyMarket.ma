@@ -49,10 +49,14 @@ export const fixtures = {
     dividerColor: "#E8E8E8",
   },
   accordionNoIcon: { blocks: linenDress, layout: "accordion", showAccordionIcon: false },
+  // The PM has it start open: the description shown when the page opens.
+  accordionStartsOpen: { blocks: linenDress, layout: "accordion", accordionStartsOpen: true },
   // A PM who emptied the title: the row keeps its name.
   accordionEmptiedTitle: { blocks: linenDress, layout: "accordion", accordionTitle: "" },
   accordionNoDescription: { blocks: [], layout: "accordion" },
   // What a bad publish could send: a layout the tile doesn't have, and an icon the app can't draw.
   badLayout: { blocks: linenDress, layout: "folded" as "open" },
   badAccordionIcon: { blocks: linenDress, layout: "accordion", accordionIcon: "not-an-icon" },
+  // ...and words for the start-open switch, which keep it closed.
+  badStartsOpen: { blocks: linenDress, layout: "accordion", accordionStartsOpen: "yes" as unknown as boolean },
 } satisfies Record<string, ProductDescription01Props>;

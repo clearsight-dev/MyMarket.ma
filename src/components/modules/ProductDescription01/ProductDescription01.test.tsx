@@ -133,3 +133,25 @@ describe("ProductDescription01, as an accordion", () => {
     expect(screen.getByTestId("icon:document-text-outline")).toBeOnTheScreen();
   });
 });
+
+describe("ProductDescription01, an accordion that starts open", () => {
+  test("on: the description is shown when the page opens, and the row says so; a tap closes it", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductDescription01 {...fixtures.accordionStartsOpen} />);
+    const row = screen.getByRole("button", { name: "Description" });
+    expect(row).toHaveProp("accessibilityState", { expanded: true });
+    expect(screen.getByTestId("icon:chevron-up")).toBeOnTheScreen();
+    expect(screen.getByText("Machine wash cold, line dry.")).toBeOnTheScreen();
+    await user.press(row);
+    expect(screen.getByRole("button", { name: "Description" })).toHaveProp("accessibilityState", { expanded: false });
+    expect(screen.queryByText("Machine wash cold, line dry.")).not.toBeOnTheScreen();
+  });
+
+  test("off by default, and words from a bad publish keep it closed", async () => {
+    await renderTile(<ProductDescription01 {...fixtures.accordion} />);
+    expect(screen.queryByText("Machine wash cold, line dry.")).not.toBeOnTheScreen();
+    await renderTile(<ProductDescription01 {...fixtures.badStartsOpen} />);
+    expect(screen.getByRole("button", { name: "Description" })).toHaveProp("accessibilityState", { expanded: false });
+    expect(screen.queryByText("Machine wash cold, line dry.")).not.toBeOnTheScreen();
+  });
+});
