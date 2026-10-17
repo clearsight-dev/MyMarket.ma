@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { classifyComment, type LiveComment } from "@tiledev/sdk-apptile-live-selling";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -43,10 +43,17 @@ export interface LiveComments01Props {
   showBidAccents?: TBoolean;
   /** The chat's height at most, as a share of the screen, 10–40 (%). */
   maxHeightPercent?: TNumber;
+  /**
+   * Whose lines sit on the right: the shopper's own (`own`, the default), the host's and moderators'
+   * (`staff`, the shopper's own then on the left with everyone's), or nobody's (`none`).
+   */
+  rightSide?: TEnum<"own" | "staff" | "none">;
 
   bubbleColor?: TColor;
-  /** The shopper's own lines, which sit on the right. */
+  /** The shopper's own lines. */
   ownBubbleColor?: TColor;
+  /** The host's and moderators' lines. Empty: `bubbleColor`, as everyone's. */
+  staffBubbleColor?: TColor;
   authorColor?: TColor;
   textColor?: TColor;
   /** The host's and moderators' names and the fill of their tag, when the tags are on. */
@@ -171,7 +178,8 @@ function nameOf(comment: LiveComment, hostName: string, unnamed: string): string
  *   at most 60% of the width; the shopper's own lines sit on the right, as sent, and a screen reader
  *   reads them as "You". The host's and moderators' names can be gold with a tag ("Host",
  *   "Moderator", `showStaffTags`); off by default, though a screen reader always hears
- *   the tag.
+ *   the tag. Their lines can have a bubble colour of their own, and the right side can be theirs
+ *   instead of the shopper's, or nobody's (`rightSide`).
  * - A tap on a name replies: the screen puts "@name" in the comment box (screen readers: the line's
  *   action). Not on the shopper's own lines.
  * - **Virtualised** (FlashList): the SDK keeps up to 300 lines, and only those near the pane are drawn.
@@ -202,8 +210,10 @@ export default function LiveComments01({
   showStaffTags = false,
   showBidAccents = true,
   maxHeightPercent,
+  rightSide = "own",
   bubbleColor = "colors.text",
   ownBubbleColor = "colors.text",
+  staffBubbleColor,
   authorColor = "colors.background",
   textColor = "colors.background",
   staffColor = STAFF_GOLD,
@@ -237,9 +247,13 @@ export default function LiveComments01({
   const reply = textOr(replyLabel, DEFAULTS.replyLabel);
   const staffTagsShown = showStaffTags === true;
   const accents = showBidAccents !== false;
+  // An unknown value (a bad publish) keeps the default: the shopper's own lines on the right.
+  const rightSideBelongsTo = rightSide === "staff" || rightSide === "none" ? rightSide : "own";
   const look = {
     bubble: getThemeValue(colorOr(bubbleColor, "colors.text")),
     ownBubble: getThemeValue(colorOr(ownBubbleColor, "colors.text")),
+    // Everyone's colour unless the PM gave the host and moderators their own.
+    staffBubble: getThemeValue(colorOr(staffBubbleColor, colorOr(bubbleColor, "colors.text"))),
     author: getThemeValue(colorOr(authorColor, "colors.background")),
     words: getThemeValue(colorOr(textColor, "colors.background")),
     staff: getThemeValue(colorOr(staffColor, STAFF_GOLD)),
@@ -258,13 +272,16 @@ export default function LiveComments01({
     // A screen reader hears who is the host whether or not the tag is drawn.
     const tag = tags[comment.source] ?? null;
     const tagShown = staffTagsShown ? tag : null;
+    const fromStaff = !comment.isOwn && (comment.source === "HOST" || comment.source === "MODERATOR");
+    const onTheRight = rightSideBelongsTo === "own" ? comment.isOwn : rightSideBelongsTo === "staff" ? fromStaff : false;
+    const bubbleFill = comment.isOwn ? look.ownBubble : fromStaff ? look.staffBubble : look.bubble;
     const words = comment.tipAmount ? `${comment.text} · ${comment.tipAmount}` : comment.text;
     const line = accents ? classifyComment(comment.text) : PLAIN_LINE;
     const canReply = !!onPressName && !comment.isOwn;
     const replyWords = reply.replace("{name}", name);
     const replyToAuthor = canReply ? () => onPressName(name) : undefined;
     return (
-      <View style={[styles.cell, comment.isOwn ? styles.ownCell : null]}>
+      <View style={[styles.cell, onTheRight ? styles.rightCell : null]}>
         {/* One element for a screen reader: who said what. Replying is its action, so the name isn't
             a second control inside it. */}
         <View
@@ -273,7 +290,7 @@ export default function LiveComments01({
           accessibilityHint={canReply ? replyWords : undefined}
           accessibilityActions={canReply ? [{ name: "activate", label: replyWords }] : undefined}
           onAccessibilityAction={replyToAuthor}
-          style={[styles.bubble, { backgroundColor: comment.isOwn ? look.ownBubble : look.bubble }]}
+          style={[styles.bubble, { backgroundColor: bubbleFill }]}
         >
           <View style={styles.authorRow}>
             <Text
@@ -376,7 +393,7 @@ const styles = StyleSheet.create({
   root: { gap: 6 },
   // FlashList places each line itself: the space between lines (6) is the cell's padding.
   cell: { paddingVertical: 3, alignItems: "flex-start" },
-  ownCell: { alignItems: "flex-end" },
+  rightCell: { alignItems: "flex-end" },
   // The bubble: at most 60% of the width.
   bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },

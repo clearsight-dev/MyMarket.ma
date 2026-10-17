@@ -273,3 +273,52 @@ describe("LiveComments01", () => {
     });
   });
 });
+
+describe("LiveComments01, the host's and moderators' bubbles and whose lines sit on the right", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  /** The host's line, a moderator's, the shopper's own and someone else's, as the chat draws them. */
+  const hostLine = () => screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight");
+  const moderatorLine = () => screen.getByLabelText("Dana, Moderator: Please keep it kind, everyone");
+  const ownLine = () => screen.getByLabelText("You: Size M please");
+  const shopperLine = () => screen.getByLabelText("sahil: Hello");
+
+  test("off by default: the host and moderators in everyone's colour on the left, the shopper's own on the right", async () => {
+    await renderTile(<LiveComments01 {...fixtures.talking} />);
+    for (const line of [hostLine(), moderatorLine(), shopperLine()]) {
+      expect(line).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+      expect(line.parent).toHaveStyle({ alignItems: "flex-start" });
+    }
+    expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
+  });
+
+  test("the host's and moderators' lines in their own colour on the right; the shopper's own on the left in theirs", async () => {
+    await renderTile(<LiveComments01 {...fixtures.staffOnTheRight} />);
+    for (const line of [hostLine(), moderatorLine()]) {
+      expect(line).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+      expect(line.parent).toHaveStyle({ alignItems: "flex-end" });
+    }
+    expect(ownLine()).toHaveStyle({ backgroundColor: "#00000038" });
+    expect(ownLine().parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(shopperLine()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(shopperLine().parent).toHaveStyle({ alignItems: "flex-start" });
+  });
+
+  test("nobody on the right: every line on the left, and a cleared host colour takes everyone's", async () => {
+    await renderTile(<LiveComments01 {...fixtures.nobodyOnTheRight} />);
+    for (const line of [hostLine(), moderatorLine(), ownLine(), shopperLine()]) expect(line.parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(hostLine()).toHaveStyle({ backgroundColor: "#00000099" });
+  });
+
+  test("a bad publish still renders: the shopper's own on the right, the host in everyone's colour", async () => {
+    await renderTile(<LiveComments01 {...fixtures.badSideValues} />);
+    expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
+    expect(hostLine().parent).toHaveStyle({ alignItems: "flex-start" });
+    expect(hostLine()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+  });
+});

@@ -91,6 +91,12 @@ export const fixtures = {
     hostTag: 7 as unknown as string,
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
+  // The host and moderators in a colour of their own on the right; the shopper's own lines on the left.
+  staffOnTheRight: { comments: chat, rightSide: "staff", staffBubbleColor: "colors.accent", ownBubbleColor: "#00000038" },
+  // Every line on the left, the host's colour cleared: they take everyone's.
+  nobodyOnTheRight: { comments: chat, rightSide: "none", bubbleColor: "#00000099", staffBubbleColor: "" },
+  // What a bad publish could send for the sides and the host's colour: an unknown side, a number for a colour.
+  badSideValues: { comments: chat, rightSide: "middle" as "own", staffBubbleColor: 9 as unknown as string },
   // A busy room: more lines than 40% of the screen holds.
   tooTall: { comments: [...chat, ...chat.map((comment) => ({ ...comment, id: `${comment.id}-again` }))], maxHeightPercent: 90 },
 } satisfies Record<string, LiveComments01Props>;

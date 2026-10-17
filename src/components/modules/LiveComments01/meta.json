@@ -72,6 +72,25 @@
           "min": 10,
           "max": 40,
           "help": "10–40"
+        },
+        {
+          "prop": "rightSide",
+          "label": "Comments on the Right",
+          "type": "enum",
+          "options": [
+            {
+              "value": "own",
+              "label": "The Shopper's Own"
+            },
+            {
+              "value": "staff",
+              "label": "The Host's & Moderators'"
+            },
+            {
+              "value": "none",
+              "label": "None (all on the left)"
+            }
+          ]
         }
       ],
       "style": [
@@ -83,6 +102,11 @@
         {
           "prop": "ownBubbleColor",
           "label": "The Shopper's Own Comment Background",
+          "type": "color"
+        },
+        {
+          "prop": "staffBubbleColor",
+          "label": "Host & Moderator Comment Background (empty: the Comment Background)",
           "type": "color"
         },
         {
