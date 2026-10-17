@@ -168,4 +168,13 @@ export const fixtures = {
     spacing: { paddingTop: "abc", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
   sheetTooTall: { products: onTheShow, sheetHeightPercent: 120 },
+
+  // The button as a thumbnail: the featured tee is first, so it pictures the first other product, the cardigan.
+  thumbnail: { products: onTheShow, lotNumbers, onScreenProductId: products.tee.id, buttonStyle: "thumbnail", buttonLabel: "Shop All" },
+  // On an auction show, in the host's order: the tee is featured third, so it pictures the lot before it, the tote.
+  thumbnailAuction: { products: onTheShow, lots, onScreenProductId: products.tee.id, buttonStyle: "thumbnail" },
+  // Only the product on screen: the circle is drawn empty, and still opens the sheet.
+  thumbnailNoOtherLot: { products: [products.tee], onScreenProductId: products.tee.id, buttonStyle: "thumbnail" },
+  // What a bad publish could send for the style: a word it doesn't know.
+  badButtonStyle: { products: onTheShow, buttonStyle: "round" as "pill" },
 } satisfies Record<string, LiveShopButton01Props>;

@@ -433,3 +433,59 @@ describe("LiveShopButton01's product photos", () => {
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
   });
 });
+
+describe("LiveShopButton01, the button as a thumbnail", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    jest.useFakeTimers({ advanceTimers: true });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  /** The photos on screen with the sheet closed: only the thumbnail's. */
+  const photosOnTheBar = () => allOfType("Image").map((image) => (image.props.source as { uri: string }).uri);
+
+  test("off by default: the pill with its icon and word, no photo", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(shopButton()).toHaveStyle({ height: 44, borderRadius: 9999 });
+    expect(photosOnTheBar()).toEqual([]);
+  });
+
+  test("a 40 round photo of another product in a faint ring, the word under it at 9 in white; it opens the sheet", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnail} />);
+    expect(screen.queryByTestId("icon:bag-handle-outline")).not.toBeOnTheScreen();
+    // The featured tee is first: the first other product, never the one on screen.
+    expect(photosOnTheBar()).toEqual(["https://cdn.shopify.com/s/files/1/product-8059433648443.jpg"]);
+    const circle = allOfType("Image")[0].parent as HostElement;
+    expect(circle).toHaveStyle({ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "#ffffff66", overflow: "hidden" });
+    const word = screen.getByText("Shop All");
+    expect(word).toHaveStyle({ color: "#FFFFFF", fontSize: 9, fontWeight: "600", marginTop: 2 });
+    expect(word.parent).toBe(circle.parent);
+    expect(circle.parent?.children.indexOf(circle)).toBe(0);
+    await openSheet();
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("on an auction show it pictures the lot before the featured one, in the host's order", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnailAuction} />);
+    expect(photosOnTheBar()).toEqual(["https://cdn.shopify.com/s/files/1/product-8059452752187.jpg"]);
+    expect(screen.getByText("Shop")).toBeOnTheScreen();
+  });
+
+  test("with no other product the circle is drawn empty, and still opens the sheet", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnailNoOtherLot} />);
+    expect(photosOnTheBar()).toEqual([]);
+    expect(shopButton()).toBeOnTheScreen();
+    await openSheet();
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("a bad publish still renders: a style it doesn't know is the pill", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.badButtonStyle} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(photosOnTheBar()).toEqual([]);
+  });
+});

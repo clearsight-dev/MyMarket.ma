@@ -19,6 +19,23 @@
           "maxLength": 20
         }
       ],
+      "settings": [
+        {
+          "prop": "buttonStyle",
+          "label": "Button Style",
+          "type": "enum",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Pill (icon and word)"
+            },
+            {
+              "value": "thumbnail",
+              "label": "Thumbnail (another lot's photo, the word under it in white)"
+            }
+          ]
+        }
+      ],
       "style": [
         {
           "prop": "buttonIcon",

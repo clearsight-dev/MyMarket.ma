@@ -49,6 +49,12 @@ export interface LiveShopButton01Props {
   /** IDs of the products being added to the cart right now: their buttons show a spinner. */
   addingProductIds?: TList<string>;
 
+  /**
+   * The button: `pill` (the default), its icon and word on a pill; or `thumbnail`, a round photo of a lot
+   * other than the one on screen (the lot before it, or else the first other one) with the word under it
+   * in white, for the bar over the video.
+   */
+  buttonStyle?: TEnum<"pill" | "thumbnail">;
   /** The button's word. */
   buttonLabel?: TText;
   /** For screen readers: the button. */
@@ -166,6 +172,17 @@ const CLOSE_REACH = { top: 10, right: 10, bottom: 8, left: 10 };
 const NO_LOT_NUMBERS: Readonly<Record<string, string>> = {};
 /** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
 const SHEET_CLOSE_WAIT_MS = 500;
+/** The thumbnail button: a 40 circle with a faint ring, over the video. */
+const THUMBNAIL_SIZE = 40;
+const THUMBNAIL_RING = "#ffffff66";
+/** Behind the photo while it loads, and when there is no other lot to picture. */
+const THUMBNAIL_FILL = "#ffffff29";
+/** The thumbnail's word, white over the video with a soft shadow so it reads on any picture. */
+const ON_VIDEO = "#FFFFFF";
+const CAPTION_SHADOW = "#00000080";
+/** The word's line under the circle, and the gap above it. */
+const CAPTION_LINE = 11;
+const CAPTION_GAP = 2;
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -263,6 +280,18 @@ interface CardProps {
   onPick: (product: Product) => void;
   onToggleFavorite: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
+}
+
+/**
+ * The product the thumbnail pictures: the one before the featured one, or, when that is first (or not
+ * in the list), the first other one. Never the one on screen, which the show already shows. An auction
+ * show's lots come in the host's order; the products come with the featured one lifted to the front,
+ * so there it is the first other product. Null when there is no other.
+ */
+function productBeforeFeatured(list: readonly Product[], featuredId: string | null): Product | null {
+  const featuredAt = list.findIndex((product) => product.id === featuredId);
+  if (featuredAt > 0) return list[featuredAt - 1];
+  return list.find((product) => product.id !== featuredId) ?? null;
 }
 
 /** A sale: the compare-at price is above the price (an unset one comes back as "0.0"). */
@@ -470,6 +499,9 @@ const LotRow = memo(function LotRow({ lot, favorite, words, colors, onPick, onTo
  * Upcoming). A pick closes the sheet and hands the lot to the screen, which opens its details (since
  * 2026-10-05; phase 4 had no row as a button). A lot is bid on in the show, so there is no Add to Cart;
  * the star still saves it.
+ *
+ * Off by default (`buttonStyle` "thumbnail"): the button as a round photo of another lot with its word
+ * under it, which says "there is more behind this" at a glance.
  */
 export default function LiveShopButton01({
   visible = true,
@@ -484,6 +516,7 @@ export default function LiveShopButton01({
   onToggleFavorite,
   onQuickAdd,
   addingProductIds = [],
+  buttonStyle = "pill",
   buttonLabel = DEFAULTS.buttonLabel,
   buttonAccessibilityLabel = DEFAULTS.buttonAccessibilityLabel,
   sheetTitle = DEFAULTS.sheetTitle,
@@ -664,21 +697,46 @@ export default function LiveShopButton01({
   const buttonWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
   const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
+  const buttonName = wordsOr(buttonAccessibilityLabel, DEFAULTS.buttonAccessibilityLabel);
+  // Anything but "thumbnail" (a bad publish included) keeps the pill.
+  const thumbnailProduct =
+    buttonStyle === "thumbnail"
+      ? productBeforeFeatured(Array.isArray(lots) ? lots.map((lot) => lot.product) : Array.isArray(products) ? products : [], onScreenProductId)
+      : null;
+  const thumbnailPhoto = thumbnailProduct?.featuredImage?.url ?? thumbnailProduct?.images[0]?.url;
 
   return (
     <View style={[styles.buttonRow, spacingStyle(spacing, SPACING)]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={wordsOr(buttonAccessibilityLabel, DEFAULTS.buttonAccessibilityLabel)}
-        hitSlop={6}
-        onPress={() => setSheetOpen(true)}
-        style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(colorOr(buttonColor, "colors.background")) }, pressed && styles.pressed]}
-      >
-        <Ionicons name={iconOr(buttonIcon, DEFAULTS.buttonIcon)} size={20} color={buttonInk} />
-        <Text allowFontScaling={fontScaling} style={[{ color: buttonInk }, text("body", { size: 15, weight: "600" })]}>
-          {buttonWords}
-        </Text>
-      </Pressable>
+      {buttonStyle === "thumbnail" ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={buttonName}
+          hitSlop={6}
+          onPress={() => setSheetOpen(true)}
+          style={({ pressed }) => [styles.thumbnailButton, pressed && styles.pressed]}
+        >
+          {/* Drawn with or without a photo, so the bar's height never waits on the network. */}
+          <View style={styles.thumbnail}>
+            {thumbnailPhoto ? <Image source={{ uri: thumbnailPhoto }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
+          </View>
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.caption, text("body", { size: 9, weight: "600", lineHeight: CAPTION_LINE })]}>
+            {buttonWords}
+          </Text>
+        </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={buttonName}
+          hitSlop={6}
+          onPress={() => setSheetOpen(true)}
+          style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(colorOr(buttonColor, "colors.background")) }, pressed && styles.pressed]}
+        >
+          <Ionicons name={iconOr(buttonIcon, DEFAULTS.buttonIcon)} size={20} color={buttonInk} />
+          <Text allowFontScaling={fontScaling} style={[{ color: buttonInk }, text("body", { size: 15, weight: "600" })]}>
+            {buttonWords}
+          </Text>
+        </Pressable>
+      )}
 
       <Modal
         visible={sheetOpen}
@@ -766,6 +824,25 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: "row", alignItems: "center" },
   // The Shop pill: 44 tall, a finger's height.
   button: { height: 44, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 9999, paddingHorizontal: 14 },
+  // The thumbnail, the word under the circle. The bar centres each button by its whole height, so a margin
+  // the word's height above it puts the circle's middle, not the word's, on the bar's middle line.
+  thumbnailButton: { alignItems: "center", minWidth: THUMBNAIL_SIZE, marginTop: CAPTION_GAP + CAPTION_LINE },
+  thumbnail: {
+    width: THUMBNAIL_SIZE,
+    height: THUMBNAIL_SIZE,
+    borderRadius: THUMBNAIL_SIZE / 2,
+    borderWidth: 1,
+    borderColor: THUMBNAIL_RING,
+    backgroundColor: THUMBNAIL_FILL,
+    overflow: "hidden",
+  },
+  caption: {
+    marginTop: CAPTION_GAP,
+    color: ON_VIDEO,
+    textShadowColor: CAPTION_SHADOW,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
   sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
