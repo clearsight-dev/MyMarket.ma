@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TList, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -41,13 +41,35 @@ export interface SuggestionPills01Props {
   iconColor?: TColor;
   /** Padding and margin of the section. Default: 16 above. */
   spacing?: TSpacing;
+  /** Each pill's fill. Default: none. */
+  pillColor?: TColor;
+  /** Each pill's outline, when it has one. Default: "colors.border". */
+  pillBorderColor?: TColor;
+  /** Each pill's outline: `0` (none, the default), `hairline` (one pixel) or `1` (1pt). */
+  pillBorderWidth?: TEnum<"0" | "hairline" | "1">;
+  /** 0–24 (default 0, square). */
+  pillCornerRadius?: TNumber;
+  /** Padding and margin of each pill. Default: 6 above and below, 8 at the sides. */
+  pillSpacing?: TSpacing;
+  /** Between the pills, 0–16 (default 0). */
+  pillGap?: TNumber;
+  /** The chosen pill's fill and outline. Default: "colors.text". */
+  selectedPillColor?: TColor;
+  /** The chosen pill's words and icon. Default: "colors.background". */
+  selectedLabelColor?: TColor;
 
+  /** The collection on screen, by its handle: its pill is drawn chosen, and isn't a link. Default: none. */
+  selectedHandle?: string;
   onPress?: (collectionHandle: string) => void;
 }
 
 const DEFAULTS = { title: "", icon: "trending-up" };
 
 const SPACING: TSpacing = { marginTop: 16 };
+
+const PILL_SPACING: TSpacing = { paddingTop: 6, paddingRight: 8, paddingBottom: 6, paddingLeft: 8 };
+
+const PILL_BORDER_WIDTHS: Record<string, number> = { "0": 0, hairline: StyleSheet.hairlineWidth, "1": 1 };
 
 /** A pill is at most this share of the screen; longer words end in "…". */
 const PILL_MAX_WIDTH_FRACTION = 0.72;
@@ -71,10 +93,17 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
+/** A number from the Live Layer within its field's range; a word or nothing is the fallback. */
+function numberInRange(value: unknown, min: number, max: number, fallback: number): number {
+  const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+}
+
 /**
  * A sideways row of word pills under an optional heading, each with an icon before its words, as a
- * search page's "Shop by category". A tap reports the pill's collection and the screen opens it. A
- * pill without words or a collection is left out; with none left the tile draws nothing.
+ * search page's "Shop by category". A tap reports the pill's collection and the screen opens it. The
+ * pill of the collection on screen (`selectedHandle`) is drawn filled and isn't a link. A pill without
+ * words or a collection is left out; with none left the tile draws nothing.
  */
 export default function SuggestionPills01({
   title = DEFAULTS.title,
@@ -89,6 +118,15 @@ export default function SuggestionPills01({
   labelTypography,
   iconColor = "colors.text",
   spacing,
+  pillColor,
+  pillBorderColor = "colors.border",
+  pillBorderWidth = "0",
+  pillCornerRadius,
+  pillSpacing,
+  pillGap,
+  selectedPillColor = "colors.text",
+  selectedLabelColor = "colors.background",
+  selectedHandle,
   onPress,
 }: SuggestionPills01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -102,7 +140,27 @@ export default function SuggestionPills01({
 
   const headingShown = showTitle && typeof title === "string" && !!title.trim();
   const iconName = (typeof icon === "string" && icon.trim() ? icon.trim() : DEFAULTS.icon) as keyof typeof Ionicons.glyphMap;
-  const colors = { title: getThemeValue(titleColor), label: getThemeValue(labelColor), icon: getThemeValue(iconColor) };
+  const colors = {
+    title: getThemeValue(titleColor),
+    label: getThemeValue(labelColor),
+    icon: getThemeValue(iconColor),
+    // An emptied fill is none.
+    pill: typeof pillColor === "string" && pillColor.trim() ? getThemeValue(pillColor) : undefined,
+    pillBorder: getThemeValue(pillBorderColor),
+    selectedPill: getThemeValue(selectedPillColor),
+    selectedLabel: getThemeValue(selectedLabelColor),
+  };
+  const chosenHandle = typeof selectedHandle === "string" ? selectedHandle.trim() : "";
+  const borderWidth = PILL_BORDER_WIDTHS[String(pillBorderWidth)] ?? 0;
+  const pillLook = [
+    styles.pill,
+    spacingStyle(pillSpacing, PILL_SPACING),
+    {
+      maxWidth: Math.round(screenWidth * PILL_MAX_WIDTH_FRACTION),
+      borderRadius: numberInRange(pillCornerRadius, 0, 24, 0),
+      borderWidth,
+    },
+  ];
 
   return (
     <View style={spacingStyle(spacing, SPACING)}>
@@ -117,29 +175,58 @@ export default function SuggestionPills01({
       ) : null}
       {/* "handled": with the search field's keyboard up, the first tap opens the pill rather than only
           closing the keyboard. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.row}>
-        {pills.map((pill) => (
-          <Pressable
-            key={pill.handle}
-            accessibilityRole="link"
-            accessibilityLabel={pill.words}
-            onPress={() => onPress?.(pill.handle)}
-            style={({ pressed }) => [styles.pill, { maxWidth: Math.round(screenWidth * PILL_MAX_WIDTH_FRACTION) }, pressed && styles.pressed]}
-          >
-            {showIcon ? <Ionicons name={iconName} size={16} color={colors.icon} /> : null}
-            {/* Shrinks only when the cap bites, so a pill is as wide as its words until then. */}
-            <View style={styles.labelBox}>
-              <Text
-                allowFontScaling={fontScaling}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={[{ color: colors.label }, text("body", { size: 17 }, labelTypography)]}
-              >
-                {pill.words}
-              </Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.row, { gap: numberInRange(pillGap, 0, 16, 0) }]}
+      >
+        {pills.map((pill) => {
+          const chosen = !!chosenHandle && pill.handle === chosenHandle;
+          const inside = (
+            <>
+              {showIcon ? <Ionicons name={iconName} size={16} color={chosen ? colors.selectedLabel : colors.icon} /> : null}
+              {/* Shrinks only when the cap bites, so a pill is as wide as its words until then. */}
+              <View style={styles.labelBox}>
+                <Text
+                  allowFontScaling={fontScaling}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[{ color: chosen ? colors.selectedLabel : colors.label }, text("body", { size: 17 }, labelTypography)]}
+                >
+                  {pill.words}
+                </Text>
+              </View>
+            </>
+          );
+          // The collection on screen: filled, its outline the fill's colour so it keeps its size, and not a link.
+          return chosen ? (
+            <View
+              key={pill.handle}
+              accessible
+              accessibilityLabel={pill.words}
+              accessibilityState={{ selected: true }}
+              style={[pillLook, { backgroundColor: colors.selectedPill, borderColor: colors.selectedPill }]}
+            >
+              {inside}
             </View>
-          </Pressable>
-        ))}
+          ) : (
+            <Pressable
+              key={pill.handle}
+              accessibilityRole="link"
+              accessibilityLabel={pill.words}
+              onPress={() => onPress?.(pill.handle)}
+              style={({ pressed }) => [
+                pillLook,
+                colors.pill ? { backgroundColor: colors.pill } : null,
+                borderWidth ? { borderColor: colors.pillBorder } : null,
+                pressed && styles.pressed,
+              ]}
+            >
+              {inside}
+            </Pressable>
+          );
+        })}
       </ScrollView>
     </View>
   );
@@ -148,7 +235,7 @@ export default function SuggestionPills01({
 const styles = StyleSheet.create({
   heading: { paddingHorizontal: 16, paddingBottom: 6 },
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 6 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: 8 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 4 },
   labelBox: { flexShrink: 1 },
   pressed: { opacity: 0.6 },
 });

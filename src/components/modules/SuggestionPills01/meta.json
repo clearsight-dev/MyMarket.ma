@@ -100,6 +100,66 @@
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing"
+        },
+        {
+          "prop": "pillColor",
+          "label": "Pill Color (empty: none)",
+          "type": "color"
+        },
+        {
+          "prop": "pillBorderColor",
+          "label": "Pill Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "pillBorderWidth",
+          "label": "Pill Outline",
+          "type": "enum",
+          "options": [
+            {
+              "value": "0",
+              "label": "None"
+            },
+            {
+              "value": "hairline",
+              "label": "Hairline (one pixel)"
+            },
+            {
+              "value": "1",
+              "label": "1 pt"
+            }
+          ]
+        },
+        {
+          "prop": "pillCornerRadius",
+          "label": "Pill Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "pillSpacing",
+          "label": "Pill Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "pillGap",
+          "label": "Gap Between Pills",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "selectedPillColor",
+          "label": "Chosen Pill Color",
+          "type": "color"
+        },
+        {
+          "prop": "selectedLabelColor",
+          "label": "Chosen Pill Words Color",
+          "type": "color"
         }
       ]
     }

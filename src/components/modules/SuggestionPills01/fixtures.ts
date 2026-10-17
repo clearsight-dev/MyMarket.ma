@@ -48,4 +48,34 @@ export const fixtures = {
     titleTypography: { fontSize: "huge" } as unknown as TTypography,
     spacing: { marginTop: "lots" } as unknown as TSpacing,
   },
+
+  // A collection's rail: rounded outlined pills a gap apart, the collection on screen filled.
+  outlinedRail: {
+    items: pills,
+    showIcon: false,
+    pillColor: "colors.background",
+    pillBorderColor: "colors.border",
+    pillBorderWidth: "1",
+    pillCornerRadius: 24,
+    pillSpacing: { paddingRight: 12, paddingLeft: 12 },
+    pillGap: 8,
+    selectedPillColor: "colors.primary",
+    selectedLabelColor: "colors.onPrimary",
+    selectedHandle: "t-shirts",
+  },
+  hairlineOutline: { items: pills, pillBorderWidth: "hairline", pillBorderColor: "#9E9E9E" },
+  // The chosen pill in its default colours, its handle with spaces round it.
+  chosenByDefault: { items: pills, selectedHandle: "  tops  " },
+  // A handle no pill has: none is chosen.
+  chosenNotInList: { items: pills, selectedHandle: "sale" },
+  // What a bad publish could send to the pills' look.
+  badPillLook: {
+    items: pills,
+    pillColor: "  ",
+    pillBorderWidth: "thick" as unknown as "1",
+    pillCornerRadius: "round" as unknown as number,
+    pillSpacing: { paddingTop: "lots", paddingLeft: -4 } as unknown as TSpacing,
+    pillGap: "wide" as unknown as number,
+    selectedHandle: 42 as unknown as string,
+  },
 } satisfies Record<string, SuggestionPills01Props>;
