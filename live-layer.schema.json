@@ -19052,6 +19052,13 @@
         "type": "text",
         "maxLength": 20,
         "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.soldOutLabel",
+        "label": "Sold Out (a line that can't be bought)",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
       }
     ]
   },
@@ -19073,6 +19080,76 @@
       {
         "id": "cartItems.tile2.showDividers",
         "label": "Show Dividers",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.lineStyle",
+        "label": "Line Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Rows with dividers"
+          },
+          {
+            "value": "cards",
+            "label": "Cards"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.sizePlacement",
+        "label": "Size Position",
+        "type": "enum",
+        "options": [
+          {
+            "value": "below",
+            "label": "Under the title"
+          },
+          {
+            "value": "besideTitle",
+            "label": "Beside the title"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.priceShows",
+        "label": "Price Shows",
+        "type": "enum",
+        "options": [
+          {
+            "value": "unit",
+            "label": "One unit's price"
+          },
+          {
+            "value": "lineTotal",
+            "label": "The line's total"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.stepperStyle",
+        "label": "Quantity Buttons",
+        "type": "enum",
+        "options": [
+          {
+            "value": "circles",
+            "label": "Round buttons"
+          },
+          {
+            "value": "box",
+            "label": "One outlined box"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.showSoldOut",
+        "label": "Show Sold Out",
         "type": "boolean",
         "advanced": false
       }
@@ -19103,6 +19180,78 @@
         "min": 0,
         "max": 48,
         "help": "0–48",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.imageAspectRatio",
+        "label": "Photo Shape",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1:1",
+            "label": "Square"
+          },
+          {
+            "value": "3:4",
+            "label": "Portrait 3:4"
+          },
+          {
+            "value": "5:7",
+            "label": "Portrait 5:7"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.imageFit",
+        "label": "Photo Fit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "cover",
+            "label": "Fill the shape (crops the edges)"
+          },
+          {
+            "value": "contain",
+            "label": "Whole photo"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.imageBackgroundColor",
+        "label": "Photo Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.cardColor",
+        "label": "Card Color (cards)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.cardRadius",
+        "label": "Card Rounded Corners (cards)",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.cardSpacing",
+        "label": "Card Padding (cards)",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile2.cardGap",
+        "label": "Gap Between Cards (cards)",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
         "advanced": false
       },
       {
@@ -19160,6 +19309,12 @@
         "advanced": false
       },
       {
+        "id": "cartItems.tile2.soldOutColor",
+        "label": "Sold Out Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile2.accentColor",
         "label": "Spinner Color",
         "type": "color",
@@ -19167,7 +19322,7 @@
       },
       {
         "id": "cartItems.tile2.spacing",
-        "label": "Row Spacing",
+        "label": "Row Spacing (with cards: round the cards)",
         "type": "spacing",
         "advanced": false
       }
@@ -19865,7 +20020,7 @@
     "fields": [
       {
         "id": "cartItems.tile5.subtotalLabel",
-        "label": "Subtotal",
+        "label": "Subtotal ({count} = how many items)",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -19903,6 +20058,67 @@
         "label": "Amount Taken Off ({amount} = the discount or credit)",
         "type": "text",
         "maxLength": 20,
+        "advanced": true
+      },
+      {
+        "id": "cartItems.tile5.detailsLabel",
+        "label": "View Details Link (total with details)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.detailsTitle",
+        "label": "Bill Details Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.totalPayableLabel",
+        "label": "Bill Details Amount to Pay",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "cartItems.tile5.totals.settings",
+    "label": "Totals",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile5.summaryLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "rows",
+            "label": "Rows"
+          },
+          {
+            "value": "totalWithDetails",
+            "label": "Total with a View Details link"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.showStruckTotal",
+        "label": "Show the Price Before Discounts (total with details)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.detailsCloseLabel",
+        "label": "Bill Details Close Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
         "advanced": true
       }
     ]
@@ -19957,6 +20173,12 @@
         "label": "Amount to Pay Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.detailsColor",
+        "label": "View Details Link Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -19979,6 +20201,13 @@
       {
         "id": "cartItems.tile5.footnote",
         "label": "Note Behind the ⓘ",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.blockedMessage",
+        "label": "Under the Button While Checkout Is Held Back",
         "type": "text",
         "maxLength": 80,
         "advanced": false
@@ -20037,6 +20266,18 @@
         "advanced": false
       },
       {
+        "id": "cartItems.tile5.disabledButtonColor",
+        "label": "Button Color While Off (empty: dimmed)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.disabledButtonTextColor",
+        "label": "Button Text Color While Off",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile5.buttonTypography",
         "label": "Button Font & Size",
         "type": "typography",
@@ -20075,6 +20316,12 @@
       {
         "id": "cartItems.tile5.footnoteBubbleTextColor",
         "label": "Note Bubble Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.blockedMessageColor",
+        "label": "Held Back Message Color",
         "type": "color",
         "advanced": false
       }
@@ -20850,7 +21097,7 @@
     "fields": [
       {
         "id": "itemsYouWon.tile4.subtotalLabel",
-        "label": "Subtotal",
+        "label": "Subtotal ({count} = how many items)",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -20888,6 +21135,67 @@
         "label": "Amount Taken Off ({amount} = the discount or credit)",
         "type": "text",
         "maxLength": 20,
+        "advanced": true
+      },
+      {
+        "id": "itemsYouWon.tile4.detailsLabel",
+        "label": "View Details Link (total with details)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.detailsTitle",
+        "label": "Bill Details Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.totalPayableLabel",
+        "label": "Bill Details Amount to Pay",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile4.totals.settings",
+    "label": "Totals",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile4.summaryLayout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "rows",
+            "label": "Rows"
+          },
+          {
+            "value": "totalWithDetails",
+            "label": "Total with a View Details link"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.showStruckTotal",
+        "label": "Show the Price Before Discounts (total with details)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.detailsCloseLabel",
+        "label": "Bill Details Close Button (screen reader)",
+        "type": "text",
+        "maxLength": 40,
         "advanced": true
       }
     ]
@@ -20942,6 +21250,12 @@
         "label": "Amount to Pay Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.detailsColor",
+        "label": "View Details Link Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -20964,6 +21278,13 @@
       {
         "id": "itemsYouWon.tile4.footnote",
         "label": "Note Behind the ⓘ",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.blockedMessage",
+        "label": "Under the Button While Checkout Is Held Back",
         "type": "text",
         "maxLength": 80,
         "advanced": false
@@ -21022,6 +21343,18 @@
         "advanced": false
       },
       {
+        "id": "itemsYouWon.tile4.disabledButtonColor",
+        "label": "Button Color While Off (empty: dimmed)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.disabledButtonTextColor",
+        "label": "Button Text Color While Off",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "itemsYouWon.tile4.buttonTypography",
         "label": "Button Font & Size",
         "type": "typography",
@@ -21060,6 +21393,12 @@
       {
         "id": "itemsYouWon.tile4.footnoteBubbleTextColor",
         "label": "Note Bubble Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.blockedMessageColor",
+        "label": "Held Back Message Color",
         "type": "color",
         "advanced": false
       }
@@ -21554,6 +21893,12 @@
         "label": "Show Order Number",
         "type": "boolean",
         "advanced": false
+      },
+      {
+        "id": "orderConfirmed.tile1.showConfetti",
+        "label": "Show Confetti",
+        "type": "boolean",
+        "advanced": false
       }
     ]
   },
@@ -21620,6 +21965,14 @@
     ],
     "fields": [
       {
+        "id": "orderConfirmed.tile1.illustration",
+        "label": "Picture Instead of the Icon",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon.",
+        "advanced": false
+      },
+      {
         "id": "orderConfirmed.tile1.icon",
         "label": "Icon",
         "type": "icon",
@@ -21652,7 +22005,7 @@
     "type": "tile",
     "category": "basic",
     "id": "orderConfirmed.tile1.button.basic",
-    "label": "Continue Shopping Button",
+    "label": "Buttons",
     "screens": [
       "OrderConfirmed"
     ],
@@ -21663,6 +22016,30 @@
         "type": "text",
         "maxLength": 30,
         "advanced": false
+      },
+      {
+        "id": "orderConfirmed.tile1.viewOrdersLabel",
+        "label": "View Orders Link Text",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "orderConfirmed.tile1.button.settings",
+    "label": "Buttons",
+    "screens": [
+      "OrderConfirmed"
+    ],
+    "fields": [
+      {
+        "id": "orderConfirmed.tile1.showViewOrders",
+        "label": "Show View Orders Link (signed-in shoppers)",
+        "type": "boolean",
+        "advanced": false
       }
     ]
   },
@@ -21670,7 +22047,7 @@
     "type": "tile",
     "category": "style",
     "id": "orderConfirmed.tile1.button.style",
-    "label": "Continue Shopping Button",
+    "label": "Buttons",
     "screens": [
       "OrderConfirmed"
     ],
@@ -21684,6 +22061,37 @@
       {
         "id": "orderConfirmed.tile1.buttonTextColor",
         "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "orderConfirmed.tile1.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "orderConfirmed.tile1.buttonWidth",
+        "label": "Button Width",
+        "type": "enum",
+        "options": [
+          {
+            "value": "full",
+            "label": "Full width"
+          },
+          {
+            "value": "80%",
+            "label": "80% of the width"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "orderConfirmed.tile1.viewOrdersColor",
+        "label": "View Orders Link Color",
         "type": "color",
         "advanced": false
       }
