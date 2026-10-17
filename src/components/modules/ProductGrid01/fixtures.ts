@@ -242,4 +242,44 @@ export const fixtures = {
     hidePriceWhenFlagged: "yes" as unknown as boolean,
     favoriteColor: "  ",
   },
+  // A stock badge: Out of Stock on a product that can't be bought, Unavailable on one the screen marks gone
+  // (drawn from what the device kept), with the sold-out and saving badges on too, which it beats.
+  stockBadges: {
+    products: [products.santa, products.soldOut, products.onSale, products.inAuction],
+    unavailableProductIds: [products.onSale.id],
+    showStockBadge: true,
+    showSoldOutBadge: true,
+    showSaleBadge: true,
+    stockBadgeColor: "#d9d9d9",
+    stockBadgeTextColor: "#0A0A0A",
+  },
+  stockBadgesRelabelled: {
+    products: [products.soldOut, products.santa],
+    unavailableProductIds: [products.santa.id],
+    showStockBadge: true,
+    outOfStockBadgeLabel: "Gone for now",
+    unavailableBadgeLabel: "No longer sold",
+  },
+  // The auction badge, when shown, still beats the stock badge.
+  flagBeatsStockBadge: { products: [products.inAuction], unavailableProductIds: [products.inAuction.id], showStockBadge: true },
+  // A product the screen marks unavailable, with the stock badge off (the default): no badge, and it still opens nothing.
+  unavailableWithoutBadge: {
+    products: [products.santa, products.onSale],
+    unavailableProductIds: [products.santa.id],
+    showQuickAdd: true,
+  },
+  // What a bad publish could send to the stock badge: "yes" isn't on, and cleared words fall back.
+  badStockBadge: {
+    products: [products.soldOut, products.santa],
+    unavailableProductIds: [products.santa.id],
+    showStockBadge: "yes" as unknown as boolean,
+    showSoldOutBadge: true,
+  },
+  stockBadgeLabelsCleared: {
+    products: [products.soldOut, products.santa],
+    unavailableProductIds: [products.santa.id],
+    showStockBadge: true,
+    outOfStockBadgeLabel: "",
+    unavailableBadgeLabel: "",
+  },
 } satisfies Record<string, ProductGrid01Props>;

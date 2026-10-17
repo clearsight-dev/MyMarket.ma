@@ -281,6 +281,18 @@
           "label": "Saving Badge ({amount} = the saving)",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "outOfStockBadgeLabel",
+          "label": "Out of Stock Badge",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "unavailableBadgeLabel",
+          "label": "Unavailable Words (badge and button)",
+          "type": "text",
+          "maxLength": 24
         }
       ],
       "settings": [
@@ -292,6 +304,11 @@
         {
           "prop": "showSaleBadge",
           "label": "Show a Saving Badge",
+          "type": "boolean"
+        },
+        {
+          "prop": "showStockBadge",
+          "label": "Show a Stock Badge (Out of Stock or Unavailable; replaces Sold Out)",
           "type": "boolean"
         }
       ],
@@ -314,6 +331,16 @@
         {
           "prop": "saleBadgeTextColor",
           "label": "Saving Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "stockBadgeColor",
+          "label": "Stock Badge Color",
+          "type": "color"
+        },
+        {
+          "prop": "stockBadgeTextColor",
+          "label": "Stock Badge Text Color",
           "type": "color"
         }
       ]

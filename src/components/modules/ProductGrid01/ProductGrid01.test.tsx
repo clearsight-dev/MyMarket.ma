@@ -598,3 +598,80 @@ describe("ProductGrid01, a listing card's look", () => {
     expect(drawsIn(star, colors.primary.light)).toBe(true);
   });
 });
+
+describe("ProductGrid01, the stock badge", () => {
+  test("Out of Stock on a product that can't be bought, Unavailable on one the screen marks, at the photo's top left in the badge's colours", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.stockBadges} />);
+    const outOfStock = screen.getByText("Out of Stock");
+    expect(outOfStock).toHaveStyle({ color: "#0A0A0A" });
+    expect(outOfStock.parent).toHaveStyle({ backgroundColor: "#d9d9d9", position: "absolute", left: 6, top: 6 });
+    const unavailable = screen.getByText("Unavailable");
+    expect(unavailable).toHaveStyle({ color: "#0A0A0A" });
+    expect(unavailable.parent).toHaveStyle({ backgroundColor: "#d9d9d9" });
+    // It says what the sold-out badge says, so that one doesn't draw too; nor a saving on a product that's gone.
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
+    // The auction badge still wins on its own product.
+    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
+  });
+
+  test("a product the screen marks unavailable opens nothing and can't be added, but its star still works", async () => {
+    const onPressProduct = jest.fn();
+    const onQuickAdd = jest.fn();
+    const onToggleFavorite = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(
+      <ProductGrid01 {...fixtures.unavailableWithoutBadge} onPressProduct={onPressProduct} onQuickAdd={onQuickAdd} onToggleFavorite={onToggleFavorite} />,
+    );
+    const photo = screen.getByRole("imagebutton", { name: "Vintage Santa" });
+    const name = screen.getByRole("button", { name: "Vintage Santa, $42.99" });
+    const addToCart = screen.getByRole("button", { name: "Unavailable, Vintage Santa" });
+    expect(photo).toBeDisabled();
+    expect(name).toBeDisabled();
+    expect(addToCart).toBeDisabled();
+    await user.press(photo);
+    await user.press(name);
+    await user.press(addToCart);
+    expect(onPressProduct).not.toHaveBeenCalled();
+    expect(onQuickAdd).not.toHaveBeenCalled();
+    await user.press(screen.getAllByRole("button", { name: "Add to favorites" })[0]);
+    expect(onToggleFavorite).toHaveBeenCalledWith(products.santa);
+    // With the stock badge off, the words are the button's only: no badge.
+    expect(screen.getAllByText("Unavailable")).toHaveLength(1);
+    // The other card opens as before.
+    await user.press(screen.getByRole("button", { name: "Gilded Frame, $12.99" }));
+    expect(onPressProduct).toHaveBeenCalledWith(products.onSale, { playVideo: false });
+  });
+
+  test("the auction badge, when shown, beats the stock badge", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.flagBeatsStockBadge} />);
+    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
+    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
+  });
+
+  test("the PM's words on both badges", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.stockBadgesRelabelled} />);
+    expect(screen.getByText("Gone for now")).toBeOnTheScreen();
+    expect(screen.getByText("No longer sold")).toBeOnTheScreen();
+  });
+
+  test("off by default: no stock badge, and every product opens", async () => {
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductGrid01 products={[products.soldOut, products.santa]} onPressProduct={onPressProduct} />);
+    expect(screen.queryByText("Out of Stock")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("imagebutton", { name: "Vintage Santa" }));
+    expect(onPressProduct).toHaveBeenCalledWith(products.santa, { playVideo: true });
+  });
+
+  test("a bad publish: \"yes\" isn't on, so the sold-out badge draws; cleared words fall back", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.badStockBadge} />);
+    expect(screen.queryByText("Out of Stock")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
+    expect(screen.getByText("Sold out")).toBeOnTheScreen();
+    await renderTile(<ProductGrid01 {...fixtures.stockBadgeLabelsCleared} />);
+    expect(screen.getByText("Out of Stock")).toBeOnTheScreen();
+    expect(screen.getByText("Unavailable")).toBeOnTheScreen();
+  });
+});

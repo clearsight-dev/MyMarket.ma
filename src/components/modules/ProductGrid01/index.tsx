@@ -70,6 +70,13 @@ export interface ProductGrid01Props {
   cartIcon?: TText;
   /** IDs of the products being added to the cart right now: their buttons show a spinner. */
   addingProductIds?: TList<string>;
+  /**
+   * IDs of the products the screen marks unavailable (gone from the store, drawn from what the device
+   * kept): their photo and name open nothing and their Add to Cart is off, in `unavailableBadgeLabel`'s
+   * words. The star still works, so a shopper can remove one. Data from the screen, not a Live Layer
+   * field. Default: none.
+   */
+  unavailableProductIds?: string[];
   /** Product tag that shows the flag badge. */
   flagTag?: TText;
   flagLabel?: TText;
@@ -130,7 +137,10 @@ export interface ProductGrid01Props {
   /** Default: "colors.muted". */
   subtitleColor?: TColor;
   subtitleTypography?: TTypography;
-  /** A badge at the photo's top left on a product that can't be bought, in `soldOutLabel`'s words. Default: off. */
+  /**
+   * A badge at the photo's top left on a product that can't be bought, in `soldOutLabel`'s words. With
+   * `showStockBadge` on, that badge draws instead. Default: off.
+   */
   showSoldOutBadge?: TBoolean;
   /** Default: "colors.border". */
   soldOutBadgeColor?: TColor;
@@ -144,6 +154,20 @@ export interface ProductGrid01Props {
   saleBadgeColor?: TColor;
   /** Default: "colors.onPrimary". */
   saleBadgeTextColor?: TColor;
+  /**
+   * A badge at the photo's top left saying a product can't be had: `outOfStockBadgeLabel` on one that
+   * can't be bought, `unavailableBadgeLabel` on one in `unavailableProductIds`. It takes the sold-out
+   * badge's place. Default: off.
+   */
+  showStockBadge?: TBoolean;
+  /** Default: "Out of Stock". */
+  outOfStockBadgeLabel?: TText;
+  /** The stock badge's words, and the Add to Cart button's, on a product the screen marks unavailable. Default: "Unavailable". */
+  unavailableBadgeLabel?: TText;
+  /** Default: "colors.border". */
+  stockBadgeColor?: TColor;
+  /** Default: "colors.text". */
+  stockBadgeTextColor?: TColor;
   /** No price on a product carrying `flagTag` (one being auctioned). Default: off. */
   hidePriceWhenFlagged?: TBoolean;
   /** The favourite icon's colour. Default: `accentColor`, which also colours the spinners and Retry. */
@@ -206,6 +230,8 @@ const DEFAULTS = {
   moreColorsLabel: "+{count}",
   colorsAccessibilityLabel: "{count} colors: {names}",
   saleBadgeLabel: "Save {amount}",
+  outOfStockBadgeLabel: "Out of Stock",
+  unavailableBadgeLabel: "Unavailable",
 } as const;
 
 /** The PM's Ionicons name, or the default when the icon set has no icon by that name. */
@@ -355,12 +381,16 @@ interface CardOptions {
   showSaleBadge: boolean;
   saleBadgeLabel: string;
   hidePriceWhenFlagged: boolean;
+  showStockBadge: boolean;
+  outOfStockBadgeLabel: string;
+  unavailableBadgeLabel: string;
 }
 
 type CardColors = Record<
   | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
   | "disabledBorder" | "bar" | "barText" | "otherDots"
   | "photoBackground" | "subtitle" | "soldOutBadge" | "soldOutBadgeText" | "saleBadge" | "saleBadgeText" | "favorite"
+  | "stockBadge" | "stockBadgeText"
   // Inside the star's outline; empty for none.
   | "favoriteFill",
   string
@@ -372,6 +402,8 @@ interface CardProps {
   beingAuctioned: boolean;
   /** The screen is adding this product to the cart: its button shows a spinner. */
   adding: boolean;
+  /** The screen marks this product unavailable: it opens nothing and can't be added. */
+  unavailable: boolean;
   options: CardOptions;
   colors: CardColors;
   onPress: (product: Product, options: { playVideo: boolean }) => void;
@@ -388,6 +420,7 @@ const Card = memo(function Card({
   favorite,
   beingAuctioned,
   adding,
+  unavailable,
   options: cardOptions,
   colors,
   onPress,
@@ -397,7 +430,13 @@ const Card = memo(function Card({
   const { text, fontScaling } = useTheme();
   const photoUrls = photoUrlsOf(product, cardOptions.photosPerCard, cardOptions.photoWidth);
   // Why the product can't be added from here, as the button's word; null when it can be.
-  const notForSaleLabel = beingAuctioned ? cardOptions.auctionLabel : !product.availableForSale ? cardOptions.soldOutLabel : null;
+  const notForSaleLabel = unavailable
+    ? cardOptions.unavailableBadgeLabel
+    : beingAuctioned
+      ? cardOptions.auctionLabel
+      : !product.availableForSale
+        ? cardOptions.soldOutLabel
+        : null;
   const buttonLabel = notForSaleLabel ?? cardOptions.addToCartLabel;
   const buttonContentColor = notForSaleLabel ? colors.secondaryText : colors.primary;
   const quickAddName = cardOptions.addToCartAccessibilityLabel.split("{addToCartLabel}").join(buttonLabel).split("{title}").join(product.title);
@@ -421,16 +460,27 @@ const Card = memo(function Card({
   const subtitle = metafieldLine(product, cardOptions.subtitleKey);
   const priceHidden = cardOptions.hidePriceWhenFlagged && beingAuctioned;
   const price = formatMoney(product.priceRange.min);
-  // One badge at most: the auction flag, then sold out, then the saving.
+  // One badge at most, in this order: the auction flag; then the stock badge (unavailable, then out of
+  // stock); then sold out; then the saving. The stock badge says what the sold-out badge says, so with
+  // both on only the stock badge draws.
   const flagShown = cardOptions.showFlag && beingAuctioned;
-  const saving = cardOptions.showSaleBadge && product.availableForSale ? savingOf(product) : null;
+  const stockLabel = !cardOptions.showStockBadge
+    ? null
+    : unavailable
+      ? cardOptions.unavailableBadgeLabel
+      : product.availableForSale === false
+        ? cardOptions.outOfStockBadgeLabel
+        : null;
+  const saving = cardOptions.showSaleBadge && product.availableForSale && !unavailable ? savingOf(product) : null;
   const badge: { label: string; fill: string; ink: string } | null = flagShown
     ? null
-    : cardOptions.showSoldOutBadge && !product.availableForSale
-      ? { label: cardOptions.soldOutLabel, fill: colors.soldOutBadge, ink: colors.soldOutBadgeText }
-      : saving
-        ? { label: cardOptions.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
-        : null;
+    : stockLabel
+      ? { label: stockLabel, fill: colors.stockBadge, ink: colors.stockBadgeText }
+      : cardOptions.showSoldOutBadge && !cardOptions.showStockBadge && !product.availableForSale
+        ? { label: cardOptions.soldOutLabel, fill: colors.soldOutBadge, ink: colors.soldOutBadgeText }
+        : saving
+          ? { label: cardOptions.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
+          : null;
   return (
     <View
       style={[
@@ -455,6 +505,7 @@ const Card = memo(function Card({
         dotColor={colors.title}
         otherDotColor={colors.otherDots}
         dotsBottom={(bar ? barHeight : 0) + 8}
+        disabled={unavailable}
         onPress={() => onPress(product, { playVideo: true })}
       >
         {badge ? (
@@ -532,6 +583,7 @@ const Card = memo(function Card({
           // What it shows, in its order: the title, then the price (as the recommendations' cards read).
           // With only the title, a screen reader never said what a product costs (2026-10-16).
           accessibilityLabel={[product.title, subtitle, priceHidden ? "" : price].filter(Boolean).join(", ")}
+          disabled={unavailable}
           onPress={() => onPress(product, { playVideo: false })}
           style={({ pressed }) => [textSpacing, { gap: cardOptions.textGap }, pressed && styles.pressed]}
         >
@@ -671,6 +723,7 @@ export default function ProductGrid01({
   addingLabel = DEFAULTS.addingLabel,
   cartIcon = DEFAULTS.cartIcon,
   addingProductIds = [],
+  unavailableProductIds = [],
   flagTag = "SEARCH-BLOCKED",
   flagLabel = DEFAULTS.flagLabel,
   showFlag = true,
@@ -710,6 +763,11 @@ export default function ProductGrid01({
   saleBadgeColor = "colors.primary",
   saleBadgeTextColor = "colors.onPrimary",
   hidePriceWhenFlagged = false,
+  showStockBadge = false,
+  outOfStockBadgeLabel = DEFAULTS.outOfStockBadgeLabel,
+  unavailableBadgeLabel = DEFAULTS.unavailableBadgeLabel,
+  stockBadgeColor = "colors.border",
+  stockBadgeTextColor = "colors.text",
   favoriteColor,
   accentColor = "colors.primary",
   productTitleColor = "colors.text",
@@ -753,9 +811,12 @@ export default function ProductGrid01({
       saleBadgeText: getThemeValue(saleBadgeTextColor),
       // Only a colour the PM set; otherwise the accent, as before.
       favorite: getThemeValue(typeof favoriteColor === "string" && favoriteColor.trim() !== "" ? favoriteColor : accentColor),
+      stockBadge: getThemeValue(stockBadgeColor),
+      stockBadgeText: getThemeValue(stockBadgeTextColor),
     }),
     [getThemeValue, cardColor, productTitleColor, priceColor, accentColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
-      photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor],
+      photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor,
+      stockBadgeColor, stockBadgeTextColor],
   );
   const columnCount = Math.round(clamp(columns, 1, 3, 2));
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -839,17 +900,25 @@ export default function ProductGrid01({
       showSaleBadge: showSaleBadge === true,
       saleBadgeLabel: (typeof saleBadgeLabel === "string" && saleBadgeLabel) || DEFAULTS.saleBadgeLabel,
       hidePriceWhenFlagged: hidePriceWhenFlagged === true,
+      showStockBadge: showStockBadge === true,
+      outOfStockBadgeLabel: (typeof outOfStockBadgeLabel === "string" && outOfStockBadgeLabel) || DEFAULTS.outOfStockBadgeLabel,
+      unavailableBadgeLabel: (typeof unavailableBadgeLabel === "string" && unavailableBadgeLabel) || DEFAULTS.unavailableBadgeLabel,
     }),
     [columnCount, aspect, photos, photoWidth, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
       imageFit, radius, showCardBorder, textSpacing, textGap, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
       playVideoLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, showQuickAdd,
       addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon, productTitleTypography, priceTypography,
-      textAlign, subtitleMetafield, subtitleTypography, showSoldOutBadge, showSaleBadge, saleBadgeLabel, hidePriceWhenFlagged],
+      textAlign, subtitleMetafield, subtitleTypography, showSoldOutBadge, showSaleBadge, saleBadgeLabel, hidePriceWhenFlagged,
+      showStockBadge, outOfStockBadgeLabel, unavailableBadgeLabel],
   );
   const favorites = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const productsBeingAdded = useMemo(() => new Set(addingProductIds), [addingProductIds]);
+  const unavailableProducts = useMemo(() => new Set(unavailableProductIds), [unavailableProductIds]);
   // What the list redraws its cards for: a card's own props say which of them changed.
-  const favoritesAndAdding = useMemo(() => ({ favorites, productsBeingAdded }), [favorites, productsBeingAdded]);
+  const cardStates = useMemo(
+    () => ({ favorites, productsBeingAdded, unavailableProducts }),
+    [favorites, productsBeingAdded, unavailableProducts],
+  );
 
   // Cards get callbacks with one identity for the grid's life, reading the screen's latest ones.
   const latestCallbacks = useRef({ onPressProduct, onToggleFavorite, onQuickAdd });
@@ -882,6 +951,7 @@ export default function ProductGrid01({
           favorite={favorites.has(item.id)}
           beingAuctioned={item.tags.includes(flagTag)}
           adding={productsBeingAdded.has(item.id)}
+          unavailable={unavailableProducts.has(item.id)}
           options={options}
           colors={colors}
           onPress={pressProduct}
@@ -890,8 +960,8 @@ export default function ProductGrid01({
         />
       </View>
     ),
-    [columnCount, left, right, top, bottom, marginTop, marginBottom, lastRow, gapBetweenCards, favorites, productsBeingAdded, flagTag,
-      options, colors, pressProduct, toggleFavorite, quickAdd],
+    [columnCount, left, right, top, bottom, marginTop, marginBottom, lastRow, gapBetweenCards, favorites, productsBeingAdded, unavailableProducts,
+      flagTag, options, colors, pressProduct, toggleFavorite, quickAdd],
   );
 
   const empty = loading ? (
@@ -928,7 +998,7 @@ export default function ProductGrid01({
       numColumns={columnCount}
       keyExtractor={(product) => product.id}
       renderItem={renderItem}
-      extraData={favoritesAndAdding}
+      extraData={cardStates}
       ListHeaderComponent={children ? <>{children}</> : null}
       ListEmptyComponent={
         empty ? (
