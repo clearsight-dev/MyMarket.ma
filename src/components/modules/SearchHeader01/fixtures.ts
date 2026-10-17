@@ -34,4 +34,11 @@ export const fixtures = {
   // A cart icon Ionicons doesn't have, and one cleared: the cart icon stands in.
   badCartIcon: { cartIcon: "shopping-trolley" },
   cartIconCleared: { cartIcon: "" },
+
+  // A Cancel word after the field instead of the arrow, and a field without the magnifier.
+  cancelWord: { value: "lace", cartCount: 2, closeButton: "cancelWord", showFieldIcon: false, textColor: "#37474F", inputTypography: { fontSize: 13 } },
+  cancelWordOwnWords: { closeButton: "cancelWord", showCart: false, cancelLabel: "Done" },
+  // The PM cleared the words, and a bad publish sent a choice that doesn't exist.
+  cancelWordCleared: { closeButton: "cancelWord", cancelLabel: "  " },
+  badCloseButton: { closeButton: "cross" as unknown as "cancelWord" },
 } satisfies Record<string, SearchHeader01Props>;

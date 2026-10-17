@@ -17,6 +17,12 @@
           "label": "Placeholder",
           "type": "text",
           "maxLength": 40
+        },
+        {
+          "prop": "cancelLabel",
+          "label": "Cancel Word",
+          "type": "text",
+          "maxLength": 16
         }
       ],
       "settings": [
@@ -28,6 +34,26 @@
         {
           "prop": "showCart",
           "label": "Show Cart Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "closeButton",
+          "label": "Close Button",
+          "type": "enum",
+          "options": [
+            {
+              "value": "backArrow",
+              "label": "Back arrow at the left"
+            },
+            {
+              "value": "cancelWord",
+              "label": "Cancel word at the right"
+            }
+          ]
+        },
+        {
+          "prop": "showFieldIcon",
+          "label": "Show Magnifier in the Field",
           "type": "boolean"
         }
       ],

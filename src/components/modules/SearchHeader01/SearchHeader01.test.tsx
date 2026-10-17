@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { useState } from "react";
+import { THEME } from "@/core/providers";
 import { renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import SearchHeader01, { type SearchHeader01Props } from "./index";
@@ -147,5 +148,53 @@ describe("SearchHeader01, a bad publish", () => {
     expect(screen.queryByTestId("icon:shopping-trolley")).not.toBeOnTheScreen();
     await renderTile(<SearchHeader01 {...fixtures.cartIconCleared} />);
     expect(screen.getByRole("button", { name: "Cart" })).toContainElement(screen.getByTestId("icon:cart-outline"));
+  });
+});
+
+describe("SearchHeader01, a Cancel word and the magnifier", () => {
+  /** The screen-reader names along the row, left to right; the field has none of its own. */
+  const rowNames = () =>
+    searchField().parent?.parent?.children.map((child) => (typeof child === "string" ? child : child.props.accessibilityLabel ?? "field"));
+
+  test("off by default: the back arrow at the left, no Cancel word, the magnifier in the field", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.withCart} />);
+    expect(rowNames()).toEqual(["Go back", "field", "Cart, 2"]);
+    expect(screen.getByTestId("icon:chevron-back")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
+    expect(searchField().parent).toContainElement(screen.getByTestId("icon:search-outline"));
+    expect(searchField().parent?.children[0]).toBe(screen.getByTestId("icon:search-outline"));
+  });
+
+  test("the Cancel word sits after the field, before the cart, in the field's colour and font, and goes back", async () => {
+    const onBack = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SearchHeader01 {...fixtures.cancelWord} onBack={onBack} />);
+    expect(rowNames()).toEqual(["field", "Cancel", "Cart, 2"]);
+    expect(screen.queryByRole("button", { name: "Go back" })).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:chevron-back")).not.toBeOnTheScreen();
+    expect(screen.getByText("Cancel")).toHaveStyle({ color: "#37474F", fontSize: 13 });
+    expect(screen.getByText("Cancel")).toHaveProp("numberOfLines", 1);
+    await user.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  test("the PM can take the magnifier out of the field", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.cancelWord} />);
+    expect(screen.queryByTestId("icon:search-outline")).not.toBeOnTheScreen();
+    expect(searchField().parent?.children[0]).toBe(searchField());
+  });
+
+  test("the PM's own words, last in the row without the cart", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.cancelWordOwnWords} />);
+    expect(rowNames()).toEqual(["field", "Done"]);
+    expect(screen.getByText("Done")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15 });
+  });
+
+  test("cleared words say Cancel, and a choice that doesn't exist is the back arrow", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.cancelWordCleared} />);
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
+    await renderTile(<SearchHeader01 {...fixtures.badCloseButton} />);
+    expect(screen.getByRole("button", { name: "Go back" })).toContainElement(screen.getByTestId("icon:chevron-back"));
+    expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
   });
 });
