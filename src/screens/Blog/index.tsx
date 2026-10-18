@@ -19,13 +19,10 @@ import { openArticlePage } from "@/navigation/blogPages";
 // not a field: INSTANCES leaves it out).
 const HEADER: Partial<SettingsHeader01Props> = { showDivider: false };
 const GRID: Partial<ArticleGrid01Props> = {};
+// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
 const LOADING: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "",
   message: "Loading the blog…",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
 };
 const NOT_FOUND: EmptyState01Props = {
   icon: "newspaper-outline",
@@ -104,7 +101,7 @@ export default function Blog() {
         onBack={goBack}
         onPressCart={() => nav.navigate("Cart")}
       />
-      <EmptyState01 llPath="blog.tile3" {...loading} visible={loadingShown} />
+      <EmptyState01 llPath="blog.tile3" {...loading} showSpinner visible={loadingShown} />
       <EmptyState01 llPath="blog.tile4" {...notFound} visible={missing} onAction={goBack} />
       <EmptyState01 llPath="blog.tile5" {...noPosts} visible={noPostsShown} onAction={goBack} />
       <EmptyState01 llPath="blog.tile6" {...failed} visible={failedShown} onAction={page.refresh} />

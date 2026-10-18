@@ -219,14 +219,14 @@ const INSTANCES = [
   // store's (data, not fields). Three messages: loading, no posts, couldn't load.
   ["blogs.tile1", "SettingsHeader01", ["Blogs"]],
   ["blogs.tile2", "BlogsList01", ["Blogs"]],
-  ["blogs.tile3", "EmptyState01", ["Blogs"]],
+  ["blogs.tile3", "EmptyState01", ["Blogs"], { omit: ["icon", "spinner"] }],
   ["blogs.tile4", "EmptyState01", ["Blogs"]],
   ["blogs.tile5", "EmptyState01", ["Blogs"]],
   // One blog's articles (2026-10-19): a blog's See All on the blogs page or a blog link opens it. The bar's
   // title is the blog's (data, not a field). Four messages: loading, not here, no posts, couldn't load.
   ["blog.tile1", "SettingsHeader01", ["Blog"], { omitFields: ["title"] }],
   ["blog.tile2", "ArticleGrid01", ["Blog"]],
-  ["blog.tile3", "EmptyState01", ["Blog"]],
+  ["blog.tile3", "EmptyState01", ["Blog"], { omit: ["icon", "spinner"] }],
   ["blog.tile4", "EmptyState01", ["Blog"]],
   ["blog.tile5", "EmptyState01", ["Blog"]],
   ["blog.tile6", "EmptyState01", ["Blog"]],

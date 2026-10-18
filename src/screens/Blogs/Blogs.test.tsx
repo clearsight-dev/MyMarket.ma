@@ -117,6 +117,8 @@ describe("every blog, on sdk-shopify's useBlogs", () => {
   test("while it reads: the message, and no list", async () => {
     mockPage = pageWith({ loading: true });
     await renderTile(<Blogs />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:newspaper-outline")).not.toBeOnTheScreen();
     expect(screen.getByText("Loading the blogs…")).toBeOnTheScreen();
     expect(screen.queryByText("No posts yet")).not.toBeOnTheScreen();
     expect(screen.queryByRole("header", { name: "Journal" })).not.toBeOnTheScreen();

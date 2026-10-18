@@ -121,9 +121,11 @@ describe("one blog's articles, on sdk-shopify's useBlogArticles", () => {
     expect(mockNav.navigate).toHaveBeenCalledWith("Cart");
   });
 
-  test("while it reads: the message, and no cards", async () => {
+  test("while it reads: a spinner over the message, and no cards", async () => {
     mockPage = pageWith({ loading: true });
     await renderTile(<Blog />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:newspaper-outline")).not.toBeOnTheScreen();
     expect(screen.getByText("Loading the blog…")).toBeOnTheScreen();
     expect(screen.queryByText("This blog isn't here")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /October/ })).not.toBeOnTheScreen();

@@ -39581,79 +39581,6 @@
   {
     "type": "tile",
     "category": "style",
-    "id": "blogs.tile3.icon.style",
-    "label": "Icon or Picture",
-    "screens": [
-      "Blogs"
-    ],
-    "fields": [
-      {
-        "id": "blogs.tile3.icon",
-        "label": "Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.image",
-        "label": "Picture (in place of the icon and circle)",
-        "type": "url",
-        "maxLength": 500,
-        "help": "An https:// picture address. Empty: the icon in its circle.",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.iconColor",
-        "label": "Icon Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.circleColor",
-        "label": "Circle Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.circleSize",
-        "label": "Circle Size",
-        "type": "slider",
-        "min": 80,
-        "max": 200,
-        "help": "80–200",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.iconSize",
-        "label": "Icon Size",
-        "type": "slider",
-        "min": 24,
-        "max": 96,
-        "help": "24–96",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.imageWidth",
-        "label": "Picture Width",
-        "type": "slider",
-        "min": 40,
-        "max": 320,
-        "help": "40–320",
-        "advanced": false
-      },
-      {
-        "id": "blogs.tile3.imageHeight",
-        "label": "Picture Height",
-        "type": "slider",
-        "min": 40,
-        "max": 400,
-        "help": "40–400",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
     "id": "blogs.tile3.button.style",
     "label": "Button",
     "screens": [
@@ -39858,6 +39785,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blogs.tile4.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blogs"
+    ],
+    "fields": [
+      {
+        "id": "blogs.tile4.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "blogs.tile4.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "blogs.tile4.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blogs.tile4.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "blogs.tile4.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blogs.tile4.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blogs"
+    ],
+    "fields": [
+      {
+        "id": "blogs.tile4.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "blogs.tile4.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -40069,6 +40065,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blogs.tile5.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blogs"
+    ],
+    "fields": [
+      {
+        "id": "blogs.tile5.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "blogs.tile5.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "blogs.tile5.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blogs.tile5.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "blogs.tile5.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blogs.tile5.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blogs"
+    ],
+    "fields": [
+      {
+        "id": "blogs.tile5.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "blogs.tile5.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -40810,79 +40875,6 @@
   {
     "type": "tile",
     "category": "style",
-    "id": "blog.tile3.icon.style",
-    "label": "Icon or Picture",
-    "screens": [
-      "Blog"
-    ],
-    "fields": [
-      {
-        "id": "blog.tile3.icon",
-        "label": "Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.image",
-        "label": "Picture (in place of the icon and circle)",
-        "type": "url",
-        "maxLength": 500,
-        "help": "An https:// picture address. Empty: the icon in its circle.",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.iconColor",
-        "label": "Icon Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.circleColor",
-        "label": "Circle Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.circleSize",
-        "label": "Circle Size",
-        "type": "slider",
-        "min": 80,
-        "max": 200,
-        "help": "80–200",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.iconSize",
-        "label": "Icon Size",
-        "type": "slider",
-        "min": 24,
-        "max": 96,
-        "help": "24–96",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.imageWidth",
-        "label": "Picture Width",
-        "type": "slider",
-        "min": 40,
-        "max": 320,
-        "help": "40–320",
-        "advanced": false
-      },
-      {
-        "id": "blog.tile3.imageHeight",
-        "label": "Picture Height",
-        "type": "slider",
-        "min": 40,
-        "max": 400,
-        "help": "40–400",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
     "id": "blog.tile3.button.style",
     "label": "Button",
     "screens": [
@@ -41087,6 +41079,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile4.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "blog.tile4.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "blog.tile4.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile4.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "blog.tile4.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -41304,6 +41365,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "blog.tile5.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "blog.tile5.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "blog.tile5.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile5.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "blog.tile5.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "blog.tile5.button.style",
     "label": "Button",
@@ -41509,6 +41639,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile6.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "blog.tile6.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "blog.tile6.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile6.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "blog.tile6.showSpinner": true
+        },
         "advanced": false
       }
     ]

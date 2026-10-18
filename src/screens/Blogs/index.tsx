@@ -18,13 +18,10 @@ import { openArticlePage, openBlogPage } from "@/navigation/blogPages";
 // Live Layer defaults, one per tile instance (`blogs.tile<N>`).
 const HEADER: Partial<SettingsHeader01Props> = { title: "Blogs", showDivider: false };
 const LIST: Partial<BlogsList01Props> = {};
+// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
 const LOADING: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "",
   message: "Loading the blogs…",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
 };
 const NO_POSTS: EmptyState01Props = {
   icon: "newspaper-outline",
@@ -81,7 +78,7 @@ export default function Blogs() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>
       <SettingsHeader01 llPath="blogs.tile1" {...header} cartCount={itemCount} onBack={goBack} onPressCart={() => nav.navigate("Cart")} />
-      <EmptyState01 llPath="blogs.tile3" {...loading} visible={page.loading} />
+      <EmptyState01 llPath="blogs.tile3" {...loading} showSpinner visible={page.loading} />
       <EmptyState01 llPath="blogs.tile4" {...noPosts} visible={noPostsShown} onAction={goBack} />
       <EmptyState01 llPath="blogs.tile5" {...failed} visible={failedShown} onAction={page.refresh} />
       {/* The list is the scroller (FlashList), with pull to refresh. */}
