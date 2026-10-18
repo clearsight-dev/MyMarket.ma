@@ -125,6 +125,43 @@ export const fixtures = {
   badBannerShape: { layout: "card", bannerImage: BANNER, bannerAspectRatio: "wide" as unknown as number, status: "signedOut" },
   badBannerShapeTooWide: { layout: "card", bannerImage: BANNER, bannerAspectRatio: 9, status: "signedOut" },
 
+  // The card rounded, its words in spaced capitals (the old Profile Banner 01).
+  cardRounded: {
+    layout: "card",
+    bannerImage: BANNER,
+    status: "signedOut",
+    signedOutTitle: "Hello Guest!",
+    signInLabel: "Log in",
+    cardColor: "colors.background",
+    cardRadius: 12,
+    titleTypography: { textTransform: "uppercase", letterSpacing: 1.5 },
+  },
+  // What a bad publish could send to the card's corners: a word, and a number past 24.
+  badCardRadius: { layout: "card", status: "signedIn", customer: sarah, cardRadius: "round" as unknown as number },
+  badCardRadiusTooLarge: { layout: "card", status: "signedIn", customer: sarah, cardRadius: 99 },
+
+  // The banner layout (2026-10-18): the avatar, the name and the line over the picture's foot, no card;
+  // the whole banner is the button (the old Profile Banner - Menu).
+  bannerSignedOut: {
+    layout: "banner",
+    bannerImage: BANNER,
+    bannerAspectRatio: 1.4,
+    status: "signedOut",
+    signedOutTitle: "Hello Guest",
+    signInLabel: "Login",
+    avatarColor: "transparent",
+    avatarIconColor: "colors.text",
+    avatarRingColor: "colors.text",
+  },
+  bannerSignedIn: { layout: "banner", bannerImage: BANNER, status: "signedIn", customer: sarah },
+  bannerSigningIn: { layout: "banner", bannerImage: BANNER, status: "signedOut", busy: true },
+  bannerReadingStoredSession: { layout: "banner", bannerImage: BANNER, status: "restoring" },
+  bannerSignInFailed: { layout: "banner", bannerImage: BANNER, status: "signedOut", error: true },
+  // Without a picture the words stand alone; with no way to edit, nothing to tap.
+  bannerWithoutPicture: { layout: "banner", status: "signedIn", customer: sarah },
+  // The card's own fields don't reach the banner: no card colour or corners.
+  bannerWithCardFields: { layout: "banner", bannerImage: BANNER, status: "signedOut", cardColor: "#F2F2F2", cardRadius: 12 },
+
   // The Edit Profile sheet without the email-marketing switch.
   withProfileNoConsent: { status: "signedIn", customer: sarah, showMarketingConsent: false },
 

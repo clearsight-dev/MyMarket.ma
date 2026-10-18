@@ -349,6 +349,99 @@ describe("AccountProfile01, the card layout", () => {
   });
 });
 
+describe("AccountProfile01, the card's corners", () => {
+  test("rounded by the PM (the old Profile Banner 01), square by default, held to 0–24", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardRounded} />);
+    const card = screen.getByRole("button", { name: "Log in" });
+    expect(card).toHaveStyle({ borderRadius: 12, backgroundColor: colors.background.light });
+    expect(screen.getByText("Hello Guest!")).toHaveStyle({ textTransform: "uppercase" });
+    await renderTile(<AccountProfile01 {...fixtures.cardSignedOut} />);
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toHaveStyle({ borderRadius: 12 });
+    await renderTile(<AccountProfile01 {...fixtures.badCardRadius} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle({ flexDirection: "row", padding: 18 });
+    await renderTile(<AccountProfile01 {...fixtures.badCardRadiusTooLarge} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle({ borderRadius: 24 });
+  });
+});
+
+describe("AccountProfile01, the banner layout", () => {
+  test("signed out: the picture with the avatar, the title and the Sign In words over its foot; the whole banner signs in", async () => {
+    const onPressSignIn = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.bannerSignedOut} onPressSignIn={onPressSignIn} />);
+    const [picture] = pictures();
+    expect(picture).toHaveProp("source", { uri: BANNER });
+    expect(picture).toHaveStyle({ width: "100%", aspectRatio: 1.4 });
+    const banner = screen.getByRole("button", { name: "Login" });
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(banner).toContainElement(picture);
+    expect(banner).toHaveTextContent("Hello GuestLogin");
+    const greeting = screen.getByText("Hello Guest").parent?.parent as HostElement;
+    expect(greeting).toHaveStyle({ position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", paddingHorizontal: 20 });
+    expect(greeting).toContainElement(screen.getByTestId("icon:person"));
+    // No card behind the words.
+    expect(greeting).not.toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(screen.getByTestId("icon:person").parent).toHaveStyle({ backgroundColor: "transparent", borderColor: colors.text.light });
+    expect(screen.getByText("Login")).toHaveStyle({ color: colors.muted.light });
+    await user.press(banner);
+    expect(onPressSignIn).toHaveBeenCalledTimes(1);
+  });
+
+  test("signed in: the name and the email over the picture; the banner opens Edit Profile", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.bannerSignedIn} onSaveProfile={saveProfile()} />);
+    const banner = screen.getByRole("button", { name: "Sarah Mitchell, sarah.mitchell@example.com, Edit Profile" });
+    expect(banner).toContainElement(pictures()[0]);
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.text.light, fontWeight: "700" });
+    await user.press(banner);
+    expect(within(sheet()).getByRole("header", { name: "Edit Profile" })).toBeOnTheScreen();
+  });
+
+  test("while signing in: busy, a spinner at the words' right, no second tap", async () => {
+    const onPressSignIn = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.bannerSigningIn} onPressSignIn={onPressSignIn} />);
+    const banner = screen.getByRole("button", { name: "Sign In" });
+    expect(banner).toBeBusy();
+    expect(banner).toBeDisabled();
+    expect(spinners()).toHaveLength(1);
+    expect(spinners()[0].parent?.children.at(-1)).toBe(spinners()[0]);
+    await user.press(banner);
+    expect(onPressSignIn).not.toHaveBeenCalled();
+  });
+
+  test("while the stored session is read: the avatar and an announced spinner over the picture, nothing to tap", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.bannerReadingStoredSession} />);
+    expect(screen.getByRole("progressbar", { name: "Loading your account" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/./)).not.toBeOnTheScreen();
+    expect(pictures()).toHaveLength(1);
+  });
+
+  test("the store-unreachable message under the banner; without a picture the words stand alone; without a way to save, nothing to tap", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.bannerSignInFailed} />);
+    const message = screen.getByText("Couldn't reach the store. Check your connection and try again.");
+    expect(message).toHaveProp("accessibilityLiveRegion", "polite");
+    expect(message).toHaveStyle({ marginTop: 8, paddingHorizontal: 20, color: colors.destructive.light });
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toContainElement(message);
+
+    await renderTile(<AccountProfile01 {...fixtures.bannerWithoutPicture} />);
+    expect(pictures()).toHaveLength(0);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    const greeting = screen.getByText("Sarah Mitchell").parent?.parent as HostElement;
+    expect(greeting).toHaveStyle({ flexDirection: "row", paddingVertical: 18 });
+    expect(greeting).not.toHaveStyle({ position: "absolute" });
+  });
+
+  test("the card's fields don't reach it: no card colour or corners", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.bannerWithCardFields} />);
+    const greeting = screen.getByText("You are not signed in.").parent?.parent as HostElement;
+    expect(greeting).not.toHaveStyle({ backgroundColor: "#F2F2F2" });
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toHaveStyle({ borderRadius: 12 });
+    for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", false);
+  });
+});
+
 describe("AccountProfile01, the Edit Profile sheet", () => {
   test("shows Edit Profile, Information, the names, the email locked, the consent off, and Update Profile off", async () => {
     const user = userEvent.setup();

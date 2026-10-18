@@ -49,24 +49,30 @@ export interface AccountProfile01Props {
   /**
    * `centred` (the default): the name over an Edit Profile or Sign In button. `card`: a banner picture
    * with a card pulled up over its foot, holding an avatar, the name and the email; the whole card is
-   * the button (Edit Profile signed in, Sign In signed out).
+   * the button (Edit Profile signed in, Sign In signed out). `banner`: the avatar, the name and the email
+   * over the banner picture's foot, with no card; the whole banner is the button.
    */
-  layout?: TEnum<"centred" | "card">;
-  /** The picture across the top in the card layout: an https:// address. Empty: no banner, and the card isn't pulled up. */
+  layout?: TEnum<"centred" | "card" | "banner">;
+  /**
+   * The picture across the top in the card and banner layouts: an https:// address. Empty: no picture; the
+   * card isn't pulled up, and the banner layout's words stand alone.
+   */
   bannerImage?: TImage;
   /** The banner's width over its height, 1–3 (default 1.8). */
   bannerAspectRatio?: TNumber;
   /** The card's fill. Default: "colors.surface". */
   cardColor?: TColor;
+  /** The card's corner radius in the card layout, 0–24. Default: 0 (square). */
+  cardRadius?: TNumber;
   /** The avatar's circle. Default: "colors.text". */
   avatarColor?: TColor;
   /** The person icon inside the avatar. Default: "colors.background". */
   avatarIconColor?: TColor;
   /** The thin ring round the avatar. Default: "colors.border". */
   avatarRingColor?: TColor;
-  /** The email under the name in the card layout, signed in. Default: on. */
+  /** The email under the name in the card and banner layouts, signed in. Default: on. */
   showEmail?: TBoolean;
-  /** The line under the name in the card layout: the email signed in, the Sign In words signed out. Default: "colors.muted". */
+  /** The line under the name in the card and banner layouts: the email signed in, the Sign In words signed out. Default: "colors.muted". */
   emailColor?: TColor;
   emailTypography?: TTypography;
 
@@ -165,7 +171,8 @@ function nameOf(customer: Customer | null | undefined): string | null {
  * The top of the account screen: who is signed in, or the way to sign in. Signed in, Edit Profile opens
  * the Edit Profile sheet, which is part of this tile; the screen saves what it sends (`onSaveProfile`).
  * The screen passes sdk-shopify's customer as it is; the tile works out the name (2026-10-13, "Way 1").
- * Centred (the default) or as a card under a banner (`layout`), where the card itself is the button.
+ * Centred (the default), as a card under a banner, or over a banner picture's foot (`layout`), where the
+ * card or the banner itself is the button.
  */
 export default function AccountProfile01({
   status = "signedOut",
@@ -189,6 +196,7 @@ export default function AccountProfile01({
   bannerImage,
   bannerAspectRatio,
   cardColor = "colors.surface",
+  cardRadius,
   avatarColor = "colors.text",
   avatarIconColor = "colors.background",
   avatarRingColor = "colors.border",
@@ -281,14 +289,15 @@ export default function AccountProfile01({
       </Text>
     ) : null;
 
-  if (layout === "card") {
+  if (layout === "card" || layout === "banner") {
     const banner = drawableAddress(bannerImage);
     const signedIn = status === "signedIn";
     // The email shows once: a shopper the store knows only by email has it as the name already.
     const email = signedIn && showEmail !== false && customer && typeof customer === "object" ? wordsOf(customer.email) : "";
     const title = signedIn ? name || welcomeTitle : signedOutTitle;
     const line = signedIn ? (email !== title ? email : "") : signInText;
-    const cardStyle = [styles.card, { backgroundColor: getThemeValue(cardColor) }];
+    const corners = clamp(cardRadius, 0, 24, 0);
+    const cardStyle = [styles.card, { backgroundColor: getThemeValue(cardColor) }, corners > 0 ? { borderRadius: corners } : null];
     const avatar = (
       <View style={[styles.avatar, { backgroundColor: getThemeValue(avatarColor), borderColor: getThemeValue(avatarRingColor) }]}>
         <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor)} />
@@ -304,6 +313,67 @@ export default function AccountProfile01({
         ) : null}
       </View>
     );
+
+    if (layout === "banner") {
+      // The avatar, the name and the line over the picture's foot, with no card; the whole banner is the
+      // button, as the card is in the card layout.
+      const picture = banner ? (
+        <Image source={{ uri: banner }} resizeMode="cover" style={[styles.banner, { aspectRatio: clamp(bannerAspectRatio, 1, 3, 1.8) }]} />
+      ) : null;
+      const greeting = (
+        <View style={[styles.greeting, banner ? styles.greetingOverBanner : null]}>
+          {avatar}
+          {status === "restoring" ? <View style={styles.cardWords}>{loadingSpinner}</View> : words}
+          {status !== "restoring" && !signedIn && busy ? <ActivityIndicator color={colors.primary} /> : null}
+        </View>
+      );
+      let block: ReactNode;
+      if (status === "restoring" || (signedIn && !canEditProfile)) {
+        // Neither state while the stored session is read, or nothing to edit: nothing to tap.
+        block = (
+          <View>
+            {picture}
+            {greeting}
+          </View>
+        );
+      } else if (signedIn) {
+        block = (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={[title, line, editProfileLabel].filter(Boolean).join(", ")}
+            onPress={openEditProfile}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            {picture}
+            {greeting}
+          </Pressable>
+        );
+      } else {
+        // Signed out, the banner is named by what it does, as the Sign In button is.
+        block = (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={signInText}
+            accessibilityState={{ disabled: busy, busy }}
+            disabled={busy}
+            onPress={onPressSignIn}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            {picture}
+            {greeting}
+          </Pressable>
+        );
+      }
+      return (
+        <>
+          <View style={styles.cardBlock}>
+            {block}
+            {status !== "restoring" && !signedIn ? errorMessage(styles.bannerError) : null}
+          </View>
+          {sheet}
+        </>
+      );
+    }
 
     let card: ReactNode;
     if (status === "restoring") {
@@ -434,4 +504,8 @@ const styles = StyleSheet.create({
   avatar: { width: "13%", aspectRatio: 1, borderRadius: 999, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   cardWords: { flex: 1, alignItems: "flex-start", justifyContent: "center" },
   cardError: { marginTop: 8 },
+  // The banner layout: the avatar and the words in a row, over the picture's foot when there is one.
+  greeting: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 20, paddingVertical: 18 },
+  greetingOverBanner: { position: "absolute", left: 0, right: 0, bottom: 0 },
+  bannerError: { marginTop: 8, paddingHorizontal: 20 },
 });
