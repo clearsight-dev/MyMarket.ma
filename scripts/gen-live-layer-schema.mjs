@@ -190,16 +190,16 @@ const INSTANCES = [
   // Replay (2026-10-05): a recorded show over the archive, old Amore's. The header's title, the card's
   // product and the bar's products are the show's own (data, not fields).
   ["replay.tile1", "ReplayPlayer01", ["Replay"]],
-  // The clips reel (2026-10-18): opened from a rail of clips on the clip tapped. tile9 on, past the
-  // Clips tab's retired tile1–8.
-  ["clips.tile9", "ReplayHeader01", ["Clips"]],
-  ["clips.tile10", "ClipReel01", ["Clips"]],
   ["replay.tile2", "ReplayHeader01", ["Replay"]],
   ["replay.tile3", "ReplayControls01", ["Replay"]],
   ["replay.tile4", "ReplayNowCard01", ["Replay"]],
   ["replay.tile5", "ReplayComments01", ["Replay"]],
   ["replay.tile6", "ReplayShopBar01", ["Replay"]],
   ["replay.tile7", "EmptyState01", ["Replay"]],
+  // The clips reel (2026-10-18): opened from a rail of clips on the clip tapped. tile9 on, past the
+  // Clips tab's retired tile1–8.
+  ["clips.tile9", "ReplayHeader01", ["Clips"]],
+  ["clips.tile10", "ClipReel01", ["Clips"]],
   // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.
   ["live.tile1", "LivePlayer01", ["Live"]],
   ["live.tile2", "LiveHeader01", ["Live"]],

@@ -33072,416 +33072,6 @@
   {
     "type": "tile",
     "category": "settings",
-    "id": "clips.tile9.header.settings",
-    "label": "Header",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile9.showTitle",
-        "label": "Show the Show's Title",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.showMute",
-        "label": "Show the Sound Button",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.showPip",
-        "label": "Show the Picture-in-Picture Button",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.showCart",
-        "label": "Show the Cart Button",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "clips.tile9.header.style",
-    "label": "Header",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile9.closeIcon",
-        "label": "Close Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.pipIcon",
-        "label": "Picture-in-Picture Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.cartIcon",
-        "label": "Cart Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.buttonColor",
-        "label": "Button Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.iconColor",
-        "label": "Icon Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.buttonSize",
-        "label": "Button Size",
-        "type": "slider",
-        "min": 32,
-        "max": 48,
-        "help": "32–48",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.titleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.titleTypography",
-        "label": "Title Font & Size",
-        "type": "typography",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.badgeColor",
-        "label": "Badge Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.badgeTextColor",
-        "label": "Badge Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile9.spacing",
-        "label": "Spacing",
-        "type": "spacing",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "clips.tile9.a11y.settings",
-    "label": "Screen Reader Labels",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile9.closeLabel",
-        "label": "Close Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile9.muteLabel",
-        "label": "Sound Button (sound on)",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile9.unmuteLabel",
-        "label": "Sound Button (sound off)",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile9.pipLabel",
-        "label": "Picture-in-Picture Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile9.cartLabel",
-        "label": "Cart Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "clips.tile10.video.style",
-    "label": "Video",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.backgroundColor",
-        "label": "Behind the Video",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "clips.tile10.buttons.settings",
-    "label": "Side Buttons",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.showMute",
-        "label": "Show Mute Button",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.showShare",
-        "label": "Show Share Button",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "clips.tile10.buttons.style",
-    "label": "Side Buttons",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.controlColor",
-        "label": "Button & Product Bar Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.iconColor",
-        "label": "Icon & Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.buttonRadius",
-        "label": "Button Rounded Corners",
-        "type": "slider",
-        "min": 0,
-        "max": 28,
-        "help": "0–28",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "clips.tile10.productBar.basic",
-    "label": "Product Bar",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.buyLabel",
-        "label": "Buy Button",
-        "type": "text",
-        "maxLength": 12,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "clips.tile10.productBar.settings",
-    "label": "Product Bar",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.showProductBar",
-        "label": "Show Product Bar",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "clips.tile10.productBar.style",
-    "label": "Product Bar",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.productBarBorderColor",
-        "label": "Outline Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.productBarRadius",
-        "label": "Rounded Corners",
-        "type": "slider",
-        "min": 0,
-        "max": 16,
-        "help": "0–16",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.buyButtonColor",
-        "label": "Buy Button Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.buyLabelColor",
-        "label": "Buy Button Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.titleTypography",
-        "label": "Product Name Font & Size",
-        "type": "typography",
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.priceTypography",
-        "label": "Price Font & Size",
-        "type": "typography",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "clips.tile10.states.basic",
-    "label": "Empty & Error",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.emptyLabel",
-        "label": "No Clips Message",
-        "type": "text",
-        "maxLength": 60,
-        "advanced": false
-      },
-      {
-        "id": "clips.tile10.errorLabel",
-        "label": "Error Message",
-        "type": "text",
-        "maxLength": 80,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.retryLabel",
-        "label": "Retry Button",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "clips.tile10.a11y.settings",
-    "label": "Screen Reader Labels",
-    "screens": [
-      "Clips"
-    ],
-    "fields": [
-      {
-        "id": "clips.tile10.buyAccessibilityLabel",
-        "label": "Buy Button ({buyLabel} = its word, {title} = the product)",
-        "type": "text",
-        "maxLength": 60,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.muteLabel",
-        "label": "Mute Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.unmuteLabel",
-        "label": "Unmute Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.shareLabel",
-        "label": "Share Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.pauseLabel",
-        "label": "Tap to Pause",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.playLabel",
-        "label": "Tap to Play",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      },
-      {
-        "id": "clips.tile10.loadingLabel",
-        "label": "Loading Spinner",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
     "id": "replay.tile2.header.settings",
     "label": "Header",
     "screens": [
@@ -34630,6 +34220,416 @@
         "max": 24,
         "help": "0–24",
         "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "clips.tile9.header.settings",
+    "label": "Header",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile9.showTitle",
+        "label": "Show the Show's Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.showMute",
+        "label": "Show the Sound Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.showPip",
+        "label": "Show the Picture-in-Picture Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.showCart",
+        "label": "Show the Cart Button",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "clips.tile9.header.style",
+    "label": "Header",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile9.closeIcon",
+        "label": "Close Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.pipIcon",
+        "label": "Picture-in-Picture Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.buttonColor",
+        "label": "Button Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.buttonSize",
+        "label": "Button Size",
+        "type": "slider",
+        "min": 32,
+        "max": 48,
+        "help": "32–48",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile9.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "clips.tile9.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile9.closeLabel",
+        "label": "Close Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile9.muteLabel",
+        "label": "Sound Button (sound on)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile9.unmuteLabel",
+        "label": "Sound Button (sound off)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile9.pipLabel",
+        "label": "Picture-in-Picture Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile9.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "clips.tile10.video.style",
+    "label": "Video",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.backgroundColor",
+        "label": "Behind the Video",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "clips.tile10.buttons.settings",
+    "label": "Side Buttons",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.showMute",
+        "label": "Show Mute Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.showShare",
+        "label": "Show Share Button",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "clips.tile10.buttons.style",
+    "label": "Side Buttons",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.controlColor",
+        "label": "Button & Product Bar Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.iconColor",
+        "label": "Icon & Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 28,
+        "help": "0–28",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "clips.tile10.productBar.basic",
+    "label": "Product Bar",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.buyLabel",
+        "label": "Buy Button",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "clips.tile10.productBar.settings",
+    "label": "Product Bar",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.showProductBar",
+        "label": "Show Product Bar",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "clips.tile10.productBar.style",
+    "label": "Product Bar",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.productBarBorderColor",
+        "label": "Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.productBarRadius",
+        "label": "Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.buyButtonColor",
+        "label": "Buy Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.buyLabelColor",
+        "label": "Buy Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.titleTypography",
+        "label": "Product Name Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.priceTypography",
+        "label": "Price Font & Size",
+        "type": "typography",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "clips.tile10.states.basic",
+    "label": "Empty & Error",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.emptyLabel",
+        "label": "No Clips Message",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "clips.tile10.errorLabel",
+        "label": "Error Message",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.retryLabel",
+        "label": "Retry Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "clips.tile10.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Clips"
+    ],
+    "fields": [
+      {
+        "id": "clips.tile10.buyAccessibilityLabel",
+        "label": "Buy Button ({buyLabel} = its word, {title} = the product)",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.muteLabel",
+        "label": "Mute Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.unmuteLabel",
+        "label": "Unmute Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.shareLabel",
+        "label": "Share Button",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.pauseLabel",
+        "label": "Tap to Pause",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.playLabel",
+        "label": "Tap to Play",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      },
+      {
+        "id": "clips.tile10.loadingLabel",
+        "label": "Loading Spinner",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },
