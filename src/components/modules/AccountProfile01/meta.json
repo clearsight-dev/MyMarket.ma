@@ -180,6 +180,16 @@
           }
         },
         {
+          "prop": "showCardShadow",
+          "label": "Card Shadow",
+          "type": "boolean",
+          "help": "A soft shadow under the card.",
+          "default": false,
+          "showWhen": {
+            "layout": "card"
+          }
+        },
+        {
           "prop": "avatarColor",
           "label": "Avatar Color",
           "type": "color",

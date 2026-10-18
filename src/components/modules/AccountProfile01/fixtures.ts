@@ -136,6 +136,22 @@ export const fixtures = {
     cardRadius: 12,
     titleTypography: { textTransform: "uppercase", letterSpacing: 1.5 },
   },
+  // The same card with its soft shadow (the old Profile Banner 01 exactly, 2026-10-19).
+  cardRoundedWithShadow: {
+    layout: "card",
+    bannerImage: BANNER,
+    status: "signedOut",
+    signedOutTitle: "Hello Guest!",
+    signInLabel: "Log in",
+    cardColor: "colors.background",
+    cardRadius: 12,
+    showCardShadow: true,
+    titleTypography: { textTransform: "uppercase", letterSpacing: 1.5 },
+  },
+  cardWithShadowSignedIn: { layout: "card", bannerImage: BANNER, status: "signedIn", customer: sarah, showCardShadow: true },
+  // A bad publish keeps the card flat; the banner layout has no card, so no shadow.
+  badCardShadow: { layout: "card", status: "signedOut", showCardShadow: "yes" as unknown as boolean },
+  bannerWithCardShadow: { layout: "banner", bannerImage: BANNER, status: "signedOut", showCardShadow: true },
   // What a bad publish could send to the card's corners: a word, and a number past 24.
   badCardRadius: { layout: "card", status: "signedIn", customer: sarah, cardRadius: "round" as unknown as number },
   badCardRadiusTooLarge: { layout: "card", status: "signedIn", customer: sarah, cardRadius: 99 },

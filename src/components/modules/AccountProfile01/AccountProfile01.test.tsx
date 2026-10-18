@@ -364,6 +364,28 @@ describe("AccountProfile01, the card's corners", () => {
   });
 });
 
+describe("AccountProfile01, the card's shadow (2026-10-19)", () => {
+  /** The shadow's values: shadow* for iOS and the web, elevation for Android. */
+  const SHADOW = { shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 };
+
+  test("a soft shadow under the rounded card, in the theme's text colour (the old Profile Banner 01)", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardRoundedWithShadow} />);
+    expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({ ...SHADOW, shadowColor: colors.text.light, borderRadius: 12 });
+    await renderTile(<AccountProfile01 {...fixtures.cardWithShadowSignedIn} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle(SHADOW);
+  });
+
+  test("off by default and on a bad publish; the banner layout has no card to shadow", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardSignedOut} />);
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toHaveStyle({ elevation: 4 });
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toHaveStyle({ shadowOpacity: 0.12 });
+    await renderTile(<AccountProfile01 {...fixtures.badCardShadow} />);
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toHaveStyle({ elevation: 4 });
+    await renderTile(<AccountProfile01 {...fixtures.bannerWithCardShadow} />);
+    expect(screen.getByRole("button", { name: "Sign In" })).not.toHaveStyle({ elevation: 4 });
+  });
+});
+
 describe("AccountProfile01, the banner layout", () => {
   test("signed out: the picture with the avatar, the title and the Sign In words over its foot; the whole banner signs in", async () => {
     const onPressSignIn = jest.fn();

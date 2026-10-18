@@ -17109,6 +17109,17 @@
         "advanced": false
       },
       {
+        "id": "account.tile2.showCardShadow",
+        "label": "Card Shadow",
+        "type": "boolean",
+        "help": "A soft shadow under the card.",
+        "default": false,
+        "showWhen": {
+          "account.tile2.layout": "card"
+        },
+        "advanced": false
+      },
+      {
         "id": "account.tile2.avatarColor",
         "label": "Avatar Color",
         "type": "color",

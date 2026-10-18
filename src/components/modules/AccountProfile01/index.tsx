@@ -64,6 +64,8 @@ export interface AccountProfile01Props {
   cardColor?: TColor;
   /** The card's corner radius in the card layout, 0–24. Default: 0 (square). */
   cardRadius?: TNumber;
+  /** A soft shadow under the card, in the card layout. Default: off. */
+  showCardShadow?: TBoolean;
   /** The avatar's circle. Default: "colors.text". */
   avatarColor?: TColor;
   /** The person icon inside the avatar. Default: "colors.background". */
@@ -140,6 +142,13 @@ const DEFAULTS = {
  */
 const CARD_OVER_BANNER = 48;
 
+/**
+ * The card's soft shadow (`showCardShadow`), drawn as the base's other shadows are (RewardsBubble01, the
+ * toast): iOS draws the shadow* values, Android the elevation, and the web the shadow* values, which
+ * React Native Web turns into a box-shadow. Its colour is the theme's text colour.
+ */
+const CARD_SHADOW = { shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 12, elevation: 4 };
+
 /** The PM's words, or the default when they're cleared (or aren't words at all). */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
@@ -197,6 +206,7 @@ export default function AccountProfile01({
   bannerAspectRatio,
   cardColor = "colors.surface",
   cardRadius,
+  showCardShadow = false,
   avatarColor = "colors.text",
   avatarIconColor = "colors.background",
   avatarRingColor = "colors.border",
@@ -297,7 +307,13 @@ export default function AccountProfile01({
     const title = signedIn ? name || welcomeTitle : signedOutTitle;
     const line = signedIn ? (email !== title ? email : "") : signInText;
     const corners = clamp(cardRadius, 0, 24, 0);
-    const cardStyle = [styles.card, { backgroundColor: getThemeValue(cardColor) }, corners > 0 ? { borderRadius: corners } : null];
+    const cardStyle = [
+      styles.card,
+      { backgroundColor: getThemeValue(cardColor) },
+      corners > 0 ? { borderRadius: corners } : null,
+      // Only a PM's "on" draws the shadow (a bad publish keeps the card flat).
+      showCardShadow === true ? [CARD_SHADOW, { shadowColor: getThemeValue("colors.text") }] : null,
+    ];
     const avatar = (
       <View style={[styles.avatar, { backgroundColor: getThemeValue(avatarColor), borderColor: getThemeValue(avatarRingColor) }]}>
         <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor)} />
