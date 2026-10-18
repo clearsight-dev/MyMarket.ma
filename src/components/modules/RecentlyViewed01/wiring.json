@@ -1,0 +1,71 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "RecentlyViewed01"
+      ],
+      "types": [
+        "RecentlyViewed01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE"
+      ]
+    },
+    {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
+      "from": "@/navigation/variantPage",
+      "names": [
+        "quickAddRoutes"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useQuickAdd",
+        "useRecentlyViewed",
+        "useWishlist"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<RecentlyViewed01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);",
+    "const $recentlyViewed = useRecentlyViewed({\n    limit: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
+    "const wishlist = useWishlist();",
+    "const quickAdd = useQuickAdd(quickAddRoutes(nav));"
+  ],
+  "node": "<RecentlyViewed01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$recentlyViewed.products}\n  loading={$recentlyViewed.loading}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProductPage(nav, product.handle)}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+}

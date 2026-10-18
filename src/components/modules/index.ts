@@ -71,6 +71,7 @@ export { default as ProductPhotoStrip01, type ProductPhotoStrip01Props } from ".
 export { default as ProductRecommendations01, type ProductRecommendations01Props } from "./ProductRecommendations01";
 export { default as ProductSection01, type ProductSection01Props } from "./ProductSection01";
 export { default as ProductTitle01, type ProductTitle01Props } from "./ProductTitle01";
+export { default as RecentlyViewed01, type RecentlyViewed01Props } from "./RecentlyViewed01";
 export { default as ReplayComments01, type ReplayComments01Props, type ReplayCommentItem } from "./ReplayComments01";
 export { default as ReplayControls01, type ReplayControls01Props } from "./ReplayControls01";
 export { default as ReplayGrid01, type ReplayGrid01Props } from "./ReplayGrid01";

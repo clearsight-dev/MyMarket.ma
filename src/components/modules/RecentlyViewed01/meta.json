@@ -1,0 +1,412 @@
+{
+  "name": "RecentlyViewed01",
+  "description": "The products this phone viewed lately, newest first, as a sideways row of small cards under a heading, each opening its product.",
+  "categories": [
+    "products",
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        }
+      ]
+    },
+    "products": {
+      "label": "Products",
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "productCount",
+          "label": "Products Shown",
+          "type": "slider",
+          "min": 2,
+          "max": 12,
+          "help": "2–12"
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width (share of screen)",
+          "type": "slider",
+          "min": 0.15,
+          "max": 0.6,
+          "help": "0.15–0.6"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24"
+        }
+      ]
+    },
+    "card": {
+      "label": "Product Cards",
+      "settings": [
+        {
+          "prop": "showPrice",
+          "label": "Show Price",
+          "type": "boolean"
+        },
+        {
+          "prop": "showCompareAtPrice",
+          "label": "Show Compare-at Price",
+          "type": "boolean"
+        },
+        {
+          "prop": "titleLines",
+          "label": "Product Title Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:5",
+              "label": "4:5 Portrait"
+            },
+            {
+              "value": "3:4",
+              "label": "3:4 Portrait"
+            },
+            {
+              "value": "2:3",
+              "label": "Portrait 2:3"
+            },
+            {
+              "value": "5:7",
+              "label": "5:7 Portrait"
+            }
+          ]
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill the shape (crops the edges)"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "photoShape",
+          "label": "Photo Outline",
+          "type": "enum",
+          "options": [
+            {
+              "value": "rectangle",
+              "label": "As the Image Shape"
+            },
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "oval",
+              "label": "Round ends (an oval with a portrait Image Shape)"
+            }
+          ]
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Favorite Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "textAlign",
+          "label": "Name and Price Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean"
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Spacing Inside the Card (round the photo and the words)",
+          "type": "spacing"
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Spacing Round the Name and Price",
+          "type": "spacing"
+        },
+        {
+          "prop": "textGap",
+          "label": "Gap Between the Name and the Price",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12"
+        },
+        {
+          "prop": "productTitleColor",
+          "label": "Product Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceColor",
+          "label": "Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Favorite Icon (a favorite)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Favorite Icon (not a favorite yet)",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Favorite Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteBackgroundColor",
+          "label": "Circle Behind the Favorite Icon",
+          "type": "color"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background Color",
+          "type": "color"
+        }
+      ]
+    },
+    "quickAdd": {
+      "label": "Quick Add to Cart",
+      "basic": [
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Words (button)",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showQuickAdd",
+          "label": "Show Add to Cart Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "quickAddButton",
+          "label": "Add to Cart Button",
+          "type": "enum",
+          "options": [
+            {
+              "value": "plusOnPhoto",
+              "label": "A small + on the photo"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined, with the cart icon"
+            },
+            {
+              "value": "filled",
+              "label": "Filled, across the card"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "cartIcon",
+          "label": "Cart Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "quickAddColor",
+          "label": "Button Color (outline, or fill)",
+          "type": "color"
+        },
+        {
+          "prop": "quickAddTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "soldOutButtonColor",
+          "label": "Sold Out Button Color (outline, or fill)",
+          "type": "color"
+        },
+        {
+          "prop": "soldOutButtonTextColor",
+          "label": "Sold Out Button Text Color",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "addToCartAccessibilityLabel",
+          "label": "Add to Cart Button ({addToCartLabel} = its word, {title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "addingLabel",
+          "label": "Adding to Cart Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Favorite Button (not a favorite yet)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Favorite Button (already a favorite)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}
