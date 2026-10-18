@@ -13,7 +13,7 @@
     "live-layer:snapshot": "node scripts/live-layer-snapshot.mjs",
     "check:screens": "node scripts/check-screens.mjs",
     "check:tiles": "node scripts/check-tiles.mjs",
-    "test:checks": "node --test scripts/lib/",
+    "test:checks": "node --test scripts/lib/*.test.mjs",
     "check:app-links": "node scripts/check-app-links.mjs",
     "check:wiring": "node scripts/check-wiring.mjs",
     "wiring": "node scripts/wiring-from-screens.mjs",
