@@ -1,0 +1,65 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "BlogsList01"
+      ],
+      "types": [
+        "BlogsList01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "BLOG_IMAGE"
+      ]
+    },
+    {
+      "from": "@/navigation/blogPages",
+      "names": [
+        "openArticlePage",
+        "openBlogPage"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useBlogs"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<BlogsList01Props>([\"$screen\", \"$tile\"]);",
+    "const $page = useBlogs({\n    articlesPerBlog: Math.min(12, Math.max(1, Math.round(Number($group.articleCount) || 6))),\n    imageTransform: BLOG_IMAGE,\n  });",
+    "const $nothingToList = $page.blogs.every((blog) => blog.articles.length === 0);",
+    "const $failedShown = $page.error && $nothingToList && !$page.loading;",
+    "const $noPostsShown = $nothingToList && !$page.loading && !$page.error;"
+  ],
+  "node": "<BlogsList01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={$page.loading || $failedShown || $noPostsShown}\n  blogs={$page.blogs}\n  refreshing={$page.refreshing}\n  onRefresh={$page.refresh}\n  onPressArticle={(article) => openArticlePage(nav, article)}\n  onPressBlog={(blog) => openBlogPage(nav, blog.handle)}\n  bottomInset={insets.bottom}\n/>"
+}

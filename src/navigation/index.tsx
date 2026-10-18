@@ -18,6 +18,7 @@ import Accessibility from "@/screens/Accessibility";
 import Activewear from "@/screens/Activewear";
 import Article from "@/screens/Article";
 import Blog from "@/screens/Blog";
+import Blogs from "@/screens/Blogs";
 import Clips from "@/screens/Clips";
 import Collection from "@/screens/Collection";
 import Favorites from "@/screens/Favorites";
@@ -161,8 +162,10 @@ export const RootStack = createNativeStackNavigator({
     Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
     // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
     Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
-    // One blog's articles (2026-10-19): the store's own blog link opens it (until then it opened in the
-    // in-app browser).
+    // Every blog with its newest articles (2026-10-19): a blog section's View All (BlogSection01) opens it.
+    Blogs: { screen: Blogs, linking: { path: "blogs" } },
+    // One blog's articles (2026-10-19): a blog's See All on the blogs page opens it, and so does the
+    // store's own blog link (until then it opened in the in-app browser).
     Blog: { screen: Blog, linking: { path: "blogs/:blogHandle" } },
     // A blog article (2026-10-18): an article's card opens it, and so does the store's own article link.
     Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
@@ -190,6 +193,8 @@ export interface RouteParams {
   Replay: { feedId?: string; streamId?: string };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */
   Clips: { clipId?: string } | undefined;
+  /** Every blog (sdk-shopify's `useBlogs`). */
+  Blogs: undefined;
   /** The blog, by its handle (sdk-shopify's `useBlogArticles`). */
   Blog: { blogHandle: string };
   /** The article's blog, by its handle, and the article's own handle (sdk-shopify's `useArticle`). */

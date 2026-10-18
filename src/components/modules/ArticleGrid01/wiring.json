@@ -22,7 +22,7 @@
       ]
     },
     {
-      "from": "@/navigation/articlePage",
+      "from": "@/navigation/blogPages",
       "names": [
         "openArticlePage"
       ]

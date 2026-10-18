@@ -13,7 +13,7 @@ import {
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { BLOG_IMAGE } from "@/core/utils/images";
-import { openArticlePage } from "@/navigation/articlePage";
+import { openArticlePage } from "@/navigation/blogPages";
 
 // Live Layer defaults, one per tile instance (`blog.tile<N>`). The bar's title is the blog's own (data,
 // not a field: INSTANCES leaves it out).
@@ -61,14 +61,16 @@ const FAILED: EmptyState01Props = {
 type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
 
 /**
- * One blog's articles, newest first, more as the shopper scrolls (decided 2026-10-19): a
- * `blogs/:blogHandle` link opens it (the store's own blog links too). A card opens its article.
+ * One blog's articles, newest first, more as the shopper scrolls (decided 2026-10-19): the blogs page's
+ * See All opens it, and so does a `blogs/:blogHandle` link (the store's own blog links too). A card
+ * opens its article.
  *
  * sdk-shopify's `useBlogArticles` (0.18), six at a time (`BLOG_ARTICLES_SHOWN`): the first six read once
  * a session, the next six as the grid nears its end (`loadMore`), pull to refresh reads the first again.
- * A link to a blog the store doesn't have says so, with Go Back; a blog without a post says "No posts
- * yet"; while reading, and when the read fails, a message. Back returns to where the shopper came from,
- * or Home from a link.
+ * Opened from the blogs page, which read each blog's newest six at the same image size, it draws in the
+ * first frame. A link to a blog the store doesn't have says so, with Go Back; a blog without a post says
+ * "No posts yet"; while reading, and when the read fails, a message. Back returns to where the shopper
+ * came from, or Home from a link.
  */
 export default function Blog() {
   const { theme } = useTheme();

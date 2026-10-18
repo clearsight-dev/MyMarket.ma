@@ -22,10 +22,10 @@
       ]
     },
     {
-      "from": "@/navigation/articlePage",
+      "from": "@/navigation/blogPages",
       "names": [
         "openArticlePage",
-        "openBlogPage"
+        "openBlogsPage"
       ]
     },
     {
@@ -51,5 +51,5 @@
     "const $group = useLLGroup<BlogSection01Props>([\"$screen\", \"$tile\"]);",
     "const $blog = useBlogArticles($group.blogHandle, {\n    limit: Math.min(12, Math.max(1, Math.round(Number($group.articleCount) || 6))),\n    imageTransform: BLOG_IMAGE,\n  });"
   ],
-  "node": "<BlogSection01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  articles={$blog.articles}\n  loading={$blog.loading}\n  error={$blog.error}\n  onRetry={$blog.refresh}\n  onPressArticle={(article) => openArticlePage(nav, article)}\n  onPressViewAll={() => openBlogPage($group.blogHandle)}\n/>"
+  "node": "<BlogSection01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  articles={$blog.articles}\n  loading={$blog.loading}\n  error={$blog.error}\n  onRetry={$blog.refresh}\n  onPressArticle={(article) => openArticlePage(nav, article)}\n  onPressViewAll={() => openBlogsPage(nav)}\n/>"
 }

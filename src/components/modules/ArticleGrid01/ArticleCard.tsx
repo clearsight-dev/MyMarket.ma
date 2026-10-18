@@ -1,6 +1,8 @@
 /**
- * An article's card for a blog's articles: its photo, the day it was published, its title and (when
- * asked) the first words of it, all one link. The card's look and its field names are `BlogSection01`'s.
+ * An article's card for the blog pages' lists: its photo, the day it was published, its title and
+ * (when asked) the first words of it, all one link. `BlogsList01` and `ArticleGrid01` each hold a
+ * byte-identical copy (a tile never imports another), as `CollectionHeader01` and `SearchResultsHeader01`
+ * do their `GridToolbar.tsx`. The card's look and its field names are `BlogSection01`'s.
  */
 import type { Article } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
