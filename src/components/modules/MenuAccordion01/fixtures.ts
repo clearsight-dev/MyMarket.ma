@@ -70,6 +70,21 @@ export const fixtures = {
     wordsAlign: "center",
     aspectRatio: 2.5,
   },
+  // The picture on its own above the plain heading row (an icon before its words), which opens and
+  // closes the group; all in a rounded outline.
+  pictureAboveHeading: {
+    title: "Summer Edit",
+    imageUrl: picture("summer-edit"),
+    picturePlacement: "aboveHeading",
+    aspectRatio: 2.5,
+    showIcon: true,
+    icon: "sunny-outline",
+    items: COLLECTIONS.slice(0, 3),
+    accordionStartsOpen: true,
+    rowStyle: "outlined",
+    rowCornerRadius: 12,
+    spacing: { marginLeft: 16, marginRight: 16, marginTop: 8, marginBottom: 8 },
+  },
   // The Account page's use: closed, an icon before the heading, as the menu rows around it.
   accountGroup: {
     title: "VIP Rewards",
@@ -112,6 +127,7 @@ export const fixtures = {
     title: "Help & Policies",
     items: POLICY_PAGES,
     imageUrl: picture("help"),
+    picturePlacement: "below" as unknown as "aboveHeading",
     accordionStartsOpen: "yes" as unknown as boolean,
     layout: "carousel" as unknown as "cards",
     rowStyle: "boxed" as unknown as "outlined",

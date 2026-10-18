@@ -56,7 +56,7 @@ export interface MenuAccordion01Props {
   /** The group is open when the page opens; a tap still closes it. Default: off. */
   accordionStartsOpen?: TBoolean;
 
-  /** An icon before the heading's words (on the plain heading row, not over a picture). Default: off. */
+  /** An icon before the heading's words (on the plain heading row, not on a picture's pill). Default: off. */
   showIcon?: TBoolean;
   /** An Ionicons name. An unknown name falls back to the default icon. */
   icon?: TText;
@@ -77,11 +77,17 @@ export interface MenuAccordion01Props {
    * code (`data:image/…`). Empty (the default), or any other address: the plain heading row.
    */
   imageUrl?: TImage;
+  /**
+   * Where the picture goes: `replacesHeading` (the default), in the heading row's place with the words and
+   * arrow on a pill over it; `aboveHeading`, on its own above the plain heading row, which opens and closes
+   * the group. Anything else: the default.
+   */
+  picturePlacement?: TEnum<"replacesHeading" | "aboveHeading">;
   /** The picture's width over its height, 0.25–4 (default 2, a wide strip). Anything else: the default. */
   aspectRatio?: TNumber;
-  /** Where the pill sits on the picture: `left` (the default), its lower left corner; `center`, its middle. */
+  /** Where the pill sits on the picture, when it replaces the heading row: `left` (the default), its lower left corner; `center`, its middle. */
   wordsAlign?: TEnum<"left" | "center">;
-  /** The pill behind the heading on the picture. Default: "colors.background". */
+  /** The pill behind the heading on the picture, when it replaces the heading row. Default: "colors.background". */
   titlePillColor?: TColor;
 
   /** The heading's words. Default: "colors.text". */
@@ -219,7 +225,7 @@ function useReduceMotion() {
  * A heading row that opens and closes the group under it: rows of links, each with an arrow, or a
  * sideways row of cards, each a picture over its name. The PM fills the group (words, and a collection
  * or a page each); a tap reports the item's page, else its collection, and the screen opens it. The
- * heading can be a picture with its words on a pill over it. Closed when the page opens unless
+ * heading can be a picture with its words on a pill over it, or a picture above the heading row. Closed when the page opens unless
  * `accordionStartsOpen`; it opens and closes with a short slide, at once when the phone asks for less
  * motion. Outlined or divided, with a fill and corners. Renders nothing without a heading or an item
  * to show: a group that opens to nothing is worse than no group.
@@ -235,6 +241,7 @@ export default function MenuAccordion01({
   showDivider = true,
   rowStyle = "divided",
   imageUrl,
+  picturePlacement = "replacesHeading",
   aspectRatio,
   wordsAlign = "left",
   titlePillColor = "colors.background",
@@ -297,6 +304,10 @@ export default function MenuAccordion01({
   const lineWidth = showDivider ? 1 : 0;
   const outlined = rowStyle === "outlined";
   const picture = drawableAddress(imageUrl);
+  // Only a PM's "above" moves the picture off the heading row (a bad publish keeps it there).
+  const pictureAbove = picture && picturePlacement === "aboveHeading" ? picture : null;
+  const pictureHeading = pictureAbove ? null : picture;
+  const pictureShape = { aspectRatio: numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) };
   const cards = layout === "cards";
   const turn = opening.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
   const arrow = (
@@ -307,7 +318,7 @@ export default function MenuAccordion01({
   const headingWords = (
     <Text
       allowFontScaling={fontScaling}
-      style={[!picture && styles.headingWords, { color: colors.title }, text("body", { size: 16, weight: "600" }, titleTypography)]}
+      style={[!pictureHeading && styles.headingWords, { color: colors.title }, text("body", { size: 16, weight: "600" }, titleTypography)]}
     >
       {heading}
     </Text>
@@ -334,7 +345,7 @@ export default function MenuAccordion01({
   ));
 
   const cardWidth = Math.round(screenWidth * numberInRange(cardWidthFraction, 0.15, 0.6, DEFAULTS.cardWidthFraction));
-  const pictureShape = {
+  const cardPictureShape = {
     width: cardWidth,
     aspectRatio: 1,
     borderRadius: numberInRange(cardRadius, 0, 16, DEFAULTS.cardRadius),
@@ -355,7 +366,11 @@ export default function MenuAccordion01({
           onPress={() => report(item)}
           style={({ pressed }) => [{ width: cardWidth, marginRight: index === shown.length - 1 ? 0 : 12 }, pressed && styles.pressed]}
         >
-          {item.picture ? <Image source={{ uri: item.picture }} resizeMode="cover" style={[styles.cardPicture, pictureShape]} /> : <View style={pictureShape} />}
+          {item.picture ? (
+            <Image source={{ uri: item.picture }} resizeMode="cover" style={[styles.cardPicture, cardPictureShape]} />
+          ) : (
+            <View style={cardPictureShape} />
+          )}
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={2}
@@ -386,20 +401,17 @@ export default function MenuAccordion01({
           },
         ]}
       >
+        {pictureAbove ? <Image source={{ uri: pictureAbove }} resizeMode="cover" style={[styles.headingPicture, pictureShape]} /> : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={heading}
           accessibilityState={{ expanded: open }}
           onPress={toggle}
-          style={({ pressed }) => [!picture && [styles.headingRow, spacingStyle(headingSpacing, HEADING_SPACING)], pressed && styles.pressed]}
+          style={({ pressed }) => [!pictureHeading && [styles.headingRow, spacingStyle(headingSpacing, HEADING_SPACING)], pressed && styles.pressed]}
         >
-          {picture ? (
+          {pictureHeading ? (
             <View>
-              <Image
-                source={{ uri: picture }}
-                resizeMode="cover"
-                style={[styles.headingPicture, { aspectRatio: numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) }]}
-              />
+              <Image source={{ uri: pictureHeading }} resizeMode="cover" style={[styles.headingPicture, pictureShape]} />
               <View pointerEvents="none" style={[styles.overPicture, wordsAlign === "center" ? styles.overPictureCentre : styles.overPictureLeft]}>
                 <View style={[styles.pill, { backgroundColor: getThemeValue(titlePillColor) }]}>
                   {headingWords}

@@ -54,7 +54,7 @@
           "label": "Show Icon Before the Heading",
           "type": "boolean",
           "default": false,
-          "showWhen": { "imageUrl": { "filled": false } }
+          "help": "On the plain heading row: with no picture, or a picture above it."
         },
         {
           "prop": "showChevron",
@@ -86,7 +86,7 @@
           "prop": "icon",
           "label": "Icon",
           "type": "icon",
-          "showWhen": { "showIcon": true, "imageUrl": { "filled": false } }
+          "showWhen": { "showIcon": true }
         },
         {
           "prop": "titleColor",
@@ -137,7 +137,7 @@
           "prop": "headingSpacing",
           "label": "Heading Row Spacing",
           "type": "spacing",
-          "showWhen": { "imageUrl": { "filled": false } }
+          "help": "The plain heading row's: with no picture, or a picture above it."
         },
         {
           "prop": "rowSpacing",
@@ -160,10 +160,21 @@
           "label": "Picture (link; empty: a plain heading row)",
           "type": "url",
           "maxLength": 500,
-          "help": "The heading's words and arrow sit on a pill over it, and a tap on it opens the group."
+          "help": "In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
         }
       ],
       "settings": [
+        {
+          "prop": "picturePlacement",
+          "label": "Picture Place",
+          "type": "enum",
+          "options": [
+            { "value": "replacesHeading", "label": "Instead of the heading row (the words on a pill over it)" },
+            { "value": "aboveHeading", "label": "Above the heading row" }
+          ],
+          "default": "replacesHeading",
+          "showWhen": { "imageUrl": { "filled": true } }
+        },
         {
           "prop": "wordsAlign",
           "label": "Heading Place on the Picture",
@@ -172,7 +183,7 @@
             { "value": "left", "label": "Lower left" },
             { "value": "center", "label": "Middle" }
           ],
-          "showWhen": { "imageUrl": { "filled": true } }
+          "showWhen": { "imageUrl": { "filled": true }, "picturePlacement": "replacesHeading" }
         }
       ],
       "style": [
@@ -189,7 +200,7 @@
           "prop": "titlePillColor",
           "label": "Heading Pill Color",
           "type": "color",
-          "showWhen": { "imageUrl": { "filled": true } }
+          "showWhen": { "imageUrl": { "filled": true }, "picturePlacement": "replacesHeading" }
         }
       ]
     },

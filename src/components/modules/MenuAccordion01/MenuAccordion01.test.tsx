@@ -146,6 +146,35 @@ describe("MenuAccordion01", () => {
     expect((screen.getByText("Beauty").parent as HostElement).parent).toHaveStyle({ justifyContent: "center", alignItems: "center" });
   });
 
+  test("a picture above the heading: the picture on its own, then the plain heading row, which opens and closes the group", async () => {
+    const user = userEvent.setup();
+    await renderTile(<MenuAccordion01 {...fixtures.pictureAboveHeading} />);
+    const [above] = pictures();
+    expect(above.props.source.uri).toBe("https://cdn.example.com/collections/summer-edit.jpg");
+    expect(above).toHaveStyle({ width: "100%", aspectRatio: 2.5 });
+    // Inside the group's rounded outline, before the heading's button, and not part of it.
+    expect(above.parent).toBe(box());
+    expect(box().children.indexOf(above)).toBe(0);
+    const button = headingButton("Summer Edit");
+    expect(screen.getByText("Summer Edit")).toHaveStyle({ flex: 1 });
+    expect(screen.getByTestId("icon:sunny-outline")).toBeOnTheScreen();
+    expect(button).toHaveStyle({ flexDirection: "row", paddingTop: 18, paddingLeft: 16 });
+    // No pill: the words sit straight in the heading row.
+    expect(screen.getByText("Summer Edit").parent).toBe(button);
+    expect(box()).toHaveStyle({ borderWidth: 1, borderRadius: 12 });
+
+    await user.press(button);
+    expect(headingButton("Summer Edit")).toHaveProp("accessibilityState", { expanded: false });
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    // The picture stays, the group closed under the heading.
+    expect(pictures()).toHaveLength(1);
+  });
+
+  test("a placement that isn't one of the choices keeps the picture in the heading's place", async () => {
+    await renderTile(<MenuAccordion01 {...fixtures.badLiveLayerValues} />);
+    expect(screen.getByText("Help & Policies").parent).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+
   test("the Account page's group: an icon before the heading, closed", async () => {
     await renderTile(<MenuAccordion01 {...fixtures.accountGroup} />);
     expect(screen.getByTestId("icon:diamond-outline")).toBeOnTheScreen();
