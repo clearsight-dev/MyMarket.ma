@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type {
   TBoolean,
@@ -71,12 +72,27 @@ export interface BannerCarousel01Props {
   autoplaySeconds?: TNumber;
   /** A dot per slide, the current one marked. Default: on. */
   showDots?: TBoolean;
-  /** Where the dots sit: `below` the slides (default) or `over` the foot of the pictures. */
-  dotsPosition?: TEnum<"below" | "over">;
+  /** Where the dots sit: `below` the slides (default), `over` the foot of the pictures, or `overTop`, over their top. */
+  dotsPosition?: TEnum<"below" | "over" | "overTop">;
+  /** The dots `center` (default), or at the `left`. */
+  dotsAlign?: TEnum<"center" | "left">;
   /** Default: "colors.border". */
   dotColor?: TColor;
   /** The current slide's dot. Default: "colors.text" below the slides, "colors.onPrimary" over them. */
   activeDotColor?: TColor;
+  /**
+   * A previous and a next arrow over the slides' sides, halfway down the pictures; past the last slide
+   * comes the first again, as when it slides by itself. Default: off.
+   */
+  showArrows?: TBoolean;
+  /** Default: "colors.text". */
+  arrowColor?: TColor;
+  /** A disc behind each arrow. Default: none. */
+  arrowBackgroundColor?: TColor;
+  /** For screen readers: the previous arrow. Empty: the default. */
+  previousLabel?: TText;
+  /** For screen readers: the next arrow. Empty: the default. */
+  nextLabel?: TText;
 
   /** Where the words sit over the picture: its `bottom` (default) or `top`. */
   wordsPosition?: TEnum<"top" | "bottom">;
@@ -119,7 +135,11 @@ export interface BannerCarousel01Props {
   onPressUrl?: (url: string) => void;
 }
 
-const DEFAULTS = { accessibilityLabel: "Banners", aspectRatio: 16 / 9, maxSlides: 10 };
+const DEFAULTS = { accessibilityLabel: "Banners", aspectRatio: 16 / 9, maxSlides: 10, previousLabel: "Previous slide", nextLabel: "Next slide" };
+
+/** An arrow's round touch area, and how far it sits in from the carousel's side. */
+const ARROW_SIZE = 40;
+const ARROW_INSET = 4;
 
 const SPACING: TSpacing = {};
 
@@ -195,7 +215,8 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
 
 /**
  * Pictures that slide sideways, one at a time or with the next one peeking in, each alone or with a
- * heading, a line and a button over or under it, and a dot per slide. A tap reports the slide's page
+ * heading, a line and a button over or under it, a dot per slide (under the slides, or over the pictures'
+ * foot or top) and, if wanted, previous and next arrows over their sides. A tap reports the slide's page
  * (`linkUrl`), else its collection, and the screen opens it. With `autoplay` it moves on by itself every
  * few seconds, only while the screen is showing (`playing`), and waits while the shopper swipes.
  * Without a slide that has a picture it draws nothing.
@@ -214,8 +235,14 @@ export default function BannerCarousel01({
   autoplaySeconds,
   showDots = true,
   dotsPosition = "below",
+  dotsAlign = "center",
   dotColor = "colors.border",
   activeDotColor,
+  showArrows = false,
+  arrowColor,
+  arrowBackgroundColor,
+  previousLabel,
+  nextLabel,
   wordsPosition = "bottom",
   wordsOffset,
   wordsAlign = "center",
@@ -281,13 +308,21 @@ export default function BannerCarousel01({
   const lineInk = getThemeValue(typeof subheadingColor === "string" && subheadingColor.trim() ? subheadingColor : (headingColor ?? inkDefault));
   const borderWidth = numberInRange(buttonBorderWidth, 0, 2, 0);
   const fade = numberInRange(scrimOpacity, 0, 1, 0.5);
-  const dotsOver = dotsPosition === "over";
+  const dotsAtTop = dotsPosition === "overTop";
+  const dotsOver = dotsPosition === "over" || dotsAtTop;
   const currentDot = getThemeValue(
     typeof activeDotColor === "string" && activeDotColor.trim() ? activeDotColor : dotsOver ? "colors.onPrimary" : "colors.text",
   );
   const label = wordsOf(accessibilityLabel) || DEFAULTS.accessibilityLabel;
   // A PM may remove slides while the carousel shows the last one.
   const dotOn = Math.min(currentSlide, shown.length - 1);
+
+  // An arrow's tap: that slide, scrolled to as the timer does.
+  const goTo = (slide: number) => {
+    slideOnScreen.current = slide;
+    setCurrentSlide(slide);
+    list.current?.scrollToOffset({ offset: slide * step, animated: true });
+  };
 
   const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const landedOn = Math.min(shown.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.x / Math.max(step, 1))));
@@ -408,7 +443,7 @@ export default function BannerCarousel01({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
-        style={[styles.dots, dotsOver && styles.dotsOver]}
+        style={[styles.dots, dotsOver && (dotsAtTop ? styles.dotsOverTop : styles.dotsOver), dotsAlign === "left" && styles.dotsLeft]}
       >
         {shown.map((slide, index) => (
           <View
@@ -419,6 +454,31 @@ export default function BannerCarousel01({
         ))}
       </View>
     ) : null;
+
+  // Halfway down the pictures (not the words under them), over the slides' sides.
+  const arrowTop = Math.max(0, Math.round(slideWidth / shape / 2 - ARROW_SIZE / 2));
+  const arrowDisc = typeof arrowBackgroundColor === "string" && arrowBackgroundColor.trim() ? getThemeValue(arrowBackgroundColor) : null;
+  const arrowInk = getThemeValue(typeof arrowColor === "string" && arrowColor.trim() ? arrowColor : "colors.text");
+  const arrow = (side: "previous" | "next") => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        side === "previous" ? wordsOf(previousLabel) || DEFAULTS.previousLabel : wordsOf(nextLabel) || DEFAULTS.nextLabel
+      }
+      hitSlop={4}
+      onPress={() => goTo(side === "previous" ? (dotOn - 1 + shown.length) % shown.length : (dotOn + 1) % shown.length)}
+      style={({ pressed }) => [
+        styles.arrow,
+        side === "previous" ? { left: ARROW_INSET } : { right: ARROW_INSET },
+        { top: arrowTop },
+        arrowDisc ? { backgroundColor: arrowDisc } : null,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Ionicons name={side === "previous" ? "chevron-back" : "chevron-forward"} size={24} color={arrowInk} />
+    </Pressable>
+  );
+  const arrows = showArrows === true && shown.length > 1;
 
   return (
     <View
@@ -443,6 +503,8 @@ export default function BannerCarousel01({
           getItemLayout={(_data, index) => ({ length: step, offset: step * index, index })}
         />
         {dotsOver ? dots : null}
+        {arrows ? arrow("previous") : null}
+        {arrows ? arrow("next") : null}
       </View>
       {dotsOver ? null : dots}
     </View>
@@ -456,6 +518,9 @@ const styles = StyleSheet.create({
   button: { paddingVertical: 10, paddingHorizontal: 18 },
   dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, paddingTop: 10 },
   dotsOver: { position: "absolute", left: 0, right: 0, bottom: 10, paddingTop: 0 },
+  dotsOverTop: { position: "absolute", left: 0, right: 0, top: 10, paddingTop: 0 },
+  dotsLeft: { justifyContent: "flex-start", paddingHorizontal: 12 },
+  arrow: { position: "absolute", width: ARROW_SIZE, height: ARROW_SIZE, borderRadius: ARROW_SIZE / 2, alignItems: "center", justifyContent: "center" },
   dot: { width: 7, height: 7, borderRadius: 4 },
   pressed: { opacity: 0.85 },
 });

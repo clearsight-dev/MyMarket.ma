@@ -68,4 +68,58 @@ export const fixtures = {
     autoplaySeconds: 600,
     spacing: { marginTop: "lots", marginLeft: -14, paddingBottom: "6" } as unknown as TSpacing,
   },
+
+  // A product's pictures one at a time, previous and next arrows on a disc over their sides, the dots under them.
+  arrows: {
+    slides: [
+      { imageUrl: picture("brush-1"), collectionHandle: "brushes" },
+      { imageUrl: picture("brush-2"), collectionHandle: "brushes" },
+      { imageUrl: picture("brush-3"), collectionHandle: "brushes" },
+    ],
+    aspectRatio: 0.75,
+    showArrows: true,
+    arrowBackgroundColor: "colors.background",
+    accessibilityLabel: "Brushes",
+  },
+  // Tall pictures with the dots over their top at the left, each slide's words under it.
+  dotsOverTop: {
+    slides: [
+      { imageUrl: picture("new-in-1"), heading: "NEW IN", subheading: "Discover the latest trends", collectionHandle: "new-in" },
+      { imageUrl: picture("new-in-2"), heading: "BESTSELLERS", subheading: "What everyone is wearing", collectionHandle: "bestsellers" },
+      { imageUrl: picture("new-in-3"), heading: "THE EDIT", subheading: "Picked by our stylists", collectionHandle: "the-edit" },
+    ],
+    layout: "wordsBelow",
+    aspectRatio: 0.67,
+    dotsPosition: "overTop",
+    dotsAlign: "left",
+    headingTypography: { fontSize: 15, fontWeight: "700", letterSpacing: 2 },
+    subheadingTypography: { fontSize: 13 },
+  },
+  // Two pictures side by side, about half the width each, a name under each: the slides all fit, so
+  // nothing slides and there are no dots.
+  twoSideBySide: {
+    slides: [
+      { imageUrl: picture("heels"), heading: "Heels", collectionHandle: "heels" },
+      { imageUrl: picture("slingbacks"), heading: "Slingbacks", collectionHandle: "slingbacks" },
+    ],
+    layout: "wordsBelow",
+    aspectRatio: 0.85,
+    slideWidthFraction: 0.44,
+    gap: 8,
+    showDots: false,
+    headingTypography: { fontSize: 13, fontWeight: "600" },
+    wordsSpacing: { paddingTop: 8 },
+    spacing: { paddingLeft: 16, paddingRight: 16 },
+  },
+  // Arrows asked for with one slide: none.
+  arrowsOneSlide: { slides: [SLIDES[0]], showArrows: true },
+  // What a bad publish could send to the arrows and dots: unknown choices, words for the switch, a cleared colour.
+  badArrowsAndDots: {
+    slides: SLIDES,
+    dotsPosition: "side" as unknown as "below",
+    dotsAlign: "right" as unknown as "center",
+    showArrows: "yes" as unknown as boolean,
+    arrowColor: "",
+  },
+  clearedArrowWords: { slides: SLIDES, showArrows: true, arrowColor: "", previousLabel: "  ", nextLabel: "" },
 } satisfies Record<string, BannerCarousel01Props>;

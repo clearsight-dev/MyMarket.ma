@@ -1,10 +1,11 @@
 {
   "name": "BannerCarousel01",
-  "description": "Pictures that slide sideways with a dot each, alone or with a heading, a line and a button over or under them; each a link to a collection or page.",
+  "description": "Pictures that slide sideways with dots and arrows, alone or with a heading, a line and a button over or under them; each a link to a collection or page.",
   "categories": [
     "image-banner"
   ],
   "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
     "expo-linear-gradient": "~15.0.8"
   },
   "liveLayer": {
@@ -54,16 +55,24 @@
       ]
     },
     "sliding": {
-      "label": "Sliding and Dots",
+      "label": "Sliding, Dots and Arrows",
+      "basic": [
+        { "prop": "previousLabel", "label": "Previous Arrow (screen reader)", "type": "text", "maxLength": 60, "advanced": true, "showWhen": { "showArrows": true } },
+        { "prop": "nextLabel", "label": "Next Arrow (screen reader)", "type": "text", "maxLength": 60, "advanced": true, "showWhen": { "showArrows": true } }
+      ],
       "settings": [
         { "prop": "autoplay", "label": "Slide by Itself", "type": "boolean", "default": false },
         { "prop": "autoplaySeconds", "label": "Seconds per Slide", "type": "slider", "min": 2, "max": 10, "help": "2–10", "showWhen": { "autoplay": true } },
         { "prop": "showDots", "label": "Show Dots", "type": "boolean", "default": true },
-        { "prop": "dotsPosition", "label": "Dots Position", "type": "enum", "options": [{ "value": "below", "label": "Under the slides" }, { "value": "over", "label": "Over the pictures" }], "showWhen": { "showDots": true } }
+        { "prop": "dotsPosition", "label": "Dots Position", "type": "enum", "options": [{ "value": "below", "label": "Under the slides" }, { "value": "over", "label": "Over the pictures, at their foot" }, { "value": "overTop", "label": "Over the pictures, at their top" }], "showWhen": { "showDots": true } },
+        { "prop": "dotsAlign", "label": "Dots Alignment", "type": "enum", "options": [{ "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" }], "showWhen": { "showDots": true } },
+        { "prop": "showArrows", "label": "Show Arrows", "type": "boolean", "default": false, "help": "Previous and next arrows over the slides' sides." }
       ],
       "style": [
         { "prop": "dotColor", "label": "Dot Color", "type": "color", "showWhen": { "showDots": true } },
-        { "prop": "activeDotColor", "label": "Current Dot Color", "type": "color", "showWhen": { "showDots": true } }
+        { "prop": "activeDotColor", "label": "Current Dot Color", "type": "color", "showWhen": { "showDots": true } },
+        { "prop": "arrowColor", "label": "Arrow Color", "type": "color", "showWhen": { "showArrows": true } },
+        { "prop": "arrowBackgroundColor", "label": "Arrow Disc Color (empty: none)", "type": "color", "showWhen": { "showArrows": true } }
       ]
     },
     "words": {

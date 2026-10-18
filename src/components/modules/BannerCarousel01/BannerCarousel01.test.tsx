@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
@@ -152,5 +153,93 @@ describe("BannerCarousel01", () => {
     expect(pictures()[0]).toHaveStyle({ aspectRatio: 16 / 9 });
     expect(slider()).toHaveProp("pagingEnabled", true);
     expect(screen.getByLabelText("Banners")).toHaveStyle({ paddingBottom: 6 });
+  });
+});
+
+/** The view round the dots. */
+const dotRow = () => dots()[0].parent as HostElement;
+
+describe("BannerCarousel01, arrows", () => {
+  test("a previous and a next arrow over the slides' sides, halfway down the pictures, on the PM's disc", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.arrows} />);
+    const previous = screen.getByRole("button", { name: "Previous slide" });
+    const next = screen.getByRole("button", { name: "Next slide" });
+    // 390 wide at 0.75: 520 tall, the 40-point arrow 240 down.
+    expect(previous).toHaveStyle({ position: "absolute", left: 4, top: 240, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.background.light });
+    expect(next).toHaveStyle({ right: 4, top: 240 });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.text.light);
+    expect(screen.getByTestId("icon:chevron-forward")).toBeOnTheScreen();
+    // Beside the slides, never inside one.
+    expect(previous.parent).toBe(slider().parent);
+  });
+
+  test("next and previous move a slide, past the ends round to the other end", async () => {
+    const user = userEvent.setup();
+    await renderTile(<BannerCarousel01 {...fixtures.arrows} />);
+    await user.press(screen.getByRole("button", { name: "Next slide" }));
+    expect(markedDot()).toBe(1);
+    await user.press(screen.getByRole("button", { name: "Previous slide" }));
+    expect(markedDot()).toBe(0);
+    await user.press(screen.getByRole("button", { name: "Previous slide" }));
+    expect(markedDot()).toBe(2);
+    await user.press(screen.getByRole("button", { name: "Next slide" }));
+    expect(markedDot()).toBe(0);
+  });
+
+  test("halfway down the pictures, not the words under them", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.wordsBelow} showArrows />);
+    // 390 wide at 1: 390 tall.
+    expect(screen.getByRole("button", { name: "Next slide" })).toHaveStyle({ top: 175 });
+  });
+
+  test("off by default, and none for one slide", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.wordsOver} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    await renderTile(<BannerCarousel01 {...fixtures.arrowsOneSlide} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish: words for the switch are no arrows; a cleared colour or words are the defaults", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.badArrowsAndDots} />);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    await renderTile(<BannerCarousel01 {...fixtures.clearedArrowWords} />);
+    expect(screen.getByRole("button", { name: "Previous slide" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Next slide" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.text.light);
+    expect(StyleSheet.flatten(screen.getByRole("button", { name: "Next slide" }).props.style).backgroundColor).toBeUndefined();
+  });
+});
+
+describe("BannerCarousel01, dots over the top", () => {
+  test("over the pictures' top at the left, the current one in the colour on the brand; the words under the pictures", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.dotsOverTop} />);
+    expect(dots()).toHaveLength(3);
+    expect(dotRow()).toHaveStyle({ position: "absolute", top: 10, left: 0, right: 0, justifyContent: "flex-start", paddingHorizontal: 12 });
+    expect(StyleSheet.flatten(dotRow().props.style).bottom).toBeUndefined();
+    expect(dotRow().parent).toBe(slider().parent);
+    expect(screen.getByTestId("banner-carousel-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.onPrimary.light });
+    expect(screen.getByText("NEW IN")).toHaveStyle({ color: colors.text.light, letterSpacing: 2 });
+  });
+
+  test("a bad publish: an unknown place is under the slides, an unknown alignment centred", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.badArrowsAndDots} />);
+    expect(dotRow()).toHaveStyle({ justifyContent: "center", paddingTop: 10 });
+    expect(StyleSheet.flatten(dotRow().props.style).position).toBeUndefined();
+  });
+});
+
+describe("BannerCarousel01, two pictures side by side", () => {
+  test("two slides about half the width each, the gap between them, a name under each, no dots", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.twoSideBySide} />);
+    await fireEvent(screen.getByLabelText("Banners"), "layout", { nativeEvent: { layout: { width: 390, height: 300 } } });
+    const heels = screen.getByRole("image", { name: "Heels" });
+    const slingbacks = screen.getByRole("image", { name: "Slingbacks" });
+    // 0.44 of 390 each and an 8 gap: 352, inside the 358 between the side padding.
+    expect(heels).toHaveStyle({ width: 172, marginRight: 8 });
+    expect(slingbacks).toHaveStyle({ width: 172, marginRight: 0 });
+    expect(screen.getByLabelText("Banners")).toHaveStyle({ paddingLeft: 16, paddingRight: 16 });
+    expect(pictures()[0]).toHaveStyle({ aspectRatio: 0.85 });
+    expect(screen.getByText("Heels").parent).toHaveStyle({ paddingTop: 8 });
+    expect(dots()).toHaveLength(0);
   });
 });
