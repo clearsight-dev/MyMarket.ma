@@ -1,0 +1,249 @@
+{
+  "name": "VideoGrid01",
+  "description": "Several videos in a sideways row or two a line, each a poster with a play button and a caption; a tap plays one at a time, muted.",
+  "categories": [
+    "video-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-video": "~3.0.16"
+  },
+  "liveLayer": {
+    "videos": {
+      "label": "Videos",
+      "basic": [
+        {
+          "prop": "videos",
+          "label": "Videos",
+          "type": "list",
+          "maxItems": 10,
+          "help": "Up to 10. A video needs its https:// address; its poster and caption are optional.",
+          "itemFields": [
+            {
+              "prop": "videoUrl",
+              "label": "Video (link)",
+              "type": "url",
+              "maxLength": 500
+            },
+            {
+              "prop": "posterUrl",
+              "label": "Poster Picture (link)",
+              "type": "url",
+              "maxLength": 500
+            },
+            {
+              "prop": "caption",
+              "label": "Caption",
+              "type": "text",
+              "maxLength": 120
+            }
+          ]
+        },
+        {
+          "prop": "playAccessibilityLabel",
+          "label": "Play (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "help": "{title} becomes the video's caption.",
+          "advanced": true
+        },
+        {
+          "prop": "stopAccessibilityLabel",
+          "label": "Stop (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "help": "{title} becomes the video's caption.",
+          "advanced": true
+        },
+        {
+          "prop": "untitledVideoLabel",
+          "label": "A Video Without a Caption (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "help": "{number} becomes its place.",
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Videos",
+          "type": "boolean"
+        },
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "row",
+              "label": "A sideways row"
+            },
+            {
+              "value": "grid",
+              "label": "Two a line"
+            }
+          ],
+          "default": "row"
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width (share of the screen)",
+          "type": "slider",
+          "min": 0.3,
+          "max": 0.9,
+          "help": "0.3–0.9",
+          "showWhen": {
+            "layout": "row"
+          }
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Card Shape (width ÷ height)",
+          "type": "slider",
+          "min": 0.4,
+          "max": 2,
+          "help": "0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
+        },
+        {
+          "prop": "muted",
+          "label": "Muted",
+          "type": "boolean"
+        },
+        {
+          "prop": "loop",
+          "label": "Loop",
+          "type": "boolean",
+          "help": "Off: a video goes back to its card at its end."
+        },
+        {
+          "prop": "captionLines",
+          "label": "Caption Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "captionColor",
+          "label": "Caption Color",
+          "type": "color"
+        },
+        {
+          "prop": "captionTypography",
+          "label": "Caption Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "playButtonColor",
+          "label": "Play Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "playIconColor",
+          "label": "Play Triangle Color",
+          "type": "color"
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Section Color",
+          "type": "color",
+          "help": "Behind the heading and the cards. Empty: none."
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading (empty: none)",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "settings": [
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ],
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}

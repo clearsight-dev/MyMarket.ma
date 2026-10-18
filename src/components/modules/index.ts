@@ -99,5 +99,6 @@ export { default as TextBlock01, type TextBlock01Props } from "./TextBlock01";
 export { default as UpcomingAuctionsRail01, type UpcomingAuctionsRail01Props, type UpcomingAuctionLot } from "./UpcomingAuctionsRail01";
 export { default as VariantSelector01, type VariantSelector01Props } from "./VariantSelector01";
 export { default as VideoBanner01, type VideoBanner01Props } from "./VideoBanner01";
+export { default as VideoGrid01, type VideoGrid01Props, type VideoGridItem } from "./VideoGrid01";
 export { default as WaitlistGrid01, type WaitlistGrid01Props } from "./WaitlistGrid01";
 export { default as WaitlistHeader01, type WaitlistHeader01Props } from "./WaitlistHeader01";
