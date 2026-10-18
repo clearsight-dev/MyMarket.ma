@@ -89,6 +89,7 @@ export { default as SettingsHeader01, type SettingsHeader01Props } from "./Setti
 export { default as SettingToggle01, type SettingToggle01Props } from "./SettingToggle01";
 export { default as ShopifySignIn01, type ShopifySignIn01Props } from "./ShopifySignIn01";
 export { default as SilentAuctionBanner01, type SilentAuctionBanner01Props, type SilentAuctionBannerRound, type SilentAuctionBannerLot, type SilentAuctionBannerNotice } from "./SilentAuctionBanner01";
+export { default as SocialLinks01, type SocialLinks01Props } from "./SocialLinks01";
 export { default as StoreCreditBalance01, type StoreCreditBalance01Props } from "./StoreCreditBalance01";
 export { default as StoreCreditLedger01, type StoreCreditLedger01Props } from "./StoreCreditLedger01";
 export { default as StoreHeader01, type StoreHeader01Props } from "./StoreHeader01";
