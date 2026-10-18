@@ -1,0 +1,141 @@
+{
+  "name": "WebPage01",
+  "description": "A page of the store's website inside the app, under a loading bar or cover, its own header and footer hidden, other sites opened on the phone.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "page": {
+      "label": "Web Page",
+      "basic": [
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "offlineText",
+          "label": "Offline Message",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "previewMessage",
+          "label": "Web Preview Message",
+          "type": "textarea",
+          "maxLength": 200,
+          "advanced": true
+        },
+        {
+          "prop": "openLabel",
+          "label": "Web Preview Button (opens a new tab)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "loadingStyle",
+          "label": "While a Page Loads",
+          "type": "enum",
+          "options": [
+            {
+              "value": "bar",
+              "label": "A thin bar across the top"
+            },
+            {
+              "value": "cover",
+              "label": "A cover with a spinner"
+            }
+          ],
+          "default": "bar"
+        },
+        {
+          "prop": "hiddenSelectors",
+          "label": "Parts of the Website to Hide (CSS selectors)",
+          "type": "textarea",
+          "maxLength": 500,
+          "help": "Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "barColor",
+          "label": "Loading Bar Color",
+          "type": "color",
+          "showWhen": {
+            "loadingStyle": "bar"
+          }
+        },
+        {
+          "prop": "barHeight",
+          "label": "Loading Bar Thickness",
+          "type": "slider",
+          "min": 1,
+          "max": 6,
+          "help": "1–6",
+          "showWhen": {
+            "loadingStyle": "bar"
+          }
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Loading Spinner Color",
+          "type": "color",
+          "showWhen": {
+            "loadingStyle": "cover"
+          }
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "While a Page Loads",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

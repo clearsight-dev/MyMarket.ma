@@ -1,0 +1,50 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "WebPage01"
+      ],
+      "types": [
+        "WebPage01Props"
+      ]
+    },
+    {
+      "from": "@/config",
+      "names": [
+        "STORE_WEB_HOSTS"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/services/storeLinks",
+      "names": [
+        "openWebPage"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type WebPageRoute = RouteProp<{ WebPage: { url?: string; title?: string } }, \"WebPage\">;"
+  ],
+  "classLevel": [
+    "const { url } = useRoute<WebPageRoute>().params ?? {};",
+    "const screenOnShow = useIsFocused();",
+    "const $group = useLLGroup<WebPage01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<WebPage01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  url={url ?? null}\n  sameSiteHosts={STORE_WEB_HOSTS}\n  screenOnShow={screenOnShow}\n  onOpenOutside={openWebPage}\n/>"
+}

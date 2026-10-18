@@ -104,3 +104,4 @@ export { default as VideoBanner01, type VideoBanner01Props } from "./VideoBanner
 export { default as VideoGrid01, type VideoGrid01Props, type VideoGridItem } from "./VideoGrid01";
 export { default as WaitlistGrid01, type WaitlistGrid01Props } from "./WaitlistGrid01";
 export { default as WaitlistHeader01, type WaitlistHeader01Props } from "./WaitlistHeader01";
+export { default as WebPage01, type WebPage01Props } from "./WebPage01";
