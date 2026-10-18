@@ -1,0 +1,33 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "TextBlock01"
+      ],
+      "types": [
+        "TextBlock01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useBrandLogo",
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/config/wordmark",
+      "names": [
+        "WORDMARK_ASPECT_RATIO",
+        "WORDMARK_URI"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const brandLogo = useBrandLogo();",
+    "const $group = useLLGroup<TextBlock01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<TextBlock01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={brandLogo?.uri || WORDMARK_URI}\n  logoAspectRatio={brandLogo?.uri ? undefined : WORDMARK_ASPECT_RATIO}\n/>"
+}

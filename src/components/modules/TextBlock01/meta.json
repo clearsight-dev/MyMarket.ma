@@ -1,0 +1,111 @@
+{
+  "name": "TextBlock01",
+  "description": "A block of words: a heading with the brand logo after it if wanted, a line under it and a paragraph.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {},
+  "liveLayer": {
+    "text": {
+      "label": "Text Block",
+      "basic": [
+        {
+          "prop": "heading",
+          "label": "Heading (empty: none)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "subheading",
+          "label": "Line Under the Heading (empty: none)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "body",
+          "label": "Paragraph (empty: none)",
+          "type": "textarea",
+          "maxLength": 1000
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Text Block",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLogo",
+          "label": "Brand Logo After the Heading",
+          "type": "boolean",
+          "help": "The logo set in the Theme panel."
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "prop": "logoLabel",
+          "label": "Logo (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "subheadingTypography",
+          "label": "Line Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "bodyTypography",
+          "label": "Paragraph Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "logoWidth",
+          "label": "Logo Width",
+          "type": "slider",
+          "min": 40,
+          "max": 200,
+          "help": "40–200"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between the Lines",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

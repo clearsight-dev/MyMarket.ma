@@ -1,0 +1,240 @@
+{
+  "name": "SilentAuctionBanner01",
+  "description": "The silent-auction round that is open or scheduled, as a show card with its LIVE or UPCOMING tag, lots and opening bid; hidden when none is running.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "card": {
+      "label": "Silent Auction Card",
+      "basic": [
+        {
+          "prop": "liveTagLabel",
+          "label": "Tag Text While Bidding Is Open",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "upcomingTagLabel",
+          "label": "Tag Text Before It Starts",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "bidNowLabel",
+          "label": "Button Text While Bidding Is Open",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "preShopLabel",
+          "label": "Button Text Before It Starts",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "titleFallback",
+          "label": "Title (when the round has none)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "oneLotLabel",
+          "label": "Summary, 1 Lot",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "lotsLabel",
+          "label": "Summary, Lots ({count} = how many)",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "bidsFromLabel",
+          "label": "Summary, Lowest Opening Bid ({price} = the bid)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "biddingOpenNudge",
+          "label": "Summary, Last Words While Bidding Is Open (empty: none)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "summarySeparator",
+          "label": "Summary, Between Its Parts",
+          "type": "text",
+          "maxLength": 8
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Silent Auction Card",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSummary",
+          "label": "Show a Summary Under the Title",
+          "type": "boolean"
+        },
+        {
+          "prop": "showButton",
+          "label": "Show the Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLotPhotos",
+          "label": "Show Lot Photos",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxLotPhotos",
+          "label": "Lot Photos (then +N)",
+          "type": "slider",
+          "min": 1,
+          "max": 5,
+          "help": "1–5"
+        }
+      ],
+      "style": [
+        {
+          "prop": "liveTagColor",
+          "label": "Tag Color While Bidding Is Open",
+          "type": "color"
+        },
+        {
+          "prop": "upcomingTagColor",
+          "label": "Tag Color Before It Starts",
+          "type": "color"
+        },
+        {
+          "prop": "tagTextColor",
+          "label": "Tag Text & Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "liveTagIcon",
+          "label": "Tag Icon While Bidding Is Open",
+          "type": "icon"
+        },
+        {
+          "prop": "upcomingTagIcon",
+          "label": "Tag Icon Before It Starts",
+          "type": "icon"
+        },
+        {
+          "prop": "posterTextColor",
+          "label": "Title & Summary Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "lotPhotoRingColor",
+          "label": "Ring Round the Lot Photos",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "cardAspectRatio",
+          "label": "Card Shape (width over height)",
+          "type": "slider",
+          "min": 0.6,
+          "max": 1.6,
+          "help": "0.6–1.6: 0.9 (the default) is a little taller than wide, 1 a square, over 1 wider than tall"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "start": {
+      "label": "Start Times",
+      "basic": [
+        {
+          "prop": "startsTodayLabel",
+          "label": "Starts Today ({time} = the time)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "startsTomorrowLabel",
+          "label": "Starts Tomorrow ({time} = the time)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "startsLaterLabel",
+          "label": "Starts Later ({weekday}, {month}, {day}, {time})",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "dayNames",
+          "label": "Day Names (Sunday to Saturday, separated by spaces)",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "monthNames",
+          "label": "Month Names (January to December, separated by spaces)",
+          "type": "text",
+          "maxLength": 160
+        },
+        {
+          "prop": "amLabel",
+          "label": "Before Noon (the AM in 9:00 AM)",
+          "type": "text",
+          "maxLength": 6
+        },
+        {
+          "prop": "pmLabel",
+          "label": "From Noon (the PM in 7:00 PM)",
+          "type": "text",
+          "maxLength": 6
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "cardAccessibilityLabel",
+          "label": "Card ({title} = the round's title; what else it shows follows)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

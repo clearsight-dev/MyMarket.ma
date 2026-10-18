@@ -1,0 +1,243 @@
+{
+  "name": "UpcomingAuctionsRail01",
+  "description": "A sideways row of the silent auction's upcoming lots, each counting down to when bidding opens, with a heart; hidden when none are coming.",
+  "categories": [
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "rail": {
+      "label": "Upcoming Auctions",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "viewAllLabel",
+          "label": "View All Text",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "lotTitleFallback",
+          "label": "Lot Title (when the product has none)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "startsInLabel",
+          "label": "Before the Countdown",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "startedLabel",
+          "label": "Once Bidding Has Opened",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "noStartTimeLabel",
+          "label": "A Lot With No Start Time",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "timerSeparator",
+          "label": "Countdown Separator (between hours, minutes and seconds)",
+          "type": "text",
+          "maxLength": 3
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Upcoming Auctions",
+          "type": "boolean"
+        },
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        },
+        {
+          "prop": "showViewAll",
+          "label": "Show View All",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBell",
+          "label": "Show the Bell",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavorites",
+          "label": "Show Hearts",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxLots",
+          "label": "Lots Shown",
+          "type": "slider",
+          "min": 3,
+          "max": 15,
+          "help": "3–15"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "viewAllColor",
+          "label": "View All Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "viewAllBorderColor",
+          "label": "View All Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "viewAllBackgroundColor",
+          "label": "View All Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardWidth",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 160,
+          "max": 280,
+          "help": "160–280"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardTitleColor",
+          "label": "Lot Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardTitleTypography",
+          "label": "Lot Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "timerStripColor",
+          "label": "Countdown Strip Color",
+          "type": "color"
+        },
+        {
+          "prop": "timerTextColor",
+          "label": "Countdown Text & Bell Color",
+          "type": "color"
+        },
+        {
+          "prop": "bellIcon",
+          "label": "Bell Icon",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteColor",
+          "label": "Heart Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteBackgroundColor",
+          "label": "Heart Background Color",
+          "type": "color"
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Heart Icon, a Favorite",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Heart Icon, Not a Favorite",
+          "type": "icon"
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "cardRowSpacing",
+          "label": "Card Row Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Heart, Not a Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Heart, a Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "viewAllAccessibilityLabel",
+          "label": "View All ({action} = its text, {title} = the heading)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "While the Lots Load",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

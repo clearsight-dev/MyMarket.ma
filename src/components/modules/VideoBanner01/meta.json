@@ -1,0 +1,151 @@
+{
+  "name": "VideoBanner01",
+  "description": "A muted, looping video across the screen at its own shape, with a caption and a button under it that opens a collection.",
+  "categories": [
+    "video-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "expo-video": "~3.0.16"
+  },
+  "liveLayer": {
+    "video": {
+      "label": "Video",
+      "basic": [
+        {
+          "prop": "videoUrl",
+          "label": "Video",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// video address: an HLS playlist (.m3u8) or an MP4. Set its shape below to match."
+        },
+        {
+          "prop": "posterUrl",
+          "label": "Poster Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture shown until the video starts, and in its place in the web preview."
+        },
+        {
+          "prop": "accessibilityLabel",
+          "label": "Video (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Video Banner",
+          "type": "boolean"
+        },
+        {
+          "prop": "autoplay",
+          "label": "Play by Itself",
+          "type": "boolean",
+          "help": "Never when the phone asks for less motion."
+        },
+        {
+          "prop": "loop",
+          "label": "Loop",
+          "type": "boolean"
+        },
+        {
+          "prop": "muted",
+          "label": "Muted",
+          "type": "boolean"
+        },
+        {
+          "prop": "showControls",
+          "label": "Show the Phone's Video Controls",
+          "type": "boolean"
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Video Shape (width ÷ height)",
+          "type": "slider",
+          "min": 0.4,
+          "max": 2,
+          "help": "0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
+        }
+      ]
+    },
+    "words": {
+      "label": "Caption and Button",
+      "basic": [
+        {
+          "prop": "caption",
+          "label": "Caption (empty: none)",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "buttonLabel",
+          "label": "Button (empty: none)",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "collectionHandle",
+          "label": "Button Opens (Collection)",
+          "type": "shopifyCollectionHandle",
+          "help": "Empty: no button."
+        }
+      ],
+      "style": [
+        {
+          "prop": "captionColor",
+          "label": "Caption Color",
+          "type": "color"
+        },
+        {
+          "prop": "captionTypography",
+          "label": "Caption Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "captionGap",
+          "label": "Gap Around the Caption",
+          "type": "slider",
+          "min": 0,
+          "max": 32,
+          "help": "0–32: between the video, the caption and the button"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonCornerRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "buttonTypography",
+          "label": "Button Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}

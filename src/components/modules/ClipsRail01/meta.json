@@ -1,0 +1,267 @@
+{
+  "name": "ClipsRail01",
+  "description": "A row of shoppable clip posters under a heading, each with its product's card and Add to Cart; a poster opens the reel of the clips.",
+  "categories": [
+    "video-banner",
+    "lively"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading Text",
+          "type": "text",
+          "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "clips": {
+      "label": "Clips",
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Clips",
+          "type": "boolean"
+        },
+        {
+          "prop": "maxClips",
+          "label": "Clips to Show",
+          "type": "slider",
+          "min": 3,
+          "max": 20,
+          "help": "3–20"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "enum",
+          "options": [
+            {
+              "value": "0.5",
+              "label": "Narrow (50% of the screen)"
+            },
+            {
+              "value": "0.56",
+              "label": "Medium (56% of the screen)"
+            },
+            {
+              "value": "0.64",
+              "label": "Standard (64% of the screen)"
+            },
+            {
+              "value": "0.72",
+              "label": "Wide (72% of the screen)"
+            }
+          ]
+        },
+        {
+          "prop": "posterAspectRatio",
+          "label": "Poster Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "9:16",
+              "label": "Tall 9:16"
+            },
+            {
+              "value": "3:5",
+              "label": "Portrait 3:5"
+            },
+            {
+              "value": "2:3",
+              "label": "Portrait 2:3"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            }
+          ]
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Poster Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24"
+        },
+        {
+          "prop": "cardRowSpacing",
+          "label": "Card Row Spacing (left and right scroll with the cards)",
+          "type": "spacing"
+        }
+      ]
+    },
+    "productCard": {
+      "label": "Product Card",
+      "basic": [
+        {
+          "prop": "addToCartLabel",
+          "label": "Add to Cart Button",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "openLinkLabel",
+          "label": "Web Link Button (an arrow follows)",
+          "type": "text",
+          "maxLength": 24
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out Button",
+          "type": "text",
+          "maxLength": 24
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showProductCard",
+          "label": "Show Product Card",
+          "type": "boolean"
+        },
+        {
+          "prop": "productTitleLines",
+          "label": "Product Name Lines",
+          "type": "slider",
+          "min": 1,
+          "max": 3,
+          "help": "1–3"
+        }
+      ],
+      "style": [
+        {
+          "prop": "productCardColor",
+          "label": "Card Background",
+          "type": "color"
+        },
+        {
+          "prop": "productCardTextColor",
+          "label": "Name & Price Color",
+          "type": "color"
+        },
+        {
+          "prop": "productCardBorderColor",
+          "label": "Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "productCardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "productTitleTypography",
+          "label": "Product Name Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "priceTypography",
+          "label": "Price Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "posterAccessibilityLabel",
+          "label": "Poster ({title} = the clip's title, or its product's name)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "untitledClipLabel",
+          "label": "Clip With No Title ({number} = its place in the row)",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "buttonAccessibilityLabel",
+          "label": "Product Button ({button} = its words, {title} = the product)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Clips Loading",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "addingLabel",
+          "label": "Adding to Cart Spinner",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

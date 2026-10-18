@@ -10,6 +10,7 @@ export { default as CartStoreCredit01, type CartStoreCredit01Props } from "./Car
 export { default as CartSummaryBar01, type CartSummaryBar01Props } from "./CartSummaryBar01";
 export { default as CheckoutWebView01, type CheckoutWebView01Props } from "./CheckoutWebView01";
 export { default as ClipReel01, type ClipReel01Props, type ClipReelItem } from "./ClipReel01";
+export { default as ClipsRail01, type ClipsRail01Props, type ClipsRailItem, type ClipsRailProduct } from "./ClipsRail01";
 export { default as CollectionHeader01, type CollectionHeader01Props } from "./CollectionHeader01";
 export { default as CollectionLink01, type CollectionLink01Props } from "./CollectionLink01";
 export { default as CollectionsCarousel01, type CollectionsCarousel01Props } from "./CollectionsCarousel01";
@@ -67,6 +68,7 @@ export { default as ProductMediaSlider01, type ProductMediaSlider01Props } from 
 export { default as ProductPageBottomBar01, type ProductPageBottomBar01Props } from "./ProductPageBottomBar01";
 export { default as ProductPhotoStrip01, type ProductPhotoStrip01Props } from "./ProductPhotoStrip01";
 export { default as ProductRecommendations01, type ProductRecommendations01Props } from "./ProductRecommendations01";
+export { default as ProductSection01, type ProductSection01Props } from "./ProductSection01";
 export { default as ProductTitle01, type ProductTitle01Props } from "./ProductTitle01";
 export { default as ReplayComments01, type ReplayComments01Props, type ReplayCommentItem } from "./ReplayComments01";
 export { default as ReplayControls01, type ReplayControls01Props } from "./ReplayControls01";
@@ -81,10 +83,14 @@ export { default as SearchResultsHeader01, type SearchResultsHeader01Props } fro
 export { default as SettingsHeader01, type SettingsHeader01Props } from "./SettingsHeader01";
 export { default as SettingToggle01, type SettingToggle01Props } from "./SettingToggle01";
 export { default as ShopifySignIn01, type ShopifySignIn01Props } from "./ShopifySignIn01";
+export { default as SilentAuctionBanner01, type SilentAuctionBanner01Props, type SilentAuctionBannerRound, type SilentAuctionBannerLot, type SilentAuctionBannerNotice } from "./SilentAuctionBanner01";
 export { default as StoreCreditBalance01, type StoreCreditBalance01Props } from "./StoreCreditBalance01";
 export { default as StoreCreditLedger01, type StoreCreditLedger01Props } from "./StoreCreditLedger01";
 export { default as StoreHeader01, type StoreHeader01Props } from "./StoreHeader01";
 export { default as SuggestionPills01, type SuggestionPills01Props } from "./SuggestionPills01";
+export { default as TextBlock01, type TextBlock01Props } from "./TextBlock01";
+export { default as UpcomingAuctionsRail01, type UpcomingAuctionsRail01Props, type UpcomingAuctionLot } from "./UpcomingAuctionsRail01";
 export { default as VariantSelector01, type VariantSelector01Props } from "./VariantSelector01";
+export { default as VideoBanner01, type VideoBanner01Props } from "./VideoBanner01";
 export { default as WaitlistGrid01, type WaitlistGrid01Props } from "./WaitlistGrid01";
 export { default as WaitlistHeader01, type WaitlistHeader01Props } from "./WaitlistHeader01";
