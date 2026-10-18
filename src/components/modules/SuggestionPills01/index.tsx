@@ -15,6 +15,13 @@ export interface SuggestionPills01Props {
   /** Default: off. */
   hide?: TBoolean;
   /**
+   * `row` (the default): a sideways row that scrolls; `columns`: the pills wrap onto lines, `columns` to
+   * a line, each in its share of the width (text links in two columns, as the old Text Collection Grid).
+   */
+  layout?: TEnum<"row" | "columns">;
+  /** Pills to a line in the columns layout, 1–4 (default 2). Anything else: the default. */
+  columns?: TNumber;
+  /**
    * The pills, in order: collections and products the PM picked (the dashboard's list with both, since
    * 2026-10-18; collection pills saved before keep working, as their items are the same). A pill shows its
    * `title`, which starts as the collection's or product's name and the PM can change; a collection pill
@@ -67,7 +74,7 @@ export interface SuggestionPills01Props {
   onOpenProduct?: (productHandle: string) => void;
 }
 
-const DEFAULTS = { title: "", icon: "trending-up" };
+const DEFAULTS = { title: "", icon: "trending-up", columns: 2 };
 
 const SPACING: TSpacing = { marginTop: 16 };
 
@@ -97,6 +104,12 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
+/** Pills to a line: 1 to 4 (a publish may send "3"). Anything else is the default, not the nearest. */
+function columnCount(requested: unknown): number {
+  const asNumber = typeof requested === "string" && requested.trim() !== "" ? Number(requested) : requested;
+  return asNumber === 1 || asNumber === 2 || asNumber === 3 || asNumber === 4 ? asNumber : DEFAULTS.columns;
+}
+
 /** A number from the Live Layer within its field's range; a word or nothing is the fallback. */
 function numberInRange(value: unknown, min: number, max: number, fallback: number): number {
   const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
@@ -105,15 +118,17 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
 
 /**
  * A sideways row of word pills under an optional heading, each with an icon before its words, as a
- * search page's "Shop by category" or "You might be interested in". A tap reports the pill's collection
- * (`onPress`) or product (`onOpenProduct`) and the screen opens it. The pill of the collection on screen
- * (`selectedHandle`) is drawn filled and isn't a link. A pill without words or a handle is left out; with
- * none left the tile draws nothing.
+ * search page's "Shop by category" or "You might be interested in"; or the same pills in columns, wrapping
+ * onto lines (`layout`). A tap reports the pill's collection (`onPress`) or product (`onOpenProduct`) and
+ * the screen opens it. The pill of the collection on screen (`selectedHandle`) is drawn filled and isn't a
+ * link. A pill without words or a handle is left out; with none left the tile draws nothing.
  */
 export default function SuggestionPills01({
   title = DEFAULTS.title,
   showTitle = true,
   hide = false,
+  layout = "row",
+  columns,
   items = [],
   icon = DEFAULTS.icon,
   showIcon = true,
@@ -160,15 +175,70 @@ export default function SuggestionPills01({
   };
   const chosenHandle = typeof selectedHandle === "string" ? selectedHandle.trim() : "";
   const borderWidth = PILL_BORDER_WIDTHS[String(pillBorderWidth)] ?? 0;
+  // Anything but "columns" (a bad publish included) is the row.
+  const inColumns = layout === "columns";
+  const gap = numberInRange(pillGap, 0, 16, 0);
   const pillLook = [
     styles.pill,
     spacingStyle(pillSpacing, PILL_SPACING),
     {
-      maxWidth: Math.round(screenWidth * PILL_MAX_WIDTH_FRACTION),
+      // In the row, a share of the screen; in columns, its own column.
+      maxWidth: inColumns ? ("100%" as const) : Math.round(screenWidth * PILL_MAX_WIDTH_FRACTION),
       borderRadius: numberInRange(pillCornerRadius, 0, 24, 0),
       borderWidth,
     },
   ];
+
+  /** A pill: a link to its collection or product, or the collection on screen, drawn chosen. */
+  const pillElement = (pill: (typeof pills)[number]) => {
+    // Only a collection's pill is the collection on screen.
+    const chosen = !pill.isProduct && !!chosenHandle && pill.handle === chosenHandle;
+    // A product and a collection may share a handle.
+    const key = `${pill.isProduct ? "product" : "collection"}:${pill.handle}`;
+    const inside = (
+      <>
+        {showIcon ? <Ionicons name={iconName} size={16} color={chosen ? colors.selectedLabel : colors.icon} /> : null}
+        {/* Shrinks only when the cap bites, so a pill is as wide as its words until then. */}
+        <View style={styles.labelBox}>
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[{ color: chosen ? colors.selectedLabel : colors.label }, text("body", { size: 17 }, labelTypography)]}
+          >
+            {pill.words}
+          </Text>
+        </View>
+      </>
+    );
+    // The collection on screen: filled, its outline the fill's colour so it keeps its size, and not a link.
+    return chosen ? (
+      <View
+        key={key}
+        accessible
+        accessibilityLabel={pill.words}
+        accessibilityState={{ selected: true }}
+        style={[pillLook, { backgroundColor: colors.selectedPill, borderColor: colors.selectedPill }]}
+      >
+        {inside}
+      </View>
+    ) : (
+      <Pressable
+        key={key}
+        accessibilityRole="link"
+        accessibilityLabel={pill.words}
+        onPress={() => (pill.isProduct ? onOpenProduct?.(pill.handle) : onPress?.(pill.handle))}
+        style={({ pressed }) => [
+          pillLook,
+          colors.pill ? { backgroundColor: colors.pill } : null,
+          borderWidth ? { borderColor: colors.pillBorder } : null,
+          pressed && styles.pressed,
+        ]}
+      >
+        {inside}
+      </Pressable>
+    );
+  };
 
   return (
     <View style={spacingStyle(spacing, SPACING)}>
@@ -181,64 +251,27 @@ export default function SuggestionPills01({
           {title}
         </Text>
       ) : null}
-      {/* "handled": with the search field's keyboard up, the first tap opens the pill rather than only
-          closing the keyboard. */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.row, { gap: numberInRange(pillGap, 0, 16, 0) }]}
-      >
-        {pills.map((pill) => {
-          // Only a collection's pill is the collection on screen.
-          const chosen = !pill.isProduct && !!chosenHandle && pill.handle === chosenHandle;
-          // A product and a collection may share a handle.
-          const key = `${pill.isProduct ? "product" : "collection"}:${pill.handle}`;
-          const inside = (
-            <>
-              {showIcon ? <Ionicons name={iconName} size={16} color={chosen ? colors.selectedLabel : colors.icon} /> : null}
-              {/* Shrinks only when the cap bites, so a pill is as wide as its words until then. */}
-              <View style={styles.labelBox}>
-                <Text
-                  allowFontScaling={fontScaling}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  style={[{ color: chosen ? colors.selectedLabel : colors.label }, text("body", { size: 17 }, labelTypography)]}
-                >
-                  {pill.words}
-                </Text>
-              </View>
-            </>
-          );
-          // The collection on screen: filled, its outline the fill's colour so it keeps its size, and not a link.
-          return chosen ? (
-            <View
-              key={key}
-              accessible
-              accessibilityLabel={pill.words}
-              accessibilityState={{ selected: true }}
-              style={[pillLook, { backgroundColor: colors.selectedPill, borderColor: colors.selectedPill }]}
-            >
-              {inside}
+      {inColumns ? (
+        // The pills wrap onto lines, each in its share of the width; the gap is between lines and columns.
+        <View style={[styles.columns, { rowGap: gap }]}>
+          {pills.map((pill) => (
+            <View key={`${pill.isProduct ? "product" : "collection"}:${pill.handle}`} style={[styles.cell, { width: `${100 / columnCount(columns)}%`, paddingRight: gap }]}>
+              {pillElement(pill)}
             </View>
-          ) : (
-            <Pressable
-              key={key}
-              accessibilityRole="link"
-              accessibilityLabel={pill.words}
-              onPress={() => (pill.isProduct ? onOpenProduct?.(pill.handle) : onPress?.(pill.handle))}
-              style={({ pressed }) => [
-                pillLook,
-                colors.pill ? { backgroundColor: colors.pill } : null,
-                borderWidth ? { borderColor: colors.pillBorder } : null,
-                pressed && styles.pressed,
-              ]}
-            >
-              {inside}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+          ))}
+        </View>
+      ) : (
+        // "handled": with the search field's keyboard up, the first tap opens the pill rather than only
+        // closing the keyboard.
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.row, { gap }]}
+        >
+          {pills.map(pillElement)}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -246,6 +279,9 @@ export default function SuggestionPills01({
 const styles = StyleSheet.create({
   heading: { paddingHorizontal: 16, paddingBottom: 6 },
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 6 },
+  // The columns: the row's sides; each pill as wide as its words, at most its column.
+  columns: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 12, paddingVertical: 6 },
+  cell: { alignItems: "flex-start" },
   pill: { flexDirection: "row", alignItems: "center", gap: 4 },
   labelBox: { flexShrink: 1 },
   pressed: { opacity: 0.6 },

@@ -1,6 +1,6 @@
 {
   "name": "SuggestionPills01",
-  "description": "A sideways row of word pills, each opening a collection or a product, under an optional heading.",
+  "description": "Word pills, each opening a collection or a product, in a sideways row or in columns, under an optional heading.",
   "categories": [
     "search",
     "collections"
@@ -74,6 +74,33 @@
           "prop": "hide",
           "label": "Hide the Pills",
           "type": "boolean"
+        },
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "row",
+              "label": "A sideways row (it scrolls)"
+            },
+            {
+              "value": "columns",
+              "label": "Columns (the pills wrap onto lines)"
+            }
+          ],
+          "default": "row"
+        },
+        {
+          "prop": "columns",
+          "label": "Pills per Line (columns)",
+          "type": "slider",
+          "min": 1,
+          "max": 4,
+          "help": "1–4",
+          "showWhen": {
+            "layout": "columns"
+          }
         },
         {
           "prop": "showIcon",
@@ -161,7 +188,7 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16: between the pills, and between the lines in columns"
         },
         {
           "prop": "selectedPillColor",

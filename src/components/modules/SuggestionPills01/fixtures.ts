@@ -121,4 +121,27 @@ export const fixtures = {
     pillGap: "wide" as unknown as number,
     selectedHandle: 42 as unknown as string,
   },
+
+  // Columns (2026-10-18): text links with the trending icon, two to a line (the old Text Collection Grid).
+  textLinksInColumns: {
+    title: "Trending Now",
+    items: [pick("skin-care", "Skin Care"), pick("hair-care", "Hair Care"), pick("lip-care", "Lip Care"), pick("bath-care", "Bath Care")],
+    layout: "columns",
+    pillGap: 16,
+  },
+  // Three to a line, outlined pills, the open collection's pill among them.
+  outlinedPillsInColumns: {
+    items: [pick("tops", "Tops"), pick("t-shirts", "T-Shirts"), pick("cardigans", "Cardigans"), pick("sweaters", "Sweaters"), pick("shoes-accessories", "Shoes & Accessories")],
+    layout: "columns",
+    columns: 3,
+    showIcon: false,
+    pillBorderWidth: "1",
+    pillCornerRadius: 16,
+    pillGap: 8,
+    selectedHandle: "cardigans",
+  },
+  // The count as words, out of range, and a layout off the list (the row).
+  columnsInWords: { items: pills, layout: "columns", columns: "4" as unknown as number },
+  columnsOutOfRange: { items: pills, layout: "columns", columns: 9 },
+  badLayout: { items: pills, layout: "grid" as "row", columns: 3 },
 } satisfies Record<string, SuggestionPills01Props>;

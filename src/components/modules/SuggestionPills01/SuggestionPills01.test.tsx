@@ -226,3 +226,58 @@ describe("SuggestionPills01's product pills", () => {
     expect(screen.getByRole("link", { name: "Turtleneck Dress" })).toBeOnTheScreen();
   });
 });
+
+// Columns, added 2026-10-18 (the old Text Collection Grid): the pills wrap onto lines.
+describe("SuggestionPills01 in columns", () => {
+  /** The scrollers on screen: none in columns. */
+  const scrollers = () => {
+    const found: HostElement[] = [];
+    const visit = (element: HostElement) => {
+      if (element.type === "RCTScrollView") found.push(element);
+      for (const child of element.children) if (typeof child !== "string") visit(child);
+    };
+    visit(screen.container);
+    return found;
+  };
+
+  test("two to a line by default, each pill as wide as its words in its half, with no sideways scroll", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SuggestionPills01 {...fixtures.textLinksInColumns} onPress={onPress} />);
+    expect(scrollers()).toHaveLength(0);
+    expect(pillNames()).toEqual(["Skin Care", "Hair Care", "Lip Care", "Bath Care"]);
+    const cell = pill("Hair Care").parent as HostElement;
+    expect(cell).toHaveStyle({ width: "50%", paddingRight: 16, alignItems: "flex-start" });
+    expect(cell.parent as HostElement).toHaveStyle({ flexDirection: "row", flexWrap: "wrap", rowGap: 16, paddingHorizontal: 12 });
+    expect(pill("Hair Care")).toHaveStyle({ maxWidth: "100%" });
+    expect(screen.getAllByTestId("icon:trending-up")).toHaveLength(4);
+    expect(screen.getByRole("header", { name: "Trending Now" })).toBeOnTheScreen();
+    await user.press(pill("Bath Care"));
+    expect(onPress).toHaveBeenCalledWith("bath-care");
+  });
+
+  test("the PM's count and pill look; the open collection's pill is chosen, not a link", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.outlinedPillsInColumns} />);
+    expect(pill("Tops").parent as HostElement).toHaveStyle({ width: `${100 / 3}%`, paddingRight: 8 });
+    expect(pill("Tops")).toHaveStyle({ borderWidth: 1, borderRadius: 16 });
+    expect(screen.queryByRole("link", { name: "Cardigans" })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Cardigans")).toHaveStyle({ backgroundColor: colors.text.light });
+    expect((screen.getByLabelText("Cardigans").parent as HostElement)).toHaveStyle({ width: `${100 / 3}%` });
+  });
+
+  test("a count in words is read, one out of 1–4 is two, and a layout off the list is the row", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.columnsInWords} />);
+    expect(pill("Tops").parent as HostElement).toHaveStyle({ width: "25%" });
+    await renderTile(<SuggestionPills01 {...fixtures.columnsOutOfRange} />);
+    expect(pill("Tops").parent as HostElement).toHaveStyle({ width: "50%" });
+    await renderTile(<SuggestionPills01 {...fixtures.badLayout} />);
+    expect(scrollers()[0]).toHaveProp("horizontal", true);
+    expect(pill("Tops")).toHaveStyle({ maxWidth: Math.round(Dimensions.get("window").width * 0.72) });
+  });
+
+  test("the row by default, as before", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.byCategory} />);
+    expect(scrollers()[0]).toHaveProp("horizontal", true);
+    expect(scrollers()[0]).toHaveProp("keyboardShouldPersistTaps", "handled");
+  });
+});
