@@ -12,7 +12,9 @@
  * Shape (same as velvet):
  *   tile group  id `<llPath>.<section>.<category>`, label = the section ("Heading", "Card"),
  *               category basic (copy + content) | settings (show/hide, counts) | style (look)
- *   tile field  id `<llPath>.<prop>` — the prop the screen spreads into the tile
+ *   tile field  id `<llPath>.<prop>` — the prop the screen spreads into the tile; its `default` as in
+ *               meta.json, and its `showWhen` (its section's with its own) with each key the full id of
+ *               the same instance's field (`showTabs` → `home.tile5.showTabs`). Groups carry none.
  *   app group   type "app", category = the Settings panel heading ("Alerts & Toasts")
  *
  * INSTANCES is kept by hand, so it is checked against the screens: every tile a screen places (its literal
@@ -25,8 +27,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { ROOT, attributesOf, parse, tagName, walk } from "./lib/ast.mjs";
-import { fieldBoundsProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
+import { ROOT, parse, tilePlacements, walk } from "./lib/ast.mjs";
+import { effectiveShowWhen, fieldBoundsProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
 
 const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
 const slider = (prop, label, min, max, extra = {}) =>
@@ -475,10 +477,66 @@ const APP_GROUPS = [
   },
 ];
 
+/**
+ * What each screen sets for a tile instance itself, out of the panel's sight: the keys of its
+ * `useLLGroup` defaults (a module constant, §6.4: `useLLGroup(["home", "tile2"], GRID, …)`) and of its own
+ * objects beside the Common Buttons in the third argument (`{ ...WHOLE_PHOTOS, ...commonButtons.productCards }`;
+ * the Common Buttons themselves are check:tiles'). llPath → { screen, keys: key → the constant that sets
+ * it (null: written in the call), unread: code it can't read }.
+ */
+function valuesScreensSet() {
+  const bare = (node) => {
+    while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))) node = node.expression;
+    return node;
+  };
+  const found = new Map();
+  for (const folder of fs.readdirSync(path.join(ROOT, "src/screens"))) {
+    const file = `src/screens/${folder}/index.tsx`;
+    if (!fs.existsSync(path.join(ROOT, file))) continue;
+    const sourceFile = parse(file);
+    const constants = new Map();
+    for (const statement of sourceFile.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name) && declaration.initializer) constants.set(declaration.name.text, declaration.initializer);
+      }
+    }
+    const commonButtonNames = new Set();
+    walk(sourceFile, (node) => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && ts.isCallExpression(node.initializer) && node.initializer.expression.getText(sourceFile) === "useCommonButtons") {
+        commonButtonNames.add(node.name.text);
+      }
+    });
+    walk(sourceFile, (node) => {
+      if (!ts.isCallExpression(node) || node.expression.getText(sourceFile) !== "useLLGroup") return;
+      const [pathArgument, defaults, appSettings] = node.arguments;
+      if (!pathArgument || !ts.isArrayLiteralExpression(pathArgument) || !pathArgument.elements.every((element) => ts.isStringLiteral(element))) return;
+      const entry = { screen: folder, keys: new Map(), unread: [] };
+      const collect = (expression, constantName) => {
+        const value = bare(expression);
+        if (!value || (ts.isIdentifier(value) && value.text === "undefined")) return;
+        if (ts.isIdentifier(value) && constants.has(value.text)) return collect(constants.get(value.text), value.text);
+        if (ts.isPropertyAccessExpression(value) && ts.isIdentifier(value.expression) && commonButtonNames.has(value.expression.text)) return;
+        if (!ts.isObjectLiteralExpression(value)) return void entry.unread.push(value.getText(sourceFile));
+        for (const property of value.properties) {
+          if (ts.isSpreadAssignment(property)) collect(property.expression, constantName);
+          else if (property.name && !ts.isComputedPropertyName(property.name)) entry.keys.set(property.name.getText(sourceFile).replace(/^["']|["']$/g, ""), constantName);
+          else entry.unread.push(property.getText(sourceFile));
+        }
+      };
+      collect(defaults, null);
+      collect(appSettings, null);
+      found.set(pathArgument.elements.map((element) => element.text).join("."), entry);
+    });
+  }
+  return found;
+}
+
 // ─── Guards: a placement or app field that can't be built fails the build ───────────────────────────
 // Each tile's own fields (a real prop, bounded) are checked with its record, by check:tiles.
 const problems = [];
 for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field));
+const screenValues = valuesScreensSet();
 for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
   if (!TILE_SECTIONS[tile]) {
     problems.push(`${id}: no fields declared for ${tile}`);
@@ -489,23 +547,36 @@ for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
     ["basic", "settings", "style"].flatMap((fieldCategory) => (section[fieldCategory] ?? []).map((field) => field.prop)),
   );
   for (const prop of omitFields) if (!props.includes(prop)) problems.push(`${id}: omits the field "${prop}", which ${tile} has no field for`);
+
+  // What this instance's showWhen name: each must be a field here, with a value the panel can see.
+  const shownProps = new Set();
+  const namedBy = new Map();
+  for (const [key, section] of Object.entries(TILE_SECTIONS[tile])) {
+    if (omit.includes(key)) continue;
+    for (const fieldCategory of ["basic", "settings", "style"]) {
+      for (const field of section[fieldCategory] ?? []) {
+        if (omitFields.includes(field.prop)) continue;
+        shownProps.add(field.prop);
+        for (const name of Object.keys(effectiveShowWhen(section, field) ?? {})) if (!namedBy.has(name)) namedBy.set(name, field.prop);
+      }
+    }
+  }
+  const setByScreen = screenValues.get(id);
+  for (const [name, prop] of namedBy) {
+    if (!shownProps.has(name)) problems.push(`${id}: omits "${name}", which "${prop}"'s showWhen names: the panel couldn't judge it (keep "${name}", or omit "${prop}" too)`);
+    if (setByScreen?.keys.has(name)) {
+      problems.push(
+        `${id}: ${setByScreen.screen}'s ${setByScreen.keys.get(name) ?? "useLLGroup call"} sets "${name}", which "${prop}"'s showWhen names: the panel judges "${name}" by what is published, else its default, never the screen's value, so it would hide the wrong fields. Publish it in the Live Layer instead (§7.4)`,
+      );
+    }
+  }
+  if (namedBy.size && setByScreen?.unread.length) {
+    problems.push(`${id}: ${setByScreen.screen}'s useLLGroup passes ${setByScreen.unread.join(", ")}, which can't be read here to see if it sets a field a showWhen names: use a module constant (§6.4)`);
+  }
 }
 
 // INSTANCES against the screens: what each `src/screens/<Name>/index.tsx` places, by its literal llPath.
-const TILE_NAME = /^[A-Z][A-Za-z]*\d{2}$/;
-const placed = new Map();
-for (const folder of fs.readdirSync(path.join(ROOT, "src/screens"))) {
-  if (!fs.existsSync(path.join(ROOT, "src/screens", folder, "index.tsx"))) continue;
-  const sourceFile = parse(`src/screens/${folder}/index.tsx`);
-  walk(sourceFile, (node) => {
-    const name = tagName(node);
-    if (!name || !TILE_NAME.test(name)) return;
-    const first = attributesOf(node)[0];
-    if (!first || !ts.isJsxAttribute(first) || first.name.getText(sourceFile) !== "llPath") return;
-    const value = ts.isStringLiteral(first.initializer) ? first.initializer.text : undefined;
-    if (value) placed.set(value, { tile: name, screen: folder });
-  });
-}
+const placed = tilePlacements();
 const listed = new Map(INSTANCES.map(([id, tile]) => [id, tile]));
 for (const [llPath, { tile, screen }] of placed) {
   if (!listed.has(llPath)) problems.push(`${llPath}: ${screen} places ${tile} here, but INSTANCES doesn't list it`);
@@ -520,13 +591,17 @@ if (problems.length) {
 
 // ─── Emit ─────────────────────────────────────────────────────────────────────────────────────────
 // A list's columns: the dashboard keys each row's values by the last part of a column's id
-// (`shop.tile38.items.title` → `{ title }`), the item type's own keys.
-const toField = (id, { prop, itemFields, ...rest }) => ({
+// (`shop.tile38.items.title` → `{ title }`), the item type's own keys. `showWhen` is the field's whole
+// condition (its section's with its own), each key the full id of the same instance's field.
+const toField = (id, { prop, itemFields, showWhen: ownShowWhen, ...rest }, showWhen = null) => ({
   id,
   ...rest,
+  ...(showWhen ? { showWhen } : {}),
   ...(itemFields ? { itemFields: itemFields.map((column) => toField(`${id}.${column.prop}`, column)) } : {}),
   advanced: rest.advanced ?? false,
 });
+const withFullIds = (llPath, showWhen) =>
+  showWhen ? Object.fromEntries(Object.entries(showWhen).map(([name, condition]) => [`${llPath}.${name}`, condition])) : null;
 
 const tileGroups = INSTANCES.flatMap(([llPath, tile, screens, { omit = [], omitFields = [] } = {}]) =>
   Object.entries(TILE_SECTIONS[tile]).filter(([key]) => !omit.includes(key)).flatMap(([key, section]) =>
@@ -539,7 +614,7 @@ const tileGroups = INSTANCES.flatMap(([llPath, tile, screens, { omit = [], omitF
         id: `${llPath}.${key}.${fieldCategory}`,
         label: section.label,
         screens,
-        fields: fields.map((field) => toField(`${llPath}.${field.prop}`, field)),
+        fields: fields.map((field) => toField(`${llPath}.${field.prop}`, field, withFullIds(llPath, effectiveShowWhen(section, field)))),
       })),
   ),
 );

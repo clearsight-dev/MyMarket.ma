@@ -14,7 +14,10 @@
  * - Rule 9: every `Text` and `TextInput` passes `allowFontScaling` (`fontScaling` from `useTheme`), so all
  *   text follows the Accessibility screen's font-size switch.
  * - The record: `meta.json` has the tile's name, a one-sentence description, its categories and its
- *   Live Layer fields, each a real prop with bounds (scripts/lib/tile-meta.mjs, §6.2).
+ *   Live Layer fields, each a real prop with bounds (scripts/lib/tile-meta.mjs, §6.2); at most 5 layouts;
+ *   and each `showWhen` and `default` sound (§6.2 rule 14): named fields of the tile, values they take,
+ *   defaults equal to the code's, no loops, and nothing the Common Buttons fill hiding or deciding what
+ *   hides (scripts/lib/common-buttons.mjs reads which props those are).
  * - Rule 13: a tile is never a sheet on its own: its component doesn't return a bare `<Modal>` (a
  *   sheet, dialog or overlay is part of the tile that opens it, or a page of its own).
  * - Product cards: a tile that opens a product from a card (`onPressProduct`) offers Quick Add to Cart
@@ -34,6 +37,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { ROOT, checkSpacers, createReport, parse, walk } from "./lib/ast.mjs";
+import { readCommonButtons } from "./lib/common-buttons.mjs";
 import { checkTileMeta, propsOf } from "./lib/tile-meta.mjs";
 
 const MODULES = "src/components/modules";
@@ -176,5 +180,7 @@ for (const tile of tiles) {
 }
 
 for (const file of filesIn(CONTRACT)) checkNoAny(parse(file));
+// Code the Common Buttons reader can't follow: it would miss a prop they fill.
+for (const problem of readCommonButtons().problems) report.problems.push(`${problem} (scripts/lib/common-buttons.mjs)`);
 
 report.exit("check-tiles");
