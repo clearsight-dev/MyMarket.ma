@@ -16,6 +16,7 @@ import CartItems from "@/screens/CartItems";
 import Checkout from "@/screens/Checkout";
 import Accessibility from "@/screens/Accessibility";
 import Activewear from "@/screens/Activewear";
+import Clips from "@/screens/Clips";
 import Collection from "@/screens/Collection";
 import Favorites from "@/screens/Favorites";
 import Home from "@/screens/Home";
@@ -156,6 +157,8 @@ export const RootStack = createNativeStackNavigator({
     // A recorded show and the archive around it (old Amore's Replay, built 2026-10-05): a Live tab card
     // passes `feedId`, a push about a show `streamId`.
     Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
+    // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
+    Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
   },
 });
 
@@ -178,6 +181,8 @@ export interface RouteParams {
   Live: { streamId: string };
   /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
   Replay: { feedId?: string; streamId?: string };
+  /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */
+  Clips: { clipId?: string } | undefined;
   /**
    * `lineAttributes` and `addedFromShow` credit its adds to a show (the Replay and Live screens'
    * products); `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's).

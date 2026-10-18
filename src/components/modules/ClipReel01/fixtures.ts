@@ -40,6 +40,9 @@ const reel = [clips.cutFromShow, clips.wholeVideo, clips.withoutProduct];
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   reel: { clips: reel },
+  // Opened from a rail of clips on its second clip.
+  openedOnSecond: { clips: reel, firstClipId: reel[1].id },
+  openedOnUnknown: { clips: reel, firstClipId: "gone" },
   unmuted: { clips: reel, muted: false },
   // The screen is behind another tab or screen.
   paused: { clips: reel, paused: true },

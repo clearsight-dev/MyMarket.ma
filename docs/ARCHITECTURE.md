@@ -1103,7 +1103,7 @@ Six new tiles, and options on six others (each off by default: no app's look cha
 | `VideoBanner01` | A muted looping video at its own shape (`expo-video`; a poster on the web, still with reduce motion), a caption and a button opening a collection | `playing` from the screen's focus |
 | `SilentAuctionBanner01` | The active or scheduled silent-auction round as a show card: LIVE / UPCOMING, title, "N lots • bids from $X", the start time, lot photos, Bid Now / Pre Shop | `useSilentAuctionRounds` (sdk-apptile-live-selling 0.12) |
 | `UpcomingAuctionsRail01` | Upcoming lots in a sideways row, each with a "Starts in 01:02:03" strip, a bell and a heart, under a heading and View All | `useSilentAuctionLots({ order: "upcoming" })`. **Empty with 0.12.0:** its `orderLots` drops lots that haven't opened, also for `upcoming` (fix in the SDK) |
-| `ClipsRail01` | Shoppable clips in a sideways row: a poster that opens the clips reel, with its product's card (photo, name, price, Add to Cart; Open for a web link) | `useClips` (live-selling 0.12) and `useProductsById` (sdk-shopify 0.17). A tap opens a `Clips` route, which the base doesn't have yet (with `ClipReel01` starting at the tapped clip) |
+| `ClipsRail01` | Shoppable clips in a sideways row: a poster that opens the clips reel, with its product's card (photo, name, price, Add to Cart; Open for a web link) | `useClips` (live-selling 0.12) and `useProductsById` (sdk-shopify 0.17). A tap opens the `Clips` page on that clip |
 
 **Options:**
 - `ImageBanner01`: `layout: "wordsAbove"` (the words centred above the picture, a sale card), a card border (`cardBorderWidth` 0–4, `cardBorderColor`), and a product link (`productHandle`, the product picker, `shopifyProductHandle`: a tap opens the product; a page link wins).
@@ -1111,6 +1111,9 @@ Six new tiles, and options on six others (each off by default: no app's look cha
 - `StoreHeader01`: `maxBadgeCount` ("99" or "999") and `hide` (a hidden header keeps the status bar's room, since screens take their top inset from it).
 - `LiveNowCard01`, `CollectionsGrid01`: `hide`.
 - `ProductPageBottomBar01`: a More Details button beside the main button (`showMoreDetails`, its words and colours, `onMoreDetails` from the screen), in the one-button layout only.
+- `ClipReel01`: `firstClipId` (from the screen): the reel opens on that clip and plays it; read once, when the clips arrive.
+
+**The Clips page** (route `Clips`, `clipId?`; `clips/:clipId?`): `ReplayHeader01` (close and the cart; the reel has its own sound button) over `ClipReel01`, wired by `useClipsPage` (ported from the earlier app's Clips tab): the clips from `useClips`, each clip's product from Shopify in one read (`shopify.products.byIds`, a clip whose product is gone is left out), Buy to the variant page, Share with the product's link, close back.
 
 **Rule 15's exception:** an upcoming lot's card (`UpcomingAuctionsRail01`) has no Quick Add: a lot can't be bought or bid on before its round opens (sdk-apptile-live-selling's `productPageBuyBar`). Its tap is `onPressLot`, not `onPressProduct`, which `check:tiles` keys Quick Add on.
 

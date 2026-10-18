@@ -190,6 +190,9 @@ const INSTANCES = [
   // Replay (2026-10-05): a recorded show over the archive, old Amore's. The header's title, the card's
   // product and the bar's products are the show's own (data, not fields).
   ["replay.tile1", "ReplayPlayer01", ["Replay"]],
+  // The clips reel (2026-10-18): opened from a rail of clips on the clip tapped.
+  ["clips.tile1", "ReplayHeader01", ["Clips"]],
+  ["clips.tile2", "ClipReel01", ["Clips"]],
   ["replay.tile2", "ReplayHeader01", ["Replay"]],
   ["replay.tile3", "ReplayControls01", ["Replay"]],
   ["replay.tile4", "ReplayNowCard01", ["Replay"]],
