@@ -1,6 +1,6 @@
 {
   "name": "ProductSection01",
-  "description": "Products from one collection for any page: a sideways row or a grid of 2 or 3 per row, under a heading with View All.",
+  "description": "Products from one collection for any page: a sideways row, a grid, a list or a staggered grid, under a heading with View All.",
   "categories": [
     "products"
   ],
@@ -23,12 +23,23 @@
           "prop": "showTitle",
           "label": "Show Heading",
           "type": "boolean"
+        },
+        {
+          "prop": "titleOnPill",
+          "label": "Heading on a Pill",
+          "type": "boolean",
+          "help": "The heading on a rounded patch of colour, like a SALE tag."
         }
       ],
       "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titlePillColor",
+          "label": "Heading Pill Color",
           "type": "color"
         },
         {
@@ -73,6 +84,14 @@
             {
               "value": "grid",
               "label": "A grid"
+            },
+            {
+              "value": "list",
+              "label": "A list (one per line)"
+            },
+            {
+              "value": "staggered",
+              "label": "A staggered grid (two columns, cards of different heights)"
             }
           ]
         },
@@ -116,12 +135,47 @@
         }
       ]
     },
+    "picture": {
+      "label": "Picture Behind the Cards",
+      "basic": [
+        {
+          "prop": "backgroundImageUrl",
+          "label": "Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture address. Empty: no picture. The cards overlap its lower part."
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundImageHeight",
+          "label": "Picture Height",
+          "type": "slider",
+          "min": 120,
+          "max": 480,
+          "help": "120–480"
+        },
+        {
+          "prop": "cardsOverlap",
+          "label": "How Far the Cards Reach Over the Picture",
+          "type": "slider",
+          "min": 0,
+          "max": 240,
+          "help": "0–240, never past the picture's top"
+        }
+      ]
+    },
     "card": {
       "label": "Product Cards",
       "settings": [
         {
           "prop": "showCompareAtPrice",
           "label": "Show Compare-at Price",
+          "type": "boolean"
+        },
+        {
+          "prop": "showPrice",
+          "label": "Show Price",
           "type": "boolean"
         },
         {
@@ -186,9 +240,58 @@
           ]
         },
         {
+          "prop": "photoShape",
+          "label": "Photo Outline",
+          "type": "enum",
+          "options": [
+            {
+              "value": "rectangle",
+              "label": "As the Image Shape"
+            },
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "oval",
+              "label": "Round ends (an oval with a portrait Image Shape)"
+            }
+          ]
+        },
+        {
+          "prop": "photoPlacement",
+          "label": "Photo Place",
+          "type": "enum",
+          "options": [
+            {
+              "value": "above",
+              "label": "Above the name and price"
+            },
+            {
+              "value": "beside",
+              "label": "Beside the name and price (at the left)"
+            }
+          ]
+        },
+        {
           "prop": "showFavorites",
           "label": "Show Favorite Button",
           "type": "boolean"
+        },
+        {
+          "prop": "favoritePlacement",
+          "label": "Favorite Button Place",
+          "type": "enum",
+          "options": [
+            {
+              "value": "onPhoto",
+              "label": "On the photo's corner"
+            },
+            {
+              "value": "besideName",
+              "label": "Beside the product name"
+            }
+          ]
         },
         {
           "prop": "textAlign",
@@ -204,6 +307,11 @@
               "label": "Centre"
             }
           ]
+        },
+        {
+          "prop": "showArrow",
+          "label": "Show an Arrow at the Card's Right",
+          "type": "boolean"
         }
       ],
       "style": [
@@ -234,6 +342,14 @@
           "prop": "cardSpacing",
           "label": "Spacing Inside the Card (round the photo and the words)",
           "type": "spacing"
+        },
+        {
+          "prop": "besidePhotoWidth",
+          "label": "Photo Width (beside the name and price)",
+          "type": "slider",
+          "min": 48,
+          "max": 160,
+          "help": "48–160"
         },
         {
           "prop": "textSpacing",
@@ -289,6 +405,11 @@
           "type": "color"
         },
         {
+          "prop": "arrowIcon",
+          "label": "Arrow Icon",
+          "type": "icon"
+        },
+        {
           "prop": "imageBackgroundColor",
           "label": "Photo Background Color",
           "type": "color"
@@ -310,6 +431,21 @@
           "prop": "showViewAll",
           "label": "Show View All",
           "type": "boolean"
+        },
+        {
+          "prop": "viewAllPlacement",
+          "label": "View All Place",
+          "type": "enum",
+          "options": [
+            {
+              "value": "besideHeading",
+              "label": "At the heading's right"
+            },
+            {
+              "value": "underCards",
+              "label": "Under the cards, in the middle"
+            }
+          ]
         }
       ],
       "style": [
@@ -430,6 +566,10 @@
             {
               "value": "filled",
               "label": "Filled, across the card"
+            },
+            {
+              "value": "plusOnPhoto",
+              "label": "A small + on the photo"
             }
           ]
         }

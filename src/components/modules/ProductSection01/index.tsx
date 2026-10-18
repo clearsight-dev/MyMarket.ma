@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TImage, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useEffect, useMemo, type ReactElement } from "react";
-import { AccessibilityInfo, ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -34,8 +34,12 @@ export interface ProductSection01Props {
 
   /** Products shown at most, 2–12. The screen loads the same number and never more. Default: 8. */
   productCount?: TNumber;
-  /** `row` (the default): a sideways row of cards; `grid`: rows of `columns` cards. */
-  layout?: TEnum<"row" | "grid">;
+  /**
+   * `row` (the default): a sideways row of cards; `grid`: rows of `columns` cards; `list`: one card per
+   * line, the section's full width; `staggered`: two columns whose photos are by turns the Image Shape and
+   * a third taller, so the cards' heights differ.
+   */
+  layout?: TEnum<"row" | "grid" | "list" | "staggered">;
   /** Cards per row in the grid: 2 (the default) or 3. */
   columns?: TEnum<"2" | "3">;
   /** Words over the error line's Retry. Default: "Couldn't load products". */
@@ -60,9 +64,13 @@ export interface ProductSection01Props {
   /** View All's corner radius, 0–20. Default: 0 (square). */
   viewAllCornerRadius?: TNumber;
   viewAllTypography?: TTypography;
+  /** Where View All sits: `besideHeading` (the default), at the heading's right; `underCards`, centred under the cards. */
+  viewAllPlacement?: TEnum<"besideHeading" | "underCards">;
 
-  /** A favourite icon on each photo's top right, in a 34pt circle. Default: off. */
+  /** A favourite icon on each card, in a 34pt circle. Default: off. */
   showFavorites?: TBoolean;
+  /** Where the favourite icon sits: `onPhoto` (the default), on the photo's top right; `besideName`, at the right of the product's name. */
+  favoritePlacement?: TEnum<"onPhoto" | "besideName">;
   /** An Ionicons name: the icon on a favourite. */
   favoriteSavedIcon?: TText;
   /** An Ionicons name: the icon on a product that isn't a favourite yet. */
@@ -97,12 +105,13 @@ export interface ProductSection01Props {
   showQuickAdd?: TBoolean;
   /**
    * How Add to Cart is drawn: `outlined` (the default), a rounded outline with the cart icon; `filled`, a
-   * square-cornered plate across the card (inside the card's spacing, in line with the photo), with no icon.
+   * square-cornered plate across the card (inside the card's spacing, in line with the photo), with no icon;
+   * `plusOnPhoto`, a small round + at the photo's bottom right, with no words.
    */
-  quickAddButton?: TEnum<"outlined" | "filled">;
-  /** The button's colour: its outline, or its plate when filled. Default: "colors.primary". */
+  quickAddButton?: TEnum<"outlined" | "filled" | "plusOnPhoto">;
+  /** The button's colour: its outline, or its plate when filled or a +. Default: "colors.primary". */
   quickAddColor?: TColor;
-  /** The button's words and icon. Default: "colors.primary", or "colors.onPrimary" when filled. */
+  /** The button's words and icon. Default: "colors.primary", or "colors.onPrimary" when filled or a +. */
   quickAddTextColor?: TColor;
   /**
    * The disabled button's colour on a product that can't be bought: its outline, or its plate when
@@ -127,22 +136,49 @@ export interface ProductSection01Props {
   /** The heading. Emptied, the section has none. Default: "Featured Products". */
   title?: TText;
   showTitle?: TBoolean;
+  /** The heading's words on a rounded patch of colour (a "SALE" tag). Default: off. */
+  titleOnPill?: TBoolean;
+  /** The patch behind the heading. Default: "colors.primary" (the heading's words then default to "colors.onPrimary"). */
+  titlePillColor?: TColor;
   /** Hides the section (it hides itself while there is nothing to show). */
   hide?: TBoolean;
   /** Padding and margin around the section. Default: 24 above. */
   spacing?: TSpacing;
   /** Card width in the row, as a share of the screen, 0.3–0.6. Default: 0.42. */
   cardWidthFraction?: TNumber;
-  /** Gap between cards, 4–24: across the row, and across and down the grid. Default: 12. */
+  /** Gap between cards, 4–24: across the row, across and down the grid and the staggered grid, and down the list. Default: 12. */
   gap?: TNumber;
+
+  /** A large picture under the heading, the cards overlapping its lower part. Default: none. */
+  backgroundImageUrl?: TImage;
+  /** The picture's height, 120–480. Default: 280. */
+  backgroundImageHeight?: TNumber;
+  /** How far the cards reach up over the picture, 0–240, never more than its height. Default: 120. */
+  cardsOverlap?: TNumber;
+
   imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3" | "5:7">;
   /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
+  /**
+   * The photo's outline: `rectangle` (the default), the Image Shape; `circle`, a square photo drawn round;
+   * `oval`, the Image Shape with fully round ends (a portrait shape makes an upright oval).
+   */
+  photoShape?: TEnum<"rectangle" | "circle" | "oval">;
+  /** Where the photo sits: `above` (the default) the name and price, or `beside` them, at the card's left. */
+  photoPlacement?: TEnum<"above" | "beside">;
+  /** The photo's width when it sits beside the name and price, 48–160. Default: 80. */
+  besidePhotoWidth?: TNumber;
   /** Lines of product title, 1–3. */
   titleLines?: TEnum<"1" | "2" | "3">;
+  /** The price under the name. Default: on. */
+  showPrice?: TBoolean;
   showCompareAtPrice?: TBoolean;
+  /** An arrow at the right of the name and price, saying the card opens the product. Default: off. */
+  showArrow?: TBoolean;
+  /** An Ionicons name: the arrow. Default: "arrow-forward". */
+  arrowIcon?: TText;
   /** Card corner radius, 0–16. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
@@ -184,6 +220,7 @@ const DEFAULTS = {
   favoriteSavedIcon: "star",
   favoriteNotSavedIcon: "star-outline",
   saleBadgeLabel: "Save {amount}",
+  arrowIcon: "arrow-forward",
 } as const;
 /** The fewest and the most products the section shows (and the screen loads). */
 const FEWEST_PRODUCTS = 2;
@@ -192,6 +229,18 @@ const SPACING: TSpacing = { marginTop: 24 };
 const TEXT_SPACING: TSpacing = { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 };
 /** The section's own room at the screen's left and right, round the heading and the cards. */
 const SIDE_ROOM = 16;
+/** The favourite icon's circle, and its room from what it sits on. */
+const FAVORITE_SIZE = 34;
+const FAVORITE_ROOM = 6;
+/**
+ * Room under the name and price for Add to Cart when the photo sits beside them: the button (40) and
+ * its room underneath (8). The button sits in that room, at the card's foot.
+ */
+const BUTTON_ROOM_BESIDE_PHOTO = 48;
+/** In the staggered grid, every other photo's shape (its width over its height) is the Image Shape's times this: a third taller. */
+const TALLER_PHOTO = 3 / 4;
+/** Big enough to round any photo's ends fully: the corners are cut down to half the shorter side. */
+const FULLY_ROUND = 9999;
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -251,11 +300,26 @@ function iconOrDefault(name: string | undefined, fallback: IconName): IconName {
   return typeof name === "string" && name in Ionicons.glyphMap ? (name as IconName) : fallback;
 }
 
+/** A picture's address the PM set, or null when it isn't one (emptied, or not words). */
+function pictureAddress(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
 interface CardStyle {
-  /** The card's width in the row; in the grid the card fills its cell. */
+  /** The card's width in the row; in the grid, the list and the staggered grid the card fills its place. */
   width?: number;
   aspect: number;
   fit: "cover" | "contain";
+  /** The photo's outline: the Image Shape, a circle, or the Image Shape with round ends. */
+  photoShape: "rectangle" | "circle" | "oval";
+  /** The photo sits at the card's left, beside the name and price, `besidePhotoWidth` wide. */
+  photoBeside: boolean;
+  besidePhotoWidth: number;
+  showPrice: boolean;
+  /** The arrow at the right of the name and price, or null for none. */
+  arrow: IconName | null;
+  /** The favourite icon sits at the right of the name, not on the photo. */
+  favoriteBesideName: boolean;
   radius: number;
   border: boolean;
   /** Inside the card, round the photo and the name and price. */
@@ -272,7 +336,7 @@ interface CardStyle {
   textAlign: "left" | "center";
   lines: number;
   showCompareAt: boolean;
-  quickAddButton: "outlined" | "filled";
+  quickAddButton: "outlined" | "filled" | "plusOnPhoto";
   showSoldOutBadge: boolean;
   showSaleBadge: boolean;
   saleBadgeLabel: string;
@@ -327,26 +391,45 @@ interface CardProps {
   adding: boolean;
   /** The product is one of the shopper's favourites. */
   favorite: boolean;
+  /** The staggered grid's taller card: its photo is a third taller than the Image Shape. */
+  tallPhoto?: boolean;
   onPress?: (product: Product) => void;
   onQuickAdd?: (product: Product) => void;
   onToggleFavorite?: (product: Product) => void;
 }
 
-const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, adding, favorite, onPress, onQuickAdd, onToggleFavorite }: CardProps) {
+const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, adding, favorite, tallPhoto = false, onPress, onQuickAdd, onToggleFavorite }: CardProps) {
   const { text, fontScaling } = useTheme();
-  const { colors, inset } = cardStyle;
+  const { colors, inset, textSpacing } = cardStyle;
   const image = product.featuredImage?.url ?? product.images[0]?.url;
   const price = formatMoney(product.priceRange.min);
   const canBuy = product.availableForSale;
   const buttonLabel = canBuy ? quickAdd.addToCartLabel : quickAdd.soldOutLabel;
   const buttonColor = canBuy ? colors.quickAdd : colors.soldOutButton;
   const buttonContentColor = canBuy ? colors.quickAddText : colors.soldOutButtonText;
+  const buttonName = quickAdd.addToCartAccessibilityLabel.split("{addToCartLabel}").join(buttonLabel).split("{title}").join(product.title);
   const filled = cardStyle.quickAddButton === "filled";
+  const plusOnPhoto = cardStyle.quickAddButton === "plusOnPhoto";
+  const beside = cardStyle.photoBeside;
+  const photoWidth = cardStyle.besidePhotoWidth;
+  const favoriteBesideName = favoriteButton.show && cardStyle.favoriteBesideName;
+  // A circle is square; the staggered grid's taller photo is a third taller than the Image Shape.
+  const photoAspect = cardStyle.photoShape === "circle" ? 1 : tallPhoto ? cardStyle.aspect * TALLER_PHOTO : cardStyle.aspect;
+  const photoLook = [
+    beside ? { width: photoWidth } : styles.image,
+    { aspectRatio: photoAspect, backgroundColor: colors.lightBackground },
+    cardStyle.photoShape !== "rectangle" && styles.roundPhoto,
+  ];
   // Outlined: the card's colour inside an outline in the button's colour. Filled: a plate in the
-  // button's colour, as wide as the photo above it (the card's spacing on each side and below).
-  const buttonLook = filled
-    ? [styles.quickAddFilled, { backgroundColor: buttonColor, marginLeft: inset.left, marginRight: inset.right, marginBottom: inset.bottom }]
-    : { backgroundColor: colors.card, borderColor: buttonColor };
+  // button's colour, as wide as the photo above it (the card's spacing on each side and below). Beside
+  // the photo, either sits under the name and price, at the card's foot.
+  const buttonLook = beside
+    ? filled
+      ? [styles.quickAddFilled, styles.quickAddBesidePhoto, { backgroundColor: buttonColor, left: inset.left + photoWidth, right: inset.right, bottom: inset.bottom }]
+      : [styles.quickAddBesidePhoto, { backgroundColor: colors.card, borderColor: buttonColor, left: inset.left + photoWidth + 8, right: inset.right + 8, bottom: inset.bottom + 8 }]
+    : filled
+      ? [styles.quickAddFilled, { backgroundColor: buttonColor, marginLeft: inset.left, marginRight: inset.right, marginBottom: inset.bottom }]
+      : { backgroundColor: colors.card, borderColor: buttonColor };
   const centred = cardStyle.textAlign === "center";
   // One badge at most: sold out, then the saving.
   const saving = cardStyle.showSaleBadge && canBuy ? savingOf(product) : null;
@@ -356,6 +439,88 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
       : saving
         ? { label: cardStyle.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
         : null;
+
+  // The name and price. Room at their right for a favourite beside the name (or at the arrow's right),
+  // and under them for Add to Cart when the photo sits beside them.
+  const roomForFavorite = favoriteBesideName ? FAVORITE_SIZE + FAVORITE_ROOM : 0;
+  const nameAndPriceLook = [
+    textSpacing,
+    { gap: cardStyle.textGap },
+    beside && quickAdd.show && !plusOnPhoto && { paddingBottom: (textSpacing.paddingBottom ?? 0) + BUTTON_ROOM_BESIDE_PHOTO },
+  ];
+  const nameAndPrice = (
+    <>
+      <Text
+        allowFontScaling={fontScaling}
+        numberOfLines={cardStyle.lines}
+        style={[{ color: colors.title }, centred && styles.centred, text("body", { size: 12.25, weight: "500" }, cardStyle.productTitleTypography)]}
+      >
+        {product.title}
+      </Text>
+      {cardStyle.showPrice ? (
+        <View style={[styles.priceRow, centred && styles.priceRowCentred]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, cardStyle.priceTypography)]}>{price}</Text>
+          {cardStyle.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
+            <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 12.25, weight: "500" }, cardStyle.priceTypography)]}>
+              {formatMoney(product.compareAtPriceRange.min)}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+    </>
+  );
+  // Beside the photo the words take the rest of the card's width, level with the photo's middle (at its
+  // top with a favourite beside the name, which is placed from the top).
+  const wordsPlace = beside ? [styles.fill, !favoriteBesideName && styles.middle] : null;
+  const words = cardStyle.arrow ? (
+    <View style={[styles.wordsAndArrow, wordsPlace]}>
+      <View style={[nameAndPriceLook, styles.fill]}>{nameAndPrice}</View>
+      <Ionicons name={cardStyle.arrow} size={20} color={colors.title} style={{ marginRight: (textSpacing.paddingRight ?? 0) + roomForFavorite }} />
+    </View>
+  ) : (
+    <View style={[nameAndPriceLook, wordsPlace, roomForFavorite > 0 && { paddingRight: (textSpacing.paddingRight ?? 0) + roomForFavorite }]}>{nameAndPrice}</View>
+  );
+
+  const favoriteIcon = (place: StyleProp<ViewStyle>) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={favorite ? favoriteButton.removeFavoriteLabel : favoriteButton.addFavoriteLabel}
+      accessibilityState={{ selected: favorite }}
+      // A 44pt target round the 34pt circle.
+      hitSlop={5}
+      onPress={() => onToggleFavorite?.(product)}
+      style={({ pressed }) => [place, { backgroundColor: colors.favoriteBackground }, pressed && styles.pressed]}
+    >
+      <Ionicons name={favorite ? favoriteButton.favoriteSavedIcon : favoriteButton.favoriteNotSavedIcon} size={18} color={colors.favorite} />
+    </Pressable>
+  );
+  // Beside the name: level with its first line (the circle is 34, the line about 17), at the words' right.
+  const favoriteDown = (textSpacing.marginTop ?? 0) + Math.max(0, (textSpacing.paddingTop ?? 0) - 8);
+  const favoriteIn = (textSpacing.marginRight ?? 0) + (textSpacing.paddingRight ?? 0);
+  let favoriteButtonDrawn: ReactElement | null = null;
+  if (favoriteButton.show && !favoriteBesideName) {
+    // On the photo's top right, beside the card's link, never inside it.
+    favoriteButtonDrawn = favoriteIcon([
+      styles.favorite,
+      beside
+        ? { top: inset.top + FAVORITE_ROOM, left: inset.left + photoWidth - FAVORITE_SIZE - FAVORITE_ROOM }
+        : { top: inset.top + FAVORITE_ROOM, right: inset.right + FAVORITE_ROOM },
+    ]);
+  } else if (favoriteBesideName && beside) {
+    favoriteButtonDrawn = favoriteIcon([styles.favorite, { top: inset.top + favoriteDown, right: inset.right + favoriteIn }]);
+  } else if (favoriteBesideName) {
+    // Under the photo: a layer over the card's link from the photo's top, pushed down by the photo's
+    // height (a padding of its width over the photo's shape), so the icon starts where the name does.
+    // Taps anywhere else on the layer reach the link beneath.
+    favoriteButtonDrawn = (
+      <View pointerEvents="box-none" style={[styles.layer, { top: inset.top, left: inset.left, right: inset.right }]}>
+        <View pointerEvents="box-none" style={{ paddingTop: `${100 / photoAspect}%` }}>
+          {favoriteIcon([styles.favoriteInLine, { marginTop: favoriteDown, marginRight: favoriteIn }])}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View
       style={[
@@ -367,43 +532,22 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
           borderColor: colors.border,
           backgroundColor: colors.card,
         },
-        // With a button, every card is its row's height, so the buttons line up.
-        quickAdd.show && styles.rowHeight,
+        // With a button at the foot, every card is its row's height, so the buttons line up.
+        quickAdd.show && !plusOnPhoto && styles.rowHeight,
       ]}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${product.title}, ${price}`}
         onPress={() => onPress?.(product)}
-        style={({ pressed }) => [cardStyle.spacing, pressed && styles.pressed]}
+        style={({ pressed }) => [cardStyle.spacing, beside && styles.photoBesideWords, pressed && styles.pressed]}
       >
         {image ? (
-          <Image
-            source={{ uri: image }}
-            style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: colors.lightBackground }]}
-            resizeMode={cardStyle.fit}
-            transition={0}
-          />
+          <Image source={{ uri: image }} style={photoLook} resizeMode={cardStyle.fit} transition={0} />
         ) : (
-          <View style={[styles.image, { aspectRatio: cardStyle.aspect, backgroundColor: colors.lightBackground }]} />
+          <View style={photoLook} />
         )}
-        <View style={[cardStyle.textSpacing, { gap: cardStyle.textGap }]}>
-          <Text
-            allowFontScaling={fontScaling}
-            numberOfLines={cardStyle.lines}
-            style={[{ color: colors.title }, centred && styles.centred, text("body", { size: 12.25, weight: "500" }, cardStyle.productTitleTypography)]}
-          >
-            {product.title}
-          </Text>
-          <View style={[styles.priceRow, centred && styles.priceRowCentred]}>
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, cardStyle.priceTypography)]}>{price}</Text>
-            {cardStyle.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
-              <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 12.25, weight: "500" }, cardStyle.priceTypography)]}>
-                {formatMoney(product.compareAtPriceRange.min)}
-              </Text>
-            ) : null}
-          </View>
-        </View>
+        {words}
       </Pressable>
 
       {/* On the photo's top left, beside the card's link: square, its words on one line. */}
@@ -417,31 +561,37 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
           </Text>
         </View>
       ) : null}
-      {/* On the photo's top right, beside the card's link, never inside it. */}
-      {favoriteButton.show ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={favorite ? favoriteButton.removeFavoriteLabel : favoriteButton.addFavoriteLabel}
-          accessibilityState={{ selected: favorite }}
-          // A 44pt target round the 34pt circle.
-          hitSlop={5}
-          onPress={() => onToggleFavorite?.(product)}
-          style={({ pressed }) => [
-            styles.favorite,
-            { top: inset.top + 6, right: inset.right + 6, backgroundColor: colors.favoriteBackground },
-            pressed && styles.pressed,
-          ]}
+      {favoriteButtonDrawn}
+
+      {/* A + at the photo's bottom right: a layer the photo's size over the card's link, never inside it. */}
+      {quickAdd.show && plusOnPhoto ? (
+        <View
+          pointerEvents="box-none"
+          style={[styles.layer, { top: inset.top, left: inset.left, aspectRatio: photoAspect }, beside ? { width: photoWidth } : { right: inset.right }]}
         >
-          <Ionicons
-            name={favorite ? favoriteButton.favoriteSavedIcon : favoriteButton.favoriteNotSavedIcon}
-            size={18}
-            color={colors.favorite}
-          />
-        </Pressable>
+          {adding ? (
+            <View style={[styles.plus, { backgroundColor: buttonColor }]}>
+              <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={quickAdd.addingLabel} size="small" color={buttonContentColor} />
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={buttonName}
+              accessibilityState={{ disabled: !canBuy }}
+              disabled={!canBuy}
+              // A 44pt target round the 32pt circle.
+              hitSlop={6}
+              onPress={() => onQuickAdd?.(product)}
+              style={({ pressed }) => [styles.plus, { backgroundColor: buttonColor }, pressed && styles.pressed]}
+            >
+              <Ionicons name="add" size={20} color={buttonContentColor} />
+            </Pressable>
+          )}
+        </View>
       ) : null}
 
       {/* Beside the card's link, never inside it; at the card's foot, so a row's buttons line up. */}
-      {quickAdd.show ? (
+      {quickAdd.show && !plusOnPhoto ? (
         adding ? (
           <View style={[styles.quickAdd, buttonLook]}>
             <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={quickAdd.addingLabel} color={buttonContentColor} />
@@ -449,11 +599,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
         ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={quickAdd.addToCartAccessibilityLabel
-              .split("{addToCartLabel}")
-              .join(buttonLabel)
-              .split("{title}")
-              .join(product.title)}
+            accessibilityLabel={buttonName}
             accessibilityState={{ disabled: !canBuy }}
             disabled={!canBuy}
             onPress={() => onQuickAdd?.(product)}
@@ -472,11 +618,12 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
 
 /**
  * A section of products from one collection, for any page: a heading with View All at its right, then
- * the collection's first products (2–12) as a sideways row of cards or a grid of 2 or 3 per row. View
- * All is the way to the rest: the section never loads more. While the products load it shows the
- * heading and a spinner; if they fail, a line and Retry. With no collection, or an empty one, it draws
- * nothing, so it leaves no gap. The card is a copy of ProductRecommendations01's (a tile never imports
- * another), with the same fields.
+ * the collection's first products (2–12) as a sideways row of cards, a grid of 2 or 3 per row, a list
+ * (one per line) or a staggered grid of two columns. View All is the way to the rest: the section never
+ * loads more. While the products load it shows the heading and a spinner; if they fail, a line and
+ * Retry. With no collection, or an empty one, it draws nothing, so it leaves no gap. The card is a copy
+ * of ProductRecommendations01's (a tile never imports another), with the same fields, and can put its
+ * photo beside the words, round its photo, and carry a + on it.
  */
 export default function ProductSection01({
   products = [],
@@ -503,7 +650,9 @@ export default function ProductSection01({
   viewAllBorderWidth,
   viewAllCornerRadius,
   viewAllTypography,
+  viewAllPlacement = "besideHeading",
   showFavorites = false,
+  favoritePlacement = "onPhoto",
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   addFavoriteLabel = DEFAULTS.addFavoriteLabel,
@@ -531,15 +680,26 @@ export default function ProductSection01({
   cartIcon = DEFAULTS.cartIcon,
   title = DEFAULTS.title,
   showTitle = true,
+  titleOnPill = false,
+  titlePillColor,
   hide = false,
   spacing,
   cardWidthFraction,
   gap,
+  backgroundImageUrl,
+  backgroundImageHeight,
+  cardsOverlap,
   imageAspectRatio = "1:1",
   imageBackgroundColor = "colors.surface",
   imageFit = "cover",
+  photoShape = "rectangle",
+  photoPlacement = "above",
+  besidePhotoWidth,
   titleLines = "2",
+  showPrice = true,
   showCompareAtPrice = true,
+  showArrow = false,
+  arrowIcon = DEFAULTS.arrowIcon,
   cardRadius,
   showCardBorder = true,
   cardColor,
@@ -557,19 +717,31 @@ export default function ProductSection01({
 }: ProductSection01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
-  // Anything but "grid" (a bad publish included) is the row.
+  // Anything off the list (a bad publish included) is the row.
   const inGrid = layout === "grid";
+  const inList = layout === "list";
+  const staggered = layout === "staggered";
+  const inRow = !inGrid && !inList && !staggered;
   const cardsPerRow = columnsOf(columns);
   // One object while nothing it depends on changes: the cards are memoised on it.
   const cardStyle = useMemo<CardStyle>(() => {
     const cardSpacingBox = spacingStyle(cardSpacing, {});
-    // Anything but "filled" (a bad publish included) is the outline.
-    const filled = quickAddButton === "filled";
+    // Anything but "filled" or "plusOnPhoto" (a bad publish included) is the outline.
+    const buttonKind = quickAddButton === "filled" || quickAddButton === "plusOnPhoto" ? quickAddButton : "outlined";
     return {
-      width: inGrid ? undefined : Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42)),
+      width: inRow ? Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42)) : undefined,
       aspect: ASPECT[imageAspectRatio] ?? 1,
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
+      // Anything off the list (a bad publish included) is the plain rectangle.
+      photoShape: photoShape === "circle" || photoShape === "oval" ? photoShape : "rectangle",
+      // Only "beside" puts the photo beside the words.
+      photoBeside: photoPlacement === "beside",
+      besidePhotoWidth: clamp(besidePhotoWidth, 48, 160, 80),
+      // Only a PM's "off" hides the price.
+      showPrice: showPrice !== false,
+      arrow: showArrow === true ? iconOrDefault(arrowIcon, DEFAULTS.arrowIcon) : null,
+      favoriteBesideName: favoritePlacement === "besideName",
       radius: clamp(cardRadius, 0, 16, 8),
       border: showCardBorder,
       spacing: cardSpacingBox,
@@ -585,7 +757,7 @@ export default function ProductSection01({
       textAlign: textAlign === "center" ? "center" : "left",
       lines: Math.round(clamp(titleLines, 1, 3, 2)),
       showCompareAt: showCompareAtPrice,
-      quickAddButton: filled ? "filled" : "outlined",
+      quickAddButton: buttonKind,
       showSoldOutBadge: showSoldOutBadge === true,
       showSaleBadge: showSaleBadge === true,
       saleBadgeLabel: wordsOr(saleBadgeLabel, DEFAULTS.saleBadgeLabel),
@@ -597,7 +769,7 @@ export default function ProductSection01({
         price: getThemeValue(priceColor ?? "colors.text"),
         secondaryText: getThemeValue("colors.muted"),
         quickAdd: getThemeValue(quickAddColor ?? "colors.primary"),
-        quickAddText: getThemeValue(quickAddTextColor ?? (filled ? "colors.onPrimary" : "colors.primary")),
+        quickAddText: getThemeValue(quickAddTextColor ?? (buttonKind === "outlined" ? "colors.primary" : "colors.onPrimary")),
         soldOutButton: getThemeValue(soldOutButtonColor ?? "colors.control"),
         soldOutButtonText: getThemeValue(soldOutButtonTextColor ?? "colors.muted"),
         soldOutBadge: getThemeValue(soldOutBadgeColor ?? "colors.border"),
@@ -612,11 +784,18 @@ export default function ProductSection01({
       badgeTypography,
     };
   }, [
-    inGrid,
+    inRow,
     screenWidth,
     cardWidthFraction,
     imageAspectRatio,
     imageFit,
+    photoShape,
+    photoPlacement,
+    besidePhotoWidth,
+    showPrice,
+    showArrow,
+    arrowIcon,
+    favoritePlacement,
     cardRadius,
     showCardBorder,
     cardSpacing,
@@ -702,33 +881,73 @@ export default function ProductSection01({
   const titleWords = typeof title === "string" ? title.trim() : "";
   const headingShown = showTitle !== false && titleWords !== "";
   const viewAllShown = showViewAll !== false && !!onPressViewAll;
+  // Anything but "underCards" (a bad publish included) is beside the heading.
+  const viewAllUnderCards = viewAllShown && viewAllPlacement === "underCards";
+  const viewAllBesideHeading = viewAllShown && !viewAllUnderCards;
   // A label the PM cleared falls back to its default: the button always has a name.
   const viewAllWords = wordsOr(viewAllLabel, DEFAULTS.viewAllLabel);
   const viewAllName = titleWords
     ? wordsOr(viewAllAccessibilityLabel, DEFAULTS.viewAllAccessibilityLabel).split("{viewAllLabel}").join(viewAllWords).split("{title}").join(titleWords)
     : viewAllWords;
-  const heading = headingShown ? (
+  // Only a PM's "on" puts the heading on a pill.
+  const headingOnPill = titleOnPill === true;
+  const headingWords = (
     <Text
       allowFontScaling={fontScaling}
       accessibilityRole="header"
       style={[
-        viewAllShown ? styles.headingBesideViewAll : styles.heading,
-        { color: getThemeValue(titleColor ?? "colors.text") },
+        !headingOnPill && (viewAllBesideHeading ? styles.headingBesideViewAll : styles.heading),
+        { color: getThemeValue(titleColor ?? (headingOnPill ? "colors.onPrimary" : "colors.text")) },
         text("heading", { size: 17.5, weight: "600" }, titleTypography),
       ]}
     >
       {titleWords}
     </Text>
-  ) : null;
+  );
+  // On a pill: the words on a rounded patch as wide as they are, in the heading's place.
+  const heading = !headingShown ? null : headingOnPill ? (
+    <View style={viewAllBesideHeading ? styles.headingBesideViewAll : styles.heading}>
+      <View style={[styles.headingPill, { backgroundColor: getThemeValue(titlePillColor ?? "colors.primary") }]}>{headingWords}</View>
+    </View>
+  ) : (
+    headingWords
+  );
+  const viewAllButton = (place: StyleProp<ViewStyle>) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={viewAllName}
+      hitSlop={8}
+      onPress={onPressViewAll}
+      style={({ pressed }) => [
+        place,
+        {
+          borderColor: getThemeValue(viewAllBorderColor ?? "colors.text"),
+          borderWidth: clamp(viewAllBorderWidth, 0, 2, 1),
+          borderRadius: clamp(viewAllCornerRadius, 0, 20, 0),
+        },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text
+        allowFontScaling={fontScaling}
+        numberOfLines={1}
+        style={[{ color: getThemeValue(viewAllColor ?? "colors.text") }, text("body", { size: 12.25, weight: "600" }, viewAllTypography)]}
+      >
+        {viewAllWords}
+      </Text>
+    </Pressable>
+  );
 
-  const renderCard = (product: Product) => (
+  const renderCard = (product: Product, tallPhoto = false) => (
     <Card
+      key={product.id}
       product={product}
       cardStyle={cardStyle}
       quickAdd={quickAdd}
       favoriteButton={favoriteButton}
       adding={productsBeingAdded.has(product.id)}
       favorite={favorites.has(product.id)}
+      tallPhoto={tallPhoto}
       onPress={onPressProduct}
       onQuickAdd={onQuickAdd}
       onToggleFavorite={onToggleFavorite}
@@ -785,6 +1004,22 @@ export default function ProductSection01({
         ))}
       </View>
     );
+  } else if (inList) {
+    // One card per line, the section's width, the gap between the lines. At most 12, inside the page's scroll.
+    body = <View style={[styles.list, { gap: gapBetweenCards }]}>{shownProducts.map((product) => renderCard(product))}</View>;
+  } else if (staggered) {
+    // Two columns, the products taking turns: the left column's first card has the taller photo and the
+    // right column's the Image Shape, then each column swaps, so the cards never line up across.
+    const columnsOfCards = [shownProducts.filter((_, index) => index % 2 === 0), shownProducts.filter((_, index) => index % 2 === 1)];
+    body = (
+      <View style={[styles.staggered, { gap: gapBetweenCards }]}>
+        {columnsOfCards.map((column, columnIndex) => (
+          <View key={columnIndex === 0 ? "left" : "right"} style={[styles.staggeredColumn, { gap: gapBetweenCards }]}>
+            {column.map((product, rowIndex) => renderCard(product, (rowIndex + columnIndex) % 2 === 0))}
+          </View>
+        ))}
+      </View>
+    );
   } else {
     body = (
       // At most 12 cards: FlatList (FlashList is for lists over 15), every card drawn at once.
@@ -795,7 +1030,7 @@ export default function ProductSection01({
         extraData={cardInputs}
         initialNumToRender={MOST_PRODUCTS}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={styles.row}
         // Each card carries the gap after it.
         renderItem={({ item, index }) => (
           <View style={index < shownProducts.length - 1 && { paddingRight: gapBetweenCards }}>{renderCard(item)}</View>
@@ -804,39 +1039,27 @@ export default function ProductSection01({
     );
   }
 
+  // A picture behind the cards: under the heading, the cards drawn after it and pulled up over its
+  // lower part (never past its top). Only behind cards: the spinner and the error sit under it.
+  const picture = pictureAddress(backgroundImageUrl);
+  const pictureHeight = clamp(backgroundImageHeight, 120, 480, 280);
+  const cardsOverPicture = picture && !waiting && !failed ? Math.min(pictureHeight, clamp(cardsOverlap, 0, 240, 120)) : 0;
+
   return (
     <View style={spacingStyle(spacing, SPACING)}>
-      {viewAllShown ? (
+      {viewAllBesideHeading ? (
         <View style={styles.headingRow}>
           {heading}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={viewAllName}
-            hitSlop={8}
-            onPress={onPressViewAll}
-            style={({ pressed }) => [
-              styles.viewAll,
-              {
-                borderColor: getThemeValue(viewAllBorderColor ?? "colors.text"),
-                borderWidth: clamp(viewAllBorderWidth, 0, 2, 1),
-                borderRadius: clamp(viewAllCornerRadius, 0, 20, 0),
-              },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text
-              allowFontScaling={fontScaling}
-              numberOfLines={1}
-              style={[{ color: getThemeValue(viewAllColor ?? "colors.text") }, text("body", { size: 12.25, weight: "600" }, viewAllTypography)]}
-            >
-              {viewAllWords}
-            </Text>
-          </Pressable>
+          {viewAllButton(styles.viewAll)}
         </View>
       ) : (
         heading
       )}
-      {body}
+      {picture ? (
+        <Image source={{ uri: picture }} style={[styles.picture, { height: pictureHeight, backgroundColor: getThemeValue("colors.surface") }]} resizeMode="cover" transition={0} />
+      ) : null}
+      {cardsOverPicture > 0 ? <View style={{ marginTop: -cardsOverPicture }}>{body}</View> : body}
+      {viewAllUnderCards ? viewAllButton(styles.viewAllUnderCards) : null}
     </View>
   );
 }
@@ -846,10 +1069,19 @@ const styles = StyleSheet.create({
   // The heading with View All at its right: the heading's own padding, round both.
   headingRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: SIDE_ROOM, paddingBottom: 12 },
   headingBesideViewAll: { flexShrink: 1 },
+  // The heading on a rounded patch as wide as its words.
+  headingPill: { alignSelf: "flex-start", borderRadius: FULLY_ROUND, paddingHorizontal: 14, paddingVertical: 5 },
   // At the row's right edge, with or without a heading.
   viewAll: { marginLeft: "auto", paddingVertical: 6, paddingHorizontal: 12 },
-  list: { paddingHorizontal: SIDE_ROOM },
+  // Under the cards, in the middle.
+  viewAllUnderCards: { alignSelf: "center", marginTop: 12, paddingVertical: 6, paddingHorizontal: 12 },
+  // The picture behind the cards: the section's full width.
+  picture: { width: "100%" },
+  row: { paddingHorizontal: SIDE_ROOM },
   grid: { flexDirection: "row", flexWrap: "wrap" },
+  list: { paddingHorizontal: SIDE_ROOM },
+  staggered: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: SIDE_ROOM },
+  staggeredColumn: { flex: 1 },
   // The spinner, or the error line and Retry, where the cards will be.
   state: { alignItems: "center", paddingVertical: 24, paddingHorizontal: SIDE_ROOM },
   retry: { marginTop: 12, borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },
@@ -857,6 +1089,14 @@ const styles = StyleSheet.create({
   // The row (or the grid's line) stretches each card's holder to its tallest card; this card then fills it.
   rowHeight: { flexGrow: 1 },
   image: { width: "100%" },
+  // A circle, or round ends: the photo's corners as round as its shape allows.
+  roundPhoto: { borderRadius: FULLY_ROUND, overflow: "hidden" },
+  // The photo at the card's left and the words at its right, from the top.
+  photoBesideWords: { flexDirection: "row", alignItems: "flex-start" },
+  fill: { flex: 1 },
+  middle: { alignSelf: "center" },
+  // The name and price, then the arrow, level with their middle.
+  wordsAndArrow: { flexDirection: "row", alignItems: "center" },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   priceRowCentred: { justifyContent: "center" },
   centred: { textAlign: "center" },
@@ -864,7 +1104,13 @@ const styles = StyleSheet.create({
   // At the photo's top left (its `top` and `left` follow the card's spacing): square, its words on one line.
   badge: { position: "absolute", paddingVertical: 2, paddingHorizontal: 6, maxWidth: "70%" },
   // A 34pt circle at the photo's top right (its `top` and `right` follow the card's spacing).
-  favorite: { position: "absolute", width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  favorite: { position: "absolute", width: FAVORITE_SIZE, height: FAVORITE_SIZE, borderRadius: FAVORITE_SIZE / 2, alignItems: "center", justifyContent: "center" },
+  // The same circle beside the name, at the words' right.
+  favoriteInLine: { alignSelf: "flex-end", width: FAVORITE_SIZE, height: FAVORITE_SIZE, borderRadius: FAVORITE_SIZE / 2, alignItems: "center", justifyContent: "center" },
+  // A layer over the card's link, placed by the photo (its edges follow the card's spacing).
+  layer: { position: "absolute" },
+  // The + at the photo's bottom right: a 32pt circle.
+  plus: { position: "absolute", right: 8, bottom: 8, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   // The outlined Add to Cart, card-sized, at the card's foot.
   quickAdd: {
     height: 40,
@@ -881,6 +1127,8 @@ const styles = StyleSheet.create({
   },
   // Filled: a square-cornered plate across the card, at its foot (its sides and foot follow the card's spacing).
   quickAddFilled: { marginHorizontal: 0, marginBottom: 0, borderWidth: 0, borderRadius: 0 },
+  // Beside the photo: under the name and price, at the card's foot (its edges set where it is drawn).
+  quickAddBesidePhoto: { position: "absolute", marginTop: 0, marginHorizontal: 0, marginBottom: 0 },
   quickAddLabel: { flexShrink: 1 },
   pressed: { opacity: 0.85 },
 });

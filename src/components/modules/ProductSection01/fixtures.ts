@@ -53,7 +53,20 @@ export const products = {
     priceRange: { min: dollars("20.00"), max: dollars("20.00") },
     compareAtPriceRange: { min: dollars("30.00"), max: dollars("30.00") },
   }),
+  cardigan: product(17, "Ribbed Knit Cardigan", { priceRange: { min: dollars("58.00"), max: dollars("58.00") } }),
+  tote: product(18, "Woven Straw Tote", {
+    priceRange: { min: dollars("39.00"), max: dollars("39.00") },
+    compareAtPriceRange: { min: dollars("52.00"), max: dollars("52.00") },
+  }),
+  skirt: product(19, "Pleated Midi Skirt", { priceRange: { min: dollars("64.50"), max: dollars("64.50") } }),
 };
+
+/** Six products with photos, one on sale and one sold out: what the new layouts are shown with. */
+const showcase = [products.wrapTop, products.cardigan, products.onSale, products.tote, products.skirt, products.soldOut];
+/** Four products with photos, all to buy. */
+const fourToBuy = [products.wrapTop, products.cardigan, products.tote, products.skirt];
+/** A summer campaign photo behind the cards. */
+const campaignPicture = "https://cdn.shopify.com/s/files/1/files/summer-campaign_1200x.jpg";
 
 /** Four products from a collection: one on sale, one with only a first image, one with no photo. */
 const collection = [products.wrapTop, products.onSale, products.firstImageOnly, products.noPhoto];
@@ -424,4 +437,241 @@ export const fixtures = {
   // ...and the numbers past each slider's end, and under it.
   newNumbersTooBig: { products: collection, onPressViewAll: openCollection, gap: 99, viewAllBorderWidth: 9, viewAllCornerRadius: 99, textGap: 99 },
   newNumbersTooSmall: { products: collection, onPressViewAll: openCollection, gap: 0, viewAllBorderWidth: -1, viewAllCornerRadius: -4 },
+
+  // Layouts and card options added 2026-10-18, one look each (the Store's pictures are drawn from these).
+  // A list: one product per line, its photo at the left, the name in spaced capitals and an arrow at
+  // the right; no price.
+  listLayout: {
+    collectionHandle: "summer",
+    products: fourToBuy,
+    title: "SUMMER COLLECTION",
+    titleTypography: { fontSize: 16, fontWeight: "600", letterSpacing: 1.5 },
+    showViewAll: false,
+    onPressViewAll: openCollection,
+    layout: "list",
+    photoPlacement: "beside",
+    besidePhotoWidth: 104,
+    showArrow: true,
+    showPrice: false,
+    cardRadius: 0,
+    cardBorderColor: "#E8E8E8",
+    titleLines: "2",
+    productTitleTypography: { fontSize: 13, fontWeight: "500", letterSpacing: 1.2, textTransform: "uppercase" },
+    textSpacing: { paddingTop: 8, paddingRight: 12, paddingBottom: 8, paddingLeft: 16 },
+  },
+  // A row of thin cards: a small photo at the left, the name and price beside it.
+  photoBesideWords: {
+    collectionHandle: "bestsellers",
+    products: showcase,
+    title: "Bestsellers",
+    onPressViewAll: openCollection,
+    photoPlacement: "beside",
+    besidePhotoWidth: 64,
+    cardWidthFraction: 0.46,
+    cardRadius: 0,
+    cardBorderColor: "#E8E8E8",
+    textAlign: "left",
+  },
+  // The photo beside the words, with an Add to Cart under the price.
+  photoBesideWithAddToCart: {
+    collectionHandle: "trending",
+    products: showcase,
+    title: "TRENDING",
+    onPressViewAll: openCollection,
+    photoPlacement: "beside",
+    besidePhotoWidth: 88,
+    cardWidthFraction: 0.6,
+    cardRadius: 0,
+    cardSpacing: { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 },
+    showQuickAdd: true,
+    quickAddButton: "filled",
+    quickAddColor: "colors.text",
+    addToCartLabel: "Add to cart",
+  },
+  // Round photos with only the name under them, centred, on no card.
+  circlePhotos: {
+    collectionHandle: "skincare",
+    products: showcase,
+    title: "TITLE",
+    titleTypography: { fontSize: 18, fontWeight: "500", letterSpacing: 3 },
+    showViewAll: false,
+    onPressViewAll: openCollection,
+    cardWidthFraction: 0.3,
+    photoShape: "circle",
+    showPrice: false,
+    showCardBorder: false,
+    cardColor: "colors.background",
+    textAlign: "center",
+    productTitleTypography: { fontSize: 14, fontWeight: "400" },
+  },
+  // Tall oval photos, the name and a bold price under each, and an Explore link.
+  ovalPhotos: {
+    collectionHandle: "dog-beds",
+    products: showcase,
+    title: "Dog Beddings",
+    onPressViewAll: openCollection,
+    viewAllLabel: "Explore",
+    viewAllBorderWidth: 0,
+    cardWidthFraction: 0.32,
+    imageAspectRatio: "2:3",
+    photoShape: "oval",
+    showCardBorder: false,
+    cardColor: "colors.background",
+    titleLines: "1",
+    priceTypography: { fontSize: 15, fontWeight: "700" },
+  },
+  // Two columns of cards of different heights, each with a + on its photo.
+  staggeredGrid: {
+    collectionHandle: "active-set",
+    products: showcase,
+    title: "Active Set",
+    onPressViewAll: openCollection,
+    layout: "staggered",
+    showCardBorder: false,
+    cardColor: "colors.background",
+    textSpacing: { paddingTop: 6, paddingRight: 0, paddingBottom: 0, paddingLeft: 0 },
+    showQuickAdd: true,
+    quickAddButton: "plusOnPhoto",
+    quickAddColor: "colors.text",
+  },
+  // A row with a + on each photo (greyed on the sold-out one) and a heart.
+  plusOnPhoto: {
+    collectionHandle: "new-in",
+    products: showcase,
+    favoriteIds: [products.cardigan.id],
+    title: "TITLE HERE",
+    onPressViewAll: openCollection,
+    viewAllCornerRadius: 8,
+    imageAspectRatio: "4:5",
+    cardRadius: 12,
+    textAlign: "center",
+    showFavorites: true,
+    favoriteSavedIcon: "heart",
+    favoriteNotSavedIcon: "heart-outline",
+    favoriteColor: "colors.text",
+    favoriteBackgroundColor: "colors.background",
+    showQuickAdd: true,
+    quickAddButton: "plusOnPhoto",
+    quickAddColor: "colors.text",
+  },
+  // A grid of two with View All under the cards, in the middle.
+  viewAllUnderCards: {
+    collectionHandle: "denim",
+    products: fourToBuy,
+    showTitle: false,
+    onPressViewAll: openCollection,
+    layout: "grid",
+    viewAllPlacement: "underCards",
+    viewAllBorderWidth: 0,
+    showFavorites: true,
+  },
+  // A large picture, the cards (photo beside the words, with Add to Cart) over its lower part.
+  pictureBehindCards: {
+    collectionHandle: "skincare",
+    products: showcase,
+    showTitle: false,
+    showViewAll: false,
+    onPressViewAll: openCollection,
+    backgroundImageUrl: campaignPicture,
+    backgroundImageHeight: 300,
+    cardsOverlap: 110,
+    photoPlacement: "beside",
+    besidePhotoWidth: 88,
+    cardWidthFraction: 0.6,
+    cardRadius: 0,
+    cardSpacing: { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 },
+    showQuickAdd: true,
+    quickAddButton: "filled",
+    quickAddColor: "colors.text",
+    addToCartLabel: "ADD TO CART",
+  },
+  // The heart in a circle at the right of each name, not on the photo.
+  heartBesideName: {
+    collectionHandle: "lighting",
+    products: showcase,
+    favoriteIds: [products.wrapTop.id],
+    title: "Lighting",
+    onPressViewAll: openCollection,
+    viewAllBorderWidth: 0,
+    cardWidthFraction: 0.56,
+    imageAspectRatio: "4:5",
+    cardRadius: 16,
+    showCardBorder: false,
+    cardColor: "colors.background",
+    showFavorites: true,
+    favoritePlacement: "besideName",
+    favoriteSavedIcon: "heart",
+    favoriteNotSavedIcon: "heart-outline",
+    favoriteColor: "colors.text",
+    favoriteBackgroundColor: "colors.surface",
+    showSaleBadge: true,
+  },
+  // The heading on a rounded patch of colour, a SALE tag.
+  headingOnPill: {
+    collectionHandle: "sale",
+    products: showcase,
+    title: "SALE",
+    titleOnPill: true,
+    titlePillColor: "#8D6E63",
+    onPressViewAll: openCollection,
+    viewAllBorderWidth: 0,
+    showSaleBadge: true,
+  },
+
+  // States of the new options the tests check.
+  // A list with the photo above the words: full-width cards, one per line.
+  listOfPhotoAboveCards: { products: fourToBuy, layout: "list" },
+  // The photo beside the words with the outlined Add to Cart, and with the favourite on the photo.
+  photoBesideOutlinedAddToCart: { products: quickAddCards, photoPlacement: "beside", showQuickAdd: true, showFavorites: true },
+  // The + while its product is being added, and with the photo beside the words.
+  plusOnPhotoAdding: { products: quickAddCards, showQuickAdd: true, quickAddButton: "plusOnPhoto", addingProductIds: [products.wrapTop.id] },
+  plusOnPhotoBesideWords: { products: quickAddCards, showQuickAdd: true, quickAddButton: "plusOnPhoto", photoPlacement: "beside", besidePhotoWidth: 100 },
+  // The heart beside the name with the photo beside the words, and with an arrow.
+  heartBesideNameBesidePhoto: { products: quickAddCards, showFavorites: true, favoritePlacement: "besideName", photoPlacement: "beside" },
+  heartBesideNameWithArrow: { products: quickAddCards, showFavorites: true, favoritePlacement: "besideName", showArrow: true, imageAspectRatio: "4:5" },
+  // The heading on a pill beside View All, and alone.
+  headingOnPillAlone: { products: collection, title: "SALE", titleOnPill: true },
+  // The picture while the products load: the spinner under it, not over it.
+  pictureWhileLoading: { products: [], loading: true, backgroundImageUrl: campaignPicture },
+  // A circle from a portrait Image Shape: still a circle.
+  circleFromPortraitShape: { products: collection, photoShape: "circle", imageAspectRatio: "4:5" },
+  // What a bad publish could send to the options added 2026-10-18.
+  badLayoutOptions: {
+    products: quickAddCards,
+    onPressViewAll: openCollection,
+    showQuickAdd: true,
+    layout: "masonry" as "row",
+    photoShape: "star" as "circle",
+    photoPlacement: "left" as "beside",
+    besidePhotoWidth: "wide" as unknown as TNumber,
+    showPrice: "no" as unknown as boolean,
+    showArrow: "yes" as unknown as boolean,
+    arrowIcon: "pointy-arrow",
+    showFavorites: true,
+    favoritePlacement: "inside" as "besideName",
+    viewAllPlacement: "bottom" as "underCards",
+    titleOnPill: "yes" as unknown as boolean,
+    backgroundImageUrl: 42 as unknown as string,
+    backgroundImageHeight: "tall" as unknown as TNumber,
+    cardsOverlap: "lots" as unknown as TNumber,
+  },
+  // ...and numbers past each new slider's end, and under it.
+  newSlidersTooBig: {
+    products: collection,
+    photoPlacement: "beside",
+    besidePhotoWidth: 999,
+    backgroundImageUrl: campaignPicture,
+    backgroundImageHeight: 9999,
+    cardsOverlap: 9999,
+  },
+  newSlidersTooSmall: {
+    products: collection,
+    photoPlacement: "beside",
+    besidePhotoWidth: 1,
+    backgroundImageUrl: campaignPicture,
+    backgroundImageHeight: 10,
+    cardsOverlap: -5,
+  },
+  // An arrow name the icon set doesn't have.
+  unknownArrowIcon: { products: collection, showArrow: true, arrowIcon: "pointy-arrow" },
 } satisfies Record<string, ProductSection01Props>;

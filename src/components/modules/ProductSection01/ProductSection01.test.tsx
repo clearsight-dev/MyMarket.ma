@@ -636,3 +636,326 @@ describe("ProductSection01's looks, from values only", () => {
     expect(screen.getAllByText("Out of Stock")).toHaveLength(2);
   });
 });
+
+// Layouts and card options added 2026-10-18 (docs/design/product-section-tile.md, "Options added").
+describe("ProductSection01's list", () => {
+  test("one card per line, the section's width, the gap between the lines: no sideways list", async () => {
+    await renderTile(<ProductSection01 {...fixtures.listOfPhotoAboveCards} />);
+    expect(sidewaysLists()).toHaveLength(0);
+    expect(productCards()).toHaveLength(4);
+    const card = cardOf("Sage Linen Wrap Top, $42.99");
+    expect(StyleSheet.flatten(card?.props.style).width).toBeUndefined();
+    expect(card?.parent).toHaveStyle({ paddingHorizontal: 16, gap: 12 });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: "100%", aspectRatio: 1 });
+  });
+
+  test("the list's look: the photo at the left, the name, an arrow at the right inside the card's link, and no price", async () => {
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductSection01 {...fixtures.listLayout} onPressProduct={onPressProduct} />);
+    expect(screen.getByRole("header", { name: "SUMMER COLLECTION" })).toBeOnTheScreen();
+    const link = screen.getByRole("button", { name: "Ribbed Knit Cardigan, $58.00" });
+    expect(link).toHaveStyle({ flexDirection: "row" });
+    expect(photoOf("Ribbed Knit Cardigan, $58.00")).toHaveStyle({ width: 104, aspectRatio: 1 });
+    expect(screen.queryByText("$58.00")).not.toBeOnTheScreen();
+    expect(screen.getByText("Ribbed Knit Cardigan")).toHaveStyle({ textTransform: "uppercase" });
+    const arrows = screen.getAllByTestId("icon:arrow-forward");
+    expect(arrows).toHaveLength(4);
+    expect(link).toContainElement(arrows[1]);
+    await user.press(link);
+    expect(onPressProduct).toHaveBeenCalledWith(products.cardigan);
+  });
+
+  test("the PM's arrow icon, and the default for a name the set doesn't have", async () => {
+    await renderTile(<ProductSection01 {...fixtures.listLayout} arrowIcon="chevron-forward" />);
+    expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(4);
+    await renderTile(<ProductSection01 {...fixtures.unknownArrowIcon} />);
+    expect(screen.getAllByTestId("icon:arrow-forward")).toHaveLength(4);
+  });
+});
+
+describe("ProductSection01's photo beside the words", () => {
+  test("the photo at the card's left, the words beside it in the rest of the card, level with its middle", async () => {
+    await renderTile(<ProductSection01 {...fixtures.photoBesideWords} />);
+    expect(sidewaysLists()).toHaveLength(1);
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: cardWidthAt(0.46) });
+    expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).toHaveStyle({ flexDirection: "row", alignItems: "flex-start" });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: 64, aspectRatio: 1 });
+    expect(screen.getByText("Sage Linen Wrap Top").parent).toHaveStyle({ flex: 1, alignSelf: "center", paddingLeft: 8 });
+    expect(screen.getByText("$58.00")).toBeOnTheScreen();
+  });
+
+  test("80 wide by default; the PM's width held to 48–160, and 80 for a word", async () => {
+    await renderTile(<ProductSection01 {...fixtures.photoBesideOutlinedAddToCart} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: 80 });
+    await renderTile(<ProductSection01 {...fixtures.newSlidersTooBig} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: 160 });
+    await renderTile(<ProductSection01 {...fixtures.newSlidersTooSmall} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: 48 });
+  });
+
+  test("the outlined Add to Cart under the words, at the card's foot, with room kept for it; the favourite on the photo's corner", async () => {
+    await renderTile(<ProductSection01 {...fixtures.photoBesideOutlinedAddToCart} />);
+    const button = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
+    expect(button).toHaveStyle({ position: "absolute", left: 88, right: 8, bottom: 8, borderWidth: 1, borderRadius: 20 });
+    expect(insideAnotherControl(button)).toBe(false);
+    expect(screen.getByText("Sage Linen Wrap Top").parent).toHaveStyle({ paddingBottom: 56 });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ flexGrow: 1 });
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 6, left: 40 });
+  });
+
+  test("the filled Add to Cart: a plate across the words' side, at the card's foot inside its spacing", async () => {
+    await renderTile(<ProductSection01 {...fixtures.photoBesideWithAddToCart} />);
+    expect(screen.getByRole("button", { name: "Add to cart, Sage Linen Wrap Top" })).toHaveStyle({
+      position: "absolute",
+      left: 96,
+      right: 8,
+      bottom: 8,
+      borderRadius: 0,
+      backgroundColor: colors.text.light,
+    });
+    expect(screen.getAllByText("Add to cart")[0]).toHaveStyle({ color: colors.onPrimary.light });
+  });
+});
+
+describe("ProductSection01's round photos", () => {
+  test("a circle: a square photo, fully round, and the name alone under it", async () => {
+    await renderTile(<ProductSection01 {...fixtures.circlePhotos} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 1, borderRadius: 9999, overflow: "hidden" });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: cardWidthAt(0.3), borderWidth: 0 });
+    expect(screen.getByText("Sage Linen Wrap Top")).toHaveStyle({ textAlign: "center" });
+    expect(screen.queryByText("$42.99")).not.toBeOnTheScreen();
+  });
+
+  test("a circle from a portrait Image Shape is still a circle", async () => {
+    await renderTile(<ProductSection01 {...fixtures.circleFromPortraitShape} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 1, borderRadius: 9999 });
+  });
+
+  test("an oval: the Image Shape with fully round ends", async () => {
+    await renderTile(<ProductSection01 {...fixtures.ovalPhotos} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 9999 });
+    expect(screen.getByRole("button", { name: "Explore: Dog Beddings" })).toHaveStyle({ borderWidth: 0 });
+    expect(screen.getByText("$58.00")).toHaveStyle({ fontSize: 15, fontWeight: "700" });
+  });
+
+  test("square corners by default: the photo has no rounding of its own", async () => {
+    await renderTile(<ProductSection01 {...fixtures.row} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).not.toHaveStyle({ borderRadius: 9999 });
+  });
+});
+
+describe("ProductSection01's staggered grid", () => {
+  test("two columns taking turns: the photos by turns a third taller and the Image Shape, so the cards never line up", async () => {
+    await renderTile(<ProductSection01 {...fixtures.staggeredGrid} />);
+    expect(sidewaysLists()).toHaveLength(0);
+    expect(productCards()).toHaveLength(6);
+    const leftColumn = cardOf("Sage Linen Wrap Top, $42.99")?.parent;
+    const rightColumn = cardOf("Ribbed Knit Cardigan, $58.00")?.parent;
+    expect(leftColumn).toHaveStyle({ flex: 1, gap: 12 });
+    expect(leftColumn).not.toBe(rightColumn);
+    expect(leftColumn?.parent).toHaveStyle({ flexDirection: "row", alignItems: "flex-start", paddingHorizontal: 16, gap: 12 });
+    expect(leftColumn).toContainElement(cardOf("Gilded Oval Mirror, $34.99") ?? null);
+    expect(rightColumn).toContainElement(cardOf("Woven Straw Tote, $39.00") ?? null);
+    // Left: taller, then square, then taller; right: square, then taller, then square.
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 3 / 4 });
+    expect(photoOf("Gilded Oval Mirror, $34.99")).toHaveStyle({ aspectRatio: 1 });
+    expect(photoOf("Pleated Midi Skirt, $64.50")).toHaveStyle({ aspectRatio: 3 / 4 });
+    expect(photoOf("Ribbed Knit Cardigan, $58.00")).toHaveStyle({ aspectRatio: 1 });
+    expect(photoOf("Woven Straw Tote, $39.00")).toHaveStyle({ aspectRatio: 3 / 4 });
+    expect(photoOf("Velvet Hair Bow, $42.99")).toHaveStyle({ aspectRatio: 1 });
+  });
+
+  test("the taller photo follows the PM's Image Shape", async () => {
+    await renderTile(<ProductSection01 {...fixtures.staggeredGrid} imageAspectRatio="4:5" />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: (4 / 5) * (3 / 4) });
+    expect(photoOf("Ribbed Knit Cardigan, $58.00")).toHaveStyle({ aspectRatio: 4 / 5 });
+  });
+});
+
+describe("ProductSection01's + on the photo (Quick Add)", () => {
+  test("a 32pt circle at the photo's bottom right, a + in it, named with its product; a tap passes the product to the screen", async () => {
+    const onQuickAdd = jest.fn();
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductSection01 {...fixtures.plusOnPhoto} onQuickAdd={onQuickAdd} onPressProduct={onPressProduct} />);
+    const plus = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
+    expect(plus).toHaveStyle({ position: "absolute", right: 8, bottom: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.text.light });
+    expect(screen.getAllByTestId("icon:add")[0]).toHaveProp("color", colors.onPrimary.light);
+    // The layer it sits on is the photo's size and place.
+    expect(plus.parent).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0, aspectRatio: 4 / 5 });
+    expect(insideAnotherControl(plus)).toBe(false);
+    expect(screen.queryByText("Add to Cart")).not.toBeOnTheScreen();
+    // No button at the foot: the cards keep their own height.
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).not.toHaveStyle({ flexGrow: 1 });
+    await user.press(plus);
+    expect(onQuickAdd).toHaveBeenCalledWith(products.wrapTop);
+    expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("greyed and disabled on a product that can't be bought", async () => {
+    const onQuickAdd = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductSection01 {...fixtures.plusOnPhoto} onQuickAdd={onQuickAdd} />);
+    const soldOut = screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" });
+    expect(soldOut).toBeDisabled();
+    expect(soldOut).toHaveStyle({ backgroundColor: colors.control.light });
+    await user.press(soldOut);
+    expect(onQuickAdd).not.toHaveBeenCalled();
+  });
+
+  test("a spinner in the circle while its product is being added", async () => {
+    await renderTile(<ProductSection01 {...fixtures.plusOnPhotoAdding} />);
+    const spinner = screen.getByRole("progressbar", { name: "Adding to cart" });
+    expect(spinner.parent).toHaveStyle({ width: 32, height: 32, backgroundColor: colors.primary.light });
+    expect(screen.queryByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).not.toBeOnTheScreen();
+  });
+
+  test("with the photo beside the words, on that photo", async () => {
+    await renderTile(<ProductSection01 {...fixtures.plusOnPhotoBesideWords} />);
+    const plus = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
+    expect(plus.parent).toHaveStyle({ top: 0, left: 0, width: 100, aspectRatio: 1 });
+    // No room kept under the words: the + is on the photo.
+    expect(screen.getByText("Sage Linen Wrap Top").parent).toHaveStyle({ paddingBottom: 8 });
+  });
+});
+
+describe("ProductSection01's View All under the cards", () => {
+  test("centred under the cards, not beside the heading", async () => {
+    const onPressViewAll = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductSection01 {...fixtures.viewAllUnderCards} title="Denim" showTitle onPressViewAll={onPressViewAll} />);
+    const viewAll = screen.getByRole("button", { name: "View All: Denim" });
+    expect(viewAll).toHaveStyle({ alignSelf: "center", marginTop: 12, borderWidth: 0 });
+    const [tileRoot] = drawnByTile();
+    expect(typeof tileRoot !== "string" && tileRoot.children.at(-1)).toBe(viewAll);
+    expect(screen.getByRole("header", { name: "Denim" })).toHaveStyle({ paddingHorizontal: 16, paddingBottom: 12 });
+    await user.press(viewAll);
+    expect(onPressViewAll).toHaveBeenCalledTimes(1);
+  });
+
+  test("still needs somewhere to go, and the PM can turn it off", async () => {
+    await renderTile(<ProductSection01 {...fixtures.viewAllUnderCards} onPressViewAll={undefined} />);
+    expect(screen.queryByText("View All")).not.toBeOnTheScreen();
+    await renderTile(<ProductSection01 {...fixtures.viewAllUnderCards} showViewAll={false} />);
+    expect(screen.queryByText("View All")).not.toBeOnTheScreen();
+  });
+});
+
+describe("ProductSection01's picture behind the cards", () => {
+  /** The picture: the one image with the campaign's address. */
+  const picture = () =>
+    screen.container.queryAll((element) => typeof element.type === "string" && element.props.source?.uri === "https://cdn.shopify.com/s/files/1/files/summer-campaign_1200x.jpg")[0];
+
+  test("the picture under the heading, the section's width, and the cards pulled up over its lower part", async () => {
+    await renderTile(<ProductSection01 {...fixtures.pictureBehindCards} />);
+    expect(picture()).toHaveStyle({ width: "100%", height: 300 });
+    expect(sidewaysLists()[0]?.parent).toHaveStyle({ marginTop: -110 });
+    expect(productCards()).toHaveLength(6);
+  });
+
+  test("280 high and 120 over by default; held to their ranges, never past the picture's top, and the defaults for words", async () => {
+    await renderTile(<ProductSection01 {...fixtures.row} backgroundImageUrl="https://cdn.shopify.com/s/files/1/files/summer-campaign_1200x.jpg" />);
+    expect(picture()).toHaveStyle({ height: 280 });
+    expect(sidewaysLists()[0]?.parent).toHaveStyle({ marginTop: -120 });
+    await renderTile(<ProductSection01 {...fixtures.newSlidersTooBig} />);
+    expect(picture()).toHaveStyle({ height: 480 });
+    expect(sidewaysLists()[0]?.parent).toHaveStyle({ marginTop: -240 });
+    await renderTile(<ProductSection01 {...fixtures.newSlidersTooSmall} />);
+    expect(picture()).toHaveStyle({ height: 120 });
+    // Nothing over the picture: the cards start under it, straight in the section, with no layer round them.
+    expect(sidewaysLists()[0]?.parent).toBe(drawnByTile()[0]);
+    await renderTile(<ProductSection01 {...fixtures.row} backgroundImageUrl="https://cdn.shopify.com/s/files/1/files/summer-campaign_1200x.jpg" backgroundImageHeight={160} cardsOverlap={200} />);
+    expect(sidewaysLists()[0]?.parent).toHaveStyle({ marginTop: -160 });
+  });
+
+  test("while the products load, the spinner sits under the picture, not over it", async () => {
+    await renderTile(<ProductSection01 {...fixtures.pictureWhileLoading} />);
+    expect(picture()).toBeOnTheScreen();
+    expect(screen.getByRole("progressbar", { name: "Loading products" }).parent).toHaveStyle({ paddingVertical: 24 });
+    expect(screen.getByRole("progressbar", { name: "Loading products" }).parent?.parent).not.toHaveStyle({ marginTop: -120 });
+  });
+
+  test("none by default", async () => {
+    await renderTile(<ProductSection01 {...fixtures.row} />);
+    expect(screen.container.queryAll((element) => typeof element.type === "string" && element.props.source?.uri?.includes("summer-campaign"))).toHaveLength(0);
+  });
+});
+
+describe("ProductSection01's favourite beside the name", () => {
+  test("in its circle at the right of the name, room kept for it, never inside the card's link; a tap passes the product", async () => {
+    const onToggleFavorite = jest.fn();
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductSection01 {...fixtures.heartBesideName} onToggleFavorite={onToggleFavorite} onPressProduct={onPressProduct} />);
+    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    expect(saved).toBeSelected();
+    expect(saved).toHaveStyle({ alignSelf: "flex-end", width: 34, height: 34, borderRadius: 17, marginTop: 0, marginRight: 8, backgroundColor: colors.surface.light });
+    expect(saved).not.toHaveStyle({ position: "absolute" });
+    // Pushed down by the photo's height: a padding of the photo's width over its 4:5 shape.
+    expect(saved.parent).toHaveStyle({ paddingTop: "125%" });
+    expect(saved.parent?.parent).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0 });
+    expect(screen.getByText("Sage Linen Wrap Top").parent).toHaveStyle({ paddingRight: 48 });
+    expect(insideAnotherControl(saved)).toBe(false);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", colors.text.light);
+    await user.press(saved);
+    expect(onToggleFavorite).toHaveBeenCalledWith(products.wrapTop);
+    expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("with the photo beside the words: at the words' top right; and with an arrow, at the arrow's right", async () => {
+    await renderTile(<ProductSection01 {...fixtures.heartBesideNameBesidePhoto} />);
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 0, right: 8 });
+    // From the top: the words aren't moved to the photo's middle.
+    expect(screen.getByText("Sage Linen Wrap Top").parent).not.toHaveStyle({ alignSelf: "center" });
+    await renderTile(<ProductSection01 {...fixtures.heartBesideNameWithArrow} />);
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0].parent).toHaveStyle({ paddingTop: "125%" });
+    expect(screen.getByText("Sage Linen Wrap Top").parent).not.toHaveStyle({ paddingRight: 48 });
+  });
+});
+
+describe("ProductSection01's heading on a pill", () => {
+  test("the heading's words on a rounded patch in the brand colour, beside View All", async () => {
+    await renderTile(<ProductSection01 {...fixtures.headingOnPill} />);
+    const heading = screen.getByRole("header", { name: "SALE" });
+    expect(heading).toHaveStyle({ color: colors.onPrimary.light });
+    expect(heading.parent).toHaveStyle({ alignSelf: "flex-start", borderRadius: 9999, paddingHorizontal: 14, backgroundColor: "#8D6E63" });
+    expect(heading.parent?.parent).toHaveStyle({ flexShrink: 1 });
+    expect(heading.parent?.parent?.parent).toContainElement(screen.getByRole("button", { name: "View All: SALE" }));
+  });
+
+  test("alone, in the heading's place; the brand colour by default, and the PM's words colour", async () => {
+    await renderTile(<ProductSection01 {...fixtures.headingOnPillAlone} />);
+    const heading = screen.getByRole("header", { name: "SALE" });
+    expect(heading.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(heading.parent?.parent).toHaveStyle({ paddingHorizontal: 16, paddingBottom: 12 });
+    await renderTile(<ProductSection01 {...fixtures.headingOnPillAlone} titleColor="#FFFDE7" />);
+    expect(screen.getByRole("header", { name: "SALE" })).toHaveStyle({ color: "#FFFDE7" });
+  });
+
+  test("off by default: the heading in ink, on nothing", async () => {
+    await renderTile(<ProductSection01 {...fixtures.ownHeading} />);
+    const heading = screen.getByRole("header", { name: "Summer Edit" });
+    expect(heading).toHaveStyle({ color: colors.text.light, paddingHorizontal: 16 });
+    expect(heading.parent).not.toHaveStyle({ borderRadius: 9999 });
+  });
+});
+
+describe("ProductSection01's new options on a bad publish", () => {
+  test("values off each list keep today's look: the row, square photos above the words, the price, no arrow, the favourite on the photo, View All at the heading", async () => {
+    await renderTile(<ProductSection01 {...fixtures.badLayoutOptions} />);
+    expect(sidewaysLists()).toHaveLength(1);
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: cardWidthAt(0.42) });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: "100%", aspectRatio: 1 });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).not.toHaveStyle({ borderRadius: 9999 });
+    expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).not.toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByText("$34.99")).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:arrow-forward")).not.toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6 });
+    const header = screen.getByRole("header", { name: "Featured Products" });
+    expect(header).toHaveStyle({ color: colors.text.light });
+    expect(header.parent).toContainElement(screen.getByRole("button", { name: "View All: Featured Products" }));
+    // An address that isn't words: no picture, and the cards where they always are.
+    expect(sidewaysLists()[0]?.parent).not.toHaveStyle({ marginTop: -120 });
+  });
+});

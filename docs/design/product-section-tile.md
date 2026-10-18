@@ -5,6 +5,34 @@
 - View All is on by default (the only way to the rest of the collection), shown when the screen passes `onPressViewAll`;
 - a filled Add to Cart sits inside the card's spacing (`cardSpacing`), in line with the photo; with no card spacing it looks as `ProductRecommendations01`'s.
 
+## Options added 2026-10-18 (the old catalog's product tiles)
+
+Decided 2026-10-18 (Head of Engineering): the old tile catalog's 39 product tiles collapse into 6 base
+tiles, and a new layout is an option on an existing tile. These options let `ProductSection01` draw the
+old product carousels, grids and lists. Each is off by default: a section that sets none draws exactly as
+before (its tests pass unchanged). The old tiles are named as in the old catalog.
+
+| Option | Fields | Old tiles it draws | How |
+|---|---|---|---|
+| A list | `layout: "list"` | Product List 01 | One card per line, the section's width, `gap` between the lines; plain rows (at most 12) inside the page's scroll. |
+| Photo beside the words | `photoPlacement: "beside"`, `besidePhotoWidth` (48–160, default 80) | Horizontal Thin Product Carousel, Product List 01, Sideways Product Carousel, Smart Carousel (Thin) 01 | The link is a row: the photo at the left, the words in the rest, level with the photo's middle. Add to Cart (outlined or filled) sits under the price at the card's foot, room kept for it under the words. Works in every layout. |
+| An arrow | `showArrow`, `arrowIcon` (default `arrow-forward`) | Product List 01 | At the right of the name and price, inside the card's link: the whole card is the tap. |
+| No price | `showPrice` (default on) | Featured Products Carousel 01, Product List 01 | The name alone. The card's screen-reader name keeps the price. |
+| Round photos | `photoShape`: `circle` (a square photo, round) or `oval` (the Image Shape with round ends: a portrait shape is an upright oval) | Featured Products Carousel 01, Smart Product Carousel 05 | Corners of 9999, which every platform cuts down to half the shorter side. |
+| A staggered grid | `layout: "staggered"` | Product Grid 02 | Two columns, the products taking turns; each column's photos are by turns the Image Shape and a third taller (left starts taller, right starts at the shape), so the cards never line up across. `columns` isn't used. |
+| A + on the photo | `quickAddButton: "plusOnPhoto"` | Product Grid 02, Smart Product Carousel 04 | A 32pt circle (a 44pt target) at the photo's bottom right, the + in `quickAddTextColor` on `quickAddColor`; greyed and disabled on a product that can't be bought; a spinner while adding. It sits on a layer the photo's size beside the card's link, never inside it (rule 9). |
+| View All under the cards | `viewAllPlacement: "underCards"` | Product Grid 01 - CS | Centred under the cards, the same button. |
+| A picture behind the cards | `backgroundImageUrl`, `backgroundImageHeight` (120–480, default 280), `cardsOverlap` (0–240, default 120) | Product Carousel With Banner 02 | The picture under the heading, the section's width; the cards drawn after it with a negative top margin, never past its top. While loading or failed, the spinner or the error sits under the picture. The prop isn't named `imageUrl`: the dashboard fills an empty `imageUrl` field on a drop. |
+| The favourite beside the name | `favoritePlacement: "besideName"` | Smart Product Carousel 06 | The same 34pt circle at the right of the name, room kept for it. With the photo above, it sits on a layer from the photo's top, pushed down by a padding of the photo's width over its shape (a percentage padding is of the width), so it starts where the name does without measuring; taps elsewhere on the layer reach the link. |
+| The heading on a pill | `titleOnPill`, `titlePillColor` (default `colors.primary`; the words then default to `colors.onPrimary`) | Smart Product Carousel 06 (its SALE) | The heading's words on a fully rounded patch as wide as they are. |
+
+**Not built:**
+- **Collection tabs** (Multi-collection Product Carousel, Product Carousel 02 - CS, Smart Product Carousel 02,
+  Switchable Product Carousel, Switchable Product Grid): pills of collections above the cards, a tap showing that
+  collection's products. Waiting on a decision (Open questions, 4).
+- **Star ratings** (Smart Product Carousel with ratings): need a reviews integration.
+- Recently Viewed Items and Repeat Orders are tiles of their own.
+
 ## The problem
 
 The Tile Store has no product tile that works on any page. The two it showed were page tiles, hidden on
@@ -118,3 +146,12 @@ change to the SDK, the dashboard or the backend.
 2. The name: `ProductSection01`, or another?
 3. A heading inside the tile (as the collection tiles have), or none, with `ListHeader01` above it
    (hidden in the Store today)?
+4. **Collection tabs (2026-10-18, open).** The PM would pick the tabs' collections with a
+   `shopifyCollectionList` field, and the wiring would keep the chosen tab in `useState` and read its
+   products with `useCollectionProducts`. But the dashboard fills every empty `shopifyCollectionList`
+   field on a drop with up to 8 of the store's collections, before it fills `collectionHandle`
+   (tile-web-v2-shopify `starterValues`). So every dropped section would start with 8 tabs, or, behind an
+   off switch, a hidden list that takes the store's first 8 collections; a store with 8 or fewer then
+   leaves `collectionHandle` empty and the dropped section draws nothing. Which: tabs behind an off
+   switch, accepting that; the dashboard leaving a list behind an off switch empty on a drop; or tabs on
+   whenever the list has collections?
