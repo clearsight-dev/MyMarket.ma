@@ -42,6 +42,8 @@ describe("useCommonButtons", () => {
     expect(result.current.productPageBottomBar).toEqual({ addToCartLabel: "Add to Bag", waitlistLabel: "Notify Me When Back", cartIcon: "bag-handle-outline" });
     expect(result.current.productPageControls).toEqual({ cartIcon: "bag-handle-outline", ...favorites });
     expect(result.current.waitlistCards).toEqual({ addToCartLabel: "Add to Bag", ...favorites });
+    // RepeatOrders01's cards have no Add to Cart and no favourite: the buttons reach none of them.
+    expect(result.current.buyAgainCards).toEqual({});
     expect(result.current.favoriteStars).toEqual(favorites);
     expect(result.current.showProductCards).toEqual(favorites);
     expect(result.current.headers).toEqual({ cartIcon: "bag-handle-outline" });
@@ -89,6 +91,7 @@ describe("useLLGroup's app settings", () => {
       expect(result.current.productCards).toEqual(photos);
       expect(result.current.productRecommendations).toEqual(photos);
       expect(result.current.waitlistCards).toEqual(photos);
+      expect(result.current.buyAgainCards).toEqual(photos);
       expect(result.current.showProductCards).toEqual({ imageFit: "contain" });
       // Not product cards: the variant page's title and the headers.
       expect(result.current.favoriteStars).toEqual({});

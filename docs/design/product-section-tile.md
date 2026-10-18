@@ -29,7 +29,7 @@ before (its tests pass unchanged). The old tiles are named as in the old catalog
 
 **Not built:**
 - **Star ratings** (Smart Product Carousel with ratings): need a reviews integration.
-- Recently Viewed Items and Repeat Orders are tiles of their own: `RecentlyViewed01` (ARCHITECTURE §6.7) and Repeat Orders.
+- Recently Viewed Items and Repeat Orders are tiles of their own: `RecentlyViewed01` and `RepeatOrders01` (ARCHITECTURE §6.7).
 
 ## The problem
 

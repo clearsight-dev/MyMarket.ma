@@ -1,0 +1,61 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "RepeatOrders01"
+      ],
+      "types": [
+        "RepeatOrders01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE"
+      ]
+    },
+    {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "usePastOrderProducts"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<RepeatOrders01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.buyAgainCards);",
+    "const $pastOrders = usePastOrderProducts({\n    limit: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });"
+  ],
+  "node": "<RepeatOrders01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$pastOrders.products}\n  loading={$pastOrders.loading}\n  onOpenProduct={(product) => openProductPage(nav, product.handle)}\n/>"
+}

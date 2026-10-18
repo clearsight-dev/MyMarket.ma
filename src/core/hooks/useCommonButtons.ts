@@ -86,6 +86,8 @@ export function useCommonButtons() {
       productPageControls: setOnly({ cartIcon, ...favorites }),
       /** WaitlistGrid01's cards. */
       waitlistCards: setOnly({ addToCartLabel, ...favorites, ...photos }),
+      /** RepeatOrders01's cards: Buy Again opens the product (no Add to Cart, no favourite), so the photo's shape and fit only. */
+      buyAgainCards: setOnly({ ...photos }),
       /** ReplayNowCard01 and LiveProductCard01: a star and no Add to Cart (each card is Buy), and the photo's fit (its square is fixed). */
       showProductCards: setOnly({ ...favorites, imageFit }),
       /** A favourite star with no Add to Cart beside it: the variant page's ProductTitle01. */
