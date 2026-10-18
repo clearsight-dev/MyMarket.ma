@@ -79,6 +79,7 @@ describe("one blog article, on sdk-shopify's useArticle", () => {
     expect(screen.getByText("October 1, 2026 · Mia Lane")).toBeOnTheScreen();
     expect(screen.getByText("soft knits")).toBeOnTheScreen();
     expect(screen.queryByText("Loading the article…")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("progressbar")).not.toBeOnTheScreen();
     expect(screen.queryByText("This article isn't here")).not.toBeOnTheScreen();
   });
 
@@ -94,9 +95,11 @@ describe("one blog article, on sdk-shopify's useArticle", () => {
     expect(mockNav.navigate).toHaveBeenCalledWith("Cart");
   });
 
-  test("while it loads: the message, and none of the article's tiles", async () => {
+  test("while it loads: a spinner over the message, and none of the article's tiles", async () => {
     mockPage = pageWith({ loading: true });
     await renderTile(<Article />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:newspaper-outline")).not.toBeOnTheScreen();
     expect(screen.getByText("Loading the article…")).toBeOnTheScreen();
     expect(screen.queryByText("This article isn't here")).not.toBeOnTheScreen();
     expect(screen.queryByText(/ · /)).not.toBeOnTheScreen();

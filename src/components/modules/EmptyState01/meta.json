@@ -1,6 +1,6 @@
 {
   "name": "EmptyState01",
-  "description": "What a list or page shows when it has nothing: an icon or a picture, a title, a message and an optional button.",
+  "description": "What a list or page shows when it has nothing, or while it loads: an icon, a picture or a spinner, a title, a message and an optional button.",
   "categories": [
     "others"
   ],
@@ -136,6 +136,57 @@
           "min": 40,
           "max": 400,
           "help": "40–400"
+        }
+      ]
+    },
+    "spinner": {
+      "label": "Loading Spinner",
+      "settings": [
+        {
+          "prop": "showSpinner",
+          "label": "Show Loading Spinner",
+          "type": "boolean",
+          "help": "For a state shown while something loads.",
+          "default": false
+        },
+        {
+          "prop": "spinnerPlacement",
+          "label": "Spinner Place",
+          "type": "enum",
+          "options": [
+            {
+              "value": "replacesIcon",
+              "label": "In place of the icon or picture"
+            },
+            {
+              "value": "aboveIcon",
+              "label": "Above the icon or picture"
+            }
+          ],
+          "default": "replacesIcon",
+          "showWhen": {
+            "showSpinner": true
+          }
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "showWhen": {
+            "showSpinner": true
+          },
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "spinnerColor",
+          "label": "Loading Spinner Color",
+          "type": "color",
+          "showWhen": {
+            "showSpinner": true
+          }
         }
       ]
     },

@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
-import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import EmptyState01 from "./index";
 
@@ -140,5 +141,54 @@ describe("EmptyState01, a bad publish of the picture", () => {
     expect(pictures()[0]).toHaveStyle({ width: 100, height: 120 });
     await renderTile(<EmptyState01 {...fixtures.pictureSizeOutOfRange} />);
     expect(pictures()[0]).toHaveStyle({ width: 320, height: 40 });
+  });
+});
+
+describe("EmptyState01, a loading spinner (2026-10-19)", () => {
+  const { colors } = THEME;
+
+  test("in place of the icon and its circle: a large spinner in the theme's primary colour, named for screen readers, over the message", async () => {
+    await renderTile(<EmptyState01 {...fixtures.loadingSpinner} />);
+    const spinner = screen.getByRole("progressbar", { name: "Loading the article" });
+    expect(spinner).toHaveProp("size", "large");
+    expect(spinner).toHaveProp("color", colors.primary.light);
+    expect(screen.queryByTestId("icon:cube-outline")).not.toBeOnTheScreen();
+    expect(pictures()).toHaveLength(0);
+    expect(screen.getByText("Loading the article…")).toBeOnTheScreen();
+    // First in the block, the message under it.
+    expect((drawnByTile()[0] as HostElement).children[0]).toBe(spinner);
+  });
+
+  test("above the picture, in the PM's colour, the picture and words kept", async () => {
+    await renderTile(<EmptyState01 {...fixtures.spinnerAbovePicture} />);
+    const block = drawnByTile()[0] as HostElement;
+    const spinner = screen.getByRole("progressbar", { name: "Loading" });
+    expect(spinner).toHaveProp("color", colors.text.light);
+    expect(spinner).toHaveStyle({ marginBottom: 16 });
+    expect(block.children[0]).toBe(spinner);
+    expect(block.children[1]).toBe(pictures()[0]);
+    expect(screen.getByRole("header", { name: "Getting your cart ready" })).toBeOnTheScreen();
+  });
+
+  test("above the icon in its circle", async () => {
+    await renderTile(<EmptyState01 {...fixtures.spinnerAboveIcon} />);
+    expect(spinners()).toHaveLength(1);
+    expect(circleAround("receipt-outline")).toHaveStyle({ width: 134, height: 134 });
+  });
+
+  test("off by default and on a bad switch: no spinner, the icon as before, whatever its other fields say", async () => {
+    await renderTile(<EmptyState01 {...fixtures.favoritesEmpty} />);
+    expect(spinners()).toHaveLength(0);
+    await renderTile(<EmptyState01 {...fixtures.spinnerFieldsWhileOff} />);
+    expect(spinners()).toHaveLength(0);
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+    await renderTile(<EmptyState01 {...fixtures.badSpinnerSwitch} />);
+    expect(spinners()).toHaveLength(0);
+  });
+
+  test("a place off the list is in place of the icon, and a blank label is the default", async () => {
+    await renderTile(<EmptyState01 {...fixtures.badSpinnerPlacement} />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).not.toHaveStyle({ marginBottom: 16 });
+    expect(screen.queryByTestId("icon:cube-outline")).not.toBeOnTheScreen();
   });
 });

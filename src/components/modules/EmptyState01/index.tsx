@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -41,6 +41,20 @@ export interface EmptyState01Props {
   imageWidth?: TNumber;
   /** The picture's height, 40–400 (default 120). */
   imageHeight?: TNumber;
+  /**
+   * A loading spinner, for a state the screen shows while something loads (the screen decides when, with
+   * `visible`). Default: off.
+   */
+  showSpinner?: TBoolean;
+  /**
+   * `replacesIcon` (the default): the spinner in place of the icon and its circle, or of the picture.
+   * `aboveIcon`: the spinner above them. Anything else: the default.
+   */
+  spinnerPlacement?: TEnum<"replacesIcon" | "aboveIcon">;
+  /** Default: "colors.primary". */
+  spinnerColor?: TColor;
+  /** The spinner's name for screen readers. Empty keeps the default, "Loading". */
+  loadingLabel?: TText;
   titleColor?: TColor;
   titleTypography?: TTypography;
   messageColor?: TColor;
@@ -53,7 +67,7 @@ export interface EmptyState01Props {
   spacing?: TSpacing;
 }
 
-const DEFAULTS = { icon: "cube-outline", title: "", message: "" };
+const DEFAULTS = { icon: "cube-outline", title: "", message: "", loadingLabel: "Loading" };
 
 const SPACING: TSpacing = { paddingRight: 24, paddingLeft: 24 };
 const SPACING_TOP: TSpacing = { paddingTop: 64, paddingRight: 24, paddingBottom: 24, paddingLeft: 24 };
@@ -92,7 +106,8 @@ function drawableAddress(image: unknown): string | null {
 /**
  * An icon in a tinted circle (or a picture in its place), a title, a message and an optional button: a
  * list or page with nothing to show. With no words at all it still draws its icon (decided 2026-10-04,
- * Head of Engineering).
+ * Head of Engineering). For a state shown while something loads, a spinner above the icon or picture, or
+ * in its place (`showSpinner`).
  */
 export default function EmptyState01({
   visible = true,
@@ -110,6 +125,10 @@ export default function EmptyState01({
   image,
   imageWidth,
   imageHeight,
+  showSpinner = false,
+  spinnerPlacement = "replacesIcon",
+  spinnerColor = "colors.primary",
+  loadingLabel = DEFAULTS.loadingLabel,
   titleColor = "colors.text",
   titleTypography,
   messageColor = "colors.muted",
@@ -129,9 +148,25 @@ export default function EmptyState01({
       ? text("display", { size: 30, weight: "400", lineHeight: 36 }, titleTypography)
       : text("heading", { size: 17.5, weight: "700" }, titleTypography);
 
+  // Only a PM's "on" draws the spinner (a bad publish keeps the state still), and only "above" keeps the
+  // icon or picture with it.
+  const spinnerShown = showSpinner === true;
+  const spinnerAbove = spinnerShown && spinnerPlacement === "aboveIcon";
+  const spinner = spinnerShown ? (
+    <ActivityIndicator
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={typeof loadingLabel === "string" && loadingLabel.trim() ? loadingLabel : DEFAULTS.loadingLabel}
+      size="large"
+      color={getThemeValue(spinnerColor)}
+      style={spinnerAbove ? styles.spinnerAbove : null}
+    />
+  ) : null;
+
   return (
     <View style={[fill ? styles.fill : null, styles.block, spacingStyle(spacing, fill ? SPACING : SPACING_TOP)]}>
-      {pictureAddress ? (
+      {spinner}
+      {spinnerShown && !spinnerAbove ? null : pictureAddress ? (
         // Decoration, as the icon is: the title and message say what the state is.
         <Image
           source={{ uri: pictureAddress }}
@@ -175,6 +210,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: "center" },
   block: { alignItems: "center" },
   circle: { alignItems: "center", justifyContent: "center" },
+  spinnerAbove: { marginBottom: 16 },
   title: { marginTop: 24, textAlign: "center" },
   message: { marginTop: 10, textAlign: "center" },
   button: { marginTop: 28, width: "100%", maxWidth: 340, height: 46, alignItems: "center", justifyContent: "center" },

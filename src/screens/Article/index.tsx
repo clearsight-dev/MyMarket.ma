@@ -31,13 +31,10 @@ const TITLE: Partial<TextBlock01Props> = {
   spacing: { paddingTop: 20, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 },
 };
 const BODY: Partial<ProductDescription01Props> = { blockGap: 14, bodyTypography: { fontSize: 15, lineHeight: 24 } };
+// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
 const LOADING: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "",
   message: "Loading the article…",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
 };
 const NOT_FOUND: EmptyState01Props = {
   icon: "newspaper-outline",
@@ -69,7 +66,7 @@ type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: 
  *
  * sdk-shopify's `useArticle` (0.17): the words parsed into paragraphs exactly as a product's
  * description. An article opened from a blog section draws in the first frame, as the section read it
- * at the same image size (`BLOG_IMAGE`); from a link, a message while it loads. A link to an article
+ * at the same image size (`BLOG_IMAGE`); from a link, a spinner and a message while it loads. A link to an article
  * the store doesn't have says so, with Go Back; a failed read says so, with Retry. Back returns to
  * where the shopper came from, or Home from a link.
  */
@@ -109,7 +106,7 @@ export default function Article() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        <EmptyState01 llPath="article.tile5" {...loading} visible={page.loading && !missing} />
+        <EmptyState01 llPath="article.tile5" {...loading} showSpinner visible={page.loading && !missing} />
         <EmptyState01 llPath="article.tile6" {...notFound} visible={missing} onAction={goBack} />
         <EmptyState01 llPath="article.tile7" {...failed} visible={page.error && !shown && !missing} onAction={page.refresh} />
         <ImageBanner01

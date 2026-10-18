@@ -209,7 +209,10 @@ const INSTANCES = [
   ["article.tile2", "ImageBanner01", ["Article"], { omitFields: ["imageUrl", "accessibilityLabel", "collectionHandle", "linkUrl", "productHandle"] }],
   ["article.tile3", "TextBlock01", ["Article"], { omitFields: ["heading", "subheading", "body"] }],
   ["article.tile4", "ProductDescription01", ["Article"]],
-  ["article.tile5", "EmptyState01", ["Article"]],
+  // The loading message (2026-10-19): the screen turns its spinner on, in the icon's place, so the icon's
+  // fields change nothing, and the spinner's switch is the screen's (its look's showWhen names the switch,
+  // so they go with it: publish the switch to give the PM its look, §6.7).
+  ["article.tile5", "EmptyState01", ["Article"], { omit: ["icon", "spinner"] }],
   ["article.tile6", "EmptyState01", ["Article"]],
   ["article.tile7", "EmptyState01", ["Article"]],
   // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.

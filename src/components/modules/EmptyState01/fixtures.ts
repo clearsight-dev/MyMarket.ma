@@ -47,6 +47,30 @@ export const fixtures = {
   },
   pictureAtDefaultSize: { image: picture, title: "Your wishlist is empty!" },
 
+  // While something loads (2026-10-19): a spinner in place of the icon, over a message (the Article
+  // page's loading state).
+  loadingSpinner: {
+    showSpinner: true,
+    message: "Loading the article…",
+    loadingLabel: "Loading the article",
+  },
+  // A spinner above the picture, the PM's colour.
+  spinnerAbovePicture: {
+    showSpinner: true,
+    spinnerPlacement: "aboveIcon",
+    spinnerColor: "colors.text",
+    image: picture,
+    title: "Getting your cart ready",
+    message: "This only takes a moment.",
+  },
+  // A spinner above the icon in its circle.
+  spinnerAboveIcon: { showSpinner: true, spinnerPlacement: "aboveIcon", icon: "receipt-outline", title: "Loading your orders" },
+  // The spinner's fields set while it's off: none of them is drawn.
+  spinnerFieldsWhileOff: { spinnerPlacement: "aboveIcon", spinnerColor: "#FF0000", title: "Nothing here yet." },
+  // What a bad publish could send to the spinner: words for the switch, a place off the list, a blank label.
+  badSpinnerSwitch: { showSpinner: "yes" as unknown as boolean, title: "Nothing here yet." },
+  badSpinnerPlacement: { showSpinner: true, spinnerPlacement: "below" as "aboveIcon", loadingLabel: "   ", title: "Loading" },
+
   // What a bad publish could send: words and out-of-range numbers in the numeric and list fields.
   badLiveLayerValues: {
     title: "There's nothing in your favorites.",

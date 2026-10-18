@@ -14115,6 +14115,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "search.tile2.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile2.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "search.tile2.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "search.tile2.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "search.tile2.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "search.tile2.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "search.tile2.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile2.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "search.tile2.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "search.tile2.button.style",
     "label": "Button",
@@ -15715,6 +15784,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "search.tile5.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile5.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "search.tile5.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "search.tile5.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "search.tile5.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "search.tile5.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "search.tile5.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Search"
+    ],
+    "fields": [
+      {
+        "id": "search.tile5.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "search.tile5.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -20326,6 +20464,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "cartItems.tile1.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile1.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile1.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "cartItems.tile1.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile1.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "cartItems.tile1.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "cartItems.tile1.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "CartItems"
+    ],
+    "fields": [
+      {
+        "id": "cartItems.tile1.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "cartItems.tile1.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "cartItems.tile1.button.style",
     "label": "Button",
@@ -21896,6 +22103,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile1.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile1.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile1.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "itemsYouWon.tile1.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile1.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "itemsYouWon.tile1.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile1.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile1.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "itemsYouWon.tile1.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "itemsYouWon.tile1.button.style",
     "label": "Button",
@@ -22101,6 +22377,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "itemsYouWon.tile2.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile2.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile2.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "itemsYouWon.tile2.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile2.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "itemsYouWon.tile2.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "itemsYouWon.tile2.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "ItemsYouWon"
+    ],
+    "fields": [
+      {
+        "id": "itemsYouWon.tile2.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "itemsYouWon.tile2.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -23881,6 +24226,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "orderHistory.tile2.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "OrderHistory"
+    ],
+    "fields": [
+      {
+        "id": "orderHistory.tile2.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile2.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "orderHistory.tile2.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile2.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "orderHistory.tile2.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "orderHistory.tile2.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "OrderHistory"
+    ],
+    "fields": [
+      {
+        "id": "orderHistory.tile2.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "orderHistory.tile2.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "orderHistory.tile2.button.style",
     "label": "Button",
@@ -24086,6 +24500,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "orderHistory.tile3.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "OrderHistory"
+    ],
+    "fields": [
+      {
+        "id": "orderHistory.tile3.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile3.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "orderHistory.tile3.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "orderHistory.tile3.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "orderHistory.tile3.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "orderHistory.tile3.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "OrderHistory"
+    ],
+    "fields": [
+      {
+        "id": "orderHistory.tile3.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "orderHistory.tile3.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -25994,6 +26477,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "storeCredit.tile2.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "StoreCredit"
+    ],
+    "fields": [
+      {
+        "id": "storeCredit.tile2.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile2.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "storeCredit.tile2.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile2.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "storeCredit.tile2.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "storeCredit.tile2.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "StoreCredit"
+    ],
+    "fields": [
+      {
+        "id": "storeCredit.tile2.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "storeCredit.tile2.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "storeCredit.tile2.button.style",
     "label": "Button",
@@ -26976,6 +27528,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "notificationHistory.tile2.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile2.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile2.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "notificationHistory.tile2.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile2.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "notificationHistory.tile2.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "notificationHistory.tile2.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "NotificationHistory"
+    ],
+    "fields": [
+      {
+        "id": "notificationHistory.tile2.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "notificationHistory.tile2.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -28687,6 +29308,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "favorites.tile4.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Favorites"
+    ],
+    "fields": [
+      {
+        "id": "favorites.tile4.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile4.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "favorites.tile4.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile4.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "favorites.tile4.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "favorites.tile4.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Favorites"
+    ],
+    "fields": [
+      {
+        "id": "favorites.tile4.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "favorites.tile4.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "favorites.tile4.button.style",
     "label": "Button",
@@ -29763,6 +30453,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "waitlist.tile4.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile4.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile4.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "waitlist.tile4.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile4.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "waitlist.tile4.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "waitlist.tile4.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile4.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "waitlist.tile4.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -33956,6 +34715,75 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "liveHub.tile6.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile6.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile6.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "liveHub.tile6.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile6.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "liveHub.tile6.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "liveHub.tile6.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile6.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "liveHub.tile6.showSpinner": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "liveHub.tile6.button.style",
     "label": "Button",
@@ -34161,6 +34989,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "liveHub.tile7.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile7.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile7.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "liveHub.tile7.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile7.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "liveHub.tile7.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "liveHub.tile7.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile7.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "liveHub.tile7.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -35394,6 +36291,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "replay.tile7.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Replay"
+    ],
+    "fields": [
+      {
+        "id": "replay.tile7.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "replay.tile7.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "replay.tile7.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "replay.tile7.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "replay.tile7.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "replay.tile7.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Replay"
+    ],
+    "fields": [
+      {
+        "id": "replay.tile7.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "replay.tile7.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -37199,79 +38165,6 @@
   {
     "type": "tile",
     "category": "style",
-    "id": "article.tile5.icon.style",
-    "label": "Icon or Picture",
-    "screens": [
-      "Article"
-    ],
-    "fields": [
-      {
-        "id": "article.tile5.icon",
-        "label": "Icon",
-        "type": "icon",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.image",
-        "label": "Picture (in place of the icon and circle)",
-        "type": "url",
-        "maxLength": 500,
-        "help": "An https:// picture address. Empty: the icon in its circle.",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.iconColor",
-        "label": "Icon Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.circleColor",
-        "label": "Circle Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.circleSize",
-        "label": "Circle Size",
-        "type": "slider",
-        "min": 80,
-        "max": 200,
-        "help": "80–200",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.iconSize",
-        "label": "Icon Size",
-        "type": "slider",
-        "min": 24,
-        "max": 96,
-        "help": "24–96",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.imageWidth",
-        "label": "Picture Width",
-        "type": "slider",
-        "min": 40,
-        "max": 320,
-        "help": "40–320",
-        "advanced": false
-      },
-      {
-        "id": "article.tile5.imageHeight",
-        "label": "Picture Height",
-        "type": "slider",
-        "min": 40,
-        "max": 400,
-        "help": "40–400",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
     "id": "article.tile5.button.style",
     "label": "Button",
     "screens": [
@@ -37476,6 +38369,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile6.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "article.tile6.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "article.tile6.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile6.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile6.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -37687,6 +38649,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile7.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "article.tile7.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "article.tile7.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile7.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile7.showSpinner": true
+        },
         "advanced": false
       }
     ]
@@ -42681,6 +43712,75 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile7.spinner.settings",
+    "label": "Loading Spinner",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile7.showSpinner",
+        "label": "Show Loading Spinner",
+        "type": "boolean",
+        "help": "For a state shown while something loads.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile7.spinnerPlacement",
+        "label": "Spinner Place",
+        "type": "enum",
+        "options": [
+          {
+            "value": "replacesIcon",
+            "label": "In place of the icon or picture"
+          },
+          {
+            "value": "aboveIcon",
+            "label": "Above the icon or picture"
+          }
+        ],
+        "default": "replacesIcon",
+        "showWhen": {
+          "variantSelector.tile7.showSpinner": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile7.loadingLabel",
+        "label": "Loading Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true,
+        "showWhen": {
+          "variantSelector.tile7.showSpinner": true
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile7.spinner.style",
+    "label": "Loading Spinner",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile7.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "variantSelector.tile7.showSpinner": true
+        },
         "advanced": false
       }
     ]
