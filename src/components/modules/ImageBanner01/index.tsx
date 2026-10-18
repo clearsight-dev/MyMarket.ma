@@ -13,7 +13,7 @@ import type {
   TUrl,
 } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -55,9 +55,10 @@ export interface ImageBanner01Props {
    * `picture` (the default): the picture alone. `wordsOver`: the heading, line and button over the
    * picture, which is one link. `wordsBeside`: the picture beside a column with them, where only the
    * button is a link. `wordsAbove`: them above the picture, centred, the whole banner one link (a sale's
-   * card, with a card border).
+   * card, with a card border). `wordsBelow`: them under the picture, centred, the whole banner one link;
+   * on a colour of their own (`wordsBackgroundColor`), or in a card over the picture's foot (`wordsOverlap`).
    */
-  layout?: TEnum<"picture" | "wordsOver" | "wordsBeside" | "wordsAbove">;
+  layout?: TEnum<"picture" | "wordsOver" | "wordsBeside" | "wordsAbove" | "wordsBelow">;
   /** Which side the picture takes in `wordsBeside`: `left` (default) or `right`. */
   picturePosition?: TEnum<"left" | "right">;
   /** Empty hides each. */
@@ -68,16 +69,24 @@ export interface ImageBanner01Props {
   wordsPosition?: TEnum<"top" | "bottom">;
   /** How far the words sit from that edge, 0–300 (default 24). */
   wordsOffset?: TNumber;
-  /** Default: centred over or above the picture, left beside it. */
+  /** Default: centred over, above or under the picture; left beside it, or with the button beside the words. */
   wordsAlign?: TEnum<"left" | "center">;
   /**
    * Round the words. Default: 16 at the sides over the picture; 16 on the inner side beside it; 16
-   * under them above it, between them and the picture.
+   * under them above it, between them and the picture; 16 above them under it, or, on a colour or in a
+   * card, 12 above and below and 16 at the sides (and the card 16 in from the picture's sides).
    */
   wordsSpacing?: TSpacing;
+  /**
+   * Under the picture (`wordsBelow`): how far the words rise over its foot as a card, 0–160 (default 0:
+   * under it). The card is the words' colour, else the page's.
+   */
+  wordsOverlap?: TNumber;
+  /** Behind the words under the picture (`wordsBelow`), joined to its foot. Default: none. */
+  wordsBackgroundColor?: TColor;
   /** Between the heading and the line, 0–24 (default 4). */
   wordsGap?: TNumber;
-  /** Above the button, 0–40 (default 10). */
+  /** Before the button: above it, or at its left beside the words; 0–40 (default 10). */
   buttonGap?: TNumber;
   /** The heading's lines: "0" (default) for no limit, else 1–3. */
   headingLines?: TEnum<"0" | "1" | "2" | "3">;
@@ -98,6 +107,11 @@ export interface ImageBanner01Props {
   buttonCornerRadius?: TNumber;
   /** `fit` (default) its words, or the `full` width of the words. */
   buttonWidth?: TEnum<"fit" | "full">;
+  /**
+   * The button `below` the words (default), or `beside` them at their right. Over, above or under the
+   * picture; beside the picture it stays under the words.
+   */
+  buttonPosition?: TEnum<"below" | "beside">;
   buttonTypography?: TTypography;
   /** A dark fade over the picture: `none` (default), from `scrimStart` down to the `bottom`, or the `full` height. */
   scrim?: TEnum<"none" | "bottom" | "full">;
@@ -105,8 +119,19 @@ export interface ImageBanner01Props {
   scrimOpacity?: TNumber;
   /** Where a `bottom` fade starts, as a share of the height, 0–0.9 (default 0.5). */
   scrimStart?: TNumber;
-  /** The banner's ground beside the picture (`wordsBeside`), and behind the words and picture above it (`wordsAbove`). Default: none. */
+  /** The banner's ground beside the picture (`wordsBeside`), and behind the words and picture above or under it. Default: none. */
   backgroundColor?: TColor;
+  /**
+   * A small logo on a tag in a corner of the picture: an https:// address or a picture inside the app's
+   * code. Empty (the default), or anything else: none. It draws once its shape is known.
+   */
+  logoUrl?: TImage;
+  /** Which corner of the picture: `topLeft` (default), `topRight`, `bottomLeft` or `bottomRight`. */
+  logoPosition?: TEnum<"topLeft" | "topRight" | "bottomLeft" | "bottomRight">;
+  /** How wide the logo draws, 40–200 (default 80). Its height follows from its shape. */
+  logoWidth?: TNumber;
+  /** The tag behind the logo. Default: "colors.background". */
+  logoBackgroundColor?: TColor;
 
   /** A tap, with the banner's collection: the screen opens it. Only when there is a collection. */
   onPress?: (collectionHandle: string) => void;
@@ -117,6 +142,10 @@ export interface ImageBanner01Props {
 }
 
 const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 480 / 697 };
+
+/** The logo tag's logo: how wide it draws, and the shapes it is held to. */
+const LOGO_WIDTH = { min: 40, max: 200, default: 80 };
+const LOGO_SHAPE = { min: 0.25, max: 10 };
 
 const SPACING: TSpacing = {};
 
@@ -156,11 +185,36 @@ function drawableAddress(imageUrl: unknown): string | null {
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /**
+ * The logo's width over its height, measured from the picture: nothing until it is known, so the logo
+ * never draws at a wrong size and then jumps.
+ */
+function useLogoShape(address: string | null): number | null {
+  const [measuredShape, setMeasuredShape] = useState<{ address: string; shape: number } | null>(null);
+  useEffect(() => {
+    if (!address) return;
+    let stillMounted = true;
+    Image.getSize(
+      address,
+      (pictureWidth, pictureHeight) => {
+        if (stillMounted && pictureWidth > 0 && pictureHeight > 0) setMeasuredShape({ address, shape: pictureWidth / pictureHeight });
+      },
+      () => undefined,
+    );
+    return () => {
+      stillMounted = false;
+    };
+  }, [address]);
+  if (!address || measuredShape?.address !== address) return null;
+  return Math.min(LOGO_SHAPE.max, Math.max(LOGO_SHAPE.min, measuredShape.shape));
+}
+
+/**
  * One picture across the screen at its own shape, so nothing below it jumps when it loads, alone or
- * with words: over the picture or above it (the whole banner one link), or beside it (the button the
- * link). A tap reports the banner's page (`linkUrl`), else its product (`productHandle`), else its
+ * with words: over the picture, above or under it (the whole banner one link), or beside it (the button
+ * the link). A tap reports the banner's page (`linkUrl`), else its product (`productHandle`), else its
  * collection, and the screen opens it. A card border (`cardBorderWidth`) frames the whole banner, the
- * spacing's padding inside it. Without a picture it draws nothing.
+ * spacing's padding inside it. A small logo can sit on a tag in a corner of the picture. Without a
+ * picture it draws nothing.
  */
 export default function ImageBanner01({
   imageUrl,
@@ -196,20 +250,31 @@ export default function ImageBanner01({
   buttonBorderWidth,
   buttonCornerRadius,
   buttonWidth = "fit",
+  buttonPosition = "below",
   buttonTypography,
   scrim = "none",
   scrimOpacity,
   scrimStart,
   backgroundColor,
+  wordsOverlap,
+  wordsBackgroundColor,
+  logoUrl,
+  logoPosition = "topLeft",
+  logoWidth,
+  logoBackgroundColor,
   onPress,
   onPressUrl,
   onOpenProduct,
 }: ImageBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const address = drawableAddress(imageUrl);
+  const logoAddress = drawableAddress(logoUrl);
+  // Before the early return, so hiding never changes the hook order.
+  const logoShape = useLogoShape(hide || !address ? null : logoAddress);
   if (hide || !address) return null;
 
-  const mode = layout === "wordsOver" || layout === "wordsBeside" || layout === "wordsAbove" ? layout : "picture";
+  const mode =
+    layout === "wordsOver" || layout === "wordsBeside" || layout === "wordsAbove" || layout === "wordsBelow" ? layout : "picture";
   const shape = numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const headingWords = mode === "picture" ? "" : wordsOf(heading);
@@ -231,7 +296,10 @@ export default function ImageBanner01({
 
   const over = mode === "wordsOver";
   const above = mode === "wordsAbove";
-  const centred = wordsAlign === "center" || (wordsAlign !== "left" && (over || above));
+  const below = mode === "wordsBelow";
+  // The button at the words' right: over, above or under the picture, with words to sit beside.
+  const buttonBeside = buttonPosition === "beside" && mode !== "wordsBeside" && !!buttonWords && !!(headingWords || lineWords);
+  const centred = wordsAlign === "center" || (wordsAlign !== "left" && (over || above || below) && !buttonBeside);
   const lines = Math.round(numberInRange(headingLines, 0, 3, 0));
   const inkDefault = over ? "colors.onPrimary" : "colors.text";
   const headingInk = getThemeValue(typeof headingColor === "string" && headingColor.trim() ? headingColor : inkDefault);
@@ -247,8 +315,8 @@ export default function ImageBanner01({
           borderRadius: numberInRange(buttonCornerRadius, 0, 24, 0),
           borderWidth,
           borderColor: borderWidth && buttonBorderColor ? getThemeValue(buttonBorderColor) : "transparent",
-          alignSelf: full ? "stretch" : centred ? "center" : "flex-start",
-          marginTop: numberInRange(buttonGap, 0, 40, 10),
+          alignSelf: buttonBeside ? "center" : full ? "stretch" : centred ? "center" : "flex-start",
+          ...(buttonBeside ? { marginLeft: numberInRange(buttonGap, 0, 40, 10) } : { marginTop: numberInRange(buttonGap, 0, 40, 10) }),
         },
       ]}
     >
@@ -261,41 +329,85 @@ export default function ImageBanner01({
       </Text>
     </View>
   ) : null;
-  const words =
-    headingWords || lineWords || button ? (
-      <>
-        {headingWords ? (
-          <Text
-            allowFontScaling={fontScaling}
-            numberOfLines={lines || undefined}
-            style={[centred && styles.centred, { color: headingInk }, text("heading", { size: 24, weight: "700" }, headingTypography)]}
-          >
-            {headingWords}
-          </Text>
-        ) : null}
-        {lineWords ? (
-          <Text
-            allowFontScaling={fontScaling}
-            style={[
-              centred && styles.centred,
-              { color: lineInk, marginTop: headingWords ? numberInRange(wordsGap, 0, 24, 4) : 0 },
-              text("body", { size: 16 }, subheadingTypography),
-            ]}
-          >
-            {lineWords}
-          </Text>
-        ) : null}
-        {button}
-      </>
-    ) : null;
+  const headingAndLine = (
+    <>
+      {headingWords ? (
+        <Text
+          allowFontScaling={fontScaling}
+          numberOfLines={lines || undefined}
+          style={[centred && styles.centred, { color: headingInk }, text("heading", { size: 24, weight: "700" }, headingTypography)]}
+        >
+          {headingWords}
+        </Text>
+      ) : null}
+      {lineWords ? (
+        <Text
+          allowFontScaling={fontScaling}
+          style={[
+            centred && styles.centred,
+            { color: lineInk, marginTop: headingWords ? numberInRange(wordsGap, 0, 24, 4) : 0 },
+            text("body", { size: 16 }, subheadingTypography),
+          ]}
+        >
+          {lineWords}
+        </Text>
+      ) : null}
+    </>
+  );
+  const words = buttonBeside ? (
+    // The heading and line in a column, the button at its right.
+    <View style={styles.wordsAndButton}>
+      <View style={[styles.wordsColumn, { alignItems: centred ? "center" : "flex-start" }]}>{headingAndLine}</View>
+      {button}
+    </View>
+  ) : headingWords || lineWords || button ? (
+    <>
+      {headingAndLine}
+      {button}
+    </>
+  ) : null;
 
-  const image = (
+  const pictureImage = (corners: number) => (
     <Image
       source={{ uri: address }}
       resizeMode="cover"
-      style={[styles.picture, { aspectRatio: shape, borderRadius: radius }]}
+      style={[styles.picture, { aspectRatio: shape, borderRadius: corners }]}
     />
   );
+  const image = pictureImage(radius);
+
+  // The logo's tag, in its corner of the picture, rounded where the picture is.
+  const logoAt = logoPosition === "topRight" || logoPosition === "bottomLeft" || logoPosition === "bottomRight" ? logoPosition : "topLeft";
+  const logoTag =
+    logoAddress && logoShape ? (
+      <View
+        pointerEvents="none"
+        style={[
+          styles.logoTag,
+          logoAt === "topLeft" && { top: 0, left: 0, borderTopLeftRadius: radius },
+          logoAt === "topRight" && { top: 0, right: 0, borderTopRightRadius: radius },
+          logoAt === "bottomLeft" && { bottom: 0, left: 0, borderBottomLeftRadius: radius },
+          logoAt === "bottomRight" && { bottom: 0, right: 0, borderBottomRightRadius: radius },
+          { backgroundColor: getThemeValue(wordsOf(logoBackgroundColor) || "colors.background") },
+        ]}
+      >
+        <Image
+          source={{ uri: logoAddress }}
+          resizeMode="contain"
+          style={{ width: numberInRange(logoWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.default), aspectRatio: logoShape }}
+        />
+      </View>
+    ) : null;
+  /** The picture with its logo tag over it, when it has one. */
+  const withLogo = (picture: ReactNode) =>
+    logoTag ? (
+      <View>
+        {picture}
+        {logoTag}
+      </View>
+    ) : (
+      picture
+    );
   const fade = numberInRange(scrimOpacity, 0, 1, 0.5);
   const shade =
     over && (scrim === "bottom" || scrim === "full") && fade > 0 ? (
@@ -338,7 +450,7 @@ export default function ImageBanner01({
         ]}
       >
         <View style={styles.half} accessible accessibilityRole="image" accessibilityLabel={label}>
-          {image}
+          {withLogo(image)}
         </View>
         <View style={[styles.half, column, { alignItems: centred ? "center" : "flex-start" }]}>
           {headingWords || lineWords ? (
@@ -380,20 +492,59 @@ export default function ImageBanner01({
     return linked(
       <>
         {words ? <View style={[wordsBlock, { alignItems: centred ? "center" : "flex-start" }]}>{words}</View> : null}
-        {image}
+        {withLogo(image)}
       </>,
       { ...outer, ...ground },
       label,
     );
   }
 
+  if (below) {
+    // The picture, then the words under it; the whole banner one link. On a colour of their own the words
+    // are a box joined to the picture's foot, rounded with it; risen over its foot, a card in from its sides.
+    const overlap = numberInRange(wordsOverlap, 0, 160, 0);
+    const card = overlap > 0;
+    const wordsInk = wordsOf(wordsBackgroundColor);
+    const onColour = card || !!wordsInk;
+    const joined = onColour && !card;
+    const boxRoom: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 };
+    const wordsBlock = spacingStyle(wordsSpacing, card ? { ...boxRoom, marginRight: 16, marginLeft: 16 } : onColour ? boxRoom : { paddingTop: 16 });
+    const ground = backgroundColor ? { backgroundColor: getThemeValue(backgroundColor) } : {};
+    const wordsUnder = words ? (
+      <View
+        style={[
+          wordsBlock,
+          { alignItems: centred ? "center" : "flex-start" },
+          onColour ? { backgroundColor: getThemeValue(wordsInk || "colors.background") } : null,
+          card ? { marginTop: (wordsBlock.marginTop ?? 0) - overlap, borderRadius: radius } : null,
+        ]}
+      >
+        {words}
+      </View>
+    ) : null;
+    const content =
+      joined && radius > 0 ? (
+        <View style={[styles.joined, { borderRadius: radius }]}>
+          {withLogo(pictureImage(0))}
+          {wordsUnder}
+        </View>
+      ) : (
+        <>
+          {withLogo(joined ? pictureImage(0) : image)}
+          {wordsUnder}
+        </>
+      );
+    return linked(content, { ...outer, ...ground }, label);
+  }
+
   const offset = numberInRange(wordsOffset, 0, 300, 24);
   const block = spacingStyle(wordsSpacing, { paddingLeft: 16, paddingRight: 16 });
   const picture =
-    words || shade ? (
+    words || shade || logoTag ? (
       <View>
         {image}
         {shade}
+        {logoTag}
         {words ? (
           <View
             pointerEvents="none"
@@ -424,4 +575,9 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   fullWidth: { alignSelf: "stretch" },
   pressed: { opacity: 0.85 },
+  wordsAndButton: { flexDirection: "row", alignItems: "center", alignSelf: "stretch" },
+  wordsColumn: { flex: 1 },
+  // The picture and the words' box under it, as one piece with the picture's corners.
+  joined: { overflow: "hidden" },
+  logoTag: { position: "absolute", paddingVertical: 6, paddingHorizontal: 10 },
 });

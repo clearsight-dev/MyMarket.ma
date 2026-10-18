@@ -138,4 +138,122 @@ export const fixtures = {
   productAndPage: { imageUrl, productHandle: "charm-set", linkUrl: "https://example.com/pages/charms", accessibilityLabel: "Charms" },
   // A product handle of spaces only is no product: the collection opens.
   blankProduct: { imageUrl, productHandle: "   ", collectionHandle: "charms", accessibilityLabel: "Charms" },
+
+  // Words under the picture: a product's card, the name letter-spaced and its line centred under the
+  // photo, an outlined button, in a 1pt bordered card with room inside; the whole card one link.
+  wordsBelow: {
+    imageUrl,
+    aspectRatio: 1,
+    layout: "wordsBelow",
+    heading: "VITAMIN C SERUM",
+    subheading: "Daily exfoliating serum for combination skin",
+    buttonLabel: "Buy Now",
+    productHandle: "vitamin-c-serum",
+    headingTypography: { fontSize: 18, fontWeight: "400", letterSpacing: 2 },
+    subheadingTypography: { fontSize: 14 },
+    buttonColor: "colors.background",
+    buttonTextColor: "colors.text",
+    buttonBorderColor: "colors.text",
+    buttonBorderWidth: 1,
+    cardBorderWidth: 1,
+    spacing: {
+      marginTop: 16, marginRight: 16, marginBottom: 16, marginLeft: 16,
+      paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16,
+    },
+  },
+  // Under the picture on a colour of their own: a caption box joined to the photo's foot, left.
+  wordsBelowOnColour: {
+    imageUrl,
+    aspectRatio: 1.8,
+    layout: "wordsBelow",
+    heading: "The Linen Edit",
+    subheading: "Breathable pieces for long summer days, in six new colours.",
+    collectionHandle: "linen",
+    wordsAlign: "left",
+    headingTypography: { fontSize: 16 },
+    subheadingTypography: { fontSize: 14 },
+    wordsBackgroundColor: "colors.surface",
+    spacing: { marginRight: 16, marginLeft: 16 },
+  },
+  // The words in a card risen over the picture's foot, in from its sides, on a soft colour.
+  wordsCardOverPicture: {
+    imageUrl,
+    aspectRatio: 0.95,
+    layout: "wordsBelow",
+    heading: "Resort Wear",
+    subheading: "Sun-ready pieces for every getaway",
+    collectionHandle: "resort",
+    headingTypography: { fontSize: 18 },
+    subheadingTypography: { fontSize: 14 },
+    wordsOverlap: 44,
+    wordsBackgroundColor: "colors.brandSoft",
+    spacing: { marginRight: 16, marginLeft: 16 },
+  },
+  // A brand's feature: its logo on a tag in the photo's top-left corner, the words on a soft colour
+  // under the photo with the button beside them; corners rounded with the photo.
+  brandFeature: {
+    imageUrl,
+    aspectRatio: 1.5,
+    layout: "wordsBelow",
+    logoUrl: "https://cdn.example.com/brands/genesis-logo.png",
+    heading: "Genesis",
+    subheading: "A detox you can do in the summer",
+    buttonLabel: "Shop now",
+    collectionHandle: "genesis",
+    buttonPosition: "beside",
+    buttonColor: "colors.background",
+    buttonTextColor: "colors.text",
+    buttonBorderColor: "colors.border",
+    buttonBorderWidth: 1,
+    buttonCornerRadius: 6,
+    headingTypography: { fontSize: 16, fontWeight: "600", letterSpacing: 1 },
+    subheadingTypography: { fontSize: 13 },
+    wordsBackgroundColor: "#EEF6FA",
+    cornerRadius: 12,
+    spacing: { marginRight: 16, marginLeft: 16 },
+  },
+  // A logo on the picture alone, top right, on a dark tag.
+  logoOnPicture: {
+    imageUrl,
+    accessibilityLabel: "The Genesis range",
+    logoUrl: "https://cdn.example.com/brands/genesis-logo.png",
+    logoPosition: "topRight",
+    logoWidth: 60,
+    logoBackgroundColor: "colors.text",
+  },
+  // Words over the picture with the button beside them, at its foot.
+  buttonBesideOver: {
+    imageUrl,
+    aspectRatio: 16 / 9,
+    layout: "wordsOver",
+    heading: "NEW ARRIVALS",
+    buttonLabel: "SHOP",
+    collectionHandle: "new-arrivals",
+    buttonPosition: "beside",
+    scrim: "bottom",
+  },
+  // Beside the picture, the button stays under the words; with no words, a button beside nothing is under.
+  buttonBesideInWordsBeside: { imageUrl, layout: "wordsBeside", heading: "ADD A CHARM", buttonLabel: "Explore", buttonPosition: "beside", collectionHandle: "charms" },
+  buttonBesideWithoutWords: { imageUrl, layout: "wordsBelow", buttonLabel: "Explore", buttonPosition: "beside", collectionHandle: "charms" },
+  // What a bad publish could send to the new options: words for the overlap, a cleared colour, a logo
+  // that isn't https, an unknown corner and position, a logo too wide.
+  badBelow: {
+    imageUrl,
+    layout: "wordsBelow",
+    heading: "Workshop",
+    buttonLabel: "Visit",
+    collectionHandle: "workshop",
+    wordsOverlap: "lots" as unknown as number,
+    wordsBackgroundColor: "",
+    buttonPosition: "left" as unknown as "below",
+    logoUrl: "http://cdn.example.com/brands/logo.png",
+  },
+  badLogo: {
+    imageUrl,
+    logoUrl: "https://cdn.example.com/brands/genesis-logo.png",
+    logoPosition: "middle" as unknown as "topLeft",
+    logoWidth: 900,
+    logoBackgroundColor: "",
+  },
+  overlapTooFar: { imageUrl, layout: "wordsBelow", heading: "Workshop", wordsOverlap: 400 },
 } satisfies Record<string, ImageBanner01Props>;

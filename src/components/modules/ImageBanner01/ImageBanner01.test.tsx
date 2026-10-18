@@ -1,6 +1,6 @@
-import { describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
-import { processColor, StyleSheet } from "react-native";
+import { Image, processColor, StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
@@ -320,5 +320,187 @@ describe("ImageBanner01, a link to a product", () => {
     await user.press(screen.getByRole("link", { name: "Charms" }));
     expect(onPress).toHaveBeenCalledWith("charms");
     expect(onOpenProduct).not.toHaveBeenCalled();
+  });
+});
+
+/** Every picture the tile drew, in order: the banner's, then a logo's. */
+function images(): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    if (element.type === "Image") found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+/** Every logo measured as four times wider than tall. */
+const measureLogosAsFourWide = () =>
+  jest.spyOn(Image, "getSize").mockImplementation((_uri, onSize) => {
+    onSize?.(800, 200);
+    return Promise.resolve({ width: 800, height: 200 });
+  });
+
+describe("ImageBanner01, words under the picture", () => {
+  test("a product's card: the picture, then the words centred under it with an outlined button; the whole card one link", async () => {
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.wordsBelow} onOpenProduct={onOpenProduct} />);
+    const card = screen.getByRole("link", { name: "VITAMIN C SERUM" });
+    expect(card).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, paddingTop: 16, marginTop: 16 });
+    expect(card.children[0]).toBe(picture());
+    expect(picture()).toHaveStyle({ aspectRatio: 1, borderRadius: 0 });
+    const words = card.children[1] as HostElement;
+    expect(words).toHaveStyle({ paddingTop: 16, alignItems: "center" });
+    expect(StyleSheet.flatten(words.props.style).backgroundColor).toBeUndefined();
+    expect(screen.getByText("VITAMIN C SERUM")).toHaveStyle({ textAlign: "center", color: colors.text.light, letterSpacing: 2, fontSize: 18 });
+    expect(screen.getByText("Daily exfoliating serum for combination skin")).toHaveStyle({ textAlign: "center", marginTop: 4 });
+    expect(screen.getByText("Buy Now").parent).toHaveStyle({
+      backgroundColor: colors.background.light,
+      borderWidth: 1,
+      borderColor: colors.text.light,
+      alignSelf: "center",
+      marginTop: 10,
+    });
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    await user.press(card);
+    expect(onOpenProduct).toHaveBeenCalledWith("vitamin-c-serum");
+  });
+
+  test("on a colour of their own: a box joined to the picture's foot, left; rounded with the picture as one piece", async () => {
+    const shown = await renderTile(<ImageBanner01 {...fixtures.wordsBelowOnColour} onPress={jest.fn()} />);
+    const card = screen.getByRole("link", { name: "The Linen Edit" });
+    const box = card.children[1] as HostElement;
+    expect(box).toHaveStyle({ backgroundColor: colors.surface.light, paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16, alignItems: "flex-start" });
+    expect(screen.getByText("The Linen Edit")).not.toHaveStyle({ textAlign: "center" });
+    await shown.rerender(<ImageBanner01 {...fixtures.wordsBelowOnColour} cornerRadius={12} onPress={jest.fn()} />);
+    const piece = screen.getByRole("link", { name: "The Linen Edit" }).children[0] as HostElement;
+    expect(piece).toHaveStyle({ borderRadius: 12, overflow: "hidden" });
+    expect(piece.children[0]).toBe(picture());
+    expect(picture()).toHaveStyle({ borderRadius: 0 });
+    expect(piece.children[1]).toHaveStyle({ backgroundColor: colors.surface.light });
+  });
+
+  test("risen over the picture's foot: a card in from its sides on its colour, the page's without one", async () => {
+    const shown = await renderTile(<ImageBanner01 {...fixtures.wordsCardOverPicture} onPress={jest.fn()} />);
+    const card = screen.getByRole("link", { name: "Resort Wear" });
+    expect(card.children[1]).toHaveStyle({
+      marginTop: -44,
+      marginLeft: 16,
+      marginRight: 16,
+      paddingTop: 12,
+      paddingLeft: 16,
+      backgroundColor: colors.brandSoft.light,
+      borderRadius: 0,
+      alignItems: "center",
+    });
+    await shown.rerender(<ImageBanner01 {...fixtures.wordsCardOverPicture} wordsBackgroundColor="" cornerRadius={8} onPress={jest.fn()} />);
+    expect(picture()).toHaveStyle({ borderRadius: 8 });
+    expect(screen.getByRole("link", { name: "Resort Wear" }).children[1]).toHaveStyle({ backgroundColor: colors.background.light, borderRadius: 8 });
+  });
+
+  test("a bad publish: words for the overlap and a cleared colour are plain words under the picture; an unknown button position is under them", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.badBelow} onPress={jest.fn()} />);
+    const words = screen.getByRole("link", { name: "Workshop" }).children[1] as HostElement;
+    const wordsStyle = StyleSheet.flatten(words.props.style);
+    expect(wordsStyle.paddingTop).toBe(16);
+    expect(wordsStyle.marginTop).toBeUndefined();
+    expect(wordsStyle.backgroundColor).toBeUndefined();
+    expect(screen.getByText("Visit").parent).toHaveStyle({ marginTop: 10, alignSelf: "center" });
+    // A logo that isn't https is no logo.
+    expect(images()).toHaveLength(1);
+  });
+
+  test("an overlap past its range is held to 160", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.overlapTooFar} />);
+    expect(screen.getByText("Workshop").parent).toHaveStyle({ marginTop: -160 });
+  });
+});
+
+describe("ImageBanner01, the button beside the words", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("a brand's feature: the heading and line in a column at the left, the button at their right", async () => {
+    measureLogosAsFourWide();
+    await renderTile(<ImageBanner01 {...fixtures.brandFeature} onPress={jest.fn()} />);
+    const column = screen.getByText("Genesis").parent as HostElement;
+    expect(column).toHaveStyle({ flex: 1, alignItems: "flex-start" });
+    expect(screen.getByText("Genesis")).not.toHaveStyle({ textAlign: "center" });
+    const row = column.parent as HostElement;
+    expect(row).toHaveStyle({ flexDirection: "row", alignItems: "center", alignSelf: "stretch" });
+    const plate = screen.getByText("Shop now").parent as HostElement;
+    expect(row.children[1]).toBe(plate);
+    expect(plate).toHaveStyle({ marginLeft: 10, alignSelf: "center", borderRadius: 6, borderColor: colors.border.light });
+    expect(StyleSheet.flatten(plate.props.style).marginTop).toBeUndefined();
+    expect(row.parent).toHaveStyle({ backgroundColor: "#EEF6FA" });
+  });
+
+  test("over the picture too, at its foot", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.buttonBesideOver} onPress={jest.fn()} />);
+    const row = screen.getByText("SHOP").parent?.parent as HostElement;
+    expect(row).toHaveStyle({ flexDirection: "row" });
+    expect(row.parent).toHaveStyle({ position: "absolute", bottom: 24 });
+    expect(screen.getByText("NEW ARRIVALS")).not.toHaveStyle({ textAlign: "center" });
+  });
+
+  test("beside the picture it stays under the words; with no words beside it, it is under", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.buttonBesideInWordsBeside} onPress={jest.fn()} />);
+    expect(screen.getByText("Explore").parent).toHaveStyle({ marginTop: 10 });
+    await renderTile(<ImageBanner01 {...fixtures.buttonBesideWithoutWords} onPress={jest.fn()} />);
+    expect(screen.getByText("Explore").parent).toHaveStyle({ marginTop: 10, alignSelf: "center" });
+  });
+});
+
+describe("ImageBanner01, a logo tag", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("on a tag in the picture's top-left corner, rounded with the picture, the logo at its own shape", async () => {
+    const getSize = measureLogosAsFourWide();
+    await renderTile(<ImageBanner01 {...fixtures.brandFeature} onPress={jest.fn()} />);
+    expect(getSize).toHaveBeenCalledWith(fixtures.brandFeature.logoUrl, expect.any(Function), expect.any(Function));
+    const [banner, logo] = images();
+    expect(logo).toHaveProp("source", { uri: fixtures.brandFeature.logoUrl });
+    expect(logo).toHaveProp("resizeMode", "contain");
+    expect(logo).toHaveStyle({ width: 80, aspectRatio: 4 });
+    const tag = logo.parent as HostElement;
+    expect(tag).toHaveStyle({
+      position: "absolute",
+      top: 0,
+      left: 0,
+      borderTopLeftRadius: 12,
+      backgroundColor: colors.background.light,
+      paddingVertical: 6,
+      paddingHorizontal: 10,
+    });
+    expect(tag.parent?.children[0]).toBe(banner);
+  });
+
+  test("on the picture alone, in the corner, width and colour the PM picks", async () => {
+    measureLogosAsFourWide();
+    await renderTile(<ImageBanner01 {...fixtures.logoOnPicture} />);
+    const frame = screen.getByRole("image", { name: "The Genesis range" });
+    const [banner, logo] = images();
+    expect(banner.parent?.parent).toBe(frame);
+    expect(logo.parent?.parent).toBe(banner.parent);
+    expect(logo).toHaveStyle({ width: 60 });
+    expect(logo.parent).toHaveStyle({ top: 0, right: 0, backgroundColor: colors.text.light });
+  });
+
+  test("never drawn before its shape is known, nor at all without one", async () => {
+    jest.spyOn(Image, "getSize").mockImplementation(() => Promise.resolve({ width: 0, height: 0 }));
+    await renderTile(<ImageBanner01 {...fixtures.logoOnPicture} />);
+    expect(images()).toHaveLength(1);
+  });
+
+  test("a bad publish: an unknown corner is the top left, a width past its range is held, a cleared colour is the page's", async () => {
+    measureLogosAsFourWide();
+    await renderTile(<ImageBanner01 {...fixtures.badLogo} />);
+    const logo = images()[1];
+    expect(logo).toHaveStyle({ width: 200 });
+    expect(logo.parent).toHaveStyle({ top: 0, left: 0, backgroundColor: colors.background.light });
   });
 });
