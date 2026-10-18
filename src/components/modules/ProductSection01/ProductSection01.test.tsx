@@ -959,3 +959,117 @@ describe("ProductSection01's new options on a bad publish", () => {
     expect(sidewaysLists()[0]?.parent).not.toHaveStyle({ marginTop: -120 });
   });
 });
+
+describe("ProductSection01's collection tabs", () => {
+  const tabNames = () => screen.queryAllByRole("tab").map((tab) => tab.props.accessibilityLabel as string);
+  const chosenTabs = () => screen.queryAllByRole("tab", { selected: true }).map((tab) => tab.props.accessibilityLabel as string);
+  /** The sideways row holding the tabs: the tab's holder's scroller. */
+  const tabRowOf = (name: string) => screen.getByRole("tab", { name }).parent?.parent;
+  /** The sideways lists of cards: not the tabs' row. */
+  const cardRows = () => sidewaysLists().filter((list) => list.props.accessibilityRole !== "tablist");
+
+  test("a row of tabs under the heading, the chosen one filled, above the cards; a tap reports its collection", async () => {
+    const onSelectTab = jest.fn();
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductSection01 {...fixtures.tabsOverRow} onSelectTab={onSelectTab} onPressProduct={onPressProduct} />);
+    expect(tabNames()).toEqual(["Denim", "Tops", "Dresses", "Jewelry"]);
+    expect(chosenTabs()).toEqual(["Denim"]);
+    expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ backgroundColor: "#D6457F", borderRadius: 4, paddingVertical: 6, paddingHorizontal: 14 });
+    expect(screen.getByText("Denim")).toHaveStyle({ color: "#FFFFFF", fontSize: 13, fontWeight: "500" });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ backgroundColor: "#F2F2F2" });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: "#8A8A8A" });
+    const tabRow = tabRowOf("Denim");
+    expect(tabRow).toHaveProp("horizontal", true);
+    expect(tabRow).toHaveProp("accessibilityRole", "tablist");
+    expect(StyleSheet.flatten(tabRow?.props.contentContainerStyle)).toMatchObject({ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingBottom: 12 });
+    // Heading, tabs, cards: in that order.
+    const [tileRoot] = drawnByTile();
+    const parts = typeof tileRoot === "string" ? [] : tileRoot.children;
+    expect(parts[1]).toBe(tabRow);
+    expect(parts[2]).toBe(cardRows()[0]);
+    expect(productCards()).toHaveLength(6);
+    await user.press(screen.getByRole("tab", { name: "Tops" }));
+    expect(onSelectTab).toHaveBeenCalledWith("tops");
+    expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("over a grid: the chosen tab in ink, the others outlined", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsOverGrid} />);
+    expect(cardRows()).toHaveLength(0);
+    expect(chosenTabs()).toEqual(["Dresses"]);
+    expect(screen.getByRole("tab", { name: "Dresses" })).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(screen.getByRole("tab", { name: "Dresses" })).not.toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, backgroundColor: colors.background.light });
+    expect(holderOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: "50%" });
+  });
+
+  test("the first tab is chosen until the screen says another, and when it names one not in the list; the theme's colours by default", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsNoneChosen} />);
+    expect(chosenTabs()).toEqual(["Denim"]);
+    expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ backgroundColor: colors.primary.light, borderRadius: 16 });
+    expect(screen.getByText("Denim")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(screen.getByRole("tab", { name: "Tops" })).not.toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.text.light });
+    await renderTile(<ProductSection01 {...fixtures.tabsChosenNotInList} />);
+    expect(chosenTabs()).toEqual(["Denim"]);
+  });
+
+  test("off by default, off with the list filled, and none with the switch on and no tabs: the section as before", async () => {
+    await renderTile(<ProductSection01 {...fixtures.row} />);
+    expect(tabNames()).toEqual([]);
+    await renderTile(<ProductSection01 {...fixtures.tabsSwitchedOff} />);
+    expect(tabNames()).toEqual([]);
+    expect(productCards()).toHaveLength(4);
+    await renderTile(<ProductSection01 {...fixtures.tabsOnWithNoTabs} />);
+    expect(tabNames()).toEqual([]);
+    expect(productCards()).toHaveLength(4);
+  });
+
+  test("while the chosen collection loads, or fails, the tabs stay above the spinner or the error", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsLoading} />);
+    expect(chosenTabs()).toEqual(["Tops"]);
+    expect(screen.getByRole("progressbar", { name: "Loading products" })).toBeOnTheScreen();
+    await renderTile(<ProductSection01 {...fixtures.tabsError} />);
+    expect(tabNames()).toHaveLength(4);
+    expect(screen.getByRole("alert", { name: "Couldn't load products" })).toBeOnTheScreen();
+  });
+
+  test("a chosen collection with no products keeps the section: the tabs, View All and a line", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsEmptyCollection} />);
+    expect(chosenTabs()).toEqual(["Jewelry"]);
+    expect(screen.getByText("No products here yet")).toHaveStyle({ color: colors.muted.light, textAlign: "center" });
+    expect(screen.getByRole("button", { name: "View All: Featured Products" })).toBeOnTheScreen();
+    expect(productCards()).toHaveLength(0);
+    await renderTile(<ProductSection01 {...fixtures.tabsEmptyRelabelled} />);
+    expect(screen.getByText("Jewellery is coming soon")).toBeOnTheScreen();
+    await renderTile(<ProductSection01 {...fixtures.tabsEmptyLabelCleared} />);
+    expect(screen.getByText("No products here yet")).toBeOnTheScreen();
+  });
+
+  test("hidden: nothing, tabs and all", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsHidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("leaves out tabs with no words or no collection, and draws 10 at most", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsSomeUnusable} />);
+    expect(tabNames()).toEqual(["Denim"]);
+    await renderTile(<ProductSection01 {...fixtures.tabsTooMany} />);
+    expect(tabNames()).toHaveLength(10);
+    expect(tabNames()[9]).toBe("Edit 10");
+  });
+
+  test("a bad publish: words for the switch, or a list that isn't one, show no tabs; corners held to 0–24, 16 for a word", async () => {
+    await renderTile(<ProductSection01 {...fixtures.tabsBadValues} />);
+    expect(tabNames()).toEqual([]);
+    await renderTile(<ProductSection01 {...fixtures.tabsBadLook} />);
+    expect(tabNames()).toEqual([]);
+    expect(productCards()).toHaveLength(4);
+    await renderTile(<ProductSection01 {...fixtures.tabsBadCorners} />);
+    expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ borderRadius: 16 });
+    await renderTile(<ProductSection01 {...fixtures.tabsCornersTooBig} />);
+    expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ borderRadius: 24 });
+  });
+});

@@ -1,6 +1,6 @@
 {
   "name": "ProductSection01",
-  "description": "Products from one collection for any page: a sideways row, a grid, a list or a staggered grid, under a heading with View All.",
+  "description": "Products from one collection, or from collection tabs, for any page: a sideways row, a grid, a list or a staggered grid, under a heading.",
   "categories": [
     "products"
   ],
@@ -132,6 +132,75 @@
           "min": 4,
           "max": 24,
           "help": "4–24"
+        }
+      ]
+    },
+    "tabs": {
+      "label": "Collection Tabs",
+      "basic": [
+        {
+          "prop": "tabCollections",
+          "label": "Tabs",
+          "type": "shopifyCollectionList",
+          "max": 10,
+          "cardImage": false,
+          "fillOnDrop": false,
+          "help": "Up to 10. Each tab shows a collection's products; the first starts chosen. Click a tab to change its words. Shown with Show Collection Tabs on."
+        },
+        {
+          "prop": "emptyLabel",
+          "label": "Words When a Tab Has No Products",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTabs",
+          "label": "Show Collection Tabs",
+          "type": "boolean",
+          "help": "Off, or with no tabs, the section shows its own collection."
+        }
+      ],
+      "style": [
+        {
+          "prop": "tabColor",
+          "label": "Tab Color",
+          "type": "color"
+        },
+        {
+          "prop": "tabTextColor",
+          "label": "Tab Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "selectedTabColor",
+          "label": "Chosen Tab Color",
+          "type": "color"
+        },
+        {
+          "prop": "selectedTabTextColor",
+          "label": "Chosen Tab Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "tabBorderColor",
+          "label": "Tab Outline Color (empty: none)",
+          "type": "color"
+        },
+        {
+          "prop": "tabCornerRadius",
+          "label": "Tab Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "tabTypography",
+          "label": "Tab Font & Size",
+          "type": "typography"
         }
       ]
     },

@@ -68,6 +68,12 @@ const fourToBuy = [products.wrapTop, products.cardigan, products.tote, products.
 /** A summer campaign photo behind the cards. */
 const campaignPicture = "https://cdn.shopify.com/s/files/1/files/summer-campaign_1200x.jpg";
 
+/** A collection the PM picked for a tab, as the dashboard's collection list keeps it (tabs draw no picture). */
+const tab = (handle: string, title: string) =>
+  ({ type: "collection", id: `gid://shopify/Collection/${handle}`, handle, title, image: null }) as const;
+/** Four tabs, as a fashion store's home page shows them. */
+const fourTabs = [tab("denim", "Denim"), tab("tops", "Tops"), tab("dresses", "Dresses"), tab("jewelry", "Jewelry")];
+
 /** Four products from a collection: one on sale, one with only a first image, one with no photo. */
 const collection = [products.wrapTop, products.onSale, products.firstImageOnly, products.noPhoto];
 /** Two that can be bought and one sold out. */
@@ -674,4 +680,83 @@ export const fixtures = {
   },
   // An arrow name the icon set doesn't have.
   unknownArrowIcon: { products: collection, showArrow: true, arrowIcon: "pointy-arrow" },
+
+  // Collection tabs (2026-10-18): pills under the heading, the chosen collection's products below.
+  // Over a row of cards: the chosen tab filled pink, the others grey.
+  tabsOverRow: {
+    collectionHandle: "denim",
+    products: showcase,
+    favoriteIds: [products.cardigan.id],
+    title: "Our Favourites",
+    showViewAll: false,
+    onPressViewAll: openCollection,
+    showTabs: true,
+    tabCollections: fourTabs,
+    selectedTabHandle: "denim",
+    selectedTabColor: "#D6457F",
+    selectedTabTextColor: "#FFFFFF",
+    tabColor: "#F2F2F2",
+    tabTextColor: "#8A8A8A",
+    tabCornerRadius: 4,
+    imageAspectRatio: "4:5",
+    showFavorites: true,
+    favoriteColor: "#D6457F",
+  },
+  // Over a grid of two: the chosen tab in ink, the others outlined.
+  tabsOverGrid: {
+    collectionHandle: "dresses",
+    products: fourToBuy,
+    title: "New In",
+    onPressViewAll: openCollection,
+    layout: "grid",
+    showTabs: true,
+    tabCollections: [tab("dresses", "Dresses"), tab("tops", "Tops"), tab("skirts", "Skirts")],
+    selectedTabHandle: "dresses",
+    selectedTabColor: "colors.text",
+    selectedTabTextColor: "colors.background",
+    tabColor: "colors.background",
+    tabBorderColor: "colors.border",
+    showCardBorder: false,
+    cardColor: "colors.background",
+  },
+  // States of the tabs the tests check.
+  // None chosen yet (or a choice not in the list): the first tab.
+  tabsNoneChosen: { products: fourToBuy, showTabs: true, tabCollections: fourTabs },
+  tabsChosenNotInList: { products: fourToBuy, showTabs: true, tabCollections: fourTabs, selectedTabHandle: "sale" },
+  // A list but the switch off, and the switch on with no tabs: the section as without tabs.
+  tabsSwitchedOff: { products: fourToBuy, tabCollections: fourTabs, selectedTabHandle: "tops" },
+  tabsOnWithNoTabs: { products: fourToBuy, showTabs: true, tabCollections: [] },
+  // The chosen collection's products are being read, have failed, or are none.
+  tabsLoading: { products: [], loading: true, showTabs: true, tabCollections: fourTabs, selectedTabHandle: "tops" },
+  tabsError: { products: [], error: true, onRetry: () => undefined, showTabs: true, tabCollections: fourTabs, selectedTabHandle: "tops" },
+  tabsEmptyCollection: { products: [], showTabs: true, tabCollections: fourTabs, selectedTabHandle: "jewelry", onPressViewAll: openCollection },
+  tabsEmptyRelabelled: { products: [], showTabs: true, tabCollections: fourTabs, emptyLabel: "Jewellery is coming soon" },
+  tabsEmptyLabelCleared: { products: [], showTabs: true, tabCollections: fourTabs, emptyLabel: " " },
+  // Hidden, tabs and all.
+  tabsHidden: { products: fourToBuy, showTabs: true, tabCollections: fourTabs, hide: true },
+  // Tabs that can't be shown (no words, no collection) are left out.
+  tabsSomeUnusable: {
+    products: fourToBuy,
+    showTabs: true,
+    tabCollections: [tab("denim", "Denim"), tab("tops", "  "), tab("", "Dresses"), tab(42 as unknown as string, "Jewelry")],
+  },
+  // More than the 10 the section draws.
+  tabsTooMany: {
+    products: fourToBuy,
+    showTabs: true,
+    tabCollections: Array.from({ length: 12 }, (_, index) => tab(`edit-${index + 1}`, `Edit ${index + 1}`)),
+  },
+  // What a bad publish could send to the tabs.
+  tabsBadValues: {
+    products: fourToBuy,
+    showTabs: "yes" as unknown as boolean,
+    tabCollections: fourTabs,
+  },
+  tabsBadLook: {
+    products: fourToBuy,
+    showTabs: true,
+    tabCollections: "denim" as unknown as ProductSection01Props["tabCollections"],
+  },
+  tabsBadCorners: { products: fourToBuy, showTabs: true, tabCollections: fourTabs, tabCornerRadius: "round" as unknown as TNumber },
+  tabsCornersTooBig: { products: fourToBuy, showTabs: true, tabCollections: fourTabs, tabCornerRadius: 99 },
 } satisfies Record<string, ProductSection01Props>;

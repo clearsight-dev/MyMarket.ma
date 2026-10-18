@@ -25,11 +25,9 @@ before (its tests pass unchanged). The old tiles are named as in the old catalog
 | A picture behind the cards | `backgroundImageUrl`, `backgroundImageHeight` (120–480, default 280), `cardsOverlap` (0–240, default 120) | Product Carousel With Banner 02 | The picture under the heading, the section's width; the cards drawn after it with a negative top margin, never past its top. While loading or failed, the spinner or the error sits under the picture. The prop isn't named `imageUrl`: the dashboard fills an empty `imageUrl` field on a drop. |
 | The favourite beside the name | `favoritePlacement: "besideName"` | Smart Product Carousel 06 | The same 34pt circle at the right of the name, room kept for it. With the photo above, it sits on a layer from the photo's top, pushed down by a padding of the photo's width over its shape (a percentage padding is of the width), so it starts where the name does without measuring; taps elsewhere on the layer reach the link. |
 | The heading on a pill | `titleOnPill`, `titlePillColor` (default `colors.primary`; the words then default to `colors.onPrimary`) | Smart Product Carousel 06 (its SALE) | The heading's words on a fully rounded patch as wide as they are. |
+| Collection tabs | `showTabs` (off), `tabCollections` (a collection list, at most 10, no pictures, `"fillOnDrop": false`), `tabColor`, `tabTextColor`, `selectedTabColor`, `selectedTabTextColor`, `tabBorderColor` (a 1pt outline on the tabs not chosen), `tabCornerRadius` (0–24, default 16), `tabTypography`, `emptyLabel` | Multi-collection Product Carousel, Product Carousel 02 - CS, Smart Product Carousel 02, Switchable Product Carousel (over the row); Switchable Product Grid (over the grid) | A sideways row of tabs (role tab, the chosen one selected) under the heading, over any layout. The wiring keeps the chosen tab in `useState`, the first until a tap, and reads its products with `useCollectionProducts`; the tile reports a tap (`onSelectTab`) and draws the tab the screen passes (`selectedTabHandle`; none or one not in the list: the first). While the chosen collection loads or fails the tabs stay; an empty one shows `emptyLabel` instead of hiding the section. View All opens the chosen tab's collection. Off, or with no tabs, the section reads `collectionHandle` as before. |
 
 **Not built:**
-- **Collection tabs** (Multi-collection Product Carousel, Product Carousel 02 - CS, Smart Product Carousel 02,
-  Switchable Product Carousel, Switchable Product Grid): pills of collections above the cards, a tap showing that
-  collection's products. Waiting on a decision (Open questions, 4).
 - **Star ratings** (Smart Product Carousel with ratings): need a reviews integration.
 - Recently Viewed Items and Repeat Orders are tiles of their own.
 
@@ -146,7 +144,7 @@ change to the SDK, the dashboard or the backend.
 2. The name: `ProductSection01`, or another?
 3. A heading inside the tile (as the collection tiles have), or none, with `ListHeader01` above it
    (hidden in the Store today)?
-4. **Collection tabs (2026-10-18, open).** The PM would pick the tabs' collections with a
+4. **Collection tabs (2026-10-18, decided).** The PM would pick the tabs' collections with a
    `shopifyCollectionList` field, and the wiring would keep the chosen tab in `useState` and read its
    products with `useCollectionProducts`. But the dashboard fills every empty `shopifyCollectionList`
    field on a drop with up to 8 of the store's collections, before it fills `collectionHandle`
@@ -154,4 +152,6 @@ change to the SDK, the dashboard or the backend.
    off switch, a hidden list that takes the store's first 8 collections; a store with 8 or fewer then
    leaves `collectionHandle` empty and the dropped section draws nothing. Which: tabs behind an off
    switch, accepting that; the dashboard leaving a list behind an off switch empty on a drop; or tabs on
-   whenever the list has collections?
+   whenever the list has collections? **Decided (Head of Engineering, 2026-10-18): an off switch, and the
+   drop leaves the list empty**: the field says `"fillOnDrop": false`, which the dashboard honours. Built
+   as in "Options added 2026-10-18".

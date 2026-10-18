@@ -155,6 +155,14 @@ const PROP_TYPE_OF_FIELD = {
   shopifyCollectionList: "TShopifyCollectionList",
   shopifyProductList: "TShopifyProductList",
 };
+/**
+ * The field types that hold a list. Only these may say `fillOnDrop` (optional, true or false): `false`
+ * keeps the list empty when the tile is dropped, where the dashboard otherwise fills an empty collection
+ * list with the store's collections (tile-web-v2-shopify `starterValues`). For a list behind an off
+ * switch, such as ProductSection01's collection tabs (2026-10-18): filled, it would take the store's
+ * first collections from the tile's other collection fields.
+ */
+const LIST_FIELD_TYPES = new Set(["shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list"]);
 /** What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`). */
 const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "icon", "shopifyCollectionHandle"]);
 /** The most rows a list field may declare: lists are drawn without recycling, so 15 by §6.4's list rule. */
@@ -188,7 +196,7 @@ function listItemKeysOf(tile, prop) {
   return body ? new Set([...body.matchAll(/^ {2}(\w+)\??:/gm)].map((match) => match[1])) : null;
 }
 
-/** A control the PM can't push out of bounds: text has a length, numbers a range, choices options. */
+/** A control the PM can't push out of bounds: text has a length, numbers a range, choices options; and `fillOnDrop` only on a list, as true or false. */
 export function fieldBoundsProblems(id, field) {
   const problems = [];
   if ((field.type === "text" || field.type === "textarea") && !field.maxLength) problems.push(`${id}: text needs maxLength`);
@@ -197,6 +205,10 @@ export function fieldBoundsProblems(id, field) {
   // The dashboard's collection and product lists read `max` (ShopifyResourceListPicker); a list's rows `maxItems`.
   if ((field.type === "shopifyCollectionList" || field.type === "shopifyProductList") && (!Number.isInteger(field.max) || field.max < 1 || field.max > LIST_MAX_ITEMS)) {
     problems.push(`${id}: ${field.type} needs max, 1–${LIST_MAX_ITEMS} (the tile draws no more)`);
+  }
+  if ("fillOnDrop" in field) {
+    if (!LIST_FIELD_TYPES.has(field.type)) problems.push(`${id}: fillOnDrop is for list fields only (${[...LIST_FIELD_TYPES].join(", ")})`);
+    else if (typeof field.fillOnDrop !== "boolean") problems.push(`${id}: fillOnDrop is true or false`);
   }
   if (field.type === "list") {
     if (!Number.isInteger(field.maxItems) || field.maxItems < 1 || field.maxItems > LIST_MAX_ITEMS) {

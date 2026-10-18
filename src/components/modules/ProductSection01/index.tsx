@@ -1,9 +1,34 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TImage, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
+import type {
+  TBoolean,
+  TColor,
+  TEnum,
+  TImage,
+  TList,
+  TNumber,
+  TShopifyCollectionHandle,
+  TShopifyCollectionList,
+  TSpacing,
+  TText,
+  TTypography,
+} from "@tiledev/types";
 import { memo, useEffect, useMemo, type ReactElement } from "react";
-import { AccessibilityInfo, ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  FlatList,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -42,6 +67,39 @@ export interface ProductSection01Props {
   layout?: TEnum<"row" | "grid" | "list" | "staggered">;
   /** Cards per row in the grid: 2 (the default) or 3. */
   columns?: TEnum<"2" | "3">;
+
+  /**
+   * Collection tabs: a row of pills under the heading, one per collection in `tabCollections`, the
+   * chosen one's products below. Off (the default), or with no tabs, the section shows `collectionHandle`.
+   */
+  showTabs?: TBoolean;
+  /**
+   * The tabs, in order: collections the PM picked (the dashboard's collection list), at most 10. A tab
+   * shows its `title` (the collection's name, or the PM's words) and reports its `handle`; one without
+   * words or a handle is left out. Tabs have no picture. Left empty on a drop (`fillOnDrop: false`).
+   */
+  tabCollections?: TShopifyCollectionList;
+  /** The tab on show, by its collection's handle: the screen keeps it. None, or one not in the list: the first tab. */
+  selectedTabHandle?: string;
+  /** A tap on a tab, with its collection's handle: the screen shows that collection's products. */
+  onSelectTab?: (collectionHandle: string) => void;
+  /** Under the tabs, when the chosen collection has no products. Default: "No products here yet". */
+  emptyLabel?: TText;
+  /** A tab's fill. Default: "colors.surface". */
+  tabColor?: TColor;
+  /** A tab's words. Default: "colors.text". */
+  tabTextColor?: TColor;
+  /** The chosen tab's fill (and outline). Default: "colors.primary". */
+  selectedTabColor?: TColor;
+  /** The chosen tab's words. Default: "colors.onPrimary". */
+  selectedTabTextColor?: TColor;
+  /** A 1pt outline round each tab that isn't chosen. Default: none. */
+  tabBorderColor?: TColor;
+  /** A tab's corner radius, 0–24. Default: 16 (round ends). */
+  tabCornerRadius?: TNumber;
+  /** Over the default: body, size 13, medium. */
+  tabTypography?: TTypography;
+
   /** Words over the error line's Retry. Default: "Couldn't load products". */
   errorLabel?: TText;
   /** Retry's words. Default: "Retry". */
@@ -221,10 +279,13 @@ const DEFAULTS = {
   favoriteNotSavedIcon: "star-outline",
   saleBadgeLabel: "Save {amount}",
   arrowIcon: "arrow-forward",
+  emptyLabel: "No products here yet",
 } as const;
 /** The fewest and the most products the section shows (and the screen loads). */
 const FEWEST_PRODUCTS = 2;
 const MOST_PRODUCTS = 12;
+/** The most collection tabs drawn (the Live Layer field's `max`): a row a shopper scrolls sideways. */
+const MOST_TABS = 10;
 const SPACING: TSpacing = { marginTop: 24 };
 const TEXT_SPACING: TSpacing = { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 };
 /** The section's own room at the screen's left and right, round the heading and the cards. */
@@ -623,7 +684,9 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
  * loads more. While the products load it shows the heading and a spinner; if they fail, a line and
  * Retry. With no collection, or an empty one, it draws nothing, so it leaves no gap. The card is a copy
  * of ProductRecommendations01's (a tile never imports another), with the same fields, and can put its
- * photo beside the words, round its photo, and carry a + on it.
+ * photo beside the words, round its photo, and carry a + on it. With collection tabs on, a row of pills
+ * under the heading names the collections; the screen shows the chosen one's products (a tap is reported,
+ * the screen keeps the choice), and an empty one shows a line instead of hiding the section.
  */
 export default function ProductSection01({
   products = [],
@@ -639,6 +702,18 @@ export default function ProductSection01({
   productCount,
   layout = "row",
   columns,
+  showTabs = false,
+  tabCollections,
+  selectedTabHandle,
+  onSelectTab,
+  emptyLabel = DEFAULTS.emptyLabel,
+  tabColor,
+  tabTextColor,
+  selectedTabColor,
+  selectedTabTextColor,
+  tabBorderColor,
+  tabCornerRadius,
+  tabTypography,
   errorLabel = DEFAULTS.errorLabel,
   retryLabel = DEFAULTS.retryLabel,
   loadingLabel = DEFAULTS.loadingLabel,
@@ -875,8 +950,24 @@ export default function ProductSection01({
     if (errorShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorWords);
   }, [errorShown, errorWords]);
 
-  // After every hook, so hiding never changes the hook order.
-  if (hide === true || (shownProducts.length === 0 && !waiting && !failed)) return null;
+  // The collection tabs: only a PM's "on" shows them, and only those with words and a collection.
+  // The handle is kept as written: it is what the screen gets back on a tap, and compares.
+  const tabs =
+    showTabs === true
+      ? (Array.isArray(tabCollections) ? tabCollections : [])
+          .flatMap((tab) => {
+            const handle = typeof tab?.handle === "string" && tab.handle.trim() ? tab.handle : "";
+            const words = typeof tab?.title === "string" ? tab.title.trim() : "";
+            return handle && words ? [{ handle, words }] : [];
+          })
+          .slice(0, MOST_TABS)
+      : [];
+  // The tab on show: the screen's, else the first (the screen starts there too).
+  const chosenTab = tabs.find((tab) => tab.handle === selectedTabHandle) ?? tabs[0];
+
+  // After every hook, so hiding never changes the hook order. With tabs, an empty collection keeps the
+  // section (its tabs lead to the others); without, it draws nothing, so it leaves no gap.
+  if (hide === true || (shownProducts.length === 0 && !waiting && !failed && !chosenTab)) return null;
 
   const titleWords = typeof title === "string" ? title.trim() : "";
   const headingShown = showTitle !== false && titleWords !== "";
@@ -991,6 +1082,15 @@ export default function ProductSection01({
         ) : null}
       </View>
     );
+  } else if (shownProducts.length === 0) {
+    // Only with tabs: the chosen collection has no products.
+    body = (
+      <View style={styles.state}>
+        <Text allowFontScaling={fontScaling} style={[styles.centred, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>
+          {wordsOr(emptyLabel, DEFAULTS.emptyLabel)}
+        </Text>
+      </View>
+    );
   } else if (inGrid) {
     // At most 12 cards inside the page's own scroll: plain rows (a list here would be a list inside the
     // page's scroller). Each cell carries half the gap on each side, and the grid takes it back at its
@@ -1043,7 +1143,46 @@ export default function ProductSection01({
   // lower part (never past its top). Only behind cards: the spinner and the error sit under it.
   const picture = pictureAddress(backgroundImageUrl);
   const pictureHeight = clamp(backgroundImageHeight, 120, 480, 280);
-  const cardsOverPicture = picture && !waiting && !failed ? Math.min(pictureHeight, clamp(cardsOverlap, 0, 240, 120)) : 0;
+  const cardsOverPicture = picture && shownProducts.length > 0 && !waiting && !failed ? Math.min(pictureHeight, clamp(cardsOverlap, 0, 240, 120)) : 0;
+
+  // The tabs under the heading: the chosen one filled, each a tab a tap reports.
+  const tabRow = chosenTab ? (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={styles.tabs}>
+      {tabs.map((tab) => {
+        const chosen = tab.handle === chosenTab.handle;
+        const outline = !chosen && tabBorderColor ? getThemeValue(tabBorderColor) : null;
+        return (
+          <Pressable
+            key={tab.handle}
+            accessibilityRole="tab"
+            accessibilityLabel={tab.words}
+            accessibilityState={{ selected: chosen }}
+            onPress={() => onSelectTab?.(tab.handle)}
+            style={({ pressed }) => [
+              styles.tab,
+              {
+                borderRadius: clamp(tabCornerRadius, 0, 24, 16),
+                backgroundColor: getThemeValue(chosen ? (selectedTabColor ?? "colors.primary") : (tabColor ?? "colors.surface")),
+              },
+              outline ? { borderWidth: 1, borderColor: outline } : null,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[
+                { color: getThemeValue(chosen ? (selectedTabTextColor ?? "colors.onPrimary") : (tabTextColor ?? "colors.text")) },
+                text("body", { size: 13, weight: "500" }, tabTypography),
+              ]}
+            >
+              {tab.words}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  ) : null;
 
   return (
     <View style={spacingStyle(spacing, SPACING)}>
@@ -1055,6 +1194,7 @@ export default function ProductSection01({
       ) : (
         heading
       )}
+      {tabRow}
       {picture ? (
         <Image source={{ uri: picture }} style={[styles.picture, { height: pictureHeight, backgroundColor: getThemeValue("colors.surface") }]} resizeMode="cover" transition={0} />
       ) : null}
@@ -1085,6 +1225,9 @@ const styles = StyleSheet.create({
   // The spinner, or the error line and Retry, where the cards will be.
   state: { alignItems: "center", paddingVertical: 24, paddingHorizontal: SIDE_ROOM },
   retry: { marginTop: 12, borderRadius: 8, paddingHorizontal: 24, paddingVertical: 10 },
+  // The collection tabs: a sideways row under the heading, 8 apart.
+  tabs: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: SIDE_ROOM, paddingBottom: 12 },
+  tab: { paddingVertical: 6, paddingHorizontal: 14 },
   card: { overflow: "hidden" },
   // The row (or the grid's line) stretches each card's holder to its tallest card; this card then fills it.
   rowHeight: { flexGrow: 1 },
