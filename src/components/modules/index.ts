@@ -23,6 +23,7 @@ export {
 } from "./CustomerAccountDetails01";
 export { default as EmptyState01, type EmptyState01Props } from "./EmptyState01";
 export { default as FloatingCartButton01, type FloatingCartButton01Props } from "./FloatingCartButton01";
+export { default as IconList01, type IconList01Props, type IconListItem } from "./IconList01";
 export { default as ImageBanner01, type ImageBanner01Props } from "./ImageBanner01";
 export { default as ListHeader01, type ListHeader01Props } from "./ListHeader01";
 export { default as LiveAuctionWin01, type LiveAuctionWin01Props, type LiveAuctionWinner } from "./LiveAuctionWin01";

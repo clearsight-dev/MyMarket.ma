@@ -1,0 +1,175 @@
+{
+  "name": "IconList01",
+  "description": "A few short points, each an icon with its words and an optional number, as cards side by side or a line each, under a heading.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 60,
+          "showWhen": { "showTitle": true }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "enum",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Centre" }
+          ],
+          "showWhen": { "showTitle": true }
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": { "showTitle": true }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography",
+          "showWhen": { "showTitle": true }
+        }
+      ]
+    },
+    "points": {
+      "label": "Points",
+      "basic": [
+        {
+          "prop": "items",
+          "label": "Points",
+          "type": "list",
+          "maxItems": 6,
+          "help": "Up to 6. Each needs words; the number is optional, and an empty icon draws a tick.",
+          "itemFields": [
+            { "prop": "icon", "label": "Icon", "type": "icon" },
+            { "prop": "label", "label": "Words", "type": "text", "maxLength": 60 },
+            { "prop": "number", "label": "Number (optional)", "type": "text", "maxLength": 4 }
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            { "value": "row", "label": "Cards side by side" },
+            { "value": "list", "label": "A list (one point per line)" }
+          ],
+          "default": "row"
+        },
+        {
+          "prop": "columns",
+          "label": "Cards per Line",
+          "type": "enum",
+          "options": [
+            { "value": "2", "label": "2" },
+            { "value": "3", "label": "3" },
+            { "value": "4", "label": "4" }
+          ],
+          "default": "3",
+          "showWhen": { "layout": "row" }
+        },
+        {
+          "prop": "cardShape",
+          "label": "Card Shape",
+          "type": "enum",
+          "options": [
+            { "value": "pill", "label": "Pill (round ends)" },
+            { "value": "rounded", "label": "Rounded corners" }
+          ],
+          "default": "pill"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "showWhen": { "cardShape": "rounded" }
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color",
+          "help": "Empty: a soft brand colour for cards side by side, none in a list."
+        },
+        {
+          "prop": "iconSize",
+          "label": "Icon Size",
+          "type": "slider",
+          "min": 16,
+          "max": 48,
+          "help": "16–48"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "numberColor",
+          "label": "Number Color",
+          "type": "color"
+        },
+        {
+          "prop": "numberTypography",
+          "label": "Number Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "textColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Words Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Points",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24"
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Spacing Inside Each Card",
+          "type": "spacing"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    }
+  }
+}
