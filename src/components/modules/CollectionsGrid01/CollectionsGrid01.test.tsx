@@ -350,3 +350,279 @@ describe("CollectionsGrid01's new options on a bad publish", () => {
     expect((drawnByTile()[0] as HostElement).children).toHaveLength(2);
   });
 });
+
+// More looks added 2026-10-18: the old catalog's collection tiles as options.
+/** The view a card's photo sits in (the row's cards). */
+const photoBoxOf = (name: string) => photoOf(name).parent as HostElement;
+/** The views under `root` across a photo's foot (a bar or a strip): pinned to the bottom, not the top. */
+const footBars = (root: HostElement) =>
+  allOfType("View", root).filter((view) => {
+    const style = StyleSheet.flatten(view.props.style);
+    return style?.position === "absolute" && style.bottom === 0 && style.top === undefined;
+  });
+
+describe("CollectionsGrid01's list", () => {
+  test("a line per collection in a hairline frame: a square photo at the left, the name in spaced capitals, an arrow at the end, under a centred heading", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CollectionsGrid01 {...fixtures.list} onPress={onPress} />);
+    expect(screen.getByRole("header", { name: "SHOP BY COLLECTION" })).toHaveStyle({ textAlign: "center" });
+    expect(cardNames()).toEqual(["Tops", "Dresses", "Cardigans", "Neutrals"]);
+    expect(card("Tops")).toHaveStyle({ flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border.light });
+    expect(card("Tops").parent as HostElement).toHaveStyle({ gap: 10, paddingHorizontal: 10.5 });
+    expect(photoOf("Tops")).toHaveStyle({ width: 120, aspectRatio: 1 });
+    expect(photoOf("Tops")).toHaveProp("resizeMode", "cover");
+    expect(screen.getByText("Tops")).toHaveStyle({ flex: 1, fontSize: 14, textTransform: "uppercase", letterSpacing: 1, color: colors.text.light });
+    const arrows = screen.getAllByTestId("icon:arrow-forward");
+    expect(arrows).toHaveLength(4);
+    expect(card("Neutrals")).toContainElement(arrows[3]);
+    expect(arrows[0]).toHaveProp("color", colors.text.light);
+    await user.press(card("Cardigans"));
+    expect(onPress).toHaveBeenCalledWith("cardigans");
+  });
+
+  test("the PM can take the arrow away, change it and the photo's width, and give the lines a colour and corners", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.listWithoutArrow} />);
+    expect(screen.queryByTestId("icon:arrow-forward")).not.toBeOnTheScreen();
+    expect(cardNames()).toEqual(["Tops", "Dresses"]);
+    await renderTile(<CollectionsGrid01 {...fixtures.listRestyled} />);
+    expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(2);
+    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", "#6D4C41");
+    expect(photoOf("Tops")).toHaveStyle({ width: 80 });
+    expect(card("Tops")).toHaveStyle({ backgroundColor: "#FAFAFA", borderRadius: 8 });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: "#6D4C41" });
+    // A collection with no photo: a plain square of the same width.
+    expect(photoOf("New Arrivals")).toBeUndefined();
+    expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ width: 80, aspectRatio: 1, backgroundColor: colors.surface.light });
+  });
+
+  test("a bad publish keeps the arrow and the photo's width, and holds the corners to 24", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.listBadValues} />);
+    expect(screen.getByTestId("icon:arrow-forward")).toBeOnTheScreen();
+    expect(photoOf("Tops")).toHaveStyle({ width: 120 });
+    expect(card("Tops")).toHaveStyle({ borderRadius: 24 });
+    await renderTile(<CollectionsGrid01 {...fixtures.listPhotoTooWide} />);
+    expect(photoOf("Tops")).toHaveStyle({ width: 160 });
+  });
+
+  test("ignores the older bar switch: the name stays beside the photo, in ink", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.oldBarSwitchInList} />);
+    expect(footBars(screen.container)).toHaveLength(0);
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.text.light });
+  });
+});
+
+describe("CollectionsGrid01's row in other shapes", () => {
+  test("square cards a share of the screen wide, rounded, each name under its photo at the left", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowOfSquares} />);
+    expect(allOfType("RCTScrollView")[0]).toHaveProp("horizontal", true);
+    expect(card("Dresses")).toHaveStyle({ width: Math.round(390 * 0.4), marginRight: 12 });
+    expect(photoBoxOf("Dresses")).toHaveStyle({ width: "100%", aspectRatio: 1, borderRadius: 12, overflow: "hidden" });
+    expect(photoOf("Dresses")).toHaveProp("resizeMode", "cover");
+    expect(screen.getByText("Dresses")).toHaveStyle({ paddingTop: 8, fontSize: 14, color: colors.text.light });
+    expect(screen.getByText("Dresses")).not.toHaveStyle({ textTransform: "uppercase" });
+    expect(screen.getByText("Dresses")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("Dresses").parent).toBe(card("Dresses"));
+  });
+
+  test("landscape and portrait cards, each name over its photo's foot on a light strip", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowOfLandscapeCards} />);
+    expect(photoBoxOf("Layers")).toHaveStyle({ aspectRatio: 3 / 2 });
+    const strip = screen.getByText("Layers").parent as HostElement;
+    expect(strip).toHaveStyle({ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(colors.background.light, 0.7) });
+    expect(photoBoxOf("Layers")).toContainElement(strip);
+    expect(screen.getByText("Layers")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("Layers")).toHaveStyle({ color: colors.text.light, fontSize: 14 });
+    await renderTile(<CollectionsGrid01 {...fixtures.rowOfPortraitCards} />);
+    expect(photoBoxOf("Dresses")).toHaveStyle({ aspectRatio: 2 / 3 });
+  });
+
+  test("large cards with the next one peeking in, under a heading on a pill at the left", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowOfLargeCards} />);
+    expect(card("Furniture")).toHaveStyle({ width: Math.round(390 * 0.85) });
+    expect(photoBoxOf("Furniture")).toHaveStyle({ borderRadius: 20 });
+    const heading = screen.getByRole("header", { name: "SHOP BY CATEGORY" });
+    expect(heading).toHaveStyle({ color: colors.onPrimary.light });
+    expect(heading.parent as HostElement).toHaveStyle({ backgroundColor: "#8D7461", borderRadius: 9999 });
+    expect(heading.parent?.parent as HostElement).toHaveStyle({ alignItems: "flex-start", marginBottom: 8 });
+    expect(screen.getByText("Furniture")).toHaveStyle({ fontSize: 18 });
+  });
+
+  test("on a dark section: the section's colour inside its spacing, the PM's words colours", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowOnDark} />);
+    expect(drawnByTile()[0] as HostElement).toHaveStyle({ backgroundColor: "#121212", paddingTop: 16, paddingLeft: 16 });
+    expect(screen.getByRole("header", { name: "Showcase" })).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: "#E0E0E0" });
+    expect(photoBoxOf("Tops")).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 8 });
+  });
+
+  test("the circles with their names under them or over their foot; a circle with no photo is plain", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowCirclesNamesUnder} />);
+    expect(card("Dresses")).toHaveStyle({ width: 125, marginRight: 16 });
+    expect(photoBoxOf("Dresses")).toHaveStyle({ aspectRatio: 1, borderRadius: 62.5, backgroundColor: colors.surface.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ textAlign: "center", paddingTop: 6, fontSize: 12, color: colors.text.light });
+    expect(photoOf("New Arrivals")).toBeUndefined();
+    expect(screen.getByText("New Arrivals")).toBeOnTheScreen();
+    await renderTile(<CollectionsGrid01 {...fixtures.rowCirclesNamesOver} />);
+    expect(card("Dresses")).toHaveStyle({ width: 100 });
+    expect(screen.getByText("Dresses").parent as HostElement).toHaveStyle({ position: "absolute", bottom: 0 });
+    expect(screen.getByText("Dresses")).toHaveStyle({ textAlign: "center" });
+  });
+
+  test("another shape keeps the row's own name place, a pill; a card can have a colour behind its name", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CollectionsGrid01 {...fixtures.rowSquaresOnPills} onPress={onPress} />);
+    const pill = screen.getByText("Dresses").parent as HostElement;
+    expect(pill).toHaveStyle({ backgroundColor: withAlpha(colors.text.light, 0.29), borderRadius: 50 });
+    expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.background.light });
+    expect(photoBoxOf("Dresses")).toContainElement(pill);
+    expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+    await user.press(card("New Arrivals"));
+    expect(onPress).toHaveBeenCalledWith("new-arrivals");
+    await renderTile(<CollectionsGrid01 {...fixtures.rowSquaresOnCards} />);
+    expect(card("Dresses")).toHaveStyle({ backgroundColor: "#F5F5F5", borderRadius: 10, overflow: "hidden" });
+    expect(screen.getByText("Dresses")).toHaveStyle({ paddingHorizontal: 8, paddingBottom: 8 });
+  });
+
+  test("a card's width held to 0.25–0.9 of the screen, as a number in words too", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowCardWidthInWords} />);
+    expect(card("Dresses")).toHaveStyle({ width: Math.round(390 * 0.6) });
+    await renderTile(<CollectionsGrid01 {...fixtures.rowCardWidthTooSmall} />);
+    expect(card("Dresses")).toHaveStyle({ width: Math.round(390 * 0.25) });
+    await renderTile(<CollectionsGrid01 {...fixtures.rowCardWidthTooBig} />);
+    expect(card("Dresses")).toHaveStyle({ width: Math.round(390 * 0.9) });
+  });
+
+  test("ignores the older bar switch, and a shape or place off its list is the circle with its pill", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.oldBarSwitchInRow} />);
+    expect(footBars(screen.container)).toHaveLength(0);
+    expect(screen.getByText("Tops")).toHaveStyle({ paddingTop: 8, color: colors.text.light });
+    await renderTile(<CollectionsGrid01 {...fixtures.badRowShapeAndPlace} />);
+    expect(card("Dresses")).toHaveStyle({ width: 125, height: 125, borderRadius: 62.5 });
+    expect(screen.getByText("Dresses").parent as HostElement).toHaveStyle({ borderRadius: 50 });
+  });
+});
+
+describe("CollectionsGrid01's photo shapes and name places in the grid", () => {
+  test("round photos with the names on pills: no frame, the photo filling its circle", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.gridOfCirclesOnPills} />);
+    expect(card("Bath Care")).toHaveStyle({ width: `${100 / 3}%` });
+    expect(frameOf("Bath Care")).toHaveStyle({ borderWidth: 0, borderRadius: 9999, overflow: "hidden" });
+    expect(photoOf("Bath Care")).toHaveProp("resizeMode", "cover");
+    const pill = screen.getByText("Bath Care").parent as HostElement;
+    expect(pill).toHaveStyle({ backgroundColor: withAlpha(colors.text.light, 0.29), borderRadius: 50 });
+    expect(pill.parent?.parent as HostElement).toHaveStyle({ position: "absolute", alignItems: "center", justifyContent: "center" });
+    expect(screen.getByText("Bath Care")).toHaveStyle({ color: colors.background.light, fontSize: 12 });
+    expect(frameOf("Bath Care")).toContainElement(pill);
+  });
+
+  test("round photos four to a row with the names under them; four to a row as words too", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.gridOfCircles} />);
+    expect(card("Lip Care")).toHaveStyle({ width: "25%" });
+    expect(frameOf("Lip Care")).toHaveStyle({ borderWidth: 0 });
+    expect(frameOf("Lip Care")).not.toHaveStyle({ borderRadius: 9999 });
+    expect(photoOf("Lip Care")).toHaveStyle({ width: "100%", aspectRatio: 1, borderRadius: 9999 });
+    expect(screen.getByText("Lip Care").parent).toBe(frameOf("Lip Care"));
+    expect(screen.getByText("Lip Care")).toHaveStyle({ fontSize: 13, textTransform: "none" });
+    await renderTile(<CollectionsGrid01 {...fixtures.fourPerRow} />);
+    expect(card("Tops")).toHaveStyle({ width: "25%" });
+    await renderTile(<CollectionsGrid01 {...fixtures.fourPerRowInWords} />);
+    expect(card("Tops")).toHaveStyle({ width: "25%" });
+  });
+
+  test("a bar on a round photo sits in the circle", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.gridCirclesOnBars} />);
+    expect(frameOf("Tops")).toHaveStyle({ borderRadius: 9999 });
+    expect(screen.getByText("Tops").parent as HostElement).toHaveStyle({ position: "absolute", bottom: 0, backgroundColor: colors.primary.light });
+  });
+
+  test("an arch: the card's top a half circle as wide as the card, from the screen's width less the section's sides", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.arch} />);
+    // (390 − 14 for the grid's sides) ÷ 2 − 7 for the card's own.
+    expect(frameOf("Tops")).toHaveStyle({ borderTopLeftRadius: 90.5, borderTopRightRadius: 90.5, borderWidth: StyleSheet.hairlineWidth });
+    expect(photoOf("Tops")).toHaveProp("resizeMode", "cover");
+    await renderTile(<CollectionsGrid01 {...fixtures.archWithSideSpacing} />);
+    expect(frameOf("Tops")).toHaveStyle({ borderTopLeftRadius: 80.5 });
+    await renderTile(<CollectionsGrid01 {...fixtures.gridOfArches} />);
+    expect(frameOf("Pets Toys")).toHaveStyle({ borderRadius: 24, borderTopLeftRadius: 90.5, backgroundColor: "#FFFBEA", borderColor: "#F2D16B" });
+  });
+
+  test("the photo shape is the grid's: the staggered grid keeps its own", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.archInStaggered} />);
+    expect(frameOf("Tops")).not.toHaveStyle({ borderTopLeftRadius: 90.5 });
+    expect(photoOf("Tops")).toHaveStyle({ aspectRatio: 3 / 4 });
+  });
+
+  test("a card colour behind the names, on a grey section", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.gridOnGrey} />);
+    expect(frameOf("Tops")).toHaveStyle({ backgroundColor: "#F7F7F7", borderColor: "#DDDDDD" });
+    expect(drawnByTile()[0] as HostElement).toHaveStyle({ backgroundColor: "#F2F2F2", marginTop: 10, paddingBottom: 7 });
+  });
+
+  test("rounded cards with the names over their foot on a light strip", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.gridNamesOverPhotos} />);
+    expect(frameOf("Hair Care")).toHaveStyle({ borderRadius: 14, overflow: "hidden" });
+    const strip = screen.getByText("Hair Care").parent as HostElement;
+    expect(strip).toHaveStyle({ position: "absolute", bottom: 0, backgroundColor: withAlpha(colors.background.light, 0.7) });
+    expect(screen.getByText("Hair Care")).toHaveStyle({ color: colors.text.light, paddingVertical: 6 });
+    expect(photoOf("Hair Care")).toHaveProp("resizeMode", "contain");
+  });
+
+  test("the staggered grid and the bento take the name places too", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.staggeredOnPills} />);
+    expect(screen.getByText("Tops").parent as HostElement).toHaveStyle({ borderRadius: 50 });
+    expect(photoOf("Tops")).toHaveStyle({ aspectRatio: 3 / 4 });
+    await renderTile(<CollectionsGrid01 {...fixtures.bentoNamesOverPhotos} />);
+    expect(frameOf("Layers")).toHaveStyle({ flex: 1, borderRadius: 12 });
+    expect(frameOf("Layers")).toContainElement(screen.getByText("Layers").parent as HostElement);
+    expect(screen.getByText("Layers").parent as HostElement).toHaveStyle({ position: "absolute", bottom: 0 });
+  });
+
+  test("the older bar switch is the bar with the name placed under the photo; another place wins over it", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.oldBarSwitchUnder} />);
+    expect(screen.getByText("Tops").parent as HostElement).toHaveStyle({ position: "absolute", backgroundColor: colors.primary.light });
+    await renderTile(<CollectionsGrid01 {...fixtures.oldBarSwitchWithPill} />);
+    expect(screen.getByText("Tops").parent as HostElement).toHaveStyle({ borderRadius: 50 });
+    expect(footBars(screen.container)).toHaveLength(0);
+  });
+
+  test("a bad publish: a shape or place off its list, words for the corners or the pill switch, are the default grid", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.badShapesAndPlaces} />);
+    expect(frameOf("Tops")).toHaveStyle({ borderWidth: StyleSheet.hairlineWidth });
+    expect(frameOf("Tops")).not.toHaveStyle({ borderRadius: 9999 });
+    expect(frameOf("Tops")).not.toHaveStyle({ borderTopLeftRadius: 90.5 });
+    expect(photoOf("Tops")).toHaveProp("resizeMode", "contain");
+    expect(screen.getByText("Tops").parent).toBe(frameOf("Tops"));
+    expect(screen.getByRole("header", { name: "SHOP ALL:" })).toHaveStyle({ paddingHorizontal: 14, color: colors.text.light });
+  });
+
+  test("off by default: no fill behind the cards or the section, and an emptied colour is none", async () => {
+    const fillOf = (view: HostElement) => StyleSheet.flatten(view.props.style)?.backgroundColor;
+    await renderTile(<CollectionsGrid01 {...fixtures.shopAll} />);
+    expect(fillOf(frameOf("Tops"))).toBeUndefined();
+    expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
+    await renderTile(<CollectionsGrid01 {...fixtures.coloursEmptied} />);
+    expect(fillOf(frameOf("Tops"))).toBeUndefined();
+    expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
+  });
+});
+
+describe("CollectionsGrid01's heading on a pill", () => {
+  test("centred over the grid on a pill in the brand colour, its words in the colour on it, the line under it as before", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.headingOnPill} />);
+    const heading = screen.getByRole("header", { name: "SHOP ALL:" });
+    expect(heading).toHaveStyle({ color: colors.onPrimary.light, fontSize: 16 });
+    expect(heading).not.toHaveStyle({ paddingHorizontal: 14 });
+    expect(heading.parent as HostElement).toHaveStyle({ backgroundColor: colors.primary.light, borderRadius: 9999, paddingHorizontal: 14, paddingVertical: 5 });
+    expect(heading.parent?.parent as HostElement).toHaveStyle({ alignItems: "center", paddingBottom: 4 });
+    expect(screen.getByText("Shop the edit")).toHaveStyle({ textAlign: "center" });
+  });
+
+  test("the PM's pill and words colours", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.headingOnOwnPill} />);
+    const heading = screen.getByRole("header", { name: "SALE" });
+    expect(heading).toHaveStyle({ color: "#FFF8E1" });
+    expect(heading.parent as HostElement).toHaveStyle({ backgroundColor: "#C62828" });
+  });
+});

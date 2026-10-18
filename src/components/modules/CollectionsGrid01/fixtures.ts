@@ -13,7 +13,34 @@ const cards = {
   cardigans: pick("cardigans", "Cardigans", "https://cdn.example.com/collections/cardigans.jpg"),
   sets: pick("matching-sets", "Matching Sets", "https://cdn.example.com/collections/matching-sets.jpg"),
   layers: pick("layers", "Layers", "https://cdn.example.com/collections/layers.jpg"),
+  neutrals: pick("neutrals", "Neutrals", "https://cdn.example.com/collections/neutrals.jpg"),
+  activeBottoms: pick("active-bottoms", "Active Bottoms", "https://cdn.example.com/collections/active-bottoms.jpg"),
 };
+
+/** A beauty store's departments, as the old circle and pill tiles showed them. */
+const beauty = {
+  skin: pick("skin-care", "Skin Care", "https://cdn.example.com/collections/skin-care.jpg"),
+  hair: pick("hair-care", "Hair Care", "https://cdn.example.com/collections/hair-care.jpg"),
+  face: pick("face-care", "Face Care", "https://cdn.example.com/collections/face-care.jpg"),
+  lip: pick("lip-care", "Lip Care", "https://cdn.example.com/collections/lip-care.jpg"),
+  aromatica: pick("aromatica", "Aromatica", "https://cdn.example.com/collections/aromatica.jpg"),
+  bath: pick("bath-care", "Bath Care", "https://cdn.example.com/collections/bath-care.jpg"),
+  herbal: pick("herbal", "Herbal", "https://cdn.example.com/collections/herbal.jpg"),
+  trending: pick("trending", "Trending", "https://cdn.example.com/collections/trending.jpg"),
+};
+/** A pet store's, for the arches. */
+const pets = [
+  pick("pet-beds", "Pets Bed & Mat", "https://cdn.example.com/collections/pet-beds.jpg"),
+  pick("pet-toys", "Pets Toys", "https://cdn.example.com/collections/pet-toys.jpg"),
+  pick("pet-bowls", "Pets Food Bowl", "https://cdn.example.com/collections/pet-bowls.jpg"),
+  pick("pet-accessories", "Pets Accessories", "https://cdn.example.com/collections/pet-accessories.jpg"),
+];
+/** A home store's rooms, for the large peeking cards. */
+const rooms = [
+  pick("furniture", "Furniture", "https://cdn.example.com/collections/furniture.jpg"),
+  pick("bed-room", "Bed Room", "https://cdn.example.com/collections/bed-room.jpg"),
+  pick("dining", "Dining", "https://cdn.example.com/collections/dining.jpg"),
+];
 
 const fourCards = [cards.dresses, cards.tops, cards.shoes, cards.sale];
 /** Four of a fashion store's departments, as old Home pages showed them. */
@@ -145,4 +172,192 @@ export const fixtures = {
   rowCircleSizeInWords: { items: fourCards, layout: "row", circleSize: "140" as unknown as number },
   rowCircleTooSmall: { items: fourCards, layout: "row", circleSize: 10 },
   rowCircleTooBig: { items: fourCards, layout: "row", circleSize: 900 },
+
+  // More looks added 2026-10-18 (the old catalog's collection tiles), one each (the Store's pictures).
+  // A list, a line per collection: its photo, its name and an arrow (the old Smart Collections List 01).
+  list: {
+    title: "SHOP BY COLLECTION",
+    items: [cards.tops, cards.dresses, cards.cardigans, cards.neutrals],
+    layout: "list",
+    borderColor: "colors.border",
+    titleTypography: { fontSize: 18, fontWeight: "700", letterSpacing: 2 },
+  },
+  // The list in plain words (the old Nested Collection).
+  listInPlainWords: {
+    title: "Collections",
+    items: [cards.cardigans, pick("new-arrivals", "New Arrivals", "https://cdn.example.com/collections/new-arrivals.jpg"), pick("best-sellers", "Best Seller", "https://cdn.example.com/collections/best-sellers.jpg")],
+    layout: "list",
+    borderColor: "colors.border",
+    labelTypography: { fontSize: 15, fontWeight: "400", letterSpacing: 0, textTransform: "none" },
+  },
+  // A row of rounded square cards, the names under them (the old Collections Carousel 03).
+  rowOfSquares: {
+    title: "Shop By Collections",
+    items: [cards.dresses, cards.tops, cards.sets, cards.layers],
+    layout: "row",
+    rowPhotoShape: "square",
+    rowNamePlacement: "under",
+    cardRadius: 12,
+  },
+  // A row of landscape cards, each name over its foot on a light strip (the old Landscape Collection Slider).
+  rowOfLandscapeCards: {
+    title: "Shop By Collections",
+    items: [cards.sets, cards.layers, cards.tops],
+    layout: "row",
+    rowPhotoShape: "landscape",
+    rowNamePlacement: "overPhoto",
+    cardRadius: 12,
+  },
+  // A row of portrait cards, the names over their foot (the old Portrait Banner Carousel).
+  rowOfPortraitCards: {
+    title: "New Season",
+    items: [cards.dresses, cards.tops, cards.cardigans, cards.layers],
+    layout: "row",
+    rowPhotoShape: "portrait",
+    rowNamePlacement: "overPhoto",
+  },
+  // Portrait cards on a dark section (the old Collections Carousel 06).
+  rowOnDark: {
+    title: "Showcase",
+    items: [cards.cardigans, cards.tops, cards.dresses, cards.layers],
+    layout: "row",
+    rowPhotoShape: "portrait",
+    rowNamePlacement: "under",
+    cardRadius: 8,
+    backgroundColor: "#121212",
+    titleColor: "#FFFFFF",
+    labelColor: "#E0E0E0",
+  },
+  // Large landscape cards, the next one peeking in, under a heading on a pill (the old Collections Slideshow 01).
+  rowOfLargeCards: {
+    title: "SHOP BY CATEGORY",
+    items: rooms,
+    layout: "row",
+    rowPhotoShape: "landscape",
+    rowNamePlacement: "under",
+    cardWidthFraction: 0.85,
+    cardRadius: 20,
+    titleOnPill: true,
+    titlePillColor: "#8D7461",
+    labelTypography: { fontSize: 18 },
+  },
+  // Round photos, three to a row, each name on a pill (the old Collections Grid 02).
+  gridOfCirclesOnPills: {
+    title: "SHOP BY DEPARTMENT",
+    items: [beauty.bath, beauty.skin, beauty.herbal, beauty.face, beauty.aromatica, beauty.hair],
+    columns: 3,
+    photoShape: "circle",
+    namePlacement: "onPill",
+  },
+  // Round photos, four to a row, the names under them (the old Collections Grid 05).
+  gridOfCircles: {
+    title: "SHOP COLLECTIONS",
+    items: [beauty.skin, beauty.hair, beauty.face, beauty.lip, beauty.aromatica, beauty.bath, beauty.herbal, beauty.trending],
+    columns: 4,
+    photoShape: "circle",
+    labelTypography: { fontSize: 13, letterSpacing: 0, textTransform: "none" },
+  },
+  // Arches on a cream card, outlined in yellow (the old Smart Collection Grid 02).
+  gridOfArches: {
+    title: "Collections",
+    items: pets,
+    photoShape: "arch",
+    cardColor: "#FFFBEA",
+    borderColor: "#F2D16B",
+    cardRadius: 24,
+    labelTypography: { fontSize: 15, letterSpacing: 0, textTransform: "none" },
+  },
+  // A card colour behind each name, on a grey section (the old Smart Collections Grid 01).
+  gridOnGrey: {
+    title: "SHOP BY COLLECTION",
+    items: [cards.tops, cards.cardigans, cards.dresses, cards.activeBottoms],
+    cardColor: "#F7F7F7",
+    borderColor: "#DDDDDD",
+    backgroundColor: "#F2F2F2",
+  },
+  // Rounded cards, three to a row, each name over its foot on a light strip (the old Rectangular Collection/Product Grid).
+  gridNamesOverPhotos: {
+    title: "Beauty, Your Way",
+    subtitle: "Discover handpicked products for every skin, style, and self-care ritual",
+    items: [beauty.skin, beauty.hair, beauty.face, beauty.lip, beauty.aromatica, beauty.bath],
+    columns: 3,
+    namePlacement: "overPhoto",
+    cardRadius: 14,
+    borderColor: "colors.border",
+  },
+  // A dark section, the cards without a visible outline (the old Smart Collections Grid 03).
+  gridOnDark: {
+    title: "Bestsellers",
+    items: [pick("t-shirts", "T-Shirts", "https://cdn.example.com/collections/t-shirts.jpg"), cards.dresses, cards.shoes, pick("active-tops", "Active Tops", "https://cdn.example.com/collections/active-tops.jpg")],
+    backgroundColor: "#121212",
+    borderColor: "#121212",
+    titleColor: "#FFFFFF",
+    labelColor: "#BDBDBD",
+    labelTypography: { fontSize: 14, letterSpacing: 0, textTransform: "none" },
+  },
+
+  // States of these options the tests check.
+  // The list without its arrow, with the PM's arrow and photo width, a card colour and corners, and a card with no photo.
+  listWithoutArrow: { items: [cards.tops, cards.dresses], layout: "list", showArrow: false },
+  listRestyled: {
+    items: [cards.tops, pick("new-arrivals", "New Arrivals")],
+    layout: "list",
+    arrowIcon: "chevron-forward",
+    besidePhotoWidth: 80,
+    cardColor: "#FAFAFA",
+    cardRadius: 8,
+    labelColor: "#6D4C41",
+  },
+  // What a bad publish could send to the list: an icon the set doesn't have, words for the photo's width, a corner too round.
+  listBadValues: {
+    items: [cards.tops],
+    layout: "list",
+    arrowIcon: "not-an-icon",
+    besidePhotoWidth: "wide" as unknown as number,
+    cardRadius: 99,
+    showArrow: "no" as unknown as boolean,
+  },
+  listPhotoTooWide: { items: [cards.tops], layout: "list", besidePhotoWidth: 400 },
+  // Four to a row, as a number or as words.
+  fourPerRow: { items: fourCards, columns: 4 },
+  fourPerRowInWords: { items: fourCards, columns: "4" as unknown as number },
+  // The row's circles with the names under them, and over their foot (the old Collections Carousel 01).
+  rowCirclesNamesUnder: { items: [cards.dresses, pick("new-arrivals", "New Arrivals")], layout: "row", rowNamePlacement: "under" },
+  rowCirclesNamesOver: { items: [cards.dresses], layout: "row", rowNamePlacement: "overPhoto", circleSize: 100 },
+  // Square cards in the row with their names on pills (the row's own default place), a card colour, and a card with no photo.
+  rowSquaresOnPills: { items: [cards.dresses, pick("new-arrivals", "New Arrivals")], layout: "row", rowPhotoShape: "square" },
+  rowSquaresOnCards: { items: [cards.dresses], layout: "row", rowPhotoShape: "square", rowNamePlacement: "under", cardColor: "#F5F5F5", cardRadius: 10 },
+  // A card's width in the row: words, too narrow and too wide.
+  rowCardWidthInWords: { items: [cards.dresses], layout: "row", rowPhotoShape: "portrait", cardWidthFraction: "0.6" as unknown as number },
+  rowCardWidthTooSmall: { items: [cards.dresses], layout: "row", rowPhotoShape: "portrait", cardWidthFraction: 0.1 },
+  rowCardWidthTooBig: { items: [cards.dresses], layout: "row", rowPhotoShape: "portrait", cardWidthFraction: 2 },
+  // The grid's circles with the names over their foot or on a bar (each clipped to the circle).
+  gridCirclesOnBars: { items: fourCards, photoShape: "circle", namePlacement: "onBar" },
+  // Names on pills in the staggered grid and the bento, over the photo's foot in the bento.
+  staggeredOnPills: { items: [cards.tops, cards.cardigans, cards.dresses, cards.layers], layout: "staggered", namePlacement: "onPill" },
+  bentoNamesOverPhotos: { items: [cards.tops, cards.dresses, cards.layers], layout: "bento", namePlacement: "overPhoto", cardRadius: 12 },
+  // The older bar switch: with a name placed under the photo it is the bar; another place wins over it; the list and the row ignore it.
+  oldBarSwitchUnder: { items: departments, nameOnBar: true, namePlacement: "under" },
+  oldBarSwitchWithPill: { items: departments, nameOnBar: true, namePlacement: "onPill" },
+  oldBarSwitchInList: { items: departments, nameOnBar: true, layout: "list" },
+  oldBarSwitchInRow: { items: departments, nameOnBar: true, layout: "row", rowPhotoShape: "square", rowNamePlacement: "under" },
+  // The heading on a pill: centred in the grid, with a line under it, in the PM's colours.
+  headingOnPill: { title: "SHOP ALL:", subtitle: "Shop the edit", titleOnPill: true, items: fourCards },
+  headingOnOwnPill: { title: "SALE", titleOnPill: true, titlePillColor: "#C62828", titleColor: "#FFF8E1", items: fourCards },
+  // A photo shape that's the grid's in the staggered grid: the staggered grid keeps its own.
+  arch: { items: fourCards, photoShape: "arch" },
+  archInStaggered: { items: [cards.tops, cards.cardigans], layout: "staggered", photoShape: "arch" },
+  archWithSideSpacing: { items: fourCards, photoShape: "arch", spacing: { paddingLeft: 20, paddingRight: 20 } },
+  // Colours the PM emptied: none.
+  coloursEmptied: { title: "SHOP ALL:", items: fourCards, backgroundColor: " ", cardColor: "" },
+  // What a bad publish could send to these options: shapes and places off their lists, and words for a corner.
+  badShapesAndPlaces: {
+    title: "SHOP ALL:",
+    items: fourCards,
+    photoShape: "hexagon" as "square",
+    namePlacement: "beside" as "under",
+    cardRadius: "round" as unknown as number,
+    titleOnPill: "yes" as unknown as boolean,
+  },
+  badRowShapeAndPlace: { items: fourCards, layout: "row", rowPhotoShape: "star" as "circle", rowNamePlacement: "onBar" as "onPill" },
 } satisfies Record<string, CollectionsGrid01Props>;

@@ -45,7 +45,7 @@ describe("showWhen", () => {
   test("a choice the field doesn't have, alone or in a list", () => {
     assertRefused(
       problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = { layout: "carousel" })),
-      /"layout" can't be "carousel" \(it takes one of "grid", "row", "staggered", "bento"\)/,
+      /"layout" can't be "carousel" \(it takes one of "grid", "row", "staggered", "bento", "list"\)/,
     );
     assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = { layout: ["grid", "carousel"] })), /"layout" can't be "carousel"/);
   });
@@ -187,7 +187,7 @@ describe("default", () => {
 test("at most 5 layouts: a 6th is a new tile", () => {
   assertRefused(
     problemsAfter("CollectionsGrid01", (_, field) =>
-      field("layout").options.push({ value: "masonry", label: "Masonry" }, { value: "slider", label: "Slider" }),
+      field("layout").options.push({ value: "masonry", label: "Masonry" }),
     ),
     /6 layouts; a tile has at most 5 \(decided 2026-10-18, Head of Engineering\)\. A 6th layout is a new tile \(CollectionsGrid02\)/,
   );

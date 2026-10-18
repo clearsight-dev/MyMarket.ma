@@ -10181,6 +10181,17 @@
         "type": "boolean",
         "default": true,
         "advanced": false
+      },
+      {
+        "id": "activewear.tile3.titleOnPill",
+        "label": "Heading on a Pill",
+        "type": "boolean",
+        "help": "The heading on a rounded patch of colour.",
+        "default": false,
+        "showWhen": {
+          "activewear.tile3.showTitle": true
+        },
+        "advanced": false
       }
     ]
   },
@@ -10208,6 +10219,16 @@
         "type": "typography",
         "showWhen": {
           "activewear.tile3.showTitle": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.titlePillColor",
+        "label": "Heading Pill Color",
+        "type": "color",
+        "showWhen": {
+          "activewear.tile3.showTitle": true,
+          "activewear.tile3.titleOnPill": true
         },
         "advanced": false
       },
@@ -10281,7 +10302,7 @@
           },
           {
             "value": "row",
-            "label": "A sideways row of circles"
+            "label": "A sideways row (circles, or cards of another shape)"
           },
           {
             "value": "staggered",
@@ -10290,6 +10311,10 @@
           {
             "value": "bento",
             "label": "Bento (a tall card beside two short ones)"
+          },
+          {
+            "value": "list",
+            "label": "A list (a line each: the photo, the name, an arrow)"
           }
         ],
         "default": "grid",
@@ -10300,25 +10325,144 @@
         "label": "Cards per Row (grid)",
         "type": "slider",
         "min": 1,
-        "max": 3,
-        "help": "1–3",
+        "max": 4,
+        "help": "1–4",
         "showWhen": {
           "activewear.tile3.layout": "grid"
         },
         "advanced": false
       },
       {
-        "id": "activewear.tile3.nameOnBar",
-        "label": "Name on a Bar Across the Photo's Foot",
-        "type": "boolean",
-        "help": "Every layout but the row of circles.",
-        "default": false,
+        "id": "activewear.tile3.photoShape",
+        "label": "Photo Shape (grid)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "square",
+            "label": "A square (the whole photo)"
+          },
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "arch",
+            "label": "An arch (the card's top round)"
+          }
+        ],
+        "default": "square",
+        "showWhen": {
+          "activewear.tile3.layout": "grid"
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.rowPhotoShape",
+        "label": "Photo Shape (row)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "square",
+            "label": "A square"
+          },
+          {
+            "value": "portrait",
+            "label": "Portrait (2:3)"
+          },
+          {
+            "value": "landscape",
+            "label": "Landscape (3:2)"
+          }
+        ],
+        "default": "circle",
+        "showWhen": {
+          "activewear.tile3.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.namePlacement",
+        "label": "Where the Name Sits",
+        "type": "enum",
+        "options": [
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over the photo's foot, on a light strip"
+          },
+          {
+            "value": "onPill",
+            "label": "On a pill over the photo"
+          },
+          {
+            "value": "onBar",
+            "label": "On a coloured bar across the photo's foot"
+          }
+        ],
+        "default": "under",
         "showWhen": {
           "activewear.tile3.layout": [
             "grid",
             "staggered",
             "bento"
           ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.rowNamePlacement",
+        "label": "Where the Name Sits (row)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "onPill",
+            "label": "On a pill over the photo"
+          },
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over the photo's foot, on a light strip"
+          }
+        ],
+        "default": "onPill",
+        "showWhen": {
+          "activewear.tile3.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.nameOnBar",
+        "label": "Name on a Bar (the older switch)",
+        "type": "boolean",
+        "help": "Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+        "default": false,
+        "advanced": true,
+        "showWhen": {
+          "activewear.tile3.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "activewear.tile3.namePlacement": "under"
+        }
+      },
+      {
+        "id": "activewear.tile3.showArrow",
+        "label": "Show an Arrow at Each Line's End (list)",
+        "type": "boolean",
+        "default": true,
+        "showWhen": {
+          "activewear.tile3.layout": "list"
         },
         "advanced": false
       }
@@ -10353,9 +10497,25 @@
           "activewear.tile3.layout": [
             "grid",
             "staggered",
-            "bento"
+            "bento",
+            "list"
           ]
         },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.cardColor",
+        "label": "Card Color (behind the name)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.cardRadius",
+        "label": "Card Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24 (not on a circle)",
         "advanced": false
       },
       {
@@ -10363,12 +10523,12 @@
         "label": "Name Bar Color",
         "type": "color",
         "showWhen": {
-          "activewear.tile3.nameOnBar": true,
           "activewear.tile3.layout": [
             "grid",
             "staggered",
             "bento"
-          ]
+          ],
+          "activewear.tile3.namePlacement": "onBar"
         },
         "advanced": false
       },
@@ -10380,17 +10540,68 @@
         "max": 160,
         "help": "80–160",
         "showWhen": {
-          "activewear.tile3.layout": "row"
+          "activewear.tile3.layout": "row",
+          "activewear.tile3.rowPhotoShape": "circle"
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.cardWidthFraction",
+        "label": "Card Width (share of the screen, row)",
+        "type": "slider",
+        "min": 0.25,
+        "max": 0.9,
+        "help": "0.25–0.9: past 0.5 the next card peeks in",
+        "showWhen": {
+          "activewear.tile3.layout": "row",
+          "activewear.tile3.rowPhotoShape": [
+            "square",
+            "portrait",
+            "landscape"
+          ]
         },
         "advanced": false
       },
       {
         "id": "activewear.tile3.pillColor",
-        "label": "Name Pill Color (row)",
+        "label": "Name Pill Color",
         "type": "color",
         "showWhen": {
-          "activewear.tile3.layout": "row"
+          "activewear.tile3.layout": [
+            "grid",
+            "row",
+            "staggered",
+            "bento"
+          ]
         },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.besidePhotoWidth",
+        "label": "Photo Width (list)",
+        "type": "slider",
+        "min": 48,
+        "max": 160,
+        "help": "48–160",
+        "showWhen": {
+          "activewear.tile3.layout": "list"
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.arrowIcon",
+        "label": "Arrow Icon (list)",
+        "type": "icon",
+        "showWhen": {
+          "activewear.tile3.layout": "list",
+          "activewear.tile3.showArrow": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.backgroundColor",
+        "label": "Section Background Color",
+        "type": "color",
         "advanced": false
       },
       {
@@ -10444,6 +10655,17 @@
         "type": "boolean",
         "default": true,
         "advanced": false
+      },
+      {
+        "id": "tops.tile3.titleOnPill",
+        "label": "Heading on a Pill",
+        "type": "boolean",
+        "help": "The heading on a rounded patch of colour.",
+        "default": false,
+        "showWhen": {
+          "tops.tile3.showTitle": true
+        },
+        "advanced": false
       }
     ]
   },
@@ -10471,6 +10693,16 @@
         "type": "typography",
         "showWhen": {
           "tops.tile3.showTitle": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.titlePillColor",
+        "label": "Heading Pill Color",
+        "type": "color",
+        "showWhen": {
+          "tops.tile3.showTitle": true,
+          "tops.tile3.titleOnPill": true
         },
         "advanced": false
       },
@@ -10544,7 +10776,7 @@
           },
           {
             "value": "row",
-            "label": "A sideways row of circles"
+            "label": "A sideways row (circles, or cards of another shape)"
           },
           {
             "value": "staggered",
@@ -10553,6 +10785,10 @@
           {
             "value": "bento",
             "label": "Bento (a tall card beside two short ones)"
+          },
+          {
+            "value": "list",
+            "label": "A list (a line each: the photo, the name, an arrow)"
           }
         ],
         "default": "grid",
@@ -10563,25 +10799,144 @@
         "label": "Cards per Row (grid)",
         "type": "slider",
         "min": 1,
-        "max": 3,
-        "help": "1–3",
+        "max": 4,
+        "help": "1–4",
         "showWhen": {
           "tops.tile3.layout": "grid"
         },
         "advanced": false
       },
       {
-        "id": "tops.tile3.nameOnBar",
-        "label": "Name on a Bar Across the Photo's Foot",
-        "type": "boolean",
-        "help": "Every layout but the row of circles.",
-        "default": false,
+        "id": "tops.tile3.photoShape",
+        "label": "Photo Shape (grid)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "square",
+            "label": "A square (the whole photo)"
+          },
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "arch",
+            "label": "An arch (the card's top round)"
+          }
+        ],
+        "default": "square",
+        "showWhen": {
+          "tops.tile3.layout": "grid"
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.rowPhotoShape",
+        "label": "Photo Shape (row)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "square",
+            "label": "A square"
+          },
+          {
+            "value": "portrait",
+            "label": "Portrait (2:3)"
+          },
+          {
+            "value": "landscape",
+            "label": "Landscape (3:2)"
+          }
+        ],
+        "default": "circle",
+        "showWhen": {
+          "tops.tile3.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.namePlacement",
+        "label": "Where the Name Sits",
+        "type": "enum",
+        "options": [
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over the photo's foot, on a light strip"
+          },
+          {
+            "value": "onPill",
+            "label": "On a pill over the photo"
+          },
+          {
+            "value": "onBar",
+            "label": "On a coloured bar across the photo's foot"
+          }
+        ],
+        "default": "under",
         "showWhen": {
           "tops.tile3.layout": [
             "grid",
             "staggered",
             "bento"
           ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.rowNamePlacement",
+        "label": "Where the Name Sits (row)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "onPill",
+            "label": "On a pill over the photo"
+          },
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over the photo's foot, on a light strip"
+          }
+        ],
+        "default": "onPill",
+        "showWhen": {
+          "tops.tile3.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.nameOnBar",
+        "label": "Name on a Bar (the older switch)",
+        "type": "boolean",
+        "help": "Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+        "default": false,
+        "advanced": true,
+        "showWhen": {
+          "tops.tile3.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "tops.tile3.namePlacement": "under"
+        }
+      },
+      {
+        "id": "tops.tile3.showArrow",
+        "label": "Show an Arrow at Each Line's End (list)",
+        "type": "boolean",
+        "default": true,
+        "showWhen": {
+          "tops.tile3.layout": "list"
         },
         "advanced": false
       }
@@ -10616,9 +10971,25 @@
           "tops.tile3.layout": [
             "grid",
             "staggered",
-            "bento"
+            "bento",
+            "list"
           ]
         },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.cardColor",
+        "label": "Card Color (behind the name)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.cardRadius",
+        "label": "Card Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24 (not on a circle)",
         "advanced": false
       },
       {
@@ -10626,12 +10997,12 @@
         "label": "Name Bar Color",
         "type": "color",
         "showWhen": {
-          "tops.tile3.nameOnBar": true,
           "tops.tile3.layout": [
             "grid",
             "staggered",
             "bento"
-          ]
+          ],
+          "tops.tile3.namePlacement": "onBar"
         },
         "advanced": false
       },
@@ -10643,17 +11014,68 @@
         "max": 160,
         "help": "80–160",
         "showWhen": {
-          "tops.tile3.layout": "row"
+          "tops.tile3.layout": "row",
+          "tops.tile3.rowPhotoShape": "circle"
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.cardWidthFraction",
+        "label": "Card Width (share of the screen, row)",
+        "type": "slider",
+        "min": 0.25,
+        "max": 0.9,
+        "help": "0.25–0.9: past 0.5 the next card peeks in",
+        "showWhen": {
+          "tops.tile3.layout": "row",
+          "tops.tile3.rowPhotoShape": [
+            "square",
+            "portrait",
+            "landscape"
+          ]
         },
         "advanced": false
       },
       {
         "id": "tops.tile3.pillColor",
-        "label": "Name Pill Color (row)",
+        "label": "Name Pill Color",
         "type": "color",
         "showWhen": {
-          "tops.tile3.layout": "row"
+          "tops.tile3.layout": [
+            "grid",
+            "row",
+            "staggered",
+            "bento"
+          ]
         },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.besidePhotoWidth",
+        "label": "Photo Width (list)",
+        "type": "slider",
+        "min": 48,
+        "max": 160,
+        "help": "48–160",
+        "showWhen": {
+          "tops.tile3.layout": "list"
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.arrowIcon",
+        "label": "Arrow Icon (list)",
+        "type": "icon",
+        "showWhen": {
+          "tops.tile3.layout": "list",
+          "tops.tile3.showArrow": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.backgroundColor",
+        "label": "Section Background Color",
+        "type": "color",
         "advanced": false
       },
       {
@@ -29924,6 +30346,17 @@
         "type": "boolean",
         "default": true,
         "advanced": false
+      },
+      {
+        "id": "shop.tile38.titleOnPill",
+        "label": "Heading on a Pill",
+        "type": "boolean",
+        "help": "The heading on a rounded patch of colour.",
+        "default": false,
+        "showWhen": {
+          "shop.tile38.showTitle": true
+        },
+        "advanced": false
       }
     ]
   },
@@ -29951,6 +30384,16 @@
         "type": "typography",
         "showWhen": {
           "shop.tile38.showTitle": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.titlePillColor",
+        "label": "Heading Pill Color",
+        "type": "color",
+        "showWhen": {
+          "shop.tile38.showTitle": true,
+          "shop.tile38.titleOnPill": true
         },
         "advanced": false
       },
@@ -30024,7 +30467,7 @@
           },
           {
             "value": "row",
-            "label": "A sideways row of circles"
+            "label": "A sideways row (circles, or cards of another shape)"
           },
           {
             "value": "staggered",
@@ -30033,6 +30476,10 @@
           {
             "value": "bento",
             "label": "Bento (a tall card beside two short ones)"
+          },
+          {
+            "value": "list",
+            "label": "A list (a line each: the photo, the name, an arrow)"
           }
         ],
         "default": "grid",
@@ -30043,25 +30490,144 @@
         "label": "Cards per Row (grid)",
         "type": "slider",
         "min": 1,
-        "max": 3,
-        "help": "1–3",
+        "max": 4,
+        "help": "1–4",
         "showWhen": {
           "shop.tile38.layout": "grid"
         },
         "advanced": false
       },
       {
-        "id": "shop.tile38.nameOnBar",
-        "label": "Name on a Bar Across the Photo's Foot",
-        "type": "boolean",
-        "help": "Every layout but the row of circles.",
-        "default": false,
+        "id": "shop.tile38.photoShape",
+        "label": "Photo Shape (grid)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "square",
+            "label": "A square (the whole photo)"
+          },
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "arch",
+            "label": "An arch (the card's top round)"
+          }
+        ],
+        "default": "square",
+        "showWhen": {
+          "shop.tile38.layout": "grid"
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.rowPhotoShape",
+        "label": "Photo Shape (row)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "square",
+            "label": "A square"
+          },
+          {
+            "value": "portrait",
+            "label": "Portrait (2:3)"
+          },
+          {
+            "value": "landscape",
+            "label": "Landscape (3:2)"
+          }
+        ],
+        "default": "circle",
+        "showWhen": {
+          "shop.tile38.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.namePlacement",
+        "label": "Where the Name Sits",
+        "type": "enum",
+        "options": [
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over the photo's foot, on a light strip"
+          },
+          {
+            "value": "onPill",
+            "label": "On a pill over the photo"
+          },
+          {
+            "value": "onBar",
+            "label": "On a coloured bar across the photo's foot"
+          }
+        ],
+        "default": "under",
         "showWhen": {
           "shop.tile38.layout": [
             "grid",
             "staggered",
             "bento"
           ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.rowNamePlacement",
+        "label": "Where the Name Sits (row)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "onPill",
+            "label": "On a pill over the photo"
+          },
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over the photo's foot, on a light strip"
+          }
+        ],
+        "default": "onPill",
+        "showWhen": {
+          "shop.tile38.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.nameOnBar",
+        "label": "Name on a Bar (the older switch)",
+        "type": "boolean",
+        "help": "Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+        "default": false,
+        "advanced": true,
+        "showWhen": {
+          "shop.tile38.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "shop.tile38.namePlacement": "under"
+        }
+      },
+      {
+        "id": "shop.tile38.showArrow",
+        "label": "Show an Arrow at Each Line's End (list)",
+        "type": "boolean",
+        "default": true,
+        "showWhen": {
+          "shop.tile38.layout": "list"
         },
         "advanced": false
       }
@@ -30096,9 +30662,25 @@
           "shop.tile38.layout": [
             "grid",
             "staggered",
-            "bento"
+            "bento",
+            "list"
           ]
         },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.cardColor",
+        "label": "Card Color (behind the name)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.cardRadius",
+        "label": "Card Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24 (not on a circle)",
         "advanced": false
       },
       {
@@ -30106,12 +30688,12 @@
         "label": "Name Bar Color",
         "type": "color",
         "showWhen": {
-          "shop.tile38.nameOnBar": true,
           "shop.tile38.layout": [
             "grid",
             "staggered",
             "bento"
-          ]
+          ],
+          "shop.tile38.namePlacement": "onBar"
         },
         "advanced": false
       },
@@ -30123,17 +30705,68 @@
         "max": 160,
         "help": "80–160",
         "showWhen": {
-          "shop.tile38.layout": "row"
+          "shop.tile38.layout": "row",
+          "shop.tile38.rowPhotoShape": "circle"
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.cardWidthFraction",
+        "label": "Card Width (share of the screen, row)",
+        "type": "slider",
+        "min": 0.25,
+        "max": 0.9,
+        "help": "0.25–0.9: past 0.5 the next card peeks in",
+        "showWhen": {
+          "shop.tile38.layout": "row",
+          "shop.tile38.rowPhotoShape": [
+            "square",
+            "portrait",
+            "landscape"
+          ]
         },
         "advanced": false
       },
       {
         "id": "shop.tile38.pillColor",
-        "label": "Name Pill Color (row)",
+        "label": "Name Pill Color",
         "type": "color",
         "showWhen": {
-          "shop.tile38.layout": "row"
+          "shop.tile38.layout": [
+            "grid",
+            "row",
+            "staggered",
+            "bento"
+          ]
         },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.besidePhotoWidth",
+        "label": "Photo Width (list)",
+        "type": "slider",
+        "min": 48,
+        "max": 160,
+        "help": "48–160",
+        "showWhen": {
+          "shop.tile38.layout": "list"
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.arrowIcon",
+        "label": "Arrow Icon (list)",
+        "type": "icon",
+        "showWhen": {
+          "shop.tile38.layout": "list",
+          "shop.tile38.showArrow": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.backgroundColor",
+        "label": "Section Background Color",
+        "type": "color",
         "advanced": false
       },
       {
