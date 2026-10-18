@@ -17,12 +17,18 @@ jest.mock("@react-navigation/native", () => ({
   useRoute: () => ({ params: { handle: "everyday-crew-tee" } }),
 }));
 
-let mockOptions: { onSignInNeeded?: () => void; onJoinedWaitlist?: (joined: JoinedWaitlist) => void; isBlocked?: unknown } = {};
+let mockOptions: {
+  onSignInNeeded?: () => void;
+  onJoinedWaitlist?: (joined: JoinedWaitlist) => void;
+  onView?: (product: Product) => void;
+  isBlocked?: unknown;
+} = {};
 let mockPurchase: ProductPurchase;
 let mockProduct: Product;
 const mockSignInStart = jest.fn();
 let mockSignInOptions: { alertOnFailure?: boolean } = {};
 const mockTrack = jest.fn();
+const mockRecordView = jest.fn(async (_product: { id: string; handle: string }) => {});
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useProductPage: (_handle: string, options: typeof mockOptions) => {
@@ -62,6 +68,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   },
   useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  shopify: { recentlyViewed: { record: (product: { id: string; handle: string }) => mockRecordView(product) } },
 }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
@@ -113,6 +120,17 @@ describe("the product page's bottom bar, on sdk-shopify's purchase", () => {
     await renderTile(<ProductScreen />);
     await user.press(screen.getByRole("button", { name: /Notify Me|Waitlist/i }));
     expect(mockPurchase.joinWaitlist).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("viewing a product", () => {
+  test("the view is tracked and goes on this phone's recently viewed list", async () => {
+    await renderTile(<ProductScreen />);
+    await act(async () => {
+      mockOptions.onView?.(mockProduct);
+    });
+    expect(mockTrack).toHaveBeenCalledTimes(1);
+    expect(mockRecordView).toHaveBeenCalledWith({ id: "gid://shopify/Product/2", handle: "everyday-crew-tee" });
   });
 });
 

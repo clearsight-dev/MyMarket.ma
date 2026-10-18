@@ -1,5 +1,5 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { useCart, useCheckout, useCustomer, useProductPage, useQuickAdd, useSignIn } from "@tiledev/sdk-shopify";
+import { shopify, useCart, useCheckout, useCustomer, useProductPage, useQuickAdd, useSignIn } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
 import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -62,7 +62,7 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * what its buttons do, the stepper and the waitlist included).
  *
  * This screen keeps what is the app's own: the Live Layer per tile, the auction rule, navigation, the share
- * sheet, analytics and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
+ * sheet, analytics, recording the view for the recently viewed list, and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
  * signal the platform's push automation selects on, then opens the Waitlist tab; signed out, it signs in
  * first (the shopper then taps again). The video players, the description and the photo gallery start
  * after the push animation, not in the first frame; the bottom bar's "Success!" sheet mounts the first
@@ -102,8 +102,12 @@ export default function Product() {
     isBlocked: isAuctioned,
     // Below the fold: parsed after the push animation.
     parseDescription: pageFinishedOpening,
-    // Once per product, without a variant: the price the card showed.
-    onView: (product) => analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product)),
+    // Once per product, without a variant: the price the card showed. The view also goes on this phone's
+    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.
+    onView: (product) => {
+      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));
+      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });
+    },
     onAdded: () => {
       // "Success!" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.
       if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSheetVisible(true);
