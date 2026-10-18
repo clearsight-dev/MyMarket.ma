@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform, StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
@@ -252,5 +252,229 @@ describe("VideoBanner01, a bad publish", () => {
   test("anything but true from the screen for its focus never plays", async () => {
     await renderTile(<VideoBanner01 {...fixtures.badPlaying} />);
     expect(player().playing).toBe(false);
+  });
+});
+
+/** The play button's disc (the view round its triangle), when it shows. */
+const playDisc = () => screen.queryByTestId("icon:play")?.parent ?? null;
+
+describe("VideoBanner01, a heading above the video", () => {
+  test("a header first in the banner, at the left in the text colour; centred when the PM says", async () => {
+    const shown = await renderTile(<VideoBanner01 {...fixtures.headingAbove} onPress={jest.fn()} />);
+    const heading = screen.getByRole("header", { name: "Dress To Impress" });
+    expect(banner().children[0]).toBe(heading);
+    expect(heading).toHaveStyle({ color: colors.text.light, fontSize: 20, letterSpacing: 1, alignSelf: "stretch" });
+    expect(StyleSheet.flatten(heading.props.style).textAlign).toBeUndefined();
+    // The video under it, then the caption and the outlined button, the gap between each.
+    expect(banner().children[1]).toBe(screen.getByRole("button", { name: "Play: Check out our collab with your favourite stars" }));
+    expect(screen.getByRole("link", { name: "Have a look" })).toHaveStyle({ backgroundColor: colors.background.light, borderColor: colors.text.light });
+    await shown.rerender(<VideoBanner01 {...fixtures.headingAbove} titleAlign="center" onPress={jest.fn()} />);
+    expect(screen.getByRole("header", { name: "Dress To Impress" })).toHaveStyle({ textAlign: "center" });
+  });
+
+  test("no heading by default, nor one of spaces", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.banner} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    await renderTile(<VideoBanner01 {...fixtures.badOptions} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+  });
+});
+
+describe("VideoBanner01, tap to play", () => {
+  test("the poster with a play button until a tap; a tap plays it, a tap on it playing pauses it", async () => {
+    const user = userEvent.setup();
+    await renderTile(<VideoBanner01 {...fixtures.tapToPlay} />);
+    expect(player().playing).toBe(false);
+    expect(playDisc()).toHaveStyle({ width: 56, height: 56, borderRadius: 28, backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+    expect(screen.queryByRole("image")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Play: Video" }));
+    expect(player().playing).toBe(true);
+    expect(playDisc()).toBeNull();
+    await user.press(screen.getByRole("button", { name: "Pause: Video" }));
+    expect(player().playing).toBe(false);
+    expect(playDisc()).not.toBeNull();
+  });
+
+  test("leaving the screen stops the shopper's play; back on it, the play button waits again", async () => {
+    const user = userEvent.setup();
+    const shown = await renderTile(<VideoBanner01 {...fixtures.tapToPlay} />);
+    await user.press(screen.getByRole("button", { name: "Play: Video" }));
+    await shown.rerender(<VideoBanner01 {...fixtures.tapToPlay} playing={false} />);
+    expect(player().playing).toBe(false);
+    await shown.rerender(<VideoBanner01 {...fixtures.tapToPlay} playing />);
+    expect(player().playing).toBe(false);
+    expect(screen.getByRole("button", { name: "Play: Video" })).toBeOnTheScreen();
+  });
+
+  test("played once through from a tap, the play button comes back", async () => {
+    const user = userEvent.setup();
+    await renderTile(<VideoBanner01 {...fixtures.tapToPlayOnce} />);
+    await user.press(screen.getByRole("button", { name: "Play: Video" }));
+    expect(player()).toMatchObject({ playing: true, loop: false });
+    await act(async () => player().emit("playToEnd"));
+    expect(player().playing).toBe(false);
+    expect(screen.getByRole("button", { name: "Play: Video" })).toBeOnTheScreen();
+  });
+
+  test("with Play by Itself on, the button shows only when the phone asks for less motion, and plays it from there", async () => {
+    const user = userEvent.setup();
+    await renderTile(<VideoBanner01 {...fixtures.playButtonWithAutoplay} />);
+    expect(player().playing).toBe(true);
+    expect(playDisc()).toBeNull();
+    expect(screen.getByRole("image", { name: "Video" })).toBeOnTheScreen();
+
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    await renderTile(<VideoBanner01 {...fixtures.playButtonWithAutoplay} />);
+    expect(player().playing).toBe(false);
+    await user.press(screen.getByRole("button", { name: "Play: Video" }));
+    expect(player().playing).toBe(true);
+  });
+
+  test("with the phone's controls too: the play button first, the phone's controls once it has started", async () => {
+    const user = userEvent.setup();
+    await renderTile(<VideoBanner01 {...fixtures.playButtonAndControls} />);
+    expect(video()).toHaveProp("nativeControls", false);
+    await user.press(screen.getByRole("button", { name: "Play: MADE IN OUR WORKSHOP" }));
+    expect(player().playing).toBe(true);
+    expect(video()).toHaveProp("nativeControls", true);
+    expect(video()).toHaveProp("accessibilityLabel", "MADE IN OUR WORKSHOP");
+    expect(video().parent).toHaveProp("accessible", false);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("the play button in the PM's colours, and screen-reader words", async () => {
+    await renderTile(
+      <VideoBanner01
+        {...fixtures.tapToPlay}
+        caption="Inside the workshop"
+        playButtonColor="colors.background"
+        playIconColor="colors.text"
+        playAccessibilityLabel="Watch {title}"
+      />,
+    );
+    expect(playDisc()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", colors.text.light);
+    expect(screen.getByRole("button", { name: "Watch Inside the workshop" })).toBeOnTheScreen();
+  });
+
+  test("off by default: no play button, even with Play by Itself off", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.autoplayOff} />);
+    expect(playDisc()).toBeNull();
+    await renderTile(<VideoBanner01 {...fixtures.banner} />);
+    expect(playDisc()).toBeNull();
+  });
+});
+
+describe("VideoBanner01, the caption box and its line", () => {
+  test("the caption and its line in a box joined to the video's foot, at the left", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.captionBox} />);
+    const caption = screen.getByText("EXPERT TIPS & MUST-HAVES");
+    const line = screen.getByText("Expert beauty tips, trends, and essentials to elevate your routine");
+    const box = caption.parent as HostElement;
+    expect(line.parent).toBe(box);
+    expect(box).toHaveStyle({ backgroundColor: colors.surface.light, paddingVertical: 12, paddingHorizontal: 16 });
+    expect(caption).toHaveStyle({ textAlign: "left", fontSize: 14, color: colors.text.light });
+    expect(line).toHaveStyle({ textAlign: "left", marginTop: 4, fontSize: 13, color: colors.muted.light });
+    // The video and the box are one piece in the banner, the box right under the video.
+    const group = box.parent as HostElement;
+    expect(group.parent).toBe(banner());
+    expect(group.children[0]).toBe(screen.getByRole("button", { name: "Play: EXPERT TIPS & MUST-HAVES" }));
+    expect(group.children[1]).toBe(box);
+  });
+
+  test("no box without words for it; words at the left put the button there", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.boxWithoutWords} onPress={jest.fn()} />);
+    expect(video().parent?.parent).toBe(banner());
+    expect(screen.getByRole("link", { name: "SHOP NOW" })).toHaveStyle({ alignSelf: "flex-start" });
+  });
+
+  test("a line alone sits under the video, centred, in the caption's colour", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.lineOnly} captionColor="colors.accent" />);
+    expect(screen.getByText("Every piece made by hand")).toHaveStyle({ textAlign: "center", marginTop: 0, fontSize: 15, color: colors.accent.light });
+  });
+});
+
+describe("VideoBanner01, the banner's ground and corners", () => {
+  test("a dark section: the ground behind it all, the heading in the PM's colour, the video's corners rounded", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.darkGallery} />);
+    expect(banner()).toHaveStyle({ backgroundColor: colors.text.light, paddingTop: 20, paddingBottom: 24 });
+    expect(screen.getByRole("header", { name: "Gallery" })).toHaveStyle({ color: colors.background.light, fontSize: 22 });
+    expect(video().parent).toHaveStyle({ borderRadius: 16, overflow: "hidden" });
+  });
+
+  test("none by default: no ground, square corners", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.banner} />);
+    expect(StyleSheet.flatten(banner().props.style).backgroundColor).toBeUndefined();
+    expect(StyleSheet.flatten(video().parent?.props.style).borderRadius).toBeUndefined();
+  });
+});
+
+describe("VideoBanner01, a picture beside the video", () => {
+  test("half and half at the video's shape, the picture at the left, read as part of the banner", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.pictureBeside} />);
+    const frame = screen.getByRole("button", { name: "Play: Video" });
+    const row = frame.parent as HostElement;
+    expect(row).toHaveStyle({ flexDirection: "row", alignSelf: "stretch", overflow: "hidden" });
+    const [side] = row.children as HostElement[];
+    expect(side.type).toBe("Image");
+    expect(side).toHaveProp("source", { uri: fixtures.pictureBeside.imageUrl });
+    expect(side).toHaveStyle({ flex: 1, aspectRatio: 0.57 });
+    expect(side.props.accessible).toBeFalsy();
+    expect(row.children[1]).toBe(frame);
+    expect(frame).toHaveStyle({ flex: 1, aspectRatio: 0.57 });
+    expect(banner()).toHaveStyle({ paddingTop: 0, paddingLeft: 0 });
+  });
+
+  test("the picture on the right, the two and the caption box rounded as one", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.pictureBesideRightBoxed} />);
+    const row = video().parent?.parent as HostElement;
+    expect(row).toHaveStyle({ flexDirection: "row-reverse" });
+    expect(StyleSheet.flatten(row.props.style).borderRadius).toBeUndefined();
+    const group = row.parent as HostElement;
+    expect(group).toHaveStyle({ borderRadius: 12, overflow: "hidden" });
+    expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("MADE IN OUR WORKSHOP").parent).toHaveStyle({ backgroundColor: colors.brandSoft.light });
+  });
+});
+
+describe("VideoBanner01, the options on the web", () => {
+  test("the play button sits on the poster, which stays one picture", async () => {
+    await onTheWeb(async () => {
+      await renderTile(<VideoBanner01 {...fixtures.tapToPlay} />);
+      expect(playDisc()).not.toBeNull();
+      expect(screen.getByRole("image", { name: "Video" })).toBeOnTheScreen();
+      expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    });
+  });
+
+  test("the picture beside the poster", async () => {
+    await onTheWeb(async () => {
+      await renderTile(<VideoBanner01 {...fixtures.pictureBeside} />);
+      expect(pictures().map((picture) => picture.props.source.uri)).toEqual([fixtures.pictureBeside.imageUrl, fixtures.pictureBeside.posterUrl]);
+    });
+  });
+});
+
+describe("VideoBanner01, a bad publish of the options", () => {
+  test("an unknown layout is the video alone; words for the corners are square; a cleared colour or label is the default", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.badOptions} />);
+    expect(pictures()).toHaveLength(0);
+    const frame = screen.getByRole("button", { name: "Play: MADE IN OUR WORKSHOP" });
+    expect(frame.parent).toBe(banner());
+    expect(StyleSheet.flatten(frame.props.style).borderRadius).toBeUndefined();
+    expect(StyleSheet.flatten(banner().props.style).backgroundColor).toBeUndefined();
+    expect(playDisc()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    // "yes" for the box is no box: the caption under the video, centred.
+    expect(screen.getByText("MADE IN OUR WORKSHOP").parent).toBe(banner());
+    expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ textAlign: "center" });
+  });
+
+  test("a picture that isn't https is the video alone; corners out of range are held to 24", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.insecureSidePicture} />);
+    expect(pictures()).toHaveLength(0);
+    expect(video().parent?.parent).toBe(banner());
+    await renderTile(<VideoBanner01 {...fixtures.cornersOutOfRange} />);
+    expect(video().parent).toHaveStyle({ borderRadius: 24 });
   });
 });

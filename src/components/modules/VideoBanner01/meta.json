@@ -1,6 +1,6 @@
 {
   "name": "VideoBanner01",
-  "description": "A muted, looping video across the screen at its own shape, with a caption and a button under it that opens a collection.",
+  "description": "A video across the screen at its own shape, playing by itself or from a play button, alone or beside a picture, with a heading, a caption and a button.",
   "categories": [
     "video-banner"
   ],
@@ -27,11 +27,43 @@
           "help": "An https:// picture shown until the video starts, and in its place in the web preview."
         },
         {
+          "prop": "imageUrl",
+          "label": "Picture Beside the Video",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture, half the banner, at the video's shape.",
+          "showWhen": {
+            "layout": "pictureBeside"
+          }
+        },
+        {
           "prop": "accessibilityLabel",
           "label": "Video (screen reader)",
           "type": "text",
           "maxLength": 120,
           "advanced": true
+        },
+        {
+          "prop": "playAccessibilityLabel",
+          "label": "Play Button (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "help": "{title} becomes the video's name.",
+          "advanced": true,
+          "showWhen": {
+            "showPlayButton": true
+          }
+        },
+        {
+          "prop": "pauseAccessibilityLabel",
+          "label": "Pause (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "help": "{title} becomes the video's name.",
+          "advanced": true,
+          "showWhen": {
+            "showPlayButton": true
+          }
         }
       ],
       "settings": [
@@ -41,10 +73,51 @@
           "type": "boolean"
         },
         {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "video",
+              "label": "Video alone"
+            },
+            {
+              "value": "pictureBeside",
+              "label": "A picture beside the video"
+            }
+          ],
+          "default": "video"
+        },
+        {
+          "prop": "picturePosition",
+          "label": "Picture Side",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "showWhen": {
+            "layout": "pictureBeside"
+          }
+        },
+        {
           "prop": "autoplay",
           "label": "Play by Itself",
           "type": "boolean",
           "help": "Never when the phone asks for less motion."
+        },
+        {
+          "prop": "showPlayButton",
+          "label": "Play Button",
+          "type": "boolean",
+          "help": "A play button over the video while it waits for a tap: with Play by Itself off, or when the phone asks for less motion.",
+          "default": false
         },
         {
           "prop": "loop",
@@ -59,7 +132,8 @@
         {
           "prop": "showControls",
           "label": "Show the Phone's Video Controls",
-          "type": "boolean"
+          "type": "boolean",
+          "help": "With the play button, once the video has started."
         },
         {
           "prop": "aspectRatio",
@@ -68,6 +142,87 @@
           "min": 0.4,
           "max": 2,
           "help": "0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cornerRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24: the video's, with the picture beside it and the caption box"
+        },
+        {
+          "prop": "playButtonColor",
+          "label": "Play Button Color",
+          "type": "color",
+          "showWhen": {
+            "showPlayButton": true
+          }
+        },
+        {
+          "prop": "playIconColor",
+          "label": "Play Triangle Color",
+          "type": "color",
+          "showWhen": {
+            "showPlayButton": true
+          }
+        }
+      ]
+    },
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading Above the Video (empty: none)",
+          "type": "text",
+          "maxLength": 60
+        }
+      ],
+      "settings": [
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ],
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "title": {
+              "filled": true
+            }
+          }
         }
       ]
     },
@@ -79,6 +234,12 @@
           "label": "Caption (empty: none)",
           "type": "text",
           "maxLength": 120
+        },
+        {
+          "prop": "subheading",
+          "label": "Line Under the Caption (empty: none)",
+          "type": "text",
+          "maxLength": 160
         },
         {
           "prop": "buttonLabel",
@@ -93,6 +254,30 @@
           "help": "Empty: no button."
         }
       ],
+      "settings": [
+        {
+          "prop": "wordsAlign",
+          "label": "Words Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ],
+          "help": "The caption, its line and the button. Unset: centred, left in a caption box."
+        },
+        {
+          "prop": "captionBox",
+          "label": "Caption in a Box Under the Video",
+          "type": "boolean",
+          "default": false
+        }
+      ],
       "style": [
         {
           "prop": "captionColor",
@@ -102,7 +287,40 @@
         {
           "prop": "captionTypography",
           "label": "Caption Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "caption": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "subheadingColor",
+          "label": "Line Color",
+          "type": "color",
+          "showWhen": {
+            "subheading": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "subheadingTypography",
+          "label": "Line Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "subheading": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "captionBoxColor",
+          "label": "Caption Box Color",
+          "type": "color",
+          "showWhen": {
+            "captionBox": true
+          }
         },
         {
           "prop": "captionGap",
@@ -110,22 +328,37 @@
           "type": "slider",
           "min": 0,
           "max": 32,
-          "help": "0–32: between the video, the caption and the button"
+          "help": "0–32: between the heading, the video, the caption and the button"
         },
         {
           "prop": "buttonColor",
           "label": "Button Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "buttonLabel": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "buttonTextColor",
           "label": "Button Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "buttonLabel": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "buttonBorderColor",
           "label": "Button Border Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "buttonLabel": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "buttonCornerRadius",
@@ -133,12 +366,28 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "showWhen": {
+            "buttonLabel": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "buttonTypography",
           "label": "Button Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "buttonLabel": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Banner Color",
+          "type": "color",
+          "help": "Behind the heading, the video and the words. Empty: none."
         },
         {
           "prop": "spacing",

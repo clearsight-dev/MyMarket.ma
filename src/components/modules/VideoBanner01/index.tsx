@@ -3,6 +3,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type {
   TBoolean,
   TColor,
+  TEnum,
   TImage,
   TNumber,
   TShopifyCollectionHandle,
@@ -33,7 +34,7 @@ export interface VideoBanner01Props {
   muted?: TBoolean;
   /**
    * Plays by itself while the screen is on show. Default: on. Never when the phone asks for less
-   * motion: then it starts only from the phone's video controls.
+   * motion: then it starts only from the phone's video controls, or the play button.
    */
   autoplay?: TBoolean;
   /** The phone's own play, pause and seek controls on the video. Default: off. */
@@ -41,12 +42,58 @@ export interface VideoBanner01Props {
   /** The screen is on show (its focus), so the video may play. The screen passes it; anything but true pauses it. */
   playing?: boolean;
 
+  /**
+   * `video` (the default): the video alone. `pictureBeside`: a picture beside the video, half and half,
+   * both at the video's shape.
+   */
+  layout?: TEnum<"video" | "pictureBeside">;
+  /**
+   * The picture beside the video (`pictureBeside`): an https:// address or a picture inside the app's
+   * code. Anything else: the video alone.
+   */
+  imageUrl?: TImage;
+  /** Which side the picture takes beside the video: `left` (default) or `right`. */
+  picturePosition?: TEnum<"left" | "right">;
+
+  /**
+   * A round play button over the video while it waits for the shopper: with `autoplay` off, or when the
+   * phone asks for less motion. A tap plays it, a tap on the playing video pauses it. Default: off.
+   */
+  showPlayButton?: TBoolean;
+  /** The play button's disc. Default: "colors.scrim". */
+  playButtonColor?: TColor;
+  /** The play button's triangle. Default: white. */
+  playIconColor?: TColor;
+  /** For screen readers: the video while it waits for a tap. `{title}` becomes the video's name. */
+  playAccessibilityLabel?: TText;
+  /** For screen readers: the video while the shopper's tap plays it. `{title}` becomes the video's name. */
+  pauseAccessibilityLabel?: TText;
+
+  /** A heading above the video. Empty: none. */
+  title?: TText;
+  /** `left` (default) or `center`. */
+  titleAlign?: TEnum<"left" | "center">;
+  /** Default: "colors.text". */
+  titleColor?: TColor;
+  titleTypography?: TTypography;
+
   /** Under the video. Empty: none. */
   caption?: TText;
   /** Default: "colors.text". */
   captionColor?: TColor;
   captionTypography?: TTypography;
-  /** Between the video, the caption and the button, 0–32 (default 16). */
+  /** A line under the caption. Empty: none. */
+  subheading?: TText;
+  /** Default: as the caption. */
+  subheadingColor?: TColor;
+  subheadingTypography?: TTypography;
+  /** The caption, its line and the button: `center`, or `left`. Default: centred, left in a caption box. */
+  wordsAlign?: TEnum<"left" | "center">;
+  /** The caption and its line in a box joined to the video's foot. Default: off. */
+  captionBox?: TBoolean;
+  /** The caption box's colour. Default: "colors.surface". */
+  captionBoxColor?: TColor;
+  /** Between the heading, the video, the caption and the button, 0–32 (default 16). */
   captionGap?: TNumber;
 
   /** Under the caption. Shown only with a collection to open. Empty: no button. */
@@ -63,6 +110,10 @@ export interface VideoBanner01Props {
 
   /** The collection the button opens, by its Shopify handle. Empty: no button. */
   collectionHandle?: TShopifyCollectionHandle;
+  /** The banner's ground, behind its heading, video and words. Default: none. */
+  backgroundColor?: TColor;
+  /** The video's corners (with the picture beside it and the caption box), 0–24 (default 0, square). */
+  cornerRadius?: TNumber;
   /** Padding and margin of the banner. Default: 16 all round. */
   spacing?: TSpacing;
   /** Default: off. */
@@ -74,7 +125,12 @@ export interface VideoBanner01Props {
   onPress?: (collectionHandle: string) => void;
 }
 
-const DEFAULTS = { accessibilityLabel: "Video", aspectRatio: 16 / 9 };
+const DEFAULTS = {
+  accessibilityLabel: "Video",
+  aspectRatio: 16 / 9,
+  playAccessibilityLabel: "Play: {title}",
+  pauseAccessibilityLabel: "Pause: {title}",
+};
 
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 
@@ -121,6 +177,9 @@ function drawableAddress(imageUrl: unknown): string | null {
 /** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
+/** A template with `{title}` filled in. */
+const withTitle = (template: string, title: string) => template.split("{title}").join(title);
+
 /**
  * Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations): null until
  * the phone has answered, so the video never starts and then stops.
@@ -148,8 +207,10 @@ function useReduceMotion(): boolean | null {
 /**
  * A video across the screen at its own shape, muted and looping, with a caption and a button under it
  * that opens a collection. It plays only while the screen says so (`playing`) and starts by itself
- * unless the PM or the phone's less-motion setting says not to. Its poster covers it until the first
- * frame; on the web, where the video doesn't play, the poster (or a placeholder) takes its place.
+ * unless the PM or the phone's less-motion setting says not to; then a play button (`showPlayButton`)
+ * or the phone's controls start it. Its poster covers it until the first frame; on the web, where the
+ * video doesn't play, the poster (or a placeholder) takes its place. It can sit beside a picture, half
+ * and half, under a heading, on a ground of its own, with rounded corners and its caption in a box.
  * Without a video it draws nothing.
  */
 export default function VideoBanner01({
@@ -161,9 +222,27 @@ export default function VideoBanner01({
   autoplay = true,
   showControls = false,
   playing = false,
+  layout = "video",
+  imageUrl,
+  picturePosition = "left",
+  showPlayButton = false,
+  playButtonColor,
+  playIconColor,
+  playAccessibilityLabel,
+  pauseAccessibilityLabel,
+  title,
+  titleAlign = "left",
+  titleColor,
+  titleTypography,
   caption,
   captionColor,
   captionTypography,
+  subheading,
+  subheadingColor,
+  subheadingTypography,
+  wordsAlign,
+  captionBox = false,
+  captionBoxColor,
   captionGap,
   buttonLabel,
   buttonColor,
@@ -172,6 +251,8 @@ export default function VideoBanner01({
   buttonCornerRadius,
   buttonTypography,
   collectionHandle,
+  backgroundColor,
+  cornerRadius,
   spacing,
   hide = false,
   accessibilityLabel,
@@ -185,7 +266,11 @@ export default function VideoBanner01({
   const silent = muted !== false;
   const reduceMotion = useReduceMotion();
   const startsByItself = autoplay !== false && reduceMotion === false;
+  // A play button waits for the shopper when the video won't start by itself: the PM's choice, or the
+  // phone's less-motion setting (never before the phone has answered, so it doesn't flash).
+  const waitsForTap = showPlayButton === true && (autoplay === false || reduceMotion === true);
   const [firstFrameShown, setFirstFrameShown] = useState(false);
+  const [startedByShopper, setStartedByShopper] = useState(false);
 
   // No video to load when the banner is hidden, or on the web, where the poster stands in for it.
   const videoToLoad = shown && !onWeb ? address : null;
@@ -194,9 +279,10 @@ export default function VideoBanner01({
     instance.muted = silent;
   });
 
-  // A new video has no first frame yet: its poster goes back over it.
+  // A new video has no first frame yet: its poster goes back over it, and it waits for a tap again.
   useEffect(() => {
     setFirstFrameShown(false);
+    setStartedByShopper(false);
   }, [player]);
 
   useEffect(() => {
@@ -204,24 +290,49 @@ export default function VideoBanner01({
     player.muted = silent;
   }, [player, loops, silent]);
 
-  // Plays only while the screen is on show; leaving pauses it. With autoplay off it waits for the
-  // shopper's controls, and nothing here undoes their play while the screen stays on show.
+  // Leaving the screen undoes the shopper's play: back on it, the play button waits again.
   useEffect(() => {
-    if (videoToLoad && playing === true && startsByItself) player.play();
+    if (playing !== true) setStartedByShopper(false);
+  }, [playing]);
+
+  // Played once through from a tap, the play button comes back.
+  useEffect(() => {
+    if (loops) return undefined;
+    const subscription = player.addListener("playToEnd", () => setStartedByShopper(false));
+    return () => subscription.remove();
+  }, [player, loops]);
+
+  // Plays only while the screen is on show; leaving pauses it. With autoplay off it waits for the
+  // shopper's controls or play button, and nothing here undoes their play while the screen stays on show.
+  useEffect(() => {
+    if (videoToLoad && playing === true && (startsByItself || startedByShopper)) player.play();
     else player.pause();
-  }, [player, videoToLoad, playing, startsByItself]);
+  }, [player, videoToLoad, playing, startsByItself, startedByShopper]);
 
   if (!shown) return null;
 
   const shape = numberInRange(aspectRatio, 0.4, 2, DEFAULTS.aspectRatio);
+  const radius = numberInRange(cornerRadius, 0, 24, 0);
   const poster = drawableAddress(posterUrl);
+  const sidePicture = layout === "pictureBeside" ? drawableAddress(imageUrl) : null;
+  const titleWords = wordsOf(title);
   const captionWords = wordsOf(caption);
+  const lineWords = wordsOf(subheading);
+  const boxed = captionBox === true && !!(captionWords || lineWords);
+  // Centred unless the PM says left; in a caption box, left unless the PM says centred.
+  const centred = wordsAlign === "center" || (wordsAlign !== "left" && !boxed);
   const label = wordsOf(accessibilityLabel) || captionWords || DEFAULTS.accessibilityLabel;
   const handle = wordsOf(collectionHandle);
   const buttonWords = wordsOf(buttonLabel);
   const tap = handle && onPress ? () => onPress(handle) : null;
   const controlsShown = showControls === true && !onWeb;
+  // With a play button, the phone's controls come once the shopper has started the video.
+  const controlsOn = controlsShown && (!waitsForTap || startedByShopper);
+  const tapToPlay = waitsForTap && !onWeb && !controlsOn;
+  const playButtonShown = showPlayButton === true && (onWeb || (waitsForTap && !startedByShopper));
   const fill = getThemeValue(colorOr(buttonColor, "colors.primary"));
+  const captionInk = colorOr(captionColor, "colors.text");
+  const ground = wordsOf(backgroundColor) ? { backgroundColor: getThemeValue(wordsOf(backgroundColor)) } : null;
 
   const posterImage = poster ? (
     <Image source={{ uri: poster }} resizeMode="cover" style={StyleSheet.absoluteFill} transition={0} />
@@ -240,39 +351,134 @@ export default function VideoBanner01({
         // A width and height, not just the four edges, so the video fills its frame everywhere.
         style={styles.video}
         contentFit="cover"
-        nativeControls={controlsShown}
+        nativeControls={controlsOn}
         // With the phone's controls the frame isn't one element, so the video carries its own name.
-        accessibilityLabel={controlsShown ? label : undefined}
+        accessibilityLabel={controlsOn ? label : undefined}
         onFirstFrameRender={() => setFirstFrameShown(true)}
       />
       {/* Over the video until it has a picture: before the first frame a video view can be black. */}
       {!firstFrameShown ? posterImage : null}
     </>
   );
+  const playButton = playButtonShown ? (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.centre]}>
+      <View style={[styles.playDisc, { backgroundColor: getThemeValue(colorOr(playButtonColor, "colors.scrim")) }]}>
+        <Ionicons name="play" size={26} color={getThemeValue(colorOr(playIconColor, "#FFFFFF"))} style={styles.playGlyph} />
+      </View>
+    </View>
+  ) : null;
+
+  // Round corners on the outermost of the video, the video and its picture, or those and the caption box.
+  const roundedFrame = radius > 0 && !sidePicture && !boxed ? { borderRadius: radius } : null;
+  const frameStyle = [
+    sidePicture ? styles.half : styles.frame,
+    { aspectRatio: shape, backgroundColor: getThemeValue("colors.surface") },
+    roundedFrame,
+  ];
+  const frame = tapToPlay ? (
+    // The whole video is the play button: a tap plays it, a tap on it playing pauses it.
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={withTitle(
+        startedByShopper
+          ? wordsOf(pauseAccessibilityLabel) || DEFAULTS.pauseAccessibilityLabel
+          : wordsOf(playAccessibilityLabel) || DEFAULTS.playAccessibilityLabel,
+        label,
+      )}
+      onPress={() => setStartedByShopper((started) => !started)}
+      style={frameStyle}
+    >
+      {picture}
+      {playButton}
+    </Pressable>
+  ) : (
+    <View
+      // Read as one picture, unless the phone's controls are on it: they stay reachable.
+      accessible={!controlsOn}
+      accessibilityRole={controlsOn ? undefined : "image"}
+      accessibilityLabel={controlsOn ? undefined : label}
+      style={frameStyle}
+    >
+      {picture}
+      {playButton}
+    </View>
+  );
+  const media = sidePicture ? (
+    <View style={[styles.split, picturePosition === "right" && styles.splitReversed, radius > 0 && !boxed ? { borderRadius: radius } : null]}>
+      {/* Beside the video, part of the banner's look: screen readers read the video. */}
+      <Image source={{ uri: sidePicture }} resizeMode="cover" style={[styles.half, { aspectRatio: shape }]} />
+      {frame}
+    </View>
+  ) : (
+    frame
+  );
+
+  const captionText = captionWords ? (
+    <Text
+      allowFontScaling={fontScaling}
+      style={[
+        styles.caption,
+        !centred && styles.leftWords,
+        { color: getThemeValue(captionInk) },
+        text("subheading", { size: 18, lineHeight: 27 }, captionTypography),
+      ]}
+    >
+      {captionWords}
+    </Text>
+  ) : null;
+  const lineText = lineWords ? (
+    <Text
+      allowFontScaling={fontScaling}
+      style={[
+        styles.caption,
+        !centred && styles.leftWords,
+        { color: getThemeValue(colorOr(subheadingColor, captionInk)), marginTop: captionWords ? 4 : 0 },
+        text("body", { size: 15 }, subheadingTypography),
+      ]}
+    >
+      {lineWords}
+    </Text>
+  ) : null;
+  // The caption alone sits in the banner's column as it always has; with its line, the two keep together.
+  const words = lineText ? (
+    <View style={styles.wordsBlock}>
+      {captionText}
+      {lineText}
+    </View>
+  ) : (
+    captionText
+  );
 
   return (
-    <View style={[spacingStyle(spacing, SPACING), styles.banner, { gap: numberInRange(captionGap, 0, 32, 16) }]}>
-      <View
-        // Read as one picture, unless the phone's controls are on it: they stay reachable.
-        accessible={!controlsShown}
-        accessibilityRole={controlsShown ? undefined : "image"}
-        accessibilityLabel={controlsShown ? undefined : label}
-        style={[styles.frame, { aspectRatio: shape, backgroundColor: getThemeValue("colors.surface") }]}
-      >
-        {picture}
-      </View>
-      {captionWords ? (
+    <View style={[spacingStyle(spacing, SPACING), styles.banner, { gap: numberInRange(captionGap, 0, 32, 16) }, ground]}>
+      {titleWords ? (
         <Text
           allowFontScaling={fontScaling}
+          accessibilityRole="header"
           style={[
-            styles.caption,
-            { color: getThemeValue(colorOr(captionColor, "colors.text")) },
-            text("subheading", { size: 18, lineHeight: 27 }, captionTypography),
+            styles.title,
+            titleAlign === "center" && styles.centredWords,
+            { color: getThemeValue(colorOr(titleColor, "colors.text")) },
+            text("heading", { size: 20, weight: "600" }, titleTypography),
           ]}
         >
-          {captionWords}
+          {titleWords}
         </Text>
       ) : null}
+      {boxed ? (
+        <View style={[styles.boxGroup, radius > 0 ? { borderRadius: radius } : null]}>
+          {media}
+          <View style={[styles.captionBox, { backgroundColor: getThemeValue(colorOr(captionBoxColor, "colors.surface")) }]}>
+            {captionText}
+            {lineText}
+          </View>
+        </View>
+      ) : (
+        <>
+          {media}
+          {words}
+        </>
+      )}
       {buttonWords && tap ? (
         <Pressable
           accessibilityRole="link"
@@ -281,6 +487,7 @@ export default function VideoBanner01({
           onPress={tap}
           style={({ pressed }) => [
             styles.button,
+            !centred && styles.buttonAtLeft,
             {
               backgroundColor: fill,
               borderColor: getThemeValue(colorOr(buttonBorderColor, colorOr(buttonColor, "colors.primary"))),
@@ -311,8 +518,24 @@ const styles = StyleSheet.create({
   frame: { alignSelf: "stretch", overflow: "hidden" },
   video: { width: "100%", height: "100%" },
   placeholder: { alignItems: "center", justifyContent: "center" },
+  title: { alignSelf: "stretch" },
   caption: { alignSelf: "stretch", textAlign: "center" },
+  centredWords: { textAlign: "center" },
+  leftWords: { textAlign: "left" },
+  wordsBlock: { alignSelf: "stretch" },
   button: { borderWidth: 1, paddingVertical: 6, paddingHorizontal: 12 },
+  buttonAtLeft: { alignSelf: "flex-start" },
   buttonWords: { textAlign: "center" },
   pressed: { opacity: 0.85 },
+  // The video and the picture beside it, half and half, each at the video's shape.
+  split: { flexDirection: "row", alignSelf: "stretch", overflow: "hidden" },
+  splitReversed: { flexDirection: "row-reverse" },
+  half: { flex: 1, overflow: "hidden" },
+  // The video (with its picture) and the caption box under it, as one piece.
+  boxGroup: { alignSelf: "stretch", overflow: "hidden" },
+  captionBox: { alignSelf: "stretch", paddingVertical: 12, paddingHorizontal: 16 },
+  centre: { alignItems: "center", justifyContent: "center" },
+  playDisc: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  // The triangle's glyph box leans left; nudged so it reads centred.
+  playGlyph: { marginLeft: 3 },
 });
