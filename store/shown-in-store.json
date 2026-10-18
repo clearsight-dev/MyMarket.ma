@@ -3,6 +3,7 @@
   "BannerCarousel01",
   "BlogSection01",
   "ClipReel01",
+  "ClipsRail01",
   "CollectionLink01",
   "CollectionsGrid01",
   "IconList01",
@@ -14,10 +15,13 @@
   "MenuHeader01",
   "MenuLink01",
   "NoticeCard01",
+  "ProductSection01",
   "RecentlyViewed01",
   "RepeatOrders01",
   "ReplayGrid01",
   "SocialLinks01",
   "SuggestionPills01",
+  "TextBlock01",
+  "VideoBanner01",
   "VideoGrid01"
 ]
