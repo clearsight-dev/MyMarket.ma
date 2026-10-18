@@ -10153,6 +10153,13 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "activewear.tile3.subtitle",
+        "label": "Line Under the Heading (empty hides it)",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
       }
     ]
   },
@@ -10191,6 +10198,18 @@
       {
         "id": "activewear.tile3.titleTypography",
         "label": "Heading Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.subtitleColor",
+        "label": "Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.subtitleTypography",
+        "label": "Line Font & Size",
         "type": "typography",
         "advanced": false
       }
@@ -10232,12 +10251,43 @@
         "advanced": false
       },
       {
+        "id": "activewear.tile3.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "grid",
+            "label": "A grid"
+          },
+          {
+            "value": "row",
+            "label": "A sideways row of circles"
+          },
+          {
+            "value": "staggered",
+            "label": "A staggered grid (two columns, cards of different heights)"
+          },
+          {
+            "value": "bento",
+            "label": "Bento (a tall card beside two short ones)"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "activewear.tile3.columns",
-        "label": "Cards per Row",
+        "label": "Cards per Row (grid)",
         "type": "slider",
         "min": 1,
         "max": 3,
         "help": "1–3",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.nameOnBar",
+        "label": "Name on a Bar Across the Photo's Foot",
+        "type": "boolean",
+        "help": "Every layout but the row of circles.",
         "advanced": false
       }
     ]
@@ -10270,6 +10320,27 @@
         "advanced": false
       },
       {
+        "id": "activewear.tile3.nameBarColor",
+        "label": "Name Bar Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.circleSize",
+        "label": "Circle Size (row)",
+        "type": "slider",
+        "min": 80,
+        "max": 160,
+        "help": "80–160",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile3.pillColor",
+        "label": "Name Pill Color (row)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "activewear.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
@@ -10291,6 +10362,13 @@
         "label": "Heading Text (empty hides it)",
         "type": "text",
         "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.subtitle",
+        "label": "Line Under the Heading (empty hides it)",
+        "type": "text",
+        "maxLength": 120,
         "advanced": false
       }
     ]
@@ -10332,6 +10410,18 @@
         "label": "Heading Font & Size",
         "type": "typography",
         "advanced": false
+      },
+      {
+        "id": "tops.tile3.subtitleColor",
+        "label": "Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.subtitleTypography",
+        "label": "Line Font & Size",
+        "type": "typography",
+        "advanced": false
       }
     ]
   },
@@ -10371,12 +10461,43 @@
         "advanced": false
       },
       {
+        "id": "tops.tile3.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "grid",
+            "label": "A grid"
+          },
+          {
+            "value": "row",
+            "label": "A sideways row of circles"
+          },
+          {
+            "value": "staggered",
+            "label": "A staggered grid (two columns, cards of different heights)"
+          },
+          {
+            "value": "bento",
+            "label": "Bento (a tall card beside two short ones)"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "tops.tile3.columns",
-        "label": "Cards per Row",
+        "label": "Cards per Row (grid)",
         "type": "slider",
         "min": 1,
         "max": 3,
         "help": "1–3",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.nameOnBar",
+        "label": "Name on a Bar Across the Photo's Foot",
+        "type": "boolean",
+        "help": "Every layout but the row of circles.",
         "advanced": false
       }
     ]
@@ -10405,6 +10526,27 @@
       {
         "id": "tops.tile3.borderColor",
         "label": "Card Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.nameBarColor",
+        "label": "Name Bar Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.circleSize",
+        "label": "Circle Size (row)",
+        "type": "slider",
+        "min": 80,
+        "max": 160,
+        "help": "80–160",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile3.pillColor",
+        "label": "Name Pill Color (row)",
         "type": "color",
         "advanced": false
       },
@@ -29624,6 +29766,13 @@
         "type": "text",
         "maxLength": 40,
         "advanced": false
+      },
+      {
+        "id": "shop.tile38.subtitle",
+        "label": "Line Under the Heading (empty hides it)",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
       }
     ]
   },
@@ -29662,6 +29811,18 @@
       {
         "id": "shop.tile38.titleTypography",
         "label": "Heading Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.subtitleColor",
+        "label": "Line Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.subtitleTypography",
+        "label": "Line Font & Size",
         "type": "typography",
         "advanced": false
       }
@@ -29703,12 +29864,43 @@
         "advanced": false
       },
       {
+        "id": "shop.tile38.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "grid",
+            "label": "A grid"
+          },
+          {
+            "value": "row",
+            "label": "A sideways row of circles"
+          },
+          {
+            "value": "staggered",
+            "label": "A staggered grid (two columns, cards of different heights)"
+          },
+          {
+            "value": "bento",
+            "label": "Bento (a tall card beside two short ones)"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "shop.tile38.columns",
-        "label": "Cards per Row",
+        "label": "Cards per Row (grid)",
         "type": "slider",
         "min": 1,
         "max": 3,
         "help": "1–3",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.nameOnBar",
+        "label": "Name on a Bar Across the Photo's Foot",
+        "type": "boolean",
+        "help": "Every layout but the row of circles.",
         "advanced": false
       }
     ]
@@ -29737,6 +29929,27 @@
       {
         "id": "shop.tile38.borderColor",
         "label": "Card Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.nameBarColor",
+        "label": "Name Bar Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.circleSize",
+        "label": "Circle Size (row)",
+        "type": "slider",
+        "min": 80,
+        "max": 160,
+        "help": "80–160",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile38.pillColor",
+        "label": "Name Pill Color (row)",
         "type": "color",
         "advanced": false
       },
