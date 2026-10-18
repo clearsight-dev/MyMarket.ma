@@ -20,6 +20,8 @@
  * - Product cards: a tile that opens a product from a card (`onPressProduct`) offers Quick Add to Cart
  *   (`showQuickAdd`, `onQuickAdd`, `addingProductIds`, `addToCartLabel`, `soldOutLabel`, `cartIcon`), so
  *   the Settings panel's Common Buttons reach every product card, today's and tomorrow's (§6.2 rule 15).
+ *   A card whose design has no Add to Cart (rule 15's listed exceptions, 2026-10-18) opens the product
+ *   with `onOpenProduct` instead, which this doesn't key on.
  * - Tests: `fixtures.ts` and `<Tile>.test.tsx` beside the tile (§12). A test file isn't held to the
  *   import rules: it is never part of the app.
  *

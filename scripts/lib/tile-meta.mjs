@@ -137,12 +137,13 @@ export const INTEGRATION_CODES = new Set([
  * image }`), which no tile here takes, so it isn't allowed (fixed 2026-10-16: three fields used it for a
  * handle). `shopifyCollectionList` and `shopifyProductList` are the dashboard's list pickers
  * (tile-web-v2-shopify #73, 2026-10-18): collections or products the PM picks, in order, each
- * `{ type, id, handle, title, image }`. `shopifyProductHandle` is the product picker that stores a handle
- * (a banner that opens a product, 2026-10-18).
+ * `{ type, id, handle, title, image }`. `shopifyResourceList` is the same picker with both, products and
+ * collections mixed, each item saying which (SuggestionPills01's pills, 2026-10-18). `shopifyProductHandle`
+ * is the product picker that stores a handle (a banner that opens a product, 2026-10-18).
  */
 const FIELD_TYPES = new Set([
   "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url",
-  "shopifyCollectionHandle", "shopifyProductHandle", "shopifyCollectionList", "shopifyProductList", "list",
+  "shopifyCollectionHandle", "shopifyProductHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
  * The type a Shopify field's prop is written with (`@tiledev/types` 0.2.0). The dashboard picks a control
@@ -154,6 +155,7 @@ const PROP_TYPE_OF_FIELD = {
   shopifyProductHandle: "TShopifyProductHandle",
   shopifyCollectionList: "TShopifyCollectionList",
   shopifyProductList: "TShopifyProductList",
+  shopifyResourceList: "TShopifyResourceList",
 };
 /**
  * The field types that hold a list. Only these may say `fillOnDrop` (optional, true or false): `false`
@@ -163,6 +165,12 @@ const PROP_TYPE_OF_FIELD = {
  * first collections from the tile's other collection fields.
  */
 const LIST_FIELD_TYPES = new Set(["shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list"]);
+/**
+ * The dashboard's Shopify list pickers (`ShopifyResourceListPicker`): each needs `max`, and may say
+ * `"cardImage": false` when its tile draws no picture, so the panel offers none and a drop fills it with
+ * any collection, not only one with a picture (tile-web-v2-shopify 67259a6 for `shopifyResourceList`).
+ */
+const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList", "shopifyResourceList"]);
 /** What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`). */
 const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "icon", "shopifyCollectionHandle"]);
 /** The most rows a list field may declare: lists are drawn without recycling, so 15 by §6.4's list rule. */
@@ -196,15 +204,22 @@ function listItemKeysOf(tile, prop) {
   return body ? new Set([...body.matchAll(/^ {2}(\w+)\??:/gm)].map((match) => match[1])) : null;
 }
 
-/** A control the PM can't push out of bounds: text has a length, numbers a range, choices options; and `fillOnDrop` only on a list, as true or false. */
+/**
+ * A control the PM can't push out of bounds: text has a length, numbers a range, choices options; and
+ * `cardImage` only on a Shopify list, `fillOnDrop` only on a list, each true or false.
+ */
 export function fieldBoundsProblems(id, field) {
   const problems = [];
   if ((field.type === "text" || field.type === "textarea") && !field.maxLength) problems.push(`${id}: text needs maxLength`);
   if ((field.type === "slider" || field.type === "number") && (field.min == null || field.max == null)) problems.push(`${id}: ${field.type} needs min and max`);
   if (field.type === "enum" && !field.options?.length) problems.push(`${id}: enum needs options`);
   // The dashboard's collection and product lists read `max` (ShopifyResourceListPicker); a list's rows `maxItems`.
-  if ((field.type === "shopifyCollectionList" || field.type === "shopifyProductList") && (!Number.isInteger(field.max) || field.max < 1 || field.max > LIST_MAX_ITEMS)) {
+  if (SHOPIFY_LIST_TYPES.has(field.type) && (!Number.isInteger(field.max) || field.max < 1 || field.max > LIST_MAX_ITEMS)) {
     problems.push(`${id}: ${field.type} needs max, 1–${LIST_MAX_ITEMS} (the tile draws no more)`);
+  }
+  if ("cardImage" in field) {
+    if (!SHOPIFY_LIST_TYPES.has(field.type)) problems.push(`${id}: cardImage is for the Shopify list fields only (${[...SHOPIFY_LIST_TYPES].join(", ")})`);
+    else if (typeof field.cardImage !== "boolean") problems.push(`${id}: cardImage is true or false`);
   }
   if ("fillOnDrop" in field) {
     if (!LIST_FIELD_TYPES.has(field.type)) problems.push(`${id}: fillOnDrop is for list fields only (${[...LIST_FIELD_TYPES].join(", ")})`);

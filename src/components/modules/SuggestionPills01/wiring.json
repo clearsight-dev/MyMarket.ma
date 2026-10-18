@@ -30,6 +30,12 @@
       ]
     },
     {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
       "from": "@react-navigation/native",
       "names": [
         "useNavigation",
@@ -68,5 +74,5 @@
     "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, commonButtons.productRecommendations);",
     "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });"
   ],
-  "node": "<SuggestionPills01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  hide={search.searching || !!$group.hide}\n/>"
+  "node": "<SuggestionPills01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onOpenProduct={(handle) => openProductPage(nav, handle)}\n  hide={search.searching || !!$group.hide}\n/>"
 }

@@ -122,6 +122,7 @@ export default function Search() {
         llPath="search.tile7"
         {...categories}
         onPress={(handle) => nav.navigate("Collection", { handle })}
+        onOpenProduct={(handle) => openProductPage(nav, handle)}
         hide={search.searching || !!categories.hide}
       />
       <ProductRecommendations01

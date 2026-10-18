@@ -169,3 +169,60 @@ describe("SuggestionPills01, the pills' look and the chosen pill", () => {
     expect(pillNames()).toEqual(["Tops", "T-Shirts", "Shoes & Accessories"]);
   });
 });
+
+// Products in the pills (2026-10-18): the list holds collections and products.
+describe("SuggestionPills01's product pills", () => {
+  test("a product pill opens its product, not a collection; no Add to Cart (rule 15's word pills)", async () => {
+    const onOpenProduct = jest.fn();
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SuggestionPills01 {...fixtures.productPills} onOpenProduct={onOpenProduct} onPress={onPress} />);
+    expect(screen.getByRole("header", { name: "YOU MIGHT BE INTERESTED IN" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("link").map((link) => link.props.accessibilityLabel)).toEqual([
+      "Long Sleeve Hooded Cardigan",
+      "Turtleneck Dress",
+      "Pleated Midi Skirt",
+    ]);
+    expect(screen.getByRole("link", { name: "Turtleneck Dress" })).toHaveStyle({ borderWidth: 1, borderRadius: 24, borderColor: colors.text.light });
+    expect(screen.queryByTestId("icon:trending-up")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("link", { name: "Turtleneck Dress" }));
+    expect(onOpenProduct).toHaveBeenCalledWith("turtleneck-dress");
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test("collections and products in one row: each opens its own kind, and only a collection's pill is chosen", async () => {
+    const onOpenProduct = jest.fn();
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SuggestionPills01 {...fixtures.mixedPills} onOpenProduct={onOpenProduct} onPress={onPress} />);
+    // The open collection's pill isn't a link; the product with the same handle still is.
+    expect(screen.getAllByRole("link").map((link) => link.props.accessibilityLabel)).toEqual(["Turtleneck Dress", "The Tops Bundle", "Sale"]);
+    expect(screen.getByLabelText("Tops")).toBeSelected();
+    await user.press(screen.getByRole("link", { name: "The Tops Bundle" }));
+    expect(onOpenProduct).toHaveBeenCalledWith("tops");
+    await user.press(screen.getByRole("link", { name: "Sale" }));
+    expect(onPress).toHaveBeenCalledWith("sale");
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onOpenProduct).toHaveBeenCalledTimes(1);
+  });
+
+  test("collection pills saved before products could be picked still draw and open their collections", async () => {
+    const onPress = jest.fn();
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SuggestionPills01 {...fixtures.savedCollectionPills} onPress={onPress} onOpenProduct={onOpenProduct} />);
+    expect(screen.getByRole("header", { name: "Shop by category" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("T-Shirts")).toBeSelected();
+    await user.press(screen.getByRole("link", { name: "Tops" }));
+    expect(onPress).toHaveBeenCalledWith("tops");
+    expect(onOpenProduct).not.toHaveBeenCalled();
+  });
+
+  test("with nothing to open a product, a product pill's tap does nothing", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SuggestionPills01 {...fixtures.productPills} />);
+    await user.press(screen.getByRole("link", { name: "Turtleneck Dress" }));
+    expect(screen.getByRole("link", { name: "Turtleneck Dress" })).toBeOnTheScreen();
+  });
+});

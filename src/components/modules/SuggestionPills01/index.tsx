@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TNumber, TShopifyCollectionList, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TShopifyResourceList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -15,11 +15,13 @@ export interface SuggestionPills01Props {
   /** Default: off. */
   hide?: TBoolean;
   /**
-   * The pills, in order: collections the PM picked (the dashboard's collection list, 2026-10-18). A pill
-   * shows its `title`, which starts as the collection's name and the PM can change, and opens its
-   * `handle`. A pill without words or a handle is left out. Pills have no picture: `image` is unused.
+   * The pills, in order: collections and products the PM picked (the dashboard's list with both, since
+   * 2026-10-18; collection pills saved before keep working, as their items are the same). A pill shows its
+   * `title`, which starts as the collection's or product's name and the PM can change; a collection pill
+   * opens its collection (`onPress`), a product pill its product (`onOpenProduct`). A pill without words or
+   * a handle is left out. Pills have no picture: `image` is unused.
    */
-  items?: TShopifyCollectionList;
+  items?: TShopifyResourceList;
   /** The icon before each pill's words (Ionicons). Default: "trending-up". */
   icon?: TText;
   /** Default: on. */
@@ -56,7 +58,13 @@ export interface SuggestionPills01Props {
 
   /** The collection on screen, by its handle: its pill is drawn chosen, and isn't a link. Default: none. */
   selectedHandle?: string;
+  /** A collection pill's tap, with the collection's handle. */
   onPress?: (collectionHandle: string) => void;
+  /**
+   * A product pill's tap, with the product's handle: the screen opens the product. A word pill has no room
+   * for Add to Cart, so it only opens the product (§6.2 rule 15's exceptions, 2026-10-18).
+   */
+  onOpenProduct?: (productHandle: string) => void;
 }
 
 const DEFAULTS = { title: "", icon: "trending-up" };
@@ -97,9 +105,10 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
 
 /**
  * A sideways row of word pills under an optional heading, each with an icon before its words, as a
- * search page's "Shop by category". A tap reports the pill's collection and the screen opens it. The
- * pill of the collection on screen (`selectedHandle`) is drawn filled and isn't a link. A pill without
- * words or a collection is left out; with none left the tile draws nothing.
+ * search page's "Shop by category" or "You might be interested in". A tap reports the pill's collection
+ * (`onPress`) or product (`onOpenProduct`) and the screen opens it. The pill of the collection on screen
+ * (`selectedHandle`) is drawn filled and isn't a link. A pill without words or a handle is left out; with
+ * none left the tile draws nothing.
  */
 export default function SuggestionPills01({
   title = DEFAULTS.title,
@@ -124,13 +133,16 @@ export default function SuggestionPills01({
   selectedLabelColor = "colors.background",
   selectedHandle,
   onPress,
+  onOpenProduct,
 }: SuggestionPills01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const pills = (Array.isArray(items) ? items : []).flatMap((item) => {
     const handle = typeof item?.handle === "string" ? item.handle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";
-    return handle && words ? [{ handle, words }] : [];
+    // Only a product is a product: anything else is a collection, as every pill was before products.
+    const isProduct = item?.type === "product";
+    return handle && words ? [{ handle, words, isProduct }] : [];
   }).slice(0, MAX_ITEMS);
   if (hide || pills.length === 0) return null;
 
@@ -178,7 +190,10 @@ export default function SuggestionPills01({
         contentContainerStyle={[styles.row, { gap: numberInRange(pillGap, 0, 16, 0) }]}
       >
         {pills.map((pill) => {
-          const chosen = !!chosenHandle && pill.handle === chosenHandle;
+          // Only a collection's pill is the collection on screen.
+          const chosen = !pill.isProduct && !!chosenHandle && pill.handle === chosenHandle;
+          // A product and a collection may share a handle.
+          const key = `${pill.isProduct ? "product" : "collection"}:${pill.handle}`;
           const inside = (
             <>
               {showIcon ? <Ionicons name={iconName} size={16} color={chosen ? colors.selectedLabel : colors.icon} /> : null}
@@ -198,7 +213,7 @@ export default function SuggestionPills01({
           // The collection on screen: filled, its outline the fill's colour so it keeps its size, and not a link.
           return chosen ? (
             <View
-              key={pill.handle}
+              key={key}
               accessible
               accessibilityLabel={pill.words}
               accessibilityState={{ selected: true }}
@@ -208,10 +223,10 @@ export default function SuggestionPills01({
             </View>
           ) : (
             <Pressable
-              key={pill.handle}
+              key={key}
               accessibilityRole="link"
               accessibilityLabel={pill.words}
-              onPress={() => onPress?.(pill.handle)}
+              onPress={() => (pill.isProduct ? onOpenProduct?.(pill.handle) : onPress?.(pill.handle))}
               style={({ pressed }) => [
                 pillLook,
                 colors.pill ? { backgroundColor: colors.pill } : null,

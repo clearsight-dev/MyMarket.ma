@@ -1,4 +1,4 @@
-import type { TSpacing, TTypography } from "@tiledev/types";
+import type { TShopifyCollectionList, TSpacing, TTypography } from "@tiledev/types";
 import type { SuggestionPills01Props } from "./index";
 
 /** A collection the PM picked, as the dashboard's collection list keeps it: its handle, the item's words and picture. */
@@ -9,6 +9,25 @@ const pills = [
   pick("tops", "Tops"),
   pick("t-shirts", "T-Shirts"),
   pick("shoes-accessories", "Shoes & Accessories"),
+];
+
+/** A product the PM picked, as the dashboard's list keeps it: its handle, the item's words and picture. */
+const product = (handle: string, title: string) =>
+  ({ type: "product", id: `gid://shopify/Product/${handle}`, handle, title, image: `https://cdn.example.com/products/${handle}.jpg` }) as const;
+
+/**
+ * Pills saved before products could be picked (the collection list, until 2026-10-18), as the Live Layer
+ * holds them: typed as that list, so they still fit the list with both.
+ */
+const savedCollectionPills: TShopifyCollectionList = [
+  {
+    type: "collection",
+    id: "gid://shopify/Collection/430453424443",
+    handle: "tops",
+    title: "Tops",
+    image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/tops.jpg",
+  },
+  { type: "collection", id: "gid://shopify/Collection/430453457211", handle: "t-shirts", title: "T-Shirts", image: null },
 ];
 
 /** Props for each state the tile can be in: what its tests render. */
@@ -73,6 +92,26 @@ export const fixtures = {
   // A handle no pill has: none is chosen.
   chosenNotInList: { items: pills, selectedHandle: "sale" },
   // What a bad publish could send to the pills' look.
+  // Product pills (2026-10-18): each opens its product. Outlined, rounded, no icon.
+  productPills: {
+    title: "YOU MIGHT BE INTERESTED IN",
+    titleTypography: { fontSize: 14, fontWeight: "500", letterSpacing: 1.5 },
+    items: [product("long-sleeve-hooded-cardigan", "Long Sleeve Hooded Cardigan"), product("turtleneck-dress", "Turtleneck Dress"), product("pleated-midi-skirt", "Pleated Midi Skirt")],
+    showIcon: false,
+    labelTypography: { fontSize: 13 },
+    pillBorderWidth: "1",
+    pillBorderColor: "colors.text",
+    pillCornerRadius: 24,
+    pillSpacing: { paddingTop: 8, paddingRight: 14, paddingBottom: 8, paddingLeft: 14 },
+    pillGap: 8,
+  },
+  // Collections and products in one row; a product sharing the open collection's handle isn't chosen.
+  mixedPills: {
+    items: [pick("tops", "Tops"), product("turtleneck-dress", "Turtleneck Dress"), product("tops", "The Tops Bundle"), pick("sale", "Sale")],
+    selectedHandle: "tops",
+  },
+  // Collection pills saved before products could be picked.
+  savedCollectionPills: { title: "Shop by category", items: savedCollectionPills, selectedHandle: "t-shirts" },
   badPillLook: {
     items: pills,
     pillColor: "  ",
