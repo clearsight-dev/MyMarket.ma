@@ -1,0 +1,276 @@
+{
+  "name": "ArticleGrid01",
+  "description": "A blog's articles, newest first, one wide card a line or two, loading more as the shopper scrolls; a card opens its article.",
+  "categories": [
+    "blogs"
+  ],
+  "dependencies": {
+    "@shopify/flash-list": "2.0.2"
+  },
+  "liveLayer": {
+    "grid": {
+      "label": "Articles",
+      "settings": [
+        {
+          "prop": "columns",
+          "label": "Cards per Row",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1, one wide card a line"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1"
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Card Spacing (edges, and above and below each row)",
+          "type": "spacing"
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24",
+          "showWhen": {
+            "columns": "2"
+          }
+        }
+      ]
+    },
+    "card": {
+      "label": "Article Cards",
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        }
+      ]
+    },
+    "photo": {
+      "label": "Photos",
+      "settings": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "4:5",
+              "label": "4:5 Portrait"
+            },
+            {
+              "value": "3:4",
+              "label": "3:4 Portrait"
+            },
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:3",
+              "label": "4:3 Landscape"
+            },
+            {
+              "value": "3:2",
+              "label": "3:2 Landscape"
+            },
+            {
+              "value": "16:9",
+              "label": "16:9 Wide"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "photoCornerRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background Color",
+          "type": "color"
+        }
+      ]
+    },
+    "words": {
+      "label": "Date, Title and First Words",
+      "settings": [
+        {
+          "prop": "showDate",
+          "label": "Show Date",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "showExcerpt",
+          "label": "Show First Words",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "excerptLines",
+          "label": "First Words Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ],
+          "showWhen": {
+            "showExcerpt": true
+          }
+        },
+        {
+          "prop": "textAlign",
+          "label": "Words Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "dateColor",
+          "label": "Date Color",
+          "type": "color",
+          "showWhen": {
+            "showDate": true
+          }
+        },
+        {
+          "prop": "dateTypography",
+          "label": "Date Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showDate": true
+          }
+        },
+        {
+          "prop": "articleTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "articleTitleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "excerptColor",
+          "label": "First Words Color",
+          "type": "color",
+          "showWhen": {
+            "showExcerpt": true
+          }
+        },
+        {
+          "prop": "excerptTypography",
+          "label": "First Words Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showExcerpt": true
+          }
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Spacing Round the Words",
+          "type": "spacing"
+        },
+        {
+          "prop": "textGap",
+          "label": "Gap Between the Words",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Loading More Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

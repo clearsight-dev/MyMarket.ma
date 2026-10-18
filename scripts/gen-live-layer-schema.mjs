@@ -215,6 +215,14 @@ const INSTANCES = [
   ["article.tile5", "EmptyState01", ["Article"], { omit: ["icon", "spinner"] }],
   ["article.tile6", "EmptyState01", ["Article"]],
   ["article.tile7", "EmptyState01", ["Article"]],
+  // One blog's articles (2026-10-19): a blog link opens it. The bar's
+  // title is the blog's (data, not a field). Four messages: loading, not here, no posts, couldn't load.
+  ["blog.tile1", "SettingsHeader01", ["Blog"], { omitFields: ["title"] }],
+  ["blog.tile2", "ArticleGrid01", ["Blog"]],
+  ["blog.tile3", "EmptyState01", ["Blog"]],
+  ["blog.tile4", "EmptyState01", ["Blog"]],
+  ["blog.tile5", "EmptyState01", ["Blog"]],
+  ["blog.tile6", "EmptyState01", ["Blog"]],
   // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.
   ["live.tile1", "LivePlayer01", ["Live"]],
   ["live.tile2", "LiveHeader01", ["Live"]],

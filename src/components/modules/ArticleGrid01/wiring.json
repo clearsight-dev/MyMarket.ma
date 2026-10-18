@@ -1,0 +1,71 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ArticleGrid01"
+      ],
+      "types": [
+        "ArticleGrid01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "BLOG_IMAGE"
+      ]
+    },
+    {
+      "from": "@/navigation/articlePage",
+      "names": [
+        "openArticlePage"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation",
+        "useRoute"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase",
+        "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "BLOG_ARTICLES_SHOWN",
+        "useBlogArticles"
+      ]
+    },
+    {
+      "from": "react-native-safe-area-context",
+      "names": [
+        "useSafeAreaInsets"
+      ]
+    }
+  ],
+  "rootLevel": [
+    "type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, \"Blog\">;"
+  ],
+  "classLevel": [
+    "const insets = useSafeAreaInsets();",
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { blogHandle } = useRoute<BlogRoute>().params ?? {};",
+    "const page = useBlogArticles(blogHandle, { limit: BLOG_ARTICLES_SHOWN, imageTransform: BLOG_IMAGE });",
+    "const missing = page.notFound || !blogHandle;",
+    "const loadingShown = page.loading && !missing;",
+    "const failedShown = page.error && page.articles.length === 0 && !page.loading && !missing;",
+    "const noPostsShown = !!page.blog && page.articles.length === 0 && !page.loading && !page.error;",
+    "const $group = useLLGroup<ArticleGrid01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ArticleGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={missing || loadingShown || failedShown || noPostsShown}\n  articles={page.articles}\n  loadingMore={page.loadingMore}\n  refreshing={page.refreshing}\n  onRefresh={page.refresh}\n  onEndReached={page.loadMore}\n  onPressArticle={(article) => openArticlePage(nav, article)}\n  bottomInset={insets.bottom}\n/>"
+}

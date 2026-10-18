@@ -38756,6 +38756,1446 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "blog.tile1.header.settings",
+    "label": "Header",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.titleAlign",
+        "label": "Title Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "center",
+            "label": "Centre"
+          },
+          {
+            "value": "left",
+            "label": "Left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.backIcon",
+        "label": "Back Button Icon",
+        "type": "enum",
+        "options": [
+          {
+            "value": "chevron-back",
+            "label": "Back Arrow"
+          },
+          {
+            "value": "close",
+            "label": "Close (✕)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.showFavorites",
+        "label": "Show Favorites Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.showDivider",
+        "label": "Show Bottom Divider",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile1.header.style",
+    "label": "Header",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.backgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.favoritesIcon",
+        "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.searchIcon",
+        "label": "Search Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.iconColor",
+        "label": "Cart Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.buttonBorderColor",
+        "label": "Cart Button Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.borderColor",
+        "label": "Divider Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile1.badge.style",
+    "label": "Badges",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "blog.tile1.secureBadge.basic",
+    "label": "Secure Badge",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.secureBadgeLabel",
+        "label": "Secure Badge Text",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile1.secureBadge.settings",
+    "label": "Secure Badge",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.showSecureBadge",
+        "label": "Show Secure Badge (when the cart button is hidden)",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile1.secureBadge.style",
+    "label": "Secure Badge",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.secureBadgeIcon",
+        "label": "Secure Badge Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile1.secureBadgeColor",
+        "label": "Secure Badge Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile1.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile1.backLabel",
+        "label": "Back Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "blog.tile1.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "blog.tile1.favoritesLabel",
+        "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "blog.tile1.searchLabel",
+        "label": "Search Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile2.grid.settings",
+    "label": "Articles",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.columns",
+        "label": "Cards per Row",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1",
+            "label": "1, one wide card a line"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          }
+        ],
+        "default": "1",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile2.grid.style",
+    "label": "Articles",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.spacing",
+        "label": "Card Spacing (edges, and above and below each row)",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.gap",
+        "label": "Gap Between Cards",
+        "type": "slider",
+        "min": 4,
+        "max": 24,
+        "help": "4–24",
+        "showWhen": {
+          "blog.tile2.columns": "2"
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile2.card.style",
+    "label": "Article Cards",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.cardRadius",
+        "label": "Card Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.showCardBorder",
+        "label": "Show Card Border",
+        "type": "boolean",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.cardColor",
+        "label": "Card Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "blog.tile2.showCardBorder": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile2.photo.settings",
+    "label": "Photos",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.imageAspectRatio",
+        "label": "Image Shape",
+        "type": "enum",
+        "options": [
+          {
+            "value": "4:5",
+            "label": "4:5 Portrait"
+          },
+          {
+            "value": "3:4",
+            "label": "3:4 Portrait"
+          },
+          {
+            "value": "1:1",
+            "label": "Square"
+          },
+          {
+            "value": "4:3",
+            "label": "4:3 Landscape"
+          },
+          {
+            "value": "3:2",
+            "label": "3:2 Landscape"
+          },
+          {
+            "value": "16:9",
+            "label": "16:9 Wide"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile2.photo.style",
+    "label": "Photos",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.photoCornerRadius",
+        "label": "Photo Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.imageBackgroundColor",
+        "label": "Photo Background Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile2.words.settings",
+    "label": "Date, Title and First Words",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.showDate",
+        "label": "Show Date",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.titleLines",
+        "label": "Title Lines",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.showExcerpt",
+        "label": "Show First Words",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.excerptLines",
+        "label": "First Words Lines",
+        "type": "enum",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "showWhen": {
+          "blog.tile2.showExcerpt": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.textAlign",
+        "label": "Words Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile2.words.style",
+    "label": "Date, Title and First Words",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.dateColor",
+        "label": "Date Color",
+        "type": "color",
+        "showWhen": {
+          "blog.tile2.showDate": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.dateTypography",
+        "label": "Date Font & Size",
+        "type": "typography",
+        "showWhen": {
+          "blog.tile2.showDate": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.articleTitleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.articleTitleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.excerptColor",
+        "label": "First Words Color",
+        "type": "color",
+        "showWhen": {
+          "blog.tile2.showExcerpt": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.excerptTypography",
+        "label": "First Words Font & Size",
+        "type": "typography",
+        "showWhen": {
+          "blog.tile2.showExcerpt": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.textSpacing",
+        "label": "Spacing Round the Words",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile2.textGap",
+        "label": "Gap Between the Words",
+        "type": "slider",
+        "min": 0,
+        "max": 12,
+        "help": "0–12",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile2.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile2.loadingMoreLabel",
+        "label": "Loading More Spinner (screen reader)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "blog.tile3.message.basic",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile3.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile3.message.settings",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile3.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile3.message.style",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile3.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile3.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile3.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile3.button.style",
+    "label": "Button",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile3.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile3.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "blog.tile4.message.basic",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile4.message.settings",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile4.message.style",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile4.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile4.button.style",
+    "label": "Button",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile4.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile4.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "blog.tile5.message.basic",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile5.message.settings",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile5.message.style",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile5.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile5.button.style",
+    "label": "Button",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile5.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile5.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "blog.tile6.message.basic",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "blog.tile6.message.settings",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile6.message.style",
+    "label": "Message",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile6.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "blog.tile6.button.style",
+    "label": "Button",
+    "screens": [
+      "Blog"
+    ],
+    "fields": [
+      {
+        "id": "blog.tile6.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "blog.tile6.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "live.tile1.status.basic",
     "label": "Show Status",

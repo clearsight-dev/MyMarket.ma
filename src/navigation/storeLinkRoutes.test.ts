@@ -55,10 +55,15 @@ describe("a store link opens its screen", () => {
     expect(screenFor("/blogs/news/fall-drop?ref=newsletter")).toMatchObject({ name: "Article", params: { blogHandle: "news", articleHandle: "fall-drop" } });
   });
 
+  test("a blog is its page in the app (2026-10-19: until then it opened in the in-app browser)", () => {
+    expect(screenFor("/blogs/news")).toEqual({ name: "Blog", params: { blogHandle: "news" } });
+    expect(screenFor("/blogs/news?ref=newsletter")).toMatchObject({ name: "Blog", params: { blogHandle: "news" } });
+  });
+
   test("a page the app has no screen for has none: the in-app browser opens it", () => {
     expect(screenFor("/pages/about")).toBeNull();
-    // A blog itself: the app has no screen for a blog's list of articles.
-    expect(screenFor("/blogs/news")).toBeNull();
+    // A blog's tag page: the app has no screen for a blog's articles under one tag.
+    expect(screenFor("/blogs/news/tagged/sale")).toBeNull();
     expect(screenFor("/policies/privacy-policy")).toBeNull();
     expect(screenFor("/account/orders/123")).toBeNull();
   });

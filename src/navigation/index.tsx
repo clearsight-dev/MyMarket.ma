@@ -17,6 +17,7 @@ import Checkout from "@/screens/Checkout";
 import Accessibility from "@/screens/Accessibility";
 import Activewear from "@/screens/Activewear";
 import Article from "@/screens/Article";
+import Blog from "@/screens/Blog";
 import Clips from "@/screens/Clips";
 import Collection from "@/screens/Collection";
 import Favorites from "@/screens/Favorites";
@@ -160,8 +161,10 @@ export const RootStack = createNativeStackNavigator({
     Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
     // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
     Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
-    // A blog article (2026-10-18): a blog section's card (BlogSection01) opens it, and so does the store's
-    // own article link. A blog itself (`blogs/:blogHandle`) has no screen: the in-app browser opens it.
+    // One blog's articles (2026-10-19): the store's own blog link opens it (until then it opened in the
+    // in-app browser).
+    Blog: { screen: Blog, linking: { path: "blogs/:blogHandle" } },
+    // A blog article (2026-10-18): an article's card opens it, and so does the store's own article link.
     Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
   },
 });
@@ -187,6 +190,8 @@ export interface RouteParams {
   Replay: { feedId?: string; streamId?: string };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */
   Clips: { clipId?: string } | undefined;
+  /** The blog, by its handle (sdk-shopify's `useBlogArticles`). */
+  Blog: { blogHandle: string };
   /** The article's blog, by its handle, and the article's own handle (sdk-shopify's `useArticle`). */
   Article: { blogHandle: string; articleHandle: string };
   /**
@@ -231,7 +236,7 @@ const linking: Omit<LinkingOptions<RootStackParamList>, "config"> = {
    */
   /**
    * A store link (decided 2026-10-08, src/core/services/storeLinks.ts): Shopify's search arrives as the Search
-   * screen's `query`, and a page the app has no screen for (`/pages/about`, a blog's own page) opens in the
+   * screen's `query`, and a page the app has no screen for (`/pages/about`, a blog's tag page) opens in the
    * in-app browser over the screen the shopper is on. Not on the web, where the path is the preview's.
    */
   getStateFromPath: (path, options) => {
