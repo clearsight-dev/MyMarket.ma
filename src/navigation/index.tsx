@@ -10,7 +10,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Linking, Platform } from "react-native";
 import { LINK_PREFIXES } from "@/config";
 import { isBuildInfoLink } from "@/core/overlays/BuildInfoPanel";
-import { openStorePage, shopifyPathForApp } from "@/core/services/storeLinks";
+import { openStorePage, shopifyPathForApp, storePageOnly } from "@/core/services/storeLinks";
 import Account from "@/screens/Account";
 import CartItems from "@/screens/CartItems";
 import Checkout from "@/screens/Checkout";
@@ -44,6 +44,7 @@ import StoreCredit from "@/screens/StoreCredit";
 import Tops from "@/screens/Tops";
 import VariantSelector from "@/screens/VariantSelector";
 import Waitlist from "@/screens/Waitlist";
+import WebPage from "@/screens/WebPage";
 import { navigationRef } from "./navigationRef";
 import { TabBar } from "./TabBar";
 import { CartTabBar } from "./CartTabBar";
@@ -169,6 +170,9 @@ export const RootStack = createNativeStackNavigator({
     Blog: { screen: Blog, linking: { path: "blogs/:blogHandle" } },
     // A blog article (2026-10-18): an article's card opens it, and so does the store's own article link.
     Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
+    // A store page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it; nothing in the
+    // base does. Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
+    WebPage: { screen: WebPage, linking: { path: "page", parse: { url: storePageOnly } } },
   },
 });
 
@@ -199,6 +203,8 @@ export interface RouteParams {
   Blog: { blogHandle: string };
   /** The article's blog, by its handle, and the article's own handle (sdk-shopify's `useArticle`). */
   Article: { blogHandle: string; articleHandle: string };
+  /** A store page (https) in the app's own frame, and the header's title, else the page's own (`openWebPageInApp`). */
+  WebPage: { url: string; title?: string };
   /**
    * `lineAttributes` and `addedFromShow` credit its adds to a show (the Replay and Live screens'
    * products); `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's).

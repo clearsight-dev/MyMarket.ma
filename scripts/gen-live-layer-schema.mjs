@@ -230,6 +230,10 @@ const INSTANCES = [
   ["blog.tile4", "EmptyState01", ["Blog"]],
   ["blog.tile5", "EmptyState01", ["Blog"]],
   ["blog.tile6", "EmptyState01", ["Blog"]],
+  // A store page in the app's own frame (2026-10-19): an app's openWebPageInApp opens it. The bar's title is
+  // the route's, else the page's own (data, not a field).
+  ["webPage.tile1", "SettingsHeader01", ["WebPage"], { omitFields: ["title"] }],
+  ["webPage.tile2", "WebPage01", ["WebPage"]],
   // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.
   ["live.tile1", "LivePlayer01", ["Live"]],
   ["live.tile2", "LiveHeader01", ["Live"]],

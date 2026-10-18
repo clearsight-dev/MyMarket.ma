@@ -41746,6 +41746,429 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "webPage.tile1.header.settings",
+    "label": "Header",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.titleAlign",
+        "label": "Title Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "center",
+            "label": "Centre"
+          },
+          {
+            "value": "left",
+            "label": "Left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.backIcon",
+        "label": "Back Button Icon",
+        "type": "enum",
+        "options": [
+          {
+            "value": "chevron-back",
+            "label": "Back Arrow"
+          },
+          {
+            "value": "close",
+            "label": "Close (✕)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.showFavorites",
+        "label": "Show Favorites Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.showDivider",
+        "label": "Show Bottom Divider",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "webPage.tile1.header.style",
+    "label": "Header",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.backgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.favoritesIcon",
+        "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.searchIcon",
+        "label": "Search Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.iconColor",
+        "label": "Cart Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.buttonBorderColor",
+        "label": "Cart Button Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.borderColor",
+        "label": "Divider Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "webPage.tile1.badge.style",
+    "label": "Badges",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "webPage.tile1.secureBadge.basic",
+    "label": "Secure Badge",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.secureBadgeLabel",
+        "label": "Secure Badge Text",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "webPage.tile1.secureBadge.settings",
+    "label": "Secure Badge",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.showSecureBadge",
+        "label": "Show Secure Badge (when the cart button is hidden)",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "webPage.tile1.secureBadge.style",
+    "label": "Secure Badge",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.secureBadgeIcon",
+        "label": "Secure Badge Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile1.secureBadgeColor",
+        "label": "Secure Badge Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "webPage.tile1.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile1.backLabel",
+        "label": "Back Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "webPage.tile1.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "webPage.tile1.favoritesLabel",
+        "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "webPage.tile1.searchLabel",
+        "label": "Search Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "webPage.tile2.page.basic",
+    "label": "Web Page",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile2.errorText",
+        "label": "Error Message",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.offlineText",
+        "label": "Offline Message",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.retryLabel",
+        "label": "Retry Button",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": true
+      },
+      {
+        "id": "webPage.tile2.previewMessage",
+        "label": "Web Preview Message",
+        "type": "textarea",
+        "maxLength": 200,
+        "advanced": true
+      },
+      {
+        "id": "webPage.tile2.openLabel",
+        "label": "Web Preview Button (opens a new tab)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "webPage.tile2.page.settings",
+    "label": "Web Page",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile2.loadingStyle",
+        "label": "While a Page Loads",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bar",
+            "label": "A thin bar across the top"
+          },
+          {
+            "value": "cover",
+            "label": "A cover with a spinner"
+          }
+        ],
+        "default": "bar",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.hiddenSelectors",
+        "label": "Parts of the Website to Hide (CSS selectors)",
+        "type": "textarea",
+        "maxLength": 500,
+        "help": "Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "webPage.tile2.page.style",
+    "label": "Web Page",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile2.backgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.barColor",
+        "label": "Loading Bar Color",
+        "type": "color",
+        "showWhen": {
+          "webPage.tile2.loadingStyle": "bar"
+        },
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.barHeight",
+        "label": "Loading Bar Thickness",
+        "type": "slider",
+        "min": 1,
+        "max": 6,
+        "help": "1–6",
+        "showWhen": {
+          "webPage.tile2.loadingStyle": "bar"
+        },
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.spinnerColor",
+        "label": "Loading Spinner Color",
+        "type": "color",
+        "showWhen": {
+          "webPage.tile2.loadingStyle": "cover"
+        },
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "webPage.tile2.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "webPage.tile2.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "WebPage"
+    ],
+    "fields": [
+      {
+        "id": "webPage.tile2.loadingLabel",
+        "label": "While a Page Loads",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "live.tile1.status.basic",
     "label": "Show Status",
