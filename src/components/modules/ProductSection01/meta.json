@@ -15,37 +15,55 @@
           "prop": "title",
           "label": "Heading",
           "type": "text",
-          "maxLength": 40
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showTitle",
           "label": "Show Heading",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "titleOnPill",
           "label": "Heading on a Pill",
           "type": "boolean",
-          "help": "The heading on a rounded patch of colour, like a SALE tag."
+          "help": "The heading on a rounded patch of colour, like a SALE tag.",
+          "default": false,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "titlePillColor",
           "label": "Heading Pill Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTitle": true,
+            "titleOnPill": true
+          }
         },
         {
           "prop": "titleTypography",
           "label": "Heading Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -93,7 +111,8 @@
               "value": "staggered",
               "label": "A staggered grid (two columns, cards of different heights)"
             }
-          ]
+          ],
+          "default": "row"
         },
         {
           "prop": "columns",
@@ -108,7 +127,10 @@
               "value": "3",
               "label": "3"
             }
-          ]
+          ],
+          "showWhen": {
+            "layout": "grid"
+          }
         }
       ],
       "style": [
@@ -123,7 +145,10 @@
           "type": "slider",
           "min": 0.3,
           "max": 0.6,
-          "help": "0.3–0.6"
+          "help": "0.3–0.6",
+          "showWhen": {
+            "layout": "row"
+          }
         },
         {
           "prop": "gap",
@@ -145,14 +170,20 @@
           "max": 10,
           "cardImage": false,
           "fillOnDrop": false,
-          "help": "Up to 10. Each tab shows a collection's products; the first starts chosen. Click a tab to change its words. Shown with Show Collection Tabs on."
+          "help": "Up to 10. Each tab shows a collection's products; the first starts chosen. Click a tab to change its words. Shown with Show Collection Tabs on.",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "emptyLabel",
           "label": "Words When a Tab Has No Products",
           "type": "text",
           "maxLength": 80,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showTabs": true
+          }
         }
       ],
       "settings": [
@@ -160,34 +191,50 @@
           "prop": "showTabs",
           "label": "Show Collection Tabs",
           "type": "boolean",
-          "help": "Off, or with no tabs, the section shows its own collection."
+          "help": "Off, or with no tabs, the section shows its own collection.",
+          "default": false
         }
       ],
       "style": [
         {
           "prop": "tabColor",
           "label": "Tab Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "tabTextColor",
           "label": "Tab Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "selectedTabColor",
           "label": "Chosen Tab Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "selectedTabTextColor",
           "label": "Chosen Tab Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "tabBorderColor",
           "label": "Tab Outline Color (empty: none)",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "tabCornerRadius",
@@ -195,12 +242,18 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "showWhen": {
+            "showTabs": true
+          }
         },
         {
           "prop": "tabTypography",
           "label": "Tab Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showTabs": true
+          }
         }
       ]
     },
@@ -222,7 +275,12 @@
           "type": "slider",
           "min": 120,
           "max": 480,
-          "help": "120–480"
+          "help": "120–480",
+          "showWhen": {
+            "backgroundImageUrl": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "cardsOverlap",
@@ -230,7 +288,12 @@
           "type": "slider",
           "min": 0,
           "max": 240,
-          "help": "0–240, never past the picture's top"
+          "help": "0–240, never past the picture's top",
+          "showWhen": {
+            "backgroundImageUrl": {
+              "filled": true
+            }
+          }
         }
       ]
     },
@@ -240,12 +303,16 @@
         {
           "prop": "showCompareAtPrice",
           "label": "Show Compare-at Price",
-          "type": "boolean"
+          "type": "boolean",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "showPrice",
           "label": "Show Price",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "titleLines",
@@ -340,12 +407,14 @@
               "value": "beside",
               "label": "Beside the name and price (at the left)"
             }
-          ]
+          ],
+          "default": "above"
         },
         {
           "prop": "showFavorites",
           "label": "Show Favorite Button",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         {
           "prop": "favoritePlacement",
@@ -360,7 +429,10 @@
               "value": "besideName",
               "label": "Beside the product name"
             }
-          ]
+          ],
+          "showWhen": {
+            "showFavorites": true
+          }
         },
         {
           "prop": "textAlign",
@@ -380,7 +452,8 @@
         {
           "prop": "showArrow",
           "label": "Show an Arrow at the Card's Right",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         }
       ],
       "style": [
@@ -395,7 +468,8 @@
         {
           "prop": "showCardBorder",
           "label": "Show Card Border",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "cardColor",
@@ -405,7 +479,10 @@
         {
           "prop": "cardBorderColor",
           "label": "Card Border Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
         },
         {
           "prop": "cardSpacing",
@@ -418,7 +495,10 @@
           "type": "slider",
           "min": 48,
           "max": 160,
-          "help": "48–160"
+          "help": "48–160",
+          "showWhen": {
+            "photoPlacement": "beside"
+          }
         },
         {
           "prop": "textSpacing",
@@ -431,7 +511,10 @@
           "type": "slider",
           "min": 0,
           "max": 12,
-          "help": "0–12"
+          "help": "0–12",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "productTitleColor",
@@ -446,12 +529,18 @@
         {
           "prop": "priceColor",
           "label": "Price Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "priceTypography",
           "label": "Price Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "favoriteSavedIcon",
@@ -466,17 +555,26 @@
         {
           "prop": "favoriteColor",
           "label": "Favorite Icon Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showFavorites": true
+          }
         },
         {
           "prop": "favoriteBackgroundColor",
           "label": "Circle Behind the Favorite Icon",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showFavorites": true
+          }
         },
         {
           "prop": "arrowIcon",
           "label": "Arrow Icon",
-          "type": "icon"
+          "type": "icon",
+          "showWhen": {
+            "showArrow": true
+          }
         },
         {
           "prop": "imageBackgroundColor",
@@ -492,14 +590,18 @@
           "prop": "viewAllLabel",
           "label": "View All Button",
           "type": "text",
-          "maxLength": 24
+          "maxLength": 24,
+          "showWhen": {
+            "showViewAll": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showViewAll",
           "label": "Show View All",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "viewAllPlacement",
@@ -514,19 +616,28 @@
               "value": "underCards",
               "label": "Under the cards, in the middle"
             }
-          ]
+          ],
+          "showWhen": {
+            "showViewAll": true
+          }
         }
       ],
       "style": [
         {
           "prop": "viewAllColor",
           "label": "Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showViewAll": true
+          }
         },
         {
           "prop": "viewAllBorderColor",
           "label": "Border Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showViewAll": true
+          }
         },
         {
           "prop": "viewAllBorderWidth",
@@ -534,7 +645,10 @@
           "type": "slider",
           "min": 0,
           "max": 2,
-          "help": "0–2"
+          "help": "0–2",
+          "showWhen": {
+            "showViewAll": true
+          }
         },
         {
           "prop": "viewAllCornerRadius",
@@ -542,12 +656,18 @@
           "type": "slider",
           "min": 0,
           "max": 20,
-          "help": "0–20"
+          "help": "0–20",
+          "showWhen": {
+            "showViewAll": true
+          }
         },
         {
           "prop": "viewAllTypography",
           "label": "Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showViewAll": true
+          }
         }
       ]
     },
@@ -558,41 +678,58 @@
           "prop": "saleBadgeLabel",
           "label": "Saving Badge ({amount} = the saving)",
           "type": "text",
-          "maxLength": 24
+          "maxLength": 24,
+          "showWhen": {
+            "showSaleBadge": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showSoldOutBadge",
           "label": "Show a Sold Out Badge",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         {
           "prop": "showSaleBadge",
           "label": "Show a Saving Badge",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         }
       ],
       "style": [
         {
           "prop": "soldOutBadgeColor",
           "label": "Sold Out Badge Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showSoldOutBadge": true
+          }
         },
         {
           "prop": "soldOutBadgeTextColor",
           "label": "Sold Out Badge Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showSoldOutBadge": true
+          }
         },
         {
           "prop": "saleBadgeColor",
           "label": "Saving Badge Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showSaleBadge": true
+          }
         },
         {
           "prop": "saleBadgeTextColor",
           "label": "Saving Badge Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showSaleBadge": true
+          }
         },
         {
           "prop": "badgeTypography",
@@ -726,7 +863,10 @@
           "label": "View All ({viewAllLabel} = its words, {title} = the heading)",
           "type": "text",
           "maxLength": 60,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showViewAll": true
+          }
         },
         {
           "prop": "loadingLabel",

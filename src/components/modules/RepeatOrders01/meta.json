@@ -13,14 +13,18 @@
           "prop": "title",
           "label": "Heading",
           "type": "text",
-          "maxLength": 40
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showTitle",
           "label": "Show Heading",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "titleAlign",
@@ -35,19 +39,28 @@
               "value": "left",
               "label": "Left"
             }
-          ]
+          ],
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "titleTypography",
           "label": "Heading Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -98,12 +111,16 @@
         {
           "prop": "showPrice",
           "label": "Show Price",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "showCompareAtPrice",
           "label": "Show Compare-at Price",
-          "type": "boolean"
+          "type": "boolean",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "titleLines",
@@ -213,7 +230,8 @@
         {
           "prop": "showCardBorder",
           "label": "Show Card Border",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "cardColor",
@@ -223,7 +241,10 @@
         {
           "prop": "cardBorderColor",
           "label": "Card Border Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
         },
         {
           "prop": "cardSpacing",
@@ -241,7 +262,10 @@
           "type": "slider",
           "min": 0,
           "max": 12,
-          "help": "0–12"
+          "help": "0–12",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "productTitleColor",
@@ -256,12 +280,18 @@
         {
           "prop": "priceColor",
           "label": "Price Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "priceTypography",
           "label": "Price Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showPrice": true
+          }
         },
         {
           "prop": "imageBackgroundColor",

@@ -13,7 +13,10 @@
           "prop": "title",
           "label": "Heading Text (empty hides it)",
           "type": "text",
-          "maxLength": 40
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "subtitle",
@@ -26,29 +29,46 @@
         {
           "prop": "showTitle",
           "label": "Show Heading",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         }
       ],
       "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "titleTypography",
           "label": "Heading Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "subtitleColor",
           "label": "Line Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "subtitle": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "subtitleTypography",
           "label": "Line Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "subtitle": {
+              "filled": true
+            }
+          }
         }
       ]
     },
@@ -91,7 +111,8 @@
               "value": "bento",
               "label": "Bento (a tall card beside two short ones)"
             }
-          ]
+          ],
+          "default": "grid"
         },
         {
           "prop": "columns",
@@ -99,13 +120,24 @@
           "type": "slider",
           "min": 1,
           "max": 3,
-          "help": "1–3"
+          "help": "1–3",
+          "showWhen": {
+            "layout": "grid"
+          }
         },
         {
           "prop": "nameOnBar",
           "label": "Name on a Bar Across the Photo's Foot",
           "type": "boolean",
-          "help": "Every layout but the row of circles."
+          "help": "Every layout but the row of circles.",
+          "default": false,
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ]
+          }
         }
       ],
       "style": [
@@ -122,12 +154,27 @@
         {
           "prop": "borderColor",
           "label": "Card Outline Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ]
+          }
         },
         {
           "prop": "nameBarColor",
           "label": "Name Bar Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "nameOnBar": true,
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ]
+          }
         },
         {
           "prop": "circleSize",
@@ -135,12 +182,18 @@
           "type": "slider",
           "min": 80,
           "max": 160,
-          "help": "80–160"
+          "help": "80–160",
+          "showWhen": {
+            "layout": "row"
+          }
         },
         {
           "prop": "pillColor",
           "label": "Name Pill Color (row)",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "layout": "row"
+          }
         },
         {
           "prop": "spacing",

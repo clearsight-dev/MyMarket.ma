@@ -37,14 +37,15 @@
           "options": [
             { "value": "wordsOver", "label": "Words over the picture" },
             { "value": "wordsBelow", "label": "Words under the picture" }
-          ]
+          ],
+          "default": "wordsOver"
         },
         { "prop": "aspectRatio", "label": "Picture Shape (width ÷ height)", "type": "slider", "min": 0.25, "max": 4, "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip" },
         { "prop": "slideWidthFraction", "label": "Slide Width (share of the screen)", "type": "slider", "min": 0.3, "max": 1, "help": "0.3–1; under 1 the next slide peeks in" },
         { "prop": "headingLines", "label": "Heading Lines", "type": "enum", "options": [{ "value": "0", "label": "No limit" }, { "value": "1", "label": "1" }, { "value": "2", "label": "2" }, { "value": "3", "label": "3" }] },
-        { "prop": "wordsPosition", "label": "Words Position (words over)", "type": "enum", "options": [{ "value": "bottom", "label": "Bottom" }, { "value": "top", "label": "Top" }] },
-        { "prop": "wordsOffset", "label": "Words' Distance From That Edge", "type": "slider", "min": 0, "max": 300, "help": "0–300" },
-        { "prop": "scrim", "label": "Dark Fade Over the Picture", "type": "enum", "options": [{ "value": "none", "label": "None" }, { "value": "bottom", "label": "Lower part" }, { "value": "full", "label": "Whole height" }] }
+        { "prop": "wordsPosition", "label": "Words Position (words over)", "type": "enum", "options": [{ "value": "bottom", "label": "Bottom" }, { "value": "top", "label": "Top" }], "showWhen": { "layout": "wordsOver" } },
+        { "prop": "wordsOffset", "label": "Words' Distance From That Edge", "type": "slider", "min": 0, "max": 300, "help": "0–300", "showWhen": { "layout": "wordsOver" } },
+        { "prop": "scrim", "label": "Dark Fade Over the Picture", "type": "enum", "options": [{ "value": "none", "label": "None" }, { "value": "bottom", "label": "Lower part" }, { "value": "full", "label": "Whole height" }], "default": "none", "showWhen": { "layout": "wordsOver" } }
       ],
       "style": [
         { "prop": "gap", "label": "Gap Between Slides", "type": "slider", "min": 0, "max": 24, "help": "0–24" },
@@ -55,14 +56,14 @@
     "sliding": {
       "label": "Sliding and Dots",
       "settings": [
-        { "prop": "autoplay", "label": "Slide by Itself", "type": "boolean" },
-        { "prop": "autoplaySeconds", "label": "Seconds per Slide", "type": "slider", "min": 2, "max": 10, "help": "2–10" },
-        { "prop": "showDots", "label": "Show Dots", "type": "boolean" },
-        { "prop": "dotsPosition", "label": "Dots Position", "type": "enum", "options": [{ "value": "below", "label": "Under the slides" }, { "value": "over", "label": "Over the pictures" }] }
+        { "prop": "autoplay", "label": "Slide by Itself", "type": "boolean", "default": false },
+        { "prop": "autoplaySeconds", "label": "Seconds per Slide", "type": "slider", "min": 2, "max": 10, "help": "2–10", "showWhen": { "autoplay": true } },
+        { "prop": "showDots", "label": "Show Dots", "type": "boolean", "default": true },
+        { "prop": "dotsPosition", "label": "Dots Position", "type": "enum", "options": [{ "value": "below", "label": "Under the slides" }, { "value": "over", "label": "Over the pictures" }], "showWhen": { "showDots": true } }
       ],
       "style": [
-        { "prop": "dotColor", "label": "Dot Color", "type": "color" },
-        { "prop": "activeDotColor", "label": "Current Dot Color", "type": "color" }
+        { "prop": "dotColor", "label": "Dot Color", "type": "color", "showWhen": { "showDots": true } },
+        { "prop": "activeDotColor", "label": "Current Dot Color", "type": "color", "showWhen": { "showDots": true } }
       ]
     },
     "words": {
@@ -86,9 +87,10 @@
     },
     "scrim": {
       "label": "Dark Fade",
+      "showWhen": { "layout": "wordsOver", "scrim": ["bottom", "full"] },
       "style": [
         { "prop": "scrimOpacity", "label": "Fade Darkness at the Foot", "type": "slider", "min": 0, "max": 1, "help": "0–1" },
-        { "prop": "scrimStart", "label": "Where a Lower Fade Starts (share of the height)", "type": "slider", "min": 0, "max": 0.9, "help": "0–0.9" }
+        { "prop": "scrimStart", "label": "Where a Lower Fade Starts (share of the height)", "type": "slider", "min": 0, "max": 0.9, "help": "0–0.9", "showWhen": { "scrim": "bottom" } }
       ]
     }
   }

@@ -16,26 +16,36 @@
           "prop": "title",
           "label": "Heading Text (empty hides it)",
           "type": "text",
-          "maxLength": 40
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showTitle",
           "label": "Show Heading",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         }
       ],
       "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "titleTypography",
           "label": "Heading Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -53,7 +63,10 @@
         {
           "prop": "icon",
           "label": "Icon Before the Words",
-          "type": "icon"
+          "type": "icon",
+          "showWhen": {
+            "showIcon": true
+          }
         }
       ],
       "settings": [
@@ -65,7 +78,8 @@
         {
           "prop": "showIcon",
           "label": "Show Icon",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         }
       ],
       "style": [
@@ -82,7 +96,10 @@
         {
           "prop": "iconColor",
           "label": "Icon Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showIcon": true
+          }
         },
         {
           "prop": "spacing",
@@ -97,7 +114,13 @@
         {
           "prop": "pillBorderColor",
           "label": "Pill Outline Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "pillBorderWidth": [
+              "hairline",
+              "1"
+            ]
+          }
         },
         {
           "prop": "pillBorderWidth",
@@ -116,7 +139,8 @@
               "value": "1",
               "label": "1 pt"
             }
-          ]
+          ],
+          "default": "0"
         },
         {
           "prop": "pillCornerRadius",
