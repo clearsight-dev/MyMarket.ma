@@ -3,6 +3,7 @@ export { default as AnnouncementBar01, type AnnouncementBar01Props } from "./Ann
 export { default as AppSettings01, type AppSettings01Props, type AppSettingsRow } from "./AppSettings01";
 export { default as AppVersion01, type AppVersion01Props } from "./AppVersion01";
 export { default as AuctionWinsList01, type AuctionWinsList01Props } from "./AuctionWinsList01";
+export { default as BannerCarousel01, type BannerCarousel01Props, type BannerSlide } from "./BannerCarousel01";
 export { default as BuyAgainButton01, type BuyAgainButton01Props } from "./BuyAgainButton01";
 export { default as CartLineList01, type CartLineList01Props } from "./CartLineList01";
 export { default as CartOrderNote01, type CartOrderNote01Props } from "./CartOrderNote01";

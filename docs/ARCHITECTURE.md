@@ -1094,12 +1094,13 @@ The same rule as §6.5, for the next client app's design. Every option is off, o
 
 ### 6.7 New tiles and options added 2026-10-18 (Home sections)
 
-Six new tiles, and options on six others (each off by default: no app's look changes). Built for a store home page made of sections; every tile has its record, wiring, fixtures for every state and tests (§6.2 rule 14, §12).
+Six new tiles, and options on six others (each off by default: no app's look changes). A seventh the same day, `BannerCarousel01`: one of the six tiles that cover the old 39-tile product and banner catalog (decided 2026-10-18, Head of Engineering), for its banner slideshows. Built for a store home page made of sections; every tile has its record, wiring, fixtures for every state and tests (§6.2 rule 14, §12).
 
 | Tile | What | Data (wiring) |
 |---|---|---|
 | `ProductSection01` | A chosen collection's products in a sideways row (`layout: "row"`, the default) or a grid of 2 or 3 (`"grid"`), at most `productCount` (2–12, default 8), with its heading and View All; the card is a copy of `ProductRecommendations01`'s (same field names). Design: `docs/design/product-section-tile.md` | `useCollectionProducts` (sdk-shopify) |
 | `TextBlock01` | A heading, the brand logo on its line (`showLogo`; the logo is the Theme panel's, from the screen), a second line and a paragraph | the brand logo |
+| `BannerCarousel01` | Up to 10 pictures sliding sideways (`slides`, a list the PM fills: picture, heading, line, button, collection or page), one at a time or with the next peeking in (`slideWidthFraction` 0.3–1), words over or under each picture, a dot per slide under or over them, and `autoplay` (off by default; 2–10 seconds a slide, paused while swiping). A copy of `ImageBanner01`'s words and button (same field names) | `playing` from the screen's focus |
 | `VideoBanner01` | A muted looping video at its own shape (`expo-video`; a poster on the web, still with reduce motion), a caption and a button opening a collection | `playing` from the screen's focus |
 | `SilentAuctionBanner01` | The active or scheduled silent-auction round as a show card: LIVE / UPCOMING, title, "N lots • bids from $X", the start time, lot photos, Bid Now / Pre Shop | `useSilentAuctionRounds` (sdk-apptile-live-selling 0.12) |
 | `UpcomingAuctionsRail01` | Upcoming lots in a sideways row, each with a "Starts in 01:02:03" strip, a bell and a heart, under a heading and View All | `useSilentAuctionLots({ order: "upcoming" })`. **Empty with 0.12.0:** its `orderLots` drops lots that haven't opened, also for `upcoming` (fix in the SDK) |
