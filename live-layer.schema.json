@@ -15938,6 +15938,13 @@
         "advanced": false
       },
       {
+        "id": "search.tile7.backgroundColor",
+        "label": "Section Background Color",
+        "type": "color",
+        "help": "Behind the heading and the pills, inside the spacing's margins. Empty: none.",
+        "advanced": false
+      },
+      {
         "id": "search.tile7.pillColor",
         "label": "Pill Color (empty: none)",
         "type": "color",

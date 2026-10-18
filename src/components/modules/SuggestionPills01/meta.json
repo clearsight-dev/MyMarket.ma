@@ -134,6 +134,12 @@
           "type": "spacing"
         },
         {
+          "prop": "backgroundColor",
+          "label": "Section Background Color",
+          "type": "color",
+          "help": "Behind the heading and the pills, inside the spacing's margins. Empty: none."
+        },
+        {
           "prop": "pillColor",
           "label": "Pill Color (empty: none)",
           "type": "color"

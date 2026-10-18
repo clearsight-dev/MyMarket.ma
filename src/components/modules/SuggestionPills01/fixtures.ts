@@ -140,6 +140,28 @@ export const fixtures = {
     pillGap: 8,
     selectedHandle: "cardigans",
   },
+  // A grey block behind the heading and the pills, inset from the screen's sides (2026-10-19): in two
+  // columns (the old Text Collection Grid "Trending Now") and in a row (the old Thin Collection Carousel).
+  trendingBlockInColumns: {
+    title: "Trending Now",
+    items: [pick("skin-care", "Skin Care"), pick("hair-care", "Hair Care"), pick("lip-care", "Lip Care"), pick("bath-care", "Bath Care")],
+    layout: "columns",
+    pillGap: 12,
+    backgroundColor: "colors.surface",
+    titleTypography: { fontSize: 15 },
+    labelTypography: { fontSize: 13 },
+    spacing: { marginTop: 16, marginLeft: 16, marginRight: 16, paddingTop: 16, paddingBottom: 12 },
+  },
+  trendingBlockInRow: {
+    title: "Trending Now",
+    items: [pick("skin-care", "Skin Care"), pick("hair-care", "Hair Care"), pick("lip-care", "Lip Care"), pick("bath-care", "Bath Care")],
+    pillGap: 8,
+    backgroundColor: "colors.surface",
+    titleTypography: { fontSize: 15 },
+    labelTypography: { fontSize: 13 },
+    spacing: { marginTop: 16, marginLeft: 16, marginRight: 16, paddingTop: 16, paddingBottom: 12 },
+  },
+  sectionColourEmptied: { title: "Shop by category", items: pills, backgroundColor: "  " },
   // The count as words, out of range, and a layout off the list (the row).
   columnsInWords: { items: pills, layout: "columns", columns: "4" as unknown as number },
   columnsOutOfRange: { items: pills, layout: "columns", columns: 9 },

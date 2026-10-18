@@ -281,3 +281,25 @@ describe("SuggestionPills01 in columns", () => {
     expect(scrollers()[0]).toHaveProp("keyboardShouldPersistTaps", "handled");
   });
 });
+
+describe("SuggestionPills01's section colour (2026-10-19)", () => {
+  test("a block of colour behind the heading and the pills, inside the section's margins, in columns or the row", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.trendingBlockInColumns} />);
+    const section = drawnByTile()[0] as HostElement;
+    expect(section).toHaveStyle({ backgroundColor: colors.surface.light, marginLeft: 16, marginRight: 16, paddingTop: 16 });
+    expect(screen.getByRole("header", { name: "Trending Now" }).parent).toBe(section);
+    expect(screen.getAllByRole("link")).toHaveLength(4);
+
+    await renderTile(<SuggestionPills01 {...fixtures.trendingBlockInRow} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(screen.getByRole("header", { name: "Trending Now" }).parent).toBe(drawnByTile()[0] as HostElement);
+  });
+
+  test("none by default, and an emptied colour is none", async () => {
+    const fillOf = (view: HostElement) => StyleSheet.flatten(view.props.style)?.backgroundColor;
+    await renderTile(<SuggestionPills01 {...fixtures.byCategory} />);
+    expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
+    await renderTile(<SuggestionPills01 {...fixtures.sectionColourEmptied} />);
+    expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
+  });
+});

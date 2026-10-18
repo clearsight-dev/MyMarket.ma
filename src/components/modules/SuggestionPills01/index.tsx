@@ -46,6 +46,8 @@ export interface SuggestionPills01Props {
   iconColor?: TColor;
   /** Padding and margin of the section. Default: 16 above. */
   spacing?: TSpacing;
+  /** The whole section's fill, heading included, inside its spacing's margins. Default: none. */
+  backgroundColor?: TColor;
   /** Each pill's fill. Default: none. */
   pillColor?: TColor;
   /** Each pill's outline, when it has one. Default: "colors.border". */
@@ -120,7 +122,7 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
  * A sideways row of word pills under an optional heading, each with an icon before its words, as a
  * search page's "Shop by category" or "You might be interested in"; or the same pills in columns, wrapping
  * onto lines (`layout`). A tap reports the pill's collection (`onPress`) or product (`onOpenProduct`) and
- * the screen opens it. The pill of the collection on screen (`selectedHandle`) is drawn filled and isn't a
+ * the screen opens it. The whole section can sit on a colour of its own (`backgroundColor`). The pill of the collection on screen (`selectedHandle`) is drawn filled and isn't a
  * link. A pill without words or a handle is left out; with none left the tile draws nothing.
  */
 export default function SuggestionPills01({
@@ -138,6 +140,7 @@ export default function SuggestionPills01({
   labelTypography,
   iconColor = "colors.text",
   spacing,
+  backgroundColor,
   pillColor,
   pillBorderColor = "colors.border",
   pillBorderWidth = "0",
@@ -169,6 +172,7 @@ export default function SuggestionPills01({
     icon: getThemeValue(iconColor),
     // An emptied fill is none.
     pill: typeof pillColor === "string" && pillColor.trim() ? getThemeValue(pillColor) : undefined,
+    section: typeof backgroundColor === "string" && backgroundColor.trim() ? getThemeValue(backgroundColor) : undefined,
     pillBorder: getThemeValue(pillBorderColor),
     selectedPill: getThemeValue(selectedPillColor),
     selectedLabel: getThemeValue(selectedLabelColor),
@@ -241,7 +245,7 @@ export default function SuggestionPills01({
   };
 
   return (
-    <View style={spacingStyle(spacing, SPACING)}>
+    <View style={[spacingStyle(spacing, SPACING), colors.section ? { backgroundColor: colors.section } : null]}>
       {headingShown ? (
         <Text
           allowFontScaling={fontScaling}
