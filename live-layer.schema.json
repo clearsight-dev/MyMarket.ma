@@ -717,6 +717,13 @@
     ],
     "fields": [
       {
+        "id": "homeLayout.tile1.hide",
+        "label": "Hide Header",
+        "type": "boolean",
+        "help": "Keeps only the room for the phone's status bar.",
+        "advanced": false
+      },
+      {
         "id": "homeLayout.tile1.showAccount",
         "label": "Show Account Button",
         "type": "boolean",
@@ -879,6 +886,38 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "homeLayout.tile1.badge.settings",
+    "label": "Badges",
+    "screens": [
+      "Home",
+      "MostPopular",
+      "Sale",
+      "Activewear",
+      "Tops",
+      "ShoesAndMore"
+    ],
+    "fields": [
+      {
+        "id": "homeLayout.tile1.maxBadgeCount",
+        "label": "Badge Count Limit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "99",
+            "label": "99+"
+          },
+          {
+            "value": "999",
+            "label": "999+"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "style",
     "id": "homeLayout.tile1.badge.style",
     "label": "Badges",
@@ -990,6 +1029,14 @@
         "type": "textarea",
         "maxLength": 140,
         "advanced": false
+      },
+      {
+        "id": "homeLayout.tile2.timerSeparator",
+        "label": "Countdown Separator (between hours, minutes and seconds)",
+        "type": "text",
+        "maxLength": 3,
+        "help": "A countdown shows only where the screen gives the bar a time, such as the next auction's start",
+        "advanced": false
       }
     ]
   },
@@ -1085,6 +1132,13 @@
         "id": "homeLayout.tile2.messageTypography",
         "label": "Message Font & Size",
         "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "homeLayout.tile2.timerColor",
+        "label": "Countdown Color",
+        "type": "color",
+        "help": "Empty: the text color",
         "advanced": false
       },
       {
@@ -10171,6 +10225,13 @@
     ],
     "fields": [
       {
+        "id": "activewear.tile3.hide",
+        "label": "Hide Grid",
+        "type": "boolean",
+        "help": "Hides the heading and the cards.",
+        "advanced": false
+      },
+      {
         "id": "activewear.tile3.columns",
         "label": "Cards per Row",
         "type": "slider",
@@ -10302,6 +10363,13 @@
       "Tops"
     ],
     "fields": [
+      {
+        "id": "tops.tile3.hide",
+        "label": "Hide Grid",
+        "type": "boolean",
+        "help": "Hides the heading and the cards.",
+        "advanced": false
+      },
       {
         "id": "tops.tile3.columns",
         "label": "Cards per Row",
@@ -12521,6 +12589,71 @@
       {
         "id": "product.tile12.viewCartBorderColor",
         "label": "View Cart Border Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "product.tile12.moreDetails.basic",
+    "label": "More Details Button (one button)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.moreDetailsLabel",
+        "label": "More Details Text",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "product.tile12.moreDetails.settings",
+    "label": "More Details Button (one button)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.showMoreDetails",
+        "label": "Show More Details Beside the Button",
+        "type": "boolean",
+        "help": "Opens the product's own page, where the screen offers it (the variant page). Not in the two-button layout.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "product.tile12.moreDetails.style",
+    "label": "More Details Button (one button)",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.moreDetailsButtonColor",
+        "label": "More Details Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.moreDetailsTextColor",
+        "label": "More Details Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.moreDetailsBorderColor",
+        "label": "More Details Outline Color",
         "type": "color",
         "advanced": false
       }
@@ -26402,6 +26535,13 @@
     ],
     "fields": [
       {
+        "id": "favorites.tile1.hide",
+        "label": "Hide Header",
+        "type": "boolean",
+        "help": "Keeps only the room for the phone's status bar.",
+        "advanced": false
+      },
+      {
         "id": "favorites.tile1.showAccount",
         "label": "Show Account Button",
         "type": "boolean",
@@ -26553,6 +26693,33 @@
         "id": "favorites.tile1.dotColor",
         "label": "Unread Dot Color",
         "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "favorites.tile1.badge.settings",
+    "label": "Badges",
+    "screens": [
+      "Favorites"
+    ],
+    "fields": [
+      {
+        "id": "favorites.tile1.maxBadgeCount",
+        "label": "Badge Count Limit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "99",
+            "label": "99+"
+          },
+          {
+            "value": "999",
+            "label": "999+"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -27725,6 +27892,13 @@
     ],
     "fields": [
       {
+        "id": "waitlist.tile1.hide",
+        "label": "Hide Header",
+        "type": "boolean",
+        "help": "Keeps only the room for the phone's status bar.",
+        "advanced": false
+      },
+      {
         "id": "waitlist.tile1.showAccount",
         "label": "Show Account Button",
         "type": "boolean",
@@ -27876,6 +28050,33 @@
         "id": "waitlist.tile1.dotColor",
         "label": "Unread Dot Color",
         "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "waitlist.tile1.badge.settings",
+    "label": "Badges",
+    "screens": [
+      "Waitlist"
+    ],
+    "fields": [
+      {
+        "id": "waitlist.tile1.maxBadgeCount",
+        "label": "Badge Count Limit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "99",
+            "label": "99+"
+          },
+          {
+            "value": "999",
+            "label": "999+"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -29136,6 +29337,13 @@
     ],
     "fields": [
       {
+        "id": "shop.tile1.hide",
+        "label": "Hide Header",
+        "type": "boolean",
+        "help": "Keeps only the room for the phone's status bar.",
+        "advanced": false
+      },
+      {
         "id": "shop.tile1.showAccount",
         "label": "Show Account Button",
         "type": "boolean",
@@ -29287,6 +29495,33 @@
         "id": "shop.tile1.dotColor",
         "label": "Unread Dot Color",
         "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "shop.tile1.badge.settings",
+    "label": "Badges",
+    "screens": [
+      "Shop"
+    ],
+    "fields": [
+      {
+        "id": "shop.tile1.maxBadgeCount",
+        "label": "Badge Count Limit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "99",
+            "label": "99+"
+          },
+          {
+            "value": "999",
+            "label": "999+"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -29460,6 +29695,13 @@
       "Shop"
     ],
     "fields": [
+      {
+        "id": "shop.tile38.hide",
+        "label": "Hide Grid",
+        "type": "boolean",
+        "help": "Hides the heading and the cards.",
+        "advanced": false
+      },
       {
         "id": "shop.tile38.columns",
         "label": "Cards per Row",
@@ -31254,6 +31496,13 @@
     ],
     "fields": [
       {
+        "id": "liveHub.tile1.hide",
+        "label": "Hide Header",
+        "type": "boolean",
+        "help": "Keeps only the room for the phone's status bar.",
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile1.showAccount",
         "label": "Show Account Button",
         "type": "boolean",
@@ -31405,6 +31654,33 @@
         "id": "liveHub.tile1.dotColor",
         "label": "Unread Dot Color",
         "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "liveHub.tile1.badge.settings",
+    "label": "Badges",
+    "screens": [
+      "LiveTab"
+    ],
+    "fields": [
+      {
+        "id": "liveHub.tile1.maxBadgeCount",
+        "label": "Badge Count Limit",
+        "type": "enum",
+        "options": [
+          {
+            "value": "99",
+            "label": "99+"
+          },
+          {
+            "value": "999",
+            "label": "999+"
+          }
+        ],
         "advanced": false
       }
     ]
@@ -31678,6 +31954,13 @@
       "LiveTab"
     ],
     "fields": [
+      {
+        "id": "liveHub.tile3.hide",
+        "label": "Hide Live Show Card",
+        "type": "boolean",
+        "help": "Hidden even while a show is on air.",
+        "advanced": false
+      },
       {
         "id": "liveHub.tile3.layout",
         "label": "Layout",
@@ -38292,6 +38575,71 @@
       {
         "id": "variantSelector.tile4.viewCartBorderColor",
         "label": "View Cart Border Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "variantSelector.tile4.moreDetails.basic",
+    "label": "More Details Button (one button)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.moreDetailsLabel",
+        "label": "More Details Text",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "variantSelector.tile4.moreDetails.settings",
+    "label": "More Details Button (one button)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.showMoreDetails",
+        "label": "Show More Details Beside the Button",
+        "type": "boolean",
+        "help": "Opens the product's own page, where the screen offers it (the variant page). Not in the two-button layout.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile4.moreDetails.style",
+    "label": "More Details Button (one button)",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.moreDetailsButtonColor",
+        "label": "More Details Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.moreDetailsTextColor",
+        "label": "More Details Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.moreDetailsBorderColor",
+        "label": "More Details Outline Color",
         "type": "color",
         "advanced": false
       }

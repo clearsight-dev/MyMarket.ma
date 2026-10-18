@@ -1,6 +1,9 @@
 # A product tile a PM can drop on any page
 
-**Status: design, waiting for approval (2026-10-18). No code yet.**
+**Status: built (2026-10-18), as recommended below: one tile, `ProductSection01`, a row or a grid, its heading inside.** Three choices made while building:
+- the wiring caps how many products are read (2–12, as the tile draws), so a bad publish can't ask Shopify for 99;
+- View All is on by default (the only way to the rest of the collection), shown when the screen passes `onPressViewAll`;
+- a filled Add to Cart sits inside the card's spacing (`cardSpacing`), in line with the photo; with no card spacing it looks as `ProductRecommendations01`'s.
 
 ## The problem
 

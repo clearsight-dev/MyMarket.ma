@@ -1092,6 +1092,30 @@ The same rule as §6.5, for the next client app's design. Every option is off, o
 - **Live:** `LiveNowCard01`: a summary, a Watch Now button, the products' photos, an auction's own LIVE words, the card's shape, and a `banner` layout (the title above a fixed-height poster, a watch pill, one tag). `LiveSalesRail01`: the date's colour and the play button's size. `LiveHeader01`: words after back, an auction's LIVE words (`useLivePage` passes `isAuction`), pill corners, no dot, the status at the right. `LiveComments01` and `ReplayComments01`: the host's own bubble colour and which side it sits. `LiveBidBar01`: an outline colour. `LiveReactionButton01`: one tap for reaction 1, a picture for the icon. `LiveShopButton01`: a thumbnail of another lot.
 - **App chrome:** the tab bar is on `colors.elevated` (the page colour in this app).
 
+### 6.7 New tiles and options added 2026-10-18 (Home sections)
+
+Six new tiles, and options on six others (each off by default: no app's look changes). Built for a store home page made of sections; every tile has its record, wiring, fixtures for every state and tests (§6.2 rule 14, §12).
+
+| Tile | What | Data (wiring) |
+|---|---|---|
+| `ProductSection01` | A chosen collection's products in a sideways row (`layout: "row"`, the default) or a grid of 2 or 3 (`"grid"`), at most `productCount` (2–12, default 8), with its heading and View All; the card is a copy of `ProductRecommendations01`'s (same field names). Design: `docs/design/product-section-tile.md` | `useCollectionProducts` (sdk-shopify) |
+| `TextBlock01` | A heading, the brand logo on its line (`showLogo`; the logo is the Theme panel's, from the screen), a second line and a paragraph | the brand logo |
+| `VideoBanner01` | A muted looping video at its own shape (`expo-video`; a poster on the web, still with reduce motion), a caption and a button opening a collection | `playing` from the screen's focus |
+| `SilentAuctionBanner01` | The active or scheduled silent-auction round as a show card: LIVE / UPCOMING, title, "N lots • bids from $X", the start time, lot photos, Bid Now / Pre Shop | `useSilentAuctionRounds` (sdk-apptile-live-selling 0.12) |
+| `UpcomingAuctionsRail01` | Upcoming lots in a sideways row, each with a "Starts in 01:02:03" strip, a bell and a heart, under a heading and View All | `useSilentAuctionLots({ order: "upcoming" })`. **Empty with 0.12.0:** its `orderLots` drops lots that haven't opened, also for `upcoming` (fix in the SDK) |
+| `ClipsRail01` | Shoppable clips in a sideways row: a poster that opens the clips reel, with its product's card (photo, name, price, Add to Cart; Open for a web link) | `useClips` (live-selling 0.12) and `useProductsById` (sdk-shopify 0.17). A tap opens a `Clips` route, which the base doesn't have yet (with `ClipReel01` starting at the tapped clip) |
+
+**Options:**
+- `ImageBanner01`: `layout: "wordsAbove"` (the words centred above the picture, a sale card), a card border (`cardBorderWidth` 0–4, `cardBorderColor`), and a product link (`productHandle`, the product picker, `shopifyProductHandle`: a tap opens the product; a page link wins).
+- `AnnouncementBar01`: a countdown after its words (`countdownTo`, from the screen; `timerColor`, `timerSeparator`); the bar hides at zero. Its wiring stays as it was: a screen that counts down to an auction passes the time by hand, so a dropped bar never reads auction rounds.
+- `StoreHeader01`: `maxBadgeCount` ("99" or "999") and `hide` (a hidden header keeps the status bar's room, since screens take their top inset from it).
+- `LiveNowCard01`, `CollectionsGrid01`: `hide`.
+- `ProductPageBottomBar01`: a More Details button beside the main button (`showMoreDetails`, its words and colours, `onMoreDetails` from the screen), in the one-button layout only.
+
+**Rule 15's exception:** an upcoming lot's card (`UpcomingAuctionsRail01`) has no Quick Add: a lot can't be bought or bid on before its round opens (sdk-apptile-live-selling's `productPageBuyBar`). Its tap is `onPressLot`, not `onPressProduct`, which `check:tiles` keys Quick Add on.
+
+**A price on the size-picker page is `ProductPrice01`** (a tile of its own, product spec decision D4 and rule 12), not an option on `ProductTitle01`: an option was built and taken out on 2026-10-18 for that reason.
+
 ## 7. Layer 3: Live Layer
 
 Built from the updated `themes/velvet-petal` LiveLayerProvider, with the platform rules applied. **One deliberate difference: velvet merges taxonomy tiers; this app never does.** It lives in `src/core/providers/LiveLayerProvider.tsx`, is app code, and all its settings are exposed as provider props.
