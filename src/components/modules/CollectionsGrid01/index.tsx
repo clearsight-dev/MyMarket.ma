@@ -57,6 +57,11 @@ export interface CollectionsGrid01Props {
   /** Where each name sits in the row: `onPill` (the default, CollectionsCarousel01's), `under` or `overPhoto`. */
   rowNamePlacement?: TEnum<"onPill" | "under" | "overPhoto">;
   /**
+   * No names on the cards, in every layout: the photos alone (and the list's arrows). Screen readers still
+   * say each card's collection name. Default: off.
+   */
+  hideNames?: TBoolean;
+  /**
    * The older switch for a name on a bar (2026-10-18, before `namePlacement`): on, a name placed `under`
    * the photo sits on the bar instead, so a grid saved with it keeps its bar. Not in the row or the list.
    * Default: off.
@@ -208,7 +213,8 @@ interface CollectionCard {
  * see-through pill (CollectionsCarousel01's look, which it replaces in the Tile Store), or of square,
  * portrait or landscape cards; a staggered grid of two columns; bento blocks, a tall card beside two short
  * ones; and a list, a line per collection with its photo, its name and an arrow. The name sits under the
- * photo, over its foot, on a pill or on a coloured bar. A card without words or a collection is left out;
+ * photo, over its foot, on a pill or on a coloured bar, or isn't drawn (`hideNames`: screen readers still
+ * say it). A card without words or a collection is left out;
  * with no cards left the tile draws nothing, and so it does when a PM hides it (`hide`).
  */
 export default function CollectionsGrid01({
@@ -225,6 +231,7 @@ export default function CollectionsGrid01({
   cardWidthFraction,
   namePlacement = "under",
   rowNamePlacement = "onPill",
+  hideNames = false,
   nameOnBar = false,
   nameBarColor = "colors.primary",
   besidePhotoWidth,
@@ -266,6 +273,8 @@ export default function CollectionsGrid01({
   // Where the names sit. The grid's, the staggered grid's and the bento's is the PM's place, where the older
   // switch (`nameOnBar`, only a PM's "on") still puts a name under the photo on the bar; the list's is beside.
   const gridPlacement = oneOf(namePlacement, NAME_PLACEMENTS, "under");
+  // Only a PM's "on" takes the names away (a bad publish keeps them). A card's link keeps its name for screen readers.
+  const namesShown = hideNames !== true;
   const placement: NamePlacement = inList
     ? "under"
     : inRow
@@ -412,7 +421,7 @@ export default function CollectionsGrid01({
         ) : (
           <View style={[photo, { backgroundColor: colors.placeholder }]} />
         )}
-        {nameUnder ? (
+        {!namesShown ? null : nameUnder ? (
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={2}
@@ -459,7 +468,7 @@ export default function CollectionsGrid01({
           ]}
         >
           {card.imageUrl ? <Image source={{ uri: card.imageUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
-          {placement === "onPill" ? (
+          {!namesShown ? null : placement === "onPill" ? (
             nameOnPill(card)
           ) : placement === "overPhoto" ? (
             <View style={[styles.nameBar, { backgroundColor: colors.strip }]}>
@@ -473,7 +482,7 @@ export default function CollectionsGrid01({
             </View>
           ) : null}
         </View>
-        {placement === "under" ? (
+        {namesShown && placement === "under" ? (
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={2}
@@ -513,17 +522,19 @@ export default function CollectionsGrid01({
             >
               {card.imageUrl ? <Image source={{ uri: card.imageUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
               {/* Its own box, so the pill's 90% is of the circle, not of the words. */}
-              <View style={styles.pillHolder}>
-                <View style={[styles.pill, { backgroundColor: colors.pill }]}>
-                  <Text
-                    allowFontScaling={fontScaling}
-                    numberOfLines={2}
-                    style={[styles.rowLabel, { color: colors.label }, text("body", { size: 12, lineHeight: 18 }, labelTypography)]}
-                  >
-                    {card.words}
-                  </Text>
+              {namesShown ? (
+                <View style={styles.pillHolder}>
+                  <View style={[styles.pill, { backgroundColor: colors.pill }]}>
+                    <Text
+                      allowFontScaling={fontScaling}
+                      numberOfLines={2}
+                      style={[styles.rowLabel, { color: colors.label }, text("body", { size: 12, lineHeight: 18 }, labelTypography)]}
+                    >
+                      {card.words}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+              ) : null}
             </Pressable>
           ) : (
             rowCard(card)
@@ -546,6 +557,8 @@ export default function CollectionsGrid01({
             onPress={() => onPress?.(card.handle)}
             style={({ pressed }) => [
               styles.listLine,
+              // Without the name between them, the arrow still sits at the line's end.
+              !namesShown && styles.listLineWithoutName,
               { borderColor: colors.border },
               colors.card ? { backgroundColor: colors.card } : null,
               corners > 0 ? { borderRadius: corners } : null,
@@ -557,13 +570,15 @@ export default function CollectionsGrid01({
             ) : (
               <View style={[styles.listPhoto, { width: photoWidth, backgroundColor: colors.placeholder }]} />
             )}
-            <Text
-              allowFontScaling={fontScaling}
-              numberOfLines={2}
-              style={[styles.listName, { color: colors.label }, text("body", { size: 14, weight: "600" }, labelTypography)]}
-            >
-              {card.words}
-            </Text>
+            {namesShown ? (
+              <Text
+                allowFontScaling={fontScaling}
+                numberOfLines={2}
+                style={[styles.listName, { color: colors.label }, text("body", { size: 14, weight: "600" }, labelTypography)]}
+              >
+                {card.words}
+              </Text>
+            ) : null}
             {arrow ? <Ionicons name={arrow} size={20} color={colors.label} /> : null}
           </Pressable>
         ))}
@@ -701,6 +716,7 @@ const styles = StyleSheet.create({
   // The list: a line per collection, 10 apart and 10.5 from the screen's edges.
   list: { gap: 10, paddingHorizontal: 10.5 },
   listLine: { flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", paddingRight: 16 },
+  listLineWithoutName: { justifyContent: "space-between" },
   listPhoto: { aspectRatio: 1 },
   listName: { flex: 1, paddingHorizontal: 14, textTransform: "uppercase", letterSpacing: 1 },
 });

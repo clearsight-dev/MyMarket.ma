@@ -201,6 +201,13 @@
           }
         },
         {
+          "prop": "hideNames",
+          "label": "Hide Names",
+          "type": "boolean",
+          "help": "The photos alone, in every layout. Screen readers still say each card's name.",
+          "default": false
+        },
+        {
           "prop": "namePlacement",
           "label": "Where the Name Sits",
           "type": "enum",
@@ -228,7 +235,8 @@
               "grid",
               "staggered",
               "bento"
-            ]
+            ],
+            "hideNames": false
           }
         },
         {
@@ -251,7 +259,8 @@
           ],
           "default": "onPill",
           "showWhen": {
-            "layout": "row"
+            "layout": "row",
+            "hideNames": false
           }
         },
         {
@@ -266,7 +275,8 @@
               "staggered",
               "bento"
             ],
-            "namePlacement": "under"
+            "namePlacement": "under",
+            "hideNames": false
           },
           "advanced": true
         },
@@ -284,12 +294,18 @@
         {
           "prop": "labelColor",
           "label": "Card Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "hideNames": false
+          }
         },
         {
           "prop": "labelTypography",
           "label": "Card Text Font & Size",
-          "type": "typography"
+          "type": "typography",
+          "showWhen": {
+            "hideNames": false
+          }
         },
         {
           "prop": "borderColor",
@@ -327,7 +343,8 @@
               "staggered",
               "bento"
             ],
-            "namePlacement": "onBar"
+            "namePlacement": "onBar",
+            "hideNames": false
           }
         },
         {
@@ -368,7 +385,8 @@
               "row",
               "staggered",
               "bento"
-            ]
+            ],
+            "hideNames": false
           }
         },
         {

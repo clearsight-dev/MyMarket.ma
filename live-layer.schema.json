@@ -10385,6 +10385,14 @@
         "advanced": false
       },
       {
+        "id": "activewear.tile3.hideNames",
+        "label": "Hide Names",
+        "type": "boolean",
+        "help": "The photos alone, in every layout. Screen readers still say each card's name.",
+        "default": false,
+        "advanced": false
+      },
+      {
         "id": "activewear.tile3.namePlacement",
         "label": "Where the Name Sits",
         "type": "enum",
@@ -10412,7 +10420,8 @@
             "grid",
             "staggered",
             "bento"
-          ]
+          ],
+          "activewear.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -10436,7 +10445,8 @@
         ],
         "default": "onPill",
         "showWhen": {
-          "activewear.tile3.layout": "row"
+          "activewear.tile3.layout": "row",
+          "activewear.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -10453,7 +10463,8 @@
             "staggered",
             "bento"
           ],
-          "activewear.tile3.namePlacement": "under"
+          "activewear.tile3.namePlacement": "under",
+          "activewear.tile3.hideNames": false
         }
       },
       {
@@ -10481,12 +10492,18 @@
         "id": "activewear.tile3.labelColor",
         "label": "Card Text Color",
         "type": "color",
+        "showWhen": {
+          "activewear.tile3.hideNames": false
+        },
         "advanced": false
       },
       {
         "id": "activewear.tile3.labelTypography",
         "label": "Card Text Font & Size",
         "type": "typography",
+        "showWhen": {
+          "activewear.tile3.hideNames": false
+        },
         "advanced": false
       },
       {
@@ -10528,7 +10545,8 @@
             "staggered",
             "bento"
           ],
-          "activewear.tile3.namePlacement": "onBar"
+          "activewear.tile3.namePlacement": "onBar",
+          "activewear.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -10572,7 +10590,8 @@
             "row",
             "staggered",
             "bento"
-          ]
+          ],
+          "activewear.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -10859,6 +10878,14 @@
         "advanced": false
       },
       {
+        "id": "tops.tile3.hideNames",
+        "label": "Hide Names",
+        "type": "boolean",
+        "help": "The photos alone, in every layout. Screen readers still say each card's name.",
+        "default": false,
+        "advanced": false
+      },
+      {
         "id": "tops.tile3.namePlacement",
         "label": "Where the Name Sits",
         "type": "enum",
@@ -10886,7 +10913,8 @@
             "grid",
             "staggered",
             "bento"
-          ]
+          ],
+          "tops.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -10910,7 +10938,8 @@
         ],
         "default": "onPill",
         "showWhen": {
-          "tops.tile3.layout": "row"
+          "tops.tile3.layout": "row",
+          "tops.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -10927,7 +10956,8 @@
             "staggered",
             "bento"
           ],
-          "tops.tile3.namePlacement": "under"
+          "tops.tile3.namePlacement": "under",
+          "tops.tile3.hideNames": false
         }
       },
       {
@@ -10955,12 +10985,18 @@
         "id": "tops.tile3.labelColor",
         "label": "Card Text Color",
         "type": "color",
+        "showWhen": {
+          "tops.tile3.hideNames": false
+        },
         "advanced": false
       },
       {
         "id": "tops.tile3.labelTypography",
         "label": "Card Text Font & Size",
         "type": "typography",
+        "showWhen": {
+          "tops.tile3.hideNames": false
+        },
         "advanced": false
       },
       {
@@ -11002,7 +11038,8 @@
             "staggered",
             "bento"
           ],
-          "tops.tile3.namePlacement": "onBar"
+          "tops.tile3.namePlacement": "onBar",
+          "tops.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -11046,7 +11083,8 @@
             "row",
             "staggered",
             "bento"
-          ]
+          ],
+          "tops.tile3.hideNames": false
         },
         "advanced": false
       },
@@ -30653,6 +30691,14 @@
         "advanced": false
       },
       {
+        "id": "shop.tile38.hideNames",
+        "label": "Hide Names",
+        "type": "boolean",
+        "help": "The photos alone, in every layout. Screen readers still say each card's name.",
+        "default": false,
+        "advanced": false
+      },
+      {
         "id": "shop.tile38.namePlacement",
         "label": "Where the Name Sits",
         "type": "enum",
@@ -30680,7 +30726,8 @@
             "grid",
             "staggered",
             "bento"
-          ]
+          ],
+          "shop.tile38.hideNames": false
         },
         "advanced": false
       },
@@ -30704,7 +30751,8 @@
         ],
         "default": "onPill",
         "showWhen": {
-          "shop.tile38.layout": "row"
+          "shop.tile38.layout": "row",
+          "shop.tile38.hideNames": false
         },
         "advanced": false
       },
@@ -30721,7 +30769,8 @@
             "staggered",
             "bento"
           ],
-          "shop.tile38.namePlacement": "under"
+          "shop.tile38.namePlacement": "under",
+          "shop.tile38.hideNames": false
         }
       },
       {
@@ -30749,12 +30798,18 @@
         "id": "shop.tile38.labelColor",
         "label": "Card Text Color",
         "type": "color",
+        "showWhen": {
+          "shop.tile38.hideNames": false
+        },
         "advanced": false
       },
       {
         "id": "shop.tile38.labelTypography",
         "label": "Card Text Font & Size",
         "type": "typography",
+        "showWhen": {
+          "shop.tile38.hideNames": false
+        },
         "advanced": false
       },
       {
@@ -30796,7 +30851,8 @@
             "staggered",
             "bento"
           ],
-          "shop.tile38.namePlacement": "onBar"
+          "shop.tile38.namePlacement": "onBar",
+          "shop.tile38.hideNames": false
         },
         "advanced": false
       },
@@ -30840,7 +30896,8 @@
             "row",
             "staggered",
             "bento"
-          ]
+          ],
+          "shop.tile38.hideNames": false
         },
         "advanced": false
       },

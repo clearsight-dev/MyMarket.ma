@@ -228,6 +228,18 @@ export const fixtures = {
     titleColor: "#FFFFFF",
     labelColor: "#E0E0E0",
   },
+  // Portrait cards on a dark section with no names, the heading at the left (the old Collections Carousel 06
+  // exactly; `rowOnDark` is it with names). Added 2026-10-19.
+  rowOnDarkNoNames: {
+    title: "Showcase",
+    items: [cards.cardigans, cards.tops, cards.dresses, cards.layers],
+    layout: "row",
+    rowPhotoShape: "portrait",
+    hideNames: true,
+    cardRadius: 8,
+    backgroundColor: "colors.text",
+    titleColor: "colors.background",
+  },
   // Large landscape cards, the next one peeking in, under a heading on a pill (the old Collections Slideshow 01).
   rowOfLargeCards: {
     title: "SHOP BY CATEGORY",
@@ -359,5 +371,13 @@ export const fixtures = {
     cardRadius: "round" as unknown as number,
     titleOnPill: "yes" as unknown as boolean,
   },
+  // No names in the other layouts (each card still has its screen-reader name), and a bad switch that keeps them.
+  gridNoNames: { items: fourCards, hideNames: true, namePlacement: "onBar", labelColor: "#FF0000" },
+  rowCirclesNoNames: { items: [cards.dresses, cards.tops], layout: "row", hideNames: true },
+  rowSquaresNoNames: { items: [cards.dresses], layout: "row", rowPhotoShape: "square", rowNamePlacement: "under", hideNames: true },
+  staggeredNoNames: { items: [cards.tops, cards.cardigans, cards.dresses], layout: "staggered", namePlacement: "onPill", hideNames: true },
+  bentoNoNames: { items: [cards.tops, cards.dresses, cards.layers], layout: "bento", hideNames: true },
+  listNoNames: { items: [cards.tops, cards.dresses], layout: "list", hideNames: true },
+  badHideNames: { items: fourCards, hideNames: "yes" as unknown as boolean },
   badRowShapeAndPlace: { items: fourCards, layout: "row", rowPhotoShape: "star" as "circle", rowNamePlacement: "onBar" as "onPill" },
 } satisfies Record<string, CollectionsGrid01Props>;

@@ -626,3 +626,65 @@ describe("CollectionsGrid01's heading on a pill", () => {
     expect(heading.parent as HostElement).toHaveStyle({ backgroundColor: "#C62828" });
   });
 });
+
+describe("CollectionsGrid01 without names (2026-10-19)", () => {
+  /** Every word the tile drew, the heading's included. */
+  const wordsDrawn = () => allOfType("Text").map((element) => element.children.join(""));
+
+  test("the old dark showcase: portrait photos alone on the section's colour, the heading at the left; screen readers still say each name", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CollectionsGrid01 {...fixtures.rowOnDarkNoNames} onPress={onPress} />);
+    expect(wordsDrawn()).toEqual(["Showcase"]);
+    expect(screen.getByRole("header", { name: "Showcase" })).toHaveStyle({ color: colors.background.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(cardNames()).toEqual(["Cardigans", "Tops", "Dresses", "Layers"]);
+    expect(photoOf("Tops").parent).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 8 });
+    await user.press(card("Dresses"));
+    expect(onPress).toHaveBeenCalledWith("dresses");
+  });
+
+  test("the grid, the staggered grid and the bento: the photos alone in their frames, wherever the name was placed", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.gridNoNames} />);
+    expect(wordsDrawn()).toEqual([]);
+    expect(cardNames()).toEqual(["Dresses", "Tops", "Shoes + Accessories", "Sale"]);
+    expect(frameOf("Tops")).toHaveStyle({ borderWidth: StyleSheet.hairlineWidth });
+    expect(photoOf("Tops")).toHaveStyle({ width: "100%", aspectRatio: 1 });
+
+    await renderTile(<CollectionsGrid01 {...fixtures.staggeredNoNames} />);
+    expect(wordsDrawn()).toEqual([]);
+    // The left column, then the right.
+    expect(cardNames()).toEqual(["Tops", "Dresses", "Cardigans"]);
+
+    await renderTile(<CollectionsGrid01 {...fixtures.bentoNoNames} />);
+    expect(wordsDrawn()).toEqual([]);
+    // The two short cards stacked at the left, the tall one at the right.
+    expect(cardNames()).toEqual(["Tops", "Dresses", "Layers"]);
+  });
+
+  test("the row: no pill on the circles, no name under a square", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.rowCirclesNoNames} />);
+    expect(wordsDrawn()).toEqual([]);
+    expect(card("Dresses")).toHaveStyle({ width: 125, height: 125, borderRadius: 62.5 });
+    expect(photoOf("Dresses")).toBeTruthy();
+
+    await renderTile(<CollectionsGrid01 {...fixtures.rowSquaresNoNames} />);
+    expect(wordsDrawn()).toEqual([]);
+    expect(cardNames()).toEqual(["Dresses"]);
+  });
+
+  test("the list: each line its photo and, at its end, the arrow", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.listNoNames} />);
+    expect(wordsDrawn()).toEqual([]);
+    expect(cardNames()).toEqual(["Tops", "Dresses"]);
+    expect(card("Tops")).toHaveStyle({ flexDirection: "row", justifyContent: "space-between" });
+    expect(screen.getAllByTestId("icon:arrow-forward")).toHaveLength(2);
+  });
+
+  test("off by default, and words for the switch keep the names", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.badHideNames} />);
+    expect(screen.getByText("Tops")).toBeOnTheScreen();
+    await renderTile(<CollectionsGrid01 {...fixtures.list} />);
+    expect(card("Tops")).not.toHaveStyle({ justifyContent: "space-between" });
+  });
+});
