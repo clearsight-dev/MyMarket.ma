@@ -47,6 +47,7 @@ export { default as LiveSalesRail01, type LiveSalesRail01Props } from "./LiveSal
 export { default as LiveShopButton01, type LiveAuctionLot, type LiveShopButton01Props } from "./LiveShopButton01";
 export { default as LiveSoldChips01, type LiveSoldChip, type LiveSoldChips01Props } from "./LiveSoldChips01";
 export { default as LogoutButton01, type LogoutButton01Props } from "./LogoutButton01";
+export { default as MenuAccordion01, type MenuAccordion01Props, type MenuAccordionItem } from "./MenuAccordion01";
 export { default as MenuHeader01, type MenuHeader01Props } from "./MenuHeader01";
 export { default as MenuLink01, type MenuLink01Props } from "./MenuLink01";
 export { default as NoticeCard01, type NoticeCard01Props } from "./NoticeCard01";

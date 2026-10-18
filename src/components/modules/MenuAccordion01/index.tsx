@@ -1,0 +1,456 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "@tiledev/react-native-performant-image";
+import type {
+  TBoolean,
+  TColor,
+  TEnum,
+  TImage,
+  TList,
+  TNumber,
+  TShopifyCollectionHandle,
+  TSpacing,
+  TText,
+  TTypography,
+  TUrl,
+} from "@tiledev/types";
+import { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+} from "react-native";
+import { useTheme } from "@/core/providers";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** One item of the group: its words and where a tap goes. */
+export interface MenuAccordionItem {
+  /** The row's words, or the card's name. An item without words is left out. */
+  title?: TText;
+  /** The collection a tap opens, by its Shopify handle. */
+  collectionHandle?: TShopifyCollectionHandle;
+  /** A page a tap opens instead of the collection (https only). */
+  linkUrl?: TUrl;
+  /** The card's picture, in the `cards` layout: an https:// address, or a picture inside the app's code (`data:image/…`). */
+  imageUrl?: TImage;
+}
+
+export interface MenuAccordion01Props {
+  llPath?: string;
+  /** The heading row's words, and the button's name for screen readers. Empty draws nothing. */
+  title?: TText;
+  /**
+   * The group under the heading, in order, at most 15. An item needs words and a collection or a page;
+   * any other is left out. With none left the tile draws nothing.
+   */
+  items?: TList<MenuAccordionItem>;
+  /** `links` (the default): a row per item, its words and an arrow. `cards`: a sideways row of cards, each a picture over its name. */
+  layout?: TEnum<"links" | "cards">;
+  /** The group is open when the page opens; a tap still closes it. Default: off. */
+  accordionStartsOpen?: TBoolean;
+
+  /** An icon before the heading's words (on the plain heading row, not over a picture). Default: off. */
+  showIcon?: TBoolean;
+  /** An Ionicons name. An unknown name falls back to the default icon. */
+  icon?: TText;
+  /** An arrow at the end of each row, in `links`. Default: on. */
+  showChevron?: TBoolean;
+  /** The group's lines (see `rowStyle`). Default: on. */
+  showDivider?: TBoolean;
+  /**
+   * `divided` (the default): a line under the group, and one under the heading while it is open.
+   * `outlined`: a 1pt border round the whole group, and the line under the heading while it is open.
+   * Both in `dividerColor`.
+   */
+  rowStyle?: TEnum<"divided" | "outlined">;
+
+  /**
+   * A picture in place of the plain heading row, with the heading's words and arrow on a pill over it; a
+   * tap on the picture opens and closes the group. An https:// address, or a picture inside the app's
+   * code (`data:image/…`). Empty (the default), or any other address: the plain heading row.
+   */
+  imageUrl?: TImage;
+  /** The picture's width over its height, 0.25–4 (default 2, a wide strip). Anything else: the default. */
+  aspectRatio?: TNumber;
+  /** Where the pill sits on the picture: `left` (the default), its lower left corner; `center`, its middle. */
+  wordsAlign?: TEnum<"left" | "center">;
+  /** The pill behind the heading on the picture. Default: "colors.background". */
+  titlePillColor?: TColor;
+
+  /** The heading's words. Default: "colors.text". */
+  titleColor?: TColor;
+  /** Over the default: body, size 16, semibold. */
+  titleTypography?: TTypography;
+  /** Each row's words and each card's name. Default: "colors.text". */
+  textColor?: TColor;
+  /** Over the default: body, size 14 (a card's name: size 13). */
+  labelTypography?: TTypography;
+  /** The heading's icon and every arrow. Default: "colors.text". */
+  iconColor?: TColor;
+  /** The lines, and the outline when outlined. Default: "colors.border". */
+  dividerColor?: TColor;
+  /** The group's fill. Default: none. */
+  rowColor?: TColor;
+  /** The group's corner radius, 0–16 (default 0, square). */
+  rowCornerRadius?: TNumber;
+  /** A card's width as a share of the screen's, 0.15–0.6 (default 0.2, about four across). */
+  cardWidthFraction?: TNumber;
+  /** A card picture's corner radius, 0–16 (default 8). */
+  cardRadius?: TNumber;
+  /** Behind a card's picture, and in place of a missing one. Default: "colors.surface". */
+  imageBackgroundColor?: TColor;
+  /** Padding and margin of the plain heading row. Default: 18 above and below, 16 at the sides. */
+  headingSpacing?: TSpacing;
+  /** Padding and margin of each row, in `links`. Default: 12 above and below, 32 at the left, 16 at the right. */
+  rowSpacing?: TSpacing;
+  /** Padding and margin round the whole group. Default: none, edge to edge. */
+  spacing?: TSpacing;
+
+  /** A tap on an item with a collection (and no page): the screen opens the collection. */
+  onPress?: (collectionHandle: string) => void;
+  /** A tap on an item with `linkUrl`: the screen opens the page. */
+  onPressUrl?: (url: string) => void;
+}
+
+const DEFAULTS = {
+  title: "",
+  icon: "list-outline" as IconName,
+  aspectRatio: 2,
+  cardWidthFraction: 0.2,
+  cardRadius: 8,
+  maxItems: 15,
+};
+
+/** How long the group takes to open or close: short, so a tap feels answered at once. */
+const OPEN_CLOSE_MS = 220;
+
+const SPACING: TSpacing = {};
+const HEADING_SPACING: TSpacing = { paddingTop: 18, paddingRight: 16, paddingBottom: 18, paddingLeft: 16 };
+const ROW_SPACING: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 32 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
+
+/** A number in range, or the fallback when it isn't a number (a publish may send "2" or words). */
+function numberInRange(value: unknown, min: number, max: number, fallback: number): number {
+  const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+}
+
+/** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
+function drawableAddress(imageUrl: unknown): string | null {
+  if (typeof imageUrl !== "string") return null;
+  const address = imageUrl.trim();
+  return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
+}
+
+/** Words the PM set, trimmed; anything else is none. */
+const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/** An item the group can draw: words, and a page or a collection to open. */
+interface DrawableItem {
+  key: string;
+  title: string;
+  collectionHandle: string;
+  page: string;
+  picture: string | null;
+}
+
+/** The items with words and somewhere to go, in order, at most 15. A publish may send anything, so each is checked. */
+function drawableItems(items: unknown): DrawableItem[] {
+  if (!Array.isArray(items)) return [];
+  const out: DrawableItem[] = [];
+  for (const item of items) {
+    if (out.length === DEFAULTS.maxItems) break;
+    if (!item || typeof item !== "object") continue;
+    const { title, collectionHandle, linkUrl, imageUrl } = item as MenuAccordionItem;
+    const words = wordsOf(title);
+    const page = /^https:\/\/\S+$/i.test(wordsOf(linkUrl)) ? wordsOf(linkUrl) : "";
+    const handle = wordsOf(collectionHandle);
+    if (!words || (!page && !handle)) continue;
+    out.push({ key: `${out.length}-${words}`, title: words, collectionHandle: handle, page, picture: drawableAddress(imageUrl) });
+  }
+  return out;
+}
+
+/** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(!!enabled);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => setReduceMotion(!!enabled));
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
+  return reduceMotion;
+}
+
+/**
+ * A heading row that opens and closes the group under it: rows of links, each with an arrow, or a
+ * sideways row of cards, each a picture over its name. The PM fills the group (words, and a collection
+ * or a page each); a tap reports the item's page, else its collection, and the screen opens it. The
+ * heading can be a picture with its words on a pill over it. Closed when the page opens unless
+ * `accordionStartsOpen`; it opens and closes with a short slide, at once when the phone asks for less
+ * motion. Outlined or divided, with a fill and corners. Renders nothing without a heading or an item
+ * to show: a group that opens to nothing is worse than no group.
+ */
+export default function MenuAccordion01({
+  title = DEFAULTS.title,
+  items,
+  layout = "links",
+  accordionStartsOpen = false,
+  showIcon = false,
+  icon = DEFAULTS.icon,
+  showChevron = true,
+  showDivider = true,
+  rowStyle = "divided",
+  imageUrl,
+  aspectRatio,
+  wordsAlign = "left",
+  titlePillColor = "colors.background",
+  titleColor = "colors.text",
+  titleTypography,
+  textColor = "colors.text",
+  labelTypography,
+  iconColor = "colors.text",
+  dividerColor = "colors.border",
+  rowColor,
+  rowCornerRadius,
+  cardWidthFraction,
+  cardRadius,
+  imageBackgroundColor = "colors.surface",
+  headingSpacing,
+  rowSpacing,
+  spacing,
+  onPress,
+  onPressUrl,
+}: MenuAccordion01Props) {
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const { width: screenWidth } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
+  // Only a PM's "on" starts it open (a bad publish keeps it closed).
+  const [open, setOpen] = useState(accordionStartsOpen === true);
+  // While it slides, the group's height follows `opening`; at rest it is its own height, or none.
+  const [sliding, setSliding] = useState(false);
+  const [groupHeight, setGroupHeight] = useState(0);
+  // 0 closed, 1 open: the group's height and the arrow's turn.
+  const opening = useRef(new Animated.Value(open ? 1 : 0)).current;
+  useEffect(() => () => opening.stopAnimation(), [opening]);
+
+  const heading = wordsOf(title);
+  const shown = drawableItems(items);
+  if (!heading || shown.length === 0) return null;
+
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    // With less motion asked for, or before the group has been measured, it opens at once.
+    if (reduceMotion || groupHeight === 0) {
+      opening.setValue(next ? 1 : 0);
+      return;
+    }
+    setSliding(true);
+    Animated.timing(opening, { toValue: next ? 1 : 0, duration: OPEN_CLOSE_MS, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(
+      ({ finished }) => {
+        // A tap during the slide starts a new one, which ends the sliding itself.
+        if (finished) setSliding(false);
+      },
+    );
+  };
+
+  const colors = {
+    title: getThemeValue(titleColor),
+    text: getThemeValue(textColor),
+    icon: getThemeValue(iconColor),
+    line: getThemeValue(dividerColor),
+  };
+  const lineWidth = showDivider ? 1 : 0;
+  const outlined = rowStyle === "outlined";
+  const picture = drawableAddress(imageUrl);
+  const cards = layout === "cards";
+  const turn = opening.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
+  const arrow = (
+    <Animated.View style={{ transform: [{ rotate: turn }] }}>
+      <Ionicons name="chevron-down" size={20} color={colors.icon} />
+    </Animated.View>
+  );
+  const headingWords = (
+    <Text
+      allowFontScaling={fontScaling}
+      style={[!picture && styles.headingWords, { color: colors.title }, text("body", { size: 16, weight: "600" }, titleTypography)]}
+    >
+      {heading}
+    </Text>
+  );
+
+  const report = (item: DrawableItem) => {
+    if (item.page) onPressUrl?.(item.page);
+    else onPress?.(item.collectionHandle);
+  };
+
+  const rows = shown.map((item) => (
+    <Pressable
+      key={item.key}
+      accessibilityRole="link"
+      accessibilityLabel={item.title}
+      onPress={() => report(item)}
+      style={({ pressed }) => [styles.row, spacingStyle(rowSpacing, ROW_SPACING), pressed && styles.pressed]}
+    >
+      <Text allowFontScaling={fontScaling} style={[styles.rowWords, { color: colors.text }, text("body", { size: 14 }, labelTypography)]}>
+        {item.title}
+      </Text>
+      {showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.icon} /> : null}
+    </Pressable>
+  ));
+
+  const cardWidth = Math.round(screenWidth * numberInRange(cardWidthFraction, 0.15, 0.6, DEFAULTS.cardWidthFraction));
+  const pictureShape = {
+    width: cardWidth,
+    aspectRatio: 1,
+    borderRadius: numberInRange(cardRadius, 0, 16, DEFAULTS.cardRadius),
+    backgroundColor: getThemeValue(imageBackgroundColor),
+  };
+  const cardRow = (
+    // At most 15 cards: FlatList (FlashList is for lists over 15), every card drawn at once.
+    <FlatList
+      horizontal
+      data={shown}
+      keyExtractor={(item) => item.key}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.cards}
+      renderItem={({ item, index }) => (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={item.title}
+          onPress={() => report(item)}
+          style={({ pressed }) => [{ width: cardWidth, marginRight: index === shown.length - 1 ? 0 : 12 }, pressed && styles.pressed]}
+        >
+          {item.picture ? <Image source={{ uri: item.picture }} resizeMode="cover" style={[styles.cardPicture, pictureShape]} /> : <View style={pictureShape} />}
+          <Text
+            allowFontScaling={fontScaling}
+            numberOfLines={2}
+            style={[styles.cardName, { color: colors.text }, text("body", { size: 13 }, labelTypography)]}
+          >
+            {item.title}
+          </Text>
+        </Pressable>
+      )}
+    />
+  );
+
+  const groupHeightStyle = sliding
+    ? { height: opening.interpolate({ inputRange: [0, 1], outputRange: [0, groupHeight] }) }
+    : open
+      ? null
+      : { height: 0 };
+
+  return (
+    <View style={spacingStyle(spacing, SPACING)}>
+      <View
+        style={[
+          styles.box,
+          outlined ? { borderWidth: lineWidth, borderColor: colors.line } : { borderBottomWidth: lineWidth, borderBottomColor: colors.line },
+          {
+            backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+            borderRadius: numberInRange(rowCornerRadius, 0, 16, 0),
+          },
+        ]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={heading}
+          accessibilityState={{ expanded: open }}
+          onPress={toggle}
+          style={({ pressed }) => [!picture && [styles.headingRow, spacingStyle(headingSpacing, HEADING_SPACING)], pressed && styles.pressed]}
+        >
+          {picture ? (
+            <View>
+              <Image
+                source={{ uri: picture }}
+                resizeMode="cover"
+                style={[styles.headingPicture, { aspectRatio: numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) }]}
+              />
+              <View pointerEvents="none" style={[styles.overPicture, wordsAlign === "center" ? styles.overPictureCentre : styles.overPictureLeft]}>
+                <View style={[styles.pill, { backgroundColor: getThemeValue(titlePillColor) }]}>
+                  {headingWords}
+                  {arrow}
+                </View>
+              </View>
+            </View>
+          ) : (
+            <>
+              {showIcon ? (
+                <Ionicons name={(typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName} size={22} color={colors.icon} />
+              ) : null}
+              {headingWords}
+              {arrow}
+            </>
+          )}
+        </Pressable>
+        <Animated.View
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+          pointerEvents={open ? "auto" : "none"}
+          style={[styles.groupClip, groupHeightStyle]}
+        >
+          <View
+            testID="menu-accordion-group"
+            onLayout={(event: LayoutChangeEvent) => setGroupHeight(Math.round(event.nativeEvent.layout.height))}
+            style={[styles.group, { borderTopWidth: lineWidth, borderTopColor: colors.line }]}
+          >
+            {cards ? cardRow : rows}
+          </View>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { overflow: "hidden" },
+  headingRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  headingWords: { flex: 1 },
+  headingPicture: { width: "100%" },
+  overPicture: { ...StyleSheet.absoluteFillObject, padding: 16 },
+  overPictureLeft: { justifyContent: "flex-end", alignItems: "flex-start" },
+  overPictureCentre: { justifyContent: "center", alignItems: "center" },
+  pill: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingHorizontal: 14 },
+  groupClip: { overflow: "hidden" },
+  group: { paddingVertical: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  rowWords: { flex: 1 },
+  cards: { paddingHorizontal: 16, paddingVertical: 8 },
+  cardPicture: { overflow: "hidden" },
+  cardName: { textAlign: "center", marginTop: 8 },
+  pressed: { opacity: 0.6 },
+});

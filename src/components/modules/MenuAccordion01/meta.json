@@ -1,0 +1,224 @@
+{
+  "name": "MenuAccordion01",
+  "description": "A heading row that opens and closes a group under it: rows of links or a sideways row of cards, each opening a collection or a page.",
+  "categories": [
+    "menu",
+    "collections"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3"
+  },
+  "liveLayer": {
+    "group": {
+      "label": "Menu Group",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading (empty hides the group)",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "items",
+          "label": "Group",
+          "type": "list",
+          "maxItems": 15,
+          "help": "Up to 15. Each needs words and a collection or a page (a page wins); the picture is for the cards layout.",
+          "itemFields": [
+            { "prop": "title", "label": "Text", "type": "text", "maxLength": 60 },
+            { "prop": "collectionHandle", "label": "Opens (Collection)", "type": "shopifyCollectionHandle" },
+            { "prop": "linkUrl", "label": "Opens (Page)", "type": "url", "maxLength": 500 },
+            { "prop": "imageUrl", "label": "Picture (cards only, link)", "type": "url", "maxLength": 500 }
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            { "value": "links", "label": "Rows of links" },
+            { "value": "cards", "label": "A sideways row of cards (picture and name)" }
+          ],
+          "default": "links"
+        },
+        {
+          "prop": "accordionStartsOpen",
+          "label": "Starts Open",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showIcon",
+          "label": "Show Icon Before the Heading",
+          "type": "boolean",
+          "default": false,
+          "showWhen": { "imageUrl": { "filled": false } }
+        },
+        {
+          "prop": "showChevron",
+          "label": "Show Arrows on the Rows",
+          "type": "boolean",
+          "default": true,
+          "showWhen": { "layout": "links" }
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Lines",
+          "type": "boolean",
+          "default": true,
+          "help": "Off: no line under the heading, and none under or round the group."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Look",
+          "type": "enum",
+          "options": [
+            { "value": "divided", "label": "Divided (a line under the group)" },
+            { "value": "outlined", "label": "Outlined (a border round the group)" }
+          ],
+          "default": "divided"
+        }
+      ],
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon",
+          "showWhen": { "showIcon": true, "imageUrl": { "filled": false } }
+        },
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "textColor",
+          "label": "Row and Card Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row and Card Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon and Arrow Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Line Color",
+          "type": "color",
+          "help": "The outline's color too, when the group is outlined.",
+          "showWhen": { "showDivider": true }
+        },
+        {
+          "prop": "rowColor",
+          "label": "Fill Color",
+          "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Row Spacing",
+          "type": "spacing",
+          "showWhen": { "imageUrl": { "filled": false } }
+        },
+        {
+          "prop": "rowSpacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "showWhen": { "layout": "links" }
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
+      ]
+    },
+    "picture": {
+      "label": "Picture Heading",
+      "basic": [
+        {
+          "prop": "imageUrl",
+          "label": "Picture (link; empty: a plain heading row)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "The heading's words and arrow sit on a pill over it, and a tap on it opens the group."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "wordsAlign",
+          "label": "Heading Place on the Picture",
+          "type": "enum",
+          "options": [
+            { "value": "left", "label": "Lower left" },
+            { "value": "center", "label": "Middle" }
+          ],
+          "showWhen": { "imageUrl": { "filled": true } }
+        }
+      ],
+      "style": [
+        {
+          "prop": "aspectRatio",
+          "label": "Picture Shape (width ÷ height)",
+          "type": "slider",
+          "min": 0.25,
+          "max": 4,
+          "help": "0.25–4: 1 is a square, 2 a wide strip",
+          "showWhen": { "imageUrl": { "filled": true } }
+        },
+        {
+          "prop": "titlePillColor",
+          "label": "Heading Pill Color",
+          "type": "color",
+          "showWhen": { "imageUrl": { "filled": true } }
+        }
+      ]
+    },
+    "cards": {
+      "label": "Cards",
+      "showWhen": { "layout": "cards" },
+      "style": [
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width (share of the screen)",
+          "type": "slider",
+          "min": 0.15,
+          "max": 0.6,
+          "help": "0.15–0.6; 0.2 is about four across"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Picture Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Picture Background Color",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}
