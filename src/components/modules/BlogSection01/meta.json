@@ -1,0 +1,606 @@
+{
+  "name": "BlogSection01",
+  "description": "A blog's newest articles as a sideways row of cards, a list or a slideshow, under a heading with View All; each card opens its article.",
+  "categories": [
+    "blogs"
+  ],
+  "dependencies": {
+    "expo-linear-gradient": "~15.0.8"
+  },
+  "liveLayer": {
+    "blog": {
+      "label": "Blog",
+      "basic": [
+        {
+          "prop": "blogHandle",
+          "label": "Blog",
+          "type": "shopifyBlogHandle",
+          "help": "The blog whose newest articles the section shows"
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean"
+        },
+        {
+          "prop": "articleCount",
+          "label": "Articles Shown",
+          "type": "slider",
+          "min": 1,
+          "max": 12,
+          "help": "1–12"
+        },
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "enum",
+          "options": [
+            {
+              "value": "row",
+              "label": "A sideways row of cards"
+            },
+            {
+              "value": "list",
+              "label": "A list, one card per line"
+            },
+            {
+              "value": "slideshow",
+              "label": "A slideshow, one article at a time over its photo"
+            }
+          ],
+          "default": "row"
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width (share of screen)",
+          "type": "slider",
+          "min": 0.5,
+          "max": 0.9,
+          "help": "0.5–0.9",
+          "showWhen": {
+            "layout": "row"
+          }
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24",
+          "showWhen": {
+            "layout": [
+              "row",
+              "list"
+            ]
+          }
+        }
+      ]
+    },
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "subtitle",
+          "label": "Line Under the Heading",
+          "type": "text",
+          "maxLength": 80,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ],
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "subtitleColor",
+          "label": "Line Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true,
+            "subtitle": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "subtitleTypography",
+          "label": "Line Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true,
+            "subtitle": {
+              "filled": true
+            }
+          }
+        }
+      ]
+    },
+    "viewAll": {
+      "label": "View All",
+      "basic": [
+        {
+          "prop": "viewAllLabel",
+          "label": "View All Button",
+          "type": "text",
+          "maxLength": 24,
+          "showWhen": {
+            "showViewAll": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showViewAll",
+          "label": "Show View All",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "viewAllColor",
+          "label": "View All Text Color",
+          "type": "color",
+          "showWhen": {
+            "showViewAll": true
+          }
+        },
+        {
+          "prop": "viewAllBorderColor",
+          "label": "View All Border Color",
+          "type": "color",
+          "showWhen": {
+            "showViewAll": true
+          }
+        },
+        {
+          "prop": "viewAllBorderWidth",
+          "label": "View All Border Width",
+          "type": "slider",
+          "min": 0,
+          "max": 2,
+          "help": "0–2",
+          "showWhen": {
+            "showViewAll": true
+          }
+        },
+        {
+          "prop": "viewAllCornerRadius",
+          "label": "View All Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 20,
+          "help": "0–20",
+          "showWhen": {
+            "showViewAll": true
+          }
+        },
+        {
+          "prop": "viewAllTypography",
+          "label": "View All Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showViewAll": true
+          }
+        }
+      ]
+    },
+    "card": {
+      "label": "Article Cards",
+      "showWhen": {
+        "layout": [
+          "row",
+          "list"
+        ]
+      },
+      "settings": [
+        {
+          "prop": "photoPlacement",
+          "label": "Photo Position",
+          "type": "enum",
+          "options": [
+            {
+              "value": "above",
+              "label": "Above the words"
+            },
+            {
+              "value": "beside",
+              "label": "Beside the words (at the left)"
+            }
+          ],
+          "default": "above"
+        },
+        {
+          "prop": "besidePhotoWidth",
+          "label": "Photo Width Beside the Words",
+          "type": "slider",
+          "min": 60,
+          "max": 200,
+          "help": "60–200",
+          "showWhen": {
+            "photoPlacement": "beside"
+          }
+        },
+        {
+          "prop": "wordsOverlapPhoto",
+          "label": "Words on a Plate Over the Photo's Foot",
+          "type": "boolean",
+          "default": false,
+          "showWhen": {
+            "photoPlacement": "above"
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        },
+        {
+          "prop": "wordsBackgroundColor",
+          "label": "Plate Color (words over the photo)",
+          "type": "color",
+          "showWhen": {
+            "photoPlacement": "above",
+            "wordsOverlapPhoto": true
+          }
+        }
+      ]
+    },
+    "photo": {
+      "label": "Photos",
+      "settings": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "4:5",
+              "label": "4:5 Portrait"
+            },
+            {
+              "value": "3:4",
+              "label": "3:4 Portrait"
+            },
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:3",
+              "label": "4:3 Landscape"
+            },
+            {
+              "value": "3:2",
+              "label": "3:2 Landscape"
+            },
+            {
+              "value": "16:9",
+              "label": "16:9 Wide"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "photoCornerRadius",
+          "label": "Photo Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background Color",
+          "type": "color"
+        }
+      ]
+    },
+    "words": {
+      "label": "Date and Title",
+      "settings": [
+        {
+          "prop": "showDate",
+          "label": "Show Date",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "enum",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "textAlign",
+          "label": "Words Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "dateColor",
+          "label": "Date Color",
+          "type": "color",
+          "showWhen": {
+            "showDate": true
+          }
+        },
+        {
+          "prop": "dateTypography",
+          "label": "Date Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showDate": true
+          }
+        },
+        {
+          "prop": "articleTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "articleTitleTypography",
+          "label": "Title Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Spacing Round the Words",
+          "type": "spacing"
+        },
+        {
+          "prop": "textGap",
+          "label": "Gap Between the Date, Title and Button",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12"
+        }
+      ]
+    },
+    "button": {
+      "label": "Read More Button",
+      "basic": [
+        {
+          "prop": "buttonLabel",
+          "label": "Button",
+          "type": "text",
+          "maxLength": 24,
+          "showWhen": {
+            "showButton": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showButton",
+          "label": "Show Button",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "style": [
+        {
+          "prop": "buttonColor",
+          "label": "Button Color (transparent: a word link)",
+          "type": "color",
+          "showWhen": {
+            "showButton": true
+          }
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color",
+          "showWhen": {
+            "showButton": true
+          }
+        },
+        {
+          "prop": "buttonCornerRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "showWhen": {
+            "showButton": true
+          }
+        },
+        {
+          "prop": "buttonTypography",
+          "label": "Button Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showButton": true
+          }
+        }
+      ]
+    },
+    "slideshow": {
+      "label": "Slideshow",
+      "showWhen": {
+        "layout": "slideshow"
+      },
+      "settings": [
+        {
+          "prop": "showDots",
+          "label": "Show Dots",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "scrimOpacity",
+          "label": "Dark Fade at the Photo's Foot",
+          "type": "slider",
+          "min": 0,
+          "max": 1,
+          "help": "0–1"
+        },
+        {
+          "prop": "dotColor",
+          "label": "Dot Color",
+          "type": "color",
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "activeDotColor",
+          "label": "Current Dot Color",
+          "type": "color",
+          "showWhen": {
+            "showDots": true
+          }
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Messages and Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "errorLabel",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 24,
+          "advanced": true
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner (screen reader)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "viewAllAccessibilityLabel",
+          "label": "View All ({viewAllLabel} = its words, {title} = the heading)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true,
+          "showWhen": {
+            "showViewAll": true
+          }
+        }
+      ]
+    }
+  }
+}

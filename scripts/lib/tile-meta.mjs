@@ -22,6 +22,8 @@ export const MODULES = "src/components/modules";
  */
 export const TILE_CATEGORIES = {
   products: "Products: product carousels and grids",
+  // The old library's blog tiles' own tag (2026-10-18, BlogSection01).
+  blogs: "Blogs: a blog's articles",
   collections: "Collections: collection carousels and grids",
   "video-banner": "Video Banners: video banners and reels",
   "image-banner": "Image Banners: image and text banners",
@@ -142,11 +144,13 @@ export const INTEGRATION_CODES = new Set([
  * (tile-web-v2-shopify #73, 2026-10-18): collections or products the PM picks, in order, each
  * `{ type, id, handle, title, image }`. `shopifyResourceList` is the same picker with both, products and
  * collections mixed, each item saying which (SuggestionPills01's pills, 2026-10-18). `shopifyProductHandle`
- * is the product picker that stores a handle (a banner that opens a product, 2026-10-18).
+ * is the product picker that stores a handle (a banner that opens a product, 2026-10-18). `shopifyBlogHandle`
+ * is the same picker for the store's blogs, storing a handle (BlogSection01, 2026-10-18; the dashboard's
+ * `ShopifyResourcePicker` has had it since 2026-08, tile-web-v2-shopify 91d6ad0).
  */
 const FIELD_TYPES = new Set([
   "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url",
-  "shopifyCollectionHandle", "shopifyProductHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
+  "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
  * The type a Shopify field's prop is written with (`@tiledev/types` 0.2.0). The dashboard picks a control
@@ -156,6 +160,7 @@ const FIELD_TYPES = new Set([
 const PROP_TYPE_OF_FIELD = {
   shopifyCollectionHandle: "TShopifyCollectionHandle",
   shopifyProductHandle: "TShopifyProductHandle",
+  shopifyBlogHandle: "TShopifyBlogHandle",
   shopifyCollectionList: "TShopifyCollectionList",
   shopifyProductList: "TShopifyProductList",
   shopifyResourceList: "TShopifyResourceList",

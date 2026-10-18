@@ -193,6 +193,14 @@ test("at most 5 layouts: a 6th is a new tile", () => {
   );
 });
 
+test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {
+  assertRefused(
+    problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyCollectionHandle")),
+    /a shopifyCollectionHandle field's prop is typed TShopifyCollectionHandle, not TShopifyBlogHandle/,
+  );
+  assertRefused(problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyBlog")), /type "shopifyBlog" is not a PM control/);
+});
+
 test("a field's whole showWhen is its section's with its own", () => {
   const section = { label: "Dark Fade", showWhen: { layout: "wordsOver", scrim: ["bottom", "full"] } };
   assert.deepEqual(effectiveShowWhen(section, { prop: "scrimStart", showWhen: { scrim: "bottom" } }), { layout: "wordsOver", scrim: "bottom" });
