@@ -63,6 +63,8 @@ export interface ProductPageBottomBar01Props {
   onIncrease?: () => void;
   /** The stepper's −: one fewer; at 1, out of the cart. */
   onDecrease?: () => void;
+  /** More Details: the screen opens the product's own page (`showMoreDetails`). */
+  onMoreDetails?: () => void;
 
   /** The "Success!" sheet after an add landed. */
   sheetVisible?: boolean;
@@ -137,6 +139,14 @@ export interface ProductPageBottomBar01Props {
   /** One button: the heart on the waitlist button. Default: on. */
   showWaitlistIcon?: TBoolean;
   /**
+   * One button: a More Details button beside it (Add to Cart, View Cart, Preauthorize Now, Sold out or the
+   * waitlist), the two sharing the row; a tap calls `onMoreDetails`. Only when the screen gives it one,
+   * never in an auction or the two-button layout. Default: off.
+   */
+  showMoreDetails?: TBoolean;
+  /** Its words. Emptied, it keeps its default. */
+  moreDetailsLabel?: TText;
+  /**
    * In an auction: `titleAndDetails` (the default), the gavel and the title with a ? that shows the details;
    * `message`, the details (`auctionMessage`) alone, centred.
    */
@@ -179,6 +189,12 @@ export interface ProductPageBottomBar01Props {
   viewCartTextColor?: TColor;
   /** View Cart's ring. Default: the bar's button colour. */
   viewCartBorderColor?: TColor;
+  /** More Details' fill. Default: the bar's button fill, so the two buttons look the same. */
+  moreDetailsButtonColor?: TColor;
+  /** More Details' words. Default: the bar's button words. */
+  moreDetailsTextColor?: TColor;
+  /** More Details' ring. Default: the bar's button ring (`accentColor`). */
+  moreDetailsBorderColor?: TColor;
   /** The line along the bar's top, in the divider colour: `1` (1pt, the default), `hairline` (one pixel) or `0` (none). */
   topBorderWidth?: TEnum<"1" | "hairline" | "0">;
   /**
@@ -244,6 +260,7 @@ const DEFAULTS = {
   waitlistSheetSignedInMessage: "We'll let you know as soon as this product is back in stock.",
   waitlistSheetLoginLabel: "Sign in",
   waitlistSheetCloseLabel: "Close",
+  moreDetailsLabel: "More Details",
 };
 
 const THUMB = 96;
@@ -293,6 +310,9 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
  * Add to Waitlist beside a disabled "Out of Stock" or "Fully Reserved"; for a pre-order, Notify Me
  * beside Preauthorize Now (no cart icon, for room) until the cart holds it. The screen decides the mode
  * and does the adding; this draws, formatting the SDK's money and sizing the photo itself.
+ *
+ * With one button, a More Details button can share its row (`showMoreDetails`, off by default): the
+ * variant page's way to the product's own page.
  */
 export default function ProductPageBottomBar01({
   layout = "oneButton",
@@ -314,6 +334,7 @@ export default function ProductPageBottomBar01({
   onViewCart,
   onIncrease,
   onDecrease,
+  onMoreDetails,
   sheetVisible = false,
   sheetTitle,
   sheetImageUrl,
@@ -351,6 +372,8 @@ export default function ProductPageBottomBar01({
   showInCartNote = true,
   outOfStockLayout = "noteAndButton",
   showWaitlistIcon = true,
+  showMoreDetails = false,
+  moreDetailsLabel,
   blockedLayout = "titleAndDetails",
   cartIcon = DEFAULTS.cartIcon,
   sheetHeading = DEFAULTS.sheetHeading,
@@ -378,6 +401,9 @@ export default function ProductPageBottomBar01({
   viewCartButtonColor,
   viewCartTextColor,
   viewCartBorderColor,
+  moreDetailsButtonColor,
+  moreDetailsTextColor,
+  moreDetailsBorderColor,
   topBorderWidth,
   spacing,
   disabledButtonColor,
@@ -477,6 +503,33 @@ export default function ProductPageBottomBar01({
     </View>
   ) : null;
   const outlinedButton = { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary };
+
+  // More Details beside the one button, sharing its row: only when the screen can open the page, and
+  // never in the two-button layout, which has two already. Only a PM's "on" shows it.
+  const moreDetailsShown = showMoreDetails === true && layout !== "twoButtons" && typeof onMoreDetails === "function";
+  const moreDetailsWords = typeof moreDetailsLabel === "string" && moreDetailsLabel.trim() ? moreDetailsLabel : DEFAULTS.moreDetailsLabel;
+  const moreDetailsContent = moreDetailsTextColor ? getThemeValue(moreDetailsTextColor) : colors.buttonContent;
+  const moreDetailsButton = moreDetailsShown ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={moreDetailsWords}
+      onPress={onMoreDetails}
+      style={({ pressed }) => [
+        styles.cta,
+        styles.half,
+        {
+          borderRadius: radius,
+          backgroundColor: moreDetailsButtonColor ? getThemeValue(moreDetailsButtonColor) : colors.buttonFill,
+          borderColor: moreDetailsBorderColor ? getThemeValue(moreDetailsBorderColor) : colors.primary,
+        },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text allowFontScaling={fontScaling} style={[{ color: moreDetailsContent }, label]} numberOfLines={1}>
+        {moreDetailsWords}
+      </Text>
+    </Pressable>
+  ) : null;
 
   let bottomBar;
   // The bar's button adds the size: Add to Cart, or Preauthorize Now for a pre-order.
@@ -647,6 +700,23 @@ export default function ProductPageBottomBar01({
   } else if (mode === "soldOut" || mode === "heldInOtherCarts") {
     const waitlistButtonLabel = signedIn ? waitlistLabel : loginToWaitlistLabel;
     const buttonAlone = outOfStockLayout === "button";
+    const waitlistButton = (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={waitlistButtonLabel}
+        onPress={onAddToWaitlist}
+        style={({ pressed }) => [
+          styles.cta,
+          // Beside More Details it takes half the row, which carries the gap above.
+          moreDetailsShown ? styles.half : !buttonAlone && styles.ctaGap,
+          { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
+          pressed && styles.pressed,
+        ]}
+      >
+        {showWaitlistIcon !== false && <Ionicons name="heart-outline" size={iconSize} color={colors.buttonContent} />}
+        <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]}>{waitlistButtonLabel}</Text>
+      </Pressable>
+    );
     bottomBar = (
       <View style={container}>
         {/* The button alone sits where Add to Cart does: at the bar's own top when the price is hidden. */}
@@ -662,20 +732,14 @@ export default function ProductPageBottomBar01({
               </Text>
             </View>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={waitlistButtonLabel}
-            onPress={onAddToWaitlist}
-            style={({ pressed }) => [
-              styles.cta,
-              !buttonAlone && styles.ctaGap,
-              { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
-              pressed && styles.pressed,
-            ]}
-          >
-            {showWaitlistIcon !== false && <Ionicons name="heart-outline" size={iconSize} color={colors.buttonContent} />}
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]}>{waitlistButtonLabel}</Text>
-          </Pressable>
+          {moreDetailsButton ? (
+            <View style={[styles.buttonRow, !buttonAlone && styles.ctaGap]}>
+              {waitlistButton}
+              {moreDetailsButton}
+            </View>
+          ) : (
+            waitlistButton
+          )}
         </View>
       </View>
     );
@@ -686,6 +750,36 @@ export default function ProductPageBottomBar01({
     const buttonContentColor = inCart ? viewCart.content : soldOut ? soldOutButton.content : colors.buttonContent;
     const buttonLabel = inCart ? viewCartLabel : soldOut ? soldOutLabel : preorder ? preorderLabel || DEFAULTS.preorderLabel : addToCartLabel;
     const note = inCartCount > 1 ? inCartNoteMany.split("{count}").join(String(inCartCount)) : inCartNote;
+    const button = (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={buttonLabel}
+        accessibilityState={{ disabled: inactive, busy: !inCart && (adding || pending) }}
+        disabled={inactive}
+        onPress={inCart ? onViewCart : preorder ? onPreorder : onAddToCart}
+        style={({ pressed }) => [
+          styles.cta,
+          // Beside More Details it takes half the row.
+          moreDetailsShown && styles.half,
+          inCart
+            ? { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border }
+            : soldOut
+              ? { borderRadius: radius, backgroundColor: soldOutButton.fill, borderColor: soldOutButton.ring }
+              : { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
+          pending && !inCart && styles.pending,
+          pressed && styles.pressed,
+        ]}
+      >
+        {adding && !inCart ? (
+          <ActivityIndicator color={colors.buttonContent} />
+        ) : (
+          <>
+            {showCartIcon && <Ionicons name={cartIcon as IconName} size={iconSize} color={buttonContentColor} />}
+            <Text allowFontScaling={fontScaling} style={[{ color: buttonContentColor }, label]}>{buttonLabel}</Text>
+          </>
+        )}
+      </Pressable>
+    );
     bottomBar = (
       <View style={container}>
         {priceRow}
@@ -693,32 +787,14 @@ export default function ProductPageBottomBar01({
           {inCart && showInCartNote !== false ? (
             <Text allowFontScaling={fontScaling} style={[styles.note, { color: colors.secondaryText }, text("body", { size: 14 })]}>{note}</Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={buttonLabel}
-            accessibilityState={{ disabled: inactive, busy: !inCart && (adding || pending) }}
-            disabled={inactive}
-            onPress={inCart ? onViewCart : preorder ? onPreorder : onAddToCart}
-            style={({ pressed }) => [
-              styles.cta,
-              inCart
-                ? { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border }
-                : soldOut
-                  ? { borderRadius: radius, backgroundColor: soldOutButton.fill, borderColor: soldOutButton.ring }
-                  : { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary },
-              pending && !inCart && styles.pending,
-              pressed && styles.pressed,
-            ]}
-          >
-            {adding && !inCart ? (
-              <ActivityIndicator color={colors.buttonContent} />
-            ) : (
-              <>
-                {showCartIcon && <Ionicons name={cartIcon as IconName} size={iconSize} color={buttonContentColor} />}
-                <Text allowFontScaling={fontScaling} style={[{ color: buttonContentColor }, label]}>{buttonLabel}</Text>
-              </>
-            )}
-          </Pressable>
+          {moreDetailsButton ? (
+            <View style={styles.buttonRow}>
+              {button}
+              {moreDetailsButton}
+            </View>
+          ) : (
+            button
+          )}
         </View>
       </View>
     );
@@ -1054,6 +1130,8 @@ const styles = StyleSheet.create({
   ctaGap: { marginTop: 16 },
   twoButtons: { flexDirection: "row" },
   half: { flex: 1, paddingHorizontal: 12 },
+  // The one button and More Details, side by side.
+  buttonRow: { flexDirection: "row", gap: 12 },
   stepper: { justifyContent: "space-between", paddingHorizontal: 0, overflow: "hidden" },
   stepperButton: { width: 52, height: "100%", alignItems: "center", justifyContent: "center" },
   stepperCount: { flex: 1, alignItems: "center", justifyContent: "center" },

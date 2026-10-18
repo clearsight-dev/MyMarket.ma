@@ -105,4 +105,14 @@ export const fixtures = {
     notificationBadge: "glow" as unknown as "dot",
     unreadCount: 2,
   },
+
+  // The PM's badge limit: counts up to 999 in full, then "999+".
+  badgeLimit999: { title: storeName, maxBadgeCount: "999", unreadCount: 100, cartCount: 999, wishlistCount: 1000, showWishlist: true },
+  // A limit sent as a number, and one the tile doesn't know: 999, and 99.
+  badgeLimitAsNumber: { title: storeName, maxBadgeCount: 999 as unknown as "999", cartCount: 120 },
+  badgeLimitUnknown: { title: storeName, maxBadgeCount: "9999" as unknown as "999", cartCount: 120 },
+  // The PM hid the header: only the status bar's room, in the header's colour.
+  hidden: { title: storeName, logo, logoAspectRatio: 4, hide: true, cartCount: 2, backgroundColor: "#101010" },
+  // What a bad publish could send to the switch: words, which keep the header.
+  badHide: { title: storeName, hide: "yes" as unknown as boolean, cartCount: 2 },
 } satisfies Record<string, StoreHeader01Props>;

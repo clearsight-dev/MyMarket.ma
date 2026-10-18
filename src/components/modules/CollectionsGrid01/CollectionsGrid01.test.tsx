@@ -136,3 +136,18 @@ describe("CollectionsGrid01, a long list", () => {
     expect(cardNames()[14]).toMatch(/^Collection 15/);
   });
 });
+
+describe("CollectionsGrid01, hidden", () => {
+  test("the PM can hide it: neither the heading nor the cards", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("off by default, and words for the switch keep it", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.shopAll} />);
+    expect(cardNames()).toHaveLength(4);
+    await renderTile(<CollectionsGrid01 {...fixtures.badHide} />);
+    expect(screen.getByRole("header", { name: "SHOP ALL:" })).toBeOnTheScreen();
+    expect(cardNames()).toHaveLength(4);
+  });
+});

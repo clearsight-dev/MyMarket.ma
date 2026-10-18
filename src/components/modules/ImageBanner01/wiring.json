@@ -26,6 +26,12 @@
       ]
     },
     {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
       "from": "@/core/services/storeLinks",
       "names": [
         "openWebPage"
@@ -37,5 +43,5 @@
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const $group = useLLGroup<ImageBanner01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n/>"
+  "node": "<ImageBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => openProductPage(nav, productHandle)}\n/>"
 }

@@ -1,6 +1,6 @@
 {
   "name": "AnnouncementBar01",
-  "description": "A full-width strip of announcement text, optionally tappable.",
+  "description": "A full-width strip of announcement text, optionally tappable, with a countdown after it when the screen gives it a time.",
   "categories": [
     "image-banner"
   ],
@@ -14,6 +14,13 @@
           "label": "Message",
           "type": "textarea",
           "maxLength": 140
+        },
+        {
+          "prop": "timerSeparator",
+          "label": "Countdown Separator (between hours, minutes and seconds)",
+          "type": "text",
+          "maxLength": 3,
+          "help": "A countdown shows only where the screen gives the bar a time, such as the next auction's start"
         }
       ],
       "settings": [
@@ -76,6 +83,12 @@
           "prop": "messageTypography",
           "label": "Message Font & Size",
           "type": "typography"
+        },
+        {
+          "prop": "timerColor",
+          "label": "Countdown Color",
+          "type": "color",
+          "help": "Empty: the text color"
         },
         {
           "prop": "spacing",

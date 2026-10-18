@@ -6,6 +6,7 @@ import type {
   TImage,
   TNumber,
   TShopifyCollectionHandle,
+  TShopifyProductHandle,
   TSpacing,
   TText,
   TTypography,
@@ -31,19 +32,32 @@ export interface ImageBanner01Props {
   collectionHandle?: TShopifyCollectionHandle;
   /** A page a tap opens instead of the collection (https only), through `onPressUrl`. */
   linkUrl?: TUrl;
+  /**
+   * A product a tap opens instead of the collection, by its Shopify handle, through `onOpenProduct`.
+   * A page (`linkUrl`) set as well wins. Empty: none.
+   */
+  productHandle?: TShopifyProductHandle;
   /** Default: off. */
   hide?: TBoolean;
   /** Corner radius, 0–24 (default 0, square). */
   cornerRadius?: TNumber;
-  /** Padding and margin of the banner. Default: none, edge to edge. */
+  /**
+   * Padding and margin of the banner. Default: none, edge to edge. With a card border, the padding is
+   * inside the card and the margin outside it.
+   */
   spacing?: TSpacing;
+  /** A border round the whole banner, making it a card: 0–4 (default 0, none). */
+  cardBorderWidth?: TNumber;
+  /** The card's border. Default: "colors.border". */
+  cardBorderColor?: TColor;
 
   /**
    * `picture` (the default): the picture alone. `wordsOver`: the heading, line and button over the
    * picture, which is one link. `wordsBeside`: the picture beside a column with them, where only the
-   * button is a link.
+   * button is a link. `wordsAbove`: them above the picture, centred, the whole banner one link (a sale's
+   * card, with a card border).
    */
-  layout?: TEnum<"picture" | "wordsOver" | "wordsBeside">;
+  layout?: TEnum<"picture" | "wordsOver" | "wordsBeside" | "wordsAbove">;
   /** Which side the picture takes in `wordsBeside`: `left` (default) or `right`. */
   picturePosition?: TEnum<"left" | "right">;
   /** Empty hides each. */
@@ -54,9 +68,12 @@ export interface ImageBanner01Props {
   wordsPosition?: TEnum<"top" | "bottom">;
   /** How far the words sit from that edge, 0–300 (default 24). */
   wordsOffset?: TNumber;
-  /** Default: centred over the picture, left beside it. */
+  /** Default: centred over or above the picture, left beside it. */
   wordsAlign?: TEnum<"left" | "center">;
-  /** Round the words. Default: 16 at the sides over the picture; 16 on the inner side beside it. */
+  /**
+   * Round the words. Default: 16 at the sides over the picture; 16 on the inner side beside it; 16
+   * under them above it, between them and the picture.
+   */
   wordsSpacing?: TSpacing;
   /** Between the heading and the line, 0–24 (default 4). */
   wordsGap?: TNumber;
@@ -88,13 +105,15 @@ export interface ImageBanner01Props {
   scrimOpacity?: TNumber;
   /** Where a `bottom` fade starts, as a share of the height, 0–0.9 (default 0.5). */
   scrimStart?: TNumber;
-  /** The banner's ground beside the picture (`wordsBeside`). Default: none. */
+  /** The banner's ground beside the picture (`wordsBeside`), and behind the words and picture above it (`wordsAbove`). Default: none. */
   backgroundColor?: TColor;
 
   /** A tap, with the banner's collection: the screen opens it. Only when there is a collection. */
   onPress?: (collectionHandle: string) => void;
   /** A tap on a banner with `linkUrl`: the screen opens the page. */
   onPressUrl?: (url: string) => void;
+  /** A tap on a banner with `productHandle` (and no page): the screen opens the product. */
+  onOpenProduct?: (productHandle: string) => void;
 }
 
 const DEFAULTS = { accessibilityLabel: "Banner", aspectRatio: 480 / 697 };
@@ -138,9 +157,10 @@ const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : 
 
 /**
  * One picture across the screen at its own shape, so nothing below it jumps when it loads, alone or
- * with words: over the picture (the whole banner one link) or beside it (the button the link). A tap
- * reports the banner's collection, or its page (`linkUrl`), and the screen opens it. Without a picture
- * it draws nothing.
+ * with words: over the picture or above it (the whole banner one link), or beside it (the button the
+ * link). A tap reports the banner's page (`linkUrl`), else its product (`productHandle`), else its
+ * collection, and the screen opens it. A card border (`cardBorderWidth`) frames the whole banner, the
+ * spacing's padding inside it. Without a picture it draws nothing.
  */
 export default function ImageBanner01({
   imageUrl,
@@ -148,9 +168,12 @@ export default function ImageBanner01({
   accessibilityLabel,
   collectionHandle,
   linkUrl,
+  productHandle,
   hide = false,
   cornerRadius,
   spacing,
+  cardBorderWidth,
+  cardBorderColor = "colors.border",
   layout = "picture",
   picturePosition = "left",
   heading,
@@ -180,12 +203,13 @@ export default function ImageBanner01({
   backgroundColor,
   onPress,
   onPressUrl,
+  onOpenProduct,
 }: ImageBanner01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const address = drawableAddress(imageUrl);
   if (hide || !address) return null;
 
-  const mode = layout === "wordsOver" || layout === "wordsBeside" ? layout : "picture";
+  const mode = layout === "wordsOver" || layout === "wordsBeside" || layout === "wordsAbove" ? layout : "picture";
   const shape = numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const headingWords = mode === "picture" ? "" : wordsOf(heading);
@@ -193,12 +217,21 @@ export default function ImageBanner01({
   const buttonWords = mode === "picture" ? "" : wordsOf(buttonLabel);
   const label = wordsOf(accessibilityLabel) || headingWords || DEFAULTS.accessibilityLabel;
   const handle = wordsOf(collectionHandle);
+  const product = wordsOf(productHandle);
   const page = /^https:\/\//i.test(wordsOf(linkUrl)) ? wordsOf(linkUrl) : "";
-  // Where a tap goes: the page when there is one and a way to open it, else the collection.
-  const tap = page && onPressUrl ? () => onPressUrl(page) : handle && onPress ? () => onPress(handle) : null;
+  // Where a tap goes: the page when there is one and a way to open it, else the product, else the collection.
+  const tap =
+    page && onPressUrl
+      ? () => onPressUrl(page)
+      : product && onOpenProduct
+        ? () => onOpenProduct(product)
+        : handle && onPress
+          ? () => onPress(handle)
+          : null;
 
   const over = mode === "wordsOver";
-  const centred = wordsAlign === "center" || (wordsAlign !== "left" && over);
+  const above = mode === "wordsAbove";
+  const centred = wordsAlign === "center" || (wordsAlign !== "left" && (over || above));
   const lines = Math.round(numberInRange(headingLines, 0, 3, 0));
   const inkDefault = over ? "colors.onPrimary" : "colors.text";
   const headingInk = getThemeValue(typeof headingColor === "string" && headingColor.trim() ? headingColor : inkDefault);
@@ -274,7 +307,14 @@ export default function ImageBanner01({
       />
     ) : null;
 
-  const outer = spacingStyle(spacing, SPACING);
+  // The card round the whole banner sits on the view that carries the spacing: its padding is inside the
+  // border, its margin outside. No border (the default) leaves the spacing as it was.
+  const cardWidth = numberInRange(cardBorderWidth, 0, 4, 0);
+  const cardInk = typeof cardBorderColor === "string" && cardBorderColor.trim() ? cardBorderColor : "colors.border";
+  const outer = {
+    ...spacingStyle(spacing, SPACING),
+    ...(cardWidth > 0 ? { borderWidth: cardWidth, borderColor: getThemeValue(cardInk) } : {}),
+  };
   const linked = (content: ReactNode, style: object, name: string) =>
     tap ? (
       <Pressable accessibilityRole="link" accessibilityLabel={name} onPress={tap} style={({ pressed }) => [style, pressed && styles.pressed]}>
@@ -330,6 +370,20 @@ export default function ImageBanner01({
           {button ? linked(button, full ? styles.fullWidth : {}, buttonWords) : null}
         </View>
       </View>
+    );
+  }
+
+  if (above) {
+    // The words, then the picture under them; the whole banner one link (a sale's card).
+    const wordsBlock = spacingStyle(wordsSpacing, { paddingBottom: 16 });
+    const ground = backgroundColor ? { backgroundColor: getThemeValue(backgroundColor) } : {};
+    return linked(
+      <>
+        {words ? <View style={[wordsBlock, { alignItems: centred ? "center" : "flex-start" }]}>{words}</View> : null}
+        {image}
+      </>,
+      { ...outer, ...ground },
+      label,
     );
   }
 

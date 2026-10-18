@@ -284,6 +284,42 @@
         }
       ]
     },
+    "moreDetails": {
+      "label": "More Details Button (one button)",
+      "basic": [
+        {
+          "prop": "moreDetailsLabel",
+          "label": "More Details Text",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showMoreDetails",
+          "label": "Show More Details Beside the Button",
+          "type": "boolean",
+          "help": "Opens the product's own page, where the screen offers it (the variant page). Not in the two-button layout."
+        }
+      ],
+      "style": [
+        {
+          "prop": "moreDetailsButtonColor",
+          "label": "More Details Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "moreDetailsTextColor",
+          "label": "More Details Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "moreDetailsBorderColor",
+          "label": "More Details Outline Color",
+          "type": "color"
+        }
+      ]
+    },
     "auction": {
       "label": "In an Auction",
       "basic": [

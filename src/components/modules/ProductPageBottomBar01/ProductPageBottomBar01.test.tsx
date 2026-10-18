@@ -748,3 +748,70 @@ describe("ProductPageBottomBar01, the Notify Me sheet", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
   });
 });
+
+describe("ProductPageBottomBar01, More Details beside the one button", () => {
+  test("off by default: the one button alone, even when the screen can open the page", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} onMoreDetails={jest.fn()} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByText("More Details")).not.toBeOnTheScreen();
+  });
+
+  test("on: Add to Cart and More Details share the row, alike, each doing its own job", async () => {
+    const onAddToCart = jest.fn();
+    const onMoreDetails = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetails} onAddToCart={onAddToCart} onMoreDetails={onMoreDetails} />);
+    const add = screen.getByRole("button", { name: "Add to Cart" });
+    const more = screen.getByRole("button", { name: "More Details" });
+    expect(add.parent).toBe(more.parent);
+    expect(add.parent).toHaveStyle({ flexDirection: "row", gap: 12 });
+    expect(add).toHaveStyle({ flex: 1 });
+    expect(more).toHaveStyle({ flex: 1, height: 52, backgroundColor: colors.elevated.light, borderColor: colors.primary.light, borderRadius: 26 });
+    expect(screen.getByText("More Details")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("More Details")).toHaveProp("numberOfLines", 1);
+    await user.press(more);
+    expect(onMoreDetails).toHaveBeenCalledTimes(1);
+    expect(onAddToCart).not.toHaveBeenCalled();
+    await user.press(add);
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+  });
+
+  test("not without a way to open the page: no button that does nothing", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetails} />);
+    expect(screen.queryByRole("button", { name: "More Details" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Cart" })).not.toHaveStyle({ flex: 1 });
+  });
+
+  test("beside View Cart, under the in-cart note", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsInCart} onMoreDetails={jest.fn()} />);
+    expect(screen.getByText("You have the last one in your cart.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "View Cart" }).parent).toBe(screen.getByRole("button", { name: "More Details" }).parent);
+  });
+
+  test("sold out: beside the waitlist button, the row 16 under the message; the button alone, the row at the top", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsOutOfStock} onMoreDetails={jest.fn()} />);
+    const waitlist = screen.getByRole("button", { name: "Add to Waitlist" });
+    expect(waitlist.parent).toBe(screen.getByRole("button", { name: "More Details" }).parent);
+    expect(waitlist.parent).toHaveStyle({ flexDirection: "row", marginTop: 16 });
+    expect(waitlist).not.toHaveStyle({ marginTop: 16 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsOutOfStockButtonOnly} onMoreDetails={jest.fn()} />);
+    const row = screen.getByRole("button", { name: "Add to Waitlist" }).parent;
+    expect(row).toBe(screen.getByRole("button", { name: "More Details" }).parent);
+    expect(row).not.toHaveStyle({ marginTop: 16 });
+  });
+
+  test("the PM's words and colours; emptied words keep the default", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsRestyled} onMoreDetails={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "View Product" })).toHaveStyle({ backgroundColor: "#111111", borderColor: "#333333" });
+    expect(screen.getByText("View Product")).toHaveStyle({ color: "#FAFAFA" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsEmptiedLabel} onMoreDetails={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "More Details" })).toBeOnTheScreen();
+  });
+
+  test("never in the two-button layout or an auction, and words for the switch aren't on", async () => {
+    for (const props of [fixtures.moreDetailsTwoButtons, fixtures.moreDetailsTwoButtonsInCart, fixtures.moreDetailsAuction, fixtures.moreDetailsBadSwitch]) {
+      await renderTile(<ProductPageBottomBar01 {...props} onMoreDetails={jest.fn()} />);
+      expect(screen.queryByRole("button", { name: "More Details" })).not.toBeOnTheScreen();
+    }
+  });
+});

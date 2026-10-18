@@ -342,3 +342,45 @@ describe("StoreHeader01, menu and wishlist", () => {
     expect(screen.getByText("2")).toBeOnTheScreen();
   });
 });
+
+describe("StoreHeader01, the badge limit", () => {
+  test("up to 999 in full when the PM chooses it, then 999+; screen readers hear the number", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.badgeLimit999} />);
+    expect(screen.getByRole("button", { name: "Notifications, 100" })).toHaveTextContent("100");
+    expect(screen.getByRole("button", { name: "Cart, 999" })).toHaveTextContent("999");
+    expect(screen.getByRole("button", { name: "Wishlist, 1000" })).toHaveTextContent("999+");
+  });
+
+  test("a limit sent as a number works; one the tile doesn't know is 99", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.badgeLimitAsNumber} />);
+    expect(screen.getByRole("button", { name: "Cart, 120" })).toHaveTextContent("120");
+    await renderTile(<StoreHeader01 {...fixtures.badgeLimitUnknown} />);
+    expect(screen.getByRole("button", { name: "Cart, 120" })).toHaveTextContent("99+");
+  });
+});
+
+describe("StoreHeader01, hidden", () => {
+  test("the PM can hide it: no buttons, logo or heading, only the status bar's room in its colour, and no logo measured", async () => {
+    const getSize = jest.spyOn(Image, "getSize");
+    try {
+      await renderTile(<StoreHeader01 {...fixtures.hidden} logoAspectRatio={undefined} />);
+      expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+      expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+      expect(screen.queryByText(storeName)).not.toBeOnTheScreen();
+      const band = drawnByTile()[0] as HostElement;
+      expect(band).toHaveStyle({ backgroundColor: "#101010" });
+      expect(StyleSheet.flatten(band.props.style).borderBottomWidth).toBeUndefined();
+      expect(band.children).toHaveLength(0);
+      expect(getSize).not.toHaveBeenCalled();
+    } finally {
+      getSize.mockRestore();
+    }
+  });
+
+  test("off by default, and words for the switch keep it", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.storeName} />);
+    expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart"]);
+    await renderTile(<StoreHeader01 {...fixtures.badHide} />);
+    expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart, 2"]);
+  });
+});

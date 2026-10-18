@@ -93,4 +93,49 @@ export const fixtures = {
     linkUrl: "http://example.com/insecure",
     collectionHandle: "workshop",
   },
+
+  // A sale's card: the heading and line centred above the picture, in a 1pt bordered card on its own
+  // colour, 16 inside the border and 16 outside it; the whole card one link.
+  wordsAbove: {
+    imageUrl,
+    aspectRatio: 16 / 9,
+    layout: "wordsAbove",
+    heading: "30% OFF + CODES!",
+    subheading: "Weekend pop-up sale, Friday to Sunday",
+    collectionHandle: "sale",
+    wordsGap: 10,
+    cardBorderWidth: 1,
+    cardBorderColor: "#E3E3E3",
+    backgroundColor: "#F9F9F9",
+    spacing: {
+      marginTop: 16, marginRight: 16, marginBottom: 16, marginLeft: 16,
+      paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16,
+    },
+  },
+  // Above the picture, left: the PM's room under the words, and a button plate inside the one link.
+  wordsAboveLeft: {
+    imageUrl,
+    layout: "wordsAbove",
+    heading: "Last chance",
+    buttonLabel: "SHOP THE SALE",
+    collectionHandle: "sale",
+    wordsAlign: "left",
+    wordsSpacing: { paddingBottom: 8 },
+  },
+  // A card round the picture alone, in the theme's border colour; the spacing's padding inside it.
+  cardAroundPicture: { imageUrl, cardBorderWidth: 2, spacing: { paddingTop: 8, paddingBottom: 8, marginLeft: 12 } },
+  // A card round the picture with the words beside it.
+  cardAroundWordsBeside: { imageUrl, layout: "wordsBeside", heading: "ADD A CHARM", cardBorderWidth: 1, cardBorderColor: "colors.text" },
+  // What a bad publish could send to the card: words for the width, too wide a border, a cleared colour.
+  cardWidthInWords: { imageUrl, cardBorderWidth: "thick" as unknown as number, cardBorderColor: "#000000" },
+  cardTooWide: { imageUrl, cardBorderWidth: 12, cardBorderColor: "" },
+
+  // A link to a product: a tap opens it instead of the collection.
+  productLink: { imageUrl, layout: "wordsOver", heading: "The Charm Set", productHandle: "charm-set", collectionHandle: "charms" },
+  // Beside the picture, the button opens the product.
+  productLinkBeside: { imageUrl, layout: "wordsBeside", heading: "The Charm Set", buttonLabel: "View Product", productHandle: "charm-set" },
+  // A page and a product both set: the page wins.
+  productAndPage: { imageUrl, productHandle: "charm-set", linkUrl: "https://example.com/pages/charms", accessibilityLabel: "Charms" },
+  // A product handle of spaces only is no product: the collection opens.
+  blankProduct: { imageUrl, productHandle: "   ", collectionHandle: "charms", accessibilityLabel: "Charms" },
 } satisfies Record<string, ImageBanner01Props>;

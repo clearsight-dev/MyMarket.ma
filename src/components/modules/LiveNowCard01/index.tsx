@@ -37,6 +37,8 @@ export interface LiveNowCard01Props {
    */
   videoActive?: boolean;
 
+  /** Hide the card, even while a show is on air. Default: off. */
+  hide?: TBoolean;
   /**
    * `overlay` (the default): the words over the poster, the card's shape set by `cardAspectRatio`.
    * `banner`: the title above a poster of a set height (`posterHeight`), which holds one tag at its top
@@ -281,6 +283,8 @@ function Pill({ icon, label, fill, ink, corners }: { icon: ReactNode; label: str
  * show (`liveAuctionLabel`, else `auctionLabel`) and `liveLabel` on any other, and a watch pill in the
  * middle when `watchLabel` has words. The viewer count, the products pill, the button and the product
  * photos are the overlay's, and the card's shape is the poster's height. The whole banner is one button.
+ *
+ * A PM can hide the card (`hide`), even while a show is on air.
  */
 export default function LiveNowCard01({
   live = null,
@@ -288,6 +292,7 @@ export default function LiveNowCard01({
   viewerCount = null,
   onPress,
   videoActive = false,
+  hide = false,
   layout = "overlay",
   titleTemplate,
   liveLabel,
@@ -339,9 +344,11 @@ export default function LiveNowCard01({
 }: LiveNowCard01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
 
+  // Only a PM's "on" hides it: a bad publish never takes the show off the page.
+  const hidden = hide === true;
   // "12 minutes ago" is worked out as the card draws, so while it shows one it draws again every
   // minute: a card left on screen never says the show started longer ago than it did.
-  const showsATime = showTime !== false && typeof live?.startedAtMs === "number" && live.startedAtMs > 0;
+  const showsATime = !hidden && showTime !== false && typeof live?.startedAtMs === "number" && live.startedAtMs > 0;
   const [, drawAgain] = useReducer((minutesPassed: number) => minutesPassed + 1, 0);
   useEffect(() => {
     if (!showsATime) return;
@@ -350,7 +357,7 @@ export default function LiveNowCard01({
   }, [showsATime]);
 
   // After every hook, so hiding never changes the hook order.
-  if (!live || typeof live !== "object") return null;
+  if (hidden || !live || typeof live !== "object") return null;
 
   const ink = getThemeValue(posterTextColor);
   const showTitle = textOr(live.title, textOr(titleFallback, DEFAULTS.titleFallback));

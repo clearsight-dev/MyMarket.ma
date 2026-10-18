@@ -216,4 +216,27 @@ export const fixtures = {
     sheetVisible: true,
     sheetTitle: "Linen Shirt Dress",
   },
+
+  // One button with More Details beside it: the variant page's way to the product's own page.
+  moreDetails: { ...chosen, mode: "buy", showMoreDetails: true },
+  moreDetailsInCart: { ...chosen, mode: "allInCart", inCartCount: 1, showMoreDetails: true },
+  moreDetailsOutOfStock: { ...chosen, mode: "soldOut", showMoreDetails: true },
+  moreDetailsOutOfStockButtonOnly: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showMoreDetails: true },
+  // The PM's words and colours, and words a PM emptied.
+  moreDetailsRestyled: {
+    ...chosen,
+    mode: "buy",
+    showMoreDetails: true,
+    moreDetailsLabel: "View Product",
+    moreDetailsButtonColor: "#111111",
+    moreDetailsTextColor: "#FAFAFA",
+    moreDetailsBorderColor: "#333333",
+  },
+  moreDetailsEmptiedLabel: { ...chosen, mode: "buy", showMoreDetails: true, moreDetailsLabel: " " },
+  // Where it never shows: the two-button layout and an auction.
+  moreDetailsTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 0, showMoreDetails: true },
+  moreDetailsTwoButtonsInCart: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, showMoreDetails: true },
+  moreDetailsAuction: { ...chosen, mode: "blocked", showMoreDetails: true },
+  // What a bad publish could send to the switch: words, which aren't on.
+  moreDetailsBadSwitch: { ...chosen, mode: "buy", showMoreDetails: "yes" as unknown as boolean },
 } satisfies Record<string, ProductPageBottomBar01Props>;

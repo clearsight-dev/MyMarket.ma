@@ -8,6 +8,8 @@ const MAX_ITEMS = 15;
 
 export interface CollectionsGrid01Props {
   llPath?: string;
+  /** Hide the whole grid, heading and cards. Default: off. */
+  hide?: TBoolean;
   /** The heading above the grid. Empty shows no heading. */
   title?: TText;
   /** Default: on. */
@@ -71,9 +73,10 @@ function columnCount(requested: unknown): number {
  * capitals, in a hairline frame, under an optional centred heading. A tap reports the card's
  * collection and the screen opens it. Used as a department landing (the Shop tab) and above a
  * department's products (a Home tab's shelves). A card without words or a collection is left out;
- * with no cards left the tile draws nothing.
+ * with no cards left the tile draws nothing, and so it does when a PM hides it (`hide`).
  */
 export default function CollectionsGrid01({
+  hide = false,
   title = DEFAULTS.title,
   showTitle = true,
   items = [],
@@ -87,6 +90,8 @@ export default function CollectionsGrid01({
   onPress,
 }: CollectionsGrid01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
+  // Only a PM's "on" hides it: a bad publish never takes the grid away.
+  if (hide === true) return null;
   const cards = (Array.isArray(items) ? items : []).flatMap((item) => {
     const handle = typeof item?.handle === "string" ? item.handle.trim() : "";
     const words = typeof item?.title === "string" ? item.title.trim() : "";

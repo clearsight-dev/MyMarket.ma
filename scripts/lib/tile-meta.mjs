@@ -137,11 +137,12 @@ export const INTEGRATION_CODES = new Set([
  * image }`), which no tile here takes, so it isn't allowed (fixed 2026-10-16: three fields used it for a
  * handle). `shopifyCollectionList` and `shopifyProductList` are the dashboard's list pickers
  * (tile-web-v2-shopify #73, 2026-10-18): collections or products the PM picks, in order, each
- * `{ type, id, handle, title, image }`.
+ * `{ type, id, handle, title, image }`. `shopifyProductHandle` is the product picker that stores a handle
+ * (a banner that opens a product, 2026-10-18).
  */
 const FIELD_TYPES = new Set([
   "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url",
-  "shopifyCollectionHandle", "shopifyCollectionList", "shopifyProductList", "list",
+  "shopifyCollectionHandle", "shopifyProductHandle", "shopifyCollectionList", "shopifyProductList", "list",
 ]);
 /**
  * The type a Shopify field's prop is written with (`@tiledev/types` 0.2.0). The dashboard picks a control
@@ -150,6 +151,7 @@ const FIELD_TYPES = new Set([
  */
 const PROP_TYPE_OF_FIELD = {
   shopifyCollectionHandle: "TShopifyCollectionHandle",
+  shopifyProductHandle: "TShopifyProductHandle",
   shopifyCollectionList: "TShopifyCollectionList",
   shopifyProductList: "TShopifyProductList",
 };

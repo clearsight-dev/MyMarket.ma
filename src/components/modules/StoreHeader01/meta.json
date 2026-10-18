@@ -21,6 +21,12 @@
       ],
       "settings": [
         {
+          "prop": "hide",
+          "label": "Hide Header",
+          "type": "boolean",
+          "help": "Keeps only the room for the phone's status bar."
+        },
+        {
           "prop": "showAccount",
           "label": "Show Account Button",
           "type": "boolean"
@@ -149,6 +155,23 @@
     },
     "badge": {
       "label": "Badges",
+      "settings": [
+        {
+          "prop": "maxBadgeCount",
+          "label": "Badge Count Limit",
+          "type": "enum",
+          "options": [
+            {
+              "value": "99",
+              "label": "99+"
+            },
+            {
+              "value": "999",
+              "label": "999+"
+            }
+          ]
+        }
+      ],
       "style": [
         {
           "prop": "badgeColor",

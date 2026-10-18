@@ -61,4 +61,9 @@ export const fixtures = {
     spacing: { marginTop: "lots", paddingBottom: -4 } as unknown as TSpacing,
   },
   columnsOutOfRange: { items: fourCards, columns: 7 },
+
+  // The PM hid the grid: neither the heading nor the cards.
+  hidden: { title: "SHOP ALL:", items: fourCards, hide: true },
+  // What a bad publish could send to the switch: words, which keep the grid.
+  badHide: { title: "SHOP ALL:", items: fourCards, hide: "yes" as unknown as boolean },
 } satisfies Record<string, CollectionsGrid01Props>;

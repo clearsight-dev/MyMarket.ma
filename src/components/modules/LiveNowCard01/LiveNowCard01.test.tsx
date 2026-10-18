@@ -442,3 +442,25 @@ describe("LiveNowCard01, a title template, square pills and the banner", () => {
     expect(poster()).toHaveStyle({ height: 320 });
   });
 });
+
+describe("LiveNowCard01, hidden", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("the PM can hide it while a show is on air, in either layout, and it keeps no minute timer", async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
+    await renderTile(<LiveNowCard01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+    await renderTile(<LiveNowCard01 {...fixtures.hiddenBanner} />);
+    expect(drawnByTile()).toHaveLength(0);
+    expect(setIntervalSpy.mock.calls.filter((call) => call[1] === MINUTE_MS)).toHaveLength(0);
+  });
+
+  test("off by default, and words for the switch keep it", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.everything} />);
+    expect(screen.getByRole("button", { name: FULL_CARD })).toBeOnTheScreen();
+    await renderTile(<LiveNowCard01 {...fixtures.badHide} />);
+    expect(screen.getByRole("button", { name: FULL_CARD })).toBeOnTheScreen();
+  });
+});

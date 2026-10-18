@@ -1,6 +1,6 @@
 {
   "name": "ImageBanner01",
-  "description": "One picture across the screen at its own shape, alone or with a heading, a line and a button over it or beside it; a link to a collection or a page.",
+  "description": "One picture across the screen at its own shape, alone or with a heading, a line and a button over, beside or above it; a link to a collection, product or page.",
   "categories": [
     "image-banner"
   ],
@@ -55,6 +55,12 @@
           "type": "url",
           "maxLength": 500,
           "help": "An https:// page a tap opens instead of the collection."
+        },
+        {
+          "prop": "productHandle",
+          "label": "Opens (Product)",
+          "type": "shopifyProductHandle",
+          "help": "A product's handle: a tap opens the product instead of the collection. A page set above wins."
         }
       ],
       "settings": [
@@ -87,6 +93,10 @@
             {
               "value": "wordsBeside",
               "label": "Words beside the picture"
+            },
+            {
+              "value": "wordsAbove",
+              "label": "Words above the picture"
             }
           ]
         },
@@ -198,7 +208,21 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "help": "With a card border, the padding is inside the card and the margin outside it."
+        },
+        {
+          "prop": "cardBorderWidth",
+          "label": "Card Border Width",
+          "type": "slider",
+          "min": 0,
+          "max": 4,
+          "help": "0–4; 0: no card"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color"
         }
       ]
     },
@@ -301,7 +325,7 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Banner Color (words beside)",
+          "label": "Banner Color (words beside or above)",
           "type": "color"
         }
       ]

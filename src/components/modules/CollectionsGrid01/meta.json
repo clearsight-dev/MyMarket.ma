@@ -49,6 +49,12 @@
       ],
       "settings": [
         {
+          "prop": "hide",
+          "label": "Hide Grid",
+          "type": "boolean",
+          "help": "Hides the heading and the cards."
+        },
+        {
           "prop": "columns",
           "label": "Cards per Row",
           "type": "slider",

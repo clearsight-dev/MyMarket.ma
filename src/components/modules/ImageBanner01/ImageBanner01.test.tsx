@@ -195,3 +195,130 @@ describe("ImageBanner01, a bad publish of the words", () => {
     expect(onPressUrl).not.toHaveBeenCalled();
   });
 });
+
+describe("ImageBanner01, words above the picture", () => {
+  test("a sale's card: heading and line centred above the picture, in a bordered card on its colour; the whole card one link", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.wordsAbove} onPress={onPress} />);
+    const card = screen.getByRole("link", { name: "30% OFF + CODES!" });
+    expect(card).toHaveStyle({
+      borderWidth: 1,
+      borderColor: "#E3E3E3",
+      backgroundColor: "#F9F9F9",
+      marginTop: 16,
+      marginLeft: 16,
+      paddingTop: 16,
+      paddingLeft: 16,
+    });
+    const heading = screen.getByText("30% OFF + CODES!");
+    expect(heading).toHaveStyle({ textAlign: "center", color: colors.text.light, fontWeight: "700" });
+    expect(screen.getByText("Weekend pop-up sale, Friday to Sunday")).toHaveStyle({ textAlign: "center", marginTop: 10 });
+    // The words first, 16 above the picture, then the picture: nothing over it.
+    const words = heading.parent as HostElement;
+    expect(words).toHaveStyle({ paddingBottom: 16, alignItems: "center" });
+    expect(words).not.toHaveStyle({ position: "absolute" });
+    expect(card.children[0]).toBe(words);
+    expect(card.children[1]).toBe(picture());
+    expect(picture()).toHaveStyle({ aspectRatio: 16 / 9 });
+    expect(shade()).toBeUndefined();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    await user.press(card);
+    expect(onPress).toHaveBeenCalledWith("sale");
+  });
+
+  test("left-aligned, with the PM's room under the words and a button plate inside the one link", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsAboveLeft} onPress={jest.fn()} />);
+    const words = screen.getByText("Last chance").parent as HostElement;
+    expect(words).toHaveStyle({ paddingBottom: 8, alignItems: "flex-start" });
+    expect(screen.getByText("Last chance")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("SHOP THE SALE").parent).toHaveStyle({ backgroundColor: colors.primary.light, alignSelf: "flex-start" });
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+    // No card border unless the PM sets one.
+    expect(StyleSheet.flatten(screen.getByRole("link").props.style).borderWidth).toBeUndefined();
+  });
+
+  test("without a collection it is a picture with words, not a link", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsAbove} collectionHandle="" />);
+    expect(screen.queryByRole("link")).not.toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "30% OFF + CODES!" })).toHaveStyle({ borderWidth: 1 });
+  });
+});
+
+describe("ImageBanner01, a card border", () => {
+  test("off by default: no border round any layout", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.picture} />);
+    expect(StyleSheet.flatten(screen.getByRole("image").props.style).borderWidth).toBeUndefined();
+    await renderTile(<ImageBanner01 {...fixtures.wordsBeside} />);
+    const row = screen.getByText("ADD A CHARM").parent?.parent as HostElement;
+    expect(StyleSheet.flatten(row.props.style).borderWidth).toBeUndefined();
+  });
+
+  test("round the picture alone, in the theme's border colour, the spacing's padding inside it", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.cardAroundPicture} />);
+    expect(screen.getByRole("image")).toHaveStyle({
+      borderWidth: 2,
+      borderColor: colors.border.light,
+      paddingTop: 8,
+      paddingBottom: 8,
+      marginLeft: 12,
+    });
+  });
+
+  test("round the words beside the picture", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.cardAroundWordsBeside} />);
+    const row = screen.getByText("ADD A CHARM").parent?.parent as HostElement;
+    expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.text.light, flexDirection: "row" });
+  });
+
+  test("a bad publish: a width in words is no card, one too wide is held to 4, a cleared colour is the theme's", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.cardWidthInWords} />);
+    expect(StyleSheet.flatten(screen.getByRole("image").props.style).borderWidth).toBeUndefined();
+    await renderTile(<ImageBanner01 {...fixtures.cardTooWide} />);
+    expect(screen.getByRole("image")).toHaveStyle({ borderWidth: 4, borderColor: colors.border.light });
+  });
+});
+
+describe("ImageBanner01, a link to a product", () => {
+  test("a tap opens the product instead of the collection", async () => {
+    const onPress = jest.fn();
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.productLink} onPress={onPress} onOpenProduct={onOpenProduct} />);
+    await user.press(screen.getByRole("link", { name: "The Charm Set" }));
+    expect(onOpenProduct).toHaveBeenCalledWith("charm-set");
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test("with no way to open a product, the collection opens", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.productLink} onPress={onPress} />);
+    await user.press(screen.getByRole("link", { name: "The Charm Set" }));
+    expect(onPress).toHaveBeenCalledWith("charms");
+  });
+
+  test("beside the picture, the button opens the product", async () => {
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.productLinkBeside} onOpenProduct={onOpenProduct} />);
+    await user.press(screen.getByRole("link", { name: "View Product" }));
+    expect(onOpenProduct).toHaveBeenCalledWith("charm-set");
+  });
+
+  test("a page set as well wins; a product of spaces only is none", async () => {
+    const onPress = jest.fn();
+    const onPressUrl = jest.fn();
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.productAndPage} onPressUrl={onPressUrl} onOpenProduct={onOpenProduct} />);
+    await user.press(screen.getByRole("link", { name: "Charms" }));
+    expect(onPressUrl).toHaveBeenCalledWith("https://example.com/pages/charms");
+    expect(onOpenProduct).not.toHaveBeenCalled();
+    await renderTile(<ImageBanner01 {...fixtures.blankProduct} onPress={onPress} onOpenProduct={onOpenProduct} />);
+    await user.press(screen.getByRole("link", { name: "Charms" }));
+    expect(onPress).toHaveBeenCalledWith("charms");
+    expect(onOpenProduct).not.toHaveBeenCalled();
+  });
+});

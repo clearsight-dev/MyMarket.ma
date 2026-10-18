@@ -8,6 +8,11 @@ import { useTheme } from "@/core/providers";
 
 export interface StoreHeader01Props {
   llPath?: string;
+  /**
+   * Hide the header: no buttons, logo or divider, only the room the phone's status bar needs (the top
+   * safe area, in the header's colour), so the page never slides under it. Default: off.
+   */
+  hide?: TBoolean;
   /** The brand logo, passed in by the screen (the Theme panel's `brand.logo`); never a per-tile field. */
   logo?: TImage | ImageSourcePropType;
   /** Logo width in px (the Theme panel's logo size, 40–200). Wins over `logoHeight`. */
@@ -55,6 +60,8 @@ export interface StoreHeader01Props {
   buttonBorderColor?: TColor;
   badgeColor?: TColor;
   badgeTextColor?: TColor;
+  /** The most a badge counts before it shows "+": `"99"` (default, 100 shows "99+") or `"999"` (1000 shows "999+"). */
+  maxBadgeCount?: TEnum<"99" | "999">;
   /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
   cartIcon?: TText;
   accountLabel?: TText;
@@ -111,8 +118,12 @@ function givenNumber(value: unknown): number | undefined {
 /** A count as a whole number of 0 or more: a word, a negative or a fraction never draws a wrong badge. */
 const wholeCount = (value: unknown) => Math.max(0, Math.floor(Number(value) || 0));
 
-function badgeText(count: number) {
-  return count > 99 ? "99+" : String(count);
+/** The most a badge counts: 99 unless the PM chose 999 (a publish may send it as a number). */
+const badgeLimitOf = (maxBadgeCount: unknown) => (String(maxBadgeCount) === "999" ? 999 : 99);
+
+/** A count as its badge shows it: past the limit, the limit and "+". */
+function badgeText(count: number, limit: number) {
+  return count > limit ? `${limit}+` : String(count);
 }
 
 interface IconButtonProps {
@@ -124,12 +135,14 @@ interface IconButtonProps {
   badge?: number;
   badgeColor: string;
   badgeTextColor: string;
+  /** The most the badge counts before it shows "+". */
+  badgeLimit: number;
   /** Draw the badge as a dot of this colour instead of the count. */
   dot?: string;
   onPress?: () => void;
 }
 
-function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, dot, onPress }: IconButtonProps) {
+function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, badgeLimit, dot, onPress }: IconButtonProps) {
   const { text, fontScaling } = useTheme();
   const a11y = badge > 0 ? `${label}, ${badge}` : label;
   return (
@@ -149,7 +162,7 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
         <View style={[styles.dot, { backgroundColor: dot }]} />
       ) : badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: badgeColor }]}>
-          <Text allowFontScaling={fontScaling} style={[{ color: badgeTextColor }, text("body", { size: 10, weight: "700" })]}>{badgeText(badge)}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: badgeTextColor }, text("body", { size: 10, weight: "700" })]}>{badgeText(badge, badgeLimit)}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -159,9 +172,11 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
 /**
  * Account and notifications on the left, the brand logo in the middle, search and cart on the right;
  * or, laid out menu-first, menu and search on the left and the rest on the right. A menu and a
- * wishlist button are there to switch on, and the cart (shown by default) to switch off.
+ * wishlist button are there to switch on, and the cart (shown by default) to switch off. A PM can hide
+ * the whole header (`hide`), which keeps only the status bar's room.
  */
 export default function StoreHeader01({
+  hide = false,
   logo,
   logoWidth,
   logoHeight = LOGO_HEIGHT.default,
@@ -191,6 +206,7 @@ export default function StoreHeader01({
   buttonBorderColor = "colors.control",
   badgeColor = "colors.primary",
   badgeTextColor = "colors.onPrimary",
+  maxBadgeCount = "99",
   cartIcon = DEFAULTS.cartIcon,
   accountLabel = DEFAULTS.accountLabel,
   notificationsLabel = DEFAULTS.notificationsLabel,
@@ -212,6 +228,7 @@ export default function StoreHeader01({
     borderColor: getThemeValue(buttonBorderColor),
     badgeColor: getThemeValue(badgeColor),
     badgeTextColor: getThemeValue(badgeTextColor),
+    badgeLimit: badgeLimitOf(maxBadgeCount),
   };
 
   const source = typeof logo === "string" ? { uri: logo } : logo;
@@ -221,8 +238,10 @@ export default function StoreHeader01({
   const givenShape = givenNumber(logoAspectRatio);
   const givenWidth = givenNumber(logoWidth);
   const [measured, setMeasured] = useState<number | null>(null);
+  const hidden = hide === true;
   useEffect(() => {
-    if (givenShape !== undefined || !uri) return;
+    // A hidden header draws no logo, so it measures none.
+    if (hidden || givenShape !== undefined || !uri) return;
     let stillMounted = true;
     Image.getSize(
       uri,
@@ -232,7 +251,14 @@ export default function StoreHeader01({
     return () => {
       stillMounted = false;
     };
-  }, [uri, givenShape]);
+  }, [hidden, uri, givenShape]);
+
+  // After every hook, so hiding never changes the hook order. Only a PM's "on" hides it: a bad publish
+  // never takes the store's top bar away.
+  if (hidden) {
+    return <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor) }} />;
+  }
+
   const aspect = clamp(givenShape ?? measured ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
   const maxHeight = clamp(logoMaxHeight, LOGO_HEIGHT.min, LOGO_HEIGHT.max, LOGO_HEIGHT.default);
   const widthInBounds = givenWidth ? clamp(givenWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.min) : undefined;

@@ -244,4 +244,10 @@ export const fixtures = {
     showSummary: "yes" as unknown as boolean,
     showButton: "yes" as unknown as boolean,
   },
+
+  // The PM hid the card while a show is on air.
+  hidden: { live: auctionShow, viewerCount: 1240, hide: true },
+  hiddenBanner: { live: auctionShow, layout: "banner", hide: true },
+  // What a bad publish could send to the switch: words, which keep the card.
+  badHide: { live: auctionShow, viewerCount: 1240, hide: "yes" as unknown as boolean },
 } satisfies Record<string, LiveNowCard01Props>;

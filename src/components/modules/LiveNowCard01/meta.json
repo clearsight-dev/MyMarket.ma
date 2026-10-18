@@ -94,6 +94,12 @@
       ],
       "settings": [
         {
+          "prop": "hide",
+          "label": "Hide Live Show Card",
+          "type": "boolean",
+          "help": "Hidden even while a show is on air."
+        },
+        {
           "prop": "layout",
           "label": "Layout",
           "type": "enum",
