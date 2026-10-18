@@ -9,7 +9,7 @@ import { useLLGroup } from "@/core/providers";
 // Typed here, not from @/navigation: the navigator imports this screen (§9).
 type ClipsRoute = RouteProp<{ Clips: { clipId?: string } | undefined }, "Clips">;
 
-// Live Layer defaults, one per tile instance (`clips.tile<N>`).
+// Live Layer defaults, one per tile instance (`clips.tile<N>`; tile1–8 were the old Clips tab's, never reused).
 // Over the reel: close and the cart. The reel has its own sound button, and clips have no picture-in-picture.
 const HEADER: ReplayHeader01Props = { showTitle: false, showMute: false, showPip: false };
 const REEL: ClipReel01Props = {};
@@ -27,16 +27,16 @@ export default function Clips() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["clips", "tile1"], HEADER, commonButtons.headers);
-  const reel = useLLGroup(["clips", "tile2"], REEL);
+  const header = useLLGroup(["clips", "tile9"], HEADER, commonButtons.headers);
+  const reel = useLLGroup(["clips", "tile10"], REEL);
 
   return (
     <View style={styles.root}>
       {page.isFocused && <StatusBar barStyle="light-content" />}
-      <ClipReel01 llPath="clips.tile2" {...reel} {...page.reel} firstClipId={params?.clipId} />
+      <ClipReel01 llPath="clips.tile10" {...reel} {...page.reel} firstClipId={params?.clipId} />
       {/* Over the video rather than above it, so the video runs full-bleed behind it. */}
       <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top }]}>
-        <ReplayHeader01 llPath="clips.tile1" {...header} {...page.header} />
+        <ReplayHeader01 llPath="clips.tile9" {...header} {...page.header} />
       </View>
     </View>
   );
