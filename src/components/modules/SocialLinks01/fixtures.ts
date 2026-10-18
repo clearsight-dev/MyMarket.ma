@@ -30,7 +30,7 @@ export const fixtures = {
   },
   // Icons together at the left, no heading.
   leftNoHeading: { ...PAGES, showTitle: false, align: "left", iconSize: 22, gap: 16 },
-  // Every network, large: the icons wrap onto a second line.
+  // The first ten networks, large: the icons wrap onto a second line.
   everyNetwork: {
     title: "Find Us Everywhere",
     ...PAGES,
@@ -39,6 +39,25 @@ export const fixtures = {
     snapchatUrl: "https://www.snapchat.com/add/examplestore",
     whatsappUrl: "https://wa.me/15550100199",
     iconSize: 40,
+  },
+  // All fifteen networks, smaller and together in the middle: LinkedIn, Reddit, Twitch, Vimeo and
+  // Tumblr after the first ten, in the tile's order.
+  allNetworks: {
+    title: "Find Us Everywhere",
+    titleAlign: "center",
+    ...PAGES,
+    pinterestUrl: "https://www.pinterest.com/examplestore",
+    threadsUrl: "https://www.threads.net/@examplestore",
+    snapchatUrl: "https://www.snapchat.com/add/examplestore",
+    whatsappUrl: "https://wa.me/15550100199",
+    linkedinUrl: "https://www.linkedin.com/company/examplestore",
+    redditUrl: "https://www.reddit.com/r/examplestore",
+    twitchUrl: "https://www.twitch.tv/examplestore",
+    vimeoUrl: "https://vimeo.com/examplestore",
+    tumblrUrl: "https://examplestore.tumblr.com",
+    align: "center",
+    gap: 20,
+    iconSize: 24,
   },
   // Screen readers say "Follow us on Instagram".
   spokenNames: { instagramUrl: PAGES.instagramUrl, youtubeUrl: PAGES.youtubeUrl, linkAccessibilityLabel: "Follow us on {network}" },

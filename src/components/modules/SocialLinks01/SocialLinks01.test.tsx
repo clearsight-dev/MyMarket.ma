@@ -58,6 +58,28 @@ describe("SocialLinks01", () => {
     expect(screen.getByRole("link", { name: "WhatsApp" })).toHaveProp("hitSlop", 2);
   });
 
+  test("LinkedIn, Reddit, Twitch, Vimeo and Tumblr come after the first ten, each with its logo, and a tap reports its page", async () => {
+    const onPressUrl = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SocialLinks01 {...fixtures.allNetworks} onPressUrl={onPressUrl} />);
+    expect(linkNames()).toEqual([
+      "Facebook", "X", "Instagram", "YouTube", "TikTok", "Discord", "Pinterest", "Threads", "Snapchat", "WhatsApp",
+      "LinkedIn", "Reddit", "Twitch", "Vimeo", "Tumblr",
+    ]);
+    for (const logo of ["logo-linkedin", "logo-reddit", "logo-twitch", "logo-vimeo", "logo-tumblr"]) {
+      expect(screen.getByTestId(`icon:${logo}`)).toHaveProp("size", 24);
+    }
+    await user.press(screen.getByRole("link", { name: "LinkedIn" }));
+    expect(onPressUrl).toHaveBeenCalledWith("https://www.linkedin.com/company/examplestore");
+    await user.press(screen.getByRole("link", { name: "Tumblr" }));
+    expect(onPressUrl).toHaveBeenLastCalledWith("https://examplestore.tumblr.com");
+  });
+
+  test("a new network's link that isn't https is left out", async () => {
+    await renderTile(<SocialLinks01 linkedinUrl="http://www.linkedin.com/company/examplestore" twitchUrl="https://www.twitch.tv/examplestore" />);
+    expect(linkNames()).toEqual(["Twitch"]);
+  });
+
   test("the PM's words for screen readers, with the network's name in them", async () => {
     await renderTile(<SocialLinks01 {...fixtures.spokenNames} />);
     expect(linkNames()).toEqual(["Follow us on Instagram", "Follow us on YouTube"]);

@@ -1,6 +1,6 @@
 {
   "name": "SocialLinks01",
-  "description": "A row of social icons on a band, each opening its page (Facebook, X, Instagram, YouTube, TikTok and more), under a heading.",
+  "description": "A row of social icons on a band, each opening its page (Facebook, X, Instagram, YouTube, TikTok, LinkedIn and more), under a heading.",
   "categories": [
     "menu",
     "others"
@@ -136,6 +136,41 @@
         {
           "prop": "whatsappUrl",
           "label": "WhatsApp Link (empty hides it)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// address."
+        },
+        {
+          "prop": "linkedinUrl",
+          "label": "LinkedIn Link (empty hides it)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// address."
+        },
+        {
+          "prop": "redditUrl",
+          "label": "Reddit Link (empty hides it)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// address."
+        },
+        {
+          "prop": "twitchUrl",
+          "label": "Twitch Link (empty hides it)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// address."
+        },
+        {
+          "prop": "vimeoUrl",
+          "label": "Vimeo Link (empty hides it)",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// address."
+        },
+        {
+          "prop": "tumblrUrl",
+          "label": "Tumblr Link (empty hides it)",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// address."

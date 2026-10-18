@@ -33,6 +33,11 @@ export interface SocialLinks01Props {
   threadsUrl?: TUrl;
   snapchatUrl?: TUrl;
   whatsappUrl?: TUrl;
+  linkedinUrl?: TUrl;
+  redditUrl?: TUrl;
+  twitchUrl?: TUrl;
+  vimeoUrl?: TUrl;
+  tumblrUrl?: TUrl;
 
   /** `spread` (the default): the icons evenly across the band. `left` or `center`: together, `gap` apart. */
   align?: TEnum<"spread" | "left" | "center">;
@@ -70,6 +75,11 @@ const DEFAULTS = {
     threadsUrl: "Threads",
     snapchatUrl: "Snapchat",
     whatsappUrl: "WhatsApp",
+    linkedinUrl: "LinkedIn",
+    redditUrl: "Reddit",
+    twitchUrl: "Twitch",
+    vimeoUrl: "Vimeo",
+    tumblrUrl: "Tumblr",
   },
 };
 
@@ -87,6 +97,11 @@ const NETWORKS: { link: NetworkLink; icon: IconName }[] = [
   { link: "threadsUrl", icon: "logo-threads" },
   { link: "snapchatUrl", icon: "logo-snapchat" },
   { link: "whatsappUrl", icon: "logo-whatsapp" },
+  { link: "linkedinUrl", icon: "logo-linkedin" },
+  { link: "redditUrl", icon: "logo-reddit" },
+  { link: "twitchUrl", icon: "logo-twitch" },
+  { link: "vimeoUrl", icon: "logo-vimeo" },
+  { link: "tumblrUrl", icon: "logo-tumblr" },
 ];
 
 /** The smallest a finger can reliably tap; a smaller icon reaches it with an invisible margin. */
@@ -127,7 +142,7 @@ const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : 
 /**
  * A row of social icons on a band, each opening its network's page, under an optional heading. The PM
  * fills one link per network (Facebook, X, Instagram, YouTube, TikTok, Discord, Pinterest, Threads,
- * Snapchat, WhatsApp); an empty one hides that icon, and the icons keep this order. A tap reports the
+ * Snapchat, WhatsApp, LinkedIn, Reddit, Twitch, Vimeo, Tumblr); an empty one hides that icon, and the icons keep this order. A tap reports the
  * page and the screen opens it. Without a network that has an https link it draws nothing.
  */
 export default function SocialLinks01({
@@ -146,6 +161,11 @@ export default function SocialLinks01({
   threadsUrl,
   snapchatUrl,
   whatsappUrl,
+  linkedinUrl,
+  redditUrl,
+  twitchUrl,
+  vimeoUrl,
+  tumblrUrl,
   align = "spread",
   gap,
   iconSize,
@@ -168,6 +188,11 @@ export default function SocialLinks01({
     threadsUrl,
     snapchatUrl,
     whatsappUrl,
+    linkedinUrl,
+    redditUrl,
+    twitchUrl,
+    vimeoUrl,
+    tumblrUrl,
   };
   const links = NETWORKS.flatMap(({ link, icon }) => {
     const page = wordsOf(pages[link]);
