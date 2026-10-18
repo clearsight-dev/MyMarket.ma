@@ -16,6 +16,7 @@ import CartItems from "@/screens/CartItems";
 import Checkout from "@/screens/Checkout";
 import Accessibility from "@/screens/Accessibility";
 import Activewear from "@/screens/Activewear";
+import Article from "@/screens/Article";
 import Clips from "@/screens/Clips";
 import Collection from "@/screens/Collection";
 import Favorites from "@/screens/Favorites";
@@ -159,6 +160,9 @@ export const RootStack = createNativeStackNavigator({
     Replay: { screen: Replay, linking: { path: "replays/:feedId" } },
     // The clips reel (2026-10-18): a rail of clips (ClipsRail01) opens it on the clip tapped.
     Clips: { screen: Clips, linking: { path: "clips/:clipId?" } },
+    // A blog article (2026-10-18): a blog section's card (BlogSection01) opens it, and so does the store's
+    // own article link. A blog itself (`blogs/:blogHandle`) has no screen: the in-app browser opens it.
+    Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
   },
 });
 
@@ -183,6 +187,8 @@ export interface RouteParams {
   Replay: { feedId?: string; streamId?: string };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */
   Clips: { clipId?: string } | undefined;
+  /** The article's blog, by its handle, and the article's own handle (sdk-shopify's `useArticle`). */
+  Article: { blogHandle: string; articleHandle: string };
   /**
    * `lineAttributes` and `addedFromShow` credit its adds to a show (the Replay and Live screens'
    * products); `announceToLiveRoom` tells a live show's room about each add that lands (the Live screen's).
@@ -225,7 +231,7 @@ const linking: Omit<LinkingOptions<RootStackParamList>, "config"> = {
    */
   /**
    * A store link (decided 2026-10-08, src/core/services/storeLinks.ts): Shopify's search arrives as the Search
-   * screen's `query`, and a page the app has no screen for (`/pages/about`, a blog post) opens in the
+   * screen's `query`, and a page the app has no screen for (`/pages/about`, a blog's own page) opens in the
    * in-app browser over the screen the shopper is on. Not on the web, where the path is the preview's.
    */
   getStateFromPath: (path, options) => {

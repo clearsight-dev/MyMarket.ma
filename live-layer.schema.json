@@ -35031,6 +35031,1733 @@
   },
   {
     "type": "tile",
+    "category": "settings",
+    "id": "article.tile1.header.settings",
+    "label": "Header",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.titleAlign",
+        "label": "Title Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "center",
+            "label": "Centre"
+          },
+          {
+            "value": "left",
+            "label": "Left"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.backIcon",
+        "label": "Back Button Icon",
+        "type": "enum",
+        "options": [
+          {
+            "value": "chevron-back",
+            "label": "Back Arrow"
+          },
+          {
+            "value": "close",
+            "label": "Close (✕)"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.showCart",
+        "label": "Show Cart Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.showFavorites",
+        "label": "Show Favorites Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.showSearch",
+        "label": "Show Search Button",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.showDivider",
+        "label": "Show Bottom Divider",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile1.header.style",
+    "label": "Header",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.backgroundColor",
+        "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.cartIcon",
+        "label": "Cart Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.favoritesIcon",
+        "label": "Favorites Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.searchIcon",
+        "label": "Search Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.iconColor",
+        "label": "Cart Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.buttonBorderColor",
+        "label": "Cart Button Outline Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.borderColor",
+        "label": "Divider Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile1.badge.style",
+    "label": "Badges",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.badgeColor",
+        "label": "Badge Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.badgeTextColor",
+        "label": "Badge Text Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "article.tile1.secureBadge.basic",
+    "label": "Secure Badge",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.secureBadgeLabel",
+        "label": "Secure Badge Text",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile1.secureBadge.settings",
+    "label": "Secure Badge",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.showSecureBadge",
+        "label": "Show Secure Badge (when the cart button is hidden)",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile1.secureBadge.style",
+    "label": "Secure Badge",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.secureBadgeIcon",
+        "label": "Secure Badge Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile1.secureBadgeColor",
+        "label": "Secure Badge Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile1.a11y.settings",
+    "label": "Screen Reader Labels",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile1.backLabel",
+        "label": "Back Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "article.tile1.cartLabel",
+        "label": "Cart Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "article.tile1.favoritesLabel",
+        "label": "Favorites Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "article.tile1.searchLabel",
+        "label": "Search Button",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "article.tile2.banner.basic",
+    "label": "Banner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile2.heading",
+        "label": "Heading (empty: none)",
+        "type": "text",
+        "maxLength": 80,
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.subheading",
+        "label": "Line Under the Heading (empty: none)",
+        "type": "text",
+        "maxLength": 160,
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonLabel",
+        "label": "Button (empty: none)",
+        "type": "text",
+        "maxLength": 30,
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile2.banner.settings",
+    "label": "Banner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile2.hide",
+        "label": "Hide Banner",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.aspectRatio",
+        "label": "Picture Shape (width ÷ height)",
+        "type": "slider",
+        "min": 0.25,
+        "max": 4,
+        "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip",
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "picture",
+            "label": "Picture only"
+          },
+          {
+            "value": "wordsOver",
+            "label": "Words over the picture"
+          },
+          {
+            "value": "wordsBeside",
+            "label": "Words beside the picture"
+          },
+          {
+            "value": "wordsAbove",
+            "label": "Words above the picture"
+          }
+        ],
+        "default": "picture",
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.picturePosition",
+        "label": "Picture Side (words beside)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "showWhen": {
+          "article.tile2.layout": "wordsBeside"
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.wordsPosition",
+        "label": "Words Position (words over)",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bottom",
+            "label": "Bottom"
+          },
+          {
+            "value": "top",
+            "label": "Top"
+          }
+        ],
+        "showWhen": {
+          "article.tile2.layout": "wordsOver"
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.wordsOffset",
+        "label": "Words' Distance From That Edge",
+        "type": "slider",
+        "min": 0,
+        "max": 300,
+        "help": "0–300",
+        "showWhen": {
+          "article.tile2.layout": "wordsOver"
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.headingLines",
+        "label": "Heading Lines",
+        "type": "enum",
+        "options": [
+          {
+            "value": "0",
+            "label": "No limit"
+          },
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.heading": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonWidth",
+        "label": "Button Width",
+        "type": "enum",
+        "options": [
+          {
+            "value": "fit",
+            "label": "Fit the words"
+          },
+          {
+            "value": "full",
+            "label": "Full width"
+          }
+        ],
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.scrim",
+        "label": "Dark Fade Over the Picture",
+        "type": "enum",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "bottom",
+            "label": "Lower part"
+          },
+          {
+            "value": "full",
+            "label": "Whole height"
+          }
+        ],
+        "default": "none",
+        "showWhen": {
+          "article.tile2.layout": "wordsOver"
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile2.banner.style",
+    "label": "Banner",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile2.cornerRadius",
+        "label": "Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "help": "With a card border, the padding is inside the card and the margin outside it.",
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.cardBorderWidth",
+        "label": "Card Border Width",
+        "type": "slider",
+        "min": 0,
+        "max": 4,
+        "help": "0–4; 0: no card",
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile2.words.settings",
+    "label": "Words and Button",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile2.wordsAlign",
+        "label": "Words Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Centre"
+          }
+        ],
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile2.words.style",
+    "label": "Words and Button",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile2.headingColor",
+        "label": "Heading Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.headingTypography",
+        "label": "Heading Font & Size",
+        "type": "typography",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.heading": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.subheadingColor",
+        "label": "Line Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.subheading": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.subheadingTypography",
+        "label": "Line Font & Size",
+        "type": "typography",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.subheading": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.wordsSpacing",
+        "label": "Words Spacing",
+        "type": "spacing",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.wordsGap",
+        "label": "Gap Under the Heading",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.heading": {
+            "filled": true
+          },
+          "article.tile2.subheading": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonGap",
+        "label": "Gap Above the Button",
+        "type": "slider",
+        "min": 0,
+        "max": 40,
+        "help": "0–40",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonBorderColor",
+        "label": "Button Border Color",
+        "type": "color",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonBorderWidth",
+        "label": "Button Border Width",
+        "type": "slider",
+        "min": 0,
+        "max": 2,
+        "help": "0–2",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonCornerRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.buttonTypography",
+        "label": "Button Font & Size",
+        "type": "typography",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsOver",
+            "wordsBeside",
+            "wordsAbove"
+          ],
+          "article.tile2.buttonLabel": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.backgroundColor",
+        "label": "Banner Color (words beside or above)",
+        "type": "color",
+        "showWhen": {
+          "article.tile2.layout": [
+            "wordsBeside",
+            "wordsAbove"
+          ]
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile2.scrim.style",
+    "label": "Dark Fade",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile2.scrimOpacity",
+        "label": "Fade Darkness at the Foot",
+        "type": "slider",
+        "min": 0,
+        "max": 1,
+        "help": "0–1",
+        "showWhen": {
+          "article.tile2.layout": "wordsOver",
+          "article.tile2.scrim": [
+            "bottom",
+            "full"
+          ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "article.tile2.scrimStart",
+        "label": "Where a Lower Fade Starts (share of the height)",
+        "type": "slider",
+        "min": 0,
+        "max": 0.9,
+        "help": "0–0.9",
+        "showWhen": {
+          "article.tile2.layout": "wordsOver",
+          "article.tile2.scrim": "bottom"
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile3.text.settings",
+    "label": "Text Block",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile3.hide",
+        "label": "Hide Text Block",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.showLogo",
+        "label": "Brand Logo After the Heading",
+        "type": "boolean",
+        "help": "The logo set in the Theme panel.",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.textAlign",
+        "label": "Text Alignment",
+        "type": "enum",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.logoLabel",
+        "label": "Logo (screen reader)",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile3.text.style",
+    "label": "Text Block",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile3.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.headingTypography",
+        "label": "Heading Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.subheadingTypography",
+        "label": "Line Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.bodyTypography",
+        "label": "Paragraph Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.logoWidth",
+        "label": "Logo Width",
+        "type": "slider",
+        "min": 40,
+        "max": 200,
+        "help": "40–200",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.gap",
+        "label": "Gap Between the Lines",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      },
+      {
+        "id": "article.tile3.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile4.layout.settings",
+    "label": "Layout",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile4.layout",
+        "label": "Layout",
+        "type": "enum",
+        "options": [
+          {
+            "value": "open",
+            "label": "Always open"
+          },
+          {
+            "value": "accordion",
+            "label": "Accordion: a row that opens when tapped"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile4.description.style",
+    "label": "Description",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile4.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.bodyTypography",
+        "label": "Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.blockGap",
+        "label": "Gap Between Paragraphs",
+        "type": "slider",
+        "min": 4,
+        "max": 24,
+        "help": "4–24",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.bulletGlyph",
+        "label": "Bullet",
+        "type": "text",
+        "maxLength": 2,
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "article.tile4.accordion.basic",
+    "label": "Accordion",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile4.accordionTitle",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile4.accordion.settings",
+    "label": "Accordion",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile4.showAccordionIcon",
+        "label": "Show the Icon Before the Title",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.accordionStartsOpen",
+        "label": "Start Open",
+        "type": "boolean",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile4.accordion.style",
+    "label": "Accordion",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile4.accordionIcon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.accordionTitleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile4.dividerColor",
+        "label": "Line Color (above and below)",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "article.tile5.message.basic",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile5.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile5.message.settings",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile5.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile5.message.style",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile5.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile5.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile5.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile5.button.style",
+    "label": "Button",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile5.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile5.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "article.tile6.message.basic",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile6.message.settings",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile6.message.style",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile6.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile6.button.style",
+    "label": "Button",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile6.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile6.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "article.tile7.message.basic",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.title",
+        "label": "Title",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.message",
+        "label": "Message",
+        "type": "textarea",
+        "maxLength": 240,
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.actionLabel",
+        "label": "Button (empty hides it)",
+        "type": "text",
+        "maxLength": 30,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "article.tile7.message.settings",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.fill",
+        "label": "Fill the Screen (centred)",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.titleStyle",
+        "label": "Title Style",
+        "type": "enum",
+        "options": [
+          {
+            "value": "bold",
+            "label": "Bold"
+          },
+          {
+            "value": "display",
+            "label": "Large"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile7.message.style",
+    "label": "Message",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.titleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.titleTypography",
+        "label": "Title Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.messageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.messageTypography",
+        "label": "Message Font & Size",
+        "type": "typography",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile7.icon.style",
+    "label": "Icon or Picture",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.image",
+        "label": "Picture (in place of the icon and circle)",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// picture address. Empty: the icon in its circle.",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.circleColor",
+        "label": "Circle Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 200,
+        "help": "80–200",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.iconSize",
+        "label": "Icon Size",
+        "type": "slider",
+        "min": 24,
+        "max": 96,
+        "help": "24–96",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.imageWidth",
+        "label": "Picture Width",
+        "type": "slider",
+        "min": 40,
+        "max": 320,
+        "help": "40–320",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.imageHeight",
+        "label": "Picture Height",
+        "type": "slider",
+        "min": 40,
+        "max": 400,
+        "help": "40–400",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "article.tile7.button.style",
+    "label": "Button",
+    "screens": [
+      "Article"
+    ],
+    "fields": [
+      {
+        "id": "article.tile7.buttonColor",
+        "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.buttonTextColor",
+        "label": "Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "article.tile7.buttonRadius",
+        "label": "Button Rounded Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "live.tile1.status.basic",
     "label": "Show Status",

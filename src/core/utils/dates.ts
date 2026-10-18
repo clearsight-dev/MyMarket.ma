@@ -35,3 +35,9 @@ export function monthAndDay(iso: string | null | undefined): string {
   const date = readDate(iso);
   return date ? `${MONTHS[date.getMonth()]} ${date.getDate()}` : "";
 }
+
+/** "June 14, 2026": a blog article's day, its month in full (as the blog section's cards), in the phone's time zone. Empty for a date that can't be read. */
+export function longDate(iso: string | null | undefined): string {
+  const date = readDate(iso);
+  return date ? `${FULL_MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}` : "";
+}

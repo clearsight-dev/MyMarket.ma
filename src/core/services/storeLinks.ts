@@ -10,9 +10,10 @@ import { useLL } from "@/core/providers";
  * the link tags they carry.
  *
  * - **A store link opens its screen** (src/navigation's paths: `/`, `/products/…`,
- *   `/collections/…/products/…`, `/collections/…`, `/search?q=`, `/cart`, `/account`). **A page the
- *   app has no screen for** (`/pages/about`, a blog post, `/policies/…`) opens in the in-app browser
- *   (decided the same day: "That page in the in-app browser"); `openStorePage`.
+ *   `/collections/…/products/…`, `/collections/…`, `/search?q=`, `/cart`, `/account`, and a blog article,
+ *   `/blogs/…/…`, since 2026-10-18). **A page the app has no screen for** (`/pages/about`, a blog's own
+ *   page, `/policies/…`) opens in the in-app browser (decided the same day: "That page in the in-app
+ *   browser"); `openStorePage`.
  * - **The app's own store pages stay pages** (`openWebPage`): once the app owns the domain (app links,
  *   set up per app; none for Amore), Android hands a store link opened with `Linking.openURL` straight
  *   back to the app, so Account's App Policy, Contact Us, Shipping and Returns open in the in-app browser.

@@ -31,3 +31,11 @@ const SIZED = /_\d*x\d*(@\dx)?(_crop_[a-z]+)?\.[a-z0-9]+(\?|$)/i;
  * already-sized URL as is, else the card size. What to prefetch so the card finds it in cache.
  */
 export const cardPhotoUrl = (url: string | null | undefined) => (url && SIZED.test(url) ? url : cardImageUrl(url));
+
+/**
+ * Blog articles' photos, in a blog section's cards and slides and on the article page: one size, so an
+ * article opened from a card draws the photo the card already loaded, and its page reads nothing again
+ * (sdk-shopify's `useArticle` finds the section's read). Full width at phone density, for the slideshow
+ * and the article's own photo.
+ */
+export const BLOG_IMAGE: ImageTransform = { maxWidth: 1080 };

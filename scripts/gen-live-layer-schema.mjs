@@ -202,6 +202,16 @@ const INSTANCES = [
   // Clips tab's retired tile1–8.
   ["clips.tile9", "ReplayHeader01", ["Clips"]],
   ["clips.tile10", "ClipReel01", ["Clips"]],
+  // A blog article (2026-10-18): opened from a blog section's card or an article link. The bar's title is
+  // the blog's, the photo the article's (not a link), the heading and its line the article's title, day and
+  // author: data, not fields. Three messages: loading, not here, couldn't load.
+  ["article.tile1", "SettingsHeader01", ["Article"], { omitFields: ["title"] }],
+  ["article.tile2", "ImageBanner01", ["Article"], { omitFields: ["imageUrl", "accessibilityLabel", "collectionHandle", "linkUrl", "productHandle"] }],
+  ["article.tile3", "TextBlock01", ["Article"], { omitFields: ["heading", "subheading", "body"] }],
+  ["article.tile4", "ProductDescription01", ["Article"]],
+  ["article.tile5", "EmptyState01", ["Article"]],
+  ["article.tile6", "EmptyState01", ["Article"]],
+  ["article.tile7", "EmptyState01", ["Article"]],
   // Live (2026-10-05, phase 1: watching and the in-app bubble): the show full screen and the header over it.
   ["live.tile1", "LivePlayer01", ["Live"]],
   ["live.tile2", "LiveHeader01", ["Live"]],
