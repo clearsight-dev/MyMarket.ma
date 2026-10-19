@@ -12,11 +12,14 @@ import { CART_SOURCE_NAME, LIVE_SELLING } from "@/config";
 import { CARD_IMAGE } from "@/core/utils/images";
 
 /**
- * The cart-line attribute that marks a giveaway prize on Amore's store: `_isGiveawayItem` (decided
- * 2026-10-05, Head of Engineering, replacing `_giveawayItem`). The live-selling service stamps it on the
- * prize it adds to a winner's cart, the wins checkout writes it on a prize, and the store's cart
- * transform reprices a line carrying it to free. Old Amore read and wrote the same key. The cart reads
- * only this key (`useCartPage`).
+ * The cart-line attribute that marks a giveaway prize: `_isGiveawayItem` (decided 2026-10-05, Head of
+ * Engineering, replacing `_giveawayItem`). It is the platform's key, not one store's: the live-selling
+ * service stamps it on the prize it adds to a winner's cart, the wins checkout writes it on a prize,
+ * and apptile-server's order webhook settles giveaway claims by it. It marks the line so the cart draws
+ * it as a prize (no stepper or bin); it doesn't make it free. No store function reads it: a prize is
+ * free through its giveaway discount code (`GIVEAWAY-…`), which the service or the wins checkout puts
+ * on the cart with it (corrected 2026-10-19, ENG-928). Old Amore read and wrote the same key. The cart
+ * reads only this key (`useCartPage`).
  */
 export const GIVEAWAY_PRIZE_KEY = "_isGiveawayItem";
 
@@ -39,8 +42,9 @@ export const REHEARSALS: HiddenShows = { titleIncludes: ["apptiletest"], visible
 /**
  * The live-selling gateway for the app (`@tiledev/sdk-apptile-live-selling`), configured with the SDK's
  * Shopify helpers on the app's own sdk-shopify client and customer (the SDK's README, §4 "On Shopify"):
- * products from Shopify at the card photo size; the wins checkout, a cart of its own stamped for the
- * store's cart transform (`_winningBid`, or `GIVEAWAY_PRIZE_KEY` on a prize) with `source_name`
+ * products from Shopify at the card photo size; the wins checkout, a cart of its own (a won lot stamped
+ * `_winningBid`, the bid the store's cart transform reprices it to; a prize stamped `GIVEAWAY_PRIZE_KEY`,
+ * free through the giveaway code the checkout puts on the cart) with `source_name`
  * (`CART_SOURCE_NAME`), `source_type: "auction"` and `auction_id` for the order webhook; and the bidder,
  * the customer's numeric id, only for a Shopify sign-in (the winner's record is on the Customer Account
  * API). The phone's storage keeps the poll votes, a signed-out shopper's name and the accepted terms

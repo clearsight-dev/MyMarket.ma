@@ -40,10 +40,17 @@ type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
  *   - The host's draw closes the sheet (Freckled Poppy's).
  * - **The draw** (`LiveGiveawayDraw01`): handed over once the roster is ready; "YOU WON!" for the
  *   shopper who won (the SDK's `giveaway.result.isYou`: by customer id when the record names the
- *   winner, else among those who entered by name, the gateway naming the winner only by name). The
- *   prize reaches their cart on the server (Items You Won), as old Amore's. A draw already on the
- *   session when this screen opens happened while the shopper was elsewhere: it is let go rather than
- *   played late.
+ *   winner, else among those who entered by name, the gateway naming the winner only by name). A draw
+ *   already on the session when this screen opens happened while the shopper was elsewhere: it is let
+ *   go rather than played late.
+ * - **Where the prize goes is the server's, by the kind of show** (corrected 2026-10-19, ENG-928; this
+ *   said Items You Won for every show). On an auction show the server writes the win to the customer's
+ *   `auction.winner` metafield only, and Items You Won shows it. On a live show (not an auction) it adds
+ *   the prize line, with its `GIVEAWAY-…` discount code, to the cart id the shopper entered with
+ *   (`cartId`, below) and writes no metafield: Items You Won never sees it, and if that cart has been
+ *   replaced since (a new cart after an order, a dead cart replaced at launch, Cart Assist's swap) the
+ *   prize is lost. Open: a claims call that puts the shopper's prizes in the cart they have now
+ *   (ENG-928, planned).
  * - **The poll** (`LivePollButton01`): the chip while a poll is open; its sheet closes when the poll
  *   ends or the host opens another (Freckled Poppy's). Voting needs no sign-in.
  */
@@ -72,8 +79,9 @@ export function useLiveGiveawaysAndPolls() {
     startSignIn: signIn.start,
     // Back here: this screen focused (the Sign In page closed), and no system sign-in sheet up.
     screenOnShow: isFocused && !signIn.signingIn,
-    // The shopper's ordinary cart, which the gateway ties the entry to (Freckled Poppy's); not how the
-    // prize arrives, which is the wins tab (Items You Won).
+    // The shopper's ordinary cart, which the gateway ties the entry to (Freckled Poppy's). On a live
+    // show the server puts a won prize in this cart, even if the app has moved to another by the draw
+    // ("Where the prize goes", above).
     cartId,
   });
   const openGiveaway = entry.open;
