@@ -19,21 +19,6 @@ import { useLL, useLLGroup, useTheme } from "@/core/providers";
 import { captureError } from "@/core/utils/log";
 import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 
-// Live Layer defaults, one per tile instance (`cartItems.tile<N>`).
-// Amore's empty cart: the icon in its circle, a title and a line, a rounded button (2026-10-05).
-const EMPTY: EmptyState01Props = {
-  icon: "cart-outline",
-  title: "Your cart is empty",
-  message: "Once you add something it shows up here, ready when you are.",
-  actionLabel: "Start Shopping",
-};
-// The pre-order pill and note are the tile's own neutral words; a store with its own plan publishes its
-// own (Amore's "Pre-Authorized at {amount}" is in its Live Layer, 2026-10-19).
-const LINES: Partial<CartLineList01Props> = {};
-const NOTE: Partial<CartOrderNote01Props> = {};
-const STORE_CREDIT: Partial<CartStoreCredit01Props> = {};
-const SUMMARY: Partial<CartSummaryBar01Props> = {};
-
 type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
 
 /**
@@ -67,11 +52,11 @@ export default function CartItems() {
   useFocusEffect(credit.viewed);
   const checkout = useCheckout(checkoutRoutes(nav));
 
-  const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
-  const lines = useLLGroup(["cartItems", "tile2"], LINES);
-  const note = useLLGroup(["cartItems", "tile3"], NOTE);
-  const storeCredit = useLLGroup(["cartItems", "tile4"], STORE_CREDIT);
-  const summary = useLLGroup(["cartItems", "tile5"], SUMMARY);
+  const empty = useLLGroup<EmptyState01Props>(["cartItems", "tile1"]);
+  const lines = useLLGroup<Partial<CartLineList01Props>>(["cartItems", "tile2"]);
+  const note = useLLGroup<Partial<CartOrderNote01Props>>(["cartItems", "tile3"]);
+  const storeCredit = useLLGroup<Partial<CartStoreCredit01Props>>(["cartItems", "tile4"]);
+  const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["cartItems", "tile5"]);
   const hasLines = cart.lines.length > 0;
 
   // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer

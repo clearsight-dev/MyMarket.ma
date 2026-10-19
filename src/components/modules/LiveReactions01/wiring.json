@@ -24,12 +24,10 @@
       ]
     }
   ],
-  "rootLevel": [
-    "const REACTION_BUTTON: LiveReactionButton01Props = {};"
-  ],
+  "rootLevel": [],
   "classLevel": [
     "const page = useLivePage();",
-    "const reactionButton = useLLGroup([\"live\", \"tile5\"], REACTION_BUTTON);",
+    "const reactionButton = useLLGroup<LiveReactionButton01Props>([\"live\", \"tile5\"]);",
     "const $group = useLLGroup<LiveReactions01Props>([\"$screen\", \"$tile\"]);"
   ],
   "node": "<LiveReactions01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...page.chat.reactions}\n  choices={reactionChoicesOf(reactionButton)}\n/>"

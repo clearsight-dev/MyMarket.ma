@@ -16,22 +16,6 @@ import { CARD_IMAGE } from "@/core/utils/images";
 import { openProductPage } from "@/navigation/productPage";
 import { quickAddRoutes } from "@/navigation/variantPage";
 
-// Live Layer defaults, one per tile instance (`home.tile<N>`).
-// Amore's "Past Streams" rail: words under the photo, the date, and See all to the Live tab.
-const LIVE_SALES: LiveSalesRail01Props = {
-  title: "Past Streams",
-  cardStyle: "below",
-  timeFormat: "date",
-  cardWidthFraction: 0.36,
-  cardRadius: 10,
-  showAction: true,
-};
-const GRID: ProductGrid01Props = { collectionHandle: "all" };
-// The grid is only a grid: its heading and filter button are this tile, the grid's child.
-// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
-// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
-const HEADER: CollectionHeader01Props = { title: "Featured", showTitle: false };
-
 /**
  * The first Home tab, Featured: recorded and live shows, then the collection grid.
  *
@@ -51,9 +35,9 @@ export default function Home() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const liveSales = useLLGroup(["home", "tile1"], LIVE_SALES);
-  const grid = useLLGroup(["home", "tile2"], GRID, commonButtons.productCards);
-  const header = useLLGroup(["home", "tile4"], HEADER);
+  const liveSales = useLLGroup<LiveSalesRail01Props>(["home", "tile1"]);
+  const grid = useLLGroup<ProductGrid01Props>(["home", "tile2"], undefined, commonButtons.productCards);
+  const header = useLLGroup<CollectionHeader01Props>(["home", "tile4"]);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
   // filters; the shopper's products per row (every grid with the switch together); favourites; Quick Add.
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });

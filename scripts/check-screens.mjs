@@ -4,9 +4,13 @@
  *
  * - Each tile gets `llPath="<screen>.tile<N>"` FIRST, a string literal, unique in the screen, where
  *   `<screen>` is the folder name with a lower-case first letter (`MostPopular` → `mostPopular`).
- * - Then the spread of its own `useLLGroup([<screen>, "tile<N>"], DEFAULTS?)`, one group per tile
- *   instance. DEFAULTS are optional (2026-10-16: a dropped tile's own defaults fill what is unset);
- *   when given they are a module-scope constant, or `undefined` before app settings.
+ * - Then the spread of its own `useLLGroup([<screen>, "tile<N>"], undefined?, appSettings?)`, one group per
+ *   tile instance. **A screen sets no Live Layer values of its own** (2026-10-19, ENG-928): the second
+ *   argument is left out, or `undefined` before the app-wide values. A tile's values are its own defaults,
+ *   then what the store publishes. The app-wide values (the third argument) are the Common Buttons
+ *   (`commonButtons.<bundle>`) and what app.json says about the store (its name, its policy pages): a
+ *   module-scope constant whose every value is read from `@/config`, alone or spread beside the Common
+ *   Buttons (`{ ...STORE_NAME, ...commonButtons.headers }`).
  * - No tile rendered in a `.map`, passed as a prop, or inside another tile. The one documented
  *   exception: tiles that scroll above a grid that is the screen's scroller are its children
  *   (`ProductGrid01`, `WaitlistGrid01`, `CartLineList01`, `ReplayGrid01`; §6.4).
@@ -23,6 +27,42 @@ import { ROOT, attributesOf, checkSpacers, createReport, parse, tagName, walk } 
 const MAY_HOLD_TILES = new Set(["ProductGrid01", "WaitlistGrid01", "CartLineList01", "ReplayGrid01"]);
 const TILE_NAME = /^[A-Z][A-Za-z]*\d{2}$/;
 
+/** Strips `( … )`, `as const` and `satisfies`, which change nothing that is read here. */
+function bare(node) {
+  while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))) node = node.expression;
+  return node;
+}
+
+/** Whether an expression is a value read from app.json: a name imported from "@/config", or a property of one. */
+function readFromAppJson(expression, fromAppJson) {
+  let node = bare(expression);
+  while (node && (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))) node = bare(node.expression);
+  return !!node && ts.isIdentifier(node) && fromAppJson.has(node.text);
+}
+
+/**
+ * What is wrong with a useLLGroup's app-wide values (its third argument): the Common Buttons
+ * (`commonButtons.<bundle>`), a module-scope constant of app.json's values, or an object of spreads of those.
+ */
+function appWideProblems(argument, moduleScope, fromAppJson, sourceFile) {
+  const node = bare(argument);
+  if (!node) return [];
+  if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) return [];
+  if (ts.isIdentifier(node)) {
+    const initializer = bare(moduleScope.get(node.text));
+    if (!initializer || !ts.isObjectLiteralExpression(initializer)) return [`its app-wide values (${node.text}) must be a module-scope object of app.json's values`];
+    return initializer.properties
+      .filter((property) => !(ts.isPropertyAssignment(property) && readFromAppJson(property.initializer, fromAppJson)))
+      .map((property) => `${node.text}.${property.name?.getText(sourceFile) ?? property.getText(sourceFile)} isn't read from app.json ("@/config"): a value of the store's own is published, not set in the screen`);
+  }
+  if (ts.isObjectLiteralExpression(node)) {
+    return node.properties.flatMap((property) =>
+      ts.isSpreadAssignment(property) ? appWideProblems(property.expression, moduleScope, fromAppJson, sourceFile) : [`its app-wide values are spreads of the Common Buttons and of app.json's values, not "${property.getText(sourceFile)}"`],
+    );
+  }
+  return [`its app-wide values must be the Common Buttons or app.json's values, not "${node.getText(sourceFile)}"`];
+}
+
 const report = createReport();
 const screens = fs.readdirSync(path.join(ROOT, "src/screens")).filter((folder) => fs.existsSync(path.join(ROOT, "src/screens", folder, "index.tsx")));
 
@@ -30,9 +70,10 @@ for (const folder of screens) {
   const sourceFile = parse(`src/screens/${folder}/index.tsx`);
   const screenId = folder[0].toLowerCase() + folder.slice(1);
 
-  // Tiles: named value imports from "@/components/modules".
+  // Tiles: named value imports from "@/components/modules"; app.json's values: imports from "@/config".
   const tiles = new Set();
-  const moduleScope = new Set();
+  const moduleScope = new Map();
+  const fromAppJson = new Set();
   for (const statement of sourceFile.statements) {
     if (ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === "@/components/modules" && statement.importClause?.namedBindings) {
       if (statement.importClause.isTypeOnly) continue;
@@ -40,8 +81,11 @@ for (const folder of screens) {
         if (!element.isTypeOnly && TILE_NAME.test(element.name.text)) tiles.add(element.name.text);
       }
     }
+    if (ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === "@/config" && statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)) {
+      for (const element of statement.importClause.namedBindings.elements) fromAppJson.add(element.name.text);
+    }
     if (ts.isVariableStatement(statement)) {
-      for (const declaration of statement.declarationList.declarations) if (ts.isIdentifier(declaration.name)) moduleScope.add(declaration.name.text);
+      for (const declaration of statement.declarationList.declarations) if (ts.isIdentifier(declaration.name)) moduleScope.set(declaration.name.text, declaration.initializer);
     }
   }
 
@@ -57,10 +101,13 @@ for (const folder of screens) {
       report.add(sourceFile, callExpression, "useLLGroup path must be a literal [screen, tile] pair");
       return;
     }
-    // No defaults, `undefined` (app settings only), or a module-scope constant (a stable reference).
+    // No values of the screen's own: no second argument, or `undefined` before the app-wide values.
     const noDefaults = !defaults || (ts.isIdentifier(defaults) && defaults.text === "undefined");
-    if (!noDefaults && !(ts.isIdentifier(defaults) && moduleScope.has(defaults.text))) {
-      report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): its DEFAULTS, when given, are a module-scope constant`);
+    if (!noDefaults) {
+      report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): a screen sets no Live Layer values of its own; publish them in the store's Live Layer (docs/ARCHITECTURE.md §7.4)`);
+    }
+    for (const problem of appWideProblems(callExpression.arguments[2], moduleScope, fromAppJson, sourceFile)) {
+      report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): ${problem}`);
     }
     groups.set(node.name.text, { path: pathSegments.join("."), node: callExpression, used: 0 });
   });

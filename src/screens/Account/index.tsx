@@ -37,24 +37,13 @@ const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   accessibility: "Accessibility",
 };
 
-// Live Layer defaults, one per tile instance (`account.tile<N>`). tile3 was the single menu tile,
-// split into tile7–18 on 2026-10-02; its number isn't reused.
-// Amore's account page: no cart in the bar, and its rows divided in ink (2026-10-05).
-const HEADER: SettingsHeader01Props = { title: "My Account", showCart: false };
-const PROFILE: AccountProfile01Props = {};
-const ACCOUNT_HEADING: MenuHeader01Props = { title: "Account" };
-const ACCOUNT_DETAILS: CustomerAccountDetails01Props = { dividerColor: "colors.text" };
-const SETTINGS_HEADING: MenuHeader01Props = { title: "Settings" };
-const APP_SETTINGS: AppSettings01Props = { dividerColor: "colors.text" };
-const LINKS_HEADING: MenuHeader01Props = { title: "Links" };
-// Production's links, in its order. Each is its own tile, so a PM edits, hides or adds one alone.
-const POLICY_LINK: MenuLink01Props = { label: "App Policy", url: BRAND.privacyPolicyUrl, dividerColor: "colors.text" };
-const CONTACT_LINK: MenuLink01Props = { label: "Contact Us", url: BRAND.contactUrl, dividerColor: "colors.text" };
-const SHIPPING_LINK: MenuLink01Props = { label: "Shipping", url: BRAND.shippingPolicyUrl, dividerColor: "colors.text" };
-const RETURNS_LINK: MenuLink01Props = { label: "Returns", url: BRAND.refundPolicyUrl, dividerColor: "colors.text" };
-const REWARDS_LINK: MenuLink01Props = { label: "WIN A CAR!", url: BRAND.rewardsUrl, dividerColor: "colors.text" };
-const LOGOUT_BUTTON: LogoutButton01Props = {};
-const VERSION: AppVersion01Props = {};
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const PRIVACY_POLICY_PAGE: MenuLink01Props = { url: BRAND.privacyPolicyUrl };
+const CONTACT_PAGE: MenuLink01Props = { url: BRAND.contactUrl };
+const SHIPPING_POLICY_PAGE: MenuLink01Props = { url: BRAND.shippingPolicyUrl };
+const REFUND_POLICY_PAGE: MenuLink01Props = { url: BRAND.refundPolicyUrl };
+const REWARDS_PAGE: MenuLink01Props = { url: BRAND.rewardsUrl };
 
 // The store's own pages (policies, contact) in the in-app browser: the app owns the store's domain, so
 // the phone would hand them back to the app (src/core/services/storeLinks.ts). Other sites in the phone's browser.
@@ -84,20 +73,21 @@ export default function Account() {
 
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["account", "tile1"], HEADER, commonButtons.headers);
-  const profile = useLLGroup(["account", "tile2"], PROFILE);
-  const accountHeading = useLLGroup(["account", "tile7"], ACCOUNT_HEADING);
-  const accountDetails = useLLGroup(["account", "tile8"], ACCOUNT_DETAILS);
-  const settingsHeading = useLLGroup(["account", "tile9"], SETTINGS_HEADING);
-  const appSettings = useLLGroup(["account", "tile10"], APP_SETTINGS);
-  const linksHeading = useLLGroup(["account", "tile11"], LINKS_HEADING);
-  const policyLink = useLLGroup(["account", "tile12"], POLICY_LINK);
-  const contactLink = useLLGroup(["account", "tile13"], CONTACT_LINK);
-  const shippingLink = useLLGroup(["account", "tile14"], SHIPPING_LINK);
-  const returnsLink = useLLGroup(["account", "tile15"], RETURNS_LINK);
-  const rewardsLink = useLLGroup(["account", "tile16"], REWARDS_LINK);
-  const logoutButton = useLLGroup(["account", "tile17"], LOGOUT_BUTTON);
-  const version = useLLGroup(["account", "tile18"], VERSION);
+  // tile3 was the single menu tile, split into tile7–18 on 2026-10-02; its number isn't reused.
+  const header = useLLGroup<SettingsHeader01Props>(["account", "tile1"], undefined, commonButtons.headers);
+  const profile = useLLGroup<AccountProfile01Props>(["account", "tile2"]);
+  const accountHeading = useLLGroup<MenuHeader01Props>(["account", "tile7"]);
+  const accountDetails = useLLGroup<CustomerAccountDetails01Props>(["account", "tile8"]);
+  const settingsHeading = useLLGroup<MenuHeader01Props>(["account", "tile9"]);
+  const appSettings = useLLGroup<AppSettings01Props>(["account", "tile10"]);
+  const linksHeading = useLLGroup<MenuHeader01Props>(["account", "tile11"]);
+  const policyLink = useLLGroup<MenuLink01Props>(["account", "tile12"], undefined, PRIVACY_POLICY_PAGE);
+  const contactLink = useLLGroup<MenuLink01Props>(["account", "tile13"], undefined, CONTACT_PAGE);
+  const shippingLink = useLLGroup<MenuLink01Props>(["account", "tile14"], undefined, SHIPPING_POLICY_PAGE);
+  const returnsLink = useLLGroup<MenuLink01Props>(["account", "tile15"], undefined, REFUND_POLICY_PAGE);
+  const rewardsLink = useLLGroup<MenuLink01Props>(["account", "tile16"], undefined, REWARDS_PAGE);
+  const logoutButton = useLLGroup<LogoutButton01Props>(["account", "tile17"]);
+  const version = useLLGroup<AppVersion01Props>(["account", "tile18"]);
 
   // On focus, not mount: this screen stays in the stack, and a balance from the first visit goes stale.
   const { loggedIn, refresh } = customer;

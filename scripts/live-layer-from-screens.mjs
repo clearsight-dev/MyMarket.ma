@@ -13,6 +13,11 @@
  *   node scripts/live-layer-from-screens.mjs --out <file>    writes the config and prints what stays in code
  *
  * It publishes nothing: publishing an app's Live Layer is the dashboard's, and asked for first.
+ *
+ * The base's own screens carry no defaults since 2026-10-19 (ENG-928; check:screens refuses them), so on
+ * the base this writes `{}`: it is for an app copied from the base before then. Leave out of what you
+ * publish the values its screens read from app.json (the store's name, its policy pages): published, they
+ * would stop app.json taking effect (docs/00-platform-context.md, "Moving a screen's defaults").
  */
 import fs from "node:fs";
 import path from "node:path";

@@ -10,19 +10,6 @@ import {
 } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`checkout.tile<N>`), in production's words and look: ✕ to
-// close, "Checkout" on the left, the "Secure" badge where the cart would be, a line under the bar.
-const HEADER: SettingsHeader01Props = {
-  title: "Checkout",
-  titleAlign: "left",
-  backIcon: "close",
-  backLabel: "Close checkout",
-  showCart: false,
-  showSecureBadge: true,
-  showDivider: true,
-};
-const CHECKOUT: Partial<CheckoutWebView01Props> = {};
-
 type CheckoutRoute = RouteProp<{ Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined }, "Checkout">;
 
 /**
@@ -44,8 +31,8 @@ export default function Checkout() {
     source,
     onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace("OrderConfirmed", { checkoutOpenedAt })),
   });
-  const header = useLLGroup(["checkout", "tile1"], HEADER);
-  const webView = useLLGroup(["checkout", "tile2"], CHECKOUT);
+  const header = useLLGroup<SettingsHeader01Props>(["checkout", "tile1"]);
+  const webView = useLLGroup<Partial<CheckoutWebView01Props>>(["checkout", "tile2"]);
   // Android draws edge to edge (Expo SDK 54): Shopify's Pay now sat under the navigation bar (fixed
   // 2026-10-08). iOS's web view keeps its own content clear of the home indicator.
   const insets = useSafeAreaInsets();

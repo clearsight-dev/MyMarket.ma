@@ -13,27 +13,6 @@ import {
 import { usePushNotifications } from "@/core/hooks/notifications";
 import { showToast, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`notifications.tile<N>`), in production's words and look:
-// no cart and no line under the bar; a 21pt bold section title.
-const HEADER: SettingsHeader01Props = { title: "Notifications", showCart: false, showDivider: false };
-const SECTION: MenuHeader01Props = {
-  title: "Notification Preference",
-  titleTypography: { fontSize: 21 },
-  spacing: { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 },
-};
-const GENERAL: Partial<SettingToggle01Props> = {
-  label: "General",
-  description: "Push notifications about your orders,\ndeliveries, and account on your device.",
-  confirmTurnOff: true,
-};
-// Amore's notice while the phone's settings refuse push: why the switch can't help, and the way there.
-const PUSH_REFUSED: NoticeCard01Props = {
-  icon: "notifications-off-outline",
-  title: "Notifications are off for this app",
-  message: "You turned them off in your device settings, so we can't switch them back on from here.",
-  actionLabel: "Open Settings",
-};
-
 const COPY = {
   deniedTitle: "Notifications are off",
   deniedMessage: "Notifications are turned off for this app in your device settings. Turn them on there to receive updates.",
@@ -66,10 +45,10 @@ export default function Notifications() {
       ]),
     onCouldNotTurnOn: () => showToast(COPY.turnOnFailed, "error"),
   });
-  const header = useLLGroup(["notifications", "tile1"], HEADER);
-  const section = useLLGroup(["notifications", "tile2"], SECTION);
-  const general = useLLGroup(["notifications", "tile3"], GENERAL);
-  const pushRefused = useLLGroup(["notifications", "tile4"], PUSH_REFUSED);
+  const header = useLLGroup<SettingsHeader01Props>(["notifications", "tile1"]);
+  const section = useLLGroup<MenuHeader01Props>(["notifications", "tile2"]);
+  const general = useLLGroup<Partial<SettingToggle01Props>>(["notifications", "tile3"]);
+  const pushRefused = useLLGroup<NoticeCard01Props>(["notifications", "tile4"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -87,7 +66,7 @@ export default function Notifications() {
         turningOff={push.turningOff}
         onChange={push.setEnabled}
       />
-      {/* Amore's notice under the switch while the phone refuses push for the app (2026-10-05). */}
+      {/* The notice under the switch while the phone refuses push for the app (2026-10-05). */}
       <NoticeCard01 llPath="notifications.tile4" {...pushRefused} visible={push.permission === "denied"} onPressAction={openPhoneSettings} />
     </View>
   );

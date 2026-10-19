@@ -15,46 +15,6 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { BLOG_IMAGE } from "@/core/utils/images";
 import { openArticlePage } from "@/navigation/blogPages";
 
-// Live Layer defaults, one per tile instance (`blog.tile<N>`). The bar's title is the blog's own (data,
-// not a field: INSTANCES leaves it out).
-const HEADER: Partial<SettingsHeader01Props> = { showDivider: false };
-const GRID: Partial<ArticleGrid01Props> = {};
-// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
-const LOADING: EmptyState01Props = {
-  title: "",
-  message: "Loading the blog…",
-};
-const NOT_FOUND: EmptyState01Props = {
-  icon: "newspaper-outline",
-  title: "This blog isn't here",
-  message: "It may have moved, or been taken down.",
-  actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
-};
-const NO_POSTS: EmptyState01Props = {
-  icon: "newspaper-outline",
-  title: "No posts yet",
-  message: "New stories will show up here.",
-  actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
-};
-const FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
-  title: "Couldn't load this blog",
-  message: "Check your connection and try again.",
-  actionLabel: "Retry",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
-};
-
 type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
 
 /**
@@ -84,12 +44,13 @@ export default function Blog() {
   const noPostsShown = !!page.blog && page.articles.length === 0 && !page.loading && !page.error;
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["blog", "tile1"], HEADER, commonButtons.headers);
-  const grid = useLLGroup(["blog", "tile2"], GRID);
-  const loading = useLLGroup(["blog", "tile3"], LOADING);
-  const notFound = useLLGroup(["blog", "tile4"], NOT_FOUND);
-  const noPosts = useLLGroup(["blog", "tile5"], NO_POSTS);
-  const failed = useLLGroup(["blog", "tile6"], FAILED);
+  const header = useLLGroup<Partial<SettingsHeader01Props>>(["blog", "tile1"], undefined, commonButtons.headers);
+  const grid = useLLGroup<Partial<ArticleGrid01Props>>(["blog", "tile2"]);
+  // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
+  const loading = useLLGroup<EmptyState01Props>(["blog", "tile3"]);
+  const notFound = useLLGroup<EmptyState01Props>(["blog", "tile4"]);
+  const noPosts = useLLGroup<EmptyState01Props>(["blog", "tile5"]);
+  const failed = useLLGroup<EmptyState01Props>(["blog", "tile6"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>

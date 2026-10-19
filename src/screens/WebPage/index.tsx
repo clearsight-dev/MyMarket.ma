@@ -9,12 +9,6 @@ import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { openWebPage } from "@/core/services/storeLinks";
 
-// Live Layer defaults, one per tile instance (`webPage.tile<N>`). The bar's title is the route's, else the
-// page's own (data, not a field: INSTANCES leaves it out). No cart, as the in-app browser this replaces
-// and Checkout; a line under the bar, between the app's frame and the website.
-const HEADER: Partial<SettingsHeader01Props> = { showCart: false, showDivider: true };
-const PAGE: Partial<WebPage01Props> = {};
-
 type WebPageRoute = RouteProp<{ WebPage: { url?: string; title?: string } }, "WebPage">;
 
 /**
@@ -47,8 +41,8 @@ export default function WebPage() {
   const androidBottom = Platform.OS === "android" ? insets.bottom : 0;
   // The Settings panel's Common Buttons: the header's cart icon, should a PM show the cart.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["webPage", "tile1"], HEADER, commonButtons.headers);
-  const page = useLLGroup(["webPage", "tile2"], PAGE);
+  const header = useLLGroup<Partial<SettingsHeader01Props>>(["webPage", "tile1"], undefined, commonButtons.headers);
+  const page = useLLGroup<Partial<WebPage01Props>>(["webPage", "tile2"]);
   const routeTitle = typeof title === "string" ? title.trim() : "";
 
   const goBack = () => {

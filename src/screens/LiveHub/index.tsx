@@ -18,28 +18,9 @@ import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useStoreHeader } from "@/core/hooks/useStoreHeader";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`liveHub.tile<N>`), in old Amore's words (its `liveHub.*` keys).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-const LIVE_HEADING: ListHeader01Props = { title: "Live now" };
-// Old Amore's card had no words of its own under `liveHub.*`: the tile's defaults are its words.
-const LIVE_CARD: LiveNowCard01Props = {};
-const PAST_HEADING: ListHeader01Props = {
-  title: "Shop Past lives",
-  subtitle: "Watch a sale back and shop everything the host held up.",
-};
-const GRID: ReplayGrid01Props = {};
-const NO_SHOWS: EmptyState01Props = {
-  icon: "tv-outline",
-  title: "No shows yet",
-  message: "When the team goes live, the recording lands here so you can shop it any time.",
-  actionLabel: "Start Shopping",
-};
-const LOAD_FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
-  title: "Couldn't load the shows",
-  message: "Check your connection and give it another go.",
-  actionLabel: "Try again",
-};
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
 
 /**
  * The Live tab (route `LiveTab`, old Amore's LiveHub): the show on air, if any, then the store's
@@ -65,13 +46,13 @@ export default function LiveHub() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["liveHub", "tile1"], HEADER, commonButtons.headers);
-  const liveHeading = useLLGroup(["liveHub", "tile2"], LIVE_HEADING);
-  const liveCard = useLLGroup(["liveHub", "tile3"], LIVE_CARD);
-  const pastHeading = useLLGroup(["liveHub", "tile4"], PAST_HEADING);
-  const grid = useLLGroup(["liveHub", "tile5"], GRID);
-  const noShows = useLLGroup(["liveHub", "tile6"], NO_SHOWS);
-  const loadFailed = useLLGroup(["liveHub", "tile7"], LOAD_FAILED);
+  const header = useLLGroup<StoreHeader01Props>(["liveHub", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.headers });
+  const liveHeading = useLLGroup<ListHeader01Props>(["liveHub", "tile2"]);
+  const liveCard = useLLGroup<LiveNowCard01Props>(["liveHub", "tile3"]);
+  const pastHeading = useLLGroup<ListHeader01Props>(["liveHub", "tile4"]);
+  const grid = useLLGroup<ReplayGrid01Props>(["liveHub", "tile5"]);
+  const noShows = useLLGroup<EmptyState01Props>(["liveHub", "tile6"]);
+  const loadFailed = useLLGroup<EmptyState01Props>(["liveHub", "tile7"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

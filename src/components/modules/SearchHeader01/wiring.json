@@ -57,7 +57,6 @@
     }
   ],
   "rootLevel": [
-    "const RECOMMENDED: ProductRecommendations01Props = {\n  title: \"Recommended for you\",\n  collectionHandle: \"most-popular\",\n  cardWidthFraction: 0.46,\n};",
     "type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, \"Search\">;"
   ],
   "classLevel": [
@@ -66,7 +65,7 @@
     "const routeQuery = useRoute<SearchRoute>().params?.query;",
     "const commonButtons = useCommonButtons();",
     "const $group = useLLGroup<SearchHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);",
-    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, commonButtons.productRecommendations);",
+    "const recommended = useLLGroup<ProductRecommendations01Props>([\"search\", \"tile8\"], undefined, commonButtons.productRecommendations);",
     "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
     "const { itemCount } = useCart();"
   ],

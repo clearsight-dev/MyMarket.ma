@@ -9,11 +9,6 @@ import { useLLGroup } from "@/core/providers";
 // Typed here, not from @/navigation: the navigator imports this screen (§9).
 type ClipsRoute = RouteProp<{ Clips: { clipId?: string } | undefined }, "Clips">;
 
-// Live Layer defaults, one per tile instance (`clips.tile<N>`; tile1–8 were the old Clips tab's, never reused).
-// Over the reel: close and the cart. The reel has its own sound button, and clips have no picture-in-picture.
-const HEADER: ReplayHeader01Props = { showTitle: false, showMute: false, showPip: false };
-const REEL: ClipReel01Props = {};
-
 /**
  * The clips reel (2026-10-18): every recent shoppable clip, full screen, opened on the one a shopper
  * tapped in a rail of clips (`ClipsRail01`, route param `clipId`). The bar over it closes the page and
@@ -27,8 +22,9 @@ export default function Clips() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["clips", "tile9"], HEADER, commonButtons.headers);
-  const reel = useLLGroup(["clips", "tile10"], REEL);
+  // tile1–8 were the old Clips tab's, never reused.
+  const header = useLLGroup<ReplayHeader01Props>(["clips", "tile9"], undefined, commonButtons.headers);
+  const reel = useLLGroup<ClipReel01Props>(["clips", "tile10"]);
 
   return (
     <View style={styles.root}>

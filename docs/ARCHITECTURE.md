@@ -252,13 +252,11 @@ A screen **reads the Live Layer once per tile instance and renders tiles**. This
 
 ```tsx
 // src/screens/Home/index.tsx
-const HERO: Partial<HeroBanner01Props> = { title: "New Arrivals", ctaLabel: "Shop Now" };
-
 export default function Home() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();   // never untyped: §9
   const { itemCount } = useCart();
-  const header = useLLGroup(["home", "tile1"], HEADER);
-  const hero = useLLGroup(["home", "tile2"], HERO);   // published values laid over HERO
+  const header = useLLGroup<StoreHeader01Props>(["home", "tile1"]);
+  const hero = useLLGroup<HeroBanner01Props>(["home", "tile2"]);   // what the store published; the tile's own defaults fill the rest
   return (
     <ScrollView>
       <StoreHeader01 llPath="home.tile1" {...header} cartCount={itemCount} onPressCart={() => nav.navigate("Cart")} />
@@ -269,7 +267,7 @@ export default function Home() {
 ```
 
 **Rules**, enforced by `npm run check:screens` (`scripts/check-screens.mjs`):
-- **One `useLLGroup(path, DEFAULTS?)` per tile instance**, with `DEFAULTS`, when the screen gives any, hoisted to module scope (optional since 2026-10-16: the tile's own defaults fill what is unset, §7.4). The tile gets `llPath="<path joined by dots>"` **first**, then the spread.
+- **One `useLLGroup(path)` per tile instance, and a screen sets no Live Layer values of its own** (decided 2026-10-19, ENG-928, Head of Engineering: every value a PM can set is the store's, in its published Live Layer, over the tile's own neutral defaults, §7.4). Until then a screen's `DEFAULTS` constant held them (optional since 2026-10-16); Amore's moved to its Live Layer file, `live-layer/store-content.json`. The only values a screen passes are app-wide ones, `useLLGroup(path, undefined, appSettings)`: the Common Buttons (§7.7) and what app.json says about the store (its name in the store header and as the live shows' host, its policy and rewards pages), each a module-scope constant whose every value is read from `@/config` (`const STORE_NAME: StoreHeader01Props = { title: APP_NAME }`), spread beside the Common Buttons where both apply. `check:screens` refuses anything else. The tile gets `llPath="<path joined by dots>"` **first**, then the spread.
 - **`llPath` is `<screen>.tile<N>`**: `home.tile1`, `home.tile2`, … It is the instance's Live Layer namespace, and the PM view opens every field under it.
   - `N` is an **instance id, not a position**. Reordering tiles never renumbers them; a removed tile's number is never reused; a new tile takes the next unused number. Unused means never used: a screen that is removed and later returns continues after its retired numbers, which `scripts/gen-live-layer-schema.mjs` lists in a comment beside the screen's instances (2026-10-18: the Clips page first came back on `clips.tile1–2`, the old Clips tab's numbers; a PM's saved values for those tiles would have landed on the new ones. Moved to `clips.tile9–10`).
   - The `useLLGroup` path is the same id split on the dot: `["home", "tile2"]`.
@@ -1243,16 +1241,15 @@ Built from the updated `themes/velvet-petal` LiveLayerProvider, with the platfor
 ### 7.4 How a tile instance gets its values
 
 ```
-useLLGroup(path, DEFAULTS, appSettings?)  =  the tile's own defaults (its DEFAULTS, in the tile)
-                                            ⊕ appSettings                      (app-wide defaults, e.g. Common Buttons)
-                                            ⊕ DEFAULTS                         (the screen's, for this instance)
-                                            ⊕ published values under `path`    (the one taxonomy file)
-                                            ⊕ unpublished editor edits         (web preview only)
+useLLGroup(path, undefined, appSettings?)  =  the tile's own defaults (its DEFAULTS, in the tile: neutral, any store's)
+                                             ⊕ appSettings                      (app-wide: Common Buttons, app.json's store details)
+                                             ⊕ published values under `path`    (the one taxonomy file: the store's own)
+                                             ⊕ unpublished editor edits         (web preview only)
 ```
 
 - `null` and `undefined` never overwrite a default.
-- **The screen's `DEFAULTS` are optional** (2026-10-16, the drag-and-drop work: "DEFAULTS should be settled inside tile"): `useLLGroup<CollectionsGrid01Props>(["shop", "tile40"])` gives only what is published (and the editor's edits), and the tile fills every prop left unset with its own default. That is how a tile dropped in the dashboard is wired; an app's own values then come from its published Live Layer. So **every tile must draw with every field unset**: `src/test/tilesWithFieldsUnset.test.tsx` renders each tile's fixtures with its `meta.json` fields taken out (the screen's data and callbacks kept) and fails on a crash or on words reading "undefined", "NaN" or "[object Object]" (rule 14).
-- **App-wide defaults are passed at the call site** (2026-10-04): `useLLGroup(["product", "tile12"], BOTTOM_BAR, commonButtons.productPageBottomBar)`. The screen names the bundle its tile takes, from `useCommonButtons()` (§7.7), so nothing reaches a tile that its screen didn't pass. A tile instance's own published value always wins, so a PM can still give one tile its own words.
+- **A screen gives no `DEFAULTS`** (optional since 2026-10-16, the drag-and-drop work: "DEFAULTS should be settled inside tile"; none since 2026-10-19, ENG-928: "every screen value moves out of code into the store's Live Layer"): `useLLGroup<CollectionsGrid01Props>(["shop", "tile40"])` gives only what is published (and the editor's edits), and the tile fills every prop left unset with its own default. That is how a tile dropped in the dashboard is wired, and how every screen is: a store's own values (its collections, words, choices and look) come from its published Live Layer, whose bundled copy is the first render's (§7.1). **With nothing published, every tile draws its own neutral defaults:** a grid without a collection says "Nothing here yet.", a header without a logo shows the store's name, an empty state without words shows its icon. Which tiles draw nothing at all with their fields unset is listed in TASKS ("Neutral base: tiles that draw nothing until the store publishes"). So **every tile must draw with every field unset**: `src/test/tilesWithFieldsUnset.test.tsx` renders each tile's fixtures with its `meta.json` fields taken out (the screen's data and callbacks kept) and fails on a crash or on words reading "undefined", "NaN" or "[object Object]" (rule 14).
+- **App-wide defaults are passed at the call site** (2026-10-04): `useLLGroup(["product", "tile12"], undefined, commonButtons.productPageBottomBar)`. The screen names the bundle its tile takes, from `useCommonButtons()` (§7.7), so nothing reaches a tile that its screen didn't pass. A tile instance's own published value always wins, so a PM can still give one tile its own words. **app.json's store details go the same way** (2026-10-19): the store's name, its policy and rewards pages, read from `@/config` into a module-scope constant (`{ ...STORE_NAME, ...commonButtons.headers }`), so app.json keeps taking effect and a store with nothing published still shows its name. They are never published: a published copy would stop app.json taking effect.
 - The screen then adds its literal props and callbacks. Developer edits are written into those literals by the dashboard's AST.
 - **To add:** validate every value against its `T*` type before it reaches the tile (`parseTColor`, `isTSpacing`, …), falling back to the default. The validators belong in `@tiledev/types` 0.2 (03 P1-11). Until then they live in `src/core/validators`.
 - **Keys are never reused with a new meaning.** A renamed or retyped field gets a new key, so an old bundle stays safe when it receives a new Live Layer. A key no build has shipped yet (never saved or published) can still change: no bundle reads it.
@@ -1453,7 +1450,7 @@ Design stays as the production app's, except for design choices that are decided
 | Gate | What it checks | Status |
 |---|---|---|
 | `typecheck` | `tsc --noEmit`, strict | ✓ in `verify` |
-| `check:screens` | the screen rules of §6.4: `llPath` first, literal, `<screen>.tile<N>`, unique; its own `useLLGroup`, one per tile, its defaults (if any) a module-scope constant; no tile in a `.map`, in a prop or inside a tile (bar the documented grid); no spacer Views | ✓ in `verify` |
+| `check:screens` | the screen rules of §6.4: `llPath` first, literal, `<screen>.tile<N>`, unique; its own `useLLGroup`, one per tile, with no values of the screen's own (2026-10-19): no `DEFAULTS`, and app-wide values only the Common Buttons and module-scope constants of app.json's (`@/config`); no tile in a `.map`, in a prop or inside a tile (bar the documented grid); no spacer Views | ✓ in `verify` |
 | `check:wiring` | each tile's `wiring.json` (rule 14): its shape (imports, rootLevel, classLevel, node); every `T*` prop a Live Layer field or set by its wiring or a screen (nothing a tile shows out of reach; `ClipReel01` excepted, its feed removed with Clips); and every wiring compiled by TypeScript as a dropped screen (`.wiring-check/`, kept on failure) | ✓ in `verify` |
 | `check:tiles` | the tile contract of §6.2: default export and `<Name>Props` named after the folder; imports only from the allowlist and the tile's `meta.json`, never another tile, every declared package used (by the tile or by its wiring: a drop writes the wiring into the app, so a package only the wiring needs is declared too, with the version it needs, e.g. `"@tiledev/sdk-shopify": "^0.17.0"` on the four tiles whose wiring uses a hook 0.17 added, 2026-10-19); no Live Layer reads, `fetch` or SDK client in a tile; no `any` in tiles or `@/core/providers`; no spacer Views; the record (`meta.json`: name, one-sentence description, known categories, Live Layer fields that are real, bounded props; at most 5 layouts, rule 16; each `showWhen` and `default` sound, rule 2: named fields of the tile, values they take, defaults equal to the code's, no loops, a field behind a hiding field carrying its conditions, nothing the Common Buttons fill hiding or deciding what hides, read from the code by scripts/lib/common-buttons.mjs); `fixtures.ts` and `<Tile>.test.tsx` present | ✓ in `verify` |
 | `test:checks` | the record's checks themselves (`node --test scripts/lib/*.test.mjs`; naming the files, since Node 22, `.nvmrc`'s, reads a bare folder as a file and fails, found 2026-10-18): every tile's record passes, and each refusal fires on a bad sample, a real tile's `meta.json` with one thing broken (2026-10-18) | ✓ in `verify` |

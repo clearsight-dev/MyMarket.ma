@@ -18,16 +18,9 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { openProductPage } from "@/navigation/productPage";
 import { quickAddRoutes } from "@/navigation/variantPage";
 
-// Live Layer defaults, one per tile instance (`favorites.tile<N>`).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-const GRID: ProductGrid01Props = {};
-// The grid is only a grid: its heading and count are this tile, the grid's child.
-const HEADING: ListHeader01Props = { title: "Favorites", countLabel: "{count} saved" };
-const EMPTY: EmptyState01Props = {
-  title: "There's nothing in your favorites.",
-  message: "If there's a product you like, tap the star, and it will show up in the list here!",
-  actionLabel: "Explore Products",
-};
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
 
 /**
  * The Favorites tab: every product the shopper starred, anywhere in the app, newest first, as the
@@ -52,10 +45,10 @@ export default function Favorites() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["favorites", "tile1"], HEADER, commonButtons.headers);
-  const grid = useLLGroup(["favorites", "tile2"], GRID, commonButtons.productCards);
-  const heading = useLLGroup(["favorites", "tile3"], HEADING);
-  const empty = useLLGroup(["favorites", "tile4"], EMPTY);
+  const header = useLLGroup<StoreHeader01Props>(["favorites", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.headers });
+  const grid = useLLGroup<ProductGrid01Props>(["favorites", "tile2"], undefined, commonButtons.productCards);
+  const heading = useLLGroup<ListHeader01Props>(["favorites", "tile3"]);
+  const empty = useLLGroup<EmptyState01Props>(["favorites", "tile4"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

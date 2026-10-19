@@ -15,32 +15,15 @@ import { CARD_IMAGE } from "@/core/utils/images";
 import { openProductPage } from "@/navigation/productPage";
 import { quickAddRoutes } from "@/navigation/variantPage";
 
-// Live Layer defaults, one per tile instance (`tops.tile<N>`).
-const GRID: ProductGrid01Props = { collectionHandle: "tops" };
-// The grid is only a grid: its heading and filter button are this tile, the grid's child.
-// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
-// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
-const HEADER: CollectionHeader01Props = { title: "Tops", showTitle: false };
-// Amore's shelves above the tab's products, each card the collection's photo in Shopify (2026-10-05).
-const SHELVES: CollectionsGrid01Props = {
-  title: "Tops",
-  items: [
-    { type: "collection", id: "gid://shopify/Collection/430453424443", handle: "tops", title: "All", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155" },
-    { type: "collection", id: "gid://shopify/Collection/430453686587", handle: "t-shirts", title: "T-Shirts", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/6e5126512a814504a54c7a8f628dadd1-Max.jpg?v=1671019051" },
-    { type: "collection", id: "gid://shopify/Collection/430460830011", handle: "cardigans", title: "Cardigans", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/7edd538fbd124dc4a9137484eaf1041c-Max.jpg?v=1671025248" },
-    { type: "collection", id: "gid://shopify/Collection/430460764475", handle: "sweater-pullover", title: "Sweaters", image: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/5f159b3fa31c47b1a6647d87b03bac4a-Max.jpg?v=1671024806" },
-  ],
-};
-
 /** Home tab: Tops: its shelves (each opens that collection), then its products. */
 export default function Tops() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const grid = useLLGroup(["tops", "tile1"], GRID, commonButtons.productCards);
-  const header = useLLGroup(["tops", "tile2"], HEADER);
-  const shelves = useLLGroup(["tops", "tile3"], SHELVES);
+  const grid = useLLGroup<ProductGrid01Props>(["tops", "tile1"], undefined, commonButtons.productCards);
+  const header = useLLGroup<CollectionHeader01Props>(["tops", "tile2"]);
+  const shelves = useLLGroup<CollectionsGrid01Props>(["tops", "tile3"]);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
   // filters; the shopper's products per row (every grid with the switch together); favourites; Quick Add.
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });

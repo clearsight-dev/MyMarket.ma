@@ -27,25 +27,6 @@ import { CARD_IMAGE, cardImageUrl, PRODUCT_PAGE_IMAGE } from "@/core/utils/image
 import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 import { quickAddRoutes } from "@/navigation/variantPage";
 
-const SLIDER: Partial<ProductMediaSlider01Props> = {};
-const TITLE: Partial<ProductTitle01Props> = {};
-// Amore's chosen option: an ink chip (2026-10-05).
-const VARIANTS: Partial<VariantSelector01Props> = { accentColor: "colors.text" };
-const DESCRIPTION: Partial<ProductDescription01Props> = {};
-// Amore's buttons over the photo: solid ink circles, white icons (2026-10-05).
-const CONTROLS: Partial<PdpOverlayControls01Props> = { scrimColor: "colors.text" };
-// The bottom bar and its "Success!" sheet, one tile (2026-10-03; tile6 and tile7 were the two halves,
-// and their numbers aren't reused).
-// Amore's filled button: the brand colour, white words (2026-10-05). The two-button bar (View Cart beside a
-// quantity stepper once the cart holds the size; Notify Me / Add to Waitlist beside the disabled state),
-// not production's one button (decided 2026-10-05, Head of Engineering).
-const BOTTOM_BAR: Partial<ProductPageBottomBar01Props> = {
-  layout: "twoButtons",
-  buttonColor: "colors.primary",
-  buttonTextColor: "colors.onPrimary",
-};
-const RECOMMENDATIONS: Partial<ProductRecommendations01Props> = {};
-
 const COPY = {
   errorLabel: "Couldn't load this product",
   backLabel: "Go back",
@@ -90,7 +71,9 @@ export default function Product() {
   // Read before the product: the two-button bar shows an add itself, so "Success!" doesn't open.
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const bottomBar = useLLGroup(["product", "tile12"], BOTTOM_BAR, commonButtons.productPageBottomBar);
+  // The bottom bar and its "Success!" sheet, one tile (2026-10-03; tile6 and tile7 were the two halves, and
+  // their numbers aren't reused).
+  const bottomBar = useLLGroup<Partial<ProductPageBottomBar01Props>>(["product", "tile12"], undefined, commonButtons.productPageBottomBar);
 
   const customer = useCustomer();
   // Signed out, Add to Waitlist signs in here, as production does; a sheet that can't reach the store says so.
@@ -126,12 +109,12 @@ export default function Product() {
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
 
-  const slider = useLLGroup(["product", "tile1"], SLIDER);
-  const title = useLLGroup(["product", "tile2"], TITLE);
-  const picker = useLLGroup(["product", "tile3"], VARIANTS);
-  const description = useLLGroup(["product", "tile4"], DESCRIPTION);
-  const controls = useLLGroup(["product", "tile5"], CONTROLS, commonButtons.productPageControls);
-  const recommended = useLLGroup(["product", "tile9"], RECOMMENDATIONS, commonButtons.productRecommendations);
+  const slider = useLLGroup<Partial<ProductMediaSlider01Props>>(["product", "tile1"]);
+  const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
+  const picker = useLLGroup<Partial<VariantSelector01Props>>(["product", "tile3"]);
+  const description = useLLGroup<Partial<ProductDescription01Props>>(["product", "tile4"]);
+  const controls = useLLGroup<Partial<PdpOverlayControls01Props>>(["product", "tile5"], undefined, commonButtons.productPageControls);
+  const recommended = useLLGroup<Partial<ProductRecommendations01Props>>(["product", "tile9"], undefined, commonButtons.productRecommendations);
 
   const { itemCount } = useCart();
   // Quick Add to Cart on "You May Also Like", when Common Buttons turns it on.

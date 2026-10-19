@@ -36,12 +36,10 @@
       ]
     }
   ],
-  "rootLevel": [
-    "const GRID: ProductGrid01Props = { collectionHandle: \"all\" };"
-  ],
+  "rootLevel": [],
   "classLevel": [
     "const commonButtons = useCommonButtons();",
-    "const grid = useLLGroup([\"home\", \"tile2\"], GRID, commonButtons.productCards);",
+    "const grid = useLLGroup<ProductGrid01Props>([\"home\", \"tile2\"], undefined, commonButtons.productCards);",
     "const $group = useLLGroup<CollectionHeader01Props>([\"$screen\", \"$tile\"]);",
     "const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });",
     "const { columns, setColumns } = useGridColumns(grid.columns);"

@@ -10,6 +10,12 @@
       ]
     },
     {
+      "from": "@/config",
+      "names": [
+        "APP_NAME"
+      ]
+    },
+    {
       "from": "@/core/hooks/useReplayPage",
       "names": [
         "useReplayPage"
@@ -22,10 +28,12 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const STORE_AS_HOST: ReplayComments01Props = { hostName: APP_NAME };"
+  ],
   "classLevel": [
     "const page = useReplayPage();",
-    "const $group = useLLGroup<ReplayComments01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<ReplayComments01Props>([\"$screen\", \"$tile\"], undefined, STORE_AS_HOST);"
   ],
   "node": "<ReplayComments01 llPath=\"$screen.$tile\" {...$group} {...page.comments} />"
 }

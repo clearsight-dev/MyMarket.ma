@@ -47,31 +47,10 @@ import { useLivePage } from "@/core/hooks/useLivePage";
 import { useLiveShop } from "@/core/hooks/useLiveShop";
 import { useLLGroup } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`live.tile<N>`). The tiles' own defaults are Freckled
-// Poppy's and old Amore's words (their `live.*` keys and status covers).
-const PLAYER: LivePlayer01Props = {};
-const HEADER: LiveHeader01Props = {};
-// Chat and reactions (phase 2). The host's lines read as the store talking when the show doesn't name
-// the host (old Amore's `hostName`, its store's name, as on Replay).
-const COMMENTS: LiveComments01Props = { hostName: APP_NAME };
-const COMMENT_BOX: LiveCommentBox01Props = {};
-const REACTION_BUTTON: LiveReactionButton01Props = {};
-const REACTIONS: LiveReactions01Props = {};
-const PINNED_COMMENT: LivePinnedComment01Props = {};
-// Shop and cart (phase 3): Freckled Poppy's and old Amore's words are the tiles' own defaults.
-const PRODUCT_CARD: LiveProductCard01Props = {};
-const SHOP_BUTTON: LiveShopButton01Props = {};
-const SOLD_CHIPS: LiveSoldChips01Props = {};
-const CART_CHIPS: LiveCartChips01Props = {};
-// Giveaways and polls (phase 5): old Amore's words are the tiles' own defaults.
-const GIVEAWAY_BUTTON: LiveGiveawayButton01Props = {};
-const GIVEAWAY_DRAW: LiveGiveawayDraw01Props = {};
-const POLL_BUTTON: LivePollButton01Props = {};
-// Auctions (phase 4): old Amore's words are the tiles' own defaults.
-const BID_BAR: LiveBidBar01Props = {};
-const FINAL_COUNTDOWN: LiveFinalCountdown01Props = {};
-const BIDDING_WAR: LiveBiddingWar01Props = {};
-const AUCTION_WIN: LiveAuctionWin01Props = {};
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+// The host's lines read as the store talking when the show doesn't name the host (old Amore's `hostName`).
+const STORE_AS_HOST: LiveComments01Props = { hostName: APP_NAME };
 
 /**
  * Live (Freckled Poppy's, phase 1: watching and the in-app bubble): a show on air, full screen, with
@@ -102,24 +81,24 @@ export default function Live() {
   // The Settings panel's Common Buttons: the header's cart icon, as on every header.
   const commonButtons = useCommonButtons();
 
-  const player = useLLGroup(["live", "tile1"], PLAYER);
-  const header = useLLGroup(["live", "tile2"], HEADER, commonButtons.headers);
-  const comments = useLLGroup(["live", "tile3"], COMMENTS);
-  const commentBox = useLLGroup(["live", "tile4"], COMMENT_BOX);
-  const reactionButton = useLLGroup(["live", "tile5"], REACTION_BUTTON);
-  const reactions = useLLGroup(["live", "tile6"], REACTIONS);
-  const pinnedComment = useLLGroup(["live", "tile7"], PINNED_COMMENT);
-  const productCard = useLLGroup(["live", "tile10"], PRODUCT_CARD, commonButtons.showProductCards);
-  const shopButton = useLLGroup(["live", "tile11"], SHOP_BUTTON, commonButtons.productCards);
-  const soldChips = useLLGroup(["live", "tile12"], SOLD_CHIPS);
-  const cartChips = useLLGroup(["live", "tile13"], CART_CHIPS);
-  const giveawayButton = useLLGroup(["live", "tile17"], GIVEAWAY_BUTTON);
-  const giveawayDraw = useLLGroup(["live", "tile18"], GIVEAWAY_DRAW);
-  const pollButton = useLLGroup(["live", "tile19"], POLL_BUTTON);
-  const bidBar = useLLGroup(["live", "tile23"], BID_BAR);
-  const finalCountdown = useLLGroup(["live", "tile24"], FINAL_COUNTDOWN);
-  const biddingWar = useLLGroup(["live", "tile25"], BIDDING_WAR);
-  const auctionWin = useLLGroup(["live", "tile26"], AUCTION_WIN);
+  const player = useLLGroup<LivePlayer01Props>(["live", "tile1"]);
+  const header = useLLGroup<LiveHeader01Props>(["live", "tile2"], undefined, commonButtons.headers);
+  const comments = useLLGroup<LiveComments01Props>(["live", "tile3"], undefined, STORE_AS_HOST);
+  const commentBox = useLLGroup<LiveCommentBox01Props>(["live", "tile4"]);
+  const reactionButton = useLLGroup<LiveReactionButton01Props>(["live", "tile5"]);
+  const reactions = useLLGroup<LiveReactions01Props>(["live", "tile6"]);
+  const pinnedComment = useLLGroup<LivePinnedComment01Props>(["live", "tile7"]);
+  const productCard = useLLGroup<LiveProductCard01Props>(["live", "tile10"], undefined, commonButtons.showProductCards);
+  const shopButton = useLLGroup<LiveShopButton01Props>(["live", "tile11"], undefined, commonButtons.productCards);
+  const soldChips = useLLGroup<LiveSoldChips01Props>(["live", "tile12"]);
+  const cartChips = useLLGroup<LiveCartChips01Props>(["live", "tile13"]);
+  const giveawayButton = useLLGroup<LiveGiveawayButton01Props>(["live", "tile17"]);
+  const giveawayDraw = useLLGroup<LiveGiveawayDraw01Props>(["live", "tile18"]);
+  const pollButton = useLLGroup<LivePollButton01Props>(["live", "tile19"]);
+  const bidBar = useLLGroup<LiveBidBar01Props>(["live", "tile23"]);
+  const finalCountdown = useLLGroup<LiveFinalCountdown01Props>(["live", "tile24"]);
+  const biddingWar = useLLGroup<LiveBiddingWar01Props>(["live", "tile25"]);
+  const auctionWin = useLLGroup<LiveAuctionWin01Props>(["live", "tile26"]);
 
   return (
     <View style={styles.root}>

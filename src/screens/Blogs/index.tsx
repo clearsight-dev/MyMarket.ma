@@ -15,35 +15,6 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { BLOG_IMAGE } from "@/core/utils/images";
 import { openArticlePage, openBlogPage } from "@/navigation/blogPages";
 
-// Live Layer defaults, one per tile instance (`blogs.tile<N>`).
-const HEADER: Partial<SettingsHeader01Props> = { title: "Blogs", showDivider: false };
-const LIST: Partial<BlogsList01Props> = {};
-// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
-const LOADING: EmptyState01Props = {
-  title: "",
-  message: "Loading the blogs…",
-};
-const NO_POSTS: EmptyState01Props = {
-  icon: "newspaper-outline",
-  title: "No posts yet",
-  message: "New stories will show up here.",
-  actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
-};
-const FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
-  title: "Couldn't load the blogs",
-  message: "Check your connection and try again.",
-  actionLabel: "Retry",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
-};
-
 /**
  * Every blog the store has, each with its newest articles (decided 2026-10-19): a blog section's View All
  * opens it, and so does the `blogs` link. Each blog's See All opens its page (`Blog`), a card its article.
@@ -61,11 +32,12 @@ export default function Blogs() {
   const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }));
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["blogs", "tile1"], HEADER, commonButtons.headers);
-  const list = useLLGroup(["blogs", "tile2"], LIST);
-  const loading = useLLGroup(["blogs", "tile3"], LOADING);
-  const noPosts = useLLGroup(["blogs", "tile4"], NO_POSTS);
-  const failed = useLLGroup(["blogs", "tile5"], FAILED);
+  const header = useLLGroup<Partial<SettingsHeader01Props>>(["blogs", "tile1"], undefined, commonButtons.headers);
+  const list = useLLGroup<Partial<BlogsList01Props>>(["blogs", "tile2"]);
+  // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
+  const loading = useLLGroup<EmptyState01Props>(["blogs", "tile3"]);
+  const noPosts = useLLGroup<EmptyState01Props>(["blogs", "tile4"]);
+  const failed = useLLGroup<EmptyState01Props>(["blogs", "tile5"]);
   // As many of each blog's articles as the list shows (its `articleCount`, the same sum as the tile's).
   const page = useBlogs({
     articlesPerBlog: Math.min(12, Math.max(1, Math.round(Number(list.articleCount) || 6))),

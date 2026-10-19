@@ -17,19 +17,6 @@ import { CARD_IMAGE } from "@/core/utils/images";
 import { openProductPage } from "@/navigation/productPage";
 import { quickAddRoutes } from "@/navigation/variantPage";
 
-// Live Layer defaults, one per tile instance (`collection.tile<N>`). Production's bar had no line under it;
-// Amore's has the favourites star before the cart, and its heading a Sort button beside the filter (2026-10-05).
-const HEADER: SettingsHeader01Props = { showDivider: false, showFavorites: true };
-const GRID: ProductGrid01Props = {};
-/**
- * Amore's collection cards show whole photos (2026-10-05). Under the app's Product Photos rather than
- * in `GRID`, so a fit set there for every card reaches this page too (2026-10-08): a screen's own
- * default would outrank it.
- */
-const WHOLE_PHOTOS: ProductGrid01Props = { imageFit: "contain" };
-// The collection's title is in the bar above, so the heading over the grid shows only its buttons.
-const HEADING: CollectionHeader01Props = { showTitle: false };
-
 type CollectionRoute = RouteProp<{ Collection: { handle?: string } }, "Collection">;
 
 /**
@@ -48,9 +35,9 @@ export default function Collection() {
   const { handle } = useRoute<CollectionRoute>().params ?? {};
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["collection", "tile1"], HEADER, commonButtons.headers);
-  const grid = useLLGroup(["collection", "tile2"], GRID, { ...WHOLE_PHOTOS, ...commonButtons.productCards });
-  const heading = useLLGroup(["collection", "tile3"], HEADING);
+  const header = useLLGroup<SettingsHeader01Props>(["collection", "tile1"], undefined, commonButtons.headers);
+  const grid = useLLGroup<ProductGrid01Props>(["collection", "tile2"], undefined, commonButtons.productCards);
+  const heading = useLLGroup<CollectionHeader01Props>(["collection", "tile3"]);
   const products = useCollectionPage({
     handle,
     imageTransform: CARD_IMAGE,

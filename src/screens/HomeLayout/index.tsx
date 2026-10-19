@@ -17,12 +17,10 @@ import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useStoreHeader } from "@/core/hooks/useStoreHeader";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`homeLayout.tile<N>`).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-// Amore's announcement (amore-ui-kit `BRAND.announcement`).
-const ANNOUNCEMENT: AnnouncementBar01Props = { message: "WELCOME TO OUR STORE" };
-const LIVE_BANNER: LiveBanner01Props = {};
-const REWARDS: RewardsBubble01Props = { url: BRAND.rewardsUrl };
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
+const REWARDS_PAGE: RewardsBubble01Props = { url: BRAND.rewardsUrl };
 
 /**
  * Wraps the Home top tabs (the bottom tab's `layout`): the header and announcement stay pinned
@@ -38,10 +36,10 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["homeLayout", "tile1"], HEADER, commonButtons.headers);
-  const announcement = useLLGroup(["homeLayout", "tile2"], ANNOUNCEMENT);
-  const liveBanner = useLLGroup(["homeLayout", "tile3"], LIVE_BANNER);
-  const rewards = useLLGroup(["homeLayout", "tile4"], REWARDS);
+  const header = useLLGroup<StoreHeader01Props>(["homeLayout", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.headers });
+  const announcement = useLLGroup<AnnouncementBar01Props>(["homeLayout", "tile2"]);
+  const liveBanner = useLLGroup<LiveBanner01Props>(["homeLayout", "tile3"]);
+  const rewards = useLLGroup<RewardsBubble01Props>(["homeLayout", "tile4"], undefined, REWARDS_PAGE);
 
   const bannerVisible = Boolean(live) && dismissedStream !== live?.streamingId;
   const openLive = () => live && nav.navigate("Live", { streamId: live.streamingId });

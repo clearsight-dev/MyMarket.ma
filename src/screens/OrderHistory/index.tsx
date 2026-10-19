@@ -12,23 +12,6 @@ import {
 } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`orderHistory.tile<N>`), in production's words.
-const HEADER: SettingsHeader01Props = { title: "Order History", showCart: false };
-// Amore's signed-out icon: a sign-in arrow (2026-10-05).
-const SIGNED_OUT: EmptyState01Props = {
-  icon: "log-in-outline",
-  title: "Sign in to view your orders",
-  message: "Your order history will appear here once you sign in.",
-  actionLabel: "Sign In",
-};
-const NO_ORDERS: EmptyState01Props = {
-  icon: "cube-outline",
-  title: "No orders yet",
-  message: "When you place an order, it will show up here.",
-  actionLabel: "Start Shopping",
-};
-const LIST: Partial<OrderList01Props> = {};
-
 /**
  * Account's Order History row: the signed-in customer's orders, newest first. The list is the
  * scroller; the sign-in prompt and the empty state take its place when there's nothing to list.
@@ -45,10 +28,10 @@ export default function OrderHistory() {
   const orders = useOrders();
   useFocusEffect(orders.viewed);
   const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
-  const header = useLLGroup(["orderHistory", "tile1"], HEADER);
-  const signedOut = useLLGroup(["orderHistory", "tile2"], SIGNED_OUT);
-  const noOrders = useLLGroup(["orderHistory", "tile3"], NO_ORDERS);
-  const list = useLLGroup(["orderHistory", "tile4"], LIST);
+  const header = useLLGroup<SettingsHeader01Props>(["orderHistory", "tile1"]);
+  const signedOut = useLLGroup<EmptyState01Props>(["orderHistory", "tile2"]);
+  const noOrders = useLLGroup<EmptyState01Props>(["orderHistory", "tile3"]);
+  const list = useLLGroup<Partial<OrderList01Props>>(["orderHistory", "tile4"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

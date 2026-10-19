@@ -48,11 +48,19 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
 }));
 const mockTrack = jest.fn();
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "search.tile7": {"title": "Shop by category", "items": [{"type": "collection", "id": "gid://shopify/Collection/1", "handle": "tops", "title": "Tops", "image": "https://cdn.example.com/collections/tops.jpg"}, {"type": "collection", "id": "gid://shopify/Collection/2", "handle": "sale", "title": "Sale", "image": null}]},
+  "search.tile8": {"title": "Recommended for you", "collectionHandle": "best-sellers", "cardWidthFraction": 0.46},
+  "search.tile2": {"icon": "search-outline", "title": "Looking for something? Start searching!", "titleStyle": "display", "circleSize": 160, "iconSize": 72},
+  "search.tile5": {"icon": "close-circle-outline", "title": "We couldn’t find any results for \"{query}\"", "message": "But don’t worry! Check out our products to discover something new!", "titleStyle": "display", "circleSize": 160, "iconSize": 72, "fill": false},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useAnalytics: () => ({ track: mockTrack }),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 beforeEach(() => {
@@ -62,10 +70,10 @@ beforeEach(() => {
 });
 
 describe("Search, on sdk-shopify's useSearchPage", () => {
-  test("before anything is typed: Amore's start page, its row read from the tile's collection", async () => {
+  test("before anything is typed: the store's start page, its row read from the tile's collection", async () => {
     await renderTile(<Search />);
     expect(screen.getByText("Shop by category")).toBeOnTheScreen();
-    expect(mockOptions.recommendedCollection).toBe("most-popular");
+    expect(mockOptions.recommendedCollection).toBe("best-sellers");
     expect(mockOptions.query).toBeUndefined();
   });
 

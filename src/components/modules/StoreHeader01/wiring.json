@@ -10,6 +10,12 @@
       ]
     },
     {
+      "from": "@/config",
+      "names": [
+        "APP_NAME"
+      ]
+    },
+    {
       "from": "@/core/hooks/useCommonButtons",
       "names": [
         "useCommonButtons"
@@ -28,11 +34,13 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const STORE_NAME: StoreHeader01Props = { title: APP_NAME };"
+  ],
   "classLevel": [
     "const storeHeader = useStoreHeader();",
     "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);"
+    "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, { ...STORE_NAME, ...commonButtons.headers });"
   ],
   "node": "<StoreHeader01 llPath=\"$screen.$tile\" {...$group} {...storeHeader} />"
 }

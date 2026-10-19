@@ -17,24 +17,6 @@ import {
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`storeCredit.tile<N>`), in production's words.
-const HEADER: SettingsHeader01Props = { title: "Store Credit" };
-// Amore's signed-out store credit: the icon in its circle, a title and a line, a rounded button (2026-10-05).
-const SIGNED_OUT: EmptyState01Props = {
-  icon: "wallet-outline",
-  title: "Sign in to see your credit",
-  message: "Your store credit and the transactions behind it will appear here once you sign in.",
-  actionLabel: "Sign In",
-};
-const BALANCE: Partial<StoreCreditBalance01Props> = {};
-// Old Amore's "Activity" over the ledger, lined up with the lines' 16-point sides (2026-10-05).
-const ACTIVITY_HEADING: ListHeader01Props = {
-  title: "Activity",
-  showCount: false,
-  spacing: { paddingTop: 0, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 },
-};
-const ACTIVITY: Partial<StoreCreditLedger01Props> = {};
-
 /**
  * The shopper's store credit, from Account's Store Credit row or the `store-credit` link: the balance
  * pinned on top, and the activity behind it under its heading, grouped by month (old Amore's page,
@@ -56,11 +38,11 @@ export default function StoreCredit() {
   const { itemCount } = useCart();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["storeCredit", "tile1"], HEADER, commonButtons.headers);
-  const signedOut = useLLGroup(["storeCredit", "tile2"], SIGNED_OUT);
-  const balance = useLLGroup(["storeCredit", "tile3"], BALANCE);
-  const activityHeading = useLLGroup(["storeCredit", "tile4"], ACTIVITY_HEADING);
-  const activity = useLLGroup(["storeCredit", "tile5"], ACTIVITY);
+  const header = useLLGroup<SettingsHeader01Props>(["storeCredit", "tile1"], undefined, commonButtons.headers);
+  const signedOut = useLLGroup<EmptyState01Props>(["storeCredit", "tile2"]);
+  const balance = useLLGroup<Partial<StoreCreditBalance01Props>>(["storeCredit", "tile3"]);
+  const activityHeading = useLLGroup<ListHeader01Props>(["storeCredit", "tile4"]);
+  const activity = useLLGroup<Partial<StoreCreditLedger01Props>>(["storeCredit", "tile5"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

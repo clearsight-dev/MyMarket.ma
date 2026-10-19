@@ -15,15 +15,6 @@ import { useNotificationHistoryPage } from "@/core/hooks/notifications";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { openPushLink, pushLinkDestination } from "@/navigation/pushLinks";
 
-// Live Layer defaults, one per tile instance (`notificationHistory.tile<N>`), in production's words.
-const HEADER: SettingsHeader01Props = { title: "Notifications", showCart: false, showDivider: false };
-const EMPTY: EmptyState01Props = {
-  icon: "notifications-outline",
-  title: "No notifications yet",
-  message: "Offers, live sale reminders and product drops will show up here.",
-};
-const LIST: Partial<NotificationList01Props> = {};
-
 /**
  * What the store has sent, newest first: the store header's bell opens it. The list is the scroller;
  * the empty state shows when nothing has been sent.
@@ -40,9 +31,9 @@ export default function NotificationHistory() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const history = useNotificationHistoryPage({ historyUrl: NOTIFICATION_HISTORY_URL, storage: AsyncStorage });
   useFocusEffect(history.viewed);
-  const header = useLLGroup(["notificationHistory", "tile1"], HEADER);
-  const empty = useLLGroup(["notificationHistory", "tile2"], EMPTY);
-  const list = useLLGroup(["notificationHistory", "tile3"], LIST);
+  const header = useLLGroup<SettingsHeader01Props>(["notificationHistory", "tile1"]);
+  const empty = useLLGroup<EmptyState01Props>(["notificationHistory", "tile2"]);
+  const list = useLLGroup<Partial<NotificationList01Props>>(["notificationHistory", "tile3"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
