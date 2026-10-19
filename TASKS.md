@@ -377,6 +377,15 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
   3. **Cart, the order note:** type in the note, and with the keyboard up tap a line's bin: "Product removed from the Cart" shows above the keyboard.
   4. **A keyboard in a page that closes:** signed out on Live, bid, sign in with Shopify (type the code), finish: the sign-in toast is at its usual place, not a keyboard's height up (the Live screen's bottom group once stayed up after this page's keyboard, "Live chat today").
   5. **Known limit, not a failure:** while bidding is open on Live, and on the product page, the toast is drawn over the bid bar and the bottom bar ("Tile and contract follow-ups").
+- [ ] **Live: the comment box over Android's emoji panel, and 20 above every keyboard** (ENG-575, built 2026-10-19, "Live chat today", The keyboard; over the air, no new build; old Amore's version was never checked on a phone either). Needs a show on air. On a Pixel with Gboard (gesture navigation, then again with 3-button navigation) and on an iPhone:
+  1. **Letters:** tap the comment box: the chips, the chat and the bar rise and the box sits 20 above the keyboard's top (a clear finger's width, not touching).
+  2. **Emoji panel (Android):** switch Gboard to emoji: the group rises with the taller panel and the box stays 20 above it; then GIF and the clipboard; back to letters: it comes back down. Send works from the emoji panel.
+  3. **Back gesture (Android):** with the keyboard up, swipe back (and, on 3-button, press ◁) once: the keyboard goes and the group returns exactly to where it rests, not a status bar's height up. Tap the box again: it rises again.
+  4. **Tap the video:** the keyboard goes and the group comes down.
+  5. **Signed out, bid:** on an auction show, tap to bid while signed out: the sign-in sheet's keyboard doesn't raise the group, and after closing it nothing is left raised.
+  6. **"Commenting As:"** (signed out, first Send): the sheet sits above its keyboard and above the emoji panel; after Save or ✕ the group is at rest or above the comment box's keyboard, never stuck in between.
+  7. **After Live (Android):** open the Cart from Live's header and type an order note: it rises above the keyboard; leave Live altogether (back, the bubble), open the Cart, type a note: same. The tab bar still clears the navigation bar on every tab, in both navigation modes.
+  8. **iPhone:** the same gap of 20 with the letters and the emoji keyboard; nothing else changed.
 - [ ] **Clips:** swiping and snapping onto whole clips, HLS playback, a cut's start seek and loop point, real sound, the light status bar only on the Clips tab (B24), the tap area against the side buttons ("Clips today").
 - [ ] **VoiceOver and TalkBack:** every button inside the sheets reachable on its own; network errors read out on iOS (docs/audit/tile-test-findings.md §6).
 - [ ] **Waitlist join event** (`backInStockSubscription`) with a signed-in customer: needs your go-ahead for a test account in the client's store.

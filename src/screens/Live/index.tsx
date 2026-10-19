@@ -1,4 +1,4 @@
-import { Keyboard, KeyboardAvoidingView, Pressable, StatusBar, StyleSheet, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   LiveAuctionWin01,
@@ -41,6 +41,7 @@ import {
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
+import { useKeyboardHeight } from "@/core/hooks/useKeyboardHeight";
 import { useLiveAuction } from "@/core/hooks/useLiveAuction";
 import { useLiveGiveawaysAndPolls } from "@/core/hooks/useLiveGiveawaysAndPolls";
 import { useLivePage } from "@/core/hooks/useLivePage";
@@ -72,6 +73,11 @@ const BID_BAR: LiveBidBar01Props = {};
 const FINAL_COUNTDOWN: LiveFinalCountdown01Props = {};
 const BIDDING_WAR: LiveBiddingWar01Props = {};
 const AUCTION_WIN: LiveAuctionWin01Props = {};
+
+// Under the bottom group: this much over the safe area at rest, and this much over the keyboard while
+// the comment box has it (old Amore's 20, 2026-09-09: at 8 the box looked to rest on the keys).
+const GAP_AT_REST = 8;
+const GAP_OVER_KEYBOARD = 20;
 
 /**
  * Live (Freckled Poppy's, phase 1: watching and the in-app bubble): a show on air, full screen, with
@@ -121,6 +127,19 @@ export default function Live() {
   const biddingWar = useLLGroup(["live", "tile25"], BIDDING_WAR);
   const auctionWin = useLLGroup(["live", "tile26"], AUCTION_WIN);
 
+  // The bottom group rises with the comment box's keyboard (only that one: another page's or sheet's
+  // keyboard left it stuck up), to GAP_OVER_KEYBOARD above it.
+  // - iOS: KeyboardAvoidingView pads it by what the keyboard covers plus `keyboardVerticalOffset`. The
+  //   group already keeps the safe area and GAP_AT_REST clear, so the offset adds the rest of the gap
+  //   and takes the safe area back.
+  // - Android (ENG-575, 2026-10-19): React Native's keyboard events never tell of the emoji panel's
+  //   taller height, so the group pads by Reanimated's keyboard height instead (`useKeyboardHeight`), and
+  //   KeyboardAvoidingView stays off (both would lift it twice). Once the keyboard has gone it is back at
+  //   rest, even with the box still focused (Android's back gesture leaves it so).
+  const keyboardHeight = useKeyboardHeight();
+  const liftedOnAndroid = Platform.OS === "android" && page.chat.typing && keyboardHeight > 0;
+  const bottomGroupPadding = liftedOnAndroid ? keyboardHeight + GAP_OVER_KEYBOARD : insets.bottom + GAP_AT_REST;
+
   return (
     <View style={styles.root}>
       {page.lightStatusBar && <StatusBar barStyle="light-content" />}
@@ -142,16 +161,16 @@ export default function Live() {
           <LivePollButton01 llPath="live.tile19" {...pollButton} {...giveawaysAndPolls.pollButton} />
           <LiveGiveawayButton01 llPath="live.tile17" {...giveawayButton} {...giveawaysAndPolls.giveawayButton} />
         </View>
-        {/* The bottom group rises with the comment box's keyboard (only that one: another page's or sheet's
-            keyboard left it stuck up), by what it covers less the safe area already kept clear. */}
+        {/* The bottom group, lifted over the comment box's keyboard (above). */}
         <KeyboardAvoidingView
-          enabled={page.chat.typing}
+          testID="keyboard-room"
+          enabled={Platform.OS === "ios" && page.chat.typing}
           behavior="padding"
-          keyboardVerticalOffset={-insets.bottom}
+          keyboardVerticalOffset={GAP_OVER_KEYBOARD - GAP_AT_REST - insets.bottom}
           pointerEvents="box-none"
           style={styles.bottom}
         >
-          <View pointerEvents="box-none" style={[styles.bottomGroup, { paddingBottom: insets.bottom + 8 }]}>
+          <View testID="bottom-group" pointerEvents="box-none" style={[styles.bottomGroup, { paddingBottom: bottomGroupPadding }]}>
             <LiveSoldChips01 llPath="live.tile12" {...soldChips} {...shop.soldChips} />
             <LiveCartChips01 llPath="live.tile13" {...cartChips} {...shop.cartChips} />
             <LivePinnedComment01 llPath="live.tile7" {...pinnedComment} {...page.chat.pinnedComment} />
