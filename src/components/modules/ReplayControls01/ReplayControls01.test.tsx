@@ -75,6 +75,16 @@ describe("ReplayControls01", () => {
     expect(screen.getByTestId("icon:play")).toBeOnTheScreen();
   });
 
+  test("each control has a test id, the same whichever word the middle button says", async () => {
+    const { rerender } = await renderTile(<ReplayControls01 {...fixtures.playing} />);
+    expect(screen.getByTestId("replay-skip-back-button")).toHaveProp("accessibilityLabel", "Back 10 seconds");
+    expect(screen.getByTestId("replay-play-pause-button")).toHaveProp("accessibilityLabel", "Pause");
+    expect(screen.getByTestId("replay-skip-forward-button")).toHaveProp("accessibilityLabel", "Forward 10 seconds");
+    expect(screen.getByTestId("replay-seek-bar")).toBe(bar());
+    await rerender(<ReplayControls01 {...fixtures.paused} />);
+    expect(screen.getByTestId("replay-play-pause-button")).toHaveProp("accessibilityLabel", "Play");
+  });
+
   test("an hour-long show counts in hours", async () => {
     await renderTile(<ReplayControls01 {...fixtures.longShow} />);
     expect(screen.getByText("1:12:23")).toBeOnTheScreen();

@@ -58,6 +58,10 @@ describe("ReplayPlayer01", () => {
     expect(video).toHaveProp("nativeControls", false);
     expect(video).toHaveProp("allowsPictureInPicture", false);
     expect(spinners()).toHaveLength(0);
+    // The app's own video area, by a test id that reads the same on iOS and Android, with the tap inside.
+    const videoArea = screen.getByTestId("replay-video");
+    expect(videoArea).toContainElement(video);
+    expect(videoArea).toContainElement(screen.getByRole("button", { name: "Show or hide playback controls" }));
   });
 
   test("keeps the poster over the video, with a spinner, until the video has its first picture", async () => {

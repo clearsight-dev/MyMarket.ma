@@ -405,7 +405,9 @@ function VideoSlide({
   }, [player, isActive, paused]);
 
   return (
-    <View style={{ width, height, backgroundColor: background }}>
+    // The test id names the app's own video area, the same on iOS and Android (each phone's player view
+    // reads differently to a screen reader and to tests).
+    <View testID="product-video" style={{ width, height, backgroundColor: background }}>
       <VideoView
         ref={isActive ? viewRef : undefined}
         player={player}

@@ -153,6 +153,8 @@ describe("ProductMediaSlider01, videos", () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.videoOpeningOnVideo} />);
     expect(player().source).toBe(media.stylingVideo.videoUrl);
     expect(player()).toMatchObject({ playing: true, muted: true, loop: true });
+    // The app's own video area, by a test id that reads the same on iOS and Android.
+    expect(screen.getByTestId("product-video")).toContainElement(video());
     expect(screen.getByText("Featured live")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Unmute" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Pause" })).toBeOnTheScreen();

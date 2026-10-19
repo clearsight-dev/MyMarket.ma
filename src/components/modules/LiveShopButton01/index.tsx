@@ -95,7 +95,7 @@ export interface LiveShopButton01Props {
   lotLabel?: TText;
   /** For screen readers: the lot, read after the title and price. `{lotNumber}` becomes the number. */
   lotAccessibilityLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: the star on a product that isn't a favourite yet. */
   addFavoriteLabel?: TText;
@@ -904,10 +904,14 @@ export default function LiveShopButton01({
         statusBarTranslucent
       >
         <View style={styles.sheetRoot}>
-          {/* The backdrop is beside the sheet, never around it, so each button in the sheet stays reachable. */}
+          {/* The backdrop is beside the sheet, never around it, so each button in the sheet stays reachable.
+              A tap on it closes the sheet, but it is no button to a screen reader: Android's TalkBack heard it
+              as a second "Close" (iOS's VoiceOver skips it, the sheet being modal), and the sheet's own Close
+              is the one way out it needs. */}
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={close}
+            testID="shop-sheet-backdrop"
+            accessible={false}
+            importantForAccessibility="no"
             onPress={() => setSheetOpen(false)}
             style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
           />

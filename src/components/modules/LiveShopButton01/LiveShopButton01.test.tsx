@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME, withAlpha } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
+import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
 import { fixtures, links, products } from "./fixtures";
 import LiveShopButton01 from "./index";
 
@@ -162,8 +162,18 @@ describe("LiveShopButton01", () => {
     await user.press(screen.getByRole("button", { name: "Close" }));
     expect(sheetModal()).toBeUndefined();
     user = await openSheet();
-    await user.press(backdrop("Close"));
+    await user.press(screen.getByTestId("shop-sheet-backdrop", { includeHiddenElements: true }));
     expect(sheetModal()).toBeUndefined();
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = screen.getByTestId("shop-sheet-backdrop", { includeHiddenElements: true });
+    expect(backdrop).toHaveProp("accessible", false);
+    expect(backdrop).toHaveProp("importantForAccessibility", "no");
+    expect(backdrop.props.accessibilityLabel).toBeUndefined();
   });
 
   test("no control sits inside another", async () => {

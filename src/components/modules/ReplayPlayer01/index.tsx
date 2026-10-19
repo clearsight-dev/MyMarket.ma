@@ -260,8 +260,9 @@ export default function ReplayPlayer01({
             <NeighbourPoster show={nextShow} background={background} translateY={Animated.add(slide, pageHeight)} />
           ) : null}
 
-          {/* The drag moves the picture only: the header and controls are other tiles, drawn at rest above it. */}
-          <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: slide }] }]}>
+          {/* The drag moves the picture only: the header and controls are other tiles, drawn at rest above it.
+              The test id names the app's own video area on both phones (their player views read differently). */}
+          <Animated.View testID="replay-video" style={[StyleSheet.absoluteFill, { transform: [{ translateY: slide }] }]}>
             {player ? (
               <VideoView
                 player={player}
