@@ -56,7 +56,8 @@
       [
         "@tiledev/tile-updater",
         {
-          "channel": "production"
+          "channel": "production",
+          "fingerprint": "check"
         }
       ],
       [

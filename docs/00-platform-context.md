@@ -362,6 +362,13 @@ An app's own values live in its published Live Layer, not its screens (docs/ARCH
 - **Before choosing the next number, read `tile build list`** (each build's version), not only `app.json`. TestFlight refuses a build number it already has for that version.
 - Found 2026-10-13: 13.0.3 (205) went to TestFlight on 2026-10-11 with its numbers set for those builds only, `app.json` still said 13.0.2 (204), and 205 was nearly picked again. The next build is 13.0.4 (206).
 
+### A build checks its OTA fingerprint (2026-10-19, ENG-928)
+
+- **`"fingerprint": "check"` on `@tiledev/tile-updater` in app.json** (decided 2026-10-19, Head of Engineering, for every store cut from the base): prebuild works the fingerprint out again with `@tiledev/tile-push-cli` and **fails the build** when it no longer matches `fingerprint.json`, then puts the stored file back. Without it the plugin copied `fingerprint.json` into the build unchecked, so a native module added or upgraded without a new `tile ota fingerprint create` shipped a binary whose stored hash lied, and an update needing the new native code could reach it.
+- **What it catches and what it doesn't:** native modules (added, removed, upgraded) and React Native's version. Not app.json or `plugins/` changes: the fingerprint leaves the whole Expo config out (see "A change made only in `app.json` or `plugins/`" above).
+- **The build machine needs `TILE_PUSH_APP_ID`.** The check runs the CLI, which loads `tile-push.config.ts`, and that throws without `TILE_PUSH_APP_ID`. Locally it comes from `.env`; a cloud build never uploads `.env` (gitignored), so the app's build environment must carry it for every profile: the Tile app id in `tile.json` (not a secret). The CLI is a devDependency, so the build must install devDependencies too.
+- **When it fails:** run `tile ota fingerprint create`, commit `fingerprint.json`, build again. Checked 2026-10-19: the committed `fingerprint.json` (iOS `36cb926a…`, Android `ab09f8f8…`) matches the base.
+
 ### Testing an unpublished SDK in the preview
 
 The preview is an Expo Snack player. It gets npm packages from Snack's CDN by the version in `package.json`, never from local `node_modules`. So the usual local-package tricks do nothing:
