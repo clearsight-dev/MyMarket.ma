@@ -139,7 +139,7 @@ export interface LiveGiveawayButton01Props {
   textColor?: TColor;
   /** The "Entering As:" field's placeholder. Default: "colors.muted". */
   placeholderColor?: TColor;
-  /** The message when an entry didn't go through. Default: "colors.destructive". */
+  /** The messages under the sheet: an entry that didn't go through, a name not saved, a name kept for the show's team. Default: "colors.destructive". */
   errorColor?: TColor;
   /** The gifts beside the title, the Enter button and the "entered" message. */
   accentColor?: TColor;
@@ -634,7 +634,7 @@ export default function LiveGiveawayButton01({
                           allowFontScaling={fontScaling}
                           accessibilityRole="alert"
                           accessibilityLiveRegion="polite"
-                          style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                          style={[{ color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
                         >
                           {notAllowedWords}
                         </Text>
@@ -646,7 +646,7 @@ export default function LiveGiveawayButton01({
                       allowFontScaling={fontScaling}
                       accessibilityRole="alert"
                       accessibilityLiveRegion="polite"
-                      style={[styles.failed, { color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                      style={[styles.failed, { color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
                     >
                       {notSavedWords}
                     </Text>

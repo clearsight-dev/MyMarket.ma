@@ -10,7 +10,7 @@ import { useAnalytics } from "@tiledev/sdk-analytics-apptile";
  * makes, whichever screen asked, so listening there covers paths that don't exist yet.
  *
  * - Cart and wishlist: sdk-analytics-core's `cartAndWishlistEvents` (SDK move 7): `updateCart` +
- *   `addToCart` for the line that grew, `removeFromCart` for the line that went, and on every write
+ *   `addToCart` for the line that grew, `removeFromCart` for the line that went or shrank (a stepper's −, sdk-analytics-core 0.3.3), and on every write
  *   `updateCartQuantity` (OneSignal's Abandoned Cart tag) and `customUpdateCart` (the platform's
  *   abandoned-cart automations); `addToWishlist` / `removeFromWishlist` with the product. Each event
  *   says what changed (sdk-shopify 0.10), so nothing waits for the cart or diffs it.
