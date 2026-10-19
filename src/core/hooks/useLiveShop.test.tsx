@@ -23,6 +23,8 @@ type AddLine = (input: Record<string, unknown>) => Promise<{ ok: boolean }>;
 const mockAddLine = jest.fn<AddLine>();
 const mockToggleFavorite = jest.fn();
 let mockCustomerEmail: string | null = null;
+/** The shop's own currency, which a link lot's price is in (the SDK gives a link none). */
+let mockShopCurrency: string | null = "USD";
 // The cart's add, inside the SDK too: its `useQuickAdd` (0.15) reads the provider's module, not the root.
 jest.mock("../../../node_modules/@tiledev/sdk-shopify/dist/react/ShopifyProvider", () => ({
   ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-shopify/dist/react/ShopifyProvider"),
@@ -33,7 +35,10 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useCart: () => ({ addLine: mockAddLine }),
   useCustomer: () => ({ customer: mockCustomerEmail ? { email: mockCustomerEmail } : null }),
   useWishlist: () => ({ ids: ["gid://shopify/Product/2"], has: (id: string) => id === "gid://shopify/Product/2", toggle: mockToggleFavorite }),
+  getCurrencyCode: () => mockShopCurrency,
 }));
+/** The Live screen's way to open a link the host added: inside the app, the show in the bubble (`useLivePage`'s `openLink`). */
+const mockOpenLink = jest.fn();
 const mockTrack = jest.fn();
 jest.mock("@/core/providers", () => ({ useAnalytics: () => ({ track: mockTrack }) }));
 const mockAnnounce = jest.fn();
@@ -85,7 +90,7 @@ const SHOW = {
 /** The hook on a session in this show's room, with the tee featured, unless told otherwise. */
 async function renderShop(values: Parameters<typeof setTestLiveSession>[0] = {}) {
   setTestLiveSession({ status: "playing", stream: SHOW, products: LOTS, activeProduct: LOTS[1], sold: [], cartAnnouncements: [], ...values });
-  const rendered = await renderHook(() => useLiveShop());
+  const rendered = await renderHook(() => useLiveShop({ openLink: mockOpenLink }));
   return () => rendered.result.current;
 }
 
@@ -101,6 +106,7 @@ const TEE_PAGE = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockCustomerEmail = null;
+  mockShopCurrency = "USD";
   mockAddLine.mockResolvedValue({ ok: true });
 });
 
@@ -256,5 +262,74 @@ describe("the Live screen's shop", () => {
     const shop = await renderShop({ stream: { ...SHOW, status: "ended" }, status: "ended" });
     shop().productCard.onOpenProduct();
     expect(mockNav.navigate).toHaveBeenCalledWith("VariantSelector", { handle: "everyday-crew-tee" });
+  });
+});
+
+/** A link the host added (`product_type: "url"`), as the SDK hands it over: a title, a price, a photo and the address, no product. */
+const linkLot = (id: string, title: string, url: string, sellId: string | null = null): LiveProduct<Product> =>
+  ({ id, storeProductId: id, title, price: "45.0", currencyCode: null, imageUrl: `https://cdn.example.com/${id}.jpg`, variants: [], url, externalUrl: url, sellId }) as unknown as LiveProduct<Product>;
+const HOOPS = linkLot("88", "Gold Hoops", "https://go.example-affiliate.com/r?id=12", "107");
+/** One the app can't open: not https (none seen so far; every link on one store's last 80 shows was https). */
+const PLAIN_HTTP = linkLot("89", "Old Page", "http://example.com/old");
+
+// 2026-10-19: link lots were dropped (the card drew nothing, the sheet left them out, an auction waited
+// "for the next lot"). They are shown now, and opened inside the app.
+describe("links the host added (link lots)", () => {
+  test("featured: the card shows the link with its price in the shop's currency, opens it in the app, and shares its address", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    const shop = await renderShop({ products: [LOTS[0], HOOPS, LOTS[1]], activeProduct: HOOPS });
+    expect(shop().productCard).toMatchObject({
+      visible: true,
+      betweenLots: false,
+      canShare: true,
+      favorite: false,
+      product: { id: "88", title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/88.jpg", lotNumber: "107", startingBid: null, isLink: true, canOpen: true },
+    });
+    shop().productCard.onOpenProduct();
+    expect(mockOpenLink).toHaveBeenCalledWith("https://go.example-affiliate.com/r?id=12", "Gold Hoops");
+    expect(mockNav.navigate).not.toHaveBeenCalled();
+    shop().productCard.onToggleFavorite();
+    expect(mockToggleFavorite).not.toHaveBeenCalled();
+    await act(async () => shop().productCard.onShare());
+    const url = "https://go.example-affiliate.com/r?id=12";
+    expect(share).toHaveBeenCalledWith(Platform.OS === "ios" ? { url } : { message: url });
+    share.mockRestore();
+  });
+
+  test("the SDK gives a link no currency: the price is in the shop's own", async () => {
+    mockShopCurrency = "EUR";
+    const shop = await renderShop({ products: [HOOPS], activeProduct: HOOPS });
+    expect(shop().productCard.product?.price).toBe("€45.00");
+  });
+
+  test("the Shop sheet lists links among the products in the host's order, the featured one first, with their lot numbers; a pick opens the link", async () => {
+    const shop = await renderShop({ products: [LOTS[0], HOOPS, LOTS[1], LOTS[2]] });
+    const items = shop().shopButton.products;
+    expect(items.map((item) => item.id)).toEqual([tee.id, cardigan.id, "88", scarf.id]);
+    expect(items[2]).toEqual({ kind: "link", id: "88", title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/88.jpg", url: "https://go.example-affiliate.com/r?id=12" });
+    expect(shop().shopButton.lotNumbers).toMatchObject({ "88": "107" });
+    shop().shopButton.onOpenLink({ kind: "link", id: "88", title: "Gold Hoops", price: "$45.00", url: "https://go.example-affiliate.com/r?id=12" });
+    expect(mockOpenLink).toHaveBeenCalledWith("https://go.example-affiliate.com/r?id=12", "Gold Hoops");
+  });
+
+  test("a show of links only lists them, so the sheet doesn't say the host added nothing", async () => {
+    const shop = await renderShop({ products: [HOOPS, PLAIN_HTTP], activeProduct: HOOPS });
+    expect(shop().shopButton.products.map((item) => item.id)).toEqual(["88", "89"]);
+  });
+
+  test("an auction show featuring a link: the link's card, not 'Waiting for the next lot', with no lot badge and no share", async () => {
+    const shop = await renderShop({ stream: { ...SHOW, isAuction: true }, products: [LOTS[0], HOOPS], activeProduct: HOOPS });
+    expect(shop().productCard).toMatchObject({ betweenLots: false, canShare: false, product: { title: "Gold Hoops", isLink: true, lotNumber: null } });
+    shop().productCard.onOpenProduct();
+    expect(mockOpenLink).toHaveBeenCalledWith("https://go.example-affiliate.com/r?id=12", "Gold Hoops");
+  });
+
+  test("a link that isn't https is shown but opens nothing, and has no share", async () => {
+    const shop = await renderShop({ products: [PLAIN_HTTP], activeProduct: PLAIN_HTTP });
+    expect(shop().productCard).toMatchObject({ canShare: false, product: { isLink: true, canOpen: false } });
+    shop().productCard.onOpenProduct();
+    expect(shop().shopButton.products[0]).toMatchObject({ kind: "link", url: null });
+    shop().shopButton.onOpenLink({ kind: "link", id: "89", title: "Old Page", price: "$45.00", url: null });
+    expect(mockOpenLink).not.toHaveBeenCalled();
   });
 });

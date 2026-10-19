@@ -1,6 +1,6 @@
 {
   "name": "LiveProductCard01",
-  "description": "The featured product on a live show in one row, opened by a tap: photo with Buy, title, price, star, lot number, share; on an auction, its bid, state, leader.",
+  "description": "The featured lot on a live show in one row, opened by a tap: photo with Buy or Open, title, price, star, lot number, share; on an auction, bid, state, leader.",
   "categories": [
     "lively"
   ],
@@ -14,6 +14,12 @@
         {
           "prop": "buyLabel",
           "label": "Buy Bar",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
+          "prop": "openLabel",
+          "label": "Open Bar (a link the host featured)",
           "type": "text",
           "maxLength": 12
         },

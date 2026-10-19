@@ -4,6 +4,7 @@ import { formatMoney, useCustomer, useSignIn, type Product } from "@tiledev/sdk-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LiveAuctionLot, LiveAuctionRound, LiveAuctionWinner, LiveBidRefusal, LiveBidStep } from "@/components/modules";
 import { APP_NAME } from "@/config";
+import { showLinkOf, type ShowLink } from "@/core/utils/linkLots";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
 
@@ -66,7 +67,9 @@ const moneyIn = (currencyCode: string) => (amount: number) => formatMoney({ amou
  *   ask). The SDK hands out no name as an email. The win itself reaches the cart's Items You Won from
  *   the server; that page reads it each time it opens.
  * - **The lots** for the Shop button's sheet and the card (the SDK's `lotStateFor`): open (the round is
- *   on it), closed (won: on the show's record, or seen here), else upcoming.
+ *   on it), closed (won: on the show's record, or seen here), else upcoming. A link the host added
+ *   (2026-10-19, `showLinkOf`) sits among them with its price and no state, and a featured link has no
+ *   round on the card: it is opened, never bid on (`useLiveShop` opens it).
  * - **Nothing shows** until the session holds this show's record (`useLiveShow`; never a rehearsal the
  *   shopper can't see, the SDK's `hiddenShows`), or on a show that isn't an auction. The web preview's
  *   session is always "ended": nothing draws there.
@@ -204,10 +207,11 @@ export function useLiveAuction({ openItemsYouWon }: LiveAuctionScreen) {
     (storeProductId: string): LiveAuctionLot["state"] => lotStateFor(storeProductId, { biddingOpen, storeProductId: roundLotId, wonLotIds }, show),
     [biddingOpen, roundLotId, wonLotIds, show],
   );
-  const lots = useMemo<LiveAuctionLot[] | null>(() => {
+  const lots = useMemo<(LiveAuctionLot | ShowLink)[] | null>(() => {
     if (!isAuction) return null;
-    return session.products.flatMap((item) => {
-      if (!item.raw) return [];
+    return session.products.flatMap<LiveAuctionLot | ShowLink>((item) => {
+      // A link the host added: opened, not bid on.
+      if (!item.raw) return item.externalUrl ? [showLinkOf(item)] : [];
       // The lot's opening bid, joined onto the product from the record by the SDK.
       const startingBid = item.baseBidPrice ?? null;
       return [{ product: item.raw, startingBid: startingBid !== null ? money(startingBid) : null, state: stateOf(item.storeProductId) }];
@@ -215,7 +219,8 @@ export function useLiveAuction({ openItemsYouWon }: LiveAuctionScreen) {
   }, [isAuction, session.products, money, stateOf]);
   const featured = session.activeProduct;
   const auctionRound = useMemo<LiveAuctionRound | null>(() => {
-    if (!isAuction || !featured) return null;
+    // A featured link is never on the block.
+    if (!isAuction || !featured || (!featured.raw && featured.externalUrl)) return null;
     const state = stateOf(featured.storeProductId);
     const onThisLot = state === "open";
     return {

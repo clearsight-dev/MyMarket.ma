@@ -100,7 +100,8 @@ const GAP_OVER_KEYBOARD = 20;
 export default function Live() {
   const insets = useSafeAreaInsets();
   const page = useLivePage();
-  const shop = useLiveShop();
+  // A link the host added opens inside the app, the show in the bubble (`openLink`).
+  const shop = useLiveShop({ openLink: page.openLink });
   const giveawaysAndPolls = useLiveGiveawaysAndPolls();
   // "Checkout now" on the unpaid-wins sheet does what the header's cart does on an auction show.
   const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });

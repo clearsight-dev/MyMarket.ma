@@ -43506,6 +43506,13 @@
         "advanced": false
       },
       {
+        "id": "live.tile10.openLabel",
+        "label": "Open Bar (a link the host featured)",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
+      },
+      {
         "id": "live.tile10.lotLabel",
         "label": "Lot Chip, under the star and share ({lotNumber} = the lot's number)",
         "type": "text",

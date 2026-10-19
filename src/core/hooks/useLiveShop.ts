@@ -11,12 +11,23 @@ import {
 import { formatMoney, productShareUrl, useQuickAdd, useWishlist, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useMemo } from "react";
 import { Platform, Share } from "react-native";
-import type { LiveCartChip, LiveFeaturedProduct, LiveSoldChip } from "@/components/modules";
+import type { LiveCartChip, LiveFeaturedProduct, LiveShopLink, LiveSoldChip } from "@/components/modules";
 import { useAnalytics } from "@/core/providers";
 import { isAuctioned } from "@/core/utils/auction";
+import { showLinkOf, type ShowLink } from "@/core/utils/linkLots";
 import { quickAddRoutes, variantPageParams, type ShowCredit } from "@/navigation/variantPage";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
+
+/** What the Live screen hands the shop. */
+export interface LiveShopScreen {
+  /**
+   * Opens a link the host added inside the app, the show in the bubble (`useLivePage`'s `openLink`): the
+   * store's product or collection on its screen, any other page in the app's web page, with `title` in
+   * its header.
+   */
+  openLink: (url: string, title?: string | null) => void;
+}
 
 /**
  * Everything an add from a live show carries, for one product (Freckled Poppy's `performAdd`): the
@@ -47,17 +58,24 @@ export function auctionLotPageParams(product: Pick<Product, "handle">) {
 }
 
 /**
- * The phone's share sheet with a product's link (the product page's and Replay's share): its page on
- * the store (`productShareUrl`). iOS takes the link as `url`, Android as text. Nothing without a link.
+ * The phone's share sheet with an address: iOS takes the link as `url`, Android as text. Nothing
+ * without one.
  */
-export async function shareProduct(product: Product): Promise<void> {
-  const url = productShareUrl(product);
+export async function shareAddress(url: string | null | undefined): Promise<void> {
   if (!url) return;
   try {
     await Share.share(Platform.OS === "ios" ? { url } : { message: url });
   } catch {
     // Dismissed, or no share sheet (the web preview without the browser's share).
   }
+}
+
+/**
+ * The phone's share sheet with a product's link (the product page's and Replay's share): its page on
+ * the store (`productShareUrl`). Nothing without a link.
+ */
+export async function shareProduct(product: Product): Promise<void> {
+  await shareAddress(product ? productShareUrl(product) : null);
 }
 
 /**
@@ -87,6 +105,14 @@ export async function shareProduct(product: Product): Promise<void> {
  *   (`liveShowCredit`) and, once it lands, is announced to the room (`announceToLiveRoom`, handled by
  *   the variant page and quick add with `announceAddToLiveRoom`). Signed out, shopping is open, as
  *   Freckled Poppy's; Cart Hold claims through the cart's guard, as for every add.
+ * - **Links the host added** (2026-10-19; `product_type: "url"`, a web address rather than a product of
+ *   the store, mostly an affiliate link: `showLinkOf`, src/core/utils/linkLots.ts). The SDK hands them
+ *   over among the products, in the host's order, with a title, a price (in the shop's currency: the SDK
+ *   gives none), a photo and the address, and no product (`raw`). Featured, the card shows it with Open
+ *   in place of Buy, the price, no star, on any show (never "Waiting for the next lot…"); in the Shop
+ *   sheet it is a card among the products (no star, no Add to Cart). A tap opens it inside the app with
+ *   the show in the bubble (the screen's `openLink`, `useLivePage`); share shares its address. A link
+ *   that isn't https is shown but opens nothing (the app's web page loads https only).
  * - **The room's chips:** "just sold" (`session.sold`, `LiveSoldChips01`) and "added to cart"
  *   (`session.cartAnnouncements`, `LiveCartChips01`, not on an auction show, as Freckled Poppy's). A
  *   name the room sent is shown by its first word (the SDK's `firstNameOf`); the SDK hands out no name
@@ -95,7 +121,7 @@ export async function shareProduct(product: Product): Promise<void> {
  *   rehearsal the shopper can't see (the SDK's `hiddenShows`). The web preview's session is always
  *   "ended" with no show, so none of these tiles draw there.
  */
-export function useLiveShop() {
+export function useLiveShop({ openLink }: LiveShopScreen) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const streamId = useRoute<LiveRoute>().params?.streamId ?? "";
   // The SDK's session: it changes only on the room's events, never on a clock ("Live auctions today").
@@ -107,18 +133,34 @@ export function useLiveShop() {
   const hidden = !show;
   const isAuction = capabilities.canBid;
 
-  // ─── The products ──────────────────────────────────────────────────────────────────────────────
+  // ─── The products and links ────────────────────────────────────────────────────────────────────
   const featured = show ? session.activeProduct : null;
   const featuredProduct = featured?.raw ?? null;
-  const featuredId = featuredProduct?.id ?? null;
-  /** The show's Shopify products, the featured one first: the shopper who taps Shop wants what the host holds up. */
-  const products = useMemo(
-    () => featuredFirst(session.products.flatMap((lot) => (lot.raw ? [lot.raw] : [])), featuredId),
+  // A link the host featured: a web address, no product of the store.
+  const featuredLink = useMemo<ShowLink | null>(() => (featured && !featured.raw && featured.externalUrl ? showLinkOf(featured) : null), [featured]);
+  const featuredId = featuredProduct?.id ?? featuredLink?.id ?? null;
+  /**
+   * The show's Shopify products and the links the host added, in the host's order, the featured one
+   * first: the shopper who taps Shop wants what the host holds up.
+   */
+  const shopItems = useMemo(
+    () =>
+      featuredFirst<Product | ShowLink>(
+        session.products.flatMap<Product | ShowLink>((lot) => (lot.raw ? [lot.raw] : lot.externalUrl ? [showLinkOf(lot)] : [])),
+        featuredId,
+      ),
     [session.products, featuredId],
   );
-  /** Each product's lot number, by product id: the number the host reads out. */
+  const products = useMemo(() => shopItems.filter((item): item is Product => !("kind" in item)), [shopItems]);
+  /** Each lot's number, by product id (a link's own id): the number the host reads out. */
   const lotNumbers = useMemo<Record<string, string>>(
-    () => Object.fromEntries(session.products.flatMap((lot) => (lot.raw && lot.sellId ? [[lot.raw.id, lot.sellId]] : []))),
+    () =>
+      Object.fromEntries(
+        session.products.flatMap((lot) => {
+          const id = lot.raw?.id ?? (lot.externalUrl ? lot.id : null);
+          return id && lot.sellId ? [[id, lot.sellId]] : [];
+        }),
+      ),
     [session.products],
   );
   const auctionProductIds = useMemo(() => products.filter(isAuctioned).map((product) => product.id), [products]);
@@ -134,6 +176,13 @@ export function useLiveShop() {
   const openLotPage = useCallback((product: Product) => nav.navigate("VariantSelector", auctionLotPageParams(product)), [nav]);
   /** A tap on a product, on the card or in the Shop sheet: a lot's details on an auction show, else the variant page to buy it. */
   const openProduct = isAuction ? openLotPage : openVariantPage;
+  /** A tap on a link the host added: its page inside the app, the show in the bubble. Nothing for one that isn't https. */
+  const openShowLink = useCallback(
+    (link: LiveShopLink) => {
+      if (link.url) openLink(link.url, link.title);
+    },
+    [openLink],
+  );
 
   // ─── The featured card ─────────────────────────────────────────────────────────────────────────
   // The lot's opening bid, joined onto the product from the record by the SDK.
@@ -151,8 +200,19 @@ export function useLiveShop() {
             startingBid:
               startingBid != null ? formatMoney({ amount: String(startingBid), currencyCode: featuredProduct.priceRange.min.currencyCode }) : null,
           }
-        : null,
-    [featuredProduct, featured?.sellId, isAuction, startingBid],
+        : featuredLink
+          ? {
+              id: featuredLink.id,
+              title: featuredLink.title,
+              price: featuredLink.price,
+              imageUrl: featuredLink.imageUrl,
+              lotNumber: isAuction ? null : (featured?.sellId ?? null),
+              startingBid: null,
+              isLink: true,
+              canOpen: !!featuredLink.url,
+            }
+          : null,
+    [featuredProduct, featuredLink, featured?.sellId, isAuction, startingBid],
   );
 
   // ─── The room's chips ──────────────────────────────────────────────────────────────────────────
@@ -176,30 +236,33 @@ export function useLiveShop() {
       visible: !hidden,
       product: featuredCard,
       // An auction has gaps between lots: the slot keeps its place rather than leave the frame empty.
-      betweenLots: isAuction && !featuredProduct && onAir,
+      betweenLots: isAuction && !featuredCard && onAir,
       canBuy: !isAuction,
-      // No share on an auction show (decided 2026-10-05, Head of Engineering).
-      canShare: !isAuction,
+      // No share on an auction show (decided 2026-10-05, Head of Engineering), nor for a link that opens nothing.
+      canShare: !isAuction && (!featuredLink || !!featuredLink.url),
       favorite: !!featuredProduct && wishlist.has(featuredProduct.id),
       onOpenProduct: () => {
         if (featuredProduct) openProduct(featuredProduct);
+        else if (featuredLink) openShowLink(featuredLink);
       },
       onToggleFavorite: () => {
         if (featuredProduct) void wishlist.toggle(featuredProduct);
       },
       onShare: () => {
         if (featuredProduct) void shareProduct(featuredProduct);
+        else if (featuredLink) void shareAddress(featuredLink.url);
       },
     },
     shopButton: {
       // On an auction show too: there its sheet lists the lots (`useLiveAuction`'s `shopButton.lots`).
       visible: !hidden,
-      products,
+      products: shopItems,
       onScreenProductId: featuredId,
       lotNumbers,
       favoriteIds: wishlist.ids,
       auctionProductIds,
       onPressProduct: openProduct,
+      onOpenLink: openShowLink,
       onToggleFavorite: (product: Product) => void wishlist.toggle(product),
       onQuickAdd: quickAdd.add,
       addingProductIds: quickAdd.addingProductIds,

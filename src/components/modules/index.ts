@@ -48,7 +48,7 @@ export { default as LiveProductCard01, type LiveAuctionRound, type LiveFeaturedP
 export { default as LiveReactionButton01, reactionChoicesOf, type LiveReactionButton01Props, type LiveReactionChoice } from "./LiveReactionButton01";
 export { default as LiveReactions01, type LiveReactionEmoji, type LiveReactions01Props } from "./LiveReactions01";
 export { default as LiveSalesRail01, type LiveSalesRail01Props } from "./LiveSalesRail01";
-export { default as LiveShopButton01, type LiveAuctionLot, type LiveShopButton01Props } from "./LiveShopButton01";
+export { default as LiveShopButton01, type LiveAuctionLot, type LiveShopButton01Props, type LiveShopLink } from "./LiveShopButton01";
 export { default as LiveSoldChips01, type LiveSoldChip, type LiveSoldChips01Props } from "./LiveSoldChips01";
 export { default as LogoutButton01, type LogoutButton01Props } from "./LogoutButton01";
 export { default as MenuAccordion01, type MenuAccordion01Props, type MenuAccordionItem } from "./MenuAccordion01";

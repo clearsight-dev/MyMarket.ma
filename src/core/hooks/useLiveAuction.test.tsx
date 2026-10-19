@@ -3,6 +3,7 @@ import { act, renderHook } from "@testing-library/react-native";
 import { BID_ON_ITS_WAY_MS, type AuctionState, type LastAuctionWin, type LiveProduct, type LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import type { Product } from "@tiledev/sdk-shopify";
 import { APP_NAME } from "@/config";
+import type { LiveAuctionLot } from "@/components/modules";
 import { setTestLiveSession, type TestLiveSession } from "@/test/stand-ins/liveSelling";
 import { useLiveAuction } from "./useLiveAuction";
 
@@ -183,11 +184,23 @@ describe("useLiveAuction", () => {
 
   test("the lots for the Shop button's sheet: open, won (on the record), not opened, each with where bidding opens", async () => {
     const { auction } = await renderAuction();
-    expect(auction().shopButton.lots?.map(({ product, startingBid, state }) => [product.title, startingBid, state])).toEqual([
+    expect(auction().shopButton.lots?.map((item) => ("product" in item ? [item.product.title, item.startingBid, item.state] : [item.title]))).toEqual([
       ["Leather Tote", "$20.00", "open"],
       ["Silk Scarf", "$10.00", "closed"],
       ["Canvas Bag", null, "upcoming"],
     ]);
+  });
+
+  // 2026-10-19: a link the host added (a web address, no product of the store) is opened, never bid on.
+  test("a link the host added sits among the lots in the host's order, with its price and no state; featured, the card has no round", async () => {
+    const link = { id: "https://go.example-affiliate.com/r?id=12", storeProductId: "https://go.example-affiliate.com/r?id=12", title: "Gold Hoops", price: "45.0", currencyCode: null, imageUrl: "https://cdn.example.com/hoops.jpg", variants: [], externalUrl: "https://go.example-affiliate.com/r?id=12" } as LiveProduct<Product>;
+    const { auction } = await renderAuction({ products: [TOTE, link, SCARF], activeProduct: link, auction: NO_ROUND });
+    expect(auction().shopButton.lots?.map((item) => ("product" in item ? item.product.title : item))).toEqual([
+      "Leather Tote",
+      { kind: "link", id: link.id, title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/hoops.jpg", url: "https://go.example-affiliate.com/r?id=12" },
+      "Silk Scarf",
+    ]);
+    expect(auction().productCard.auctionRound).toBeNull();
   });
 
   test("nothing on a live show that isn't an auction, before the session holds this show, after it ends, or between rounds", async () => {
@@ -439,7 +452,7 @@ describe("useLiveAuction", () => {
       session.auction = { ...NO_ROUND, lastWin: win, storeProductId: "1", wonLotIds: ["1"] };
       await rerender();
       expect(auction().win.winner).toEqual({ key: "1|Jess|50", name: "Jess", amount: "$50.00", isYou: true });
-      expect(auction().shopButton.lots?.[0].state).toBe("closed");
+      expect((auction().shopButton.lots?.[0] as LiveAuctionLot).state).toBe("closed");
       auction().win.onDone();
       expect(session.actions.dismissAuctionWin).toHaveBeenCalled();
     });

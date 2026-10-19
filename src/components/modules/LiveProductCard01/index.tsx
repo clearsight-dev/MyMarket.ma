@@ -18,6 +18,17 @@ export interface LiveFeaturedProduct {
   lotNumber?: string | null;
   /** An auction lot's opening bid, formatted ("$20.00"). None on a live show. */
   startingBid?: string | null;
+  /**
+   * A link the host featured (a lot that is a web address, not a product of the store; 2026-10-19): the
+   * photo's bar says `openLabel`, there is no star and no auction line, and a tap opens its page, on any
+   * show (a link is opened, never bought or bid on).
+   */
+  isLink?: boolean;
+  /**
+   * False: the card is words, not a button, and has no bar (a link the app can't open: the app's web page
+   * loads https only). Default: a button.
+   */
+  canOpen?: boolean;
 }
 
 /**
@@ -68,6 +79,8 @@ export interface LiveProductCard01Props {
 
   /** The word on the photo's Buy bar. */
   buyLabel?: TText;
+  /** The word on the photo's bar when the host featured a link: a tap opens its page. */
+  openLabel?: TText;
   /** The lot chip, bottom right of the card, under the star and share. `{lotNumber}` becomes the lot's number. */
   lotLabel?: TText;
   /** The auction line under the title, where a live show's price sits. `{price}` becomes the opening bid. */
@@ -145,6 +158,7 @@ export interface LiveProductCard01Props {
 
 const DEFAULTS = {
   buyLabel: "Buy",
+  openLabel: "Open",
   lotLabel: "{lotNumber}",
   startingBidLabel: "Starting Bid: {price}",
   betweenLotsLabel: "Waiting for the next lot…",
@@ -265,6 +279,10 @@ const fill = (template: string, words: Record<string, string>) =>
  *   under the card while bidding is open, the leader chip: the flame, the leader's name in
  *   green, "is winning!" ("You are winning!" for the shopper). The chip is drawn under the card,
  *   outside it.
+ * - **A link the host featured** (`product.isLink`, 2026-10-19): the same card, its bar saying "Open"
+ *   (`openLabel`), the host's price, no star and no auction line, on any show; a tap opens its page
+ *   (the screen opens it in the app). Share, when the screen allows it, shares its address. A link the app
+ *   can't open (`canOpen` false) is words, not a button, with no bar.
  */
 export default function LiveProductCard01({
   visible = true,
@@ -278,6 +296,7 @@ export default function LiveProductCard01({
   onShare,
   auctionRound = null,
   buyLabel = DEFAULTS.buyLabel,
+  openLabel = DEFAULTS.openLabel,
   lotLabel = DEFAULTS.lotLabel,
   startingBidLabel = DEFAULTS.startingBidLabel,
   betweenLotsLabel = DEFAULTS.betweenLotsLabel,
@@ -339,10 +358,15 @@ export default function LiveProductCard01({
     );
   }
 
-  const buyWord = wordsOr(buyLabel, DEFAULTS.buyLabel);
+  // A link the host featured is opened, never bought or bid on: "Open" on its bar, on any show.
+  const isLink = product.isLink === true;
+  const opens = product.canOpen !== false;
+  const buyWord = isLink ? wordsOr(openLabel, DEFAULTS.openLabel) : wordsOr(buyLabel, DEFAULTS.buyLabel);
   const lotNumber = showLotNumber !== false && product.lotNumber ? product.lotNumber : null;
   const words = { buyLabel: buyWord, title: product.title, price: product.price, lotNumber: lotNumber ?? "" };
-  const buyable = canBuy !== false;
+  const buyable = (isLink || canBuy !== false) && opens;
+  // No auction line or state on a link: it isn't on the block.
+  const round = isLink ? null : auctionRound;
   const actionFill = getThemeValue(colorOr(actionColor, "colors.background"));
   const actionInk = getThemeValue(colorOr(actionIconColor, "colors.text"));
   const chipFill = getThemeValue(colorOr(lotColor, "colors.background"));
@@ -351,27 +375,30 @@ export default function LiveProductCard01({
   // starts, and once someone has bid, the highest bid in the bidding green. A lot with neither shows
   // its price.
   const bid = getThemeValue(colorOr(bidColor, BID_GREEN));
-  const highestBid = auctionRound?.highestBid ?? null;
+  const highestBid = round?.highestBid ?? null;
   const [beforeBid, afterBid] = highestBid ? splitAround(wordsOr(highestBidLabel, DEFAULTS.highestBidLabel), "{price}") : ["", ""];
-  const startingBidLine = product.startingBid ? fill(wordsOr(startingBidLabel, DEFAULTS.startingBidLabel), { price: product.startingBid }) : null;
+  const startingBidLine = product.startingBid && !isLink ? fill(wordsOr(startingBidLabel, DEFAULTS.startingBidLabel), { price: product.startingBid }) : null;
   // An auction lot's state, where a live show's lot chip sits.
   const roundState =
-    auctionRound && showRoundState !== false
-      ? auctionRound.state === "open"
+    round && showRoundState !== false
+      ? round.state === "open"
         ? wordsOr(biddingLiveLabel, DEFAULTS.biddingLiveLabel)
-        : auctionRound.state === "closed"
+        : round.state === "closed"
           ? wordsOr(biddingClosedLabel, DEFAULTS.biddingClosedLabel)
           : wordsOr(upcomingLabel, DEFAULTS.upcomingLabel)
       : null;
-  // The card's screen-reader name. A live show's: Buy, the product and its lot (the PM's words). An
-  // auction lot's: what the card shows, in its order and the Live Layer's words: the title, the line
-  // under it, the lot's state (the chip is left out for a screen reader).
+  // The card's screen-reader name. A live show's: Buy, the product and its lot (the PM's words); a
+  // link's the same with Open. An auction lot's: what the card shows, in its order and the Live Layer's
+  // words: the title, the line under it, the lot's state (the chip is left out for a screen reader). A
+  // link with no price leaves no comma hanging.
   const amountWords = highestBid ? `${beforeBid}${highestBid}${afterBid}`.trim() : (startingBidLine ?? product.price);
   const cardName = buyable
     ? fill(
         lotNumber ? wordsOr(buyWithLotAccessibilityLabel, DEFAULTS.buyWithLotAccessibilityLabel) : wordsOr(buyAccessibilityLabel, DEFAULTS.buyAccessibilityLabel),
         words,
       )
+        .replace(/,\s*,/g, ",")
+        .replace(/[,\s]+$/, "")
     : [product.title, amountWords, roundState].filter(Boolean).join(", ");
 
   const amount = highestBid ? (
@@ -394,8 +421,15 @@ export default function LiveProductCard01({
 
   // The card's one button: the photo with its Buy bar, then the title at the top and the price (or the
   // auction line) at the bottom. It runs the row's full height, so the price sits on the card's bottom edge.
+  // A link the app can't open is the same, as words, not a button.
   const cardButton = (
-    <Pressable accessibilityRole="button" accessibilityLabel={cardName} onPress={onOpenProduct} style={({ pressed }) => [styles.cardButton, pressed && styles.pressed]}>
+    <Pressable
+      accessibilityRole={opens ? "button" : "text"}
+      accessibilityLabel={cardName}
+      disabled={!opens}
+      onPress={onOpenProduct}
+      style={({ pressed }) => [styles.cardButton, pressed && styles.pressed]}
+    >
       <View style={[styles.photo, { backgroundColor: getThemeValue("colors.background") }]}>
         {product.imageUrl ? (
           <Image
@@ -437,12 +471,13 @@ export default function LiveProductCard01({
         accessible={false}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
+        disabled={!opens}
         onPress={onOpenProduct}
         style={({ pressed }) => [styles.chips, pressed && styles.pressed]}
       >
         {roundState ? (
           <View style={[styles.chip, styles.roundState, { backgroundColor: chipFill }]}>
-            {auctionRound?.state === "open" ? <MaterialCommunityIcons name="gavel" size={12} color={chipInk} /> : null}
+            {round?.state === "open" ? <MaterialCommunityIcons name="gavel" size={12} color={chipInk} /> : null}
             <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: chipInk }, text("body", { size: 11, weight: "700" })]}>
               {roundState}
             </Text>
@@ -458,7 +493,8 @@ export default function LiveProductCard01({
       </Pressable>
     ) : null;
 
-  const starShown = showFavorite !== false;
+  // A link isn't a product: nothing to keep in favourites.
+  const starShown = showFavorite !== false && !isLink;
   const shareShown = showShare !== false && canShare !== false;
   const star = starShown ? (
     <Pressable
@@ -511,9 +547,9 @@ export default function LiveProductCard01({
 
   // Who is winning, under the card while a round is open (AuctionLeaderChip01): the flame, the
   // name in the bidding green, then the words.
-  const leaderShown = !!auctionRound && auctionRound.state === "open" && !!auctionRound.leaderName && showLeader !== false;
-  const leaderName = auctionRound?.leaderIsYou ? wordsOr(youName, DEFAULTS.youName) : (auctionRound?.leaderName ?? "");
-  const leaderWords = auctionRound?.leaderIsYou ? wordsOr(youSuffix, DEFAULTS.youSuffix) : wordsOr(leaderSuffix, DEFAULTS.leaderSuffix);
+  const leaderShown = !!round && round.state === "open" && !!round.leaderName && showLeader !== false;
+  const leaderName = round?.leaderIsYou ? wordsOr(youName, DEFAULTS.youName) : (round?.leaderName ?? "");
+  const leaderWords = round?.leaderIsYou ? wordsOr(youSuffix, DEFAULTS.youSuffix) : wordsOr(leaderSuffix, DEFAULTS.leaderSuffix);
   const sides = spacingStyle(spacing, SPACING);
   const leaderChip = leaderShown ? (
     <View

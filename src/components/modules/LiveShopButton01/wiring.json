@@ -50,7 +50,7 @@
   "classLevel": [
     "const insets = useSafeAreaInsets();",
     "const page = useLivePage();",
-    "const shop = useLiveShop();",
+    "const shop = useLiveShop({ openLink: page.openLink });",
     "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
     "const commonButtons = useCommonButtons();",
     "const $group = useLLGroup<LiveShopButton01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);"

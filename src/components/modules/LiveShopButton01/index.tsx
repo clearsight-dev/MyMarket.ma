@@ -9,6 +9,27 @@ import { ToastHost, useTheme, withAlpha } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
+/**
+ * A link the host added to the show (a lot that is a web address, not a product of the store: mostly an
+ * affiliate link), ready to draw: the screen formats the price. It is opened, never bought: its card has
+ * no Add to Cart and no star.
+ */
+export interface LiveShopLink {
+  /** Says this item is a link, not a product. */
+  kind: "link";
+  /** The lot's key on the show (its address when the host gave it no id). */
+  id: string;
+  title: string;
+  /** Formatted ("$45.00"); empty: none shown. */
+  price: string;
+  imageUrl?: string | null;
+  /** The page a tap opens; none when the app can't open it (not https), and the card is then words, not a button. */
+  url?: string | null;
+}
+
+/** An item of the sheet that is a link the host added, not a product. */
+const isLink = (item: Product | LiveShopLink | LiveAuctionLot): item is LiveShopLink => (item as LiveShopLink).kind === "link";
+
 /** One lot on an auction show, ready to draw: where bidding opens (formatted) and where it stands. */
 export interface LiveAuctionLot {
   product: Product;
@@ -22,8 +43,11 @@ export interface LiveShopButton01Props {
   llPath?: string;
   /** The screen shows the button now. Nothing renders otherwise. */
   visible?: boolean;
-  /** Everything the host has added to the show, in the order the screen gives (the product on screen first). */
-  products?: TList<Product>;
+  /**
+   * Everything the host has added to the show, in the order the screen gives (the product on screen
+   * first): the store's products and the links the host added among them (`LiveShopLink`).
+   */
+  products?: TList<Product | LiveShopLink>;
   /** The product the host is featuring now: its card carries the badge. */
   onScreenProductId?: string | null;
   /** Each product's lot number, by product id ("104"): the number the host reads out. */
@@ -32,10 +56,11 @@ export interface LiveShopButton01Props {
   /** Products in a live auction: their Add to Cart is off, with the auction word. */
   auctionProductIds?: TList<string>;
   /**
-   * On an auction show: the show's lots in the host's order, each with its state. The sheet lists these
-   * instead of the products: a lot is bid on in the show, not bought here (no Add to Cart).
+   * On an auction show: the show's lots in the host's order, each with its state, and the links the host
+   * added among them. The sheet lists these instead of the products: a lot is bid on in the show, not
+   * bought here (no Add to Cart).
    */
-  lots?: LiveAuctionLot[] | null;
+  lots?: (LiveAuctionLot | LiveShopLink)[] | null;
   /** Room under the sheet for the phone's home indicator. */
   bottomInset?: number;
   /**
@@ -43,6 +68,8 @@ export interface LiveShopButton01Props {
    * a lot, its details without an add). Called once the sheet has closed.
    */
   onPressProduct?: (product: Product) => void;
+  /** A link the host added, picked in the sheet: the screen opens its page. Called once the sheet has closed. */
+  onOpenLink?: (link: LiveShopLink) => void;
   onToggleFavorite?: (product: Product) => void;
   /** A card's Add to Cart (Quick Add, §6.2 rule 15). Called once the sheet has closed, as a pick is. */
   onQuickAdd?: (product: Product) => void;
@@ -283,21 +310,99 @@ interface CardProps {
 }
 
 /**
- * The product the thumbnail pictures: the one before the featured one, or, when that is first (or not
- * in the list), the first other one. Never the one on screen, which the show already shows. An auction
+ * The item the thumbnail pictures: the one before the featured one, or, when that is first (or not in
+ * the list), the first other one. Never the one on screen, which the show already shows. An auction
  * show's lots come in the host's order; the products come with the featured one lifted to the front,
  * so there it is the first other product. Null when there is no other.
  */
-function productBeforeFeatured(list: readonly Product[], featuredId: string | null): Product | null {
-  const featuredAt = list.findIndex((product) => product.id === featuredId);
+function itemBeforeFeatured<Item extends { id: string }>(list: readonly Item[], featuredId: string | null): Item | null {
+  const featuredAt = list.findIndex((item) => item.id === featuredId);
   if (featuredAt > 0) return list[featuredAt - 1];
-  return list.find((product) => product.id !== featuredId) ?? null;
+  return list.find((item) => item.id !== featuredId) ?? null;
 }
+
+/** A product's photo or a link's. */
+const photoOf = (item: Product | LiveShopLink | null): string | undefined =>
+  !item ? undefined : isLink(item) ? (item.imageUrl ?? undefined) : (item.featuredImage?.url ?? item.images[0]?.url);
 
 /** A sale: the compare-at price is above the price (an unset one comes back as "0.0"). */
 function hasDiscount(product: Product): boolean {
   return Number(product.compareAtPriceRange?.min.amount ?? 0) > Number(product.priceRange.min.amount);
 }
+
+/**
+ * A card's photo in its shape, with the LIVE flag on the one the host is featuring (top left) and the
+ * lot pill (bottom left): a product's card and a link's alike.
+ */
+function CardPhoto({ imageUrl, onScreen, lot, words, colors }: { imageUrl: string | undefined; onScreen: boolean; lot: string | null; words: CardWords; colors: CardColors }) {
+  const { text, fontScaling } = useTheme();
+  return (
+    <View style={[styles.photo, { aspectRatio: words.photoAspect, backgroundColor: colors.photo }]}>
+      {imageUrl ? <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode={words.photoFit} transition={0} /> : null}
+      {onScreen ? (
+        <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+          <View style={[styles.badgeDot, { backgroundColor: colors.badgeText }]} />
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
+            {words.onScreenLabel}
+          </Text>
+        </View>
+      ) : null}
+      {lot ? (
+        <View style={[styles.lot, { backgroundColor: colors.lot }]}>
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.lotText }, text("body", { size: 11, weight: "700" })]}>
+            {fill(words.lotLabel, { lotNumber: lot })}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+interface LinkCardProps {
+  link: LiveShopLink;
+  lotNumber: string | null;
+  onScreen: boolean;
+  words: CardWords;
+  colors: CardColors;
+  onOpen: (link: LiveShopLink) => void;
+}
+
+/**
+ * A link the host added, in the grid among the products and drawn as their cards are (the photo, the
+ * LIVE flag when it is the one on screen, the lot pill, the title and the price), with no star and no
+ * Add to Cart: it is opened, not bought. A tap opens its page (the screen, once the sheet has closed). A
+ * link the app can't open (not https) is drawn the same, as words, not a button.
+ */
+const LinkCard = memo(function LinkCard({ link, lotNumber, onScreen, words, colors, onOpen }: LinkCardProps) {
+  const { text, fontScaling } = useTheme();
+  const lot = words.showLotNumbers && lotNumber ? lotNumber : null;
+  const canOpen = !!link.url;
+  return (
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: onScreen ? colors.badgedBorder : colors.border, borderWidth: onScreen ? 2 : 1 }]}>
+      <Pressable
+        accessibilityRole={canOpen ? "button" : "text"}
+        accessibilityLabel={[link.title, link.price || null, lot ? fill(words.lotAccessibilityLabel, { lotNumber: lot }) : null, onScreen ? words.onScreenLabel : null]
+          .filter(Boolean)
+          .join(", ")}
+        disabled={!canOpen}
+        onPress={() => onOpen(link)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <CardPhoto imageUrl={photoOf(link)} onScreen={onScreen} lot={lot} words={words} colors={colors} />
+        <View style={styles.cardWords}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, words.productTitleTypography)]}>
+            {link.title}
+          </Text>
+          {link.price ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, words.priceTypography)]}>
+              {link.price}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+    </View>
+  );
+});
 
 /**
  * One product, as the ui-kit's ProductCard01 drew it: a white card with a hairline
@@ -307,7 +412,6 @@ function hasDiscount(product: Product): boolean {
  */
 const Card = memo(function Card({ product, lotNumber, onScreen, favorite, beingAuctioned, adding, words, colors, onPick, onToggleFavorite, onQuickAdd }: CardProps) {
   const { text, fontScaling } = useTheme();
-  const image = product.featuredImage?.url ?? product.images[0]?.url;
   const price = formatMoney(product.priceRange.min);
   const lot = words.showLotNumbers && lotNumber ? lotNumber : null;
   const notForSaleLabel = beingAuctioned ? words.auctionLabel : !product.availableForSale ? words.soldOutLabel : null;
@@ -323,24 +427,7 @@ const Card = memo(function Card({ product, lotNumber, onScreen, favorite, beingA
         onPress={() => onPick(product)}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <View style={[styles.photo, { aspectRatio: words.photoAspect, backgroundColor: colors.photo }]}>
-          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode={words.photoFit} transition={0} /> : null}
-          {onScreen ? (
-            <View style={[styles.badge, { backgroundColor: colors.badge }]}>
-              <View style={[styles.badgeDot, { backgroundColor: colors.badgeText }]} />
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
-                {words.onScreenLabel}
-              </Text>
-            </View>
-          ) : null}
-          {lot ? (
-            <View style={[styles.lot, { backgroundColor: colors.lot }]}>
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.lotText }, text("body", { size: 11, weight: "700" })]}>
-                {fill(words.lotLabel, { lotNumber: lot })}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+        <CardPhoto imageUrl={photoOf(product)} onScreen={onScreen} lot={lot} words={words} colors={colors} />
         <View style={styles.cardWords}>
           <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, words.productTitleTypography)]}>
             {product.title}
@@ -484,6 +571,48 @@ const LotRow = memo(function LotRow({ lot, favorite, words, colors, onPick, onTo
   );
 });
 
+interface LinkRowProps {
+  link: LiveShopLink;
+  words: LotWords;
+  colors: CardColors;
+  onOpen: (link: LiveShopLink) => void;
+}
+
+/**
+ * A link the host added, among an auction show's lots: a lot's row (the photo, the title and, where a
+ * lot has its opening bid, the link's price), with no star and no state under it, as it is opened, not
+ * bid on. A tap opens its page; a link the app can't open (not https) is words, not a button.
+ */
+const LinkRow = memo(function LinkRow({ link, words, colors, onOpen }: LinkRowProps) {
+  const { text, fontScaling } = useTheme();
+  const canOpen = !!link.url;
+  return (
+    <View style={styles.lotCell}>
+      <Pressable
+        accessibilityRole={canOpen ? "button" : "text"}
+        accessibilityLabel={[link.title, link.price || null].filter(Boolean).join(", ")}
+        disabled={!canOpen}
+        onPress={() => onOpen(link)}
+        style={({ pressed }) => [styles.lotRow, { borderColor: colors.title }, pressed && styles.pressed]}
+      >
+        <View style={[styles.lotPhoto, { backgroundColor: colors.photo }]}>
+          {link.imageUrl ? <Image source={{ uri: link.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
+        </View>
+        <View style={styles.lotWords}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 15, weight: "600" }, words.productTitleTypography)]}>
+            {link.title}
+          </Text>
+          {link.price ? (
+            <Text allowFontScaling={fontScaling} style={[styles.lotBid, { color: colors.title }, text("body", { size: 15 })]}>
+              {link.price}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+    </View>
+  );
+});
+
 /**
  * The Shop button on a live show (a white Shop pill, 44 tall), with its sheet: every product
  * the host has added, two to a row, the one the host is featuring marked LIVE (the
@@ -493,6 +622,11 @@ const LotRow = memo(function LotRow({ lot, favorite, words, colors, onPick, onTo
  * is a small ink pill at the photo's bottom left (decided 2026-10-05, Head of Engineering), which the
  * Live Layer can turn off. Before the host adds anything,
  * the sheet says so.
+ *
+ * **Links the host added** (2026-10-19: a lot that is a web address, mostly an affiliate link) sit among
+ * the products in the host's order, each a card like a product's with no star and no Add to Cart; a
+ * pick closes the sheet and hands the link to the screen (`onOpenLink`), which opens its page in the
+ * app. They count as something the host added: a show of links only lists them, not the empty words.
  *
  * **On an auction show** (phase 4, `lots`): the sheet lists the show's lots instead,
  * each with where bidding opens and its state (Bidding Live, Bidding Closed,
@@ -513,6 +647,7 @@ export default function LiveShopButton01({
   lots = null,
   bottomInset = 0,
   onPressProduct,
+  onOpenLink,
   onToggleFavorite,
   onQuickAdd,
   addingProductIds = [],
@@ -595,9 +730,10 @@ export default function LiveShopButton01({
   );
 
   // Cards get callbacks with one identity, reading the screen's latest ones.
-  const latest = useRef({ onPressProduct, onToggleFavorite, onQuickAdd });
-  latest.current = { onPressProduct, onToggleFavorite, onQuickAdd };
+  const latest = useRef({ onPressProduct, onOpenLink, onToggleFavorite, onQuickAdd });
+  latest.current = { onPressProduct, onOpenLink, onToggleFavorite, onQuickAdd };
   const pick = useCallback((product: Product) => closeThen(() => latest.current.onPressProduct?.(product)), [closeThen]);
+  const openLink = useCallback((link: LiveShopLink) => closeThen(() => latest.current.onOpenLink?.(link)), [closeThen]);
   const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
   const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
 
@@ -663,33 +799,47 @@ export default function LiveShopButton01({
     }),
     [lotStartingBidLabel, biddingLiveLabel, biddingClosedLabel, upcomingLabel, words, productTitleTypography],
   );
-  const renderLot = useCallback<ListRenderItem<LiveAuctionLot>>(
-    ({ item }) => (
-      <LotRow lot={item} favorite={favoriteIds.includes(item.product.id)} words={lotWords} colors={colors} onPick={pick} onToggleFavorite={toggleFavorite} />
-    ),
-    [favoriteIds, lotWords, colors, pick, toggleFavorite],
+  const renderLot = useCallback<ListRenderItem<LiveAuctionLot | LiveShopLink>>(
+    ({ item }) =>
+      isLink(item) ? (
+        <LinkRow link={item} words={lotWords} colors={colors} onOpen={openLink} />
+      ) : (
+        <LotRow lot={item} favorite={favoriteIds.includes(item.product.id)} words={lotWords} colors={colors} onPick={pick} onToggleFavorite={toggleFavorite} />
+      ),
+    [favoriteIds, lotWords, colors, pick, openLink, toggleFavorite],
   );
 
-  const renderItem = useCallback<ListRenderItem<Product>>(
+  const renderItem = useCallback<ListRenderItem<Product | LiveShopLink>>(
     ({ item, index }) => (
       // A cell per column, with the gutter split so both cards are the same width.
       <View style={index % 2 === 0 ? styles.leftCell : styles.rightCell}>
-        <Card
-          product={item}
-          lotNumber={lotNumbers[item.id] ?? null}
-          onScreen={item.id === onScreenProductId}
-          favorite={favoriteIds.includes(item.id)}
-          beingAuctioned={auctionProductIds.includes(item.id)}
-          adding={addingProductIds.includes(item.id)}
-          words={words}
-          colors={colors}
-          onPick={pick}
-          onToggleFavorite={toggleFavorite}
-          onQuickAdd={quickAdd}
-        />
+        {isLink(item) ? (
+          <LinkCard
+            link={item}
+            lotNumber={lotNumbers[item.id] ?? null}
+            onScreen={item.id === onScreenProductId}
+            words={words}
+            colors={colors}
+            onOpen={openLink}
+          />
+        ) : (
+          <Card
+            product={item}
+            lotNumber={lotNumbers[item.id] ?? null}
+            onScreen={item.id === onScreenProductId}
+            favorite={favoriteIds.includes(item.id)}
+            beingAuctioned={auctionProductIds.includes(item.id)}
+            adding={addingProductIds.includes(item.id)}
+            words={words}
+            colors={colors}
+            onPick={pick}
+            onToggleFavorite={toggleFavorite}
+            onQuickAdd={quickAdd}
+          />
+        )}
       </View>
     ),
-    [lotNumbers, onScreenProductId, favoriteIds, auctionProductIds, addingProductIds, words, colors, pick, toggleFavorite, quickAdd],
+    [lotNumbers, onScreenProductId, favoriteIds, auctionProductIds, addingProductIds, words, colors, pick, openLink, toggleFavorite, quickAdd],
   );
 
   if (!visible) return null;
@@ -699,11 +849,14 @@ export default function LiveShopButton01({
   const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
   const buttonName = wordsOr(buttonAccessibilityLabel, DEFAULTS.buttonAccessibilityLabel);
   // Anything but "thumbnail" (a bad publish included) keeps the pill.
-  const thumbnailProduct =
+  const thumbnailItem =
     buttonStyle === "thumbnail"
-      ? productBeforeFeatured(Array.isArray(lots) ? lots.map((lot) => lot.product) : Array.isArray(products) ? products : [], onScreenProductId)
+      ? itemBeforeFeatured<Product | LiveShopLink>(
+          Array.isArray(lots) ? lots.map((lot) => (isLink(lot) ? lot : lot.product)) : Array.isArray(products) ? products : [],
+          onScreenProductId,
+        )
       : null;
-  const thumbnailPhoto = thumbnailProduct?.featuredImage?.url ?? thumbnailProduct?.images[0]?.url;
+  const thumbnailPhoto = photoOf(thumbnailItem);
 
   return (
     <View style={[styles.buttonRow, spacingStyle(spacing, SPACING)]}>
@@ -788,7 +941,8 @@ export default function LiveShopButton01({
               ) : (
                 <FlashList
                   data={lots}
-                  keyExtractor={(lot) => lot.product.id}
+                  keyExtractor={(lot) => (isLink(lot) ? lot.id : lot.product.id)}
+                  getItemType={(lot) => (isLink(lot) ? "link" : "lot")}
                   renderItem={renderLot}
                   extraData={renderLot}
                   contentContainerStyle={styles.lots}
@@ -805,7 +959,8 @@ export default function LiveShopButton01({
               <FlashList
                 data={products}
                 numColumns={2}
-                keyExtractor={(product) => product.id}
+                keyExtractor={(item) => item.id}
+                getItemType={(item) => (isLink(item) ? "link" : "product")}
                 renderItem={renderItem}
                 extraData={renderItem}
                 contentContainerStyle={styles.grid}
