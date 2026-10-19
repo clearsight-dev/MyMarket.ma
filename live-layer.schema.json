@@ -11847,6 +11847,13 @@
         "advanced": false
       },
       {
+        "id": "product.tile3.preorderLabel",
+        "label": "Under a Pre-Order Option",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
         "id": "product.tile3.leftSuffix",
         "label": "After the Stock Count",
         "type": "text",
@@ -45808,6 +45815,13 @@
       {
         "id": "variantSelector.tile2.waitlistLabel",
         "label": "Under a Sold-Out Option",
+        "type": "text",
+        "maxLength": 20,
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile2.preorderLabel",
+        "label": "Under a Pre-Order Option",
         "type": "text",
         "maxLength": 20,
         "advanced": false

@@ -28,6 +28,12 @@
           "maxLength": 20
         },
         {
+          "prop": "preorderLabel",
+          "label": "Under a Pre-Order Option",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
           "prop": "leftSuffix",
           "label": "After the Stock Count",
           "type": "text",

@@ -1,4 +1,4 @@
-import type { OptionState } from "@tiledev/sdk-shopify";
+import type { OptionState, OptionValueState } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -6,16 +6,19 @@ import { useTheme } from "@/core/providers";
 export interface VariantSelector01Props {
   llPath?: string;
   /**
-   * One group per selectable option, each value with its state (selected, available, units left).
-   * `useProductPage().selection.optionStates` / `useVariantSelection().optionStates` from sdk-shopify.
+   * One group per selectable option, each value with its state (selected, available, units left,
+   * pre-order). `useProductPage().selection.optionStates` / `useVariantSelection().optionStates` from
+   * sdk-shopify.
    */
   groups?: OptionState[];
   onSelect?: (optionName: string, value: string) => void;
   /** Draws nothing while true: the screen decides, such as when a bar at the foot carries the chips instead. */
   hidden?: boolean;
 
-  /** Shown under a sold-out value. */
+  /** Shown under a sold-out value that can't be pre-ordered. */
   waitlistLabel?: TText;
+  /** Shown under a sold-out value that can be pre-ordered (sdk-shopify's `preorder`), in place of the waitlist word. */
+  preorderLabel?: TText;
   /** After the remaining count, e.g. "20 Left". */
   leftSuffix?: TText;
   showStockCounts?: TBoolean;
@@ -27,7 +30,8 @@ export interface VariantSelector01Props {
   /**
    * How a sold-out value is drawn: `note`, the waitlist word under it (the default), or `crossedOut`,
    * its value struck through and dimmed (the 2026-10-08 Add to Bag sheet's). Either way it stays
-   * selectable, for the waitlist, and a screen reader hears the waitlist word.
+   * selectable, for the waitlist, and a screen reader hears the waitlist word. A value that can be
+   * pre-ordered is never crossed out: it has the pre-order word under it.
    */
   soldOutStyle?: TEnum<"note" | "crossedOut">;
   /** "Select a size" before a choice; `{option}` is the option name, lower case. */
@@ -62,12 +66,19 @@ export interface VariantSelector01Props {
 
 const DEFAULTS = {
   waitlistLabel: "Waitlist",
+  preorderLabel: "Pre-order",
   leftSuffix: "Left",
   promptTemplate: "Select a {option}",
   selectedPromptTemplate: "{option}: {value}",
 };
 
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
+
+/**
+ * One value's state as sdk-shopify gives it. `preorder` came with sdk-shopify 0.19.0; from an older
+ * SDK it is missing, and the value reads as before: Waitlist when sold out.
+ */
+type OptionValue = OptionValueState & { preorder?: boolean };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -102,13 +113,17 @@ function chipPadding(value: unknown): number | null {
 /**
  * One chip row per product option, drawn from sdk-shopify's option states: no stock or variant
  * logic here. Stock is per combination, so a Size's count follows the selected colour and vice
- * versa. Sold-out values stay selectable: the screen then offers the waitlist instead of Add to Cart.
+ * versa. Sold-out values stay selectable: the screen then offers the waitlist instead of Add to Cart,
+ * or Preauthorize Now for a value that can be pre-ordered (ENG-607: it says the pre-order word, not
+ * Waitlist, and is never crossed out). A count shows only while there are units left: an oversold
+ * value (below 0) shows none.
  */
 export default function VariantSelector01({
   groups = [],
   onSelect,
   hidden = false,
   waitlistLabel = DEFAULTS.waitlistLabel,
+  preorderLabel = DEFAULTS.preorderLabel,
   leftSuffix = DEFAULTS.leftSuffix,
   showStockCounts = true,
   selectedStyle = "filled",
@@ -177,15 +192,25 @@ export default function VariantSelector01({
             style={inline ? styles.inlineChips : undefined}
             contentContainerStyle={styles.chips}
           >
-            {group.values.map(({ value, selected, available, quantityAvailable }) => {
-              // Under the chip: Waitlist when sold out, else how many are left (nothing when the store doesn't track it).
-              const stockNote = !available ? waitlistLabel : quantityAvailable != null ? `${quantityAvailable} ${leftSuffix}` : "";
+            {group.values.map(({ value, selected, available, quantityAvailable, preorder }: OptionValue) => {
+              // Sold out, but sold on its pre-order plan: the bar offers Preauthorize Now for it, not the waitlist.
+              const canPreorder = preorder === true;
+              const soldOut = !available && !canPreorder;
+              // Under the chip: the pre-order word, Waitlist when sold out, else how many are left (nothing
+              // when the store doesn't track it or has none left: an oversold value is below 0).
+              const stockNote = canPreorder
+                ? preorderLabel
+                : soldOut
+                  ? waitlistLabel
+                  : quantityAvailable != null && quantityAvailable > 0
+                    ? `${quantityAvailable} ${leftSuffix}`
+                    : "";
               // A crossed-out value says it on the chip, so nothing under it.
-              const crossed = crossedOut && !available;
+              const crossed = crossedOut && soldOut;
               const filled = selected && !outlined;
               const borderWidth = selected && outlined ? 2 : 1;
-              // A screen reader hears the note with the chip ("Size M, 6 Left"), and Waitlist even with the counts hidden.
-              const spokenNote = showStockCounts || !available ? stockNote : "";
+              // A screen reader hears the note with the chip ("Size M, 6 Left"), and Waitlist or the pre-order word even with the counts hidden.
+              const spokenNote = showStockCounts || soldOut || canPreorder ? stockNote : "";
               return (
                 <View key={value} style={styles.chipColumn}>
                   <Pressable
