@@ -1,6 +1,6 @@
 {
   "name": "LiveHeader01",
-  "description": "The bar over a live show, in one row: back, the LIVE pill with the clock, how many are watching, sound, picture-in-picture and the cart.",
+  "description": "The bar over a live show, in one row: back, the LIVE pill with the clock, how many are watching, sound, picture-in-picture and the cart with its hold timer.",
   "categories": [
     "lively"
   ],
@@ -76,7 +76,30 @@
         {
           "prop": "showCart",
           "label": "Show the Cart Button",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showHoldTimer",
+          "label": "Show the Cart Hold Timer (under the cart button)",
+          "type": "boolean",
+          "default": true,
+          "showWhen": {
+            "showCart": true
+          }
+        },
+        {
+          "prop": "holdTimerMinutes",
+          "label": "Hold Timer Appears With This Many Minutes Left",
+          "type": "slider",
+          "min": 1,
+          "max": 60,
+          "help": "1–60",
+          "default": 10,
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
         },
         {
           "prop": "statusPlacement",
@@ -200,6 +223,33 @@
           "type": "color"
         },
         {
+          "prop": "holdTimerColor",
+          "label": "Hold Timer Pill Color",
+          "type": "color",
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
+        },
+        {
+          "prop": "holdTimerTextColor",
+          "label": "Hold Timer Text Color",
+          "type": "color",
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
+        },
+        {
+          "prop": "holdTimerTypography",
+          "label": "Hold Timer Font & Size",
+          "type": "typography",
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
+        },
+        {
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing"
@@ -264,6 +314,17 @@
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "holdTimerLabel",
+          "label": "Cart Hold Timer ({time} = time left)",
+          "type": "text",
+          "maxLength": 50,
+          "advanced": true,
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
         }
       ]
     }

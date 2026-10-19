@@ -1,13 +1,15 @@
-import { describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
-import { fixtures, startedAgo, THREE_HOURS, TWELVE_HOURS, TWELVE_MINUTES, TWO_HOURS } from "./fixtures";
+import { EIGHT_MINUTES, fixtures, holdEndsIn, MINUTE, startedAgo, THREE_HOURS, TWELVE_HOURS, TWELVE_MINUTES, TWO_HOURS } from "./fixtures";
 import LiveHeader01 from "./index";
 
 const button = (name: string) => screen.getByRole("button", { name });
-/** The tile's row. */
-const row = () => drawnByTile()[0] as HostElement;
+/** The tile's own view: its spacing, around the row and the hold timer under it. */
+const header = () => drawnByTile()[0] as HostElement;
+/** The tile's row: back, the pills and the buttons. */
+const row = () => header().children[0] as HostElement;
 /** The row's pieces, in order. */
 const pieces = () => row().children.filter((child): child is HostElement => typeof child !== "string");
 /** The cart count's badge: the view holding the count's text. */
@@ -63,7 +65,8 @@ describe("LiveHeader01", () => {
     expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", ink);
     expect(badgeOf(button("Cart, 3"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(screen.getByText("3")).toHaveStyle({ color: THEME.colors.onPrimary.light });
-    expect(row()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, paddingRight: 12, gap: 8 });
+    expect(header()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, paddingRight: 12 });
+    expect(row()).toHaveStyle({ gap: 8 });
   });
 
   test("every button calls the screen", async () => {
@@ -195,7 +198,7 @@ describe("LiveHeader01", () => {
     expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", "#FFF8E1");
     expect(badgeOf(button("Cart, 4"))).toHaveStyle({ backgroundColor: "#2E7D32" });
     expect(screen.getByText("4")).toHaveStyle({ color: THEME.colors.background.light });
-    expect(row()).toHaveStyle({ paddingTop: 16, paddingLeft: 20, paddingRight: 12 });
+    expect(header()).toHaveStyle({ paddingTop: 16, paddingLeft: 20, paddingRight: 12 });
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
@@ -211,7 +214,7 @@ describe("LiveHeader01", () => {
     expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     expect(badgeOf(button("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
-    expect(row()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, marginBottom: 6 });
+    expect(header()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, marginBottom: 6 });
   });
 
   test("the clock is the header's own: it counts up from when the show started, a second at a time", async () => {
@@ -373,5 +376,126 @@ describe("LiveHeader01, words beside back, an auction's LIVE words, square pills
     expect(button("Close live stream")).toHaveStyle({ width: 26 });
     await renderTile(<LiveHeader01 {...fixtures.pillCornersNotANumber} />);
     expect(pillOf("48")).toHaveStyle({ borderRadius: 9999 });
+  });
+});
+
+describe("LiveHeader01, the cart hold's timer under the cart button (ENG-691)", () => {
+  /** The hold timer's pill, found by its screen-reader words. */
+  const holdTimer = () => screen.queryByLabelText(/^Cart reservation ends in /);
+  /** Any time left as the pill shows it ("8:48"). */
+  const ANY_TIME_LEFT = /^\d+:\d\d$/;
+  /** Moves the phone's clock on (fake timers), as the seconds pass. */
+  const passes = (ms: number) =>
+    act(async () => {
+      jest.advanceTimersByTime(ms);
+    });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test("no timer without a hold, or with the soonest more than 10 minutes away", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.withCart} />);
+    expect(holdTimer()).toBeNull();
+    expect(header().children).toHaveLength(1);
+    await renderTile(<LiveHeader01 {...fixtures.withCart} holdEndTimes={[]} />);
+    expect(holdTimer()).toBeNull();
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerNotYet} holdEndTimes={[holdEndsIn(10 * MINUTE + 5_000)]} />);
+    expect(holdTimer()).toBeNull();
+    expect(screen.queryByText(ANY_TIME_LEFT)).not.toBeOnTheScreen();
+  });
+
+  test("in the soonest hold's last 10 minutes: m:ss in a pill under the cart button, read with its words", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.holdTimer} holdEndTimes={[holdEndsIn(EIGHT_MINUTES)]} />);
+    expect(screen.getByText("8:48")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Cart reservation ends in 8:48")).toBeOnTheScreen();
+    // Under the row, which is as it was: right-aligned under the cart, at least as wide as it.
+    const [buttons, timer] = header().children as HostElement[];
+    expect(buttons).toBe(row());
+    expect(pieces()).toHaveLength(5);
+    expect(timer).toBe(holdTimer());
+    expect(timer).toHaveStyle({ alignSelf: "flex-end", minWidth: 36, backgroundColor: THEME.colors.text.light, borderRadius: 9999 });
+    expect(screen.getByText("8:48")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] });
+    // Not a button: the cart beside it is the one control.
+    expect(screen.getAllByRole("button").map((control) => control.props.accessibilityLabel)).toEqual([
+      "Minimise live stream",
+      "Mute stream",
+      "Shrink to mini player",
+      "Cart, 1",
+    ]);
+  });
+
+  test("with two holds, the soonest's time", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerTwoHolds} holdEndTimes={[holdEndsIn(25 * MINUTE), holdEndsIn(4 * MINUTE + 12_000)]} />);
+    expect(screen.getByText("4:12")).toBeOnTheScreen();
+    expect(screen.getAllByText(ANY_TIME_LEFT)).toHaveLength(1);
+  });
+
+  test("appears at 10:00 and counts down a second at a time", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    await renderTile(<LiveHeader01 {...fixtures.holdTimer} holdEndTimes={[holdEndsIn(10 * MINUTE + 1_500)]} />);
+    expect(holdTimer()).toBeNull();
+    await passes(2_000);
+    expect(screen.getByText("10:00")).toBeOnTheScreen();
+    await passes(1_000);
+    expect(screen.getByText("9:59")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Cart reservation ends in 9:59")).toBeOnTheScreen();
+    await passes(1_000);
+    expect(screen.getByText("9:58")).toBeOnTheScreen();
+  });
+
+  test("gone at 0, never showing 0:00; a later hold that close then takes its place", async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    await renderTile(<LiveHeader01 {...fixtures.holdTimer} holdEndTimes={[holdEndsIn(2_500)]} />);
+    expect(screen.getByText("0:03")).toBeOnTheScreen();
+    await passes(2_000);
+    expect(screen.getByText("0:01")).toBeOnTheScreen();
+    await passes(1_000);
+    expect(holdTimer()).toBeNull();
+    expect(screen.queryByText("0:00")).not.toBeOnTheScreen();
+    expect(header().children).toHaveLength(1);
+
+    await renderTile(<LiveHeader01 {...fixtures.holdTimer} holdEndTimes={[holdEndsIn(5 * MINUTE + 2_500), holdEndsIn(2_500)]} />);
+    expect(screen.getByText("0:03")).toBeOnTheScreen();
+    await passes(3_000);
+    expect(screen.getByText("5:00")).toBeOnTheScreen();
+  });
+
+  test("the PM's switch hides it, and it goes with the cart button", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerSwitchedOff} holdEndTimes={[holdEndsIn(EIGHT_MINUTES)]} />);
+    expect(holdTimer()).toBeNull();
+    expect(button("Cart, 1")).toBeOnTheScreen();
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerWithoutTheCart} holdEndTimes={[holdEndsIn(EIGHT_MINUTES)]} />);
+    expect(holdTimer()).toBeNull();
+    expect(screen.queryByRole("button", { name: /Cart/ })).not.toBeOnTheScreen();
+  });
+
+  test("stays once the show has ended: the hold is the cart's, not the show's", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerShowEnded} holdEndTimes={[holdEndsIn(EIGHT_MINUTES)]} />);
+    expect(screen.queryByText("LIVE")).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Cart reservation ends in 8:48")).toBeOnTheScreen();
+  });
+
+  test("takes its minutes, look and words from the Live Layer, theme tokens included", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerRestyled} holdEndTimes={[holdEndsIn(15 * MINUTE)]} />);
+    expect(screen.getByText("15:00")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 14 });
+    expect(screen.getByLabelText("Your items are kept for 15:00")).toHaveStyle({ backgroundColor: "#B3261E", borderRadius: 4, minWidth: 44 });
+  });
+
+  test("a bad publish still shows it with the defaults: words for the minutes keep 10, a negative number is held to 1", async () => {
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerBadValues} holdEndTimes={[Number.NaN, "soon" as unknown as number, holdEndsIn(EIGHT_MINUTES)]} />);
+    // Ends that aren't times are left out; the switch that isn't one leaves it on.
+    expect(screen.getByLabelText("Cart reservation ends in 8:48")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(screen.getByText("8:48")).toHaveStyle({ color: THEME.colors.background.light });
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerBadValues} holdEndTimes={[holdEndsIn(10 * MINUTE + 5_000)]} />);
+    expect(holdTimer()).toBeNull();
+
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerNegativeMinutes} holdEndTimes={[holdEndsIn(5 * MINUTE)]} />);
+    expect(holdTimer()).toBeNull();
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerNegativeMinutes} holdEndTimes={[holdEndsIn(40_000)]} />);
+    expect(screen.getByText("0:40")).toBeOnTheScreen();
+
+    await renderTile(<LiveHeader01 {...fixtures.holdTimerEndsNotAList} />);
+    expect(holdTimer()).toBeNull();
   });
 });

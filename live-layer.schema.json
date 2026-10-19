@@ -42424,6 +42424,31 @@
         "id": "live.tile2.showCart",
         "label": "Show the Cart Button",
         "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.showHoldTimer",
+        "label": "Show the Cart Hold Timer (under the cart button)",
+        "type": "boolean",
+        "default": true,
+        "showWhen": {
+          "live.tile2.showCart": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.holdTimerMinutes",
+        "label": "Hold Timer Appears With This Many Minutes Left",
+        "type": "slider",
+        "min": 1,
+        "max": 60,
+        "help": "1–60",
+        "default": 10,
+        "showWhen": {
+          "live.tile2.showCart": true,
+          "live.tile2.showHoldTimer": true
+        },
         "advanced": false
       },
       {
@@ -42577,6 +42602,36 @@
         "advanced": false
       },
       {
+        "id": "live.tile2.holdTimerColor",
+        "label": "Hold Timer Pill Color",
+        "type": "color",
+        "showWhen": {
+          "live.tile2.showCart": true,
+          "live.tile2.showHoldTimer": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.holdTimerTextColor",
+        "label": "Hold Timer Text Color",
+        "type": "color",
+        "showWhen": {
+          "live.tile2.showCart": true,
+          "live.tile2.showHoldTimer": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "live.tile2.holdTimerTypography",
+        "label": "Hold Timer Font & Size",
+        "type": "typography",
+        "showWhen": {
+          "live.tile2.showCart": true,
+          "live.tile2.showHoldTimer": true
+        },
+        "advanced": false
+      },
+      {
         "id": "live.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
@@ -42648,6 +42703,17 @@
         "type": "text",
         "maxLength": 40,
         "advanced": true
+      },
+      {
+        "id": "live.tile2.holdTimerLabel",
+        "label": "Cart Hold Timer ({time} = time left)",
+        "type": "text",
+        "maxLength": 50,
+        "advanced": true,
+        "showWhen": {
+          "live.tile2.showCart": true,
+          "live.tile2.showHoldTimer": true
+        }
       }
     ]
   },

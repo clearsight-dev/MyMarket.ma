@@ -18,8 +18,8 @@ import {
   useLiveShow,
   type LiveStream,
 } from "@tiledev/sdk-apptile-live-selling";
-import { useCart, useCustomer } from "@tiledev/sdk-shopify";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { cartLineFacts, useCustomer, useShopify, type Cart, type CartExtension } from "@tiledev/sdk-shopify";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { DefaultEvents, liveJoinParams } from "@tiledev/sdk-analytics-core";
 import { useKeepScreenAwake } from "@/core/hooks/useKeepScreenAwake";
@@ -49,6 +49,24 @@ const BACK_ACTIONS = new Set(["GO_BACK", "POP", "POP_TO", "POP_TO_TOP"]);
 /** Pages drawn over this screen as sheets: the show plays on behind them (as Replay's; "Live shop today"). */
 const SHEETS_OVER_THE_SCREEN = new Set(["VariantSelector", "SignIn"]);
 
+/** A cart with no holds: one list, so the header isn't handed a new one on every draw. */
+const NO_HOLDS: number[] = [];
+
+/**
+ * When each of the cart's holds ends (ENG-691): each line's reservation, as the Cart reads it (sdk-shopify's
+ * `cartLineFacts` over the provider's `cartExtensions`: Cart Hold's stamp). A giveaway prize and a service
+ * line have none (the SDK leaves them out), nor does a line Cart Hold never held. Every end, not only the
+ * soonest: this screen doesn't read the cart again when a hold runs out, so the soonest worked out here
+ * would stay on a hold that has ended; the header picks the soonest still running as it counts.
+ */
+function holdEndTimesOf(cart: Cart | null, extensions: readonly CartExtension[]): number[] {
+  if (!cart) return NO_HOLDS;
+  const ends = cart.lines
+    .map((line) => cartLineFacts(line, cart, extensions).holdExpiresAt)
+    .filter((end): end is number => end !== null);
+  return ends.length > 0 ? ends : NO_HOLDS;
+}
+
 /**
  * Everything the Live screen wires, so the screen stays plain tiles (Freckled Poppy's Live, phase 1:
  * watching and the in-app bubble; docs/ARCHITECTURE.md "Live today").
@@ -75,6 +93,8 @@ const SHEETS_OVER_THE_SCREEN = new Set(["VariantSelector", "SignIn"]);
  *   back actions (`BACK_ACTIONS`). Picture-in-picture is a back that always shrinks; the cart shrinks the
  *   show and opens the Cart over this screen (Items You Won on an auction show). Android's back with
  *   nothing behind this screen (a link on a cold start) does what the arrow does: back to the Live tab.
+ * - **The cart's holds** (ENG-691): the header shows a timer under the cart button in the soonest hold's
+ *   last minutes; this screen hands it when each hold ends (`holdEndTimesOf`), and the header counts.
  * - **One shrunk show at a time:** arriving here stops a replay's bubble (and the Replay screen stops
  *   this show's bubble).
  * - **The screen stays on** while it shows the show playing or waiting for its host.
@@ -101,7 +121,11 @@ export function useLivePage() {
   const { customer } = useCustomer();
   const email = customer?.email ?? null;
   const { show: sessionShow, status, onAir } = useLiveShow(streamId);
-  const { itemCount } = useCart();
+  const {
+    cart: { cart, itemCount },
+    cartPage: { extensions: cartExtensions },
+  } = useShopify();
+  const holdEndTimes = useMemo(() => holdEndTimesOf(cart, cartExtensions), [cart, cartExtensions]);
   const analytics = useAnalytics();
   const { bubbleShown: replayInBubble, stop: stopReplay } = useReplayPlayer();
 
@@ -285,6 +309,8 @@ export function useLivePage() {
       canPip: canShrink,
       backShrinks: canShrink,
       cartCount: itemCount,
+      // The hold timer under the cart button counts down to the soonest of these on its own (ENG-691).
+      holdEndTimes,
       onBack: back,
       onToggleMute: () => setMuted(!session.muted),
       // Shown only while the show can shrink: a back press, which shrinks it on the way.
