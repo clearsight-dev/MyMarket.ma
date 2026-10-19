@@ -571,9 +571,37 @@ describe("ProductPageBottomBar01, the line along its top and the room under it",
     expect(bar()).toHaveStyle({ paddingBottom: 12, paddingTop: 4 });
   });
 
-  test("on a phone with a home bar, the home bar's room wins over a smaller bottom", async () => {
+  test("12 above the safe area, so the buttons clear the home indicator or Android's buttons, not sit on them (ENG-572)", async () => {
+    // No home bar: today's 16, the least in all.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noHomeBar} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 16 });
+    // An iPhone's home indicator: 34 + 12.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicator} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 46 });
+    // Android's three-button navigation bar: 48 + 12.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.androidButtons} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 60 });
+  });
+
+  test("the two-button bar and the auction's line are lifted alike", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicatorTwoButtons} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 46 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicatorAuction} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 46 });
+  });
+
+  test("the PM's bottom replaces the 12, still on top of the safe area; 0 is flush on purpose", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.compactBottomOnAPhoneWithAHomeBar} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 42 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.compactBottomOnAnAndroidWithButtons} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 56 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.flushOnPurpose} />);
     expect(bar()).toHaveStyle({ paddingBottom: 34 });
+  });
+
+  test("the sheets keep the safe area alone under their buttons", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicator} sheetVisible sheetTitle="Linen Shirt Dress" />);
+    expect(screen.getByRole("header", { name: "Success!" }).parent?.parent).toHaveStyle({ paddingBottom: 34 });
   });
 
   test("a bad publish keeps the 1pt line and the tile's own room", async () => {

@@ -52,7 +52,11 @@ export interface ProductPageBottomBar01Props {
   hidden?: boolean;
   /** The waitlist needs an account; the label says so when signed out. */
   signedIn?: boolean;
-  /** Bottom safe-area inset; the screen passes it (the sheet, a Modal, has none of its own). */
+  /**
+   * Bottom safe-area inset (the home indicator, or Android's navigation bar); the screen passes it, as
+   * the sheets, Modals, have none of their own. The bar's room under its buttons goes on top of it.
+   * Default: 0.
+   */
   bottomInset?: number;
   onAddToCart?: () => void;
   /** Preauthorize Now: one of the sold-out size on its pre-order plan. */
@@ -204,8 +208,11 @@ export interface ProductPageBottomBar01Props {
   /** The line along the bar's top, in the divider colour: `1` (1pt, the default), `hairline` (one pixel) or `0` (none). */
   topBorderWidth?: TEnum<"1" | "hairline" | "0">;
   /**
-   * Padding and margin of the whole bar. The bottom padding is the least room under the buttons: on a
-   * phone whose home bar needs more, the screen's `bottomInset` wins. Default: 16 at the bottom.
+   * Padding and margin of the whole bar. The bottom padding is the room under the buttons on top of
+   * the safe area (`bottomInset`), so they sit clear of the home indicator or Android's navigation bar,
+   * not level with it (ENG-572, 2026-10-19). Default: 12 on top of it, and at least 16 in all on a
+   * phone with no home bar. Until then it was the larger of the two, so on a phone with one the
+   * buttons sat right on it.
    */
   spacing?: TSpacing;
   /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. */
@@ -283,7 +290,12 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 };
 
 const PRICE_ROW_SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
-const BAR_SPACING: TSpacing = { paddingBottom: 16 };
+// The bar's bottom is worked out from the safe area (below), so no side has a default here.
+const BAR_SPACING: TSpacing = {};
+/** The room under the buttons on top of the safe area, unless the PM sets the bar's bottom (ENG-572). */
+const ROOM_ABOVE_SAFE_AREA = 12;
+/** The least room under the buttons in all, for a phone with no home bar: the bar's room there before ENG-572. */
+const LEAST_ROOM_UNDER_BUTTONS = 16;
 const TOP_BORDER_WIDTHS: Record<string, number> = { "1": 1, hairline: StyleSheet.hairlineWidth, "0": 0 };
 
 const SPACING_SIDES = [
@@ -337,7 +349,7 @@ export default function ProductPageBottomBar01({
   soldOut = false,
   hidden = false,
   signedIn = false,
-  bottomInset = 16,
+  bottomInset = 0,
   onAddToCart,
   onPreorder,
   onAddToWaitlist,
@@ -475,12 +487,19 @@ export default function ProductPageBottomBar01({
   }, [waitlistSheetVisible]);
 
   const barSpacing = spacingStyle(spacing, BAR_SPACING);
+  const safeAreaBelow = Math.max(0, Number(bottomInset) || 0);
+  // The room under the buttons goes on top of the safe area (ENG-572, 2026-10-19): the PM's bottom if
+  // set, else 12, and at least 16 in all on a phone with no home bar. An inset of 34 (an iPhone's home
+  // indicator) gives 46; 48 (Android's three buttons) gives 60.
   const container = {
     ...barSpacing,
     backgroundColor: getThemeValue(backgroundColor ?? "colors.background"),
     borderTopColor: colors.border,
     borderTopWidth: TOP_BORDER_WIDTHS[String(topBorderWidth)] ?? 1,
-    paddingBottom: Math.max(bottomInset, barSpacing.paddingBottom ?? 16),
+    paddingBottom:
+      barSpacing.paddingBottom !== undefined
+        ? safeAreaBelow + barSpacing.paddingBottom
+        : Math.max(safeAreaBelow + ROOM_ABOVE_SAFE_AREA, LEAST_ROOM_UNDER_BUTTONS),
   };
 
   // A bad publish (neither true nor false) keeps the price, as it keeps the line.

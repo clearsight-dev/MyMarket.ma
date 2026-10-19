@@ -13130,7 +13130,7 @@
       },
       {
         "id": "product.tile12.spacing",
-        "label": "Bar Spacing (bottom: the least room under the buttons)",
+        "label": "Bar Spacing (bottom: room under the buttons, above the phone's home bar)",
         "type": "spacing",
         "advanced": false
       },
@@ -46499,7 +46499,7 @@
       },
       {
         "id": "variantSelector.tile4.spacing",
-        "label": "Bar Spacing (bottom: the least room under the buttons)",
+        "label": "Bar Spacing (bottom: room under the buttons, above the phone's home bar)",
         "type": "spacing",
         "advanced": false
       },

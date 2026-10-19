@@ -133,8 +133,17 @@ export const fixtures = {
   // The line along the bar's top, and the room under the buttons.
   hairlineTop: { ...chosen, mode: "buy", topBorderWidth: "hairline" },
   noTopLine: { ...chosen, mode: "buy", topBorderWidth: "0" },
+  // The room under the buttons goes on top of the phone's safe area (ENG-572): none, an iPhone's home
+  // indicator (34) and Android's three-button navigation bar (48).
+  noHomeBar: { ...chosen, mode: "buy", bottomInset: 0 },
+  homeIndicator: { ...chosen, mode: "buy", bottomInset: 34 },
+  androidButtons: { ...chosen, mode: "buy", bottomInset: 48 },
+  homeIndicatorTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, bottomInset: 34 },
+  homeIndicatorAuction: { ...chosen, mode: "blocked", bottomInset: 34 },
   compactBottom: { ...chosen, mode: "buy", spacing: { paddingBottom: 12, paddingTop: 4 }, bottomInset: 0 },
-  compactBottomOnAPhoneWithAHomeBar: { ...chosen, mode: "buy", spacing: { paddingBottom: 12 }, bottomInset: 34 },
+  compactBottomOnAPhoneWithAHomeBar: { ...chosen, mode: "buy", spacing: { paddingBottom: 8 }, bottomInset: 34 },
+  compactBottomOnAnAndroidWithButtons: { ...chosen, mode: "buy", spacing: { paddingBottom: 8 }, bottomInset: 48 },
+  flushOnPurpose: { ...chosen, mode: "buy", spacing: { paddingBottom: 0 }, bottomInset: 34 },
   // What a bad publish could send: a line width the tile doesn't have, text and negatives in the spacing.
   badTopLineAndSpacing: {
     ...chosen,
