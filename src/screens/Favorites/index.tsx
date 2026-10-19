@@ -22,6 +22,15 @@ import { quickAddRoutes } from "@/navigation/variantPage";
 // Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
 const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADING: ListHeader01Props = { title: "Favorites", countLabel: "{count} saved" };
+const EMPTY: EmptyState01Props = {
+  title: "There's nothing in your favorites.",
+  message: "If there's a product you like, tap the star, and it will show up in the list here!",
+  actionLabel: "Explore Products",
+};
+
 /**
  * The Favorites tab: every product the shopper starred, anywhere in the app, newest first, as the
  * product grid with its heading and count; the empty state when there are none.
@@ -47,8 +56,8 @@ export default function Favorites() {
 
   const header = useLLGroup<StoreHeader01Props>(["favorites", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.headers });
   const grid = useLLGroup<ProductGrid01Props>(["favorites", "tile2"], undefined, commonButtons.productCards);
-  const heading = useLLGroup<ListHeader01Props>(["favorites", "tile3"]);
-  const empty = useLLGroup<EmptyState01Props>(["favorites", "tile4"]);
+  const heading = useLLGroup(["favorites", "tile3"], HEADING);
+  const empty = useLLGroup(["favorites", "tile4"], EMPTY);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

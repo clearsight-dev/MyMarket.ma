@@ -15,6 +15,21 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { BLOG_IMAGE } from "@/core/utils/images";
 import { openArticlePage, openBlogPage } from "@/navigation/blogPages";
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: Partial<SettingsHeader01Props> = { title: "Blogs" };
+const LOADING: EmptyState01Props = { message: "Loading the blogs…" };
+const NO_POSTS: EmptyState01Props = {
+  title: "No posts yet",
+  message: "New stories will show up here.",
+  actionLabel: "Go Back",
+};
+const FAILED: EmptyState01Props = {
+  title: "Couldn't load the blogs",
+  message: "Check your connection and try again.",
+  actionLabel: "Retry",
+};
+
 /**
  * Every blog the store has, each with its newest articles (decided 2026-10-19): a blog section's View All
  * opens it, and so does the `blogs` link. Each blog's See All opens its page (`Blog`), a card its article.
@@ -32,12 +47,12 @@ export default function Blogs() {
   const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }));
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup<Partial<SettingsHeader01Props>>(["blogs", "tile1"], undefined, commonButtons.headers);
+  const header = useLLGroup(["blogs", "tile1"], HEADER, commonButtons.headers);
   const list = useLLGroup<Partial<BlogsList01Props>>(["blogs", "tile2"]);
   // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
-  const loading = useLLGroup<EmptyState01Props>(["blogs", "tile3"]);
-  const noPosts = useLLGroup<EmptyState01Props>(["blogs", "tile4"]);
-  const failed = useLLGroup<EmptyState01Props>(["blogs", "tile5"]);
+  const loading = useLLGroup(["blogs", "tile3"], LOADING);
+  const noPosts = useLLGroup(["blogs", "tile4"], NO_POSTS);
+  const failed = useLLGroup(["blogs", "tile5"], FAILED);
   // As many of each blog's articles as the list shows (its `articleCount`, the same sum as the tile's).
   const page = useBlogs({
     articlesPerBlog: Math.min(12, Math.max(1, Math.round(Number(list.articleCount) || 6))),

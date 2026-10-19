@@ -17,6 +17,16 @@ import {
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Store Credit" };
+const SIGNED_OUT: EmptyState01Props = {
+  title: "Sign in to see your credit",
+  message: "Your store credit and the transactions behind it will appear here once you sign in.",
+  actionLabel: "Sign In",
+};
+const ACTIVITY_HEADING: ListHeader01Props = { title: "Activity" };
+
 /**
  * The shopper's store credit, from Account's Store Credit row or the `store-credit` link: the balance
  * pinned on top, and the activity behind it under its heading, grouped by month (old Amore's page,
@@ -38,10 +48,10 @@ export default function StoreCredit() {
   const { itemCount } = useCart();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup<SettingsHeader01Props>(["storeCredit", "tile1"], undefined, commonButtons.headers);
-  const signedOut = useLLGroup<EmptyState01Props>(["storeCredit", "tile2"]);
+  const header = useLLGroup(["storeCredit", "tile1"], HEADER, commonButtons.headers);
+  const signedOut = useLLGroup(["storeCredit", "tile2"], SIGNED_OUT);
   const balance = useLLGroup<Partial<StoreCreditBalance01Props>>(["storeCredit", "tile3"]);
-  const activityHeading = useLLGroup<ListHeader01Props>(["storeCredit", "tile4"]);
+  const activityHeading = useLLGroup(["storeCredit", "tile4"], ACTIVITY_HEADING);
   const activity = useLLGroup<Partial<StoreCreditLedger01Props>>(["storeCredit", "tile5"]);
 
   return (

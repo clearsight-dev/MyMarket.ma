@@ -43,6 +43,14 @@ const COPY = { closeLabel: "Close" };
 /** The photo beside the title: up to 96pt wide at 3×. */
 const THUMB_PIXELS = 288;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOAD_ERROR: EmptyState01Props = {
+  title: "Couldn't load this product",
+  message: "Check your connection and try again.",
+  actionLabel: "Close",
+};
+
 /**
  * `lineAttributes`, `addedFromShow` and `attributionSource` credit the adds to a show (the Replay and
  * Live screens' products; `attributionSource` is the cart's `_apptile_attribution` count), and
@@ -151,7 +159,7 @@ export default function VariantSelector() {
   const description = useLLGroup<ProductDescription01Props>(["variantSelector", "tile3"]);
   const photoStrip = useLLGroup<ProductPhotoStrip01Props>(["variantSelector", "tile8"]);
   const recommended = useLLGroup<ProductRecommendations01Props>(["variantSelector", "tile9"], undefined, commonButtons.productRecommendations);
-  const loadError = useLLGroup<EmptyState01Props>(["variantSelector", "tile7"]);
+  const loadError = useLLGroup(["variantSelector", "tile7"], LOAD_ERROR);
 
   return (
     <SheetPage onClose={close} closeLabel={COPY.closeLabel}>

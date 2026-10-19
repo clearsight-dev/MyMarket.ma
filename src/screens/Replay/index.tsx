@@ -26,6 +26,14 @@ import { useLLGroup, useTheme } from "@/core/providers";
 // The host's comments read as the store talking (old Amore's `hostName`).
 const STORE_AS_HOST: ReplayComments01Props = { hostName: APP_NAME };
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const MISSING: EmptyState01Props = {
+  title: "This show has ended",
+  message: "There's no recording to watch right now. Have a look at what else is on.",
+  actionLabel: "Keep Shopping",
+};
+
 /**
  * Replay (old Amore's): a recorded live show full screen, the store's other recordings a swipe up or
  * down away. Over the video, at rest while the picture moves: the header (close, title, sound,
@@ -50,7 +58,7 @@ export default function Replay() {
   const nowCard = useLLGroup<ReplayNowCard01Props>(["replay", "tile4"], undefined, commonButtons.showProductCards);
   const comments = useLLGroup<ReplayComments01Props>(["replay", "tile5"], undefined, STORE_AS_HOST);
   const shopBar = useLLGroup<ReplayShopBar01Props>(["replay", "tile6"], undefined, commonButtons.productCards);
-  const missing = useLLGroup<EmptyState01Props>(["replay", "tile7"]);
+  const missing = useLLGroup(["replay", "tile7"], MISSING);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

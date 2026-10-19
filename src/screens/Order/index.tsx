@@ -19,6 +19,10 @@ import { useLLGroup, useTheme } from "@/core/providers";
 
 type OrderRoute = RouteProp<{ Order: { id?: string } }, "Order">;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Order Details" };
+
 /**
  * One order, from Order History or the `orders/:id` link, read as an order summary (redesigned
  * 2026-10-05, Head of Engineering: Buy again sat on top, above the status): the order's name, date and
@@ -42,7 +46,7 @@ export default function Order() {
   const shown = order.order;
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup<SettingsHeader01Props>(["order", "tile1"], undefined, commonButtons.headers);
+  const header = useLLGroup(["order", "tile1"], HEADER, commonButtons.headers);
   const buyAgain = useLLGroup<Partial<BuyAgainButton01Props>>(["order", "tile2"]);
   const status = useLLGroup<Partial<OrderStatus01Props>>(["order", "tile3"]);
   const items = useLLGroup<Partial<OrderLineItems01Props>>(["order", "tile4"]);

@@ -24,6 +24,14 @@ import { openProductPage } from "@/navigation/productPage";
 // Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
 const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const EMPTY: EmptyState01Props = {
+  title: "There's nothing in your waitlist.",
+  message: "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
+  actionLabel: "Explore Products",
+};
+
 /**
  * The Waitlist tab: every size the shopper is waiting on, the ones ready to buy first, each card
  * flagged with where it stands (pre-order it, add it now it's back, or wait), with a filter for Status
@@ -57,7 +65,7 @@ export default function Waitlist() {
   const grid = useLLGroup<WaitlistGrid01Props>(["waitlist", "tile2"], undefined, commonButtons.waitlistCards);
   // It replaced the "Waitlist · 3 waiting" heading, waitlist.tile3, whose number isn't reused (C6, 2026-10-08).
   const filters = useLLGroup<WaitlistHeader01Props>(["waitlist", "tile6"]);
-  const empty = useLLGroup<EmptyState01Props>(["waitlist", "tile4"]);
+  const empty = useLLGroup(["waitlist", "tile4"], EMPTY);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

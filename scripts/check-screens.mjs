@@ -4,10 +4,12 @@
  *
  * - Each tile gets `llPath="<screen>.tile<N>"` FIRST, a string literal, unique in the screen, where
  *   `<screen>` is the folder name with a lower-case first letter (`MostPopular` → `mostPopular`).
- * - Then the spread of its own `useLLGroup([<screen>, "tile<N>"], undefined?, appSettings?)`, one group per
- *   tile instance. **A screen sets no Live Layer values of its own** (2026-10-19, ENG-928): the second
- *   argument is left out, or `undefined` before the app-wide values. A tile's values are its own defaults,
- *   then what the store publishes. The app-wide values (the third argument) are the Common Buttons
+ * - Then the spread of its own `useLLGroup([<screen>, "tile<N>"], WORDS?, appSettings?)`, one group per
+ *   tile instance. **A screen gives its tiles words, and nothing else** (2026-10-19, ENG-928, Head of
+ *   Engineering: "Words back in screen as default and live layer lives on top of that"): its defaults,
+ *   when it gives any, are a module-scope constant of words written out, each a words field (`text`,
+ *   `textarea`) of the tile that spreads them; never a collection, product, picture, colour or any other
+ *   choice, which are the store's Live Layer's. The app-wide values (the third argument) are the Common Buttons
  *   (`commonButtons.<bundle>`) and what app.json says about the store (its name, its policy pages): a
  *   module-scope constant whose every value is read from `@/config`, alone or spread beside the Common
  *   Buttons (`{ ...STORE_NAME, ...commonButtons.headers }`).
@@ -22,6 +24,16 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { ROOT, attributesOf, checkSpacers, createReport, parse, tagName, walk } from "./lib/ast.mjs";
+import { readTileMeta } from "./lib/tile-meta.mjs";
+
+/** A tile's words fields (`text`, `textarea` in its meta.json): what a screen may give it as defaults. */
+const wordsFieldsOf = (tile) => {
+  const fields = new Set();
+  for (const section of Object.values(readTileMeta(tile).liveLayer ?? {})) {
+    for (const group of ["basic", "settings", "style"]) for (const field of section[group] ?? []) if (["text", "textarea"].includes(field.type)) fields.add(field.prop);
+  }
+  return fields;
+};
 
 /** Tiles that may hold tiles as JSX children, each with its reason in docs/ARCHITECTURE.md §6.4. */
 const MAY_HOLD_TILES = new Set(["ProductGrid01", "WaitlistGrid01", "CartLineList01", "ReplayGrid01"]);
@@ -101,15 +113,25 @@ for (const folder of screens) {
       report.add(sourceFile, callExpression, "useLLGroup path must be a literal [screen, tile] pair");
       return;
     }
-    // No values of the screen's own: no second argument, or `undefined` before the app-wide values.
+    // Its defaults: none (`undefined` before the app-wide values), or a module-scope constant of words
+    // written out, checked against the tile's words fields where the tile spreads it (below).
     const noDefaults = !defaults || (ts.isIdentifier(defaults) && defaults.text === "undefined");
+    let words = null;
     if (!noDefaults) {
-      report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): a screen sets no Live Layer values of its own; publish them in the store's Live Layer (docs/ARCHITECTURE.md §7.4)`);
+      const initializer = ts.isIdentifier(defaults) ? bare(moduleScope.get(defaults.text)) : null;
+      const allWritten = initializer && ts.isObjectLiteralExpression(initializer) && initializer.properties.every(
+        (property) => ts.isPropertyAssignment(property) && (ts.isStringLiteral(bare(property.initializer)) || ts.isNoSubstitutionTemplateLiteral(bare(property.initializer))),
+      );
+      if (!allWritten) {
+        report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): its defaults, when given, are a module-scope constant of words written out; anything else is the store's Live Layer's (docs/ARCHITECTURE.md §7.4)`);
+      } else {
+        words = { name: defaults.text, keys: initializer.properties.map((property) => property.name.getText(sourceFile).replace(/^["']|["']$/g, "")) };
+      }
     }
     for (const problem of appWideProblems(callExpression.arguments[2], moduleScope, fromAppJson, sourceFile)) {
       report.add(sourceFile, callExpression, `useLLGroup(["${pathSegments.join('", "')}"]): ${problem}`);
     }
-    groups.set(node.name.text, { path: pathSegments.join("."), node: callExpression, used: 0 });
+    groups.set(node.name.text, { path: pathSegments.join("."), node: callExpression, used: 0, words });
   });
 
   const seen = new Set();
@@ -137,6 +159,11 @@ for (const folder of screens) {
       if (!group) report.add(sourceFile, node, `<${name} llPath="${llPath}"> must spread its useLLGroup values right after llPath`);
       else {
         group.used += 1;
+        // A screen gives a tile words only: each key of its defaults a words field of this tile.
+        const wordsFields = group.words ? wordsFieldsOf(name) : null;
+        for (const key of group.words?.keys ?? []) {
+          if (!wordsFields.has(key)) report.add(sourceFile, group.node, `${group.words.name}.${key}: ${name}'s "${key}" isn't a words field; a screen gives its tiles words only, the rest is the store's Live Layer's (docs/ARCHITECTURE.md §7.4)`);
+        }
         if (group.path !== llPath) report.add(sourceFile, node, `<${name}> spreads useLLGroup("${group.path}") but its llPath is "${llPath}"`);
       }
     }

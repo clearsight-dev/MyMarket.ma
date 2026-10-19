@@ -25,6 +25,15 @@ import { quickAddRoutes } from "@/navigation/variantPage";
 
 type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, "Search">;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const PROMPT: EmptyState01Props = { title: "Looking for something? Start searching!" };
+const NO_MATCH: EmptyState01Props = {
+  title: "We couldn’t find any results for \"{query}\"",
+  message: "But don’t worry! Check out our products to discover something new!",
+};
+const RECOMMENDED: ProductRecommendations01Props = { title: "Recommended for you" };
+
 /**
  * Search: the field, then one of four states. Before anything is typed, the store's start page: category
  * pills (each opens its collection) and a row of one collection's products, each the store's own (its Live
@@ -47,12 +56,12 @@ export default function Search() {
   const commonButtons = useCommonButtons();
 
   const header = useLLGroup<SearchHeader01Props>(["search", "tile1"], undefined, commonButtons.headers);
-  const prompt = useLLGroup<EmptyState01Props>(["search", "tile2"]);
+  const prompt = useLLGroup(["search", "tile2"], PROMPT);
   const grid = useLLGroup<ProductGrid01Props>(["search", "tile3"], undefined, commonButtons.productCards);
   const results = useLLGroup<SearchResultsHeader01Props>(["search", "tile4"]);
-  const noMatch = useLLGroup<EmptyState01Props>(["search", "tile5"]);
+  const noMatch = useLLGroup(["search", "tile5"], NO_MATCH);
   const categories = useLLGroup<SuggestionPills01Props>(["search", "tile7"]);
-  const recommended = useLLGroup<ProductRecommendations01Props>(["search", "tile8"], undefined, commonButtons.productRecommendations);
+  const recommended = useLLGroup(["search", "tile8"], RECOMMENDED, commonButtons.productRecommendations);
   const search = useSearchPage({
     query: routeQuery,
     imageTransform: CARD_IMAGE,

@@ -17,6 +17,25 @@ import { openArticlePage } from "@/navigation/blogPages";
 
 type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOADING: EmptyState01Props = { message: "Loading the blog…" };
+const NOT_FOUND: EmptyState01Props = {
+  title: "This blog isn't here",
+  message: "It may have moved, or been taken down.",
+  actionLabel: "Go Back",
+};
+const NO_POSTS: EmptyState01Props = {
+  title: "No posts yet",
+  message: "New stories will show up here.",
+  actionLabel: "Go Back",
+};
+const FAILED: EmptyState01Props = {
+  title: "Couldn't load this blog",
+  message: "Check your connection and try again.",
+  actionLabel: "Retry",
+};
+
 /**
  * One blog's articles, newest first, more as the shopper scrolls (decided 2026-10-19): the blogs page's
  * See All opens it, and so does a `blogs/:blogHandle` link (the store's own blog links too). A card
@@ -47,10 +66,10 @@ export default function Blog() {
   const header = useLLGroup<Partial<SettingsHeader01Props>>(["blog", "tile1"], undefined, commonButtons.headers);
   const grid = useLLGroup<Partial<ArticleGrid01Props>>(["blog", "tile2"]);
   // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
-  const loading = useLLGroup<EmptyState01Props>(["blog", "tile3"]);
-  const notFound = useLLGroup<EmptyState01Props>(["blog", "tile4"]);
-  const noPosts = useLLGroup<EmptyState01Props>(["blog", "tile5"]);
-  const failed = useLLGroup<EmptyState01Props>(["blog", "tile6"]);
+  const loading = useLLGroup(["blog", "tile3"], LOADING);
+  const notFound = useLLGroup(["blog", "tile4"], NOT_FOUND);
+  const noPosts = useLLGroup(["blog", "tile5"], NO_POSTS);
+  const failed = useLLGroup(["blog", "tile6"], FAILED);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>

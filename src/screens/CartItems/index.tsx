@@ -21,6 +21,14 @@ import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 
 type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const EMPTY: EmptyState01Props = {
+  title: "Your cart is empty",
+  message: "Once you add something it shows up here, ready when you are.",
+  actionLabel: "Start Shopping",
+};
+
 /**
  * The Cart tab: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
  * straight to the tiles, which take the SDK's types and format them ("Way 1", decided 2026-10-13, Head
@@ -52,7 +60,7 @@ export default function CartItems() {
   useFocusEffect(credit.viewed);
   const checkout = useCheckout(checkoutRoutes(nav));
 
-  const empty = useLLGroup<EmptyState01Props>(["cartItems", "tile1"]);
+  const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
   const lines = useLLGroup<Partial<CartLineList01Props>>(["cartItems", "tile2"]);
   const note = useLLGroup<Partial<CartOrderNote01Props>>(["cartItems", "tile3"]);
   const storeCredit = useLLGroup<Partial<CartStoreCredit01Props>>(["cartItems", "tile4"]);

@@ -21,6 +21,20 @@ import { BLOG_IMAGE } from "@/core/utils/images";
 
 type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: string } }, "Article">;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOADING: EmptyState01Props = { message: "Loading the article…" };
+const NOT_FOUND: EmptyState01Props = {
+  title: "This article isn't here",
+  message: "It may have moved, or been taken down.",
+  actionLabel: "Go Back",
+};
+const FAILED: EmptyState01Props = {
+  title: "Couldn't load this article",
+  message: "Check your connection and try again.",
+  actionLabel: "Retry",
+};
+
 /**
  * One blog article, from a blog section's card (BlogSection01) or a `blogs/:blogHandle/:articleHandle`
  * link (the store's own article links too): its photo, its title with the day it was published and its
@@ -50,9 +64,9 @@ export default function Article() {
   const title = useLLGroup<Partial<TextBlock01Props>>(["article", "tile3"]);
   const body = useLLGroup<Partial<ProductDescription01Props>>(["article", "tile4"]);
   // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
-  const loading = useLLGroup<EmptyState01Props>(["article", "tile5"]);
-  const notFound = useLLGroup<EmptyState01Props>(["article", "tile6"]);
-  const failed = useLLGroup<EmptyState01Props>(["article", "tile7"]);
+  const loading = useLLGroup(["article", "tile5"], LOADING);
+  const notFound = useLLGroup(["article", "tile6"], NOT_FOUND);
+  const failed = useLLGroup(["article", "tile7"], FAILED);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>

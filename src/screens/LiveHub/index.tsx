@@ -22,6 +22,24 @@ import { useLLGroup, useTheme } from "@/core/providers";
 // Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
 const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LIVE_HEADING: ListHeader01Props = { title: "Live now" };
+const PAST_HEADING: ListHeader01Props = {
+  title: "Shop Past lives",
+  subtitle: "Watch a sale back and shop everything the host held up.",
+};
+const NO_SHOWS: EmptyState01Props = {
+  title: "No shows yet",
+  message: "When the team goes live, the recording lands here so you can shop it any time.",
+  actionLabel: "Start Shopping",
+};
+const LOAD_FAILED: EmptyState01Props = {
+  title: "Couldn't load the shows",
+  message: "Check your connection and give it another go.",
+  actionLabel: "Try again",
+};
+
 /**
  * The Live tab (route `LiveTab`, old Amore's LiveHub): the show on air, if any, then the store's
  * recorded shows two to a row, through the whole archive. The grid is the scroller, holding the
@@ -47,12 +65,12 @@ export default function LiveHub() {
   const commonButtons = useCommonButtons();
 
   const header = useLLGroup<StoreHeader01Props>(["liveHub", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.headers });
-  const liveHeading = useLLGroup<ListHeader01Props>(["liveHub", "tile2"]);
+  const liveHeading = useLLGroup(["liveHub", "tile2"], LIVE_HEADING);
   const liveCard = useLLGroup<LiveNowCard01Props>(["liveHub", "tile3"]);
-  const pastHeading = useLLGroup<ListHeader01Props>(["liveHub", "tile4"]);
+  const pastHeading = useLLGroup(["liveHub", "tile4"], PAST_HEADING);
   const grid = useLLGroup<ReplayGrid01Props>(["liveHub", "tile5"]);
-  const noShows = useLLGroup<EmptyState01Props>(["liveHub", "tile6"]);
-  const loadFailed = useLLGroup<EmptyState01Props>(["liveHub", "tile7"]);
+  const noShows = useLLGroup(["liveHub", "tile6"], NO_SHOWS);
+  const loadFailed = useLLGroup(["liveHub", "tile7"], LOAD_FAILED);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

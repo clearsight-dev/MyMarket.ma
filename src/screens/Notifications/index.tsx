@@ -23,6 +23,20 @@ const COPY = {
 
 const openPhoneSettings = () => void Linking.openSettings().catch(() => undefined);
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Notifications" };
+const SECTION: MenuHeader01Props = { title: "Notification Preference" };
+const GENERAL: Partial<SettingToggle01Props> = {
+  label: "General",
+  description: "Push notifications about your orders,\ndeliveries, and account on your device.",
+};
+const PUSH_REFUSED: NoticeCard01Props = {
+  title: "Notifications are off for this app",
+  message: "You turned them off in your device settings, so we can't switch them back on from here.",
+  actionLabel: "Open Settings",
+};
+
 /**
  * Account's Notifications row: one switch that turns push on and off on this phone (Off asks first),
  * and a notice with the way to the phone's settings while they refuse push for the app.
@@ -45,10 +59,10 @@ export default function Notifications() {
       ]),
     onCouldNotTurnOn: () => showToast(COPY.turnOnFailed, "error"),
   });
-  const header = useLLGroup<SettingsHeader01Props>(["notifications", "tile1"]);
-  const section = useLLGroup<MenuHeader01Props>(["notifications", "tile2"]);
-  const general = useLLGroup<Partial<SettingToggle01Props>>(["notifications", "tile3"]);
-  const pushRefused = useLLGroup<NoticeCard01Props>(["notifications", "tile4"]);
+  const header = useLLGroup(["notifications", "tile1"], HEADER);
+  const section = useLLGroup(["notifications", "tile2"], SECTION);
+  const general = useLLGroup(["notifications", "tile3"], GENERAL);
+  const pushRefused = useLLGroup(["notifications", "tile4"], PUSH_REFUSED);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

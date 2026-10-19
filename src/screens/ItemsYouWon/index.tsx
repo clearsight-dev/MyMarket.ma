@@ -14,6 +14,14 @@ import {
 } from "@/components/modules";
 import { showToast, useAnalytics, useLLGroup, useTheme } from "@/core/providers";
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const SIGNED_OUT: EmptyState01Props = { message: "Sign in to see the items you've won.", actionLabel: "Sign In" };
+const NOTHING_WON: EmptyState01Props = {
+  message: "There are currently no items you've won!",
+  actionLabel: "Continue Shopping",
+};
+
 /**
  * The Items You Won tab: what the shopper won in live shows and hasn't paid for, with its own checkout
  * bar (the sum of the bids).
@@ -41,8 +49,8 @@ export default function ItemsYouWon() {
   });
   useFocusEffect(wins.viewed);
   const hasWins = wins.rows.length > 0;
-  const signedOut = useLLGroup<EmptyState01Props>(["itemsYouWon", "tile1"]);
-  const nothingWon = useLLGroup<EmptyState01Props>(["itemsYouWon", "tile2"]);
+  const signedOut = useLLGroup(["itemsYouWon", "tile1"], SIGNED_OUT);
+  const nothingWon = useLLGroup(["itemsYouWon", "tile2"], NOTHING_WON);
   const winsList = useLLGroup<Partial<AuctionWinsList01Props>>(["itemsYouWon", "tile3"]);
   const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["itemsYouWon", "tile4"]);
 

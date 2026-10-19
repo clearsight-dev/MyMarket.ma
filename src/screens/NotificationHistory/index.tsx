@@ -15,6 +15,14 @@ import { useNotificationHistoryPage } from "@/core/hooks/notifications";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { openPushLink, pushLinkDestination } from "@/navigation/pushLinks";
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Notifications" };
+const EMPTY: EmptyState01Props = {
+  title: "No notifications yet",
+  message: "Offers, live sale reminders and product drops will show up here.",
+};
+
 /**
  * What the store has sent, newest first: the store header's bell opens it. The list is the scroller;
  * the empty state shows when nothing has been sent.
@@ -31,8 +39,8 @@ export default function NotificationHistory() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const history = useNotificationHistoryPage({ historyUrl: NOTIFICATION_HISTORY_URL, storage: AsyncStorage });
   useFocusEffect(history.viewed);
-  const header = useLLGroup<SettingsHeader01Props>(["notificationHistory", "tile1"]);
-  const empty = useLLGroup<EmptyState01Props>(["notificationHistory", "tile2"]);
+  const header = useLLGroup(["notificationHistory", "tile1"], HEADER);
+  const empty = useLLGroup(["notificationHistory", "tile2"], EMPTY);
   const list = useLLGroup<Partial<NotificationList01Props>>(["notificationHistory", "tile3"]);
 
   return (

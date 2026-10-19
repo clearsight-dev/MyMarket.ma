@@ -12,6 +12,20 @@ import {
 } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Order History" };
+const SIGNED_OUT: EmptyState01Props = {
+  title: "Sign in to view your orders",
+  message: "Your order history will appear here once you sign in.",
+  actionLabel: "Sign In",
+};
+const NO_ORDERS: EmptyState01Props = {
+  title: "No orders yet",
+  message: "When you place an order, it will show up here.",
+  actionLabel: "Start Shopping",
+};
+
 /**
  * Account's Order History row: the signed-in customer's orders, newest first. The list is the
  * scroller; the sign-in prompt and the empty state take its place when there's nothing to list.
@@ -28,9 +42,9 @@ export default function OrderHistory() {
   const orders = useOrders();
   useFocusEffect(orders.viewed);
   const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
-  const header = useLLGroup<SettingsHeader01Props>(["orderHistory", "tile1"]);
-  const signedOut = useLLGroup<EmptyState01Props>(["orderHistory", "tile2"]);
-  const noOrders = useLLGroup<EmptyState01Props>(["orderHistory", "tile3"]);
+  const header = useLLGroup(["orderHistory", "tile1"], HEADER);
+  const signedOut = useLLGroup(["orderHistory", "tile2"], SIGNED_OUT);
+  const noOrders = useLLGroup(["orderHistory", "tile3"], NO_ORDERS);
   const list = useLLGroup<Partial<OrderList01Props>>(["orderHistory", "tile4"]);
 
   return (

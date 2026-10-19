@@ -49,6 +49,17 @@ const REWARDS_PAGE: MenuLink01Props = { url: BRAND.rewardsUrl };
 // the phone would hand them back to the app (src/core/services/storeLinks.ts). Other sites in the phone's browser.
 const openLink = openWebPage;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "My Account" };
+const ACCOUNT_HEADING: MenuHeader01Props = { title: "Account" };
+const SETTINGS_HEADING: MenuHeader01Props = { title: "Settings" };
+const LINKS_HEADING: MenuHeader01Props = { title: "Links" };
+const POLICY_LINK: MenuLink01Props = { label: "Privacy Policy" };
+const CONTACT_LINK: MenuLink01Props = { label: "Contact Us" };
+const SHIPPING_LINK: MenuLink01Props = { label: "Shipping" };
+const RETURNS_LINK: MenuLink01Props = { label: "Returns" };
+
 /**
  * Account: who is signed in (or Sign In), the account, settings and link rows, and Logout.
  *
@@ -74,17 +85,17 @@ export default function Account() {
   const commonButtons = useCommonButtons();
 
   // tile3 was the single menu tile, split into tile7–18 on 2026-10-02; its number isn't reused.
-  const header = useLLGroup<SettingsHeader01Props>(["account", "tile1"], undefined, commonButtons.headers);
+  const header = useLLGroup(["account", "tile1"], HEADER, commonButtons.headers);
   const profile = useLLGroup<AccountProfile01Props>(["account", "tile2"]);
-  const accountHeading = useLLGroup<MenuHeader01Props>(["account", "tile7"]);
+  const accountHeading = useLLGroup(["account", "tile7"], ACCOUNT_HEADING);
   const accountDetails = useLLGroup<CustomerAccountDetails01Props>(["account", "tile8"]);
-  const settingsHeading = useLLGroup<MenuHeader01Props>(["account", "tile9"]);
+  const settingsHeading = useLLGroup(["account", "tile9"], SETTINGS_HEADING);
   const appSettings = useLLGroup<AppSettings01Props>(["account", "tile10"]);
-  const linksHeading = useLLGroup<MenuHeader01Props>(["account", "tile11"]);
-  const policyLink = useLLGroup<MenuLink01Props>(["account", "tile12"], undefined, PRIVACY_POLICY_PAGE);
-  const contactLink = useLLGroup<MenuLink01Props>(["account", "tile13"], undefined, CONTACT_PAGE);
-  const shippingLink = useLLGroup<MenuLink01Props>(["account", "tile14"], undefined, SHIPPING_POLICY_PAGE);
-  const returnsLink = useLLGroup<MenuLink01Props>(["account", "tile15"], undefined, REFUND_POLICY_PAGE);
+  const linksHeading = useLLGroup(["account", "tile11"], LINKS_HEADING);
+  const policyLink = useLLGroup(["account", "tile12"], POLICY_LINK, PRIVACY_POLICY_PAGE);
+  const contactLink = useLLGroup(["account", "tile13"], CONTACT_LINK, CONTACT_PAGE);
+  const shippingLink = useLLGroup(["account", "tile14"], SHIPPING_LINK, SHIPPING_POLICY_PAGE);
+  const returnsLink = useLLGroup(["account", "tile15"], RETURNS_LINK, REFUND_POLICY_PAGE);
   const rewardsLink = useLLGroup<MenuLink01Props>(["account", "tile16"], undefined, REWARDS_PAGE);
   const logoutButton = useLLGroup<LogoutButton01Props>(["account", "tile17"]);
   const version = useLLGroup<AppVersion01Props>(["account", "tile18"]);

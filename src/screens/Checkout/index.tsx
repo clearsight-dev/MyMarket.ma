@@ -12,6 +12,10 @@ import { useLLGroup, useTheme } from "@/core/providers";
 
 type CheckoutRoute = RouteProp<{ Checkout: { checkoutUrl?: string; source?: "auctionWins" } | undefined }, "Checkout">;
 
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Checkout", backLabel: "Close checkout" };
+
 /**
  * Shopify's checkout inside the app, for the cart, or for the auction wins on their own link
  * (`checkoutUrl`): sdk-shopify's `useCheckoutPage` (0.15, "Way 1"). When the order lands it raises
@@ -31,7 +35,7 @@ export default function Checkout() {
     source,
     onOrderPlaced: ({ checkoutOpenedAt }) => nav.dispatch(StackActions.replace("OrderConfirmed", { checkoutOpenedAt })),
   });
-  const header = useLLGroup<SettingsHeader01Props>(["checkout", "tile1"]);
+  const header = useLLGroup(["checkout", "tile1"], HEADER);
   const webView = useLLGroup<Partial<CheckoutWebView01Props>>(["checkout", "tile2"]);
   // Android draws edge to edge (Expo SDK 54): Shopify's Pay now sat under the navigation bar (fixed
   // 2026-10-08). iOS's web view keeps its own content clear of the home indicator.
