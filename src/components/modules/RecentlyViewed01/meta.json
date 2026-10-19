@@ -6,7 +6,8 @@
     "PDP"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-shopify": "^0.17.0"
   },
   "liveLayer": {
     "heading": {

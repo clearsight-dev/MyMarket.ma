@@ -4,7 +4,9 @@
   "categories": [
     "products"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/sdk-shopify": "^0.17.0"
+  },
   "liveLayer": {
     "heading": {
       "label": "Heading",

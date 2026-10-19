@@ -7,7 +7,7 @@
  * - Rule 3: no Live Layer reads in a tile (`useLL`, `useLLGroup`, `useLLCats`, `useLiveLayer`).
  * - Rules 5 and 6: imports are `react`, `react-native`, `@tiledev/*`, `@/core/providers`, the tile's own
  *   files, and the packages its `meta.json` declares. Never another tile. Every declared package is
- *   used.
+ *   used, by the tile or by its wiring (which a drop writes into the app's screen).
  * - §6.1: writes go through domain hooks: no `fetch`, no SDK client object (`shopify`) in a tile.
  * - §12: no `any` in tiles or in the app contract (`src/core/providers`).
  * - Rule 11: no spacer Views (scripts/lib/ast.mjs).
@@ -142,8 +142,16 @@ for (const tile of tiles) {
     checkSpacers(sourceFile, report);
   }
 
+  // The wiring's imports count too: a drop writes the wiring into the app's screen, so a package (and the
+  // version) only the wiring needs is declared here, e.g. a hook a newer sdk-shopify added (2026-10-19).
+  const wiringPath = path.join(ROOT, dir, "wiring.json");
+  if (fs.existsSync(wiringPath)) {
+    for (const { from } of JSON.parse(fs.readFileSync(wiringPath, "utf8")).imports ?? []) {
+      if (typeof from === "string" && !from.startsWith("@/") && !from.startsWith(".")) usedPackages.add(packageOf(from));
+    }
+  }
   for (const packageName of declared) {
-    if (!usedPackages.has(packageName)) report.add(parse(`${dir}/index.tsx`), parse(`${dir}/index.tsx`), `${tile}/meta.json declares "${packageName}", which the tile doesn't import`);
+    if (!usedPackages.has(packageName)) report.add(parse(`${dir}/index.tsx`), parse(`${dir}/index.tsx`), `${tile}/meta.json declares "${packageName}", which neither the tile nor its wiring imports`);
   }
 
   // Rule 1: the default export and the props type are named after the folder.

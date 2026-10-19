@@ -5,6 +5,7 @@
     "blogs"
   ],
   "dependencies": {
+    "@tiledev/sdk-shopify": "^0.17.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "liveLayer": {
