@@ -3,7 +3,7 @@ import type { TColor, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
-import { NameSheet } from "./NameSheet";
+import { NameSheet, type AccountName } from "./NameSheet";
 
 /** A name tapped in the chat, to reply to. A new `key` for every tap, so tapping the same name twice still puts it in. */
 export interface LiveCommentMention {
@@ -11,15 +11,27 @@ export interface LiveCommentMention {
   key: number;
 }
 
+/** A signed-in shopper's name on their account, as the screen passes it (`accountName`). */
+export interface NameOnAccount {
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
 export interface LiveCommentBox01Props {
   llPath?: string;
   /** The screen shows the comment box now (the show is on air and takes comments). Nothing renders otherwise. */
   visible?: boolean;
   /**
-   * The room has no name for this shopper yet (signed out, never asked): their first Send asks for one
-   * ("Commenting As:") and the comment goes out under it.
+   * The room has no name for this shopper yet (signed out and never asked, or signed in with no name on
+   * their account): their first Send asks for one ("Commenting As:") and the comment goes out under it.
    */
   askForName?: boolean;
+  /**
+   * Signed in: the name on the shopper's account. "Commenting As:" then asks for a first and a last
+   * name (the last optional), starting from these, and Save puts them on the account
+   * (`onSaveAccountName`). Null or unset: one name, which the room keeps on this phone (`onSaveName`).
+   */
+  accountName?: NameOnAccount | null;
   /** A signed-in shopper's name is still loading: Send waits for it, so nothing goes out as "Anonymous". */
   waitingForName?: boolean;
   /** A comment is on its way: the box and Send are locked until it has gone. */
@@ -30,8 +42,13 @@ export interface LiveCommentBox01Props {
   nameMaxLength?: number;
   /** Send: the comment, trimmed and at most 200 characters. */
   onSend?: (text: string) => void | Promise<void>;
-  /** Save in "Commenting As:": true once the name is saved, and the waiting comment then goes out. */
+  /** Save in "Commenting As:", signed out: true once the name is saved, and the waiting comment then goes out. */
   onSaveName?: (name: string) => Promise<boolean>;
+  /**
+   * Save in "Commenting As:", signed in: true once the name is on the account, and the waiting comment
+   * then goes out. False: the sheet says it didn't go through and stays open.
+   */
+  onSaveAccountName?: (firstName: string, lastName: string) => Promise<boolean>;
   /**
    * The box started or stopped taking typing (its keyboard came up or went). The screen lifts its bottom
    * group for this keyboard only: a keyboard from another page or sheet (Shopify's sign-in, the name
@@ -43,6 +60,11 @@ export interface LiveCommentBox01Props {
   /** "Commenting As:", the name sheet's title. */
   nameTitle?: TText;
   namePlaceholder?: TText;
+  /** Signed in, the account's name: its two fields. */
+  firstNamePlaceholder?: TText;
+  lastNamePlaceholder?: TText;
+  /** Under the name, when Save didn't go through. */
+  nameSaveFailedText?: TText;
   saveNameLabel?: TText;
   /** For screen readers: the comment box. */
   fieldLabel?: TText;
@@ -75,6 +97,9 @@ const DEFAULTS = {
   placeholder: "Add a Comment ...",
   nameTitle: "Commenting As:",
   namePlaceholder: "Enter your name",
+  firstNamePlaceholder: "First name",
+  lastNamePlaceholder: "Last name",
+  nameSaveFailedText: "Couldn't save your name. Try again.",
   saveNameLabel: "Save",
   fieldLabel: "Add a comment",
   sendLabel: "Send comment",
@@ -114,6 +139,13 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
+
+/** The account's name as the sheet starts from it: each part trimmed, words or nothing. */
+function accountNameOf(accountName: NameOnAccount | null | undefined): AccountName | null {
+  if (!accountName || typeof accountName !== "object") return null;
+  const part = (words: unknown) => (typeof words === "string" ? words.trim() : "");
+  return { firstName: part(accountName.firstName), lastName: part(accountName.lastName) };
+}
 
 /** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
@@ -155,8 +187,11 @@ function useReduceMotion() {
  *
  * - **Anyone can comment** (decided, Head of Engineering). A shopper the room has
  *   no name for is asked for one on their first Send; the comment waits behind the sheet and goes out
- *   under the name once it is saved. Closing the sheet sends nothing and leaves the words in the box.
- *   A signed-in shopper comments under their account's name, so Send only waits while it loads.
+ *   under the name once it is saved. Closing the sheet sends nothing and leaves the words in the box,
+ *   and the next Send asks again. A signed-in shopper comments under their account's name, so Send
+ *   waits while it loads; with no name on the account they are asked for a first and a last name,
+ *   which go on the account (ENG-686), so they are asked once. A Save that didn't go through says so in
+ *   the sheet and sends nothing.
  * - **200 characters at most:** the box stops typing there, the count of what is left
  *   shows over the last 20, and Send cuts anything longer (a reply's "@name" can push past).
  * - A name tapped in the chat goes in front of what is typed as "@name ", replacing an earlier one.
@@ -168,16 +203,21 @@ function useReduceMotion() {
 export default function LiveCommentBox01({
   visible = true,
   askForName = false,
+  accountName,
   waitingForName = false,
   sending = false,
   mention = null,
   nameMaxLength,
   onSend,
   onSaveName,
+  onSaveAccountName,
   onTypingChange,
   placeholder,
   nameTitle,
   namePlaceholder,
+  firstNamePlaceholder,
+  lastNamePlaceholder,
+  nameSaveFailedText,
   saveNameLabel,
   fieldLabel,
   sendLabel,
@@ -200,6 +240,7 @@ export default function LiveCommentBox01({
   /** The comment waiting behind "Commenting As:"; null while the sheet is closed. */
   const [waitingComment, setWaitingComment] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
+  const [nameSaveFailed, setNameSaveFailed] = useState(false);
 
   // A tapped name goes in front, as "@name ", in place of the last one put there.
   const lastMention = useRef("");
@@ -235,12 +276,17 @@ export default function LiveCommentBox01({
     void onSend?.(comment);
   };
 
-  const saveName = async (name: string) => {
+  /** Saves the name (`save`), then sends the comment that was waiting for it; or says it didn't go through. */
+  const saveName = async (save: () => Promise<boolean> | undefined) => {
     const waiting = waitingComment;
     setSavingName(true);
+    setNameSaveFailed(false);
     try {
-      const saved = (await onSaveName?.(name)) ?? false;
-      if (!saved) return;
+      const saved = (await save()) ?? false;
+      if (!saved) {
+        setNameSaveFailed(true);
+        return;
+      }
       setWaitingComment(null);
       if (waiting) {
         lastMention.current = "";
@@ -297,12 +343,21 @@ export default function LiveCommentBox01({
       <NameSheet
         visible={waitingComment !== null}
         saving={savingName}
+        saveFailed={nameSaveFailed}
         maxLength={typeof nameMaxLength === "number" && nameMaxLength > 0 ? nameMaxLength : NAME_MAX_LENGTH}
         reduceMotion={reduceMotion}
-        onSave={(name) => void saveName(name)}
-        onClose={() => setWaitingComment(null)}
+        accountName={accountNameOf(accountName)}
+        onSave={(name) => void saveName(() => onSaveName?.(name))}
+        onSaveAccountName={(firstName, lastName) => void saveName(() => onSaveAccountName?.(firstName, lastName))}
+        onClose={() => {
+          setWaitingComment(null);
+          setNameSaveFailed(false);
+        }}
         title={textOr(nameTitle, DEFAULTS.nameTitle)}
         placeholder={textOr(namePlaceholder, DEFAULTS.namePlaceholder)}
+        firstNamePlaceholder={textOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
+        lastNamePlaceholder={textOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
+        saveFailedText={textOr(nameSaveFailedText, DEFAULTS.nameSaveFailedText)}
         saveLabel={textOr(saveNameLabel, DEFAULTS.saveNameLabel)}
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}

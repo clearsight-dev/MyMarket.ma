@@ -7,6 +7,10 @@ export const fixtures = {
   named: {},
   // Signed out and never asked: the first Send asks "Commenting As:".
   needsAName: { askForName: true },
+  // Signed in with no name on the account (ENG-686): the first Send asks for a first and a last name.
+  accountWithoutAName: { askForName: true, accountName: { firstName: "", lastName: "" } },
+  // Signed in with only a last name on the account: the sheet starts from it.
+  accountWithALastName: { askForName: true, accountName: { firstName: null, lastName: "Doe" } },
   // Signed in, the account's name still loading: Send waits.
   nameLoading: { waitingForName: true },
   sending: { sending: true },
@@ -17,6 +21,9 @@ export const fixtures = {
     placeholder: "Say hi",
     nameTitle: "Your name in the chat",
     namePlaceholder: "First name",
+    firstNamePlaceholder: "Given name",
+    lastNamePlaceholder: "Family name",
+    nameSaveFailedText: "Not saved, try once more",
     saveNameLabel: "Done",
     fieldLabel: "Write a comment",
     sendLabel: "Post",
@@ -29,6 +36,9 @@ export const fixtures = {
     placeholder: "",
     nameTitle: "",
     namePlaceholder: "",
+    firstNamePlaceholder: "",
+    lastNamePlaceholder: "",
+    nameSaveFailedText: "",
     saveNameLabel: "",
     fieldLabel: "",
     sendLabel: "",

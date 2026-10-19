@@ -58,7 +58,19 @@
         },
         {
           "prop": "namePlaceholder",
-          "label": "Name Placeholder",
+          "label": "Name Placeholder (signed out)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "firstNamePlaceholder",
+          "label": "First Name Placeholder (signed in)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "lastNamePlaceholder",
+          "label": "Last Name Placeholder (signed in)",
           "type": "text",
           "maxLength": 40
         },
@@ -67,6 +79,13 @@
           "label": "Save Button",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "nameSaveFailedText",
+          "label": "Message When the Name Isn't Saved",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
         }
       ],
       "style": [

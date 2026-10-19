@@ -27,9 +27,11 @@ export function backToTheLiveShow(streamId: string | undefined) {
  *
  * - **`viewerName`** is the signed-in shopper's name (Freckled Poppy's `LiveSessionHost`), passed as a
  *   prop so a name edited on Account reaches the room without a restart: the SDK's `viewerNameFor`,
- *   first and last name, else the first name, else the part of the email before the @. Never an email
- *   address: the room shows it to everyone (and the SDK cuts any name it publishes to the part before
- *   an @). Null when signed out, so a name the shopper typed on this phone stays in charge.
+ *   first and last name, else whichever of the two the account has. Never an email nor its part before
+ *   the @ (sdk-apptile-live-selling 0.13.0, ENG-686; 0.12 still falls back to that part): the room
+ *   shows it to everyone. Null with no name on the account, and the comment box asks once and saves the
+ *   answer to it (`useLiveChat`); null when signed out, so a name the shopper typed on this phone stays
+ *   in charge.
  * - **`onPipRestore`**: the phone's own picture-in-picture window, opened from the Live screen and then
  *   expanded (or, on iOS, left up when the shopper came back by the app's icon), comes back to the Live
  *   screen that's already open (`backToTheLiveShow`). A window opened from the bubble goes back to the

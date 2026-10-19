@@ -33,9 +33,21 @@ export interface LiveChatShow {
  *   shopper's own comment and reaction shown at once. Nothing here repeats it.
  * - **Anyone can comment** (Freckled Poppy's rule, decided): a shopper the room has no name for (signed
  *   out, never asked) is asked for one on their first comment, inside the comment box, and the SDK saves
- *   it (`chooseViewerName`) before the comment goes out. A signed-in shopper comments under their
- *   account's name (`AppLiveSessionProvider`'s `viewerName`); while it loads, Send waits, as the SDK
- *   only holds a comment for a shopper it can already name as a bidder.
+ *   it on this phone (`chooseViewerName`) before the comment goes out. A signed-in shopper comments
+ *   under their account's name (`AppLiveSessionProvider`'s `viewerName`); while their account loads
+ *   (on app open, or a moment after signing in), Send waits.
+ * - **A signed-in shopper with no first name on their account is asked once** (ENG-686, decided
+ *   2026-10-19 by the Head of Engineering: old Amore's and old K-Marie's way). A Shopify sign-in by
+ *   emailed code leaves the name blank, and the room showed such a shopper by their email's part before
+ *   the @ (the SDK's fallback until 0.13.0). The comment box asks for a first and a last name (the last
+ *   optional, starting from what the account has), saves them on the account (sdk-shopify's
+ *   `updateProfile`) and only then sends the comment, so the account, the room and the next show all
+ *   have it. A name typed as a guest before signing in isn't used for this: the account's name governs
+ *   (old Amore's), and the sheet starts from the account. Asked only once the account has loaded: a name
+ *   that hasn't arrived isn't a missing one. A save that didn't go through sends nothing and says so in
+ *   the sheet; closing the sheet sends nothing, and the next Send asks again. sdk-shopify says "Profile
+ *   updated" on a save, as it does for Edit Profile: the toast is the app's, under the sheet, so it
+ *   shows once the sheet has gone and its keyboard with it.
  * - **Reactions** need no sign-in. Which ones is the button tile's (its Live Layer slots); the Live
  *   screen hands the same list to the floating reactions.
  * - **A tap on a name** in the chat puts "@name" in the comment box.
@@ -51,14 +63,20 @@ export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatS
   // The SDK's session: it changes only on the room's events, never on a clock ("Live auctions today").
   const session = useLiveSession();
   const { sendComment, sendReaction, chooseViewerName } = session.actions;
-  const { loggedIn, restoring } = useCustomer();
+  const { loggedIn, restoring, customer, updateProfile } = useCustomer();
 
   // ─── Who the shopper is in the room ──────────────────────────────────────────────────────────────
   const named = !!session.viewerName?.trim();
   // A stored sign-in is still being read on app open: not a signed-out shopper to ask.
   const signedIn = !!loggedIn || !!restoring;
-  const askForName = !named && !signedIn;
-  const waitingForName = !named && signedIn;
+  // Signed in, the account not read yet (on app open, or a moment after signing in): its name isn't known.
+  const accountLoading = !!restoring || (!!loggedIn && !customer);
+  const accountFirstName = customer?.firstName?.trim() ?? "";
+  const accountLastName = customer?.lastName?.trim() ?? "";
+  // The account has been read and has no first name (blank, or only spaces): asked once, saved to it.
+  const accountNeedsAName = !!loggedIn && !accountLoading && !accountFirstName;
+  const askForName = accountNeedsAName || (!named && !signedIn);
+  const accountName = accountNeedsAName ? { firstName: accountFirstName, lastName: accountLastName } : null;
 
   // ─── Commenting ─────────────────────────────────────────────────────────────────────────────────
   const [sending, setSending] = useState(false);
@@ -73,8 +91,23 @@ export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatS
     },
     [sendComment],
   );
-  /** True once the SDK has saved the name, and the engine has it for the comment that follows. */
+  /** Signed out: true once the SDK has saved the name on this phone, and the engine has it for the comment that follows. */
   const saveName = useCallback(async (name: string) => !!(await chooseViewerName(name)), [chooseViewerName]);
+  /**
+   * Signed in: true once the name is on the account. Then given to the SDK as well, as the room reads
+   * the account's name only on the next render, after the comment waiting for it has gone: this gives
+   * the engine the name for that comment, and keeps it on this phone.
+   */
+  const saveAccountName = useCallback(
+    async (firstName: string, lastName: string) => {
+      const first = firstName.replace(/\s+/g, " ").trim();
+      const last = lastName.replace(/\s+/g, " ").trim();
+      if (!first) return false;
+      if (!(await updateProfile({ firstName: first, lastName: last }))) return false;
+      return !!(await chooseViewerName(last ? `${first} ${last}` : first));
+    },
+    [updateProfile, chooseViewerName],
+  );
 
   const [mention, setMention] = useState<LiveCommentMention | null>(null);
   const mentionsSoFar = useRef(0);
@@ -123,12 +156,14 @@ export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatS
     commentBox: {
       visible: commentBoxShown,
       askForName,
-      waitingForName,
+      accountName,
+      waitingForName: accountLoading,
       sending,
       mention,
       nameMaxLength: MAX_VIEWER_NAME,
       onSend: send,
       onSaveName: saveName,
+      onSaveAccountName: saveAccountName,
       onTypingChange: setTyping,
     },
     reactionButton: {

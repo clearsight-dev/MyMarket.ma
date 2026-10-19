@@ -18,9 +18,11 @@ const nameSheet = () =>
 async function renderBox(props: LiveCommentBox01Props = {}) {
   const onSend = jest.fn<(text: string) => void>();
   const onSaveName = jest.fn(async (_name: string) => true);
-  const view = await renderTile(<LiveCommentBox01 onSend={onSend} onSaveName={onSaveName} {...props} />);
-  const rerender = (next: LiveCommentBox01Props) => view.rerender(<LiveCommentBox01 onSend={onSend} onSaveName={onSaveName} {...next} />);
-  return { onSend, onSaveName, rerender };
+  const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => true);
+  const callbacks = { onSend, onSaveName, onSaveAccountName };
+  const view = await renderTile(<LiveCommentBox01 {...callbacks} {...props} />);
+  const rerender = (next: LiveCommentBox01Props) => view.rerender(<LiveCommentBox01 {...callbacks} {...next} />);
+  return { onSend, onSaveName, onSaveAccountName, rerender };
 }
 
 describe("LiveCommentBox01", () => {
@@ -133,6 +135,69 @@ describe("LiveCommentBox01", () => {
     expect(field()).toHaveProp("value", "Hello");
   });
 
+  test("signed in with no name on the account: a first and a last name, saved to the account, then the comment goes out", async () => {
+    const user = userEvent.setup();
+    const { onSend, onSaveName, onSaveAccountName } = await renderBox(fixtures.accountWithoutAName);
+    await fireEvent.changeText(field(), "Hello from Leeds");
+    await user.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Enter your name")).not.toBeOnTheScreen();
+    const first = screen.getByLabelText("First name");
+    const last = screen.getByLabelText("Last name");
+    expect(first).toHaveProp("maxLength", 24);
+    expect(last).toHaveProp("maxLength", 24);
+    expect(first).toHaveProp("returnKeyType", "next");
+    expect(last).toHaveProp("returnKeyType", "done");
+    // The last name is optional; the first isn't (blank or spaces).
+    await fireEvent.changeText(last, "Doe");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent.changeText(first, "   ");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent.changeText(first, "Jane");
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveAccountName).toHaveBeenCalledWith("Jane", "Doe");
+    expect(onSaveName).not.toHaveBeenCalled();
+    expect(onSend).toHaveBeenCalledWith("Hello from Leeds");
+    expect(onSaveAccountName.mock.invocationCallOrder[0]).toBeLessThan(onSend.mock.invocationCallOrder[0]);
+    expect(nameSheet()).toBeUndefined();
+  });
+
+  test("signed in, the sheet starts from the account's name: a last name already there needn't be typed again", async () => {
+    const { onSaveAccountName } = await renderBox(fixtures.accountWithALastName);
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByLabelText("First name")).toHaveProp("value", "");
+    expect(screen.getByLabelText("Last name")).toHaveProp("value", "Doe");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    await fireEvent(screen.getByLabelText("Last name"), "submitEditing");
+    expect(onSaveAccountName).toHaveBeenCalledWith("Jane", "Doe");
+  });
+
+  test("a Save that didn't go through says so in the sheet, sends nothing, and can be tried again", async () => {
+    const user = userEvent.setup();
+    const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
+    const onSend = jest.fn<(text: string) => void>();
+    await renderTile(<LiveCommentBox01 {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} onSend={onSend} />);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(nameSheet()).toBeDefined();
+    const failed = screen.getByRole("alert");
+    expect(failed).toHaveTextContent("Couldn't save your name. Try again.");
+    expect(failed).toHaveProp("accessibilityLiveRegion", "polite");
+    // Changing the name puts the message away; the next Save that goes through sends the comment.
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Janet");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    onSaveAccountName.mockResolvedValueOnce(true);
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveAccountName).toHaveBeenLastCalledWith("Janet", "");
+    expect(onSend).toHaveBeenCalledWith("Hello");
+    expect(nameSheet()).toBeUndefined();
+  });
+
   test("a name the room refuses (nothing left of it) keeps the sheet open and sends nothing", async () => {
     const user = userEvent.setup();
     const onSaveName = jest.fn(async (_name: string) => false);
@@ -144,6 +209,11 @@ describe("LiveCommentBox01", () => {
     await user.press(screen.getByRole("button", { name: "Save" }));
     expect(onSend).not.toHaveBeenCalled();
     expect(nameSheet()).toBeDefined();
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save your name. Try again.");
+    // Closed and opened again: the message is gone with the name that failed.
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    await fireEvent(field(), "submitEditing");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
   });
 
   test("while the name saves, Save is a spinner and the sheet can't be closed", async () => {
@@ -190,6 +260,30 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByLabelText("First name")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Not now" })).toBeOnTheScreen();
+  });
+
+  test("signed in, the account's fields and the failure take their words from the Live Layer", async () => {
+    const user = userEvent.setup();
+    const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
+    await renderTile(<LiveCommentBox01 {...fixtures.relabelled} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} />);
+    await fireEvent.changeText(field("Write a comment"), "Hi");
+    await fireEvent(field("Write a comment"), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Given name"), "Jane");
+    expect(screen.getByLabelText("Family name")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Not saved, try once more");
+  });
+
+  test("signed in, the account's fields and the failure fall back to their defaults when cleared", async () => {
+    const user = userEvent.setup();
+    const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
+    await renderTile(<LiveCommentBox01 {...fixtures.wordsCleared} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} />);
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    expect(screen.getByLabelText("Last name")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save your name. Try again.");
   });
 
   test("every cleared word falls back to its default, so every control keeps a name", async () => {

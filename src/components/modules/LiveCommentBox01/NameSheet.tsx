@@ -1,25 +1,43 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TColor } from "@tiledev/types";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
+
+/** A signed-in shopper's name on their account, which the sheet asks them to complete. */
+export interface AccountName {
+  firstName: string;
+  lastName: string;
+}
 
 export interface NameSheetProps {
   visible: boolean;
   /** The name is being saved: Save is a spinner and nothing closes the sheet. */
   saving: boolean;
-  /** The longest name the room takes (the SDK cuts a longer one). */
+  /** The last Save didn't go through: the sheet says so, until the shopper changes the name or closes it. */
+  saveFailed: boolean;
+  /** The longest name the room takes (the SDK cuts a longer one): each field's limit. */
   maxLength: number;
   /** Phone asks for less motion: the sheet appears without sliding. */
   reduceMotion: boolean;
-  /** Called with what the shopper typed, once it has a letter in it. */
+  /**
+   * Signed in: the account's name, which the sheet asks for as a first and a last name (the last
+   * optional), starting from what the account has. Null: one name, for this phone.
+   */
+  accountName: AccountName | null;
+  /** Signed out: called with what the shopper typed, once it has a letter in it. */
   onSave: (name: string) => void;
+  /** Signed in: called with the first name (never empty) and the last (maybe empty), as typed. */
+  onSaveAccountName: (firstName: string, lastName: string) => void;
   /** The close button, a tap on the backdrop, or Android's back button. Never while saving. */
   onClose: () => void;
   // The sheet's words: the tile passes them, its DEFAULTS standing in for any the PM cleared.
   title: string;
   placeholder: string;
+  firstNamePlaceholder: string;
+  lastNamePlaceholder: string;
+  saveFailedText: string;
   saveLabel: string;
   closeLabel: string;
   savingLabel: string;
@@ -34,18 +52,32 @@ export interface NameSheetProps {
  * (§6.2 rule 13). The comment waits behind it: Save names the shopper and the comment goes out under
  * that name; closing it sends nothing, and the words stay in the comment box.
  *
- * The keyboard is up as it opens and Save is the return key, so it is one word and one tap. Names are
- * names: no autocorrect, words capitalised.
+ * - **Signed out:** one name, which the room keeps on this phone.
+ * - **Signed in with no name on the account** (ENG-686, old Amore's and old K-Marie's way): a first
+ *   name and a last name, the last optional, starting from what the account already has; Save puts
+ *   them on the account.
+ * - **A Save that didn't go through** (the account couldn't be reached, or refused the name) says so
+ *   in the sheet, which stays open with the comment still waiting; Save can be tried again. In the
+ *   sheet rather than a toast: the sheet is a window of its own, over the app's toasts.
+ *
+ * The keyboard is up as it opens and Save is the return key (on the last field), so it is one word and
+ * one tap. Names are names: no autocorrect, words capitalised.
  */
 export function NameSheet({
   visible,
   saving,
+  saveFailed,
   maxLength,
   reduceMotion,
+  accountName,
   onSave,
+  onSaveAccountName,
   onClose,
   title,
   placeholder,
+  firstNamePlaceholder,
+  lastNamePlaceholder,
+  saveFailedText,
   saveLabel,
   closeLabel,
   savingLabel,
@@ -56,19 +88,47 @@ export function NameSheet({
   const { getThemeValue, text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  /** The failure shown is for the name as it was saved: changing the name puts it away. */
+  const [failureShown, setFailureShown] = useState(false);
+  const lastNameField = useRef<TextInput>(null);
 
-  // Empty at every opening: a name abandoned last time shouldn't be sitting there.
+  // At every opening: empty for one name (a name abandoned last time shouldn't be sitting there); the
+  // account's own for a signed-in shopper (a last name already there needn't be typed again).
+  const startingFirstName = accountName?.firstName ?? "";
+  const startingLastName = accountName?.lastName ?? "";
   useEffect(() => {
-    if (visible) setName("");
-  }, [visible]);
+    if (!visible) return;
+    setName("");
+    setFirstName(startingFirstName);
+    setLastName(startingLastName);
+  }, [visible, startingFirstName, startingLastName]);
 
-  const ready = name.trim().length > 0 && !saving;
+  useEffect(() => {
+    setFailureShown(visible && saveFailed);
+  }, [visible, saveFailed]);
+  // Android reads it through its live region; iOS has no live regions, and React Native gives the alert
+  // role no meaning there, so VoiceOver is told directly.
+  useEffect(() => {
+    if (failureShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(saveFailedText);
+  }, [failureShown, saveFailedText]);
+
+  const forAccount = accountName !== null;
+  const ready = (forAccount ? firstName.trim().length > 0 : name.trim().length > 0) && !saving;
   const save = () => {
-    if (ready) onSave(name);
+    if (!ready) return;
+    if (forAccount) onSaveAccountName(firstName, lastName);
+    else onSave(name);
+  };
+  const typed = (setTyped: (words: string) => void) => (words: string) => {
+    setTyped(words);
+    setFailureShown(false);
   };
   const close = saving ? undefined : onClose;
   const ink = getThemeValue("colors.text");
   const onButton = getThemeValue(buttonTextColor);
+  const fieldStyle = [styles.input, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })];
 
   return (
     <Modal visible={visible} transparent animationType={reduceMotion ? "none" : "slide"} statusBarTranslucent onRequestClose={() => close?.()}>
@@ -103,22 +163,75 @@ export function NameSheet({
                 <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
               </Pressable>
             </View>
-            <TextInput
-              allowFontScaling={fontScaling}
-              value={name}
-              onChangeText={setName}
-              placeholder={placeholder}
-              placeholderTextColor={getThemeValue("colors.muted")}
-              accessibilityLabel={placeholder}
-              autoCapitalize="words"
-              autoCorrect={false}
-              autoFocus
-              editable={!saving}
-              maxLength={maxLength}
-              returnKeyType="done"
-              onSubmitEditing={save}
-              style={[styles.input, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })]}
-            />
+            {forAccount ? (
+              <>
+                <TextInput
+                  allowFontScaling={fontScaling}
+                  value={firstName}
+                  onChangeText={typed(setFirstName)}
+                  placeholder={firstNamePlaceholder}
+                  placeholderTextColor={getThemeValue("colors.muted")}
+                  accessibilityLabel={firstNamePlaceholder}
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  autoComplete="given-name"
+                  textContentType="givenName"
+                  autoFocus
+                  editable={!saving}
+                  maxLength={maxLength}
+                  // Not Save: the last name is below, and saving from here would skip it.
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => lastNameField.current?.focus()}
+                  style={fieldStyle}
+                />
+                <TextInput
+                  allowFontScaling={fontScaling}
+                  ref={lastNameField}
+                  value={lastName}
+                  onChangeText={typed(setLastName)}
+                  placeholder={lastNamePlaceholder}
+                  placeholderTextColor={getThemeValue("colors.muted")}
+                  accessibilityLabel={lastNamePlaceholder}
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  autoComplete="family-name"
+                  textContentType="familyName"
+                  editable={!saving}
+                  maxLength={maxLength}
+                  returnKeyType="done"
+                  onSubmitEditing={save}
+                  style={fieldStyle}
+                />
+              </>
+            ) : (
+              <TextInput
+                allowFontScaling={fontScaling}
+                value={name}
+                onChangeText={typed(setName)}
+                placeholder={placeholder}
+                placeholderTextColor={getThemeValue("colors.muted")}
+                accessibilityLabel={placeholder}
+                autoCapitalize="words"
+                autoCorrect={false}
+                autoFocus
+                editable={!saving}
+                maxLength={maxLength}
+                returnKeyType="done"
+                onSubmitEditing={save}
+                style={fieldStyle}
+              />
+            )}
+            {failureShown ? (
+              <Text
+                allowFontScaling={fontScaling}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+              >
+                {saveFailedText}
+              </Text>
+            ) : null}
             {/* While saving, the button gives way to its spinner: a spinner inside a button would be a
                 control inside a control, which a screen reader reads as one. */}
             {saving ? (

@@ -43033,7 +43033,21 @@
       },
       {
         "id": "live.tile4.namePlaceholder",
-        "label": "Name Placeholder",
+        "label": "Name Placeholder (signed out)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "live.tile4.firstNamePlaceholder",
+        "label": "First Name Placeholder (signed in)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "live.tile4.lastNamePlaceholder",
+        "label": "Last Name Placeholder (signed in)",
         "type": "text",
         "maxLength": 40,
         "advanced": false
@@ -43044,6 +43058,13 @@
         "type": "text",
         "maxLength": 24,
         "advanced": false
+      },
+      {
+        "id": "live.tile4.nameSaveFailedText",
+        "label": "Message When the Name Isn't Saved",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
       }
     ]
   },

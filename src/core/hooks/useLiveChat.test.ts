@@ -6,7 +6,18 @@ import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
 import { useLiveChat, type LiveChatShow } from "./useLiveChat";
 
 // Jest lets a mock factory read only names that start with "mock".
-const mockCustomer = { loggedIn: false, restoring: false };
+type TestCustomer = { firstName: string | null; lastName: string | null } | null;
+const mockCustomer = {
+  loggedIn: false,
+  restoring: false,
+  customer: null as TestCustomer,
+  updateProfile: jest.fn(async (_changes: { firstName?: string; lastName?: string }) => true),
+};
+/** Signed in, with the account read: these names on it. */
+function signedInAs(firstName: string | null, lastName: string | null = null) {
+  mockCustomer.loggedIn = true;
+  mockCustomer.customer = { firstName, lastName };
+}
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
@@ -42,6 +53,8 @@ describe("the Live screen's chat", () => {
   beforeEach(() => {
     mockCustomer.loggedIn = false;
     mockCustomer.restoring = false;
+    mockCustomer.customer = null;
+    mockCustomer.updateProfile = jest.fn(async (_changes: { firstName?: string; lastName?: string }) => true);
   });
 
   test("on air: the chat, the comment box, reactions and the pin, from the SDK's session", async () => {
@@ -107,16 +120,64 @@ describe("the Live screen's chat", () => {
 
   test("named on this phone before, or signed in with a name: never asked", async () => {
     const { chat } = await renderChat(ON_AIR, { viewerName: "Jess" });
-    expect(chat().commentBox).toMatchObject({ askForName: false, waitingForName: false });
-    mockCustomer.loggedIn = true;
+    expect(chat().commentBox).toMatchObject({ askForName: false, accountName: null, waitingForName: false });
+    signedInAs("Jess", "Doe");
     const signedIn = await renderChat(ON_AIR, { viewerName: "Jess Doe" });
-    expect(signedIn.chat().commentBox).toMatchObject({ askForName: false, waitingForName: false });
+    expect(signedIn.chat().commentBox).toMatchObject({ askForName: false, accountName: null, waitingForName: false });
+    // A first name alone is a name.
+    signedInAs("Jess");
+    const firstNameOnly = await renderChat(ON_AIR, { viewerName: "Jess" });
+    expect(firstNameOnly.chat().commentBox).toMatchObject({ askForName: false, accountName: null });
   });
 
-  test("signed in, the account's name still loading (or the sign-in still being read): Send waits, nobody is asked", async () => {
+  // ENG-686: a Shopify sign-in by emailed code leaves the name blank, and the room showed the email's handle.
+  test("signed in with no first name on the account (blank or spaces): asked, starting from what the account has", async () => {
+    signedInAs(null);
+    const blank = await renderChat(ON_AIR, { viewerName: null });
+    expect(blank.chat().commentBox).toMatchObject({ askForName: true, accountName: { firstName: "", lastName: "" }, waitingForName: false });
+    signedInAs("   ", " Doe ");
+    const spaces = await renderChat(ON_AIR, { viewerName: "Doe" });
+    expect(spaces.chat().commentBox).toMatchObject({ askForName: true, accountName: { firstName: "", lastName: "Doe" } });
+  });
+
+  test("a name typed as a guest before signing in isn't used: an account with no name is still asked (old Amore's)", async () => {
+    signedInAs(null);
+    // The SDK still names the room by the name typed on this phone, until the account has one.
+    const { chat } = await renderChat(ON_AIR, { viewerName: "Jess" });
+    expect(chat().commentBox).toMatchObject({ askForName: true, accountName: { firstName: "", lastName: "" } });
+  });
+
+  test("Save, signed in: the name goes on the account first, then to the SDK for the waiting comment", async () => {
+    signedInAs(null);
+    const { actions, chat } = await renderChat(ON_AIR, { viewerName: null });
+    await expect(chat().commentBox.onSaveAccountName("  Jane   Mary ", " Doe ")).resolves.toBe(true);
+    expect(mockCustomer.updateProfile).toHaveBeenCalledWith({ firstName: "Jane Mary", lastName: "Doe" });
+    expect(actions.chooseViewerName).toHaveBeenCalledWith("Jane Mary Doe");
+    expect(mockCustomer.updateProfile.mock.invocationCallOrder[0]).toBeLessThan(actions.chooseViewerName.mock.invocationCallOrder[0]);
+    // No last name: the first alone, and the account's last name written empty.
+    await expect(chat().commentBox.onSaveAccountName("Jane", "  ")).resolves.toBe(true);
+    expect(mockCustomer.updateProfile).toHaveBeenLastCalledWith({ firstName: "Jane", lastName: "" });
+    expect(actions.chooseViewerName).toHaveBeenLastCalledWith("Jane");
+  });
+
+  test("Save, signed in, that didn't go through (refused, offline): nothing reaches the room, and the sheet says so", async () => {
+    signedInAs(null);
+    mockCustomer.updateProfile = jest.fn(async (_changes: { firstName?: string; lastName?: string }) => false);
+    const { actions, chat } = await renderChat(ON_AIR, { viewerName: null });
+    await expect(chat().commentBox.onSaveAccountName("Jane", "Doe")).resolves.toBe(false);
+    expect(actions.chooseViewerName).not.toHaveBeenCalled();
+    // No first name: nothing is sent to the account at all.
+    await expect(chat().commentBox.onSaveAccountName("   ", "Doe")).resolves.toBe(false);
+    expect(mockCustomer.updateProfile).toHaveBeenCalledTimes(1);
+  });
+
+  test("signed in, the account still loading (or the sign-in still being read): Send waits, nobody is asked", async () => {
     mockCustomer.loggedIn = true;
     const { chat } = await renderChat(ON_AIR, { viewerName: null });
-    expect(chat().commentBox).toMatchObject({ askForName: false, waitingForName: true });
+    expect(chat().commentBox).toMatchObject({ askForName: false, accountName: null, waitingForName: true });
+    // A name typed as a guest doesn't go out meanwhile: the account's name is on its way.
+    const guestName = await renderChat(ON_AIR, { viewerName: "Jess" });
+    expect(guestName.chat().commentBox).toMatchObject({ askForName: false, waitingForName: true });
     mockCustomer.loggedIn = false;
     mockCustomer.restoring = true;
     const restoring = await renderChat(ON_AIR, { viewerName: null });
