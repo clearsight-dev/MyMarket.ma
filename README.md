@@ -6,8 +6,19 @@ What is Amore's own (a next app changes these):
 - **Store and services:** Shopify `skandi-apparel.myshopify.com` (a **test store**: Cart Hold claims, test customers and real orders through the Bogus Gateway are all allowed), its Customer Account client, Apptile app `c6a46a39…`, live-selling company `cafaed78a1`, OneSignal and Segment, all in `app.json` `extra`.
 - **Tile app:** `ed7b925eae1a0a72d76fb0ed` (the "UI Kit Amore" app), in `tile.json`.
 - **Look:** Amore's icon and splash (`assets/`, app.json). Its colours are in its Live Layer (`live-layer/store-content.json`, published from there) over the base's neutral theme; its "Amore." lettering needs hosting before the Theme panel can publish it as the logo (until then the header shows the store's name).
-- **Home's tabs:** old Amore's six (Featured, Most Popular, Sale, Activewear, Tops, Shoes & More); see `docs/ARCHITECTURE.md` "Home today".
+- **Its Live Layer** (2026-10-19): every value a PM can set (each tab's collection, the Shop and Search lists, every tile's words and look, the pre-order words "Preauthorize Now" and "Pre-Authorized at {amount}", the announcement, the theme colours) is Amore's published Live Layer, kept in `live-layer/store-content.json`. The code holds none of it. **Publish it to prod before any build or update from this code** (TASKS, "Publish and ship").
+- **Home's tabs:** old Amore's six (Featured, Most Popular, Sale, Activewear, Tops, Shoes & More), in code; see `docs/ARCHITECTURE.md` "Home today".
 - **App links:** none (decided 2026-10-08): the store's https links open in the browser. Its website domain is `extra.shopify.webDomains`. **Every app made from this one decides and sets up its own** for its production domain: `docs/00-platform-context.md`, "App links: set up per app" (`npm run check:app-links` checks the setup).
+
+## Making a store's app from this one
+
+A store's app is a copy of this repository (with its history, to merge the base's changes later). It changes only the files in `docs/ARCHITECTURE.md` §1.1; everything a PM can set is its own Live Layer. In order:
+1. **Identity and services:** `app.json` (name, slug, schemes, bundle ids, splash colour, `extra`: its store, Customer Account client, services and policy pages), `tile.json` (its own Tile app id, never Amore's), `assets/`. App links per `docs/00-platform-context.md`, "App links: set up per app".
+2. **Home's tabs**, if they differ: `src/navigation/index.tsx` (`HomeTopTabs`), a screen per tab (`src/screens/<Tab>/index.tsx`) and their lines in `scripts/gen-live-layer-schema.mjs` (`HOME_TABS`, `INSTANCES`), then `npm run schema`.
+3. **Its Live Layer, dev first**, in the dashboard: each Home tab's collection, the Shop and Search lists, the words and look of each page's tiles (with nothing published a tile shows its own neutral defaults, and some draw nothing: TASKS, "Neutral base"); in the Theme panel its logo (a hosted picture) and its primary and accent colours; in the Settings panel its Theme Colours and Common Buttons. Or write them in `live-layer/store-content.json` and publish it with `scripts/live-layer-publish.mjs` (a dry run without `--yes`; `docs/00-platform-context.md`, "Moving a screen's defaults").
+4. **Check it in the preview** (`tile preview --web`, which reads dev): every tab, Shop, Search, a product, the cart, Account.
+5. **The same values to prod** (the publish script with `--env prod`, which needs the `live_layer:publish:prod` scope). While a build is in App Store review: `settings.auth.method` = `password` (§7.7).
+6. **`npm run live-layer:snapshot`, then `npm run live-layer:launch-check`**: no warnings (it checks the prod copy for the logo, the primary colour and every catalogue field). Commit the snapshot, then build or deploy.
 
 On a phone, test builds install as `com.clearsight.amore.v2` (Clearsight team), next to the UI Kit Amore build (`com.amorefashion.app`). `app.json` keeps `com.amorefashion.app`.
 

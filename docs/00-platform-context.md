@@ -11,7 +11,7 @@ This file is the source of truth for how the Tile platform works and what has be
 ## What amore-v2 is
 
 - **Amore's app, built the Tile way, and the base every next Tile Shopify app is copied from.** It runs on Amore's test store (README), so every path can be tested end to end.
-- **All three layers are implemented properly**, screen by screen. A next app changes only its brand and config.
+- **All three layers are implemented properly**, screen by screen. A next app changes only its config (app.json, its Home tabs) and publishes its own values, brand included, in its Live Layer (since 2026-10-19: the code carries no store's values; docs/ARCHITECTURE.md §1.1).
 - Store, Shopify, OneSignal, Segment, LogRocket, Zego and rewards are Amore's, in `app.json` `extra`. The Tile app id is **`ed7b925eae1a0a72d76fb0ed`** (`tile.json`).
 - Repo: `git@github.com:clearsight-dev/amore-v2.git`, on its own branch (never that repo's `main`, which is a different app). SDK sources are cloned in `JOB2/tiledev/` and may be changed as part of this work.
 - **Definition of done:**
