@@ -8,9 +8,17 @@ const cardigan: ReplayNowProduct = {
   imageUrl: "https://cdn.shopify.com/s/files/cardigan.jpg",
 };
 
+/** A link the host added (a web address, not a product of the store), on screen at this point. */
+const hoops: ReplayNowProduct = { id: "88", title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/hoops.jpg", isLink: true };
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   showing: { product: cardigan },
+  // A link on screen: Open on the strip, no star; share shares its address.
+  link: { product: hoops },
+  // A link the app can't open (not https): words, not a button, with no strip and no share.
+  linkThatCantOpen: { product: { ...hoops, canOpen: false } },
+  linkRelabelled: { product: hoops, openLabel: "Shop it" },
   favourite: { product: cardigan, favorite: true },
   noPhoto: { product: { ...cardigan, imageUrl: null } },
   // Nothing tagged at this point in the show (and nothing tagged at all): no card.
@@ -31,6 +39,7 @@ export const fixtures = {
   wordsCleared: {
     product: cardigan,
     buyLabel: "",
+    openLabel: "",
     openAccessibilityLabel: "",
     addFavoriteLabel: "",
     removeFavoriteLabel: "",

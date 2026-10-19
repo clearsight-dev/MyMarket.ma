@@ -1,6 +1,6 @@
 import type { Product } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import type { ReplayShopBar01Props } from "./index";
+import type { ReplayShopBar01Props, ReplayShopLink } from "./index";
 
 const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
 
@@ -44,9 +44,18 @@ export const products = {
 
 const tagged = [products.cardigan, products.tee, products.soldOut, products.inAuction];
 
+/** Links the host added (lots that are web addresses, not products of the store), as the screen hands them over. */
+export const links = {
+  hoops: { kind: "link", id: "88", title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/hoops.jpg", url: "https://go.example-affiliate.com/r?id=12" },
+  // One the app can't open (not https): shown, but not a button.
+  oldPage: { kind: "link", id: "89", title: "Old Page", price: "", imageUrl: null, url: null },
+} satisfies Record<string, ReplayShopLink>;
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   tagged: { products: tagged, onScreenProductId: products.tee.id, favoriteIds: [products.cardigan.id] },
+  // Links the host added sit among the products in the host's order (2026-10-19); the hoops are on screen.
+  withLinks: { products: [products.cardigan, links.hoops, products.tee, links.oldPage], onScreenProductId: links.hoops.id, showQuickAdd: true },
   // Nothing tagged on the show: no bar.
   nothingTagged: { products: [] },
   hidden: { visible: false, products: tagged },

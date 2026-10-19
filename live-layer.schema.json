@@ -35494,6 +35494,13 @@
         "type": "text",
         "maxLength": 12,
         "advanced": false
+      },
+      {
+        "id": "replay.tile4.openLabel",
+        "label": "Open Strip (a link the host added)",
+        "type": "text",
+        "maxLength": 12,
+        "advanced": false
       }
     ]
   },

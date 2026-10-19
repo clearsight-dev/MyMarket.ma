@@ -9,13 +9,34 @@ import { ToastHost, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
+/**
+ * A link the host added to the show (a lot that is a web address, not a product of the store: mostly an
+ * affiliate link), ready to draw: the screen formats the price. It is opened, never bought: its card has
+ * no Add to Cart and no star.
+ */
+export interface ReplayShopLink {
+  /** Says this item is a link, not a product. */
+  kind: "link";
+  /** The lot's key on the show (its address when the host gave it no id). */
+  id: string;
+  title: string;
+  /** Formatted ("$45.00"); empty: none shown. */
+  price: string;
+  imageUrl?: string | null;
+  /** The page a tap opens; none when the app can't open it (not https), and the card is then words, not a button. */
+  url?: string | null;
+}
+
+/** An item of the sheet that is a link the host added, not a product. */
+const isLink = (item: Product | ReplayShopLink): item is ReplayShopLink => (item as ReplayShopLink).kind === "link";
+
 export interface ReplayShopBar01Props {
   llPath?: string;
   /** The screen shows the bar now. Nothing renders otherwise, or when the show has no products. */
   visible?: boolean;
-  /** Everything tagged on the show, in the host's order. */
-  products?: TList<Product>;
-  /** The product on screen at this point of the recording: its card carries the badge. */
+  /** Everything tagged on the show, in the host's order: the store's products and the links the host added among them (`ReplayShopLink`). */
+  products?: TList<Product | ReplayShopLink>;
+  /** The product (or link) on screen at this point of the recording: its card carries the badge. */
   onScreenProductId?: string | null;
   favoriteIds?: TList<string>;
   /** Products in a live auction: their Add to Cart is off, with the auction word. */
@@ -27,6 +48,8 @@ export interface ReplayShopBar01Props {
    * page. Called once the sheet has closed, so the page opens over the show, not under the sheet.
    */
   onPressProduct?: (product: Product) => void;
+  /** A link the host added, picked in the sheet: the screen opens its page. Called once the sheet has closed. */
+  onOpenLink?: (link: ReplayShopLink) => void;
   onToggleFavorite?: (product: Product) => void;
   /** A card's Add to Cart (Quick Add, §6.2 rule 15). Called once the sheet has closed, as a pick is. */
   onQuickAdd?: (product: Product) => void;
@@ -195,10 +218,60 @@ interface CardProps {
   onQuickAdd: (product: Product) => void;
 }
 
+/** A card's photo in its shape, with the badge on the one on screen: a product's card and a link's alike. */
+function CardPhoto({ imageUrl, onScreen, words, colors }: { imageUrl: string | null | undefined; onScreen: boolean; words: CardWords; colors: CardColors }) {
+  const { text, fontScaling } = useTheme();
+  return (
+    <View style={[styles.photo, { aspectRatio: words.photoAspect, backgroundColor: colors.surface }]}>
+      {imageUrl ? <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode={words.photoFit} transition={0} /> : null}
+      {onScreen ? (
+        <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
+            {words.onScreenLabel}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * A link the host added, in the grid among the products and drawn as their cards are (the photo, the
+ * badge when it is on screen, the title and the price), with no star and no Add to Cart: it is opened,
+ * not bought. A tap opens its page (the screen, once the sheet has closed); a link the app can't open
+ * (not https) is words, not a button.
+ */
+const LinkCard = memo(function LinkCard({ link, onScreen, words, colors, onOpen }: { link: ReplayShopLink; onScreen: boolean; words: CardWords; colors: CardColors; onOpen: (link: ReplayShopLink) => void }) {
+  const { text, fontScaling } = useTheme();
+  const canOpen = !!link.url;
+  return (
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole={canOpen ? "button" : "text"}
+        accessibilityLabel={[link.title, link.price || null, onScreen ? words.onScreenLabel : null].filter(Boolean).join(", ")}
+        disabled={!canOpen}
+        onPress={() => onOpen(link)}
+        style={({ pressed }) => pressed && styles.pressed}
+      >
+        <CardPhoto imageUrl={link.imageUrl} onScreen={onScreen} words={words} colors={colors} />
+        <View style={styles.cardWords}>
+          <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, words.productTitleTypography)]}>
+            {link.title}
+          </Text>
+          {link.price ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12.25, weight: "700" }, words.priceTypography)]}>
+              {link.price}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+    </View>
+  );
+});
+
 /** One product: the photo and words pick it; the star and Add to Cart sit beside them, never inside. */
 const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, adding, words, colors, onPick, onToggleFavorite, onQuickAdd }: CardProps) {
   const { text, fontScaling } = useTheme();
-  const image = product.featuredImage?.url ?? product.images[0]?.url;
   const price = formatMoney(product.priceRange.min);
   const notForSaleLabel = beingAuctioned ? words.auctionLabel : !product.availableForSale ? words.soldOutLabel : null;
   const buttonLabel = notForSaleLabel ?? words.addToCartLabel;
@@ -211,16 +284,7 @@ const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, a
         onPress={() => onPick(product)}
         style={({ pressed }) => pressed && styles.pressed}
       >
-        <View style={[styles.photo, { aspectRatio: words.photoAspect, backgroundColor: colors.surface }]}>
-          {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode={words.photoFit} transition={0} /> : null}
-          {onScreen ? (
-            <View style={[styles.badge, { backgroundColor: colors.badge }]}>
-              <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
-                {words.onScreenLabel}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+        <CardPhoto imageUrl={product.featuredImage?.url ?? product.images[0]?.url} onScreen={onScreen} words={words} colors={colors} />
         <View style={styles.cardWords}>
           <Text allowFontScaling={fontScaling} numberOfLines={2} style={[{ color: colors.title }, text("body", { size: 12.25, weight: "500" }, words.productTitleTypography)]}>
             {product.title}
@@ -273,6 +337,9 @@ const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, a
  * it to the screen, which goes to where the host showed it and opens the variant page over the show.
  * The sheet is part of this tile (§6.2 rule 13). Each card has a favourite star and, when the app turns
  * Quick Add on, an Add to Cart button. No bar when nothing was tagged, so the sheet is never empty.
+ * **Links the host added** (2026-10-19: a lot that is a web address, mostly an affiliate link) sit among
+ * the products in the host's order, each a card like a product's with no star and no Add to Cart; a pick
+ * closes the sheet and hands it to the screen (`onOpenLink`), which opens its page in the app.
  */
 export default function ReplayShopBar01({
   visible = true,
@@ -282,6 +349,7 @@ export default function ReplayShopBar01({
   auctionProductIds = [],
   bottomInset = 0,
   onPressProduct,
+  onOpenLink,
   onToggleFavorite,
   onQuickAdd,
   addingProductIds = [],
@@ -350,9 +418,10 @@ export default function ReplayShopBar01({
   );
 
   // Cards get callbacks with one identity, reading the screen's latest ones.
-  const latest = useRef({ onPressProduct, onToggleFavorite, onQuickAdd });
-  latest.current = { onPressProduct, onToggleFavorite, onQuickAdd };
+  const latest = useRef({ onPressProduct, onOpenLink, onToggleFavorite, onQuickAdd });
+  latest.current = { onPressProduct, onOpenLink, onToggleFavorite, onQuickAdd };
   const pick = useCallback((product: Product) => closeThen(() => latest.current.onPressProduct?.(product)), [closeThen]);
+  const openLink = useCallback((link: ReplayShopLink) => closeThen(() => latest.current.onOpenLink?.(link)), [closeThen]);
   const quickAdd = useCallback((product: Product) => closeThen(() => latest.current.onQuickAdd?.(product)), [closeThen]);
   const toggleFavorite = useCallback((product: Product) => latest.current.onToggleFavorite?.(product), []);
 
@@ -394,25 +463,29 @@ export default function ReplayShopBar01({
     [getThemeValue, productTitleColor, priceColor, accentColor, badgeColor, badgeTextColor],
   );
 
-  const renderItem = useCallback<ListRenderItem<Product>>(
+  const renderItem = useCallback<ListRenderItem<Product | ReplayShopLink>>(
     ({ item, index }) => (
       // A cell per column, with the gutter split so both cards are the same width.
       <View style={index % 2 === 0 ? styles.leftCell : styles.rightCell}>
-        <Card
-          product={item}
-          onScreen={item.id === onScreenProductId}
-          favorite={favoriteIds.includes(item.id)}
-          beingAuctioned={auctionProductIds.includes(item.id)}
-          adding={addingProductIds.includes(item.id)}
-          words={words}
-          colors={colors}
-          onPick={pick}
-          onToggleFavorite={toggleFavorite}
-          onQuickAdd={quickAdd}
-        />
+        {isLink(item) ? (
+          <LinkCard link={item} onScreen={item.id === onScreenProductId} words={words} colors={colors} onOpen={openLink} />
+        ) : (
+          <Card
+            product={item}
+            onScreen={item.id === onScreenProductId}
+            favorite={favoriteIds.includes(item.id)}
+            beingAuctioned={auctionProductIds.includes(item.id)}
+            adding={addingProductIds.includes(item.id)}
+            words={words}
+            colors={colors}
+            onPick={pick}
+            onToggleFavorite={toggleFavorite}
+            onQuickAdd={quickAdd}
+          />
+        )}
       </View>
     ),
-    [onScreenProductId, favoriteIds, auctionProductIds, addingProductIds, words, colors, pick, toggleFavorite, quickAdd],
+    [onScreenProductId, favoriteIds, auctionProductIds, addingProductIds, words, colors, pick, openLink, toggleFavorite, quickAdd],
   );
 
   if (!visible || products.length === 0) return null;
@@ -473,7 +546,8 @@ export default function ReplayShopBar01({
             <FlashList
               data={products}
               numColumns={2}
-              keyExtractor={(product) => product.id}
+              keyExtractor={(item) => item.id}
+              getItemType={(item) => (isLink(item) ? "link" : "product")}
               renderItem={renderItem}
               extraData={renderItem}
               contentContainerStyle={styles.grid}

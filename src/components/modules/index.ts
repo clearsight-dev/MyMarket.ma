@@ -84,7 +84,7 @@ export { default as ReplayGrid01, type ReplayGrid01Props } from "./ReplayGrid01"
 export { default as ReplayHeader01, type ReplayHeader01Props } from "./ReplayHeader01";
 export { default as ReplayNowCard01, type ReplayNowCard01Props, type ReplayNowProduct } from "./ReplayNowCard01";
 export { default as ReplayPlayer01, type ReplayPlayer01Props, type ReplayShow } from "./ReplayPlayer01";
-export { default as ReplayShopBar01, type ReplayShopBar01Props } from "./ReplayShopBar01";
+export { default as ReplayShopBar01, type ReplayShopBar01Props, type ReplayShopLink } from "./ReplayShopBar01";
 export { default as RewardsBubble01, type RewardsBubble01Props } from "./RewardsBubble01";
 export { default as SearchHeader01, type SearchHeader01Props } from "./SearchHeader01";
 export { default as SearchResultsHeader01, type SearchResultsHeader01Props } from "./SearchResultsHeader01";

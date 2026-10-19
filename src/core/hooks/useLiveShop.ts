@@ -10,11 +10,11 @@ import {
 } from "@tiledev/sdk-apptile-live-selling";
 import { formatMoney, productShareUrl, useQuickAdd, useWishlist, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useMemo } from "react";
-import { Platform, Share } from "react-native";
 import type { LiveCartChip, LiveFeaturedProduct, LiveShopLink, LiveSoldChip } from "@/components/modules";
 import { useAnalytics } from "@/core/providers";
 import { isAuctioned } from "@/core/utils/auction";
-import { showLinkOf, type ShowLink } from "@/core/utils/linkLots";
+import { shareAddress } from "@/core/utils/share";
+import { isShowLink, showLinkOf, type ShowLink } from "@/core/utils/linkLots";
 import { quickAddRoutes, variantPageParams, type ShowCredit } from "@/navigation/variantPage";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
@@ -55,19 +55,6 @@ export function liveShowCredit(show: Pick<LiveStream, "streamingId" | "status"> 
  */
 export function auctionLotPageParams(product: Pick<Product, "handle">) {
   return { handle: product.handle, beingAuctioned: true };
-}
-
-/**
- * The phone's share sheet with an address: iOS takes the link as `url`, Android as text. Nothing
- * without one.
- */
-export async function shareAddress(url: string | null | undefined): Promise<void> {
-  if (!url) return;
-  try {
-    await Share.share(Platform.OS === "ios" ? { url } : { message: url });
-  } catch {
-    // Dismissed, or no share sheet (the web preview without the browser's share).
-  }
 }
 
 /**
@@ -151,7 +138,7 @@ export function useLiveShop({ openLink }: LiveShopScreen) {
       ),
     [session.products, featuredId],
   );
-  const products = useMemo(() => shopItems.filter((item): item is Product => !("kind" in item)), [shopItems]);
+  const products = useMemo(() => shopItems.filter((item): item is Product => !isShowLink(item)), [shopItems]);
   /** Each lot's number, by product id (a link's own id): the number the host reads out. */
   const lotNumbers = useMemo<Record<string, string>>(
     () =>

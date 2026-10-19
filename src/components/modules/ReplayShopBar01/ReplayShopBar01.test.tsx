@@ -1,10 +1,10 @@
 import { StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures, products } from "./fixtures";
+import { fixtures, links, products } from "./fixtures";
 import ReplayShopBar01 from "./index";
 
 const bar = (name = "Shop this show") => screen.getByRole("button", { name });
@@ -256,5 +256,52 @@ describe("ReplayShopBar01's product photos", () => {
     await renderTile(<ReplayShopBar01 {...fixtures.tagged} imageAspectRatio="2:3" />);
     await openSheet();
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
+  });
+});
+
+// 2026-10-19: Replay dropped the links the host added; they are cards among the products now.
+describe("ReplayShopBar01: links the host added", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("a link is a card among the products: its photo, title, price and ON SCREEN; no star, no Add to Cart", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.withLinks} />);
+    await openSheet();
+    const card = screen.getByRole("button", { name: "Gold Hoops, $45.00, ON SCREEN" });
+    expect(within(card).getByText("$45.00")).toBeOnTheScreen();
+    expect(within(card).getByText("ON SCREEN")).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: /^Add to Cart, / })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /favorites$/ })).toHaveLength(2);
+  });
+
+  test("picking a link closes the sheet, and hands it to the screen once the sheet has gone", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.withLinks} onOpenLink={onOpenLink} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Gold Hoops, $45.00, ON SCREEN" }));
+    expect(sheetModal()).toBeUndefined();
+    await sheetGone(sheet);
+    expect(onOpenLink).toHaveBeenCalledWith(links.hoops);
+  });
+
+  test("a link the app can't open is words, not a button; with no price none is shown", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.withLinks} onOpenLink={onOpenLink} />);
+    const user = await openSheet();
+    expect(screen.queryByRole("button", { name: /Old Page/ })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Old Page")).toBeOnTheScreen();
+    await user.press(screen.getByText("Old Page"));
+    expect(onOpenLink).not.toHaveBeenCalled();
+  });
+
+  test("a show of links only still has its bar", async () => {
+    await renderTile(<ReplayShopBar01 products={[links.hoops]} />);
+    await openSheet();
+    expect(screen.getByRole("button", { name: "Gold Hoops, $45.00" })).toBeOnTheScreen();
   });
 });

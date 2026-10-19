@@ -60,3 +60,45 @@ export function showLinkOf(lot: LinkLotFields): ShowLink {
     url: opensInApp(address) ? address : null,
   };
 }
+
+/** A lot on a show's record (`LiveStreamProduct`), as far as a recording's shop reads it. */
+export interface RecordLot {
+  storeProductId: string;
+  name: string;
+  price: string | number | null;
+  thumbnailUrl: string | null;
+  externalUrl?: string | null;
+}
+
+/**
+ * A recording's shop in the host's order (2026-10-19): the show's record lists every lot, the links the
+ * host added among the products, so a link takes its place there and a product is found by its id
+ * (`toProductGid` of the lot's). Products the record doesn't list (the feed's own list, `productIds`)
+ * follow in the feed's order. With no record (it couldn't be read) the products alone, as before.
+ */
+export function recordingShopItems<Item extends { id: string }>(
+  products: readonly Item[],
+  recordLots: readonly RecordLot[] | null,
+  productGidOf: (storeProductId: string) => string,
+): (Item | ShowLink)[] {
+  if (!recordLots) return [...products];
+  const placed = new Set<string>();
+  const inOrder: (Item | ShowLink)[] = [];
+  for (const lot of recordLots) {
+    if (lot.externalUrl) {
+      inOrder.push(showLinkOf({ id: lot.storeProductId, title: lot.name, price: lot.price, imageUrl: lot.thumbnailUrl, externalUrl: lot.externalUrl }));
+      continue;
+    }
+    const product = products.find((item) => item.id === productGidOf(lot.storeProductId));
+    if (product && !placed.has(product.id)) {
+      placed.add(product.id);
+      inOrder.push(product);
+    }
+  }
+  return [...inOrder, ...products.filter((item) => !placed.has(item.id))];
+}
+
+/** An item of a show's shop that is a link the host added, not a product. */
+export function isShowLink<Item extends object>(item: Item | ShowLink): item is ShowLink {
+  return (item as ShowLink).kind === "link";
+}

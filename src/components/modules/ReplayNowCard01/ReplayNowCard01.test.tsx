@@ -141,3 +141,36 @@ describe("ReplayNowCard01's product photos", () => {
     expect(new Set(photoFits())).toEqual(new Set(["cover"]));
   });
 });
+
+// 2026-10-19: a link the host added (a lot that is a web address) can be the lot on screen.
+describe("ReplayNowCard01: a link the host added", () => {
+  test("Open on the strip, its title and price, share and no star; the card's button opens it", async () => {
+    const onOpen = jest.fn();
+    const onShare = jest.fn();
+    await renderTile(<ReplayNowCard01 {...fixtures.link} onOpen={onOpen} onShare={onShare} />);
+    expect(screen.getByText("Open")).toBeOnTheScreen();
+    expect(screen.queryByText("Buy")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    await userEvent.press(screen.getByRole("button", { name: "Open Gold Hoops, $45.00" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    await userEvent.press(screen.getByRole("button", { name: "Share Gold Hoops" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  test("a link the app can't open is words, not a button, with no strip and no share", async () => {
+    const onOpen = jest.fn();
+    await renderTile(<ReplayNowCard01 {...fixtures.linkThatCantOpen} onOpen={onOpen} />);
+    expect(screen.queryByRole("button", { name: /Gold Hoops/ })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Gold Hoops, $45.00")).toBeOnTheScreen();
+    expect(screen.queryByText("Open")).not.toBeOnTheScreen();
+    await userEvent.press(screen.getByText("Gold Hoops"));
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  test("the Live Layer's word for the strip, and its default when cleared", async () => {
+    await renderTile(<ReplayNowCard01 {...fixtures.linkRelabelled} />);
+    expect(screen.getByText("Shop it")).toBeOnTheScreen();
+    await renderTile(<ReplayNowCard01 {...fixtures.link} openLabel="" />);
+    expect(screen.getByText("Open")).toBeOnTheScreen();
+  });
+});

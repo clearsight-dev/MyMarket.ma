@@ -11,6 +11,7 @@ import {
   liveSelling,
   replayAttributionSourceFor,
   replayCartAttributesFor,
+  toProductGid,
   useLiveSelling,
   useLiveSession,
   useReplays,
@@ -30,14 +31,17 @@ import {
 } from "@tiledev/sdk-shopify";
 import type { VideoPlayerStatus } from "expo-video";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, Share } from "react-native";
-import type { ReplayCommentItem, ReplayNowProduct, ReplayShow } from "@/components/modules";
+import { Platform } from "react-native";
+import type { ReplayCommentItem, ReplayNowProduct, ReplayShopLink, ReplayShow } from "@/components/modules";
 import type { AddedFromShow } from "@tiledev/sdk-analytics-core";
 import { useReplayPlayer } from "@/core/providers/replayPlayer";
 import { isAuctioned } from "@/core/utils/auction";
 import { CARD_IMAGE } from "@/core/utils/images";
+import { isShowLink, recordingShopItems, type RecordLot, type ShowLink } from "@/core/utils/linkLots";
 import { captureWarning } from "@/core/utils/log";
+import { shareAddress } from "@/core/utils/share";
 import { useAnalytics } from "@/core/providers";
+import { screenForLink } from "@/navigation/screenForLink";
 import { quickAddRoutes, type ShowCredit } from "@/navigation/variantPage";
 
 /** Recordings per read: the gateway's own page size, as the Live tab. */
@@ -66,6 +70,8 @@ const toMs = (seconds: number) => (Number.isFinite(seconds) && seconds > 0 ? sec
 interface ShowShopping {
   products: Product[];
   segments: ReplaySegment[];
+  /** The show's record's lots, in the host's order, the links among them; null when it couldn't be read. */
+  recordLots: RecordLot[] | null;
 }
 
 /**
@@ -102,6 +108,13 @@ interface ShowShopping {
  *   `streamAddToCart`'s, with `streamType: "replay"`), and the cart's
  *   `_apptile_attribution` count (`replayAttributionSourceFor` with the show's `streamingId`, never the
  *   replay's feed id; SDK move 6, 2026-10-06).
+ * - **Links the host added** (2026-10-19; lots that are web addresses, mostly affiliate links): the feed
+ *   lists only products, so the show's record (`liveSelling.streams.byId`) is read with them, once per
+ *   recording per visit, and gives the shop its order, the links among the products
+ *   (`recordingShopItems`, src/core/utils/linkLots.ts). A link can be the lot on screen (its time window,
+ *   by its id) and is a card in the sheet; a tap opens it inside the app, the show in the bubble as for the
+ *   cart (`openLink`: `screenForLink`, never the phone's browser), and share shares its address. An
+ *   unreadable record leaves the products alone, as before.
  * - **The chat** is the show's comments file (`liveSelling.replays.comments`), revealed up to the
  *   playhead, the newest 60.
  * - **A view** is counted once per recording per visit (not in the web preview: it would count on the
@@ -307,9 +320,10 @@ export function useReplayPage() {
 
   // ─── What the show sells, and its chat ─────────────────────────────────────────────────────────
   const shoppingRead = useRef(new Map<string, ShowShopping>());
-  const [shopping, setShopping] = useState<{ showId: string } & ShowShopping>({ showId: "", products: [], segments: [] });
+  const [shopping, setShopping] = useState<{ showId: string } & ShowShopping>({ showId: "", products: [], segments: [], recordLots: null });
   const showId = show?.id ?? null;
   const productIds = show?.productIds;
+  const streamingId = show?.streamingId ?? null;
   useEffect(() => {
     if (!showId) return;
     const kept = shoppingRead.current.get(showId);
@@ -327,8 +341,18 @@ export function useReplayPage() {
     void Promise.all([
       productIds?.length ? shopify.products.byIds(productIds, { imageTransform: CARD_IMAGE }).catch(failed("replay.products")) : Promise.resolve([]),
       liveSelling.replays.segments(showId).catch(failed("replay.segments")),
-    ]).then(([products, segments]) => {
-      const read: ShowShopping = { products, segments };
+      // The record lists the links the host added, which the feed doesn't, and the host's order.
+      streamingId
+        ? liveSelling.streams
+            .byId(streamingId)
+            .then((record) => record?.products ?? null)
+            .catch((error: unknown) => {
+              failed("replay.record")(error);
+              return null;
+            })
+        : Promise.resolve(null),
+    ]).then(([products, segments, recordLots]) => {
+      const read: ShowShopping = { products, segments, recordLots };
       // Kept for the visit only when it all came back: a failed read is tried again when the shopper returns.
       if (everythingRead) shoppingRead.current.set(showId, read);
       if (stillThisShow) setShopping({ showId, ...read });
@@ -336,17 +360,24 @@ export function useReplayPage() {
     return () => {
       stillThisShow = false;
     };
-  }, [showId, productIds]);
+  }, [showId, productIds, streamingId]);
   const products = shopping.showId === showId ? shopping.products : [];
   const segments = shopping.showId === showId ? shopping.segments : [];
+  const recordLots = shopping.showId === showId ? shopping.recordLots : null;
+  /** The shop in the host's order: the products and the links the host added among them. */
+  const shopItems = useMemo(() => recordingShopItems(products, recordLots, toProductGid), [products, recordLots]);
 
-  const onScreenProduct = useMemo(() => {
+  const onScreenItem = useMemo(() => {
     // Windows can overlap where the host went back to something: the last one is what they were on.
     const covering = segments.filter((segment) => shownPositionMs >= segment.startMs && shownPositionMs <= segment.endMs);
     const productId = covering.length ? covering[covering.length - 1].productGid : null;
-    // Before the first window (a sale opens with a greeting), the first tagged product.
-    return (productId ? products.find((product) => product.id === productId) : undefined) ?? products[0] ?? null;
-  }, [segments, products, shownPositionMs]);
+    // A link's window is keyed by its lot's id, as a product's is.
+    const windowKeyOf = (item: Product | ShowLink) => (isShowLink(item) ? toProductGid(item.id) : item.id);
+    // Before the first window (a sale opens with a greeting), the first lot.
+    return (productId ? shopItems.find((item) => windowKeyOf(item) === productId) : undefined) ?? shopItems[0] ?? null;
+  }, [segments, shopItems, shownPositionMs]);
+  const onScreenProduct = onScreenItem && !isShowLink(onScreenItem) ? onScreenItem : null;
+  const onScreenLink = onScreenItem && isShowLink(onScreenItem) ? onScreenItem : null;
   const firstShownAt = useCallback(
     (productId: string) => segments.find((segment) => segment.productGid === productId)?.startMs ?? null,
     [segments],
@@ -354,7 +385,6 @@ export function useReplayPage() {
 
   const chatRead = useRef(new Map<string, ReplayComment[]>());
   const [chat, setChat] = useState<{ streamingId: string; comments: ReplayComment[] }>({ streamingId: "", comments: [] });
-  const streamingId = show?.streamingId ?? null;
   useEffect(() => {
     if (!streamingId) return;
     const kept = chatRead.current.get(streamingId);
@@ -442,15 +472,7 @@ export function useReplayPage() {
     },
     [firstShownAt, seekTo, setPausedByShopper, openVariantPage],
   );
-  const share = useCallback(async (product: Product) => {
-    const url = productShareUrl(product);
-    if (!url) return;
-    try {
-      await Share.share(Platform.OS === "ios" ? { url } : { message: url });
-    } catch {
-      // Dismissed, or no share sheet (the web preview without the browser's share).
-    }
-  }, []);
+  const share = useCallback((product: Product) => shareAddress(productShareUrl(product)), []);
 
   const nowProduct = useMemo<ReplayNowProduct | null>(
     () =>
@@ -461,8 +483,10 @@ export function useReplayPage() {
             price: formatMoney(onScreenProduct.priceRange.min),
             imageUrl: onScreenProduct.featuredImage?.url ?? onScreenProduct.images[0]?.url ?? null,
           }
-        : null,
-    [onScreenProduct],
+        : onScreenLink
+          ? { id: onScreenLink.id, title: onScreenLink.title, price: onScreenLink.price, imageUrl: onScreenLink.imageUrl, isLink: true, canOpen: !!onScreenLink.url }
+          : null,
+    [onScreenProduct, onScreenLink],
   );
   const auctionProductIds = useMemo(() => products.filter(isAuctioned).map((product) => product.id), [products]);
   const poster = (replay: Replay | null): ReplayShow | null => (replay ? { id: replay.id, posterUrl: replay.thumbnailUrl } : null);
@@ -487,6 +511,21 @@ export function useReplayPage() {
     if (holdsVideo(videoUrl)) showBubble();
     nav.navigate("Cart");
   }, [holdsVideo, videoUrl, showBubble, nav]);
+  /**
+   * A link the host added (2026-10-19): inside the app, never the phone's browser (`screenForLink`: the
+   * store's product or collection on its screen, any other https page in the app's web page with the
+   * lot's title), the show in the bubble as for the cart; coming back here ends the bubble. Nothing for
+   * one that isn't https.
+   */
+  const openLink = useCallback(
+    (link: Pick<ReplayShopLink, "url" | "title">) => {
+      const screen = screenForLink(link.url, link.title);
+      if (!screen) return;
+      if (holdsVideo(videoUrl)) showBubble();
+      nav.navigate(screen.route, screen.params);
+    },
+    [holdsVideo, videoUrl, showBubble, nav],
+  );
 
   const playerShown = !missing;
   const showing = !!show;
@@ -565,12 +604,14 @@ export function useReplayPage() {
       favorite: !!onScreenProduct && wishlist.has(onScreenProduct.id),
       onOpen: () => {
         if (onScreenProduct) openVariantPage(onScreenProduct);
+        else if (onScreenLink) openLink(onScreenLink);
       },
       onToggleFavorite: () => {
         if (onScreenProduct) void wishlist.toggle(onScreenProduct);
       },
       onShare: () => {
         if (onScreenProduct) void share(onScreenProduct);
+        else if (onScreenLink) void shareAddress(onScreenLink.url);
       },
     },
     comments: {
@@ -582,11 +623,12 @@ export function useReplayPage() {
     },
     shopBar: {
       visible: showing,
-      products,
-      onScreenProductId: onScreenProduct?.id ?? null,
+      products: shopItems,
+      onScreenProductId: onScreenItem?.id ?? null,
       favoriteIds: wishlist.ids,
       auctionProductIds,
       onPressProduct: pickFromSheet,
+      onOpenLink: openLink,
       onToggleFavorite: (product: Product) => void wishlist.toggle(product),
       onQuickAdd: quickAdd.add,
       addingProductIds: quickAdd.addingProductIds,

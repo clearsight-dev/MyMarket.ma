@@ -171,7 +171,7 @@ export const RootStack = createNativeStackNavigator({
     // A blog article (2026-10-18): an article's card opens it, and so does the store's own article link.
     Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
     // A web page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it, and so does a link
-    // on the Live screen (`screenForLink`). Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
+    // on the Live and Replay screens (`screenForLink`). Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
     WebPage: { screen: WebPage, linking: { path: "page", parse: { url: storePageOnly } } },
   },
 });
