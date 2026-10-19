@@ -162,6 +162,7 @@ describe("Common Buttons", () => {
     assert.ok(propsByTile.get("ProductSection01").has("showQuickAdd"), "ProductSection01's wiring takes productCards");
     assert.ok(propsByTile.get("StoreHeader01").has("cartIcon"), "the screens pass storeHeader to StoreHeader01");
     assert.ok(propsByTile.get("StoreHeader01").has("wishlistIcon"), "storeHeader carries the Favorites button's icon");
+    assert.ok(propsByTile.get("SettingsHeader01").has("favoritesIcon"), "settingsHeader carries the Favorites button's icon");
     assert.ok(propsByTile.get("UpcomingAuctionsRail01").has("favoriteNotSavedIcon"), "UpcomingAuctionsRail01's wiring takes favoriteStars");
     assert.ok(!propsByTile.get("RepeatOrders01").has("showQuickAdd"), "RepeatOrders01 takes the photos alone");
     assert.equal(propsByTile.get("CollectionsGrid01"), undefined, "CollectionsGrid01 takes none");

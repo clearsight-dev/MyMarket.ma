@@ -86,7 +86,7 @@ export default function Account() {
 
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["account", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["account", "tile1"], HEADER, commonButtons.settingsHeader);
   const profile = useLLGroup(["account", "tile2"], PROFILE);
   const accountHeading = useLLGroup(["account", "tile7"], ACCOUNT_HEADING);
   const accountDetails = useLLGroup(["account", "tile8"], ACCOUNT_DETAILS);

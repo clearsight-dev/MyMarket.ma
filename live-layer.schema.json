@@ -156,7 +156,7 @@
         "id": "app.buttons.wishlistNotSavedIcon",
         "label": "Wishlist Icon (not saved)",
         "type": "icon",
-        "help": "The star on a product not saved yet, the Favorites tab while it's closed, and the store header's Favorites button.",
+        "help": "The star on a product not saved yet, the Favorites tab while it's closed, and the headers' Favorites buttons.",
         "advanced": false
       },
       {

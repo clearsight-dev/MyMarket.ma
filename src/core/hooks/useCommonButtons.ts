@@ -97,7 +97,12 @@ export function useCommonButtons() {
        * tab's while it's closed (ENG-682, 2026-10-19).
        */
       storeHeader: setOnly({ cartIcon, wishlistIcon: favoriteNotSavedIcon }),
-      /** SearchHeader01, SettingsHeader01, ReplayHeader01, LiveHeader01. */
+      /**
+       * SettingsHeader01: the cart icon, and its Favorites button's icon, the not-saved one, as the store
+       * header's (2026-10-19).
+       */
+      settingsHeader: setOnly({ cartIcon, favoritesIcon: favoriteNotSavedIcon }),
+      /** SearchHeader01, ReplayHeader01, LiveHeader01. */
       headers: setOnly({ cartIcon }),
       /** FloatingCartButton01, whose icon is its cart icon. */
       floatingCartButton: setOnly({ icon: cartIcon }),

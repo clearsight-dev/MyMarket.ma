@@ -10,6 +10,12 @@
       ]
     },
     {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
@@ -29,7 +35,8 @@
   "rootLevel": [],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
-    "const $group = useLLGroup<SettingsHeader01Props>([\"$screen\", \"$tile\"]);"
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<SettingsHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.settingsHeader);"
   ],
   "node": "<SettingsHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate(\"Account\"))}\n/>"
 }

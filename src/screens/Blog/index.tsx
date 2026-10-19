@@ -84,7 +84,7 @@ export default function Blog() {
   const noPostsShown = !!page.blog && page.articles.length === 0 && !page.loading && !page.error;
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["blog", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["blog", "tile1"], HEADER, commonButtons.settingsHeader);
   const grid = useLLGroup(["blog", "tile2"], GRID);
   const loading = useLLGroup(["blog", "tile3"], LOADING);
   const notFound = useLLGroup(["blog", "tile4"], NOT_FOUND);

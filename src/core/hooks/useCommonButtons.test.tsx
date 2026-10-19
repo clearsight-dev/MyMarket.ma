@@ -49,6 +49,7 @@ describe("useCommonButtons", () => {
     expect(result.current.headers).toEqual({ cartIcon: "bag-handle-outline" });
     // The store header's Favorites button: the not-saved icon, as the Favorites tab's while it's closed (ENG-682).
     expect(result.current.storeHeader).toEqual({ cartIcon: "bag-handle-outline", wishlistIcon: "heart-outline" });
+    expect(result.current.settingsHeader).toEqual({ cartIcon: "bag-handle-outline", favoritesIcon: "heart-outline" });
     expect(result.current.floatingCartButton).toEqual({ icon: "bag-handle-outline" });
     expect(result.current.favoritesTab).toEqual({ favoriteSavedIcon: "heart", favoriteNotSavedIcon: "heart-outline" });
   });
@@ -59,6 +60,7 @@ describe("useCommonButtons", () => {
     expect(result.current.productCards).toEqual({});
     expect(result.current.headers).toEqual({});
     expect(result.current.storeHeader).toEqual({});
+    expect(result.current.settingsHeader).toEqual({});
   });
 
   test("quick add can be switched off on purpose", async () => {
@@ -100,6 +102,7 @@ describe("useLLGroup's app settings", () => {
       expect(result.current.favoriteStars).toEqual({});
       expect(result.current.headers).toEqual({});
       expect(result.current.storeHeader).toEqual({});
+      expect(result.current.settingsHeader).toEqual({});
     });
 
     test("a shape or fit no card offers is ignored", async () => {

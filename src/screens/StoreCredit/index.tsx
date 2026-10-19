@@ -56,7 +56,7 @@ export default function StoreCredit() {
   const { itemCount } = useCart();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["storeCredit", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["storeCredit", "tile1"], HEADER, commonButtons.settingsHeader);
   const signedOut = useLLGroup(["storeCredit", "tile2"], SIGNED_OUT);
   const balance = useLLGroup(["storeCredit", "tile3"], BALANCE);
   const activityHeading = useLLGroup(["storeCredit", "tile4"], ACTIVITY_HEADING);

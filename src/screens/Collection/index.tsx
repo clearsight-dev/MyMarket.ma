@@ -48,7 +48,7 @@ export default function Collection() {
   const { handle } = useRoute<CollectionRoute>().params ?? {};
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["collection", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["collection", "tile1"], HEADER, commonButtons.settingsHeader);
   const grid = useLLGroup(["collection", "tile2"], GRID, { ...WHOLE_PHOTOS, ...commonButtons.productCards });
   const heading = useLLGroup(["collection", "tile3"], HEADING);
   const products = useCollectionPage({

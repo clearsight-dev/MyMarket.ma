@@ -47,7 +47,7 @@ export default function WebPage() {
   const androidBottom = Platform.OS === "android" ? insets.bottom : 0;
   // The Settings panel's Common Buttons: the header's cart icon, should a PM show the cart.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["webPage", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["webPage", "tile1"], HEADER, commonButtons.settingsHeader);
   const page = useLLGroup(["webPage", "tile2"], PAGE);
   const routeTitle = typeof title === "string" ? title.trim() : "";
 

@@ -61,7 +61,7 @@ export default function Blogs() {
   const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }));
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["blogs", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["blogs", "tile1"], HEADER, commonButtons.settingsHeader);
   const list = useLLGroup(["blogs", "tile2"], LIST);
   const loading = useLLGroup(["blogs", "tile3"], LOADING);
   const noPosts = useLLGroup(["blogs", "tile4"], NO_POSTS);

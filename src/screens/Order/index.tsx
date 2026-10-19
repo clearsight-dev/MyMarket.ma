@@ -50,7 +50,7 @@ export default function Order() {
   const shown = order.order;
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["order", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["order", "tile1"], HEADER, commonButtons.settingsHeader);
   const buyAgain = useLLGroup(["order", "tile2"], BUY_AGAIN);
   const status = useLLGroup(["order", "tile3"], STATUS);
   const items = useLLGroup(["order", "tile4"], ITEMS);
