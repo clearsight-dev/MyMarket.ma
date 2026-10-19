@@ -2,7 +2,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface TextBlock01Props {
   llPath?: string;
@@ -150,7 +150,8 @@ export default function TextBlock01({
   const lineWords = wordsOf(subheading);
   const bodyWords = wordsOf(body);
   const logoShown = !!logoAddress && logoShape !== null;
-  if (!headingWords && !lineWords && !bodyWords && !logoShown) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (!headingWords && !lineWords && !bodyWords && !logoShown) return <EmptyTilePlaceholder tileName="TextBlock01" height={80} message="Add words in the dashboard" />;
 
   const centred = textAlign === "center";
   const alignment = { textAlign: centred ? ("center" as const) : ("left" as const) };

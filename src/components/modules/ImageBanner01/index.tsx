@@ -15,7 +15,7 @@ import type {
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface ImageBanner01Props {
   llPath?: string;
@@ -271,7 +271,9 @@ export default function ImageBanner01({
   const logoAddress = drawableAddress(logoUrl);
   // Before the early return, so hiding never changes the hook order.
   const logoShape = useLogoShape(hide || !address ? null : logoAddress);
-  if (hide || !address) return null;
+  if (hide) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (!address) return <EmptyTilePlaceholder tileName="ImageBanner01" height={200} message="Add a picture in the dashboard" />;
 
   const mode =
     layout === "wordsOver" || layout === "wordsBeside" || layout === "wordsAbove" || layout === "wordsBelow" ? layout : "picture";

@@ -257,6 +257,8 @@ The only app code tiles may import is **`@/core/providers`**, which is the path 
 |---|---|---|
 | `useTheme()` → `getThemeValue<T = string>`, `theme`, `font(slot, weight)` | Token path or literal in, resolved value out (a colour string unless the caller asks for another type: no `any` in the contract); the brand face for a text slot | ✓ |
 | `useBrandLogo()` | The Theme panel's logo `{ uri, size }` | ✓ |
+| `useLiveLayerEnvironment()` | `"dev"` or `"prod"`: the Live Layer the app reads (`LiveLayerProvider`'s `env`, from the OTA channel, §7.2); `prod` outside the provider | ✓ (2026-10-19) |
+| `EmptyTilePlaceholder` | What a tile with nothing to show draws: a placeholder on dev, nothing on prod (below) | ✓ (2026-10-19) |
 | `withAlpha(color, opacity)` | Hairlines and scrims. Takes a `#RGB` or `#RRGGBB` colour; anything else, an `#RRGGBBAA` included, comes back unchanged, so strip a colour's own alpha first (found 2026-10-05: `LivePlayer01`'s scrims, whose dark end is already `withAlpha`'d, faded to `transparent`) | ✓ |
 | `useLL`, `useLLGroup`, `useLLCats`, `useLLRefresh` | Live Layer reads (screens only; tiles never call them). `useLLGroup`'s optional third argument takes app-wide defaults (§7.4, added 2026-10-04) | ✓ |
 | `useAnalytics()` | sdk-analytics-apptile's hook (SDK move 7): `track`, `screen`, `identify`, `identifyInstall`, `reset`, `setEventIds`. Names and payloads are sdk-analytics-core's `DefaultEvents` and builders. Wire names are kept from production. | ✓ |
@@ -265,6 +267,12 @@ The only app code tiles may import is **`@/core/providers`**, which is the path 
 | `useShopifyAlerts()` | Alert copy and cart rules for `ShopifyProvider`, read from the Live Layer; turns every SDK event into a toast (§7.7). App-level only, used by `App.tsx`. | ✓ |
 | `format.money/date/relativeTime/count` | One locale-aware formatter set, backed by the SDK | planned |
 | `useOpenUrl()` | In-app or external links, with a web fallback | planned |
+
+**`EmptyTilePlaceholder`** (decided 2026-10-19, Head of Engineering: "Placeholder in dev env and not in prod"):
+- **Why:** the code carries no store's values (§7.4), so a list a PM fills draws nothing until it is filled, and a PM setting a store up in the dashboard couldn't see where it is.
+- **What:** one shared component in the contract (a tile never imports a tile, §6.2 rule 5). It reads `useLiveLayerEnvironment()`, never the app's config: on `dev` (the dashboard's preview, the web preview, dev-channel builds) a dashed outline at the height the tile passes, with the tile's name and what to do ("Add items in the dashboard"); on `prod`, which shoppers read, nothing, as before.
+- **Who draws it:** `CollectionsGrid01`, `CollectionsCarousel01`, `SuggestionPills01`, `BannerCarousel01`, `IconList01`, `MenuAccordion01`, `SocialLinks01`, `VideoGrid01`, `ImageBanner01` and `VideoBanner01` without their picture or video, `ProductRecommendations01`, `BlogSection01`, `TextBlock01` and `CollectionLink01`, where they drew nothing; never when the PM hid the tile or it has something to show (`src/test/emptyTilePlaceholders.test.tsx`).
+- **Trade-off:** anyone on a dev-channel build sees it too; and `ProductRecommendations01` can't tell a collection not picked from a product with no recommendations, so the product page's "You May Also Like" shows it on dev for such a product.
 
 Adding to it is a reviewed change, because other apps will implement the same surface. (Taps on the phone were added here on 2026-10-06 as `haptics`, then moved the same day to sdk-apptile-live-selling 0.9.1 as `liveHaptics`, so other apps get them by upgrading rather than each writing its own: decided by the Head of Engineering, "live-selling SDK". The app passes expo-haptics to the SDK's `configure`, in `src/core/providers/liveSelling.tsx`.)
 
@@ -315,7 +323,7 @@ export default function Home() {
 
 **Home today:**
 
-This copy (amore-v2) runs Amore's store (`skandi-apparel.myshopify.com`), so Home has old Amore's six tabs, each one collection's grid (decided 2026-10-05, Head of Engineering). **The tabs are code** (labels and screens; a store's app edits them, §1.1); **what each shows is the store's Live Layer** (2026-10-19, ENG-928): the collections below, the headings, the rail's look and the shelves are Amore's published values (`live-layer/store-content.json`), not the screens'. With nothing published, each tab's grid says "Nothing here yet." and the shelves draw nothing.
+This copy (amore-v2) runs Amore's store (`skandi-apparel.myshopify.com`), so Home has old Amore's six tabs, each one collection's grid (decided 2026-10-05, Head of Engineering). **The tabs are code** (labels and screens; a store's app edits them, §1.1); **what each shows is the store's Live Layer** (2026-10-19, ENG-928): the collections below, the headings, the rail's look and the shelves are Amore's published values (`live-layer/store-content.json`), not the screens'. With nothing published, each tab's grid says "Nothing here yet." and the shelves draw their placeholder on the dev Live Layer and nothing on prod (§6.3).
 
 ```
 Tabs ▸ Home: HomeTopTabs (layout: HomeLayout)
@@ -358,7 +366,7 @@ Shop  shop.tile1 StoreHeader01 (no bell, as production)
       (in a ScrollView) shop.tile38 CollectionsGrid01 · tile39 CollectionsCarousel01
 ```
 
-- **Two lists a PM fills, not a row per collection.** Old Amore's Shop landing (amore-ui-kit `SHOP_SECTIONS`): a grid of departments ("SHOP ALL:") over a row of collections ("Shop by Collections"). Each list is a `TShopifyCollectionList` the PM picks and orders in the dashboard (since 2026-10-18, §6.2 rule 2), and its cards are **the store's Live Layer**: Amore's 4 and 6 cards are in `live-layer/store-content.json` (2026-10-19, ENG-928; the screen held them until then). With nothing published, both lists draw nothing (TASKS, "Neutral base").
+- **Two lists a PM fills, not a row per collection.** Old Amore's Shop landing (amore-ui-kit `SHOP_SECTIONS`): a grid of departments ("SHOP ALL:") over a row of collections ("Shop by Collections"). Each list is a `TShopifyCollectionList` the PM picks and orders in the dashboard (since 2026-10-18, §6.2 rule 2), and its cards are **the store's Live Layer**: Amore's 4 and 6 cards are in `live-layer/store-content.json` (2026-10-19, ENG-928; the screen held them until then). With nothing published, both lists draw their placeholder on the dev Live Layer and nothing on prod (§6.3).
 - `shop.tile2–37` are retired (a tile number is never reused): `tile2–12` an earlier layout, `tile13–37` the 2026-10-04 menu, one `CollectionLink01` per row under `MenuHeader01` group headings (D5), replaced on 2026-10-05 by these lists.
 - **Later option:** the store's own Shopify menu. It would need an sdk-shopify menu hook and a menu made for the app in Shopify's admin.
 - A card or circle opens the collection's page (`Collection`, below; decided 2026-10-05, Head of Engineering: "every grid card has to open PLP").

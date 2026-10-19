@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography, TUrl } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -198,7 +198,8 @@ export default function SocialLinks01({
     const page = wordsOf(pages[link]);
     return /^https:\/\/\S+$/i.test(page) ? [{ link, icon, page, name: DEFAULTS.networkNames[link] }] : [];
   });
-  if (links.length === 0) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (links.length === 0) return <EmptyTilePlaceholder tileName="SocialLinks01" height={64} message="Add the store's pages in the dashboard" />;
 
   const heading = showTitle !== false ? wordsOf(title) : "";
   const size = numberInRange(iconSize, 16, 48, DEFAULTS.iconSize);

@@ -3,7 +3,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TNumber, TShopifyCollectionList, TSpacing, TText, TTypography } from "@tiledev/types";
 import type { ReactElement } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
-import { useTheme, withAlpha } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme, withAlpha } from "@/core/providers";
 
 /** The most cards drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `max`). */
 const MAX_ITEMS = 15;
@@ -262,7 +262,8 @@ export default function CollectionsGrid01({
     const words = typeof item?.title === "string" ? item.title.trim() : "";
     return handle && words ? [{ handle, words, imageUrl: typeof item.image === "string" && item.image ? item.image : null }] : [];
   }).slice(0, MAX_ITEMS);
-  if (cards.length === 0) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (cards.length === 0) return <EmptyTilePlaceholder tileName="CollectionsGrid01" height={360} />;
 
   // Anything off the list (a bad publish included) is the grid.
   const inRow = layout === "row";

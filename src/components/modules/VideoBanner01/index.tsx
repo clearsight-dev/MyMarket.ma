@@ -15,7 +15,7 @@ import type {
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface VideoBanner01Props {
   llPath?: string;
@@ -309,7 +309,9 @@ export default function VideoBanner01({
     else player.pause();
   }, [player, videoToLoad, playing, startsByItself, startedByShopper]);
 
-  if (!shown) return null;
+  if (hide === true) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (!shown) return <EmptyTilePlaceholder tileName="VideoBanner01" height={220} message="Add a video in the dashboard" />;
 
   const shape = numberInRange(aspectRatio, 0.4, 2, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);

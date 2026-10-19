@@ -8,12 +8,15 @@ export { showToast, ToastHost, type ToastKind } from "./ToastProvider";
 export { useShopifyAlerts } from "./useShopifyAlerts";
 export {
   LiveLayerProvider,
+  useLiveLayerEnvironment,
   useLL,
   useLLCats,
   useLLGroup,
   useLLRefresh,
   type Cats,
+  type LiveLayerEnvironment,
 } from "./LiveLayerProvider";
+export { EmptyTilePlaceholder } from "./EmptyTilePlaceholder";
 export {
   THEME,
   ThemeProvider,

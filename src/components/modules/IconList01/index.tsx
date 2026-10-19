@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useState } from "react";
 import { StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -168,7 +168,8 @@ export default function IconList01({
   const [rowWidth, setRowWidth] = useState(0);
 
   const points = drawablePoints(items);
-  if (points.length === 0) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (points.length === 0) return <EmptyTilePlaceholder tileName="IconList01" height={80} />;
 
   const list = layout === "list";
   const heading = showTitle !== false ? wordsOf(title) : "";

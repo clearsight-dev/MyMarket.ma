@@ -4,7 +4,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useMemo } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -616,7 +616,9 @@ export default function ProductRecommendations01({
     () => ({ cardStyle, quickAdd, favoriteButton, productsBeingAdded, favorites, gapBetweenCards }),
     [cardStyle, quickAdd, favoriteButton, productsBeingAdded, favorites, gapBetweenCards],
   );
-  if (hide || shownProducts.length === 0) return null;
+  if (hide) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (shownProducts.length === 0) return <EmptyTilePlaceholder tileName="ProductRecommendations01" height={260} message="Pick a collection in the dashboard" />;
 
   const viewAllShown = showViewAll === true && !!onPressViewAll;
   // A label the PM cleared falls back to its default: the button always has a name.
