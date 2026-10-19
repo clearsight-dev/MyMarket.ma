@@ -29,7 +29,8 @@ export function EmptyTilePlaceholder({ tileName, height = DEFAULT_HEIGHT, messag
   return (
     <View
       accessibilityLabel={`${tileName}: ${message}`}
-      style={[styles.outline, { minHeight: height, borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}
+      // The muted ink, not the border colour: on the soft panel a light dash disappears.
+      style={[styles.outline, { minHeight: height, borderColor: theme.colors.muted, backgroundColor: theme.colors.surface }]}
     >
       <Text allowFontScaling={fontScaling} style={[{ color: theme.colors.text }, text("body", { size: 13, weight: "600" })]}>
         {tileName}
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
   outline: {
     marginHorizontal: 16,
     marginVertical: 8,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderStyle: "dashed",
     borderRadius: 8,
     alignItems: "center",
