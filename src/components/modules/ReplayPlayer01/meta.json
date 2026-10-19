@@ -5,6 +5,7 @@
     "lively"
   ],
   "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/types": "^0.1.0",
     "expo-video": "~3.0.16"
@@ -28,6 +29,16 @@
         {
           "prop": "spinnerColor",
           "label": "Loading Spinner",
+          "type": "color"
+        },
+        {
+          "prop": "playBadgeColor",
+          "label": "Play Mark While Paused",
+          "type": "color"
+        },
+        {
+          "prop": "playBadgeIconColor",
+          "label": "Play Mark Icon Color",
           "type": "color"
         }
       ]

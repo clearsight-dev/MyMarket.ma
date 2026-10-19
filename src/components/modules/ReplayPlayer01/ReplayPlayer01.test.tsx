@@ -61,7 +61,9 @@ describe("ReplayPlayer01", () => {
     // The app's own video area, by a test id that reads the same on iOS and Android, with the tap inside.
     const videoArea = screen.getByTestId("replay-video");
     expect(videoArea).toContainElement(video);
-    expect(videoArea).toContainElement(screen.getByRole("button", { name: "Show or hide playback controls" }));
+    expect(videoArea).toContainElement(screen.getByRole("button", { name: "Pause or play the recording" }));
+    // Playing: no play mark.
+    expect(screen.queryByTestId("replay-play-badge")).not.toBeOnTheScreen();
   });
 
   test("keeps the poster over the video, with a spinner, until the video has its first picture", async () => {
@@ -84,12 +86,33 @@ describe("ReplayPlayer01", () => {
     expect(root()).toHaveStyle({ backgroundColor: "#000000" });
   });
 
-  test("a tap on the video shows or hides the controls", async () => {
+  test("a tap on the video pauses or plays, as the clips reel's, and screen readers hear what it does", async () => {
     const onTapVideo = jest.fn();
     const user = userEvent.setup();
-    await renderTile(<ReplayPlayer01 {...fixtures.playing} onTapVideo={onTapVideo} />);
-    await user.press(screen.getByRole("button", { name: "Show or hide playback controls" }));
+    const { rerender } = await renderTile(<ReplayPlayer01 {...fixtures.playing} onTapVideo={onTapVideo} />);
+    await user.press(screen.getByRole("button", { name: "Pause or play the recording" }));
     expect(onTapVideo).toHaveBeenCalledTimes(1);
+    // Paused: the same tap plays it again, from anywhere on the picture, the play mark included.
+    await rerender(<ReplayPlayer01 {...fixtures.paused} onTapVideo={onTapVideo} />);
+    await user.press(screen.getByTestId("replay-play-badge"));
+    expect(onTapVideo).toHaveBeenCalledTimes(2);
+    // One control, whatever the state: the controls' Pause and Play is the other, by its own words.
+    expect(screen.getAllByRole("button").map((button) => button.props.accessibilityLabel)).toEqual(["Pause or play the recording"]);
+  });
+
+  test("paused, the clips reel's play mark sits in the middle of the picture, in the reel's look", async () => {
+    await renderTile(<ReplayPlayer01 {...fixtures.paused} />);
+    const badge = screen.getByTestId("replay-play-badge");
+    expect(videoButton()).toContainElement(badge);
+    expect(videoButton()).toHaveStyle({ alignItems: "center", justifyContent: "center" });
+    expect(badge).toHaveStyle({ width: 72, height: 72, borderRadius: 36, backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+  });
+
+  test("paused while a skip loads: the spinner shows, not the play mark over it", async () => {
+    await renderTile(<ReplayPlayer01 {...fixtures.pausedAndLoading} />);
+    expect(spinners()).toHaveLength(1);
+    expect(screen.queryByTestId("replay-play-badge")).not.toBeOnTheScreen();
   });
 
   test("the shows above and below wait at the screen's edges as posters, ready to slide in", async () => {
@@ -165,7 +188,7 @@ describe("ReplayPlayer01", () => {
 
   test("every cleared word falls back to its default, so every control keeps a name", async () => {
     await renderTile(<ReplayPlayer01 {...fixtures.wordsCleared} />);
-    expect(screen.getByRole("button", { name: "Show or hide playback controls" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pause or play the recording" })).toBeOnTheScreen();
     expect(videoButton().props.accessibilityActions).toEqual([
       { name: "next", label: "Next show" },
       { name: "previous", label: "Previous show" },
@@ -178,6 +201,9 @@ describe("ReplayPlayer01", () => {
     await renderTile(<ReplayPlayer01 {...fixtures.restyled} />);
     expect(root()).toHaveStyle({ backgroundColor: "#202020" });
     expect(spinners()[0]).toHaveProp("color", THEME.colors.primary.light);
+    await renderTile(<ReplayPlayer01 {...fixtures.restyledPaused} />);
+    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#101010");
   });
 
   test("a bad publish still renders: a word for the swipe switch leaves swiping on, a bad colour keeps the default", async () => {
@@ -185,5 +211,7 @@ describe("ReplayPlayer01", () => {
     expect(screen.getByTestId("video")).toBeOnTheScreen();
     expect(videoButton().props.accessibilityActions).toEqual([{ name: "next", label: "Next show" }]);
     expect(root()).toHaveStyle({ backgroundColor: "#000000" });
+    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
   });
 });

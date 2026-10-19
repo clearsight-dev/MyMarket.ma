@@ -152,3 +152,68 @@ describe("Replay: links the host added", () => {
     await unmount();
   });
 });
+
+// 2026-10-20 (Head of Engineering): a tap on the video pauses and plays, as the clips reel's; until then it
+// showed or hid the controls.
+describe("Replay: a tap on the video", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRecord = null;
+    mockSegments = [];
+    jest.useFakeTimers({ advanceTimers: true });
+  });
+  afterEach(() => {
+    mockPlayer.playing = true;
+    mockPlayer.pausedByShopper = false;
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  test("pauses the playing show and shows the controls for their 4 s, which then hide as before", async () => {
+    const { page, unmount } = await renderReplay();
+    expect(page().player.paused).toBe(false);
+    // The controls showed with the screen and have gone.
+    await act(async () => {
+      jest.advanceTimersByTime(4100);
+    });
+    expect(page().controls.visible).toBe(false);
+    await act(async () => {
+      page().player.onTapVideo();
+    });
+    expect(mockPlayer.setPausedByShopper).toHaveBeenCalledWith(true);
+    expect(mockPlayer.player.play).not.toHaveBeenCalled();
+    expect(page().controls.visible).toBe(true);
+    await act(async () => {
+      jest.advanceTimersByTime(3900);
+    });
+    expect(page().controls.visible).toBe(true);
+    await act(async () => {
+      jest.advanceTimersByTime(200);
+    });
+    expect(page().controls.visible).toBe(false);
+    await unmount();
+  });
+
+  test("paused, the reel's play mark is asked for, and a tap plays the show again with the controls up", async () => {
+    mockPlayer.playing = false;
+    mockPlayer.pausedByShopper = true;
+    const { page, unmount } = await renderReplay();
+    expect(page().player.paused).toBe(true);
+    await act(async () => {
+      jest.advanceTimersByTime(4100);
+    });
+    await act(async () => {
+      page().player.onTapVideo();
+    });
+    expect(mockPlayer.setPausedByShopper).toHaveBeenCalledWith(false);
+    expect(mockPlayer.player.play).toHaveBeenCalledTimes(1);
+    expect(page().controls.visible).toBe(true);
+    await unmount();
+  });
+
+  test("is the controls' own Play and Pause: one behaviour for both", async () => {
+    const { page, unmount } = await renderReplay();
+    expect(page().player.onTapVideo).toBe(page().controls.onTogglePlay);
+    await unmount();
+  });
+});

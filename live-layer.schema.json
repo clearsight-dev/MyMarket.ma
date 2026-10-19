@@ -35936,6 +35936,18 @@
         "label": "Loading Spinner",
         "type": "color",
         "advanced": false
+      },
+      {
+        "id": "replay.tile1.playBadgeColor",
+        "label": "Play Mark While Paused",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "replay.tile1.playBadgeIconColor",
+        "label": "Play Mark Icon Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },

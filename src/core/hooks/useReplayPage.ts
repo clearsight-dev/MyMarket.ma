@@ -98,6 +98,9 @@ interface ShowShopping {
  *   arriving here stops a live show's bubble, as the Live screen stops this one's.
  * - **The playhead** is read twice a second. A seek is held until the player reports arriving there,
  *   so the bar never jumps back to where it was.
+ * - **A tap on the video pauses or plays**, as the clips reel's (2026-10-20, Head of Engineering), the
+ *   reel's play mark on the picture while paused, and shows the controls for their 4 s, as their own
+ *   Play and Pause does. The controls still hide 4 s after the last touch, paused or playing.
  * - **The product on screen** is the one whose time window covers the playhead
  *   (`liveSelling.replays.segments`); before the first window, the first tagged product. Picking a
  *   product in the shop sheet goes to where the host first showed it, playing, then opens the variant
@@ -301,15 +304,11 @@ export function useReplayPage() {
   );
   const shownPositionMs = scrubMs ?? positionMs;
 
-  // ─── The controls: up for 4 s after they show or are touched; a tap on the video shows or hides them ───
+  // ─── The controls: up for 4 s after they show or are touched; a tap on the video shows them ───
   const [controlsVisible, setControlsVisible] = useState(true);
   const [controlsTouches, setControlsTouches] = useState(0);
   const showControls = useCallback(() => {
     setControlsVisible(true);
-    setControlsTouches((count) => count + 1);
-  }, []);
-  const toggleControls = useCallback(() => {
-    setControlsVisible((visible) => !visible);
     setControlsTouches((count) => count + 1);
   }, []);
   useEffect(() => {
@@ -317,6 +316,23 @@ export function useReplayPage() {
     const timer = setTimeout(() => setControlsVisible(false), CONTROLS_SHOW_MS);
     return () => clearTimeout(timer);
   }, [controlsVisible, controlsTouches]);
+  /**
+   * Pause or play: the controls' middle button, and a tap on the video, as the clips reel's (decided
+   * 2026-10-20, Head of Engineering; until then a tap showed or hid the controls). Either shows the
+   * controls for their 4 s, so after a tap on the video the skips and the bar are in reach.
+   */
+  const togglePlay = () => {
+    showControls();
+    if (!holdsThisShow) return;
+    if (playing) {
+      setPausedByShopper(true);
+      return;
+    }
+    setPausedByShopper(false);
+    // At the end of the recording, play means from the start.
+    if (durationMs > 0 && shownPositionMs >= durationMs - 1000) seekTo(0);
+    player.play();
+  };
 
   // ─── What the show sells, and its chat ─────────────────────────────────────────────────────────
   const shoppingRead = useRef(new Map<string, ShowShopping>());
@@ -545,10 +561,12 @@ export function useReplayPage() {
       // The poster stands in for the picture while the bubble has it (the screen sliding away, or under the cart).
       videoReady: videoReady && !bubbleShown,
       buffering: !closing && !!videoUrl && status !== "error" && (status === "loading" || !videoReady),
+      // The reel's play mark while the shopper has paused it.
+      paused: holdsThisShow && replayPlayer.pausedByShopper,
       onVideoFirstFrame: () => {
         if (holdsThisShow) markVideoReady();
       },
-      onTapVideo: toggleControls,
+      onTapVideo: togglePlay,
       onSwipeToNext: () => goTo(nextShow),
       onSwipeToPrevious: () => goTo(previousShow),
     },
@@ -585,18 +603,7 @@ export function useReplayPage() {
         seekTo((pendingSeek.current?.targetMs ?? shownPositionMs) + changeMs);
         showControls();
       },
-      onTogglePlay: () => {
-        showControls();
-        if (!holdsThisShow) return;
-        if (playing) {
-          setPausedByShopper(true);
-          return;
-        }
-        setPausedByShopper(false);
-        // At the end of the recording, play means from the start.
-        if (durationMs > 0 && shownPositionMs >= durationMs - 1000) seekTo(0);
-        player.play();
-      },
+      onTogglePlay: togglePlay,
     },
     nowCard: {
       visible: showing,

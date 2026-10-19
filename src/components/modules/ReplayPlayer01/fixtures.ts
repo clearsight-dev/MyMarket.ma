@@ -18,6 +18,10 @@ export const fixtures = {
   // The show is chosen, its video hasn't drawn yet: the poster covers it, with the loading spinner.
   startingToPlay: { show: septemberTenth, player, videoReady: false, buffering: true },
   playing: { show: septemberTenth, previousShow: septemberEleventh, nextShow: septemberNinth, player, videoReady: true },
+  // The shopper tapped the video: paused, with the clips reel's play mark on the picture.
+  paused: { show: septemberTenth, previousShow: septemberEleventh, nextShow: septemberNinth, player, videoReady: true, paused: true },
+  // Paused, and a skip is loading: the spinner, not the play mark over it.
+  pausedAndLoading: { show: septemberTenth, player, videoReady: true, paused: true, buffering: true },
   // The first recording in the feed: nothing above it.
   firstInFeed: { show: septemberTenth, nextShow: septemberNinth, player, videoReady: true },
   // A recording with no poster: the background shows until the video does.
@@ -46,6 +50,7 @@ export const fixtures = {
     loadingLabel: "",
   },
   restyled: { show: null, backgroundColor: "#202020", spinnerColor: "colors.primary" },
+  restyledPaused: { show: septemberTenth, player, videoReady: true, paused: true, playBadgeColor: "colors.primary", playBadgeIconColor: "#101010" },
   // What a bad publish could send: words where an on/off switch goes, and colours that aren't colours.
   badLiveLayerValues: {
     show: septemberTenth,
@@ -54,5 +59,8 @@ export const fixtures = {
     swipeEnabled: "no" as unknown as boolean,
     backgroundColor: 42 as unknown as string,
     spinnerColor: "",
+    paused: true,
+    playBadgeColor: 7 as unknown as string,
+    playBadgeIconColor: "",
   },
 } satisfies Record<string, ReplayPlayer01Props>;
