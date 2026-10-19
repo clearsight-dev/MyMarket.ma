@@ -4,6 +4,7 @@ import { useCustomer } from "@tiledev/sdk-shopify";
 import { useEffect, useRef } from "react";
 import { ANALYTICS } from "@/config";
 import { setCartHoldCustomer } from "@/core/services/cartHold";
+import { waitForTrackingAnswer } from "@/core/services/trackingPermission";
 import { useAnalytics } from "@/core/providers/AnalyticsProvider";
 import { captureWarning } from "@/core/utils/log";
 import { identifyUser, resetUser } from "@tiledev/sdk-app-monitoring";
@@ -17,7 +18,9 @@ import { identifyUser, resetUser } from "@tiledev/sdk-app-monitoring";
  *   OneSignal adapter turns them into the push `external_id`, so automations can reach a customer who
  *   signed in before subscribing.
  * - Apptile's app users: the customer registered with Apptile (`registerAppUser`, sdk-analytics-apptile
- *   0.6), which tags them `APPTILE_MOBILE_APP_USER` in the store's Shopify admin. With analytics only.
+ *   0.6), which tags them `APPTILE_MOBILE_APP_USER` in the store's Shopify admin. With analytics only,
+ *   and like all of analytics, once the App Tracking Transparency question is answered (the analytics
+ *   identity waits in its adapters: `sendAfterTrackingAnswer`).
  *
  * On sign-out the first two are cleared, and the install keeps reporting as itself. Renders nothing;
  * must sit inside `ShopifyProvider` and `AnalyticsProvider`.
@@ -51,11 +54,12 @@ export function SessionIdentity() {
       // too. The SDK sends once per customer per install (its mark on the phone, old Amore's key), and
       // marks only on a 2xx. Not awaited; a failure is a warning, tried again the next time this runs.
       if (ANALYTICS.enabled) {
-        void registerAppUser({ appId: ANALYTICS.apptileAppId, customerId: customer.id, storage: AsyncStorage }).then(
-          ({ error }) => {
+        const customerId = customer.id;
+        void waitForTrackingAnswer()
+          .then(() => registerAppUser({ appId: ANALYTICS.apptileAppId, customerId, storage: AsyncStorage }))
+          .then(({ error }) => {
             if (error) captureWarning(error, { at: "SessionIdentity.registerAppUser" });
-          },
-        );
+          });
       }
       return;
     }

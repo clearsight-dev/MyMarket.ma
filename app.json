@@ -18,7 +18,10 @@
       "bundleIdentifier": "com.amorefashion.app",
       "buildNumber": "206",
       "appleTeamId": "8SQ493N52G",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSUserTrackingUsageDescription": "Amore Fashion would like to use your app and web activity in order to improve your experience and grow our community."
+      }
     },
     "android": {
       "package": "com.amorefashion.app",

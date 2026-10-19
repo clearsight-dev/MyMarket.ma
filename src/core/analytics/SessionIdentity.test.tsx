@@ -7,7 +7,8 @@ import { SessionIdentity } from "./SessionIdentity";
 /**
  * The app-user registration as SessionIdentity makes it (sdk-analytics-apptile's `registerAppUser`, run
  * for real here): Apptile's register route is a stand-in for `fetch`, the phone's storage is
- * AsyncStorage's test copy, and the signed-in customer is sdk-shopify's `useCustomer`, set per test.
+ * AsyncStorage's test copy, and the signed-in customer is sdk-shopify's `useCustomer`, set per test. The
+ * App Tracking Transparency question is already answered unless a test says otherwise.
  */
 
 const REGISTER_URL = "https://api.apptile.io/registry/users/register";
@@ -24,6 +25,15 @@ jest.mock("@/config", () => {
   // A getter, read when SessionIdentity runs (a spread would read it once, here).
   return { ...actual, ANALYTICS: Object.defineProperty({ ...actual.ANALYTICS }, "enabled", { get: () => mockAnalyticsOn }) };
 });
+
+/** The tracking question's wait: over, unless a test holds it (`holdTheTrackingAnswer`). */
+const mockQuestion = { wait: Promise.resolve(), answer: () => undefined as void };
+jest.mock("@/core/services/trackingPermission", () => ({ waitForTrackingAnswer: () => mockQuestion.wait }));
+function holdTheTrackingAnswer() {
+  mockQuestion.wait = new Promise<void>((resolve) => {
+    mockQuestion.answer = resolve;
+  });
+}
 
 const mockAnalytics = { identifyInstall: jest.fn(), reset: jest.fn() };
 jest.mock("@/core/providers/AnalyticsProvider", () => ({ useAnalytics: () => mockAnalytics }));
@@ -59,6 +69,7 @@ beforeEach(async () => {
   registryAnswers = 201;
   mockAnalyticsOn = true;
   mockCustomerState = signedOut;
+  mockQuestion.wait = Promise.resolve();
 });
 
 describe("SessionIdentity registers the signed-in customer with Apptile", () => {
@@ -80,6 +91,17 @@ describe("SessionIdentity registers the signed-in customer with Apptile", () => 
     });
     await settle();
     expect(await AsyncStorage.getItem("registry.appUser.gid://shopify/Customer/77")).toBeTruthy();
+  });
+
+  test("not before the App Tracking Transparency question is answered (or its wait runs out)", async () => {
+    holdTheTrackingAnswer();
+    mockCustomerState = signedIn();
+    await render(<SessionIdentity />);
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    mockQuestion.answer();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
   });
 
   test("a session restored at launch is registered too", async () => {

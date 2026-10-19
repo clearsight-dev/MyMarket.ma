@@ -10,6 +10,7 @@ import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
 import { CART_SOURCE_NAME, ENV, LIVE_LAYER_SNAPSHOT, LOGROCKET, SENTRY, SHOPIFY, STORE_CREDIT, TILE, WAITLIST, WISHLIST } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
 import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
+import { askForTracking } from "@/core/services/trackingPermission";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
 import { CARD_IMAGE } from "@/core/utils/images";
 import AppNavigator from "@/navigation";
@@ -62,14 +63,24 @@ if (__DEV__) {
 initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
 
 /**
+ * Then the App Tracking Transparency question (iOS; asked once the app is active, only if never
+ * answered). Analytics and push wait for its answer, 10 s at most, and then send what they always
+ * did (decided 2026-10-20, Head of Engineering: "Ask first, data unchanged"; docs/ARCHITECTURE.md §8.2,
+ * "Launch permissions"). Called here so the wait counts from launch.
+ */
+askForTracking();
+
+/**
  * Provider order is load-bearing: each one may use everything above it.
  *
  *   ErrorBoundaryProvider catches everything below, styled from base tokens
  *   LiveLayerProvider   remote config; everything below may read it
  *   ThemeProvider       code tokens ⊕ Live Layer brand theme
  *   AnalyticsProvider   sdk-analytics-apptile's provider: the install id, the launch event, page views;
- *                       hooks for tiles/screens; the OneSignal automations leg
- *   TileNotificationProvider  registers for push (this is the permission ask); open/foreground events
+ *                       hooks for tiles/screens; the OneSignal automations leg. Sends nothing until the
+ *                       tracking question is answered (`sendAfterTrackingAnswer`)
+ *   TileNotificationProvider  registers for push (this is the permission ask, after the tracking
+ *                       question's answer); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
  *                       sign-in method from LL; the toast when a cart hold runs out, on any screen
  *   AppLiveSellingProvider live-selling gateway client (streams, replays, auction wins and their

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Linking, Platform } from "react-native";
 import { ANALYTICS } from "@/config";
 import { installIdentity } from "@/core/analytics/installIdentity";
+import { sendAfterTrackingAnswer } from "@/core/analytics/sendAfterTrackingAnswer";
 import { navigationRef } from "@/navigation/navigationRef";
 
 /**
@@ -11,6 +12,8 @@ import { navigationRef } from "@/navigation/navigationRef";
  * OneSignal's subscription id, so shopper behaviour is credited to the push that drove it) and the
  * notification SDK's, which sends every event to OneSignal with the push automations' tags and
  * outcomes (abandoned cart, purchase, identity). Made once, when the provider mounts with analytics on.
+ * Each sends nothing until the App Tracking Transparency question is answered, then everything it was
+ * given, in order (`sendAfterTrackingAnswer`; docs/ARCHITECTURE.md §8.2, "Launch permissions").
  */
 function createAdapters() {
   return [
@@ -22,7 +25,7 @@ function createAdapters() {
       getOneSignalUserId: () => onesignal.getSubscriptionId(),
     }),
     createOneSignalAnalyticsAdapter(),
-  ];
+  ].map(sendAfterTrackingAnswer);
 }
 
 const getInitialUrl = () => Linking.getInitialURL();
