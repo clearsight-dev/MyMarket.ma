@@ -112,7 +112,8 @@ function holdEndTimesOf(cart: Cart | null, extensions: readonly CartExtension[])
  * - **Rehearsals** (`apptiletest`) are hidden by the SDK (`hiddenShows`, src/core/providers/liveSelling.tsx): for a
  *   shopper who isn't on the team the session never holds one, so it is never on air here (the link
  *   goes to the Live tab).
- * - **Chat and reactions** (phase 2) are `useLiveChat`'s, shown only while the show is on air.
+ * - **Chat and reactions** (phase 2) are `useLiveChat`'s, shown only while the show is on air; a host's or
+ *   moderator's link in the chat opens through `openLink` (ENG-656).
  */
 export function useLivePage() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -239,7 +240,7 @@ export function useLivePage() {
   );
 
   // Chat and reactions (phase 2): only while this show is on air. Its own hook (`useLiveChat`).
-  const chat = useLiveChat({ onAir, canComment: capabilities.canComment, canReact: capabilities.canReact });
+  const chat = useLiveChat({ onAir, canComment: capabilities.canComment, canReact: capabilities.canReact, openLink });
 
   // Every back press (`BACK_ACTIONS`) passes here as the screen goes: a show on air enters the bubble,
   // then the screen is let go. Nothing is prevented.

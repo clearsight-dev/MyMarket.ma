@@ -1,6 +1,6 @@
 {
   "name": "LiveComments01",
-  "description": "A live show's chat over the video: names tagged, a tap on a name to reply, an auction's bids and winners in green, and a button to put it away.",
+  "description": "A live show's chat over the video: names tagged, a tap on a name to reply, the host's links to tap, bids and winners in green, and a button to put it away.",
   "categories": [
     "lively"
   ],
@@ -174,6 +174,13 @@
         {
           "prop": "replyLabel",
           "label": "Reply to a Comment ({name} is the name)",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "openLinkLabel",
+          "label": "Open a Host's Link ({link} is its site)",
           "type": "text",
           "maxLength": 40,
           "advanced": true

@@ -322,3 +322,88 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     expect(hostLine()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
   });
 });
+
+// ENG-656 (2026-10-19, Head of Engineering): only the host's and moderators' links can be tapped, decided by
+// who wrote the line (its `source`), never by what the words look like.
+describe("LiveComments01: links in the chat", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  /** A link's own words, drawn underlined and tappable, or not found. */
+  const tappableLink = (words: string) => screen.queryAllByText(words).find((element) => typeof element.props.onPress === "function" && element.props.style?.textDecorationLine === "underline");
+
+  test("a host's link is underlined and a tap opens it; a `www.` link opens as https", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={onOpenLink} />);
+    const product = tappableLink("https://shop.example.com/products/linen-dress");
+    expect(product).toBeDefined();
+    await fireEvent.press(product as HostElement);
+    expect(onOpenLink).toHaveBeenLastCalledWith("https://shop.example.com/products/linen-dress");
+    await fireEvent.press(tappableLink("www.example-affiliate.com/hoops") as HostElement);
+    expect(onOpenLink).toHaveBeenLastCalledWith("https://www.example-affiliate.com/hoops");
+  });
+
+  test("a moderator's link opens too, without the full stop after it", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={onOpenLink} />);
+    await fireEvent.press(tappableLink("https://shop.example.com/pages/size-guide") as HostElement);
+    expect(onOpenLink).toHaveBeenCalledWith("https://shop.example.com/pages/size-guide");
+  });
+
+  test("a shopper's links stay words however they are spelled, and so does a tip's", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={onOpenLink} />);
+    expect(screen.getByText("look https://google.com and www.google.com and Google.com")).toBeOnTheScreen();
+    expect(tappableLink("https://google.com")).toBeUndefined();
+    expect(screen.getByText("for you https://example.com/tip · $5.00")).toBeOnTheScreen();
+    expect(tappableLink("https://example.com/tip")).toBeUndefined();
+    // A tap on a shopper's line opens nothing.
+    await fireEvent.press(screen.getByText("look https://google.com and www.google.com and Google.com"));
+    expect(onOpenLink).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("sahil: look https://google.com and www.google.com and Google.com")).toHaveProp("accessibilityActions", [{ name: "activate", label: "Reply to sahil" }]);
+  });
+
+  test("a host's link that isn't https stays words: the app opens https pages only", async () => {
+    await renderTile(<LiveComments01 {...fixtures.links} />);
+    expect(tappableLink("http://example.com/old")).toBeUndefined();
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={() => undefined} />);
+    expect(tappableLink("http://example.com/old")).toBeUndefined();
+    expect(screen.getByText("Old page http://example.com/old")).toBeOnTheScreen();
+  });
+
+  test("with nowhere to open them (the screen gave no way), every link is words", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linksWithNowhereToOpen} />);
+    expect(tappableLink("https://shop.example.com/products/linen-dress")).toBeUndefined();
+    expect(screen.getByText("The dress: https://shop.example.com/products/linen-dress and more at www.example-affiliate.com/hoops")).toBeOnTheScreen();
+  });
+
+  test("a screen reader has an action per link on the host's line, beside replying", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={onOpenLink} />);
+    const hostLine = screen.getByLabelText(
+      "Example Store, Host: The dress: https://shop.example.com/products/linen-dress and more at www.example-affiliate.com/hoops",
+    );
+    expect(hostLine).toHaveProp("accessibilityActions", [
+      { name: "activate", label: "Reply to Example Store" },
+      { name: "openLink0", label: "Open shop.example.com" },
+      { name: "openLink1", label: "Open example-affiliate.com" },
+    ]);
+    await fireEvent(hostLine, "accessibilityAction", { nativeEvent: { actionName: "openLink1" } });
+    expect(onOpenLink).toHaveBeenCalledWith("https://www.example-affiliate.com/hoops");
+  });
+
+  test("the action's words come from the Live Layer, and fall back when cleared", async () => {
+    await renderTile(<LiveComments01 {...fixtures.linkActionRelabelled} />);
+    expect(screen.getByLabelText("Dana, Moderator: Size guide https://shop.example.com/pages/size-guide.")).toHaveProp("accessibilityActions", [
+      { name: "openLink0", label: "Visit shop.example.com" },
+    ]);
+    await renderTile(<LiveComments01 {...fixtures.links} openLinkLabel="" onPressName={undefined} />);
+    expect(screen.getByLabelText("Dana, Moderator: Size guide https://shop.example.com/pages/size-guide.")).toHaveProp("accessibilityActions", [
+      { name: "openLink0", label: "Open shop.example.com" },
+    ]);
+  });
+});

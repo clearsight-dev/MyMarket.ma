@@ -42946,6 +42946,13 @@
         "type": "text",
         "maxLength": 40,
         "advanced": true
+      },
+      {
+        "id": "live.tile3.openLinkLabel",
+        "label": "Open a Host's Link ({link} is its site)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
       }
     ]
   },

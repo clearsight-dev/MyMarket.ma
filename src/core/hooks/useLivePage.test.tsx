@@ -396,6 +396,17 @@ describe("a link from the show", () => {
     expect(session.actions.enterPip).toHaveBeenCalledTimes(2);
   });
 
+  test("a host's or moderator's link in the chat (ENG-656) goes the same way: the store's product in the app, another site in the web page", async () => {
+    const { session, page } = await renderLivePage("playing");
+    page().chat.comments.onOpenLink(`https://${STORE}/products/linen-shirt`);
+    page().chat.comments.onOpenLink("https://example.com/look");
+    expect(mockNav.navigate.mock.calls).toEqual([
+      ["Product", { handle: "linen-shirt" }],
+      ["WebPage", { url: "https://example.com/look" }],
+    ]);
+    expect(session.actions.enterPip).toHaveBeenCalledTimes(2);
+  });
+
   test("a link that isn't https opens nothing, and the show stays on this screen", async () => {
     const { session, page } = await renderLivePage("playing");
     for (const link of ["http://example.com/look", "mailto:hi@example.com", "example.com"]) page().openLink(link);

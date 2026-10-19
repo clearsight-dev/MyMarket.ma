@@ -17,7 +17,9 @@ const COMMENTS: LiveComment[] = [
   { id: "c-2", userName: "Amore Fashion", text: "Welcome in!", source: "HOST", isOwn: false },
 ];
 const PIN = { id: "pin-1", text: "Use code LIVE10" };
-const ON_AIR: LiveChatShow = { onAir: true, canComment: true, canReact: true };
+/** The Live screen's way to open a link (`useLivePage`'s `openLink`). */
+const openLink = jest.fn();
+const ON_AIR: LiveChatShow = { onAir: true, canComment: true, canReact: true, openLink };
 
 /** The session's chat actions, as mocks the test reads. */
 function chatActions() {
@@ -64,8 +66,14 @@ describe("the Live screen's chat", () => {
     expect(chat().comments.onPressName).toBeUndefined();
   });
 
+  // ENG-656 (2026-10-19): the chat opens the host's and moderators' links (the tile decides whose) through the screen's action.
+  test("a link in the chat opens through the Live screen's action: inside the app, the show in the bubble", async () => {
+    const { chat } = await renderChat(ON_AIR);
+    expect(chat().comments.onOpenLink).toBe(openLink);
+  });
+
   test("a show that takes no comments or reactions shows neither control", async () => {
-    const { chat } = await renderChat({ onAir: true, canComment: false, canReact: false });
+    const { chat } = await renderChat({ ...ON_AIR, canComment: false, canReact: false });
     expect(chat().commentBox.visible).toBe(false);
     expect(chat().reactionButton.visible).toBe(false);
     expect(chat().comments.onPressName).toBeUndefined();

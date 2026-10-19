@@ -27,6 +27,18 @@ const auctionChat: LiveComment[] = [
   { id: "a-4", userName: "Kim", text: "I'd bid 50 on that", source: "USER", isOwn: false },
 ];
 
+/**
+ * Links in the chat (ENG-656): the host's and a moderator's open; a shopper's, a tip's and the host's
+ * plain-http one are words. A shopper's line spelled every way a link can be.
+ */
+const links: LiveComment[] = [
+  { id: "l-1", userName: "Example Store", text: "The dress: https://shop.example.com/products/linen-dress and more at www.example-affiliate.com/hoops", source: "HOST", isOwn: false },
+  { id: "l-2", userName: "Dana", text: "Size guide https://shop.example.com/pages/size-guide.", source: "MODERATOR", isOwn: false },
+  { id: "l-3", userName: "sahil", text: "look https://google.com and www.google.com and Google.com", source: "USER", isOwn: false },
+  { id: "l-4", userName: "Kim", text: "for you https://example.com/tip", source: "TIP", tipAmount: "$5.00", isOwn: false },
+  { id: "l-5", userName: "Example Store", text: "Old page http://example.com/old", source: "HOST", isOwn: false },
+];
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   auctionRoom: { comments: auctionChat },
@@ -34,6 +46,11 @@ export const fixtures = {
   auctionRestyled: { comments: auctionChat, bidColor: "#FFC107" },
   talking: { comments: chat },
   canReply: { comments: chat, onPressName: () => undefined },
+  // The host's and moderators' links open; everyone else's are words (ENG-656).
+  links: { comments: links, onOpenLink: () => undefined, onPressName: () => undefined },
+  // No way to open a link from here (the screen gave none): every link is words.
+  linksWithNowhereToOpen: { comments: links },
+  linkActionRelabelled: { comments: links, onOpenLink: () => undefined, openLinkLabel: "Visit {link}" },
   // Nobody has said anything yet: nothing at all, not even the button.
   quiet: { comments: [] },
   // Put away by the shopper: only the button to bring it back.
@@ -64,6 +81,7 @@ export const fixtures = {
     showLabel: "",
     ownLabel: "",
     replyLabel: "",
+    openLinkLabel: "",
   },
   // The PM tags the host and moderators (in gold).
   staffTags: { comments: chat, showStaffTags: true },

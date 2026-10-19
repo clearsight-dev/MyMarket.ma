@@ -12,6 +12,11 @@ export interface LiveChatShow {
   canComment: boolean;
   /** The show takes reactions (`capabilitiesFor(show).canReact`). */
   canReact: boolean;
+  /**
+   * Opens a link from the chat inside the app, the show in the bubble (`useLivePage`'s `openLink`). The
+   * chat hands over only the host's and moderators' links (ENG-656).
+   */
+  openLink: (url: string) => void;
 }
 
 /**
@@ -34,11 +39,15 @@ export interface LiveChatShow {
  * - **Reactions** need no sign-in. Which ones is the button tile's (its Live Layer slots); the Live
  *   screen hands the same list to the floating reactions.
  * - **A tap on a name** in the chat puts "@name" in the comment box.
+ * - **A tap on a link in a host's or moderator's line** opens it inside the app, the show in the bubble
+ *   (`openLink`, ENG-656, 2026-10-19): the store's product or collection on its screen, any other https
+ *   page in the app's web page. A shopper's links are words (`LiveComments01` decides by who wrote the
+ *   line, the comment's `source`).
  * - **Hide Comments** is the shopper's, for this visit to the screen.
  * - **`keyboardUp`**: the comment box's keyboard is up, so the screen lets a tap on the video put it
  *   away (iOS has no key for that).
  */
-export function useLiveChat({ onAir, canComment, canReact }: LiveChatShow) {
+export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatShow) {
   // The SDK's session: it changes only on the room's events, never on a clock ("Live auctions today").
   const session = useLiveSession();
   const { sendComment, sendReaction, chooseViewerName } = session.actions;
@@ -109,6 +118,7 @@ export function useLiveChat({ onAir, canComment, canReact }: LiveChatShow) {
       onToggleHidden: toggleComments,
       // Only with a comment box to reply into.
       onPressName: commentBoxShown ? replyTo : undefined,
+      onOpenLink: openLink,
     },
     commentBox: {
       visible: commentBoxShown,
