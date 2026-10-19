@@ -89,7 +89,7 @@ amore-v2/
 ├─ tile.json                  {appId}, used by tile-cli
 ├─ live-layer.schema.json     PM fields: app groups + <llPath>.<section>.<category> tile groups (generated: npm run schema, §7.6)
 ├─ metro.config.js            Sentry's Expo config (stamps debug ids so traces match source maps)
-├─ plugins/                   local Expo config plugins: withLogRocketSPM, withPodsDeploymentTarget
+├─ plugins/                   local Expo config plugins: withLogRocketSPM, withPodsDeploymentTarget, withSceneLifecycle, withBaseFontWeight
 ├─ src/
 │  ├─ core/                   SUBFOLDERS ONLY, never a file of its own (2026-10-13, Head of Engineering); grouped by kind
 │  │  ├─ providers/           THE APP CONTRACT (`@/core/providers`): ThemeProvider/, LiveLayerProvider,
@@ -181,6 +181,7 @@ Every tile follows these rules:
    - every accessibility string can be overridden through props, and an emptied one falls back to its default (`label || DEFAULTS.label`): a button always has a name
    - a spinner is `accessible` with `accessibilityRole="progressbar"` and a label
    - every `Text` and `TextInput` passes `allowFontScaling={fontScaling}` from `useTheme`: the Accessibility screen's Dynamic Font Size, off by default as in production (2026-10-04). React Native 0.81 with React 19 has no app-wide default, so each text passes it; `check:tiles` refuses one that doesn't. The one exception is the crash screen (`ErrorBoundary` from `@tiledev/sdk-app-monitoring`), which keeps React Native's default (decided 2026-10-04, Head of Engineering: "ErrorBoundary is fine")
+     - **Android's "Bold text" setting is ignored in the app, as the phone's text size is while Dynamic Font Size is off** (2026-10-19, ENG-570). Android 12+ draws text heavier by the setting's amount (+300, `Configuration.fontWeightAdjustment`), and React Native 0.81 measures text without it, so the heavier glyphs are drawn into a box sized for the base weight and Android cuts them off with no ellipsis. It hits any text with no brand face and no weight, for which `text()` and `font()` set no `fontWeight`: a menu link loses its last word, a live comment or a rail's subtitle its end. No layout can absorb it, as the mismatch is between measuring and drawing, so `plugins/withBaseFontWeight.js` gives the app's activity a copy of the phone's configuration with only that adjustment at 0 (old Amore's fix, `7f3e876`, checked on a Samsung M33 on Android 16 and an Android 15 emulator). Tiles do nothing for it. It is native: only a build made after it has it, and it doesn't move the OTA fingerprint (docs/00-platform-context.md, "Local native builds").
    - an error that appears is announced: `accessibilityRole="alert"` and the live region for Android and web, plus `AccessibilityInfo.announceForAccessibility` on iOS, where React Native gives the alert role no meaning
    - reduce-motion is respected
 10. **No merchant residue** in code or comments, and no hardcoded English outside `DEFAULTS`.

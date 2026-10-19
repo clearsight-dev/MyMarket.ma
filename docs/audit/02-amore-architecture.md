@@ -32,7 +32,7 @@ Top level:
 | `packages/ui-kit/` | A stale vendored snapshot of `@tiledev/live-shopify-ui-kit` 0.1.0, 25,181 lines, 86 modules (§7). |
 | `.tile/` | Tile CLI state (gitignored): `manifest.json` with 178 entries and **no `packages/` entries**, plus `render.json`, the last web-preview report, which has `ok:false` (§6.8). |
 | `assets/` | Icons and splash. |
-| **Missing** | `plugins/`: `app.json:110-111` names `./plugins/withLogRocketSPM` and `./plugins/withBaseFontWeight`, which do not exist, so `expo prebuild` would fail. `scripts/upload-ota-sourcemaps.mjs` is named by `package.json:13` but does not exist. |
+| **Missing from this copy** | `plugins/` (`app.json:110-111` names `./plugins/withLogRocketSPM` and `./plugins/withBaseFontWeight`) and `scripts/upload-ota-sourcemaps.mjs` (named by `package.json:13`). They are in old Amore's git repository (`clearsight-dev/amore-v2`'s `main`: `withLogRocketSPM.js` and the upload script since its first commit, `8fe547c`, 2026-09-07; `withBaseFontWeight.js` since `7f3e876`, PR #27, 2026-09-09). `amore-ui-kit` is a copy without git that lacks them, so only a prebuild from this copy would fail. (Corrected 2026-10-19: this row said they do not exist.) |
 
 `src/`:
 
@@ -215,7 +215,7 @@ The best existing base for amore-v2's mechanics is `themes/velvet-petal/src/core
 - The theme ships `System` for every preset (`themeConstants.tsx:108-127`); the brand typeface (Jost) was never bundled.
 - Runtime fonts come only from LL, `brand.fonts` (family to weight to URL), through `@tiledev/tile-fonts@^0.1.2` `useBrandFonts`. This follows that package's README pattern exactly.
 - `brand.fonts` is **not** in the generated schema (`scripts/gen-live-layer-schema.mjs:149-174`). It relies on the editor's font picker publishing it as a sibling of `typography`.
-- `app.json:111` references a missing `./plugins/withBaseFontWeight`.
+- `app.json:111` names `./plugins/withBaseFontWeight`, missing from this copy but in old Amore's repository (§1; corrected 2026-10-19). It stops Android's Bold text setting from cutting off text (ENG-570); amore-v2 has it since 2026-10-19 (ARCHITECTURE §6.2 rule 9).
 
 ### 4.6 Kit bridge bug
 
@@ -414,9 +414,9 @@ It copies `../tiledev-ui-kit/dist` into `node_modules/@tiledev/live-shopify-ui-k
 | `liveAlerts.ts` (toast copy and cart policy from LL, pure merge plus tests) | **KEEP** | A good pattern for non-tile LL config. Re-key it to the new LL API. |
 | Jest setup | **IMPROVE** | Only pure-function tests. Add LL resolution and polling tests and a screen-shape lint (every tile has `llPath`, nothing nested, no map). |
 | Maestro (deterministic / live-host split, label selectors) | **KEEP** | The structure and rules are right. Fix the label drift (`"Add to Bag"` vs `"Add to Cart"`) and add a web-preview smoke flow. |
-| OTA (`TileUpdater.wrap` config, UpdateScreen slots, Wall/Storage/Debug hosts) | **KEEP** | Mature and well reasoned. Restore or remove the missing sourcemap-upload script, and keep one source for the app id instead of four. |
+| OTA (`TileUpdater.wrap` config, UpdateScreen slots, Wall/Storage/Debug hosts) | **KEEP** | Mature and well reasoned. The sourcemap-upload script is in old Amore's repository, though not in this copy (§1; corrected 2026-10-19). Keep one source for the app id instead of four. |
 | `metro.config.js` / `babel.config.js` | **KEEP** | Minimal and correct. Verify the Reanimated 4 / worklets plugin is not double-applied. |
-| `app.json` plugins | **IMPROVE** | It references a missing `./plugins/*`, so prebuild would fail. Ship the plugins or drop the entries. |
+| `app.json` plugins | **KEEP** | Both local plugins are in old Amore's repository, though not in this copy (§1; corrected 2026-10-19: this row said they were missing and prebuild would fail). amore-v2 carries `withLogRocketSPM` and, since 2026-10-19, `withBaseFontWeight`. |
 | `stage-kit.mjs` | **REDO** (drop) | It points at a non-existent `../tiledev-ui-kit`, and a local kit is not the amore-v2 model. |
 | `packages/ui-kit` | **REDO** (do not carry) | A stale 0.1.0 snapshot, not resolved by Metro, not captured by `tile save`, and diverged from the published kit. |
 | Error reporting port (`configureErrorReporter`), Sentry and LogRocket gating | **KEEP** | A sound design that keeps native modules out of the kit. Fix the gating bug. |

@@ -111,6 +111,7 @@
         }
       ],
       "./plugins/withSceneLifecycle",
+      "./plugins/withBaseFontWeight",
       "expo-secure-store",
       "expo-web-browser",
       [
