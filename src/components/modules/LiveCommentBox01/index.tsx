@@ -272,8 +272,8 @@ export default function LiveCommentBox01({
           editable={!sending}
           style={[styles.input, { color: ink }, text("body", { size: 15 }, textTypography)]}
         />
-        {/* Over the last 20 characters only, so an ordinary comment never sees a count. A toast would
-            be drawn behind the keyboard, which is up whenever the limit can be reached. */}
+        {/* Over the last 20 characters only, so an ordinary comment never sees a count. In the box the
+            shopper is typing in, which the keyboard never covers (a toast was drawn behind it until 2026-10-19). */}
         {charactersLeft <= COUNT_FROM ? (
           <Text
             allowFontScaling={fontScaling}
