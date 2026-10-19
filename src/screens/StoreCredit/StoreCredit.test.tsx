@@ -53,6 +53,8 @@ beforeEach(() => {
     historyFailed: false,
     refreshing: false,
     pullToRefresh: jest.fn(),
+    retrying: false,
+    retry: jest.fn(),
     viewed: jest.fn(),
   };
 });
@@ -73,5 +75,23 @@ describe("Store Credit, on sdk-shopify's useStoreCreditPage", () => {
     expect(screen.queryByText("Activity")).not.toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Sign In" }));
     expect(mockSignInStart).toHaveBeenCalledTimes(1);
+  });
+
+  test("a first load that failed: Retry reads the balance and the activity again (ENG-674)", async () => {
+    const user = userEvent.setup();
+    mockPage = { ...mockPage, balance: null, balanceFailed: true, history: { ...mockPage.history, entries: [] }, historyFailed: true };
+    await renderTile(<StoreCredit />);
+    await user.press(screen.getByRole("button", { name: "Retry" }));
+    expect(mockPage.retry).toHaveBeenCalledTimes(1);
+    expect(mockPage.history.refresh).not.toHaveBeenCalled();
+  });
+
+  test("while Retry runs: the card's and the list's spinners, not their errors", async () => {
+    mockPage = { ...mockPage, balance: null, balanceLoading: true, history: { ...mockPage.history, entries: [] }, historyLoading: true, retrying: true };
+    await renderTile(<StoreCredit />);
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(screen.queryByText("Couldn't load your activity")).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Loading your activity")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Loading your store credit")).toBeOnTheScreen();
   });
 });

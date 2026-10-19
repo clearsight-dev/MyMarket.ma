@@ -47,5 +47,5 @@
     "useFocusEffect(credit.viewed);",
     "const $group = useLLGroup<StoreCreditLedger01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<StoreCreditLedger01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!credit.historyShown}\n  entries={credit.history.entries}\n  loading={credit.historyLoading}\n  loadingMore={credit.history.loadingMore}\n  error={credit.historyFailed}\n  onRetry={() => void credit.history.refresh()}\n  refreshing={credit.refreshing}\n  onRefresh={credit.pullToRefresh}\n  onEndReached={credit.history.loadMore}\n  onEmptyAction={() => nav.navigate(\"Tabs\", { screen: \"Home\" })}\n  bottomInset={insets.bottom}\n/>"
+  "node": "<StoreCreditLedger01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={!credit.historyShown}\n  entries={credit.history.entries}\n  loading={credit.historyLoading}\n  loadingMore={credit.history.loadingMore}\n  error={credit.historyFailed}\n  onRetry={credit.retry}\n  refreshing={credit.refreshing}\n  onRefresh={credit.pullToRefresh}\n  onEndReached={credit.history.loadMore}\n  onEmptyAction={() => nav.navigate(\"Tabs\", { screen: \"Home\" })}\n  bottomInset={insets.bottom}\n/>"
 }

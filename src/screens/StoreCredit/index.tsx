@@ -36,7 +36,8 @@ const ACTIVITY_HEADING: ListHeader01Props = { title: "Activity" };
  * sign-in prompt; while the stored session is read, both spinners; signed in, the balance and the
  * newest page of activity, read again on each visit (it stays in the stack) and on a pull. A failed
  * refresh keeps what is shown; with nothing shown, the card says it couldn't load and the list offers
- * Retry. Back returns to where the shopper was, or Home from the `store-credit` link, as production.
+ * Retry, which reads both again (`retry`, sdk-shopify 0.19, ENG-674), their spinners meanwhile. Back
+ * returns to where the shopper was, or Home from the `store-credit` link, as production.
  */
 export default function StoreCredit() {
   const { theme } = useTheme();
@@ -81,7 +82,7 @@ export default function StoreCredit() {
         loading={credit.historyLoading}
         loadingMore={credit.history.loadingMore}
         error={credit.historyFailed}
-        onRetry={() => void credit.history.refresh()}
+        onRetry={credit.retry}
         refreshing={credit.refreshing}
         onRefresh={credit.pullToRefresh}
         onEndReached={credit.history.loadMore}
