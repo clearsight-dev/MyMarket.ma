@@ -1,20 +1,26 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { registerAppUser } from "@tiledev/sdk-analytics-apptile";
 import { useCustomer } from "@tiledev/sdk-shopify";
 import { useEffect, useRef } from "react";
+import { ANALYTICS } from "@/config";
 import { setCartHoldCustomer } from "@/core/services/cartHold";
 import { useAnalytics } from "@/core/providers/AnalyticsProvider";
+import { captureWarning } from "@/core/utils/log";
 import { identifyUser, resetUser } from "@tiledev/sdk-app-monitoring";
 
 /**
- * Who this session belongs to, for the tools that need it (k-marie does this in AnalyticsBridge):
+ * Who this session belongs to, for the tools that need it:
  *
  * - Monitoring: the customer on the replay session, so it is searchable by who it was, and their
  *   id on crash reports.
  * - Analytics: the customer's traits on the install id (`identifyInstall`, sdk-analytics-apptile). The
  *   OneSignal adapter turns them into the push `external_id`, so automations can reach a customer who
  *   signed in before subscribing.
+ * - Apptile's app users: the customer registered with Apptile (`registerAppUser`, sdk-analytics-apptile
+ *   0.6), which tags them `APPTILE_MOBILE_APP_USER` in the store's Shopify admin. With analytics only.
  *
- * On sign-out both are cleared, and the install keeps reporting as itself. Renders nothing; must
- * sit inside `ShopifyProvider` and `AnalyticsProvider`.
+ * On sign-out the first two are cleared, and the install keeps reporting as itself. Renders nothing;
+ * must sit inside `ShopifyProvider` and `AnalyticsProvider`.
  */
 export function SessionIdentity() {
   const { customer, loggedIn } = useCustomer();
@@ -41,6 +47,16 @@ export function SessionIdentity() {
         firstName: customer.firstName ?? undefined,
         lastName: customer.lastName ?? undefined,
       });
+      // Whenever a customer is here, not on sign-in alone, so a session restored at launch is registered
+      // too. The SDK sends once per customer per install (its mark on the phone, old Amore's key), and
+      // marks only on a 2xx. Not awaited; a failure is a warning, tried again the next time this runs.
+      if (ANALYTICS.enabled) {
+        void registerAppUser({ appId: ANALYTICS.apptileAppId, customerId: customer.id, storage: AsyncStorage }).then(
+          ({ error }) => {
+            if (error) captureWarning(error, { at: "SessionIdentity.registerAppUser" });
+          },
+        );
+      }
       return;
     }
     if (!loggedIn && wasSignedIn.current) {
