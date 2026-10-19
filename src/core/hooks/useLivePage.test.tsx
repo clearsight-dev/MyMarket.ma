@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
-import { BackHandler } from "react-native";
+import { BackHandler, Linking } from "react-native";
 import type { LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import type { Cart, CartLine } from "@tiledev/sdk-shopify";
+import { STORE_WEB_HOSTS } from "@/config";
 import { liveSelling, setTestLiveSession, type TestLiveSession } from "@/test/stand-ins/liveSelling";
 import { useLivePage } from "./useLivePage";
 
@@ -33,8 +34,8 @@ jest.mock("@react-navigation/native", () => {
     useRoute: () => ({ key: "Live-1", name: "Live", params: { streamId: "s-1" } }),
     useIsFocused: () => mockFocused,
     useNavigationState: (selector: (state: typeof mockNavState) => unknown) => selector(mockNavState),
-    // On a screen that is on show, a focus effect runs as an effect does.
-    useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(effect, [effect]),
+    // A focus effect runs as an effect does while the screen is on show, and again as it comes back.
+    useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(() => (mockFocused ? effect() : undefined), [effect, mockFocused]),
   };
 });
 /** The cart a test sets (none by default), read with the app's real cart extensions (Cart Hold, and prizes on `_isGiveawayItem`). */
@@ -62,11 +63,26 @@ const SHOW = { streamingId: "s-1", title: "10/05 - Monday, Live Show", status: "
 let pressHardwareBack: (() => boolean | null | undefined) | null = null;
 
 /** The Live screen's hook, on a show in the given state. */
-async function renderLivePage(status: TestLiveSession["status"]): Promise<{ session: TestLiveSession; unmount: () => void; header: () => ReturnType<typeof useLivePage>["header"] }> {
+async function renderLivePage(status: TestLiveSession["status"]): Promise<{
+  session: TestLiveSession;
+  unmount: () => void;
+  rerender: () => Promise<void>;
+  page: () => ReturnType<typeof useLivePage>;
+  header: () => ReturnType<typeof useLivePage>["header"];
+}> {
   const session = setTestLiveSession({ status, stream: SHOW, pipMode: "none", viewerCount: 5 });
   const rendered = await renderHook(() => useLivePage());
   await act(async () => undefined);
-  return { session, unmount: rendered.unmount, header: () => rendered.result.current.header };
+  return {
+    session,
+    unmount: rendered.unmount,
+    rerender: async () => {
+      await rendered.rerender({});
+      await act(async () => undefined);
+    },
+    page: () => rendered.result.current,
+    header: () => rendered.result.current.header,
+  };
 }
 
 /** The screen being removed by a navigation action, as React Navigation tells it. */
@@ -341,5 +357,72 @@ describe("the cart's holds, for the header's timer (ENG-691)", () => {
     mockCart = cartOf([line("blouse", { holdEndsAt: 1_760_000_600_000 })]);
     const endedWithAHold = await renderLivePage("ended");
     expect(endedWithAHold.header().holdEndTimes).toEqual([1_760_000_600_000]);
+  });
+});
+
+// Decided 2026-10-19, Head of Engineering: a link on the Live screen opens inside the app, with the show in
+// the bubble as for the cart; never the phone's browser (ENG-629's dark player, ENG-580's blank window).
+describe("a link from the show", () => {
+  const STORE = STORE_WEB_HOSTS[0];
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFocused = true;
+    mockNavState = { index: 0, routes: [{ key: "Live-1", name: "Live" }] };
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("another site: the show goes into the bubble and the page opens in the app's web page, never the phone's browser", async () => {
+    const browser = jest.spyOn(Linking, "openURL");
+    const { session, page } = await renderLivePage("playing");
+    page().openLink("https://go.example-affiliate.com/r?id=12", "Gold Hoops");
+    expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
+    expect(mockNav.navigate).toHaveBeenCalledWith("WebPage", { url: "https://go.example-affiliate.com/r?id=12", title: "Gold Hoops" });
+    expect(browser).not.toHaveBeenCalled();
+    // Into the app's own bubble, kept playing and pinned: nothing stops the show.
+    expect(session.actions.exitPip).not.toHaveBeenCalledWith({ stopVideo: true });
+    expect(session.actions.releaseStream).not.toHaveBeenCalled();
+  });
+
+  test("the store's product and collection open their own screens, the show in the bubble", async () => {
+    const { session, page } = await renderLivePage("playing");
+    page().openLink(`https://${STORE}/products/linen-shirt`);
+    page().openLink(`https://${STORE}/collections/new-arrivals`);
+    expect(mockNav.navigate.mock.calls).toEqual([
+      ["Product", { handle: "linen-shirt" }],
+      ["Collection", { handle: "new-arrivals" }],
+    ]);
+    expect(session.actions.enterPip).toHaveBeenCalledTimes(2);
+  });
+
+  test("a link that isn't https opens nothing, and the show stays on this screen", async () => {
+    const { session, page } = await renderLivePage("playing");
+    for (const link of ["http://example.com/look", "mailto:hi@example.com", "example.com"]) page().openLink(link);
+    expect(mockNav.navigate).not.toHaveBeenCalled();
+    expect(session.actions.enterPip).not.toHaveBeenCalled();
+  });
+
+  test("a show still joining has nothing to shrink: the page opens, as the cart does", async () => {
+    const { session, page } = await renderLivePage("connecting");
+    page().openLink("https://example.com/look");
+    expect(mockNav.navigate).toHaveBeenCalledWith("WebPage", { url: "https://example.com/look" });
+    expect(session.actions.enterPip).not.toHaveBeenCalled();
+  });
+
+  test("coming back to this screen (back, the bubble's tap and Android's back each bring it to the top) takes the show out of the bubble, the pin kept", async () => {
+    const { page, rerender } = await renderLivePage("playing");
+    page().openLink("https://example.com/look");
+    // The web page is over the screen and the bubble has the picture.
+    mockFocused = false;
+    const inTheBubble = setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "inapp", viewerCount: 5 });
+    await rerender();
+    expect(inTheBubble.actions.exitPip).not.toHaveBeenCalled();
+    // Back on this screen: the bubble ends here, and the show plays on full screen.
+    mockFocused = true;
+    await rerender();
+    expect(inTheBubble.actions.exitPip).toHaveBeenCalledWith();
+    expect(inTheBubble.actions.holdStream).toHaveBeenCalledWith("s-1");
+    expect(inTheBubble.actions.releaseStream).not.toHaveBeenCalled();
   });
 });

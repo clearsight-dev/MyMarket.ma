@@ -19,8 +19,10 @@ import { useLL } from "@/core/providers";
  *   set up per app; none for Amore), Android hands a store link opened with `Linking.openURL` straight
  *   back to the app, so Account's App Policy, Contact Us, Shipping and Returns open in the in-app browser.
  * - **Or in the app's own frame** (2026-10-19): an app may open a page, link by link, in the `WebPage`
- *   route instead (`openWebPageInApp`, src/navigation/webPage.ts; the `WebPage01` tile). Nothing in the
- *   base does. Its link (`page?url=`) opens only the store's own pages (`storePageOnly`).
+ *   route instead (`openWebPageInApp`, src/navigation/webPage.ts; the `WebPage01` tile). In the base only
+ *   a link on the Live screen does (2026-10-19, `screenForLink`, src/navigation/screenForLink.ts: the
+ *   store's product or collection on its screen, any other site's page there). Its link (`page?url=`) opens
+ *   only the store's own pages (`storePageOnly`).
  * - **The store's website** is app.json's `extra.shopify.webDomains` (`STORE_WEB_HOSTS`), separate from
  *   the app-link domains (`APP_LINK_HOSTS`): everything here works without app links.
  * - **A push's store link** is turned into the app's own link (`asAppLink`), so it reaches the same

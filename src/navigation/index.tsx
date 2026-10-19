@@ -170,8 +170,8 @@ export const RootStack = createNativeStackNavigator({
     Blog: { screen: Blog, linking: { path: "blogs/:blogHandle" } },
     // A blog article (2026-10-18): an article's card opens it, and so does the store's own article link.
     Article: { screen: Article, linking: { path: "blogs/:blogHandle/:articleHandle" } },
-    // A store page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it; nothing in the
-    // base does. Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
+    // A web page in the app's own frame (2026-10-19): an app's `openWebPageInApp` opens it, and so does a link
+    // on the Live screen (`screenForLink`). Its link (`page?url=…&title=…`) opens only the store's own pages (`storePageOnly`).
     WebPage: { screen: WebPage, linking: { path: "page", parse: { url: storePageOnly } } },
   },
 });

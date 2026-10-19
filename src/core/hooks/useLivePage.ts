@@ -28,6 +28,7 @@ import { REHEARSALS } from "@/core/providers/liveSelling";
 import { useAnalytics } from "@/core/providers";
 import { useReplayPlayer } from "@/core/providers/replayPlayer";
 import { captureWarning } from "@/core/utils/log";
+import { screenForLink } from "@/navigation/screenForLink";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
 
@@ -95,6 +96,9 @@ function holdEndTimesOf(cart: Cart | null, extensions: readonly CartExtension[])
  *   nothing behind this screen (a link on a cold start) does what the arrow does: back to the Live tab.
  * - **The cart's holds** (ENG-691): the header shows a timer under the cart button in the soonest hold's
  *   last minutes; this screen hands it when each hold ends (`holdEndTimesOf`), and the header counts.
+ * - **A link from the show** (`openLink`, decided 2026-10-19, Head of Engineering) opens inside the app,
+ *   the store's product or collection on its screen and any other https page in the app's web page, with
+ *   the show in the bubble as for the cart; never the phone's browser.
  * - **One shrunk show at a time:** arriving here stops a replay's bubble (and the Replay screen stops
  *   this show's bubble).
  * - **The screen stays on** while it shows the show playing or waiting for its host.
@@ -205,6 +209,35 @@ export function useLivePage() {
   const onScreen = isFocused || coveredOnlyBySheet;
   const showing = onScreen && session.pipMode === "none";
 
+  // ─── Leaving for another page, the show playing on in the bubble ───────────────────────────────
+  /**
+   * The show goes into the app's own bubble (the session's `enterPip`: `pipMode` `inapp`, `LiveBubble`;
+   * never the phone's window, which only the phone opens as the app is put away) before a page opens over
+   * this screen, so it plays on there; not while it is joining or has ended. Coming back here (back, the
+   * bubble's tap, Android's back) ends the bubble as the screen focuses (above).
+   */
+  const shrinkForAnotherPage = useCallback(() => {
+    if (!canShrink) return;
+    shrunk.current = true;
+    enterPip();
+  }, [canShrink, enterPip]);
+  /**
+   * A link from the show opens inside the app, never the phone's browser (decided 2026-10-19, Head of
+   * Engineering): the store's product or collection on its screen, any other https page in the app's web
+   * page (`WebPage`, with `title` in its header), the show in the bubble as for the cart (`screenForLink`).
+   * Leaving the app for the phone's browser is what left the player dark on the way back (ENG-629) and
+   * the phone's window blank (ENG-580). A link that isn't https opens nothing, and the show stays.
+   */
+  const openLink = useCallback(
+    (url: string, title?: string | null) => {
+      const screen = screenForLink(url, title);
+      if (!screen) return;
+      shrinkForAnotherPage();
+      nav.navigate(screen.route, screen.params);
+    },
+    [shrinkForAnotherPage, nav],
+  );
+
   // Chat and reactions (phase 2): only while this show is on air. Its own hook (`useLiveChat`).
   const chat = useLiveChat({ onAir, canComment: capabilities.canComment, canReact: capabilities.canReact });
 
@@ -265,13 +298,10 @@ export function useLivePage() {
   );
   const isAuction = capabilities.canBid;
   const openCart = useCallback(() => {
-    if (canShrink) {
-      shrunk.current = true;
-      enterPip();
-    }
+    shrinkForAnotherPage();
     // A bidder's cart is what they've won: their bids never land in the shopping cart (Freckled Poppy's).
     nav.navigate("Cart", isAuction ? { screen: "ItemsYouWon" } : undefined);
-  }, [canShrink, enterPip, isAuction, nav]);
+  }, [shrinkForAnotherPage, isAuction, nav]);
 
   // One surface at a time: not while the bubble or the phone's own window has it, or another screen is over this one.
   const videoActive = showing && !!sessionShow;
@@ -319,5 +349,7 @@ export function useLivePage() {
     },
     /** The chat, the comment box, reactions and the pinned comment: one set of props per tile (`useLiveChat`). */
     chat,
+    /** A link from the show: its page inside the app, the show in the bubble (above). */
+    openLink,
   };
 }
