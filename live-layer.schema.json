@@ -222,6 +222,185 @@
   },
   {
     "type": "app",
+    "category": "Theme",
+    "id": "app.theme.colors",
+    "label": "Theme Colours",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "app.theme.colors.secondary",
+        "label": "Secondary",
+        "type": "color",
+        "help": "A colour to pick in a tile's colour fields; no tile uses it on its own. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.background",
+        "label": "Page",
+        "type": "color",
+        "help": "Behind every screen. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.surface",
+        "label": "Soft Panels",
+        "type": "color",
+        "help": "Placeholders, soft panels and the circle behind an empty page's icon. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.elevated",
+        "label": "Cards and Sheets",
+        "type": "color",
+        "help": "Cards, sheets and the header. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.border",
+        "label": "Lines and Outlines",
+        "type": "color",
+        "help": "Rules between rows and the outlines of cards and buttons. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.text",
+        "label": "Text",
+        "type": "color",
+        "help": "Words and the icons beside them. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.muted",
+        "label": "Secondary Text",
+        "type": "color",
+        "help": "Smaller words under a title: dates, notes, counts. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.onPrimary",
+        "label": "Text on Primary",
+        "type": "color",
+        "help": "Words and icons on a button or badge in the primary colour. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.success",
+        "label": "Success",
+        "type": "color",
+        "help": "Savings and free gifts. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.warning",
+        "label": "Warning",
+        "type": "color",
+        "help": "A product card's flag. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.destructive",
+        "label": "Error",
+        "type": "color",
+        "help": "Failures, and removing something. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.info",
+        "label": "Info",
+        "type": "color",
+        "help": "A colour to pick in a tile's colour fields; no tile uses it on its own. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.brandSoft",
+        "label": "Soft Tint",
+        "type": "color",
+        "help": "Tinted backgrounds: the cart's pre-order pill, an order's status badge, a confirmation's circle. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.icon",
+        "label": "Icons",
+        "type": "color",
+        "help": "The header's, rows' and controls' icons. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.control",
+        "label": "Control Outlines",
+        "type": "color",
+        "help": "Outlines of fields and switches, and a switch's track when off. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.hairline",
+        "label": "Light Lines",
+        "type": "color",
+        "help": "A lighter rule than Lines and Outlines. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.emptyIcon",
+        "label": "Empty Page Icon",
+        "type": "color",
+        "help": "The icon on a page with nothing to show. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.dotInactive",
+        "label": "Inactive Dots",
+        "type": "color",
+        "help": "The dots under a photo slider, except the one shown. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.logout",
+        "label": "Log Out",
+        "type": "color",
+        "help": "The Log Out row. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.scrim",
+        "label": "Shade Over Videos",
+        "type": "color",
+        "help": "Behind the controls over a video. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.backdrop",
+        "label": "Shade Behind Sheets",
+        "type": "color",
+        "help": "Over the page while a sheet or menu is open. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.backdropStrong",
+        "label": "Heavier Shade",
+        "type": "color",
+        "help": "A colour to pick in a tile's colour fields; no tile uses it on its own. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.overlay",
+        "label": "Video Badge",
+        "type": "color",
+        "help": "The badge on a product card that has a video. Leave empty for the app's own.",
+        "advanced": false
+      },
+      {
+        "id": "app.theme.colors.videoIcon",
+        "label": "Photo Slider Icons",
+        "type": "color",
+        "help": "The controls on the product page's photos. Leave empty for the app's own.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "app",
     "category": "Alerts & Toasts",
     "id": "app.toast",
     "label": "Toast Style",

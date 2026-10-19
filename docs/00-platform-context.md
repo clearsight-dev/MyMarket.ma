@@ -177,7 +177,7 @@ Learned by adding one in the dashboard (save `mul8agdh`, 2026-09-28) and pulling
 
 ### Tile web preview
 
-- **No new local image files at runtime.** The preview couldn't resolve `assets/brand/wordmark.png` (`Unable to resolve module`). Bundled art ships as an inline data URI (`src/config/wordmark.ts`), as in production. Found 2026-09-28.
+- **No new local image files at runtime.** The preview couldn't resolve `assets/brand/wordmark.png` (`Unable to resolve module`). Bundled art ships as an inline data URI, as in production. Found 2026-09-28. (The base bundles no art since 2026-10-19: the logo is the Theme panel's `brand.logo`, a hosted picture; Amore's lettering was `src/config/wordmark.ts` until then.)
 - **Don't render `expo-status-bar`'s `<StatusBar>` in the app tree for now.** It broke the preview render. The status-bar style comes from `app.json` instead. To be fixed in the runtime later.
 - **On a cold load, packages the preview hasn't fetched yet are stubs that return `null`.** A hook like `useCollectionProducts()` then returns `null` and the tree throws until the next reload. This is a preview issue.
 - **The preview player ships its own React Navigation**, older than current 7.x. For the packages it bundles (native, native-stack, bottom-tabs), the app's `package.json` versions are ignored in the preview. Packages fetched separately still run against the player's copy, so a navigator that needs a newer core fails to load and becomes a `null` stub. Found 2026-09-28:

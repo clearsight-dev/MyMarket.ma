@@ -120,7 +120,7 @@ amore-v2/
 │  │     └─ ProductGrid01.maestro.yaml   (planned, gesture and video tiles first)
 │  ├─ screens/<Name>/         index.tsx (default export): useLLGroup reads + tile JSX
 │  ├─ navigation/             index.tsx (DEFAULT export — the dashboard starts there), linking, navigationRef, TabBar
-│  ├─ config/                 typed runtime config imported from app.json, inline brand art (wordmark)
+│  ├─ config/                 typed runtime config imported from app.json (no brand art: the logo is the Theme panel's)
 │  ├─ test/                   what tile tests share: renderTile (inside the theme), setup.ts (native-module stand-ins)
 │  └─ migration/              storage-key compatibility with the production app
 ├─ maestro/                   journeys/, app/, shared/ (tile flows live next to each tile)
@@ -1224,6 +1224,7 @@ Built from the updated `themes/velvet-petal` LiveLayerProvider, with the platfor
 ### 7.3 Theme
 
 - The Live Layer brand theme (`app.theme`, then `brand` on top) merges over the code tokens with the safe merge from velvet: leaf by leaf, `null` deletes, prototype keys refused. A bare hex becomes `{ light }` so the dark value survives.
+- **The code's tokens are neutral; a store's colours are its Live Layer's** (decided 2026-10-19, ENG-928, Head of Engineering). `THEME` is monochrome ink: primary `#111111` with white on it, accent the same as primary, and greys for the panels, lines and secondary text (`themeConstants.tsx`), so a store with nothing published looks finished but unbranded. A store publishes primary and accent in the Theme panel (`brand.colors`) and every other slot in the Settings panel's **Theme Colours** (`app.theme.colors.<slot>`, an app group of the schema, §7.6, one colour field per slot; primary and accent aren't in it, as the Theme panel's win). A slot holds a colour written out (`#…`, `rgb(…)`, `rgba(…)`): a token (`"colors.primary"`) or anything else there is dropped and the slot keeps the base's (`useBrandOverrides.ts`). Amore's 26 colours were the code's until then; they are in its Live Layer file (`live-layer/store-content.json`). The type stays the system font in the code.
 - **What the dashboard's Theme panel publishes, and how this app uses it** (checked against dev config v4, 2026-09-29):
 
   | `brand.*` | Shape | Used by |
@@ -1231,11 +1232,11 @@ Built from the updated `themes/velvet-petal` LiveLayerProvider, with the platfor
   | `colors` | `{ primary: "#F599B3", accent: … }` | merged over the tokens; every `colors.*` read picks it up |
   | `fonts` | family → weight → font-file URL | registered by `@tiledev/tile-fonts` as `<Family>-<weight>` faces |
   | `typography` | slot → `{ fontFamily, fontWeight? }` | `useTheme().font(slot, weight)`: the loaded face at the **nearest published weight** (700 → `Poppins-600`, never a synthetic bold); system font until it loads; a slot the brand doesn't style inherits `body` |
-  | `logo` | `{ uri, size }`, where **`size` is the WIDTH in px** (Theme panel slider 40–200) | the store header, and anywhere else the logo appears: always `brand.logo`, else the bundled wordmark. The height comes from the measured aspect ratio, with a cap (`logoMaxHeight`) |
+  | `logo` | `{ uri, size }`, where **`size` is the WIDTH in px** (Theme panel slider 40–200) | the store header, and anywhere else the logo appears: only `brand.logo`. Without one the header shows the store's name (app.json's `name`, unless the PM gives the header other words) and `TextBlock01` draws no logo (it measures the shape of the one it is given; its `logoAspectRatio` prop, which only the bundled lettering filled, is gone): the base bundles no logo (decided 2026-10-19, ENG-928; Amore's "Amore." lettering was an inline picture in `src/config/wordmark.ts` until then, and needs hosting to be published). The height comes from the measured aspect ratio, with a cap (`logoMaxHeight`) |
 
 - **A mistake fixed:** the first Home build merged brand typography into the theme, but no tile applied it, so the brand font loaded and was never shown. **Every `Text` must end its style array with `font(slot, weight)`**, and tiles keep production's sizes. The brand logo also went unread, because the header only looked at its own tile field.
 - **Brand assets are app-wide, never per-tile fields** (decided 2026-09-29). A Shopify app has one brand: logo, colours and fonts come from the Theme panel (`brand.*`), and no tile exposes its own logo or brand-colour override in the schema. A per-tile "Logo (overrides the brand logo)" field was added and then removed as the wrong model.
-- **v1 keeps the production app's tokens exactly.** Later, the set grows to semantic tokens: `background`, `surface`, `elevated`, `text`, `muted`, `border`, `control`, `primary`, `onPrimary`, `success`, `danger`, `warning`, `live`, `bid`, `scrim`, `overlay`. We also add the 8 tokens today's tiles ask for that don't exist.
+- **v1 kept the production app's tokens exactly** until 2026-10-19, when they moved to Amore's Live Layer (above). Later, the set grows to semantic tokens: `background`, `surface`, `elevated`, `text`, `muted`, `border`, `control`, `primary`, `onPrimary`, `success`, `danger`, `warning`, `live`, `bid`, `scrim`, `overlay`. We also add the 8 tokens today's tiles ask for that don't exist.
 - **Token references are resolved** wherever a `TColor` is read: `"colors.primary"` becomes the resolved hex, and a raw hex passes through unchanged.
 - **Light only for v1**, which matches production, since dark mode can't be reached today (**Decision D4**).
 
@@ -1318,6 +1319,7 @@ These are read once in the app, not per tile. The paths match velvet, so the das
 
 | Common Buttons | `app.buttons.{addToCartLabel, addToWaitlistLabel, addToWishlistLabel, removeFromWishlistLabel, cartIcon, wishlistSavedIcon, wishlistNotSavedIcon, allowQuickAdd}` | `useCommonButtons` → each screen's `useLLGroup(…, commonButtons.<bundle>)`; the tab bar's Favorites icon | Words: empty means not set. Icons: only names the app can draw. Unset uses each tile's own default, so nothing changes until a PM sets one. A tile's own field still wins. |
 | Common Buttons: Product Photos | `app.productPhotos.{aspectRatio, fit}` (`1:1` \| `4:5` \| `3:4` \| `2:3`; `cover` \| `contain`) | `useCommonButtons` → the product-card bundles (`productCards`, `productRecommendations`, `waitlistCards`, `buyAgainCards` (2026-10-18), and `showProductCards`, fit only) | Enums; empty or anything else = each card's own (2026-10-08) |
+| Theme: Theme Colours | `app.theme.colors.<slot>`: every colour slot of `THEME` but primary and accent (the Theme panel's), 24 (2026-10-19) | `useBrand` (ThemeProvider), over the neutral `THEME` (§7.3) | A colour written out (`#…`, `rgb(…)`, `rgba(…)`); anything else keeps the base's |
 
 **Common Buttons** (decided 2026-10-04, Head of Engineering: "common across the app"):
 - Add to Cart covers the product page's and the variant page's bottom bar, quick add on product cards, and the Waitlist's back-in-stock cards. Add to Waitlist covers the bottom bar's signed-in button (also the two-button bar's fully-reserved one); "Login to Waitlist" and "Notify Me" stay per tile.

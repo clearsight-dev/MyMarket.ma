@@ -78,6 +78,8 @@ describe("LiveComments01", () => {
     expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
     expect(screen.getByText("Host")).toBeOnTheScreen();
     expect(screen.getByText("Moderator")).toBeOnTheScreen();
+    // The tag's words are the theme's ink, not a store's colour written into the tile (2026-10-19).
+    expect(screen.getByText("Host")).toHaveStyle({ color: THEME.colors.text.light });
     // A shopper's name keeps the plain colour.
     expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light });
   });
