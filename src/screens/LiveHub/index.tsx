@@ -65,7 +65,7 @@ export default function LiveHub() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["liveHub", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["liveHub", "tile1"], HEADER, commonButtons.storeHeader);
   const liveHeading = useLLGroup(["liveHub", "tile2"], LIVE_HEADING);
   const liveCard = useLLGroup(["liveHub", "tile3"], LIVE_CARD);
   const pastHeading = useLLGroup(["liveHub", "tile4"], PAST_HEADING);

@@ -63,7 +63,7 @@ export default function Waitlist() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["waitlist", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["waitlist", "tile1"], HEADER, commonButtons.storeHeader);
   const grid = useLLGroup(["waitlist", "tile2"], GRID, commonButtons.waitlistCards);
   const filters = useLLGroup(["waitlist", "tile6"], FILTERS);
   const empty = useLLGroup(["waitlist", "tile4"], EMPTY);

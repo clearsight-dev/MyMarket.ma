@@ -13,7 +13,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
  * `useSilentAuctionLots({ order: "upcoming" })` items: each `{ lot, product }`.
  */
 export interface UpcomingAuctionLot {
-  /** The product's id as the wishlist keeps it (`product.id`, a Shopify GID): keys the card and its heart. */
+  /** The product's id as the wishlist keeps it (`product.id`, a Shopify GID): keys the card and its star. */
   productId: string;
   /** The product's handle, which opens its page (`lot.productHandle`, else the store product's). */
   productHandle?: string | null;
@@ -31,11 +31,11 @@ export interface UpcomingAuctionsRail01Props {
   lots?: UpcomingAuctionLot[] | null;
   /** The lots are being read: placeholder cards while there are none yet. */
   loading?: boolean;
-  /** The shopper's favourite products' ids (the wishlist's): their hearts are filled. */
+  /** The shopper's favourite products' ids (the wishlist's): their stars are filled. */
   favoriteIds?: string[] | null;
   /** A card was tapped: open its lot. */
   onPressLot?: (lot: UpcomingAuctionLot) => void;
-  /** A heart was tapped. Without it there are no hearts. */
+  /** A star was tapped. Without it there are no stars. */
   onToggleFavorite?: (lot: UpcomingAuctionLot) => void;
   /** The View All beside the heading: every upcoming lot. Without it there is no View All. */
   onPressViewAll?: () => void;
@@ -66,15 +66,18 @@ export interface UpcomingAuctionsRail01Props {
   showBell?: TBoolean;
   /** An Ionicons name. None, or one Ionicons doesn't have: `notifications-outline`. */
   bellIcon?: TText;
-  /** A heart on each card's photo (only when the screen handles it). Default: on. */
+  /**
+   * A star on each card's photo (only when the screen handles it): a star is Favorites, a heart the
+   * Waitlist (ENG-682, 2026-10-19; a heart until then). Default: on.
+   */
   showFavorites?: TBoolean;
-  /** An Ionicons name: a favourite's heart. Default: `heart`. */
+  /** An Ionicons name: a favourite's star. Default: `star`. */
   favoriteSavedIcon?: TText;
-  /** Any other's. Default: `heart-outline`. */
+  /** Any other's. Default: `star-outline`. */
   favoriteNotSavedIcon?: TText;
-  /** For screen readers: the heart of a lot that isn't a favourite. */
+  /** For screen readers: the star of a lot that isn't a favourite. */
   addFavoriteLabel?: TText;
-  /** For screen readers: the heart of a favourite. */
+  /** For screen readers: the star of a favourite. */
   removeFavoriteLabel?: TText;
   /** For screen readers: the View All. `{action}` becomes its words, `{title}` the heading. */
   viewAllAccessibilityLabel?: TText;
@@ -118,9 +121,9 @@ export interface UpcomingAuctionsRail01Props {
   timerStripColor?: TColor;
   /** The strip's words and bell. Default: white. */
   timerTextColor?: TColor;
-  /** The heart. Default: the brand colour ("colors.primary"). */
+  /** The star. Default: the brand colour ("colors.primary"). */
   favoriteColor?: TColor;
-  /** The circle behind the heart. Default: the page colour ("colors.background"). */
+  /** The circle behind the star. Default: the page colour ("colors.background"). */
   favoriteBackgroundColor?: TColor;
 }
 
@@ -133,8 +136,8 @@ const DEFAULTS = {
   noStartTimeLabel: "Starting soon",
   timerSeparator: ":",
   bellIcon: "notifications-outline" as IconName,
-  favoriteSavedIcon: "heart" as IconName,
-  favoriteNotSavedIcon: "heart-outline" as IconName,
+  favoriteSavedIcon: "star" as IconName,
+  favoriteNotSavedIcon: "star-outline" as IconName,
   addFavoriteLabel: "Add to favorites",
   removeFavoriteLabel: "Remove from favorites",
   viewAllAccessibilityLabel: "{action}: {title}",
@@ -268,7 +271,7 @@ interface LotCardProps {
 /**
  * One lot: its photo, title and a strip counting down to when bidding opens. The card's own clock
  * (sdk-apptile-live-selling's `useAuctionCountdown`) draws only this card again, once a second, and
- * stops at zero. The heart sits on the photo beside the card's button, never inside it.
+ * stops at zero. The star sits on the photo beside the card's button, never inside it.
  */
 function LotCard({ lot, look, favorite, showFavorite, onPress, onToggleFavorite, onCountdownEnd }: LotCardProps) {
   const { text, fontScaling } = useTheme();
@@ -338,7 +341,7 @@ function LotCard({ lot, look, favorite, showFavorite, onPress, onToggleFavorite,
 /**
  * "Upcoming Auctions": a heading with a View All, then a row of the silent auction's upcoming lots that
  * scrolls sideways. Each card shows the lot's photo, its title and a strip counting down to when bidding
- * opens ("Starts in 01:02:03", with a bell), then "Auction Started" at zero; a heart on the photo adds
+ * opens ("Starts in 01:02:03", with a bell), then "Auction Started" at zero; a star on the photo adds
  * it to the shopper's favourites. Placeholder cards while the lots are read; nothing at all when there
  * are none, so a store without an upcoming auction shows no empty section.
  *
@@ -437,7 +440,7 @@ export default function UpcomingAuctionsRail01({
     },
   };
   const favorites = new Set(Array.isArray(favoriteIds) ? favoriteIds : []);
-  const heartsShown = showFavorites !== false && !!onToggleFavorite;
+  const starsShown = showFavorites !== false && !!onToggleFavorite;
   const reportCountdownEnd = (lot: UpcomingAuctionLot) => {
     const startsAt = startTimeOf(lot.startsAt);
     if (startsAt === null || reportedStarts.current.has(startsAt)) return;
@@ -507,8 +510,8 @@ export default function UpcomingAuctionsRail01({
             horizontal
             data={shown}
             keyExtractor={(lot) => lot.productId}
-            // Drawn again whenever the rail is: the hearts, words and colours aren't in `data`.
-            extraData={{ look, favorites, heartsShown }}
+            // Drawn again whenever the rail is: the stars, words and colours aren't in `data`.
+            extraData={{ look, favorites, starsShown }}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingLeft: rowStart, paddingRight: rowEnd, gap: gapBetweenCards }}
             initialNumToRender={4}
@@ -517,7 +520,7 @@ export default function UpcomingAuctionsRail01({
                 lot={item}
                 look={look}
                 favorite={favorites.has(item.productId)}
-                showFavorite={heartsShown}
+                showFavorite={starsShown}
                 onPress={onPressLot}
                 onToggleFavorite={onToggleFavorite}
                 onCountdownEnd={reportCountdownEnd}

@@ -354,7 +354,7 @@ const APP_GROUPS = [
       { id: "app.buttons.removeFromWishlistLabel", label: "Remove from Favorites (star, screen reader)", type: "text", maxLength: 40 },
       { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
       { id: "app.buttons.wishlistSavedIcon", label: "Wishlist Icon (saved)", type: "icon", help: "The star on cards and the product page, and the Favorites tab while it's open." },
-      { id: "app.buttons.wishlistNotSavedIcon", label: "Wishlist Icon (not saved)", type: "icon" },
+      { id: "app.buttons.wishlistNotSavedIcon", label: "Wishlist Icon (not saved)", type: "icon", help: "The star on a product not saved yet, the Favorites tab while it's closed, and the store header's Favorites button." },
       { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add to Cart", type: "boolean", help: "Add to Cart on every product card: a bar across its photo, or a button under its price." },
     ],
   },

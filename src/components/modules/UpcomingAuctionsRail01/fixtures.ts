@@ -35,7 +35,7 @@ const manyLots = (count: number) => Array.from({ length: count }, (_, index) => 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   upcoming: { lots: upcomingLots },
-  // With somewhere to go, the shopper's favourites and their hearts.
+  // With somewhere to go, the shopper's favourites and their stars.
   everything: {
     lots: upcomingLots,
     favoriteIds: ["gid://shopify/Product/8002"],
@@ -126,8 +126,8 @@ export const fixtures = {
     favoriteColor: "#E91E63",
     favoriteBackgroundColor: "#FFFFFF",
     bellIcon: "alarm-outline",
-    favoriteSavedIcon: "star",
-    favoriteNotSavedIcon: "star-outline",
+    favoriteSavedIcon: "bookmark",
+    favoriteNotSavedIcon: "bookmark-outline",
     cardWidth: 180,
     gap: 8,
     cardRadius: 8,

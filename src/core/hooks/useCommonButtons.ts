@@ -90,9 +90,14 @@ export function useCommonButtons() {
       buyAgainCards: setOnly({ ...photos }),
       /** ReplayNowCard01 and LiveProductCard01: a star and no Add to Cart (each card is Buy), and the photo's fit (its square is fixed). */
       showProductCards: setOnly({ ...favorites, imageFit }),
-      /** A favourite star with no Add to Cart beside it: the variant page's ProductTitle01. */
+      /** A favourite star with no Add to Cart beside it: the variant page's ProductTitle01, UpcomingAuctionsRail01's cards. */
       favoriteStars: setOnly({ ...favorites }),
-      /** StoreHeader01, SearchHeader01, SettingsHeader01, ReplayHeader01, LiveHeader01. */
+      /**
+       * StoreHeader01: the cart icon, and its Favorites button's icon, the not-saved one, as the Favorites
+       * tab's while it's closed (ENG-682, 2026-10-19).
+       */
+      storeHeader: setOnly({ cartIcon, wishlistIcon: favoriteNotSavedIcon }),
+      /** SearchHeader01, SettingsHeader01, ReplayHeader01, LiveHeader01. */
       headers: setOnly({ cartIcon }),
       /** FloatingCartButton01, whose icon is its cart icon. */
       floatingCartButton: setOnly({ icon: cartIcon }),

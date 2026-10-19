@@ -111,7 +111,7 @@ export default function Shop() {
   const storeHeader = useStoreHeader();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["shop", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["shop", "tile1"], HEADER, commonButtons.storeHeader);
   const shopAll = useLLGroup(["shop", "tile38"], SHOP_ALL);
   const byCollections = useLLGroup(["shop", "tile39"], BY_COLLECTIONS);
 

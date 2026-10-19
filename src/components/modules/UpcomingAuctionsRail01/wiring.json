@@ -10,6 +10,12 @@
       ]
     },
     {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
@@ -54,7 +60,8 @@
     "const wishlist = useWishlist();",
     "const $upcoming = useSilentAuctionLots<Product>({ order: \"upcoming\", readAhead: false, screenOnShow: useIsFocused() });",
     "const $lots = $upcoming.items.map(({ lot, product }) => ({\n    productId: product.id,\n    productHandle: lot.productHandle ?? product.raw?.handle ?? null,\n    title: product.title,\n    photoUrl: product.imageUrl,\n    startsAt: lot.startsAt,\n  }));",
-    "const $group = useLLGroup<UpcomingAuctionsRail01Props>([\"$screen\", \"$tile\"]);"
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<UpcomingAuctionsRail01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.favoriteStars);"
   ],
   "node": "<UpcomingAuctionsRail01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  lots={$lots}\n  loading={$upcoming.status === \"loading\"}\n  favoriteIds={wishlist.ids}\n  onPressLot={(lot) => lot.productHandle && openProductPage(nav, lot.productHandle)}\n  onToggleFavorite={(lot) => void wishlist.toggle(lot.productId)}\n  onCountdownOver={$upcoming.refresh}\n/>"
 }

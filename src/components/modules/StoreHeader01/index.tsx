@@ -32,21 +32,25 @@ export interface StoreHeader01Props {
   showSearch?: TBoolean;
   /** A menu button. Default: off. */
   showMenu?: TBoolean;
-  /** A wishlist button, with the saved products' count. Default: off. */
+  /** A Favorites button (the saved products, the SDK's wishlist), with their count. Default: off. */
   showWishlist?: TBoolean;
   /** The cart button. Default: on (the shopper's way to checkout). */
   showCart?: TBoolean;
   /**
-   * Where the buttons sit. `accountLeft` (default): account and notifications left, search, wishlist
+   * Where the buttons sit. `accountLeft` (default): account and notifications left, search, Favorites
    * and cart right (the menu first on the left). `menuLeft`: menu and search left; notifications,
-   * wishlist, account and cart right.
+   * Favorites, account and cart right.
    */
   buttonLayout?: TEnum<"accountLeft" | "menuLeft">;
   /** The notifications button's unread mark: the `count` (default) or a `dot`. */
   notificationBadge?: TEnum<"count" | "dot">;
   /** The unread dot's colour. Default: "colors.accent". */
   dotColor?: TColor;
-  /** The wishlist button's icon, an Ionicons name. Default: "heart-outline". */
+  /**
+   * The Favorites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star.
+   * Default: "star-outline", as a star is Favorites and a heart the Waitlist (ENG-682, 2026-10-19; a
+   * heart until then). The screens pass Common Buttons' not-saved icon, which this field overrides.
+   */
   wishlistIcon?: TText;
   wishlistCount?: TNumber;
   /** Draw the round outline on the account and cart buttons. */
@@ -69,6 +73,7 @@ export interface StoreHeader01Props {
   searchLabel?: TText;
   cartLabel?: TText;
   menuLabel?: TText;
+  /** For screen readers: the Favorites button. Empty: "Favorites" ("Wishlist" until 2026-10-19). */
   wishlistLabel?: TText;
   /** For screen readers, the logo when the store's name is empty. */
   logoLabel?: TText;
@@ -89,8 +94,8 @@ const DEFAULTS = {
   cartLabel: "Cart",
   logoLabel: "Store logo",
   menuLabel: "Menu",
-  wishlistLabel: "Wishlist",
-  wishlistIcon: "heart-outline",
+  wishlistLabel: "Favorites",
+  wishlistIcon: "star-outline",
 };
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -172,7 +177,7 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
 /**
  * Account and notifications on the left, the brand logo in the middle, search and cart on the right;
  * or, laid out menu-first, menu and search on the left and the rest on the right. A menu and a
- * wishlist button are there to switch on, and the cart (shown by default) to switch off. A PM can hide
+ * Favorites button are there to switch on, and the cart (shown by default) to switch off. A PM can hide
  * the whole header (`hide`), which keeps only the status bar's room.
  */
 export default function StoreHeader01({

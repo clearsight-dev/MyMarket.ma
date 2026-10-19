@@ -38,7 +38,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["homeLayout", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["homeLayout", "tile1"], HEADER, commonButtons.storeHeader);
   const announcement = useLLGroup(["homeLayout", "tile2"], ANNOUNCEMENT);
   const liveBanner = useLLGroup(["homeLayout", "tile3"], LIVE_BANNER);
   const rewards = useLLGroup(["homeLayout", "tile4"], REWARDS);

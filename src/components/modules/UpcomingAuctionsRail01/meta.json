@@ -1,6 +1,6 @@
 {
   "name": "UpcomingAuctionsRail01",
-  "description": "A sideways row of the silent auction's upcoming lots, each counting down to when bidding opens, with a heart; hidden when none are coming.",
+  "description": "A sideways row of the silent auction's upcoming lots, each counting down to when bidding opens, with a star; hidden when none are coming.",
   "categories": [
     "lively"
   ],
@@ -77,7 +77,7 @@
         },
         {
           "prop": "showFavorites",
-          "label": "Show Hearts",
+          "label": "Show Stars",
           "type": "boolean"
         },
         {
@@ -176,22 +176,22 @@
         },
         {
           "prop": "favoriteColor",
-          "label": "Heart Color",
+          "label": "Star Color",
           "type": "color"
         },
         {
           "prop": "favoriteBackgroundColor",
-          "label": "Heart Background Color",
+          "label": "Star Background Color",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Heart Icon, a Favorite",
+          "label": "Star Icon, a Favorite",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Heart Icon, Not a Favorite",
+          "label": "Star Icon, Not a Favorite",
           "type": "icon"
         },
         {
@@ -211,14 +211,14 @@
       "settings": [
         {
           "prop": "addFavoriteLabel",
-          "label": "Heart, Not a Favorite",
+          "label": "Star, Not a Favorite",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Heart, a Favorite",
+          "label": "Star, a Favorite",
           "type": "text",
           "maxLength": 40,
           "advanced": true

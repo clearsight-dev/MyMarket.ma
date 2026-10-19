@@ -52,7 +52,7 @@ export default function Favorites() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["favorites", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["favorites", "tile1"], HEADER, commonButtons.storeHeader);
   const grid = useLLGroup(["favorites", "tile2"], GRID, commonButtons.productCards);
   const heading = useLLGroup(["favorites", "tile3"], HEADING);
   const empty = useLLGroup(["favorites", "tile4"], EMPTY);

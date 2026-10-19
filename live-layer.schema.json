@@ -156,6 +156,7 @@
         "id": "app.buttons.wishlistNotSavedIcon",
         "label": "Wishlist Icon (not saved)",
         "type": "icon",
+        "help": "The star on a product not saved yet, the Favorites tab while it's closed, and the store header's Favorites button.",
         "advanced": false
       },
       {
@@ -777,7 +778,7 @@
       },
       {
         "id": "homeLayout.tile1.showWishlist",
-        "label": "Show Wishlist Button",
+        "label": "Show Favorites Button",
         "type": "boolean",
         "advanced": false
       },
@@ -872,7 +873,7 @@
       },
       {
         "id": "homeLayout.tile1.wishlistIcon",
-        "label": "Wishlist Icon",
+        "label": "Favorites Icon",
         "type": "icon",
         "advanced": false
       },
@@ -1002,7 +1003,7 @@
       },
       {
         "id": "homeLayout.tile1.wishlistLabel",
-        "label": "Wishlist Button (screen reader)",
+        "label": "Favorites Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -28076,7 +28077,7 @@
       },
       {
         "id": "favorites.tile1.showWishlist",
-        "label": "Show Wishlist Button",
+        "label": "Show Favorites Button",
         "type": "boolean",
         "advanced": false
       },
@@ -28166,7 +28167,7 @@
       },
       {
         "id": "favorites.tile1.wishlistIcon",
-        "label": "Wishlist Icon",
+        "label": "Favorites Icon",
         "type": "icon",
         "advanced": false
       },
@@ -28281,7 +28282,7 @@
       },
       {
         "id": "favorites.tile1.wishlistLabel",
-        "label": "Wishlist Button (screen reader)",
+        "label": "Favorites Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -29502,7 +29503,7 @@
       },
       {
         "id": "waitlist.tile1.showWishlist",
-        "label": "Show Wishlist Button",
+        "label": "Show Favorites Button",
         "type": "boolean",
         "advanced": false
       },
@@ -29592,7 +29593,7 @@
       },
       {
         "id": "waitlist.tile1.wishlistIcon",
-        "label": "Wishlist Icon",
+        "label": "Favorites Icon",
         "type": "icon",
         "advanced": false
       },
@@ -29707,7 +29708,7 @@
       },
       {
         "id": "waitlist.tile1.wishlistLabel",
-        "label": "Wishlist Button (screen reader)",
+        "label": "Favorites Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -31016,7 +31017,7 @@
       },
       {
         "id": "shop.tile1.showWishlist",
-        "label": "Show Wishlist Button",
+        "label": "Show Favorites Button",
         "type": "boolean",
         "advanced": false
       },
@@ -31106,7 +31107,7 @@
       },
       {
         "id": "shop.tile1.wishlistIcon",
-        "label": "Wishlist Icon",
+        "label": "Favorites Icon",
         "type": "icon",
         "advanced": false
       },
@@ -31221,7 +31222,7 @@
       },
       {
         "id": "shop.tile1.wishlistLabel",
-        "label": "Wishlist Button (screen reader)",
+        "label": "Favorites Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -33529,7 +33530,7 @@
       },
       {
         "id": "liveHub.tile1.showWishlist",
-        "label": "Show Wishlist Button",
+        "label": "Show Favorites Button",
         "type": "boolean",
         "advanced": false
       },
@@ -33619,7 +33620,7 @@
       },
       {
         "id": "liveHub.tile1.wishlistIcon",
-        "label": "Wishlist Icon",
+        "label": "Favorites Icon",
         "type": "icon",
         "advanced": false
       },
@@ -33734,7 +33735,7 @@
       },
       {
         "id": "liveHub.tile1.wishlistLabel",
-        "label": "Wishlist Button (screen reader)",
+        "label": "Favorites Button (screen reader)",
         "type": "text",
         "maxLength": 40,
         "advanced": true

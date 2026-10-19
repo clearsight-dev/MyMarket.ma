@@ -19,7 +19,7 @@ function allOfType(type: string): HostElement[] {
 
 /** A lot's card: the button named for its title and its strip. */
 const cardButton = (name: string) => screen.getByRole("button", { name });
-/** The card's box: the card button's parent, which also holds the heart. */
+/** The card's box: the card button's parent, which also holds the star. */
 const cardBox = (name: string) => cardButton(name).parent as HostElement;
 const photos = () => allOfType("Image");
 /** The props the rail last gave its list. */
@@ -92,7 +92,7 @@ describe("UpcomingAuctionsRail01", () => {
     expect(screen.queryByText(/\d\d:\d\d/)).not.toBeOnTheScreen();
   });
 
-  test("each card is a button that opens its lot; the heart beside it, never inside, adds or removes a favourite", async () => {
+  test("each card is a button that opens its lot; the star beside it, never inside, adds or removes a favourite", async () => {
     const onPressLot = jest.fn();
     const onToggleFavorite = jest.fn();
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.everything} onPressLot={onPressLot} onToggleFavorite={onToggleFavorite} />);
@@ -101,7 +101,10 @@ describe("UpcomingAuctionsRail01", () => {
     expect(onPressLot).toHaveBeenCalledWith(firstLot);
     const saved = screen.getByRole("button", { name: "Remove from favorites: Pearl Drop Necklace" });
     expect(saved).toHaveProp("accessibilityState", { selected: true });
-    expect(screen.getByTestId("icon:heart")).toBeOnTheScreen();
+    // A star is Favorites, a heart the Waitlist (ENG-682): no heart on a favourite.
+    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:heart")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:heart-outline")).not.toBeOnTheScreen();
     const notSaved = screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" });
     expect(notSaved).toHaveProp("accessibilityState", { selected: false });
     expect(insideAnotherControl(notSaved)).toBe(false);
@@ -158,7 +161,7 @@ describe("UpcomingAuctionsRail01", () => {
     expect(listProps(render).data).toHaveLength(3);
   });
 
-  test("draws in its default look: an ink heading and outlined View All, square cards, an accent strip, a brand heart", async () => {
+  test("draws in its default look: an ink heading and outlined View All, square cards, an accent strip, a brand star", async () => {
     const render = jest.spyOn(FlatList.prototype, "render");
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.everything} />);
     const heading = screen.getByRole("header");
@@ -185,16 +188,16 @@ describe("UpcomingAuctionsRail01", () => {
     expect(strip).toHaveStyle({ backgroundColor: THEME.colors.accent.light, padding: 8, marginTop: 10 });
     expect(screen.getByText("01:02:03")).toHaveStyle({ color: "#FFFFFF", fontSize: 12 });
     expect(screen.getAllByTestId("icon:notifications-outline")[0]).toHaveProp("color", "#FFFFFF");
-    const heart = screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" });
-    expect(heart).toHaveStyle({ top: 16, right: 16, width: 34, height: 34, backgroundColor: THEME.colors.background.light });
-    expect(heart.parent).toBe(card);
-    expect(screen.getAllByTestId("icon:heart-outline")[0]).toHaveProp("color", THEME.colors.primary.light);
+    const star = screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" });
+    expect(star).toHaveStyle({ top: 16, right: 16, width: 34, height: 34, backgroundColor: THEME.colors.background.light });
+    expect(star.parent).toBe(card);
+    expect(screen.getAllByTestId("icon:star-outline")[0]).toHaveProp("color", THEME.colors.primary.light);
     // The row: 14 before the first card and after the last, scrolling with them; 14 between; 20 below.
     expect(listProps(render).contentContainerStyle).toEqual({ paddingLeft: 14, paddingRight: 14, gap: 14 });
     expect(allOfType("RCTScrollView")[0].parent).toHaveStyle({ paddingBottom: 20 });
   });
 
-  test("the PM can hide the heading, the View All, the bell and the hearts", async () => {
+  test("the PM can hide the heading, the View All, the bell and the stars", async () => {
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.extrasHidden} />);
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
     expect(screen.queryByText("View All")).not.toBeOnTheScreen();
@@ -241,8 +244,8 @@ describe("UpcomingAuctionsRail01", () => {
     expect(screen.getByText("01:02:03").parent).toHaveStyle({ backgroundColor: "#A17266" });
     expect(screen.getByText("01:02:03")).toHaveStyle({ color: "#FFF8E1" });
     expect(screen.getAllByTestId("icon:alarm-outline")[0]).toHaveProp("color", "#FFF8E1");
-    expect(screen.getByTestId("icon:star")).toHaveProp("color", "#E91E63");
-    expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(2);
+    expect(screen.getByTestId("icon:bookmark")).toHaveProp("color", "#E91E63");
+    expect(screen.getAllByTestId("icon:bookmark-outline")).toHaveLength(2);
     expect(listProps(render).contentContainerStyle).toEqual({ paddingLeft: 20, paddingRight: 14, gap: 8 });
     expect(allOfType("RCTScrollView")[0].parent).toHaveStyle({ paddingBottom: 4 });
   });
@@ -254,7 +257,7 @@ describe("UpcomingAuctionsRail01", () => {
     expect(listProps(render).data).toHaveLength(3);
     expect(listProps(render).contentContainerStyle).toEqual({ paddingLeft: 14, paddingRight: 14, gap: 4 });
     expect(screen.getAllByTestId("icon:notifications-outline")).toHaveLength(3);
-    expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(3);
+    expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);
     expect(screen.getByRole("header").parent).toHaveStyle({ paddingTop: 26, paddingLeft: 16, marginBottom: 6 });
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.outOfRange} />);
     expect(cardBox("Lot 1, Starts in 01:00:00")).toHaveStyle({ width: 280 });

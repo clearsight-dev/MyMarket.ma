@@ -73,7 +73,7 @@
         },
         {
           "prop": "showWishlist",
-          "label": "Show Wishlist Button",
+          "label": "Show Favorites Button",
           "type": "boolean"
         },
         {
@@ -143,7 +143,7 @@
         },
         {
           "prop": "wishlistIcon",
-          "label": "Wishlist Icon",
+          "label": "Favorites Icon",
           "type": "icon"
         },
         {
@@ -232,7 +232,7 @@
         },
         {
           "prop": "wishlistLabel",
-          "label": "Wishlist Button (screen reader)",
+          "label": "Favorites Button (screen reader)",
           "type": "text",
           "maxLength": 40,
           "advanced": true
