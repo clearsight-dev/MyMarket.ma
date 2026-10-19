@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react-native";
 import { Platform } from "react-native";
-import { APP_UPDATE_WORDS, AppUpdateScreen } from "./AppUpdateScreen";
+import app from "../../../app.json";
+import { SPLASH } from "@/config";
+import { APP_UPDATE_WORDS, AppUpdateScreen, inkFor } from "./AppUpdateScreen";
 import { ThemeProvider } from "../providers/ThemeProvider";
 
 // The update screen (Freckled Poppy's, 2026-10-13): the splash while an update downloads, and a toast
@@ -53,6 +55,17 @@ describe("the update screen", () => {
     expect(screen.getByRole("progressbar")).toHaveAccessibilityValue({ now: 42 });
   });
 
+  test("in the app's own splash colours: app.json's splash background, the bar in the ink that reads on it", async () => {
+    state = { ...state, isDownloading: true, progress: 0.5 };
+    await render(<AppUpdateScreen />, inTheme);
+    const splashInAppJson = (app.expo.plugins as unknown[]).find(
+      (plugin): plugin is [string, { backgroundColor?: string }] => Array.isArray(plugin) && plugin[0] === "expo-splash-screen",
+    )?.[1];
+    expect(SPLASH.backgroundColor).toBe(splashInAppJson?.backgroundColor ?? "#FFFFFF");
+    expect(screen.getByTestId("AppUpdateScreen")).toHaveStyle({ backgroundColor: SPLASH.backgroundColor });
+    expect(screen.getByTestId("AppUpdateProgress")).toHaveStyle({ backgroundColor: inkFor(SPLASH.backgroundColor) });
+  });
+
   test("the bar stays inside its track whatever tile-updater reports", async () => {
     state = { ...state, isDownloading: true, progress: 1.7 };
     await render(<AppUpdateScreen />, inTheme);
@@ -82,6 +95,18 @@ describe("the update screen", () => {
     await render(<AppUpdateScreen />, inTheme);
     expect(screen.queryByText("Getting latest updates")).not.toBeOnTheScreen();
     expect(screen.getByTestId("AppUpdateProgress")).toBeOnTheScreen();
+  });
+});
+
+describe("the ink on the splash (inkFor)", () => {
+  test("white or near-black, whichever has more contrast with the splash's background", () => {
+    // Old Amore's brown: white 7.0:1, near-black 2.7:1.
+    expect(inkFor("#6C5444")).toBe("#FFFFFF");
+    expect(inkFor("#000")).toBe("#FFFFFF");
+    expect(inkFor("#FFFFFF")).toBe("#111111");
+    expect(inkFor("#f9f9f9")).toBe("#111111");
+    // Mid grey: near-black 4.8:1, white 4.0:1.
+    expect(inkFor("#808080")).toBe("#111111");
   });
 });
 

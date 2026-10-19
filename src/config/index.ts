@@ -94,6 +94,32 @@ export const CART_SYNC = {
 
 export const BRAND = extra.brand;
 
+/** The `expo-splash-screen` plugin's options in app.json: what the launch splash looks like. */
+interface SplashOptions {
+  backgroundColor?: string;
+  resizeMode?: string;
+}
+const splashOptions: SplashOptions =
+  (app.expo.plugins as unknown[]).find(
+    (plugin): plugin is [string, SplashOptions] => Array.isArray(plugin) && plugin[0] === "expo-splash-screen",
+  )?.[1] ?? {};
+
+/** A colour the update screen can work its ink out from: `#rgb` or `#rrggbb`. */
+const HEX_COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/**
+ * The launch splash, for the update screen (`AppUpdateScreen`), which shows `assets/splash.png` the way
+ * the splash does. The colour is the plugin's top-level `backgroundColor`, the one that goes with
+ * `splash.png`, on both platforms (Android's own `android.backgroundColor` goes with its own picture):
+ * the bands above and below the picture must match its edges. No splash, or a colour that isn't a hex:
+ * white, a neutral splash. The picture fits as the splash's `resizeMode` says (`cover` or `contain`).
+ */
+export const SPLASH = {
+  backgroundColor:
+    splashOptions.backgroundColor && HEX_COLOUR.test(splashOptions.backgroundColor) ? splashOptions.backgroundColor : "#FFFFFF",
+  resizeMode: splashOptions.resizeMode === "cover" ? "cover" : "contain",
+} as const;
+
 /**
  * Where Favorites is kept: the key Apptile's engine used (`<apptile app id>_WishlistProducts`, entries
  * `{ id, handle }`), now also holding each saved product so the tab works offline; and the key of the

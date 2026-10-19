@@ -5,7 +5,7 @@
 What is Amore's own (a next app changes these):
 - **Store and services:** Shopify `skandi-apparel.myshopify.com` (a **test store**: Cart Hold claims, test customers and real orders through the Bogus Gateway are all allowed), its Customer Account client, Apptile app `c6a46a39…`, live-selling company `cafaed78a1`, OneSignal and Segment, and the tag on its Sentry crashes (`extra.sentry.appTag`, `amorefashion`), all in `app.json` `extra`.
 - **Tile app:** `ed7b925eae1a0a72d76fb0ed` (the "UI Kit Amore" app), in `tile.json`.
-- **Look:** Amore's colours, fonts, wordmark, icon and splash.
+- **Look:** Amore's colours, fonts, wordmark, icon and splash. The update screen shows the splash in app.json's own colour (the `expo-splash-screen` plugin's `backgroundColor`), so a next app's splash needs nothing more.
 - **Home's tabs:** old Amore's six (Featured, Most Popular, Sale, Activewear, Tops, Shoes & More); see `docs/ARCHITECTURE.md` "Home today".
 - **App links:** none (decided 2026-10-08): the store's https links open in the browser. Its website domain is `extra.shopify.webDomains`. **Every app made from this one decides and sets up its own** for its production domain: `docs/00-platform-context.md`, "App links: set up per app" (`npm run check:app-links` checks the setup).
 
