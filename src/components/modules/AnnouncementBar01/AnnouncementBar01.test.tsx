@@ -45,7 +45,12 @@ describe("AnnouncementBar01", () => {
     expect(drawnByTile()).toHaveLength(0);
   });
 
-  test("renders nothing without a message, or with only spaces", async () => {
+  test("with no message published, its own words: Shop the latest arrivals", async () => {
+    await renderTile(<AnnouncementBar01 />);
+    expect(screen.getByText("Shop the latest arrivals")).toBeOnTheScreen();
+  });
+
+  test("renders nothing when the PM empties the message, or leaves only spaces", async () => {
     await renderTile(<AnnouncementBar01 {...fixtures.noMessage} />);
     expect(drawnByTile()).toHaveLength(0);
     await renderTile(<AnnouncementBar01 {...fixtures.blankMessage} />);

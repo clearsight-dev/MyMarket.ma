@@ -123,6 +123,12 @@ function useCountdownEnd(endsAt: number | null, counting: boolean, onEnd: () => 
 }
 
 /**
+ * Its words until a store publishes its own (decided 2026-10-19, Head of Engineering: the announcement
+ * shows by default, in neutral words). Words a PM empties hide the bar, as its Hide switch does.
+ */
+const DEFAULTS = { message: "Shop the latest arrivals" };
+
+/**
  * A full-width strip of copy. Decorative unless `onPress` is given: then the whole strip is one
  * button. Without it the strip is a plain view, so screen readers read the message and never call
  * it a dimmed button.
@@ -132,7 +138,7 @@ function useCountdownEnd(endsAt: number | null, counting: boolean, onEnd: () => 
  * and `onCountdownOver` tells the screen.
  */
 export default function AnnouncementBar01({
-  message = "",
+  message = DEFAULTS.message,
   hide = false,
   backgroundColor = "colors.primary",
   textColor = "colors.onPrimary",
