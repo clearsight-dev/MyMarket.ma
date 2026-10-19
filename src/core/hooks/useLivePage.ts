@@ -240,7 +240,7 @@ export function useLivePage() {
   );
 
   // Chat and reactions (phase 2): only while this show is on air. Its own hook (`useLiveChat`).
-  const chat = useLiveChat({ onAir, canComment: capabilities.canComment, canReact: capabilities.canReact, openLink });
+  const chat = useLiveChat({ onAir, canComment: capabilities.canComment, canReact: capabilities.canReact, openLink, auction: capabilities.canBid });
 
   // Every back press (`BACK_ACTIONS`) passes here as the screen goes: a show on air enters the bubble,
   // then the screen is let go. Nothing is prevented.

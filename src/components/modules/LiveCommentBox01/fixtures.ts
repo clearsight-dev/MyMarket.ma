@@ -13,6 +13,10 @@ export const fixtures = {
   accountWithALastName: { askForName: true, accountName: { firstName: null, lastName: "Doe" } },
   // Signed in, the account's name still loading: Send waits.
   nameLoading: { waitingForName: true },
+  // "Sign in to comment" on for live shows, and a signed-out shopper: a tap on the box signs them in.
+  signInToComment: { signedOut: true, askForName: true, signInToComment: true },
+  // On for auction shows only, on an auction show.
+  signInToCommentOnAuctions: { signedOut: true, askForName: true, auction: true, signInToCommentOnAuctions: true },
   sending: { sending: true },
   // The show isn't on air: nothing.
   hidden: { visible: false },
@@ -29,6 +33,7 @@ export const fixtures = {
     sendLabel: "Post",
     closeLabel: "Not now",
     charactersLeftLabel: "{count} left",
+    signInToCommentLabel: "Log in to chat",
   },
   // Every word field cleared: each falls back to its default.
   wordsCleared: {
@@ -45,6 +50,7 @@ export const fixtures = {
     closeLabel: "",
     savingLabel: "",
     charactersLeftLabel: "",
+    signInToCommentLabel: "",
   },
   restyled: {
     fieldColor: "colors.primary",

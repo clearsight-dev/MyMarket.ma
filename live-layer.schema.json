@@ -43100,6 +43100,31 @@
   {
     "type": "tile",
     "category": "settings",
+    "id": "live.tile4.signIn.settings",
+    "label": "Sign In to Comment",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile4.signInToComment",
+        "label": "Live Shows: Sign In to Comment",
+        "type": "boolean",
+        "help": "On: a signed-out shopper's tap on the comment box opens the sign-in, and the box is ready to type in once they are back. Off: they comment under a name they type.",
+        "advanced": false
+      },
+      {
+        "id": "live.tile4.signInToCommentOnAuctions",
+        "label": "Auction Shows: Sign In to Comment",
+        "type": "boolean",
+        "help": "The same, on an auction show.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
     "id": "live.tile4.a11y.settings",
     "label": "Screen Reader Labels",
     "screens": [
@@ -43123,6 +43148,13 @@
       {
         "id": "live.tile4.charactersLeftLabel",
         "label": "Characters Left ({count} is the number)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": true
+      },
+      {
+        "id": "live.tile4.signInToCommentLabel",
+        "label": "Comment Box When It Opens the Sign-in",
         "type": "text",
         "maxLength": 40,
         "advanced": true

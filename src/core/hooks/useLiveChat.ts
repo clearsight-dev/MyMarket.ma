@@ -1,5 +1,6 @@
+import { useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { MAX_VIEWER_NAME, useLiveSession } from "@tiledev/sdk-apptile-live-selling";
-import { useCustomer } from "@tiledev/sdk-shopify";
+import { useCustomer, useSignIn } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 import type { LiveCommentMention } from "@/components/modules";
@@ -17,6 +18,8 @@ export interface LiveChatShow {
    * chat hands over only the host's and moderators' links (ENG-656).
    */
   openLink: (url: string) => void;
+  /** An auction show (`capabilitiesFor(show).canBid`): the comment box's "Sign in to comment" has a switch per kind of show. */
+  auction?: boolean;
 }
 
 /**
@@ -48,6 +51,12 @@ export interface LiveChatShow {
  *   the sheet; closing the sheet sends nothing, and the next Send asks again. sdk-shopify says "Profile
  *   updated" on a save, as it does for Edit Profile: the toast is the app's, under the sheet, so it
  *   shows once the sheet has gone and its keyboard with it.
+ * - **"Sign in to comment"** (decided 2026-10-19, Head of Engineering; option C of the signed-out room's
+ *   research): the comment box's two Live Layer switches, one for live shows and one for auction shows,
+ *   off by default. On, a signed-out shopper's tap on the box starts the app's sign-in (`useSignIn`, as
+ *   a bid does) in place of the name sheet; back on this screen signed in, the keyboard comes up in the
+ *   box (`keyboardRequest`). Back still signed out, nothing more happens. Which switch applies is the
+ *   tile's (`auction`); this says who is signed out and does the sign-in.
  * - **Reactions** need no sign-in. Which ones is the button tile's (its Live Layer slots); the Live
  *   screen hands the same list to the floating reactions.
  * - **A tap on a name** in the chat puts "@name" in the comment box.
@@ -59,7 +68,7 @@ export interface LiveChatShow {
  * - **`keyboardUp`**: the comment box's keyboard is up, so the screen lets a tap on the video put it
  *   away (iOS has no key for that).
  */
-export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatShow) {
+export function useLiveChat({ onAir, canComment, canReact, openLink, auction = false }: LiveChatShow) {
   // The SDK's session: it changes only on the room's events, never on a clock ("Live auctions today").
   const session = useLiveSession();
   const { sendComment, sendReaction, chooseViewerName } = session.actions;
@@ -76,6 +85,34 @@ export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatS
   // The account has been read and has no first name (blank, or only spaces): asked once, saved to it.
   const accountNeedsAName = !!loggedIn && !accountLoading && !accountFirstName;
   const askForName = accountNeedsAName || (!named && !signedIn);
+
+  // ─── "Sign in to comment", and back to the box ───────────────────────────────────────────────────
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const isFocused = useIsFocused();
+  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
+  /** The shopper tapped the box to sign in: once back here signed in, the keyboard comes up in it. */
+  const [backToTheBox, setBackToTheBox] = useState(false);
+  /** A new number each time the box should take the keyboard. */
+  const [keyboardRequest, setKeyboardRequest] = useState(0);
+  const startSignIn = signIn.start;
+  const signInToComment = useCallback(() => {
+    setBackToTheBox(true);
+    void startSignIn();
+  }, [startSignIn]);
+  // Back here: this screen focused (the Sign In page closed), and no system sign-in sheet up.
+  const screenOnShow = isFocused && !signIn.signingIn;
+  const wasOnShow = useRef(screenOnShow);
+  useEffect(() => {
+    const cameBackOnShow = screenOnShow && !wasOnShow.current;
+    wasOnShow.current = screenOnShow;
+    if (!backToTheBox) return;
+    if (loggedIn && screenOnShow) {
+      setBackToTheBox(false);
+      setKeyboardRequest((request) => request + 1);
+    }
+    // Back without signing in: the box stays as it was, now and after a later sign-in elsewhere.
+    else if (!loggedIn && cameBackOnShow) setBackToTheBox(false);
+  }, [backToTheBox, loggedIn, screenOnShow]);
   const accountName = accountNeedsAName ? { firstName: accountFirstName, lastName: accountLastName } : null;
 
   // ─── Commenting ─────────────────────────────────────────────────────────────────────────────────
@@ -158,6 +195,10 @@ export function useLiveChat({ onAir, canComment, canReact, openLink }: LiveChatS
       askForName,
       accountName,
       waitingForName: accountLoading,
+      signedOut: !signedIn,
+      auction,
+      keyboardRequest,
+      onSignInToComment: signInToComment,
       sending,
       mention,
       nameMaxLength: MAX_VIEWER_NAME,

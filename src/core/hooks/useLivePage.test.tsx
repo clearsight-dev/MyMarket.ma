@@ -47,6 +47,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     return { cart: { cart: mockCart, itemCount: 2 }, cartPage: { extensions: CART_EXTENSIONS } };
   },
   useCustomer: () => ({ customer: null }),
+  useSignIn: () => ({ start: async () => undefined, signingIn: false, failed: false }),
 }));
 const mockAnalytics = { track: jest.fn() };
 jest.mock("@/core/providers", () => ({ useAnalytics: () => mockAnalytics }));

@@ -21,6 +21,17 @@ function signedInAs(firstName: string | null, lastName: string | null = null) {
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
+  useSignIn: () => mockSignIn,
+}));
+/** The app's sign-in: `signingIn` while Shopify's sheet is up. */
+const mockSignIn = { start: jest.fn(async () => undefined), signingIn: false, failed: false };
+/** Whether the Live screen is on top (the Sign In page closes back to it). */
+let mockFocused = true;
+const mockNav = { navigate: jest.fn() };
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => mockNav,
+  useIsFocused: () => mockFocused,
 }));
 
 const COMMENTS: LiveComment[] = [
@@ -55,6 +66,9 @@ describe("the Live screen's chat", () => {
     mockCustomer.restoring = false;
     mockCustomer.customer = null;
     mockCustomer.updateProfile = jest.fn(async (_changes: { firstName?: string; lastName?: string }) => true);
+    mockSignIn.start = jest.fn(async () => undefined);
+    mockSignIn.signingIn = false;
+    mockFocused = true;
   });
 
   test("on air: the chat, the comment box, reactions and the pin, from the SDK's session", async () => {
@@ -182,6 +196,49 @@ describe("the Live screen's chat", () => {
     mockCustomer.restoring = true;
     const restoring = await renderChat(ON_AIR, { viewerName: null });
     expect(restoring.chat().commentBox).toMatchObject({ askForName: false, waitingForName: true });
+  });
+
+  // Decided 2026-10-19 (Head of Engineering): "Sign in to comment", a switch per kind of show on the comment box.
+  test("the comment box hears whether the shopper is signed out and what kind of show it is, for its \"Sign in to comment\" switches", async () => {
+    const { chat } = await renderChat({ ...ON_AIR, auction: true }, { viewerName: null });
+    expect(chat().commentBox).toMatchObject({ signedOut: true, auction: true, keyboardRequest: 0 });
+    mockCustomer.restoring = true;
+    const restoring = await renderChat(ON_AIR, { viewerName: null });
+    // A stored sign-in being read isn't a signed-out shopper to send to the sign-in.
+    expect(restoring.chat().commentBox).toMatchObject({ signedOut: false, auction: false });
+    signedInAs("Jess");
+    const signedIn = await renderChat(ON_AIR);
+    expect(signedIn.chat().commentBox.signedOut).toBe(false);
+  });
+
+  test("signing in to comment: the app's sign-in, and back here signed in the keyboard comes up in the box", async () => {
+    const { chat, rerender } = await renderChat(ON_AIR, { viewerName: null });
+    await act(async () => chat().commentBox.onSignInToComment());
+    expect(mockSignIn.start).toHaveBeenCalledTimes(1);
+    // Shopify's sheet is up, then the shopper is signed in and it has gone.
+    mockSignIn.signingIn = true;
+    await act(async () => rerender(ON_AIR));
+    expect(chat().commentBox.keyboardRequest).toBe(0);
+    signedInAs(null);
+    mockSignIn.signingIn = false;
+    await act(async () => rerender(ON_AIR));
+    expect(chat().commentBox.keyboardRequest).toBe(1);
+    // Once: nothing more on the next render.
+    await act(async () => rerender(ON_AIR));
+    expect(chat().commentBox.keyboardRequest).toBe(1);
+  });
+
+  test("signing in to comment on the Sign In page, then backing out: nothing, now or after a later sign-in elsewhere", async () => {
+    const { chat, rerender } = await renderChat(ON_AIR, { viewerName: null });
+    await act(async () => chat().commentBox.onSignInToComment());
+    mockFocused = false;
+    await act(async () => rerender(ON_AIR));
+    mockFocused = true;
+    await act(async () => rerender(ON_AIR));
+    expect(chat().commentBox.keyboardRequest).toBe(0);
+    signedInAs("Jess");
+    await act(async () => rerender(ON_AIR));
+    expect(chat().commentBox.keyboardRequest).toBe(0);
   });
 
   test("a tap on a name puts it in the comment box, a new one each tap", async () => {

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
@@ -34,6 +34,14 @@ export interface LiveCommentBox01Props {
   accountName?: NameOnAccount | null;
   /** A signed-in shopper's name is still loading: Send waits for it, so nothing goes out as "Anonymous". */
   waitingForName?: boolean;
+  /** The shopper isn't signed in (and no stored sign-in is being read). Only "Sign in to comment" reads it. */
+  signedOut?: boolean;
+  /** An auction show: `signInToCommentOnAuctions` decides, not `signInToComment`. */
+  auction?: boolean;
+  /** A new number brings the keyboard up in the box: the shopper is back from signing in to comment. */
+  keyboardRequest?: number;
+  /** A tap on the box while "Sign in to comment" is on and the shopper is signed out: the screen signs them in. */
+  onSignInToComment?: () => void;
   /** A comment is on its way: the box and Send are locked until it has gone. */
   sending?: boolean;
   /** A name tapped in the chat: "@name" goes in front of what is typed, and the keyboard comes up. */
@@ -76,6 +84,13 @@ export interface LiveCommentBox01Props {
   savingLabel?: TText;
   /** For screen readers: the count near the limit. `{count}` becomes how many characters are left. */
   charactersLeftLabel?: TText;
+  /** For screen readers: the box, when a tap on it signs the shopper in. */
+  signInToCommentLabel?: TText;
+
+  /** On a live show, a signed-out shopper's tap on the box signs them in, in place of "Commenting As:". Off by default. */
+  signInToComment?: TBoolean;
+  /** The same, on an auction show. Off by default. */
+  signInToCommentOnAuctions?: TBoolean;
 
   /** The comment box's fill. */
   fieldColor?: TColor;
@@ -106,6 +121,7 @@ const DEFAULTS = {
   closeLabel: "Close",
   savingLabel: "Saving your name",
   charactersLeftLabel: "{count} characters left",
+  signInToCommentLabel: "Sign in to comment",
 };
 
 /**
@@ -192,6 +208,10 @@ function useReduceMotion() {
  *   waits while it loads; with no name on the account they are asked for a first and a last name,
  *   which go on the account (ENG-686), so they are asked once. A Save that didn't go through says so in
  *   the sheet and sends nothing.
+ * - **"Sign in to comment"** (decided 2026-10-19, Head of Engineering): two switches, one for live
+ *   shows and one for auction shows, off by default. On, the box looks the same to a signed-out shopper,
+ *   but a tap on it signs them in (`onSignInToComment`) in place of the name sheet; back signed in, the
+ *   keyboard comes up in it (`keyboardRequest`).
  * - **200 characters at most:** the box stops typing there, the count of what is left
  *   shows over the last 20, and Send cuts anything longer (a reply's "@name" can push past).
  * - A name tapped in the chat goes in front of what is typed as "@name ", replacing an earlier one.
@@ -205,6 +225,10 @@ export default function LiveCommentBox01({
   askForName = false,
   accountName,
   waitingForName = false,
+  signedOut = false,
+  auction = false,
+  keyboardRequest,
+  onSignInToComment,
   sending = false,
   mention = null,
   nameMaxLength,
@@ -224,6 +248,9 @@ export default function LiveCommentBox01({
   closeLabel,
   savingLabel,
   charactersLeftLabel,
+  signInToCommentLabel,
+  signInToComment = false,
+  signInToCommentOnAuctions = false,
   fieldColor = "colors.text",
   textColor = "colors.background",
   placeholderColor,
@@ -258,12 +285,20 @@ export default function LiveCommentBox01({
     // Only a new tap puts a name in, so the key alone starts it.
   }, [mentionKey]);
 
+  // Back from signing in to comment: the keyboard comes up in the box.
+  useEffect(() => {
+    if (keyboardRequest) input.current?.focus();
+  }, [keyboardRequest]);
+
   if (!visible) return null;
 
+  // Signed out, with this kind of show's switch on: a tap on the box signs the shopper in.
+  const signInFirst = signedOut === true && (auction ? signInToCommentOnAuctions === true : signInToComment === true);
   const comment = commentToSend(draft);
   const canSend = comment.length > 0 && !sending && !waitingForName && !savingName;
   const charactersLeft = MAX_COMMENT_LENGTH - draft.length;
   const ink = getThemeValue(colorOr(textColor, "colors.background"));
+  const placeholderInk = typeof placeholderColor === "string" && placeholderColor.trim() ? getThemeValue(placeholderColor) : withAlpha(ink, 0.65);
 
   const send = () => {
     if (!canSend) return;
@@ -301,23 +336,37 @@ export default function LiveCommentBox01({
   return (
     <View style={[styles.root, spacingStyle(spacing, {})]}>
       <View style={[styles.field, { backgroundColor: getThemeValue(colorOr(fieldColor, "colors.text")) }]}>
-        <TextInput
-          allowFontScaling={fontScaling}
-          ref={input}
-          value={draft}
-          onChangeText={setDraft}
-          onFocus={() => onTypingChange?.(true)}
-          onBlur={() => onTypingChange?.(false)}
-          // Send is the return key, which also puts the keyboard away (the video is the show).
-          onSubmitEditing={send}
-          placeholder={textOr(placeholder, DEFAULTS.placeholder)}
-          placeholderTextColor={typeof placeholderColor === "string" && placeholderColor.trim() ? getThemeValue(placeholderColor) : withAlpha(ink, 0.65)}
-          accessibilityLabel={textOr(fieldLabel, DEFAULTS.fieldLabel)}
-          returnKeyType="send"
-          maxLength={MAX_COMMENT_LENGTH}
-          editable={!sending}
-          style={[styles.input, { color: ink }, text("body", { size: 15 }, textTypography)]}
-        />
+        {signInFirst ? (
+          // The box as it looks empty, taking a tap to sign in rather than typing: nothing can be sent yet.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={textOr(signInToCommentLabel, DEFAULTS.signInToCommentLabel)}
+            onPress={() => onSignInToComment?.()}
+            style={styles.signInToComment}
+          >
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: placeholderInk }, text("body", { size: 15 }, textTypography)]}>
+              {textOr(placeholder, DEFAULTS.placeholder)}
+            </Text>
+          </Pressable>
+        ) : (
+          <TextInput
+            allowFontScaling={fontScaling}
+            ref={input}
+            value={draft}
+            onChangeText={setDraft}
+            onFocus={() => onTypingChange?.(true)}
+            onBlur={() => onTypingChange?.(false)}
+            // Send is the return key, which also puts the keyboard away (the video is the show).
+            onSubmitEditing={send}
+            placeholder={textOr(placeholder, DEFAULTS.placeholder)}
+            placeholderTextColor={placeholderInk}
+            accessibilityLabel={textOr(fieldLabel, DEFAULTS.fieldLabel)}
+            returnKeyType="send"
+            maxLength={MAX_COMMENT_LENGTH}
+            editable={!sending}
+            style={[styles.input, { color: ink }, text("body", { size: 15 }, textTypography)]}
+          />
+        )}
         {/* Over the last 20 characters only, so an ordinary comment never sees a count. In the box the
             shopper is typing in, which the keyboard never covers (a toast was drawn behind it until 2026-10-19). */}
         {charactersLeft <= COUNT_FROM ? (
@@ -376,6 +425,8 @@ const styles = StyleSheet.create({
   field: { height: 44, flexDirection: "row", alignItems: "center", borderRadius: 9999, paddingLeft: 16, paddingRight: 4 },
   // As tall as the box, so a tap anywhere on it brings the keyboard up.
   input: { flex: 1, height: "100%", paddingVertical: 0 },
+  // The same room as the field it stands in for, its words where the field's placeholder sits.
+  signInToComment: { flex: 1, height: "100%", justifyContent: "center" },
   count: { marginLeft: 8 },
   // 44 to a finger, all of it inside the box.
   send: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },

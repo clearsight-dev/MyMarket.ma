@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { AccessibilityInfo, StyleSheet, TextInput } from "react-native";
 import { THEME } from "@/core/providers";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -245,6 +245,45 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByRole("button", { name: "Send comment" })).toHaveProp("accessibilityState", { disabled: true, busy: true });
   });
 
+  // Decided 2026-10-19 (Head of Engineering): a Live Layer switch per kind of show, off by default.
+  test("\"Sign in to comment\" on, signed out: the box looks the same, and a tap on it signs the shopper in instead of asking a name", async () => {
+    const user = userEvent.setup();
+    const onSignInToComment = jest.fn();
+    const { onSend } = await renderBox({ ...fixtures.signInToComment, onSignInToComment });
+    expect(screen.queryByLabelText("Add a comment")).not.toBeOnTheScreen();
+    const box = screen.getByRole("button", { name: "Sign in to comment" });
+    expect(within(box).getByText("Add a Comment ...")).toBeOnTheScreen();
+    await user.press(box);
+    expect(onSignInToComment).toHaveBeenCalledTimes(1);
+    expect(nameSheet()).toBeUndefined();
+    expect(onSend).not.toHaveBeenCalled();
+    expect(insideAnotherControl(box)).toBe(false);
+  });
+
+  test("each kind of show has its own switch; off, or signed in, the box takes typing as before", async () => {
+    // On for auctions only: a live show's box takes typing, an auction show's signs in.
+    await renderBox({ signedOut: true, askForName: true, signInToCommentOnAuctions: true });
+    expect(field()).toBeOnTheScreen();
+    const { rerender } = await renderBox(fixtures.signInToCommentOnAuctions);
+    expect(screen.getAllByRole("button", { name: "Sign in to comment" }).length).toBeGreaterThan(0);
+    // Signed in (or the switch off): the field.
+    await rerender({ ...fixtures.signInToCommentOnAuctions, signedOut: false });
+    expect(screen.getAllByLabelText("Add a comment").length).toBeGreaterThan(0);
+  });
+
+  test("back from signing in, the keyboard comes up in the box", async () => {
+    const { rerender } = await renderBox({ ...fixtures.signInToComment });
+    await rerender({ ...fixtures.signInToComment, signedOut: false, askForName: false });
+    // React Native's test copy of the field shares one `focus` mock between every field.
+    const typing = TextInput.prototype as unknown as { focus: jest.Mock };
+    typing.focus.mockClear();
+    await rerender({ ...fixtures.signInToComment, signedOut: false, askForName: false, keyboardRequest: 1 });
+    expect(typing.focus).toHaveBeenCalledTimes(1);
+    // The same request again doesn't; a new one does.
+    await rerender({ ...fixtures.signInToComment, signedOut: false, askForName: false, keyboardRequest: 1 });
+    expect(typing.focus).toHaveBeenCalledTimes(1);
+  });
+
   test("hidden by the screen (the show isn't on air), nothing renders", async () => {
     await renderBox(fixtures.hidden);
     expect(drawnByTile()).toHaveLength(0);
@@ -260,6 +299,13 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByLabelText("First name")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Not now" })).toBeOnTheScreen();
+  });
+
+  test("the box that signs in takes its screen-reader words from the Live Layer, its default when cleared", async () => {
+    const { rerender } = await renderBox({ ...fixtures.relabelled, ...fixtures.signInToComment });
+    expect(screen.getByRole("button", { name: "Log in to chat" })).toBeOnTheScreen();
+    await rerender({ ...fixtures.wordsCleared, ...fixtures.signInToComment });
+    expect(screen.getByRole("button", { name: "Sign in to comment" })).toBeOnTheScreen();
   });
 
   test("signed in, the account's fields and the failure take their words from the Live Layer", async () => {
