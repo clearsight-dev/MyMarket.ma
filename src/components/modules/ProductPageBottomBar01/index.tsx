@@ -166,9 +166,15 @@ export interface ProductPageBottomBar01Props {
   /** For screen readers: the Notify Me sheet's close button, and its backdrop. */
   waitlistSheetCloseLabel?: TText;
 
+  /** The buttons' ring, and their fill while `buttonColor` is unset. Default: "colors.primary". */
   accentColor?: TColor;
+  /**
+   * The buttons' fill. Default: the accent colour, so Add to Cart is a filled button (ENG-690,
+   * 2026-10-19; until then the page's colour inside an accent ring). An outlined bar sets this to the
+   * page's colour ("colors.elevated") and `buttonTextColor` to the ring's.
+   */
   buttonColor?: TColor;
-  /** The words, icons and spinner on the buttons. Default: the accent colour (outlined buttons). */
+  /** The words, icons and spinner on the buttons, and the stepper's number. Default: "colors.onPrimary", for the filled button. */
   buttonTextColor?: TColor;
   backgroundColor?: TColor;
   borderColor?: TColor;
@@ -205,7 +211,11 @@ export interface ProductPageBottomBar01Props {
   /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. */
   disabledButtonColor?: TColor;
   disabledTextColor?: TColor;
-  /** One button, a combination the store doesn't sell ("Sold out"): its fill and ring. Default: the bar's fill, ringed in the control colour. */
+  /**
+   * One button, a combination the store doesn't sell ("Sold out"): its fill and ring. Default: the
+   * two-button bar's disabled grey ("colors.surface"), ringed in the control colour, never the bar's
+   * own fill, so it never looks like a button that works.
+   */
   oneButtonDisabledColor?: TColor;
   /** Its words and icon. Default: "colors.muted". */
   oneButtonDisabledTextColor?: TColor;
@@ -426,9 +436,10 @@ export default function ProductPageBottomBar01({
   const compareAtPriceText = moneyText(compareAtPrice);
   const colors = {
     primary: getThemeValue(accentColor ?? "colors.primary"),
-    buttonFill: getThemeValue(buttonColor ?? "colors.elevated"),
-    // On a filled button the PM sets this; outlined, the words take the accent as the border does.
-    buttonContent: getThemeValue(buttonTextColor ?? accentColor ?? "colors.primary"),
+    // Filled by default (ENG-690, 2026-10-19): the accent's fill, and the words that read on it. An
+    // outlined bar sets both colours itself.
+    buttonFill: getThemeValue(buttonColor ?? accentColor ?? "colors.primary"),
+    buttonContent: getThemeValue(buttonTextColor ?? "colors.onPrimary"),
     text: getThemeValue("colors.text"),
     secondaryText: getThemeValue("colors.muted"),
     outline: getThemeValue("colors.control"),
@@ -440,9 +451,10 @@ export default function ProductPageBottomBar01({
     border: viewCartBorderColor ? getThemeValue(viewCartBorderColor) : colors.primary,
     content: viewCartTextColor ? getThemeValue(viewCartTextColor) : colors.buttonContent,
   };
-  // One button's "Sold out" look; unset, the bar's fill ringed in the control colour, with muted words.
+  // One button's "Sold out" look; unset, the two-button bar's disabled grey ringed in the control colour,
+  // with muted words: plainly off, whatever the bar's fill.
   const soldOutButton = {
-    fill: oneButtonDisabledColor ? getThemeValue(oneButtonDisabledColor) : colors.buttonFill,
+    fill: getThemeValue(oneButtonDisabledColor || "colors.surface"),
     ring: oneButtonDisabledColor ? getThemeValue(oneButtonDisabledColor) : colors.outline,
     content: oneButtonDisabledTextColor ? getThemeValue(oneButtonDisabledTextColor) : colors.secondaryText,
   };
@@ -502,7 +514,8 @@ export default function ProductPageBottomBar01({
       </View>
     </View>
   ) : null;
-  const outlinedButton = { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary };
+  // The bar's own button: its fill inside the accent's ring (filled by default).
+  const barButton = { borderRadius: radius, backgroundColor: colors.buttonFill, borderColor: colors.primary };
 
   // More Details beside the one button, sharing its row: only when the screen can open the page, and
   // never in the two-button layout, which has two already. Only a PM's "on" shows it.
@@ -572,7 +585,7 @@ export default function ProductPageBottomBar01({
             style={({ pressed }) => [
               styles.cta,
               styles.half,
-              leftJoinsWaitlist ? outlinedButton : { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border },
+              leftJoinsWaitlist ? barButton : { borderRadius: radius, backgroundColor: viewCart.fill, borderColor: viewCart.border },
               pressed && styles.pressed,
             ]}
           >
@@ -588,7 +601,7 @@ export default function ProductPageBottomBar01({
               accessibilityState={{ disabled: preorderInactive, busy: preorderInactive }}
               disabled={preorderInactive}
               onPress={onPreorder}
-              style={({ pressed }) => [styles.cta, styles.half, outlinedButton, pending && styles.pending, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.cta, styles.half, barButton, pending && styles.pending, pressed && styles.pressed]}
             >
               {adding ? (
                 <ActivityIndicator color={colors.buttonContent} />
@@ -615,7 +628,7 @@ export default function ProductPageBottomBar01({
               </Text>
             </View>
           ) : (
-            <View style={[styles.cta, styles.half, styles.stepper, outlinedButton]}>
+            <View style={[styles.cta, styles.half, styles.stepper, barButton]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={decreaseLabel}
@@ -626,13 +639,15 @@ export default function ProductPageBottomBar01({
               >
                 <Ionicons name="remove" size={iconSize} color={busy ? colors.outline : colors.buttonContent} />
               </Pressable>
+              {/* The number sits on the stepper's fill, so it takes the buttons' words colour as resolved (the
+                  PM's, or the default's), never ink because a field was left unset: ink on the filled default can't be read. */}
               <View accessible accessibilityLabel={quantityLabel.split("{count}").join(String(inCartCount))} style={styles.stepperCount}>
                 {busy ? (
                   <ActivityIndicator color={colors.buttonContent} />
                 ) : (
                   <Text
                     allowFontScaling={fontScaling}
-                    style={[{ color: buttonTextColor ? colors.buttonContent : colors.text }, text("body", { size: 16, weight: "600" })]}
+                    style={[{ color: colors.buttonContent }, text("body", { size: 16, weight: "600" })]}
                   >
                     {inCartCount}
                   </Text>

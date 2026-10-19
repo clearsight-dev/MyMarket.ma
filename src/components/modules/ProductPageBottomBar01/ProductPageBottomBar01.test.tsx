@@ -371,6 +371,36 @@ test("ProductPageBottomBar01: a price that can't be read shows nothing, and a ph
   expect(addedLine()?.children[0]).not.toHaveProp("source");
 });
 
+describe("ProductPageBottomBar01, its own colours (ENG-690)", () => {
+  test("unset, Add to Cart is filled: the brand colour, its words and icon in the colour that reads on it", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.primary.light });
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onPrimary.light);
+    await renderTile(<ProductPageBottomBar01 {...fixtures.adding} />);
+    expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
+  });
+
+  test("the accent alone fills the button with it, inside its own ring", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} accentColor="colors.accent" />);
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: colors.accent.light, borderColor: colors.accent.light });
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("unset, the stepper is filled too, and its number takes the words' colour, not ink", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsSomeInCart} />);
+    expect(screen.getByRole("button", { name: "Add one more" }).parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.onPrimary.light);
+  });
+
+  test("an outlined bar: the number takes the words' colour the PM set, as − and + do", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outlinedCompactTwoButtons} />);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.primary.light);
+  });
+});
+
 describe("ProductPageBottomBar01, a filled button", () => {
   test("the PM can fill the button and colour its words and icon to suit", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.filled} />);
@@ -641,10 +671,14 @@ describe("ProductPageBottomBar01, one button's Sold out colours", () => {
     expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", "#9B9B9B");
   });
 
-  test("by default: the bar's fill, ringed in the control colour, with muted words", async () => {
+  test("by default it stays neutral, never the filled Add to Cart: grey, ringed in the control colour, muted words", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.noSuchCombination} />);
-    expect(screen.getByRole("button", { name: "Sold out" })).toHaveStyle({ backgroundColor: colors.elevated.light, borderColor: colors.control.light });
+    const button = screen.getByRole("button", { name: "Sold out" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveStyle({ backgroundColor: colors.surface.light, borderColor: colors.control.light });
+    expect(button).not.toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.muted.light);
   });
 });
 
@@ -766,8 +800,8 @@ describe("ProductPageBottomBar01, More Details beside the one button", () => {
     expect(add.parent).toBe(more.parent);
     expect(add.parent).toHaveStyle({ flexDirection: "row", gap: 12 });
     expect(add).toHaveStyle({ flex: 1 });
-    expect(more).toHaveStyle({ flex: 1, height: 52, backgroundColor: colors.elevated.light, borderColor: colors.primary.light, borderRadius: 26 });
-    expect(screen.getByText("More Details")).toHaveStyle({ color: colors.primary.light });
+    expect(more).toHaveStyle({ flex: 1, height: 52, backgroundColor: colors.primary.light, borderColor: colors.primary.light, borderRadius: 26 });
+    expect(screen.getByText("More Details")).toHaveStyle({ color: colors.onPrimary.light });
     expect(screen.getByText("More Details")).toHaveProp("numberOfLines", 1);
     await user.press(more);
     expect(onMoreDetails).toHaveBeenCalledTimes(1);

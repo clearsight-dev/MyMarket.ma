@@ -11,6 +11,12 @@ export const dressPhotoUrl = "https://cdn.shopify.com/s/files/1/dress_1080x.jpg"
 /** What every state shares: the chosen size and its price. */
 const chosen = { price: usd("58.00"), selectionLabel: "Ivory / L", signedIn: true };
 
+/**
+ * An outlined bar, its colours set: the page's colour inside an accent ring, the words in the accent.
+ * The tile's own buttons are filled (ENG-690, 2026-10-19), so an outlined bar names both.
+ */
+const outlined = { buttonColor: "colors.elevated", buttonTextColor: "colors.primary" };
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // One button (the default layout).
@@ -81,10 +87,10 @@ export const fixtures = {
   // A bad publish: words where the switch takes true or false.
   badPriceDivider: { ...chosen, mode: "buy", showPriceDivider: "no" as unknown as boolean },
 
-  // An outlined bar (the tile's own colours: page-coloured fill, accent border and words) with smaller
-  // icons and a compact price row: no line, less room above and below the price.
+  // An outlined bar with smaller icons and a compact price row: no line, less room above and below the price.
   outlinedCompact: {
     ...chosen,
+    ...outlined,
     mode: "buy",
     buttonIconSize: 18,
     showPriceDivider: false,
@@ -92,6 +98,7 @@ export const fixtures = {
   },
   outlinedCompactTwoButtons: {
     ...chosen,
+    ...outlined,
     layout: "twoButtons",
     mode: "buy",
     inCartCount: 2,
@@ -99,7 +106,7 @@ export const fixtures = {
     showPriceDivider: false,
     priceRowSpacing: { paddingTop: 14, paddingBottom: 12 },
   },
-  outlinedCompactOutOfStock: { ...chosen, layout: "twoButtons", mode: "soldOut", buttonIconSize: 18 },
+  outlinedCompactOutOfStock: { ...chosen, ...outlined, layout: "twoButtons", mode: "soldOut", buttonIconSize: 18 },
   // What a bad publish could send for them: words and a size past the slider's ends, text and negatives in the spacing.
   badIconSizeAndSpacing: {
     ...chosen,
@@ -113,15 +120,16 @@ export const fixtures = {
   // button when it holds every unit.
   filledViewCartTwoButtons: {
     ...chosen,
+    ...outlined,
     layout: "twoButtons",
     mode: "buy",
     inCartCount: 2,
     viewCartButtonColor: "#111111",
     viewCartTextColor: "#FFFFFF",
   },
-  filledViewCartAllInCart: { ...chosen, mode: "allInCart", inCartCount: 1, viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF", viewCartBorderColor: "#444444" },
+  filledViewCartAllInCart: { ...chosen, ...outlined, mode: "allInCart", inCartCount: 1, viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF", viewCartBorderColor: "#444444" },
   // ...and the waitlist button beside it keeps the bar's own look.
-  filledViewCartOutOfStock: { ...chosen, layout: "twoButtons", mode: "soldOut", viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF" },
+  filledViewCartOutOfStock: { ...chosen, ...outlined, layout: "twoButtons", mode: "soldOut", viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF" },
   // The line along the bar's top, and the room under the buttons.
   hairlineTop: { ...chosen, mode: "buy", topBorderWidth: "hairline" },
   noTopLine: { ...chosen, mode: "buy", topBorderWidth: "0" },

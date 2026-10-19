@@ -36,13 +36,11 @@ const DESCRIPTION: Partial<ProductDescription01Props> = {};
 const CONTROLS: Partial<PdpOverlayControls01Props> = { scrimColor: "colors.text" };
 // The bottom bar and its "Success!" sheet, one tile (2026-10-03; tile6 and tile7 were the two halves,
 // and their numbers aren't reused).
-// Amore's filled button: the brand colour, white words (2026-10-05). The two-button bar (View Cart beside a
-// quantity stepper once the cart holds the size; Notify Me / Add to Waitlist beside the disabled state),
-// not production's one button (decided 2026-10-05, Head of Engineering).
+// The two-button bar (View Cart beside a quantity stepper once the cart holds the size; Notify Me / Add to
+// Waitlist beside the disabled state), not production's one button (decided 2026-10-05, Head of Engineering).
+// Its filled buttons (the brand colour, white words) are the tile's own since ENG-690 (2026-10-19).
 const BOTTOM_BAR: Partial<ProductPageBottomBar01Props> = {
   layout: "twoButtons",
-  buttonColor: "colors.primary",
-  buttonTextColor: "colors.onPrimary",
 };
 const RECOMMENDATIONS: Partial<ProductRecommendations01Props> = {};
 
