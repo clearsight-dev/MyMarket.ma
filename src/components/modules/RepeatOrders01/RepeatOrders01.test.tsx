@@ -205,10 +205,12 @@ describe("RepeatOrders01's Buy Again", () => {
     expect(buyAgainButtons()).toHaveLength(5);
   });
 
-  test("outlined: an outline in the button's colour on the card's colour, the words in the same colour", async () => {
+  test("outlined: an outline in the button's colour on the card's colour; the words their own field, never the outline's (§6.2 rule 17)", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.outlinedInOwnColor} />);
     expect(screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" })).toHaveStyle({ borderWidth: 1, borderColor: "#2E7D32", backgroundColor: colors.elevated.light });
-    expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: "#2E7D32" });
+    expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: colors.primary.light });
+    await renderTile(<RepeatOrders01 {...fixtures.outlinedInOwnColors} />);
+    expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: "#1B5E20" });
   });
 
   test("takes the PM's colours, corners and type", async () => {

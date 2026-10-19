@@ -126,8 +126,9 @@ export const fixtures = {
     buyAgainCornerRadius: 12,
     buyAgainTypography: { fontSize: 16, fontWeight: "700" },
   },
-  // Outlined in the PM's colour, the words in the same colour by default.
+  // Outlined in the PM's colour: the words keep their own default until the PM sets them too.
   outlinedInOwnColor: { products: ordered, buyAgainButton: "outlined", buyAgainColor: "#2E7D32" },
+  outlinedInOwnColors: { products: ordered, buyAgainButton: "outlined", buyAgainColor: "#2E7D32", buyAgainTextColor: "#1B5E20" },
 
   // The PM's own card: the photo shown whole, no border, square corners, its own colours, room and type.
   ownCardLook: {

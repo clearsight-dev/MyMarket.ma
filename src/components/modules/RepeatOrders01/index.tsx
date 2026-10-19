@@ -34,7 +34,11 @@ export interface RepeatOrders01Props {
   buyAgainButton?: TEnum<"filled" | "outlined">;
   /** The button's colour: its plate, or its outline. Default: "colors.primary". */
   buyAgainColor?: TColor;
-  /** The button's words. Default: "colors.onPrimary" when filled; when outlined, the button's colour. */
+  /**
+   * The button's words. Default: "colors.onPrimary" when filled; "colors.primary" when outlined (the
+   * outline's own default). Until 2026-10-19 outlined words took `buyAgainColor`'s value: words never take
+   * the outline's field (§6.2 rule 17), so a PM who sets the outline sets the words beside it.
+   */
   buyAgainTextColor?: TColor;
   /** The button's corner radius, 0–20 (20 is fully round). Default: 4. */
   buyAgainCornerRadius?: TNumber;
@@ -404,8 +408,8 @@ export default function RepeatOrders01({
         price: getThemeValue(priceColor ?? "colors.text"),
         compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
         button: getThemeValue(buyAgainColor ?? "colors.primary"),
-        // Outlined, the words are the outline's colour unless the PM sets their own.
-        buttonText: getThemeValue(buyAgainTextColor ?? (buttonOutlined ? (buyAgainColor ?? "colors.primary") : "colors.onPrimary")),
+        // The words' own field, else the brand colour outlined (on the card's colour) or its ink filled.
+        buttonText: getThemeValue(buyAgainTextColor ?? (buttonOutlined ? "colors.primary" : "colors.onPrimary")),
       },
       productTitleTypography,
       priceTypography,

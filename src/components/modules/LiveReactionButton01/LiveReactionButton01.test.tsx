@@ -137,6 +137,14 @@ describe("LiveReactionButton01", () => {
     expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}8c`, width: 44, borderRadius: 22 });
   });
 
+  test("the open disc doesn't follow the icon's colour: it has its own field (§6.2 rule 17)", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LiveReactionButton01 {...fixtures.ready} iconColor="colors.accent" />);
+    await user.press(screen.getByRole("button", { name: "Reactions" }));
+    expect(screen.getByTestId("icon:happy")).toHaveProp("color", THEME.colors.accent.light);
+    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: `${THEME.colors.background.light}38` });
+  });
+
   test("takes its look from the Live Layer, theme tokens included", async () => {
     const user = userEvent.setup();
     await renderTile(<LiveReactionButton01 {...fixtures.restyled} />);

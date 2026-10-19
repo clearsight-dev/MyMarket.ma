@@ -172,7 +172,10 @@ export interface ProductGrid01Props {
   stockBadgeTextColor?: TColor;
   /** No price on a product carrying `flagTag` (one being auctioned). Default: off. */
   hidePriceWhenFlagged?: TBoolean;
-  /** The favourite icon's colour. Default: `accentColor`, which also colours the spinners and Retry. */
+  /**
+   * The favourite icon's colour. Default: "colors.primary". Until 2026-10-19 it was `accentColor`'s,
+   * which fills Retry and rings Add to Cart: an icon never takes another role's field (§6.2 rule 17).
+   */
   favoriteColor?: TColor;
   /**
    * A colour inside the star's outline on a product that isn't a favourite yet, so the photo doesn't
@@ -821,7 +824,8 @@ export default function ProductGrid01({
       saleBadge: getThemeValue(saleBadgeColor),
       saleBadgeText: getThemeValue(saleBadgeTextColor),
       // Only a colour the PM set; otherwise the accent, as before.
-      favorite: getThemeValue(typeof favoriteColor === "string" && favoriteColor.trim() !== "" ? favoriteColor : accentColor),
+      // Its own field, else the theme's brand colour (`accentColor`'s own default), never `accentColor`'s value.
+      favorite: getThemeValue(typeof favoriteColor === "string" && favoriteColor.trim() !== "" ? favoriteColor : "colors.primary"),
       stockBadge: getThemeValue(stockBadgeColor),
       stockBadgeText: getThemeValue(stockBadgeTextColor),
     }),

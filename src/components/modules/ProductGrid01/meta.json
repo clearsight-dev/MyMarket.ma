@@ -234,7 +234,7 @@
         },
         {
           "prop": "accentColor",
-          "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+          "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
           "type": "color"
         },
         {

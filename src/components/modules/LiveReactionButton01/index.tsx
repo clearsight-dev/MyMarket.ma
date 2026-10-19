@@ -71,7 +71,11 @@ export interface LiveReactionButton01Props {
 
   /** The button's fill (none by default: the icon sits on the video). */
   buttonColor?: TColor;
-  /** The button's fill while the tray is open. None: the icon's colour at 22%. */
+  /**
+   * The button's fill while the tray is open. None: the page's colour ("colors.background") at 22%, a
+   * faint disc on the video. Until 2026-10-19 it was `iconColor`'s at 22%: a fill never takes the
+   * icon's field (§6.2 rule 17), so a PM who sets the icon's colour sets this beside it.
+   */
   openButtonColor?: TColor;
   iconColor?: TColor;
   /** The open tray's fill. None: the page's ink at 55%. */
@@ -271,9 +275,9 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
   const press = opensTray ? openTray : () => onReact?.(reactions[0].reactionUrl);
 
   const ink = getThemeValue(colorOr(iconColor, "colors.background"));
-  // The open button: the filled smiley on a faint disc of the icon's colour.
+  // The open button: the filled smiley on a faint disc of the page's colour (the icon's own default).
   const buttonFill = open
-    ? (typeof openButtonColor === "string" && openButtonColor.trim() ? getThemeValue(openButtonColor) : withAlpha(ink, 0.22))
+    ? (typeof openButtonColor === "string" && openButtonColor.trim() ? getThemeValue(openButtonColor) : withAlpha(getThemeValue("colors.background"), 0.22))
     : getThemeValue(colorOr(buttonColor, "transparent"));
   const trayFill = typeof trayColor === "string" && trayColor.trim() ? getThemeValue(trayColor) : withAlpha(getThemeValue("colors.text"), 0.55);
   const trayHeight = reactions.length * SIZE + (reactions.length - 1) * TRAY_GAP + TRAY_PADDING * 2;

@@ -52,7 +52,7 @@
         },
         {
           "prop": "openButtonColor",
-          "label": "Button Background While Open (empty: the icon color at 22%)",
+          "label": "Button Background While Open (empty: the page color at 22%)",
           "type": "color"
         },
         {

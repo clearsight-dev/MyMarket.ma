@@ -587,6 +587,13 @@ describe("ProductGrid01, a listing card's look", () => {
     expect(drawsIn(star, colors.primary.light)).toBe(true);
   });
 
+  test("the star doesn't follow the accent: it has its own field (§6.2 rule 17)", async () => {
+    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0]]} accentColor="colors.accent" />);
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.primary.light)).toBe(true);
+    expect(drawsIn(star, colors.accent.light)).toBe(false);
+  });
+
   test("a bad publish: an unknown alignment is left, a metafield key that isn't words is no line, cleared words fall back", async () => {
     await renderTile(<ProductGrid01 {...fixtures.badCardOptions} />);
     expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });

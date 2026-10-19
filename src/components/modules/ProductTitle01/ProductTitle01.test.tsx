@@ -1,5 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import ProductTitle01 from "./index";
@@ -190,12 +191,18 @@ describe("ProductTitle01, the chosen variant and a smaller share button", () => 
     expect(screen.getByRole("header", { name: "Hand-Poured Candle" })).toBeOnTheScreen();
   });
 
-  test("by default the share button is 44 with a 20 icon, ringed in the icon's colour", async () => {
+  test("by default the share button is 44 with a 20 icon, ringed in the ink, as the icon is", async () => {
     await renderTile(<ProductTitle01 {...fixtures.plain} onShare={jest.fn()} />);
     const shareButton = screen.getByRole("button", { name: "Share" });
-    const iconColor = screen.getByTestId("icon:share-outline").props.color;
-    expect(shareButton).toHaveStyle({ width: 44, height: 44, borderColor: iconColor });
+    expect(shareButton).toHaveStyle({ width: 44, height: 44, borderColor: THEME.colors.text.light });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.text.light);
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 20);
+  });
+
+  test("the ring doesn't follow the icon's colour: it has its own field (§6.2 rule 17)", async () => {
+    await renderTile(<ProductTitle01 {...fixtures.plain} onShare={jest.fn()} shareIconColor="colors.accent" />);
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.accent.light);
+    expect(screen.getByRole("button", { name: "Share" })).toHaveStyle({ borderColor: THEME.colors.text.light });
   });
 
   test("takes the PM's smaller button, icon and ring, and keeps a 44pt reach", async () => {

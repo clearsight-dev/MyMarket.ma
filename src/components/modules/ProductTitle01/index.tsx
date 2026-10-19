@@ -53,8 +53,12 @@ export interface ProductTitle01Props {
   badgeColor?: TColor;
   badgeTextColor?: TColor;
   lowStockColor?: TColor;
+  /** The share icon. Default: "colors.text". */
   shareIconColor?: TColor;
-  /** The share button's ring. Default: the share icon's colour. */
+  /**
+   * The share button's ring. Default: "colors.text", the icon's own default. Until 2026-10-19 it was
+   * `shareIconColor`'s: a ring never takes the icon's field (§6.2 rule 17), so a PM who sets one sets both.
+   */
   shareBorderColor?: TColor;
   /** The share button's size, 32–56. Default 44. */
   shareButtonSize?: TNumber;
@@ -167,7 +171,7 @@ export default function ProductTitle01({
   };
   const shareInk = getThemeValue(shareIconColor ?? "colors.text");
   const shareSize = clamp(shareButtonSize, 32, 56, 44);
-  const shareButtonStyle = { width: shareSize, height: shareSize, borderColor: shareBorderColor ? getThemeValue(shareBorderColor) : shareInk };
+  const shareButtonStyle = { width: shareSize, height: shareSize, borderColor: getThemeValue(shareBorderColor || "colors.text") };
   // The chosen variant follows the title as part of the heading, only once the title is there.
   const chosenVariant = showSelectedVariant === true && title && typeof selectedVariantLabel === "string" ? selectedVariantLabel.trim() : "";
   const photo = showImage && imageUrl ? imageUrl : null;

@@ -2209,7 +2209,7 @@
       },
       {
         "id": "home.tile2.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -3616,7 +3616,7 @@
       },
       {
         "id": "mostPopular.tile1.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -5023,7 +5023,7 @@
       },
       {
         "id": "sale.tile1.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -6430,7 +6430,7 @@
       },
       {
         "id": "activewear.tile1.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -7837,7 +7837,7 @@
       },
       {
         "id": "tops.tile1.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -9244,7 +9244,7 @@
       },
       {
         "id": "shoesAndMore.tile1.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -14811,7 +14811,7 @@
       },
       {
         "id": "search.tile3.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -29076,7 +29076,7 @@
       },
       {
         "id": "favorites.tile2.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -32930,7 +32930,7 @@
       },
       {
         "id": "collection.tile2.accentColor",
-        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "label": "Accent Color (spinners, Retry button, Add to Cart button outline and words)",
         "type": "color",
         "advanced": false
       },
@@ -43854,7 +43854,7 @@
       },
       {
         "id": "live.tile5.openButtonColor",
-        "label": "Button Background While Open (empty: the icon color at 22%)",
+        "label": "Button Background While Open (empty: the page color at 22%)",
         "type": "color",
         "advanced": false
       },
