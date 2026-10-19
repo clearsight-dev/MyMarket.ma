@@ -901,7 +901,7 @@ SignIn  signIn.tile1 PasswordSignIn01 · tile2 ShopifySignIn01   (one shows, by 
 Account  account.tile1 SettingsHeader01 · tile2 AccountProfile01
          tile7 MenuHeader01 "Account" · tile8 CustomerAccountDetails01 (Order History, Store Credit)
          tile9 MenuHeader01 "Settings" · tile10 AppSettings01 (Notifications, Accessibility)
-         tile11 MenuHeader01 "Links" · tile12–16 MenuLink01 (App Policy, Contact Us, Shipping, Returns, WIN A CAR!)
+         tile11 MenuHeader01 "Links" · tile12–16 MenuLink01 (App Policy, Contact Us, Shipping, Returns, Rewards: no words by default)
          tile17 LogoutButton01 (with its confirmation) · tile18 AppVersion01
 ```
 
@@ -912,6 +912,7 @@ tile3 was a single `AccountMenu01` holding every section; it was split into tile
   - `password` (App Store review): the Sign In page's `PasswordSignIn01`, email and password with Forgot password. "Create an account" is off by default: an app that creates accounts must also let them be deleted (App Store 5.1.1(v)), and production has no deletion flow.
 - While the stored session is read on app open the profile shows a spinner, so a returning shopper never sees "You are not signed in." first. Offline it stays signed in, with "Welcome" until the profile loads.
 - The Store Credit row (hideable, for a store without store credit) shows the Tile Credit balance (`useStoreCredit`, `source: "tile"` in app.json's `extra.storeCredit`, as old Amore; amore-v2, 2026-10-05), refreshed on focus. It shows for any signed-in shopper, whichever way they signed in. (An app on Shopify's own store credit, `source: "shopify"`, shows Shopify's balance, which only a Shopify sign-in has.)
+- **The rewards link (tile16) has no words by default** (2026-10-19), so it shows nothing until a store gives it its own words in the Live Layer and a page (`extra.brand.rewardsUrl`): it said old Amore's promotion, "WIN A CAR!", which every app made from this one would have inherited. (Amore's published dev Live Layer still has those words, with no page, so they show nothing; the bundled snapshot is a copy of it.)
 - Rows, links, Logout with its confirmation (drawn by `LogoutButton01`, which the screen gives `onConfirmLogout` and `loggingOut`), and the version follow production. Each link's text and URL are its tile's fields; the defaults come from `app.json` `extra.brand`. A link with no text or no usable URL (`https://`, `mailto:`, `tel:`) renders nothing rather than a dead row. A heading with no title renders nothing, so a PM who hides every row under one also clears its heading. The rows open placeholder routes until EditProfile, OrderHistory, StoreCredit, Notifications and Accessibility are built. A link on the store's own website opens in the in-app browser, any other in the phone's browser (2026-10-08: the app owns the store's domain; §9).
 - **The Notifications row's pill** shows Enabled or Disabled from push itself (`usePushNotifications`, "Notifications today"), and nothing until it's known (always nothing on web). Its words are `AppSettings01` fields.
 - `SettingsHeader01` centres its title on the bar itself, so it needs no empty box where the cart isn't shown (production's `HeaderSlot01` was a spacer View, §6.4).

@@ -52,7 +52,9 @@ const POLICY_LINK: MenuLink01Props = { label: "App Policy", url: BRAND.privacyPo
 const CONTACT_LINK: MenuLink01Props = { label: "Contact Us", url: BRAND.contactUrl, dividerColor: "colors.text" };
 const SHIPPING_LINK: MenuLink01Props = { label: "Shipping", url: BRAND.shippingPolicyUrl, dividerColor: "colors.text" };
 const RETURNS_LINK: MenuLink01Props = { label: "Returns", url: BRAND.refundPolicyUrl, dividerColor: "colors.text" };
-const REWARDS_LINK: MenuLink01Props = { label: "WIN A CAR!", url: BRAND.rewardsUrl, dividerColor: "colors.text" };
+// The rewards link has no words by default, so it shows nothing until a store gives it its own (Live Layer
+// `account.tile16.label`) and a page (`extra.brand.rewardsUrl`). It said old Amore's "WIN A CAR!" until 2026-10-19.
+const REWARDS_LINK: MenuLink01Props = { label: "", url: BRAND.rewardsUrl, dividerColor: "colors.text" };
 const LOGOUT_BUTTON: LogoutButton01Props = {};
 const VERSION: AppVersion01Props = {};
 
