@@ -384,8 +384,14 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
   4. **Tap the video:** the keyboard goes and the group comes down.
   5. **Signed out, bid:** on an auction show, tap to bid while signed out: the sign-in sheet's keyboard doesn't raise the group, and after closing it nothing is left raised.
   6. **"Commenting As:"** (signed out, first Send): the sheet sits above its keyboard and above the emoji panel; after Save or ✕ the group is at rest or above the comment box's keyboard, never stuck in between.
-  7. **After Live (Android):** open the Cart from Live's header and type an order note: it rises above the keyboard; leave Live altogether (back, the bubble), open the Cart, type a note: same. The tab bar still clears the navigation bar on every tab, in both navigation modes.
+  7. **After Live (Android):** open the Cart from Live's header and type an order note: it rises above the keyboard; leave Live altogether (back, the bubble), open the Cart, type a note: same (the Cart's own check is the next item). The tab bar still clears the navigation bar on every tab, in both navigation modes.
   8. **iPhone:** the same gap of 20 with the letters and the emoji keyboard; nothing else changed.
+- [ ] **Cart: the order note over Android's emoji panel** (ENG-575, built 2026-10-19, "Cart today", The order note's keyboard; over the air, no new build). With two lines or more in the cart, on a Pixel with Gboard (gesture navigation, then 3-button) and on an iPhone:
+  1. **Letters (Android):** tap the order note: the list, store credit and the summary bar end just above the keyboard (Checkout's button touching its top, not under it), and the note shows above the keyboard.
+  2. **Emoji panel (Android):** switch Gboard to emoji, then GIF and the clipboard: everything rises with the taller panel, the note still in sight; back to letters: it comes back down. Done saves the note.
+  3. **Closing (Android):** Done, a tap elsewhere, then the back gesture (and ◁ on 3-button) with the keyboard up: each time the summary bar returns to the screen's foot, with no gap under it (React Native's old hide event could leave about a status bar's height).
+  4. **From Live (Android):** open the Cart from Live's header (the Live screen stays under it) and repeat 1–3; then Apply Store Credit's amount field: the sheet sits above its keyboard, and once it closes the Cart's summary bar is back at the screen's foot.
+  5. **iPhone:** the note still lifts with the list (no room under the bars), as before.
 - [ ] **Clips:** swiping and snapping onto whole clips, HLS playback, a cut's start seek and loop point, real sound, the light status bar only on the Clips tab (B24), the tap area against the side buttons ("Clips today").
 - [ ] **VoiceOver and TalkBack:** every button inside the sheets reachable on its own; network errors read out on iOS (docs/audit/tile-test-findings.md §6).
 - [ ] **Waitlist join event** (`backInStockSubscription`) with a signed-in customer: needs your go-ahead for a test account in the client's store.

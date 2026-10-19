@@ -1016,8 +1016,9 @@ export default function CartLineList01({
       // rather than spending it on closing the keyboard.
       keyboardShouldPersistTaps="handled"
       // iOS doesn't lift a field inside a list above the keyboard on its own, and the note sits at the
-      // foot of the list. On Android the screen makes the room (the Cart's KeyboardAvoidingView): drawn
-      // edge to edge, its window no longer shrinks for the keyboard (2026-10-16).
+      // foot of the list. On Android the screen makes the room (the Cart's padding by the keyboard's
+      // height, `useKeyboardHeight`): drawn edge to edge, its window no longer shrinks for the keyboard
+      // (2026-10-16).
       automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
     />
   );
