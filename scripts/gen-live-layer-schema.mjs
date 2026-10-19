@@ -446,6 +446,16 @@ const APP_GROUPS = [
       alert("cart", "limitExceeded", "Cart Limit Reached", "textarea"),
       alert("cart", "noMoreStock", "No More Stock (adding past what is left)"),
       alert("cart", "updateFailed", "Cart Update Failed (the product page's −)"),
+      // sdk-shopify 0.19's toast when a hold runs out, on any screen (ENG-695, 2026-10-19). The switch is
+      // the app's (src/core/providers/useShopifyAlerts.ts); the words are the SDK's, as every alert's.
+      {
+        id: "settings.alerts.cart.showReservationExpired",
+        label: "Say When a Reservation Runs Out",
+        type: "boolean",
+        default: true,
+        help: "A toast the moment a reserved item's time runs out, on any screen. Off: no toast; the Cart still shows the line's \"Reservation expired\".",
+      },
+      alert("cart", "reservationExpired", "Reservation Ran Out"),
     ],
   },
   {

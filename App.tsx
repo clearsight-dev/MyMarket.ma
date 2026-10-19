@@ -71,7 +71,7 @@ initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
  *                       hooks for tiles/screens; the OneSignal automations leg
  *   TileNotificationProvider  registers for push (this is the permission ask); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
- *                       sign-in method from LL
+ *                       sign-in method from LL; the toast when a cart hold runs out, on any screen
  *   AppLiveSellingProvider live-selling gateway client (streams, replays, auction wins and their
  *                       checkout)
  *   AppLiveSessionProvider the app's one live session: joins the room of the show on air, if any, for
@@ -161,7 +161,7 @@ const GRID_COLUMNS_KEY = "prefs.productGridColumns";
  * the keychain (`auth.*`, production's keys).
  */
 function ShopifyWithAlerts({ children }: { children: ReactNode }) {
-  const { messages, cartPolicy, onEvent } = useShopifyAlerts();
+  const { messages, cartPolicy, onEvent, reservationExpiredAlert } = useShopifyAlerts();
   const auth = useShopifyAuth();
   const linkTags = useLinkTagOptions();
   // Every collection's page size (sdk-shopify's `useCollectionPage`); a value that isn't a number keeps the SDK's 12.
@@ -187,6 +187,9 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       // Cart Hold claims around every cart write (src/core/services/cartHold.ts).
       cartGuard={cartHoldGuard}
       cartExtensions={CART_EXTENSIONS}
+      // A toast the moment a reservation runs out, on any screen, and the cart read after it everywhere
+      // (sdk-shopify 0.19, ENG-695); the Settings panel's Cart Alerts switch turns the toast off.
+      reservationExpiredAlert={reservationExpiredAlert}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
       attribution={ATTRIBUTION}

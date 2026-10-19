@@ -481,6 +481,21 @@
         "type": "text",
         "maxLength": 200,
         "advanced": false
+      },
+      {
+        "id": "settings.alerts.cart.showReservationExpired",
+        "label": "Say When a Reservation Runs Out",
+        "type": "boolean",
+        "default": true,
+        "help": "A toast the moment a reserved item's time runs out, on any screen. Off: no toast; the Cart still shows the line's \"Reservation expired\".",
+        "advanced": false
+      },
+      {
+        "id": "settings.alerts.cart.reservationExpired",
+        "label": "Reservation Ran Out",
+        "type": "text",
+        "maxLength": 200,
+        "advanced": false
       }
     ]
   },
