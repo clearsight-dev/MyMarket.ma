@@ -164,6 +164,8 @@ export const fixtures = {
   error: { error: true },
   errorRelabelled: { error: true, errorLabel: "No news right now", retryLabel: "Try Again" },
   errorWordsCleared: { error: true, errorLabel: "", retryLabel: "" },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { retryTextColor: "#101010" },
   // A failed refresh keeps the rows already shown.
   errorWithRows: { notifications: sent, canOpen: opensWhenLinked, error: true },
   empty: { notifications: [] },

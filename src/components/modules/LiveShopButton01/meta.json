@@ -119,6 +119,11 @@
           "type": "color"
         },
         {
+          "prop": "emptyMessageColor",
+          "label": "Empty Message Color",
+          "type": "color"
+        },
+        {
           "prop": "badgeColor",
           "label": "Featured Badge & Border Color",
           "type": "color"

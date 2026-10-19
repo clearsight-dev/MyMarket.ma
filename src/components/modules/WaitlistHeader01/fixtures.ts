@@ -64,4 +64,11 @@ export const fixtures = {
     filterSheetCornerRadius: "round" as unknown as number,
   },
   colored: { ...waitlist, shownCount: 3, selectedFilters: [inputs.ready], countColor: "#C2185B", appliedFilterColor: "#123456", toolbarButtonColor: "#ABCDEF" },
+  // The words on the sheet in the PM's own colours (§6.2 rule 17).
+  sheetOwnTextColors: {
+    ...waitlist,
+    filterSheetTextColor: "#101010",
+    filterSheetHintColor: "#202020",
+    filterSheetAccentTextColor: "#303030",
+  },
 } satisfies Record<string, WaitlistHeader01Props>;

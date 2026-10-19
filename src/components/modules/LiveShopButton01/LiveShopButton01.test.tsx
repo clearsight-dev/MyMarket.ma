@@ -215,6 +215,21 @@ describe("LiveShopButton01", () => {
     expect(screen.getByText("The host hasn't added any products yet.")).toBeOnTheScreen();
   });
 
+  test("the empty sheet's message takes the PM's colour, products or lots; by default muted (§6.2 rule 17)", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.nothingYet} {...fixtures.ownTextColors} />);
+    let user = await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: "#101010" });
+    await renderTile(<LiveShopButton01 {...fixtures.auctionNoLots} {...fixtures.ownTextColors} />);
+    await user.press(shopButton());
+    expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: "#101010" });
+    await renderTile(<LiveShopButton01 {...fixtures.nothingYet} />);
+    user = await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: THEME.colors.muted.light });
+    await renderTile(<LiveShopButton01 {...fixtures.auctionNoLots} />);
+    await user.press(shopButton());
+    expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: THEME.colors.muted.light });
+  });
+
   test("hidden by the screen: no button", async () => {
     await renderTile(<LiveShopButton01 {...fixtures.hidden} />);
     expect(drawnByTile()).toHaveLength(0);

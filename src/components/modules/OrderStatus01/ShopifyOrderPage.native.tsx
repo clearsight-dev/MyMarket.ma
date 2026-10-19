@@ -25,7 +25,10 @@ export function ShopifyOrderPage({
   errorText,
   retryLabel,
   backgroundColor,
+  titleColor,
+  errorTextColor,
   accentColor,
+  retryTextColor,
   titleTypography,
 }: ShopifyOrderPageProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -57,7 +60,7 @@ export function ShopifyOrderPage({
             allowFontScaling={fontScaling}
             accessibilityRole="header"
             numberOfLines={1}
-            style={[{ color: getThemeValue("colors.text") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+            style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
           >
             {title}
           </Text>
@@ -78,7 +81,7 @@ export function ShopifyOrderPage({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+              style={[styles.centreText, { color: getThemeValue(errorTextColor) }, text("body", { size: 14 })]}
             >
               {errorText}
             </Text>
@@ -88,7 +91,7 @@ export function ShopifyOrderPage({
               onPress={retry}
               style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>
                 {retryLabel}
               </Text>
             </Pressable>

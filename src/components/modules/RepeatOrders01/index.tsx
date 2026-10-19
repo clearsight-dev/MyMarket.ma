@@ -95,6 +95,8 @@ export interface RepeatOrders01Props {
   productTitleTypography?: TTypography;
   /** Default: "colors.text". */
   priceColor?: TColor;
+  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  compareAtPriceColor?: TColor;
   priceTypography?: TTypography;
 }
 
@@ -189,7 +191,7 @@ interface CardStyle {
     lightBackground: string;
     title: string;
     price: string;
-    secondaryText: string;
+    compareAtPrice: string;
     button: string;
     buttonText: string;
   };
@@ -266,7 +268,7 @@ const Card = memo(function Card({ product, cardStyle, buyAgain, onOpenProduct }:
             <View style={[styles.priceRow, centred && styles.priceRowCentred]}>
               <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 15, weight: "700" }, cardStyle.priceTypography)]}>{price}</Text>
               {cardStyle.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
-                <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 13, weight: "400" }, cardStyle.priceTypography)]}>
+                <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.compareAtPrice }, text("body", { size: 13, weight: "400" }, cardStyle.priceTypography)]}>
                   {formatMoney(product.compareAtPriceRange.min)}
                 </Text>
               ) : null}
@@ -355,6 +357,7 @@ export default function RepeatOrders01({
   productTitleColor,
   productTitleTypography,
   priceColor,
+  compareAtPriceColor,
   priceTypography,
 }: RepeatOrders01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -399,7 +402,7 @@ export default function RepeatOrders01({
         lightBackground: getThemeValue(imageBackgroundColor),
         title: getThemeValue(productTitleColor ?? "colors.text"),
         price: getThemeValue(priceColor ?? "colors.text"),
-        secondaryText: getThemeValue("colors.muted"),
+        compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
         button: getThemeValue(buyAgainColor ?? "colors.primary"),
         // Outlined, the words are the outline's colour unless the PM sets their own.
         buttonText: getThemeValue(buyAgainTextColor ?? (buttonOutlined ? (buyAgainColor ?? "colors.primary") : "colors.onPrimary")),
@@ -431,6 +434,7 @@ export default function RepeatOrders01({
     imageBackgroundColor,
     productTitleColor,
     priceColor,
+    compareAtPriceColor,
     buyAgainColor,
     buyAgainTextColor,
     productTitleTypography,

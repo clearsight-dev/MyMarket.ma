@@ -887,3 +887,39 @@ describe("AccountProfile01, text size", () => {
     }
   });
 });
+
+describe("AccountProfile01, the words on the Edit Profile sheet have fields of their own (§6.2 rule 17)", () => {
+  test("the title, the heading and the typed names; the labels and the locked email; the placeholder; Update Profile's words and spinner; the save error", async () => {
+    const { onSaveProfile, finish } = saveThatWaits();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.editProfileOwnTextColors} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    expect(editProfile.getByRole("header", { name: "Edit Profile" })).toHaveStyle({ color: "#101010" });
+    expect(editProfile.getByRole("header", { name: "Information" })).toHaveStyle({ color: "#101010" });
+    expect(editProfile.getByLabelText("First Name")).toHaveStyle({ color: "#101010" });
+    expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", "#303030");
+    expect(editProfile.getByText("First Name")).toHaveStyle({ color: "#202020" });
+    expect(editProfile.getByLabelText("Email")).toHaveStyle({ color: "#202020" });
+    // The consent card has a fill of its own (the theme's surface): its words keep the theme's ink.
+    expect(editProfile.getByText(CONSENT)).toHaveStyle({ color: colors.text.light });
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: "#404040" });
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    expect(spinners()[0]).toHaveProp("color", "#404040");
+    await finish(false);
+    expect(editProfile.getByRole("alert")).toHaveStyle({ color: "#505050" });
+  });
+
+  test("unset, they keep today's: ink, the control grey for the placeholder, and onPrimary for the spinner", async () => {
+    const { onSaveProfile } = saveThatWaits();
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);
+    const editProfile = await openSheet(user);
+    expect(editProfile.getByRole("header", { name: "Edit Profile" })).toHaveStyle({ color: colors.text.light });
+    expect(editProfile.getByRole("header", { name: "Information" })).toHaveStyle({ color: colors.text.light });
+    expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", colors.control.light);
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
+  });
+});

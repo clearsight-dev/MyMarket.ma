@@ -177,6 +177,8 @@ export const fixtures = {
     sheetHeightPercent: 70,
     spacing: { marginLeft: 20, marginBottom: 4 } as TSpacing,
   },
+  // The words on the sheet in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { emptyMessageColor: "#101010" },
   // What a bad publish could send: words where numbers go, icons the app can't draw, a broken spacing.
   badLiveLayerValues: {
     products: onTheShow,

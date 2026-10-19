@@ -189,6 +189,8 @@ export const fixtures = {
   colorsHidden: { products: [products.fiveColors], showColors: false },
   colorsTwoCircles: { products: [products.fiveColors], maxColorCircles: 2, moreColorsLabel: "and {count} more", colorsAccessibilityLabel: "In {count}: {names}" },
   quickAddAsButton: { products: quickAddCards, showQuickAdd: true, quickAddStyle: "button" },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { retryTextColor: "#101010", compareAtPriceColor: "#202020", soldOutButtonTextColor: "#303030" },
   photosBadFit: { products: [products.santa], imageFit: "stretch" as unknown as "cover" },
   // Every card's photo to the image cache (a list kept on the device: Favorites).
   prefetching: { products: [products.santa, products.sizedPhoto, products.noPhoto, products.threePhotos], prefetchPhotos: true },

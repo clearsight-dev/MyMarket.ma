@@ -49,6 +49,8 @@ export const fixtures = {
     turningOffLabel: "",
   },
   pmColors: { ...general, value: true, switchOnColor: "#123456", switchOffColor: "colors.border", labelColor: "colors.primary" },
+  // Turning off asks, with the words on the dialog in the PM's own colours (§6.2 rule 17).
+  ownTextColors: { ...general, value: true, confirmTurnOff: true, confirmMessageColor: "#101010", confirmButtonTextColor: "#202020" },
   // What a bad publish could send: words and negatives in the spacing, and words and out-of-range
   // numbers in the dialog's corner radii.
   badLiveLayerValues: {

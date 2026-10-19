@@ -181,6 +181,11 @@
           "type": "color"
         },
         {
+          "prop": "detailsColor",
+          "label": "Size & Date Color",
+          "type": "color"
+        },
+        {
           "prop": "priceTypography",
           "label": "Price Font & Size",
           "type": "typography"
@@ -402,6 +407,11 @@
           "type": "color"
         },
         {
+          "prop": "sheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
           "prop": "sheetBackdropColor",
           "label": "Backdrop Color",
           "type": "color"
@@ -409,6 +419,11 @@
         {
           "prop": "sheetAccentColor",
           "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetButtonTextColor",
+          "label": "Proceed to Checkout Text Color",
           "type": "color"
         },
         {

@@ -1759,6 +1759,12 @@
         "advanced": false
       },
       {
+        "id": "home.tile1.liveTextColor",
+        "label": "Live Badge Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "home.tile1.replayPillColor",
         "label": "Replay Badge Color",
         "type": "color",
@@ -2190,6 +2196,12 @@
         "advanced": false
       },
       {
+        "id": "home.tile2.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "home.tile2.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -2197,7 +2209,13 @@
       },
       {
         "id": "home.tile2.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -2497,6 +2515,12 @@
       {
         "id": "home.tile2.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -3171,8 +3195,26 @@
         "advanced": false
       },
       {
+        "id": "home.tile4.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "home.tile4.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile4.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -3561,6 +3603,12 @@
         "advanced": false
       },
       {
+        "id": "mostPopular.tile1.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "mostPopular.tile1.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -3568,7 +3616,13 @@
       },
       {
         "id": "mostPopular.tile1.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -3868,6 +3922,12 @@
       {
         "id": "mostPopular.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -4542,8 +4602,26 @@
         "advanced": false
       },
       {
+        "id": "mostPopular.tile2.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "mostPopular.tile2.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile2.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -4932,6 +5010,12 @@
         "advanced": false
       },
       {
+        "id": "sale.tile1.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "sale.tile1.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -4939,7 +5023,13 @@
       },
       {
         "id": "sale.tile1.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -5239,6 +5329,12 @@
       {
         "id": "sale.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -5913,8 +6009,26 @@
         "advanced": false
       },
       {
+        "id": "sale.tile2.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "sale.tile2.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile2.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -6303,6 +6417,12 @@
         "advanced": false
       },
       {
+        "id": "activewear.tile1.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "activewear.tile1.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -6310,7 +6430,13 @@
       },
       {
         "id": "activewear.tile1.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -6610,6 +6736,12 @@
       {
         "id": "activewear.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -7284,8 +7416,26 @@
         "advanced": false
       },
       {
+        "id": "activewear.tile2.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "activewear.tile2.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile2.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -7674,6 +7824,12 @@
         "advanced": false
       },
       {
+        "id": "tops.tile1.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "tops.tile1.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -7681,7 +7837,13 @@
       },
       {
         "id": "tops.tile1.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -7981,6 +8143,12 @@
       {
         "id": "tops.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -8655,8 +8823,26 @@
         "advanced": false
       },
       {
+        "id": "tops.tile2.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "tops.tile2.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile2.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -9045,6 +9231,12 @@
         "advanced": false
       },
       {
+        "id": "shoesAndMore.tile1.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "shoesAndMore.tile1.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -9052,7 +9244,13 @@
       },
       {
         "id": "shoesAndMore.tile1.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -9352,6 +9550,12 @@
       {
         "id": "shoesAndMore.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -10026,8 +10230,26 @@
         "advanced": false
       },
       {
+        "id": "shoesAndMore.tile2.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "shoesAndMore.tile2.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile2.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -12575,6 +12797,12 @@
         "advanced": false
       },
       {
+        "id": "product.tile9.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile9.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -13086,7 +13314,7 @@
       },
       {
         "id": "product.tile12.compareAtPriceColor",
-        "label": "Old Price Color (struck through)",
+        "label": "Compare-at Price Color (struck through)",
         "type": "color",
         "advanced": false
       },
@@ -13905,6 +14133,12 @@
         "advanced": false
       },
       {
+        "id": "search.tile1.placeholderColor",
+        "label": "Placeholder & Clear Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "search.tile1.inputTypography",
         "label": "Text Font & Size",
         "type": "typography",
@@ -14564,6 +14798,12 @@
         "advanced": false
       },
       {
+        "id": "search.tile3.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "search.tile3.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -14571,7 +14811,13 @@
       },
       {
         "id": "search.tile3.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -14871,6 +15117,12 @@
       {
         "id": "search.tile3.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -15569,8 +15821,26 @@
         "advanced": false
       },
       {
+        "id": "search.tile4.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "search.tile4.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile4.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -16488,6 +16758,12 @@
       {
         "id": "search.tile8.priceColor",
         "label": "Price Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile8.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
         "type": "color",
         "advanced": false
       },
@@ -17482,8 +17758,32 @@
         "advanced": false
       },
       {
+        "id": "account.tile2.editProfileSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.editProfileSheetLabelColor",
+        "label": "Field Label Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.editProfileSheetPlaceholderColor",
+        "label": "Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "account.tile2.editProfileSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile2.editProfileSheetButtonTextColor",
+        "label": "Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -19130,6 +19430,18 @@
         "advanced": false
       },
       {
+        "id": "account.tile17.confirmTitleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile17.confirmMessageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "account.tile17.confirmBackdropColor",
         "label": "Backdrop Color",
         "type": "color",
@@ -19138,6 +19450,12 @@
       {
         "id": "account.tile17.confirmAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile17.confirmButtonTextColor",
+        "label": "Confirm Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -19750,6 +20068,12 @@
         "advanced": false
       },
       {
+        "id": "notifications.tile3.confirmMessageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "notifications.tile3.confirmBackdropColor",
         "label": "Backdrop Color",
         "type": "color",
@@ -19758,6 +20082,12 @@
       {
         "id": "notifications.tile3.confirmAccentColor",
         "label": "Confirm Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "notifications.tile3.confirmButtonTextColor",
+        "label": "Confirm Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -21270,6 +21600,12 @@
         "advanced": false
       },
       {
+        "id": "cartItems.tile3.placeholderColor",
+        "label": "Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile3.accentColor",
         "label": "Button Color",
         "type": "color",
@@ -21546,6 +21882,18 @@
       {
         "id": "cartItems.tile4.sheetBackgroundColor",
         "label": "Sheet Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile4.sheetTextColor",
+        "label": "Sheet Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile4.sheetPlaceholderColor",
+        "label": "Placeholder Color",
         "type": "color",
         "advanced": false
       },
@@ -21988,8 +22336,26 @@
         "advanced": false
       },
       {
+        "id": "cartItems.tile5.expiredTitleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.expiredMessageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "cartItems.tile5.expiredAccentColor",
         "label": "Icon & Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "cartItems.tile5.expiredButtonTextColor",
+        "label": "Button Text Color",
         "type": "color",
         "advanced": false
       }
@@ -22834,6 +23200,12 @@
         "label": "Spinner & Retry Button Color",
         "type": "color",
         "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile3.retryTextColor",
+        "label": "Retry Button Text Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -23203,8 +23575,26 @@
         "advanced": false
       },
       {
+        "id": "itemsYouWon.tile4.expiredTitleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.expiredMessageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "itemsYouWon.tile4.expiredAccentColor",
         "label": "Icon & Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "itemsYouWon.tile4.expiredButtonTextColor",
+        "label": "Button Text Color",
         "type": "color",
         "advanced": false
       }
@@ -24940,6 +25330,12 @@
         "label": "Spinner & Retry Button Color",
         "type": "color",
         "advanced": false
+      },
+      {
+        "id": "orderHistory.tile4.retryTextColor",
+        "label": "Retry Button Text Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -25663,6 +26059,12 @@
         "advanced": false
       },
       {
+        "id": "order.tile3.pageTitleColor",
+        "label": "Page Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "order.tile3.pageTitleTypography",
         "label": "Page Heading Font & Size",
         "type": "typography",
@@ -25725,6 +26127,18 @@
       {
         "id": "order.tile3.accentColor",
         "label": "Spinner & Retry Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile3.retryTextColor",
+        "label": "Retry Button Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "order.tile3.errorTextColor",
+        "label": "Error Message Color",
         "type": "color",
         "advanced": false
       }
@@ -26722,6 +27136,12 @@
         "advanced": false
       },
       {
+        "id": "storeCredit.tile3.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "storeCredit.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
@@ -27151,6 +27571,12 @@
       {
         "id": "storeCredit.tile5.accentColor",
         "label": "Spinner & Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "storeCredit.tile5.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       }
@@ -28051,6 +28477,12 @@
         "label": "Spinner & Retry Button Color",
         "type": "color",
         "advanced": false
+      },
+      {
+        "id": "notificationHistory.tile3.retryTextColor",
+        "label": "Retry Button Text Color",
+        "type": "color",
+        "advanced": false
       }
     ]
   },
@@ -28631,6 +29063,12 @@
         "advanced": false
       },
       {
+        "id": "favorites.tile2.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "favorites.tile2.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -28638,7 +29076,13 @@
       },
       {
         "id": "favorites.tile2.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -28938,6 +29382,12 @@
       {
         "id": "favorites.tile2.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -30010,6 +30460,12 @@
         "advanced": false
       },
       {
+        "id": "waitlist.tile2.detailsColor",
+        "label": "Size & Date Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "waitlist.tile2.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -30314,6 +30770,12 @@
         "advanced": false
       },
       {
+        "id": "waitlist.tile2.sheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "waitlist.tile2.sheetBackdropColor",
         "label": "Backdrop Color",
         "type": "color",
@@ -30322,6 +30784,12 @@
       {
         "id": "waitlist.tile2.sheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.sheetButtonTextColor",
+        "label": "Proceed to Checkout Text Color",
         "type": "color",
         "advanced": false
       },
@@ -30947,8 +31415,26 @@
         "advanced": false
       },
       {
+        "id": "waitlist.tile6.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "waitlist.tile6.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile6.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -32431,6 +32917,12 @@
         "advanced": false
       },
       {
+        "id": "collection.tile2.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "collection.tile2.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -32438,7 +32930,13 @@
       },
       {
         "id": "collection.tile2.accentColor",
-        "label": "Accent Color (hearts, spinners)",
+        "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.retryTextColor",
+        "label": "Retry Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -32738,6 +33236,12 @@
       {
         "id": "collection.tile2.quickAddBarTextColor",
         "label": "Bar Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -33394,8 +33898,26 @@
         "advanced": false
       },
       {
+        "id": "collection.tile3.filterSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.filterSheetHintColor",
+        "label": "Counts & Hints Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "collection.tile3.filterSheetAccentColor",
         "label": "Accent Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile3.filterSheetAccentTextColor",
+        "label": "Text on Accent Color",
         "type": "color",
         "advanced": false
       },
@@ -36146,6 +36668,12 @@
         "id": "replay.tile6.cartIcon",
         "label": "Add to Cart Icon",
         "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "replay.tile6.soldOutButtonTextColor",
+        "label": "Sold Out Button Text Color",
+        "type": "color",
         "advanced": false
       }
     ]
@@ -43150,6 +43678,18 @@
         "advanced": false
       },
       {
+        "id": "live.tile4.sheetTextColor",
+        "label": "Sheet Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile4.sheetPlaceholderColor",
+        "label": "Sheet Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "live.tile4.saveButtonColor",
         "label": "Save Button Background",
         "type": "color",
@@ -44127,6 +44667,12 @@
         "advanced": false
       },
       {
+        "id": "live.tile11.emptyMessageColor",
+        "label": "Empty Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "live.tile11.badgeColor",
         "label": "Featured Badge & Border Color",
         "type": "color",
@@ -44738,6 +45284,18 @@
         "advanced": false
       },
       {
+        "id": "live.tile17.placeholderColor",
+        "label": "Name Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile17.errorColor",
+        "label": "Error Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "live.tile17.accentColor",
         "label": "Accent (Gifts, Enter Button, Entered Message)",
         "type": "color",
@@ -45202,7 +45760,7 @@
       },
       {
         "id": "live.tile23.outlineColor",
-        "label": "Custom Button & Track Border (empty: the background)",
+        "label": "Custom Button & Track Border (empty: none)",
         "type": "color",
         "advanced": false
       },
@@ -45227,6 +45785,12 @@
       {
         "id": "live.tile23.biddingWarColor",
         "label": "Clock Background in a Bidding War",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "live.tile23.clockTextColor",
+        "label": "Clock Text Color",
         "type": "color",
         "advanced": false
       },
@@ -46520,7 +47084,7 @@
       },
       {
         "id": "variantSelector.tile4.compareAtPriceColor",
-        "label": "Old Price Color (struck through)",
+        "label": "Compare-at Price Color (struck through)",
         "type": "color",
         "advanced": false
       },
@@ -47984,6 +48548,12 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile9.compareAtPriceColor",
+        "label": "Compare-at Price Color (struck through)",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile9.priceTypography",
         "label": "Price Font & Size",
         "type": "typography",
@@ -48451,6 +49021,24 @@
         "advanced": false
       },
       {
+        "id": "signIn.tile1.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile1.hintColor",
+        "label": "Hint & Placeholder Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile1.errorColor",
+        "label": "Error Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "signIn.tile1.backdropColor",
         "label": "Backdrop Color",
         "type": "color",
@@ -48459,6 +49047,12 @@
       {
         "id": "signIn.tile1.accentColor",
         "label": "Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile1.buttonTextColor",
+        "label": "Button Text Color",
         "type": "color",
         "advanced": false
       },
@@ -48598,6 +49192,30 @@
       {
         "id": "signIn.tile2.backgroundColor",
         "label": "Background Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile2.titleColor",
+        "label": "Heading Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile2.errorColor",
+        "label": "Store Unreachable Message Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile2.spinnerColor",
+        "label": "Spinner Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "signIn.tile2.previewMessageColor",
+        "label": "Preview Message Color",
         "type": "color",
         "advanced": false
       },

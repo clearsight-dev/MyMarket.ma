@@ -95,6 +95,8 @@ export interface AuctionWinsList01Props {
   imageRadius?: TNumber;
   /** The loading and pull-to-refresh spinners, and the Retry button. */
   accentColor?: TColor;
+  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   /** Padding and margin of each row. Default: 16 inside, all round; the divider runs along the row's foot. */
   spacing?: TSpacing;
 }
@@ -385,6 +387,7 @@ export default function AuctionWinsList01({
   imageSize,
   imageRadius,
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   spacing,
 }: AuctionWinsList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -509,7 +512,7 @@ export default function AuctionWinsList01({
               onPress={onRetry}
               style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>
                 {words.retryLabel}
               </Text>
             </Pressable>

@@ -124,6 +124,8 @@ export interface WaitlistGrid01Props {
   cardColor?: TColor;
   titleColor?: TColor;
   priceColor?: TColor;
+  /** The size and colour beside or under the price, and the date the size was added. Default: "colors.muted". */
+  detailsColor?: TColor;
   /** The pre-order and Add to Cart button. */
   buttonColor?: TColor;
   buttonTextColor?: TColor;
@@ -182,8 +184,12 @@ export interface WaitlistGrid01Props {
   continueLabel?: TText;
   closeLabel?: TText;
   sheetBackgroundColor?: TColor;
+  /** The "Success!" sheet's heading, and the added line's title and price. Default: "colors.text". */
+  sheetTextColor?: TColor;
   sheetBackdropColor?: TColor;
   sheetAccentColor?: TColor;
+  /** Proceed to Checkout's words and spinner, on the accent's fill. Default: "colors.onPrimary". */
+  sheetButtonTextColor?: TColor;
   sheetHeadingTypography?: TTypography;
   /** Sheet corner radius, 0–24. */
   sheetRadius?: TNumber;
@@ -349,7 +355,7 @@ interface CardOptions {
 }
 
 type CardColors = Record<
-  | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "button" | "buttonText" | "inCartButton" | "inCartButtonText"
+  | "card" | "border" | "lightBackground" | "title" | "price" | "details" | "button" | "buttonText" | "inCartButton" | "inCartButtonText"
   | "readyFlag" | "readyFlagText" | "plainFlag" | "plainFlagText" | "auctionFlag" | "auctionFlagText" | "star" | "remove" | "overlay" | "textOnOverlay"
   // Inside the star's outline; empty for none.
   | "favoriteFill",
@@ -431,7 +437,7 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
   ) : null;
   const addedOn =
     cardOptions.showAddedOn && card.addedOn ? (
-      <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12 })]}>
+      <Text allowFontScaling={fontScaling} style={[{ color: colors.details }, text("body", { size: 12 })]}>
         {cardOptions.labels.addedOnLabel.split("{date}").join(card.addedOn)}
       </Text>
     ) : null;
@@ -503,7 +509,7 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
             {card.price}
           </Text>
           {showVariant ? (
-            <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: colors.details }, text("body", { size: 12.5 })]}>
               {card.variantTitle}
             </Text>
           ) : null}
@@ -516,7 +522,7 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
             <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.price, { color: colors.price }, text("body", { size: 14, weight: "600" }, cardOptions.priceTypography)]}>
               {card.price}
               {showVariant ? (
-                <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 12.5 })]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.details }, text("body", { size: 12.5 })]}>
                   {` · ${card.variantTitle}`}
                 </Text>
               ) : null}
@@ -615,6 +621,7 @@ export default function WaitlistGrid01({
   cardColor = "colors.background",
   titleColor = "colors.text",
   priceColor = "colors.text",
+  detailsColor = "colors.muted",
   buttonColor = "colors.primary",
   buttonTextColor = "colors.onPrimary",
   inCartButtonColor = "colors.surface",
@@ -647,8 +654,10 @@ export default function WaitlistGrid01({
   continueLabel = DEFAULTS.continueLabel,
   closeLabel = DEFAULTS.closeLabel,
   sheetBackgroundColor,
+  sheetTextColor,
   sheetBackdropColor,
   sheetAccentColor,
+  sheetButtonTextColor,
   sheetHeadingTypography,
   sheetRadius,
   thumbRadius,
@@ -661,7 +670,7 @@ export default function WaitlistGrid01({
       lightBackground: getThemeValue("colors.surface"),
       title: getThemeValue(titleColor),
       price: getThemeValue(priceColor),
-      secondaryText: getThemeValue("colors.muted"),
+      details: getThemeValue(detailsColor),
       button: getThemeValue(buttonColor),
       buttonText: getThemeValue(buttonTextColor),
       inCartButton: getThemeValue(inCartButtonColor),
@@ -680,7 +689,7 @@ export default function WaitlistGrid01({
       // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
       favoriteFill: typeof favoriteFillColor === "string" && favoriteFillColor.trim() !== "" ? getThemeValue(favoriteFillColor) : "",
     }),
-    [getThemeValue, cardColor, titleColor, priceColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
+    [getThemeValue, cardColor, titleColor, priceColor, detailsColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
       readyFlagColor, readyFlagTextColor, plainFlagColor, plainFlagTextColor, starColor, removeColor, favoriteFillColor],
   );
   const columnCount = columns === "1" ? 1 : 2;
@@ -833,8 +842,10 @@ export default function WaitlistGrid01({
       continueLabel={continueLabel}
       closeLabel={closeLabel}
       backgroundColor={sheetBackgroundColor}
+      textColor={sheetTextColor}
       backdropColor={sheetBackdropColor}
       accentColor={sheetAccentColor}
+      buttonTextColor={sheetButtonTextColor}
       headingTypography={sheetHeadingTypography}
       borderRadius={sheetRadius}
       thumbRadius={thumbRadius}

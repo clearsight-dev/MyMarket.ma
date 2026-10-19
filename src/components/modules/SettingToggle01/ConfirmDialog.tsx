@@ -18,9 +18,12 @@ export interface ConfirmDialogProps {
   /** For screen readers: the spinner on Confirm. */
   busyLabel: string;
   backgroundColor?: TColor;
+  messageColor?: TColor;
   backdropColor?: TColor;
   /** Confirm's fill. */
   accentColor?: TColor;
+  /** Confirm's words and spinner. */
+  confirmTextColor?: TColor;
   messageTypography?: TTypography;
   /** Panel corner radius, 0–24. */
   borderRadius?: TNumber;
@@ -49,8 +52,10 @@ export function ConfirmDialog({
   cancelLabel,
   busyLabel,
   backgroundColor,
+  messageColor,
   backdropColor,
   accentColor,
+  confirmTextColor,
   messageTypography,
   borderRadius,
   buttonRadius,
@@ -58,7 +63,7 @@ export function ConfirmDialog({
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = {
     accent: getThemeValue(accentColor ?? "colors.primary"),
-    onAccent: getThemeValue("colors.onPrimary"),
+    onAccent: getThemeValue(confirmTextColor ?? "colors.onPrimary"),
     cancelBackground: getThemeValue("colors.surface"),
     cancelText: getThemeValue("colors.muted"),
   };
@@ -84,7 +89,7 @@ export function ConfirmDialog({
           style={[styles.panel, { backgroundColor: getThemeValue(backgroundColor ?? "colors.elevated"), borderRadius: clamp(borderRadius, 0, 24, 16) }]}
         >
           {message ? (
-            <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue("colors.text") }, text("body", { size: 15.75, lineHeight: 26 }, messageTypography)]}>
+            <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor ?? "colors.text") }, text("body", { size: 15.75, lineHeight: 26 }, messageTypography)]}>
               {message}
             </Text>
           ) : null}

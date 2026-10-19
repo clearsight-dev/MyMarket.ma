@@ -132,6 +132,8 @@ export interface RecentlyViewed01Props {
   productTitleTypography?: TTypography;
   /** Default: "colors.text". */
   priceColor?: TColor;
+  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  compareAtPriceColor?: TColor;
   priceTypography?: TTypography;
 }
 
@@ -242,7 +244,7 @@ interface CardStyle {
     lightBackground: string;
     title: string;
     price: string;
-    secondaryText: string;
+    compareAtPrice: string;
     quickAdd: string;
     quickAddText: string;
     soldOutButton: string;
@@ -352,7 +354,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
             <View style={[styles.priceRow, centred && styles.priceRowCentred]}>
               <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 12, weight: "400" }, cardStyle.priceTypography)]}>{price}</Text>
               {cardStyle.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
-                <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.secondaryText }, text("body", { size: 12, weight: "400" }, cardStyle.priceTypography)]}>
+                <Text allowFontScaling={fontScaling} style={[styles.strike, { color: colors.compareAtPrice }, text("body", { size: 12, weight: "400" }, cardStyle.priceTypography)]}>
                   {formatMoney(product.compareAtPriceRange.min)}
                 </Text>
               ) : null}
@@ -493,6 +495,7 @@ export default function RecentlyViewed01({
   productTitleColor,
   productTitleTypography,
   priceColor,
+  compareAtPriceColor,
   priceTypography,
 }: RecentlyViewed01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -536,7 +539,7 @@ export default function RecentlyViewed01({
         lightBackground: getThemeValue(imageBackgroundColor),
         title: getThemeValue(productTitleColor ?? "colors.text"),
         price: getThemeValue(priceColor ?? "colors.text"),
-        secondaryText: getThemeValue("colors.muted"),
+        compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
         quickAdd: getThemeValue(quickAddColor ?? "colors.primary"),
         quickAddText: getThemeValue(quickAddTextColor ?? (buttonKind === "outlined" ? "colors.primary" : "colors.onPrimary")),
         soldOutButton: getThemeValue(soldOutButtonColor ?? "colors.control"),
@@ -569,6 +572,7 @@ export default function RecentlyViewed01({
     imageBackgroundColor,
     productTitleColor,
     priceColor,
+    compareAtPriceColor,
     quickAddColor,
     quickAddTextColor,
     soldOutButtonColor,

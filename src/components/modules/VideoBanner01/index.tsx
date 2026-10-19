@@ -102,7 +102,10 @@ export interface VideoBanner01Props {
   buttonColor?: TColor;
   /** Default: "colors.onPrimary". */
   buttonTextColor?: TColor;
-  /** The button's 1-point outline. Default: the button's colour. */
+  /**
+   * The button's 1-point outline. Default: "transparent", none (until 2026-10-19 `buttonColor`, the
+   * fill's field: a ring never takes a fill's, §6.2 rule 17).
+   */
   buttonBorderColor?: TColor;
   /** 0–24 (default 0, square). */
   buttonCornerRadius?: TNumber;
@@ -490,7 +493,8 @@ export default function VideoBanner01({
             !centred && styles.buttonAtLeft,
             {
               backgroundColor: fill,
-              borderColor: getThemeValue(colorOr(buttonBorderColor, colorOr(buttonColor, "colors.primary"))),
+              // None unless the PM outlines it: the fill shows under it, as it did when the border took the fill's colour.
+              borderColor: getThemeValue(colorOr(buttonBorderColor, "transparent")),
               borderRadius: numberInRange(buttonCornerRadius, 0, 24, 0),
             },
             pressed && styles.pressed,

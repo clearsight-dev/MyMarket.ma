@@ -52,6 +52,8 @@ export const fixtures = {
   loadingRelabelled: { loading: true, loadingLabel: "Fetching your order" },
   error: { order: order("confirmed"), error: true },
   errorRelabelled: { error: true, errorText: "This order didn't load", retryLabel: "Try Again" },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { retryTextColor: "#101010", errorTextColor: "#202020", pageTitleColor: "#303030" },
   // The PM's own words for every status, caption, the link and its page.
   relabelled: {
     order: cancelledOrder,

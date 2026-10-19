@@ -117,9 +117,11 @@ export const fixtures = {
     clockColor: "colors.primary",
     spacing: { paddingLeft: 4, marginBottom: 6 } as TSpacing,
   },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { clockTextColor: "#101010" },
   // A see-through Custom button and track, outlined.
   outlined: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "transparent", outlineColor: "colors.accent" },
-  // The outline cleared: the border is the background again.
+  // The outline cleared: none.
   outlineCleared: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "#00000099", outlineColor: "" },
   // What a bad publish could send: words where words go are numbers, colours aren't colours, spacing is broken.
   badLiveLayerValues: {

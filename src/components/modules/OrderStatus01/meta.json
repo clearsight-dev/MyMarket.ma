@@ -237,6 +237,11 @@
           "type": "color"
         },
         {
+          "prop": "pageTitleColor",
+          "label": "Page Heading Color",
+          "type": "color"
+        },
+        {
           "prop": "pageTitleTypography",
           "label": "Page Heading Font & Size",
           "type": "typography"
@@ -274,6 +279,16 @@
         {
           "prop": "accentColor",
           "label": "Spinner & Retry Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorTextColor",
+          "label": "Error Message Color",
           "type": "color"
         }
       ]

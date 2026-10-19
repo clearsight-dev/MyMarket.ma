@@ -223,13 +223,23 @@
           "type": "color"
         },
         {
+          "prop": "compareAtPriceColor",
+          "label": "Compare-at Price Color (struck through)",
+          "type": "color"
+        },
+        {
           "prop": "priceTypography",
           "label": "Price Font & Size",
           "type": "typography"
         },
         {
           "prop": "accentColor",
-          "label": "Accent Color (hearts, spinners)",
+          "label": "Accent Color (stars, spinners, Retry button, Add to Cart outline)",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Button Text Color",
           "type": "color"
         },
         {
@@ -426,6 +436,11 @@
         {
           "prop": "quickAddBarTextColor",
           "label": "Bar Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "soldOutButtonTextColor",
+          "label": "Sold Out Button Text Color",
           "type": "color"
         },
         {

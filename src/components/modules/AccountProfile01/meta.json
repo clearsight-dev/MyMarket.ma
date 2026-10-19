@@ -305,8 +305,28 @@
           "type": "color"
         },
         {
+          "prop": "editProfileSheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetLabelColor",
+          "label": "Field Label Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetPlaceholderColor",
+          "label": "Placeholder Color",
+          "type": "color"
+        },
+        {
           "prop": "editProfileSheetAccentColor",
           "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "editProfileSheetButtonTextColor",
+          "label": "Button Text Color",
           "type": "color"
         },
         {

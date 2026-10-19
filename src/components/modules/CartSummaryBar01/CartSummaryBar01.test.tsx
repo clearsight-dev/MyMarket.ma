@@ -219,6 +219,17 @@ describe("CartSummaryBar01", () => {
     expect(title.parent).toHaveStyle({ backgroundColor: colors.elevated.light, borderRadius: 16 });
   });
 
+  test("the dialog's title, message and Got it's words take the PM's colours; unset, ink, muted and the words that read on the button's fill (§6.2 rule 17)", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.ownTextColors} />);
+    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: "#101010" });
+    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#202020" });
+    expect(dialog().getByText("Got it")).toHaveStyle({ color: "#303030" });
+    await renderTile(<CartSummaryBar01 {...fixtures.expired} />);
+    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: colors.text.light });
+    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: colors.muted.light });
+    expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
   test("Got it, a tap on the backdrop and Android's back each ask the screen to close it; a tap on the panel doesn't", async () => {
     const onCloseExpired = jest.fn();
     const user = userEvent.setup();

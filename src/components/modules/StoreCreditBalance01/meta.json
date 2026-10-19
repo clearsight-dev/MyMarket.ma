@@ -56,6 +56,11 @@
           "type": "typography"
         },
         {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing"

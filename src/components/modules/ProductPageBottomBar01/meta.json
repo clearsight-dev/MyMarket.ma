@@ -126,7 +126,7 @@
         },
         {
           "prop": "compareAtPriceColor",
-          "label": "Old Price Color (struck through)",
+          "label": "Compare-at Price Color (struck through)",
           "type": "color"
         },
         {

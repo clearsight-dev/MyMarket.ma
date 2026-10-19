@@ -85,8 +85,14 @@ export interface WaitlistHeader01Props {
   priceMinAccessibilityLabel?: TText;
   priceMaxAccessibilityLabel?: TText;
   filterSheetBackgroundColor?: TColor;
+  /** The sheet's words and icons: the title, ✕, filters, options, chevrons, tick boxes, price fields. Default: "colors.text". */
+  filterSheetTextColor?: TColor;
+  /** The sheet's counts, price labels and hints, and its note when there are no filters. Default: "colors.muted". */
+  filterSheetHintColor?: TColor;
   /** The sheet's ticks and buttons. Default: "colors.text". */
   filterSheetAccentColor?: TColor;
+  /** What is drawn on the accent's fill: Apply's words, a picked tick box's ✓. Default: "colors.onPrimary". */
+  filterSheetAccentTextColor?: TColor;
   filterSheetTitleTypography?: TTypography;
   /** The sheet's top corner radius, 0–24. */
   filterSheetCornerRadius?: TNumber;
@@ -195,7 +201,10 @@ export default function WaitlistHeader01({
   priceMinAccessibilityLabel = DEFAULTS.priceMinAccessibilityLabel,
   priceMaxAccessibilityLabel = DEFAULTS.priceMaxAccessibilityLabel,
   filterSheetBackgroundColor = "colors.elevated",
+  filterSheetTextColor = "colors.text",
+  filterSheetHintColor = "colors.muted",
   filterSheetAccentColor = "colors.text",
+  filterSheetAccentTextColor = "colors.onPrimary",
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
 }: WaitlistHeader01Props) {
@@ -271,7 +280,10 @@ export default function WaitlistHeader01({
       showPriceFilter={showPriceFilter !== false}
       showCounts={showFilterCounts !== false}
       backgroundColor={filterSheetBackgroundColor}
+      textColor={filterSheetTextColor}
+      hintColor={filterSheetHintColor}
       accentColor={filterSheetAccentColor}
+      accentTextColor={filterSheetAccentTextColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       onApply={(selected) => {

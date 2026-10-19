@@ -42,9 +42,19 @@ export interface EditProfileSheetProps {
   closeLabel: string;
   savingLabel: string;
   backgroundColor: TColor;
+  /** The title, the heading over the fields, and the typed names. */
+  textColor: TColor;
+  /** The fields' labels, and the locked email. */
+  labelColor: TColor;
+  /** The name fields' placeholder. */
+  placeholderColor: TColor;
   /** The field icons, the consent switch when on, and Update Profile when there's something to save. */
   accentColor: TColor;
+  /** Update Profile's words and its saving spinner, on the accent's fill. */
+  buttonTextColor: TColor;
   fieldBorderColor: TColor;
+  /** The message when the store didn't take the changes. */
+  errorColor: TColor;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
 }
@@ -99,8 +109,13 @@ export function EditProfileSheet({
   closeLabel,
   savingLabel,
   backgroundColor,
+  textColor,
+  labelColor,
+  placeholderColor,
   accentColor,
+  buttonTextColor,
   fieldBorderColor,
+  errorColor,
   cornerRadius,
 }: EditProfileSheetProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -144,12 +159,13 @@ export function EditProfileSheet({
 
   const colors = {
     accent: getThemeValue(accentColor),
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
+    label: getThemeValue(labelColor),
     secondaryText: getThemeValue("colors.muted"),
     lightBackground: getThemeValue("colors.surface"),
     fieldBorder: getThemeValue(fieldBorderColor),
   };
-  const onAccent = getThemeValue("colors.onPrimary");
+  const onAccent = getThemeValue(buttonTextColor);
   const radius = clamp(cornerRadius, 0, 24, 16);
 
   /** A labelled box with an icon in the gutter beside it, as production's ProfileField01. */
@@ -158,7 +174,7 @@ export function EditProfileSheet({
     icon?: IconName;
     value: string;
     onChangeText?: (value: string) => void;
-    /** Read-only: drawn locked (a `surface` fill and muted text), so it doesn't look like an empty field. */
+    /** Read-only: drawn locked (a `surface` fill, in the labels' colour), so it doesn't look like an empty field. */
     locked?: boolean;
     inputProps?: Partial<ComponentProps<typeof TextInput>>;
     inputRef?: RefObject<TextInput | null>;
@@ -175,7 +191,7 @@ export function EditProfileSheet({
             options.locked && { backgroundColor: colors.lightBackground },
           ]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 10.5 })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.label }, text("body", { size: 10.5 })]}>
             {options.label}
           </Text>
           <TextInput
@@ -186,8 +202,8 @@ export function EditProfileSheet({
             editable={editable}
             accessibilityLabel={options.label}
             accessibilityState={{ disabled: !editable }}
-            placeholderTextColor={getThemeValue("colors.control")}
-            style={[styles.fieldInput, { color: options.locked ? colors.secondaryText : colors.text }, text("body", { size: 14 })]}
+            placeholderTextColor={getThemeValue(placeholderColor)}
+            style={[styles.fieldInput, { color: options.locked ? colors.label : colors.text }, text("body", { size: 14 })]}
             {...options.inputProps}
           />
         </View>
@@ -275,7 +291,8 @@ export function EditProfileSheet({
 
               {showMarketingConsent ? (
                 <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
-                  <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: colors.text }, text("body", { size: 14, lineHeight: 22 })]}>
+                  {/* On the consent card's own fill (the theme's surface), so the theme's ink, not the sheet's words colour. */}
+                  <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: getThemeValue("colors.text") }, text("body", { size: 14, lineHeight: 22 })]}>
                     {marketingLabel}
                   </Text>
                   <Switch
@@ -295,7 +312,7 @@ export function EditProfileSheet({
                   allowFontScaling={fontScaling}
                   accessibilityRole="alert"
                   accessibilityLiveRegion="polite"
-                  style={[styles.error, { color: getThemeValue("colors.destructive") }, text("body", { size: 12.25 })]}
+                  style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 12.25 })]}
                 >
                   {saveErrorText}
                 </Text>

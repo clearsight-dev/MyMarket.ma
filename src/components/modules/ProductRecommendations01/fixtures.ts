@@ -64,6 +64,8 @@ export const fixtures = {
   recommendations: { products: recommended },
   headingHidden: { products: recommended, showTitle: false },
   compareAtHidden: { products: recommended, showCompareAtPrice: false },
+  // The struck-through price in the PM's own colour (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { compareAtPriceColor: "#101010" },
   ownHeading: { products: recommended, title: "Complete the Look" },
   // The PM's other card settings, each inside its range.
   ownCardShape: {

@@ -48,6 +48,26 @@
           "type": "color"
         },
         {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorColor",
+          "label": "Store Unreachable Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color"
+        },
+        {
+          "prop": "previewMessageColor",
+          "label": "Preview Message Color",
+          "type": "color"
+        },
+        {
           "prop": "titleTypography",
           "label": "Heading Font & Size",
           "type": "typography"

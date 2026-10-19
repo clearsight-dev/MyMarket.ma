@@ -29,6 +29,8 @@ export const fixtures = {
   },
   // The PM cleared the close button's screen-reader label.
   emptiedCloseLabel: { closeLabel: "" },
+  // The words on the panel and its button in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { textColor: "#101010", hintColor: "#202020", errorColor: "#303030", buttonTextColor: "#404040" },
   // What a bad publish could send: words and out-of-range numbers in the corner radii.
   badLiveLayerValues: {
     borderRadius: "round" as unknown as number,

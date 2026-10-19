@@ -97,4 +97,6 @@ export const fixtures = {
     spacing: { paddingTop: "lots", marginLeft: -4, marginTop: "6" } as unknown as TSpacing,
   },
   radiusTooLarge: { ...credit, borderRadius: 300, disabledNote: "Not with a pre-order." },
+  // The sheet's words in the PM's own colours (§6.2 rule 17).
+  sheetOwnTextColors: { ...credit, status: "ready", sheetTextColor: "#101010", sheetPlaceholderColor: "#202020" },
 } satisfies Record<string, CartStoreCredit01Props>;

@@ -42,6 +42,10 @@ export interface NameSheetProps {
   closeLabel: string;
   savingLabel: string;
   backgroundColor: TColor;
+  /** The title and the typed name. */
+  textColor: TColor;
+  /** The name field's placeholder. */
+  placeholderColor: TColor;
   buttonColor: TColor;
   buttonTextColor: TColor;
 }
@@ -82,6 +86,8 @@ export function NameSheet({
   closeLabel,
   savingLabel,
   backgroundColor,
+  textColor,
+  placeholderColor,
   buttonColor,
   buttonTextColor,
 }: NameSheetProps) {
@@ -126,7 +132,7 @@ export function NameSheet({
     setFailureShown(false);
   };
   const close = saving ? undefined : onClose;
-  const ink = getThemeValue("colors.text");
+  const ink = getThemeValue(textColor);
   const onButton = getThemeValue(buttonTextColor);
   const fieldStyle = [styles.input, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })];
 
@@ -170,7 +176,7 @@ export function NameSheet({
                   value={firstName}
                   onChangeText={typed(setFirstName)}
                   placeholder={firstNamePlaceholder}
-                  placeholderTextColor={getThemeValue("colors.muted")}
+                  placeholderTextColor={getThemeValue(placeholderColor)}
                   accessibilityLabel={firstNamePlaceholder}
                   autoCapitalize="words"
                   autoCorrect={false}
@@ -191,7 +197,7 @@ export function NameSheet({
                   value={lastName}
                   onChangeText={typed(setLastName)}
                   placeholder={lastNamePlaceholder}
-                  placeholderTextColor={getThemeValue("colors.muted")}
+                  placeholderTextColor={getThemeValue(placeholderColor)}
                   accessibilityLabel={lastNamePlaceholder}
                   autoCapitalize="words"
                   autoCorrect={false}
@@ -210,7 +216,7 @@ export function NameSheet({
                 value={name}
                 onChangeText={typed(setName)}
                 placeholder={placeholder}
-                placeholderTextColor={getThemeValue("colors.muted")}
+                placeholderTextColor={getThemeValue(placeholderColor)}
                 accessibilityLabel={placeholder}
                 autoCapitalize="words"
                 autoCorrect={false}

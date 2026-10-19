@@ -33,6 +33,8 @@ export interface SearchHeader01Props {
   fieldBorderColor?: TColor;
   fieldColor?: TColor;
   textColor?: TColor;
+  /** The field's placeholder words and its clear ✕. Default: "colors.muted". */
+  placeholderColor?: TColor;
   iconColor?: TColor;
   buttonBorderColor?: TColor;
   badgeColor?: TColor;
@@ -110,6 +112,7 @@ export default function SearchHeader01({
   fieldBorderColor = "colors.control",
   fieldColor,
   textColor = "colors.text",
+  placeholderColor = "colors.muted",
   iconColor = "colors.text",
   buttonBorderColor = "colors.control",
   badgeColor = "colors.primary",
@@ -126,7 +129,7 @@ export default function SearchHeader01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = {
     icon: getThemeValue(iconColor),
-    secondaryText: getThemeValue("colors.muted"),
+    secondaryText: getThemeValue(placeholderColor),
   };
   const count = Math.max(0, Math.floor(Number(cartCount) || 0));
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;

@@ -168,8 +168,14 @@ export interface SearchResultsHeader01Props {
   priceMaxAccessibilityLabel?: TText;
   /** The sheets' background. */
   filterSheetBackgroundColor?: TColor;
+  /** The sheets' words and icons: titles, ✕, facets, options, chevrons, tick boxes and radio buttons, price fields and amounts. Default: "colors.text". */
+  filterSheetTextColor?: TColor;
+  /** The filter sheet's counts, price labels and hints, and its note when there are no filters. Default: "colors.muted". */
+  filterSheetHintColor?: TColor;
   /** The sheets' ticks and buttons. Default: "colors.text". */
   filterSheetAccentColor?: TColor;
+  /** What is drawn on the accent's fill: Apply's words, a picked chip's words, a picked tick box's ✓. Default: "colors.onPrimary". */
+  filterSheetAccentTextColor?: TColor;
   filterSheetTitleTypography?: TTypography;
   /** The sheets' top corner radius, 0–24. */
   filterSheetCornerRadius?: TNumber;
@@ -313,7 +319,10 @@ export default function SearchResultsHeader01({
   priceMinAccessibilityLabel = DEFAULTS.priceMinAccessibilityLabel,
   priceMaxAccessibilityLabel = DEFAULTS.priceMaxAccessibilityLabel,
   filterSheetBackgroundColor = "colors.elevated",
+  filterSheetTextColor = "colors.text",
+  filterSheetHintColor = "colors.muted",
   filterSheetAccentColor = "colors.text",
+  filterSheetAccentTextColor = "colors.onPrimary",
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
   filterSheetButtonCornerRadius = 4,
@@ -365,7 +374,9 @@ export default function SearchResultsHeader01({
       closeLabel={sortCloseLabel || DEFAULTS.sortCloseLabel}
       applyLabel={sortApplyLabel || DEFAULTS.sortApplyLabel}
       backgroundColor={filterSheetBackgroundColor}
+      textColor={filterSheetTextColor}
       accentColor={filterSheetAccentColor}
+      accentTextColor={filterSheetAccentTextColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       buttonCornerRadius={filterSheetButtonCornerRadius}
@@ -399,7 +410,10 @@ export default function SearchResultsHeader01({
       showPriceFilter={showPriceFilter}
       showCounts={showFilterCounts}
       backgroundColor={filterSheetBackgroundColor}
+      textColor={filterSheetTextColor}
+      hintColor={filterSheetHintColor}
       accentColor={filterSheetAccentColor}
+      accentTextColor={filterSheetAccentTextColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       buttonCornerRadius={filterSheetButtonCornerRadius}

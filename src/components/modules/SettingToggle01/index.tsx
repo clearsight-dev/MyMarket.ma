@@ -46,9 +46,13 @@ export interface SettingToggle01Props {
   /** For screen readers: the spinner on Confirm. Emptied, it falls back to the default. */
   turningOffLabel?: TText;
   confirmBackgroundColor?: TColor;
+  /** The dialog's question. Default: "colors.text". */
+  confirmMessageColor?: TColor;
   confirmBackdropColor?: TColor;
   /** Confirm's fill. Default: the theme's primary. */
   confirmAccentColor?: TColor;
+  /** Confirm's words, and its spinner while turning off, on its fill. Default: "colors.onPrimary". */
+  confirmButtonTextColor?: TColor;
   confirmMessageTypography?: TTypography;
   /** The dialog's corner radius, 0–24. */
   confirmRadius?: TNumber;
@@ -117,8 +121,10 @@ export default function SettingToggle01({
   cancelLabel,
   turningOffLabel,
   confirmBackgroundColor,
+  confirmMessageColor,
   confirmBackdropColor,
   confirmAccentColor,
+  confirmButtonTextColor,
   confirmMessageTypography,
   confirmRadius,
   confirmButtonRadius,
@@ -172,8 +178,10 @@ export default function SettingToggle01({
           cancelLabel={textOr(cancelLabel, DEFAULTS.cancelLabel)}
           busyLabel={textOr(turningOffLabel, DEFAULTS.turningOffLabel)}
           backgroundColor={confirmBackgroundColor}
+          messageColor={confirmMessageColor}
           backdropColor={confirmBackdropColor}
           accentColor={confirmAccentColor}
+          confirmTextColor={confirmButtonTextColor}
           messageTypography={confirmMessageTypography}
           borderRadius={confirmRadius}
           buttonRadius={confirmButtonRadius}

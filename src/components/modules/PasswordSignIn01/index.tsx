@@ -81,8 +81,16 @@ export interface PasswordSignIn01Props {
   showForgotPassword?: TBoolean;
 
   backgroundColor?: TColor;
+  /** The heading, what is typed and the links. Default: "colors.text". */
+  textColor?: TColor;
+  /** The reset hint and every field's placeholder. Default: "colors.muted". */
+  hintColor?: TColor;
+  /** The message when the store can't be reached. Default: "colors.destructive". */
+  errorColor?: TColor;
   backdropColor?: TColor;
   accentColor?: TColor;
+  /** The button's words and spinner, on `accentColor`'s fill. Default: "colors.onPrimary". */
+  buttonTextColor?: TColor;
   inputBorderColor?: TColor;
   headingTypography?: TTypography;
   /** Panel top corners, 0–24. */
@@ -156,8 +164,12 @@ function PasswordSignInPanel({
   showCreateAccount = false,
   showForgotPassword = true,
   backgroundColor = "colors.background",
+  textColor = "colors.text",
+  hintColor = "colors.muted",
+  errorColor = "colors.destructive",
   backdropColor = "colors.backdrop",
   accentColor = "colors.primary",
+  buttonTextColor = "colors.onPrimary",
   inputBorderColor = "colors.control",
   headingTypography,
   borderRadius,
@@ -201,11 +213,13 @@ function PasswordSignInPanel({
 
   const colors = {
     primary: getThemeValue(accentColor),
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
+    // The close button's ×, on its own grey circle.
     secondaryText: getThemeValue("colors.muted"),
+    hint: getThemeValue(hintColor),
     lightBackground: getThemeValue("colors.surface"),
   };
-  const onAccent = getThemeValue("colors.onPrimary");
+  const onAccent = getThemeValue(buttonTextColor);
   const panelRadius = clamp(borderRadius, 0, 24, 16);
   const corner = clamp(controlRadius, 0, 26, 8);
   const body = text("body", { size: 15 });
@@ -282,7 +296,7 @@ function PasswordSignInPanel({
             </Pressable>
           </View>
 
-          {mode === "reset" ? <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 14, lineHeight: 21 })]}>{resetHint}</Text> : null}
+          {mode === "reset" ? <Text allowFontScaling={fontScaling} style={[{ color: colors.hint }, text("body", { size: 14, lineHeight: 21 })]}>{resetHint}</Text> : null}
           {mode === "signUp" ? (
             <View style={styles.names}>
               <TextInput
@@ -291,7 +305,7 @@ function PasswordSignInPanel({
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder={firstNameLabel}
-                placeholderTextColor={colors.secondaryText}
+                placeholderTextColor={colors.hint}
                 accessibilityLabel={firstNameLabel}
                 autoComplete="given-name"
                 textContentType="givenName"
@@ -302,7 +316,7 @@ function PasswordSignInPanel({
                 value={lastName}
                 onChangeText={setLastName}
                 placeholder={lastNameLabel}
-                placeholderTextColor={colors.secondaryText}
+                placeholderTextColor={colors.hint}
                 accessibilityLabel={lastNameLabel}
                 autoComplete="family-name"
                 textContentType="familyName"
@@ -315,7 +329,7 @@ function PasswordSignInPanel({
             value={email}
             onChangeText={setEmail}
             placeholder={emailLabel}
-            placeholderTextColor={colors.secondaryText}
+            placeholderTextColor={colors.hint}
             accessibilityLabel={emailLabel}
             autoCapitalize="none"
             autoCorrect={false}
@@ -332,7 +346,7 @@ function PasswordSignInPanel({
               value={password}
               onChangeText={setPassword}
               placeholder={passwordLabel}
-              placeholderTextColor={colors.secondaryText}
+              placeholderTextColor={colors.hint}
               accessibilityLabel={passwordLabel}
               secureTextEntry
               autoCapitalize="none"
@@ -349,7 +363,7 @@ function PasswordSignInPanel({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+              style={[{ color: getThemeValue(errorColor) }, text("body", { size: 13 })]}
             >
               {networkErrorText}
             </Text>

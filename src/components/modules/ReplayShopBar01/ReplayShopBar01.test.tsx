@@ -144,6 +144,23 @@ describe("ReplayShopBar01", () => {
     expect(screen.getByLabelText("Adding to cart")).toHaveProp("accessibilityRole", "progressbar");
   });
 
+  test("Sold out's and Being Auctioned's words and cart icon in the PM's colour; unset, muted as before (§6.2 rule 17)", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} {...fixtures.ownTextColors} />);
+    await openSheet();
+    for (const [name, words] of [["Sold out, Ribbed Midi Skirt", "Sold out"], ["Being Auctioned, Leather Tote", "Being Auctioned"]]) {
+      const button = screen.getByRole("button", { name });
+      expect(within(button).getByText(words)).toHaveStyle({ color: "#101010" });
+      expect(within(button).getByTestId("icon:cart-outline")).toHaveProp("color", "#101010");
+    }
+    // Add to Cart keeps the accent.
+    expect(within(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).getByText("Add to Cart")).toHaveStyle({ color: THEME.colors.primary.light });
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} />);
+    await openSheet();
+    const soldOut = screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" });
+    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", THEME.colors.muted.light);
+  });
+
   test("the stars can be turned off; a product with no photo keeps its place", async () => {
     await renderTile(<ReplayShopBar01 {...fixtures.noFavorites} />);
     await openSheet();

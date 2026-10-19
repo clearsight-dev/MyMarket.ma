@@ -81,6 +81,13 @@ describe("RecentlyViewed01", () => {
     expect(screen.getByRole("button", { name: "Red Mini Slip Dress, $80.00" })).toBeOnTheScreen();
   });
 
+  test("the compare-at price in the PM's colour; unset, muted as before (§6.2 rule 17)", async () => {
+    await renderTile(<RecentlyViewed01 {...fixtures.default} {...fixtures.ownTextColors} />);
+    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
+    await renderTile(<RecentlyViewed01 {...fixtures.default} />);
+    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ color: colors.muted.light });
+  });
+
   test("draws the product's first image when it has no featured one, and the grey shape with neither", async () => {
     await renderTile(<RecentlyViewed01 {...fixtures.photoFallbacks} />);
     expect(photoOf("Pleated Midi Skirt, $64.50")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/skirt-front_660x.jpg" });

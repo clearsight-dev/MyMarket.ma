@@ -92,6 +92,21 @@
           "type": "color"
         },
         {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "hintColor",
+          "label": "Hint & Placeholder Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorColor",
+          "label": "Error Message Color",
+          "type": "color"
+        },
+        {
           "prop": "backdropColor",
           "label": "Backdrop Color",
           "type": "color"
@@ -99,6 +114,11 @@
         {
           "prop": "accentColor",
           "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
           "type": "color"
         },
         {

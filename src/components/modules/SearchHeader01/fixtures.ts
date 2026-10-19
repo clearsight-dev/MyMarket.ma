@@ -41,4 +41,6 @@ export const fixtures = {
   // The PM cleared the words, and a bad publish sent a choice that doesn't exist.
   cancelWordCleared: { closeButton: "cancelWord", cancelLabel: "  " },
   badCloseButton: { closeButton: "cross" as unknown as "cancelWord" },
+  // The placeholder and the clear ✕ in the PM's own colour (§6.2 rule 17).
+  ownPlaceholderColor: { value: "linen dress", placeholderColor: "#101010" },
 } satisfies Record<string, SearchHeader01Props>;

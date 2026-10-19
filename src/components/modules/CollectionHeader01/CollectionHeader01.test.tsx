@@ -2,8 +2,11 @@ import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import CollectionHeader01 from "./index";
+
+const { colors } = THEME;
 
 /**
  * The shop's currency as the SDK reports it: null until the shop's settings load. (Jest only lets a
@@ -934,5 +937,81 @@ describe("CollectionHeader01, the filter sheet as chips", () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetButtonsRadiusTooLarge} />);
     await openFilterSheet(user);
     expect(screen.getByRole("button", { name: "Apply Filters" })).toHaveStyle({ borderRadius: 24 });
+  });
+});
+
+describe("CollectionHeader01, the words on the sheets have fields of their own (§6.2 rule 17)", () => {
+  /** The ring of a tick box or radio button: the view inside its row. */
+  const markOf = (role: "checkbox" | "radio", name: string) => screen.getByRole(role, { name }).children[0] as HostElement;
+
+  test("the filter sheet's words and icons, its counts and hints, and what is drawn on the accent", async () => {
+    const user = userEvent.setup();
+    mockShopCurrency = "USD";
+    await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} {...fixtures.ownTextColors} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#101010");
+    await user.press(screen.getByRole("button", { name: "Product type (3)" }));
+    expect(screen.getByText("Product type (3)")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByTestId("icon:chevron-up")).toHaveProp("color", "#101010");
+    expect(screen.getByText("Tops (8)")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("(8)")).toHaveStyle({ color: "#202020" });
+    expect(markOf("checkbox", "Tops (8)")).toHaveStyle({ borderColor: "#101010" });
+    await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", "#303030");
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: "#303030" });
+    await user.press(screen.getByRole("button", { name: "Price" }));
+    expect(screen.getByText("Min")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByLabelText("Minimum price")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByLabelText("Minimum price")).toHaveProp("placeholderTextColor", "#202020");
+    await renderTile(<CollectionHeader01 {...fixtures.filterSheetNoFilters} {...fixtures.ownTextColors} />);
+    await openFilterSheet(user);
+    expect(screen.getByText("No filters for these products.")).toHaveStyle({ color: "#202020" });
+    mockShopCurrency = null;
+  });
+
+  test("as chips: the groups' names, a chip's words, picked and not, and the slider's amounts", async () => {
+    const user = userEvent.setup();
+    mockShopCurrency = "USD";
+    await renderTile(<CollectionHeader01 {...fixtures.filterSheetChips} {...fixtures.ownTextColors} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Product type" })).toHaveStyle({ color: "#101010" });
+    await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
+    expect(screen.getByText("Dresses (12)")).toHaveStyle({ color: "#303030" });
+    expect(screen.getByText("Tops (8)")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("$120.00")).toHaveStyle({ color: "#101010" });
+    mockShopCurrency = null;
+  });
+
+  test("the sort sheet's title, ✕, orders and radio buttons, and Apply's words; the tick list's too", async () => {
+    const user = userEvent.setup();
+    await renderTile(<CollectionHeader01 {...fixtures.sortedLowToHigh} {...fixtures.ownTextColors} />);
+    await openSortSheet(user);
+    expect(screen.getByRole("header", { name: "Sort" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#101010");
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: "#101010" });
+    expect(markOf("radio", "Price: Low to High")).toHaveStyle({ borderColor: "#101010" });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: "#303030" });
+    await renderTile(<CollectionHeader01 {...fixtures.sortTickList} {...fixtures.ownTextColors} />);
+    await openSortSheet(user);
+    expect(screen.getByRole("header", { name: "Sort by" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("What's New")).toHaveStyle({ color: "#101010" });
+  });
+
+  test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
+    const user = userEvent.setup();
+    await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
+    await user.press(screen.getByRole("button", { name: "Product type (3)" }));
+    expect(screen.getByText("(8)")).toHaveStyle({ color: colors.muted.light });
+    await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<CollectionHeader01 {...fixtures.sortedLowToHigh} />);
+    await openSortSheet(user);
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

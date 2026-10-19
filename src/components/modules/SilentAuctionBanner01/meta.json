@@ -155,6 +155,11 @@
           "type": "color"
         },
         {
+          "prop": "moreLotsTextColor",
+          "label": "+N Text Color",
+          "type": "color"
+        },
+        {
           "prop": "cardRadius",
           "label": "Card Rounded Corners",
           "type": "slider",

@@ -127,6 +127,8 @@ export interface LiveSalesRail01Props {
   /** The play button on a card's photo (`cardStyle` "below"), 36–64. Default: 56. */
   playButtonSize?: TNumber;
   liveColor?: TColor;
+  /** The Live badge's icon and words, on `liveColor`. Default: "#FFFFFF". */
+  liveTextColor?: TColor;
   replayPillColor?: TColor;
   replayPillTextColor?: TColor;
   onPressLive?: () => void;
@@ -503,6 +505,7 @@ export default function LiveSalesRail01({
   timeColor = "colors.muted",
   playButtonSize = 56,
   liveColor = "#f0323c",
+  liveTextColor = "#FFFFFF",
   replayPillColor = "#ffffff",
   replayPillTextColor = "#000000",
   onPressLive,
@@ -585,7 +588,7 @@ export default function LiveSalesRail01({
     ...(onAir ? [{ kind: "live" } as const] : []),
     ...visibleReplays.map((replay) => ({ kind: "replay", replay }) as const),
   ];
-  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: "#fff" };
+  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: getThemeValue(liveTextColor) };
   // The words-under cards' time colour and play button.
   const belowCardLook = { timeColor: getThemeValue(timeColor), playButtonSize: Math.round(clamp(playButtonSize, 36, 64, 56)) };
 

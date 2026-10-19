@@ -194,6 +194,11 @@
           "prop": "accentColor",
           "label": "Spinner & Retry Button Color",
           "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Button Text Color",
+          "type": "color"
         }
       ]
     }

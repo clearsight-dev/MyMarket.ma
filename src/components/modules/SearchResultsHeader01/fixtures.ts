@@ -136,6 +136,12 @@ export const fixtures = {
   sortChoicesReordered: { ...searched, count: 24, sortChoices: ["relevance", "price-descending", "price-ascending"] },
   sortTickList: { ...searched, count: 24, sortSheetLayout: "tickList", sortId: "price-ascending" },
   filterSheetChips: { ...withEveryFacet, filterSheetLayout: "chips", filterSheetButtonCornerRadius: 24, selectedFilters: [] },
+  // The words on the sheets in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: {
+    filterSheetTextColor: "#101010",
+    filterSheetHintColor: "#202020",
+    filterSheetAccentTextColor: "#303030",
+  },
 
   // No heading over the results: the count alone, or nothing over the buttons.
   titleHidden: { ...searched, count: 24, showTitle: false },

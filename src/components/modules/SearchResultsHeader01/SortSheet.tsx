@@ -30,8 +30,12 @@ export interface SortSheetProps {
   closeLabel: string;
   applyLabel: string;
   backgroundColor: TColor;
+  /** The title, ✕, the orders' words and their radio buttons. */
+  textColor: TColor;
   /** The chosen row's ✓ and the Apply button. */
   accentColor: TColor;
+  /** Apply's words, on the accent's fill. */
+  accentTextColor: TColor;
   titleTypography?: TTypography;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
@@ -64,7 +68,9 @@ export function SortSheet({
   closeLabel,
   applyLabel,
   backgroundColor,
+  textColor,
   accentColor,
+  accentTextColor,
   titleTypography,
   cornerRadius,
   buttonCornerRadius,
@@ -77,9 +83,9 @@ export function SortSheet({
   const buttonRadius = clamp(buttonCornerRadius, 0, 24, 4);
   const tickList = layout === "tickList";
   const colors = {
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
     ink: getThemeValue(accentColor),
-    onInk: getThemeValue("colors.onPrimary"),
+    onInk: getThemeValue(accentTextColor),
     line: getThemeValue("colors.border"),
     grabber: getThemeValue("colors.control"),
   };

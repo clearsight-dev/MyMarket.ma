@@ -91,6 +91,8 @@ export interface NotificationList01Props {
   separatorColor?: TColor;
   /** The loading and pull-to-refresh spinners, and the Retry button. */
   accentColor?: TColor;
+  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   /** Padding and margin of each row. Default: 12 above and below, 16 at the sides; the separator runs between the side paddings. */
   spacing?: TSpacing;
   /** Default: "colors.text". */
@@ -368,6 +370,7 @@ export default function NotificationList01({
   imageRadius = 8,
   separatorColor = "colors.hairline",
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   spacing,
   dayHeadingColor = "colors.text",
   dayHeadingTypography,
@@ -513,7 +516,7 @@ export default function NotificationList01({
               onPress={onRetry}
               style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
             </Pressable>
           </View>
         ) : null

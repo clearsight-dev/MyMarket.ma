@@ -375,6 +375,23 @@ describe("LiveSalesRail01, grid", () => {
   });
 });
 
+describe("LiveSalesRail01, every badge's words have a field of their own (§6.2 rule 17)", () => {
+  test("the Live badge's icon and words take the PM's colour, with the words on the photo and under it", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Live")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByTestId("icon:radio-outline")).toHaveProp("color", "#101010");
+    await renderTile(<LiveSalesRail01 {...fixtures.cardsBelowWithLive} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Live")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByTestId("icon:radio-outline")).toHaveProp("color", "#101010");
+  });
+
+  test("by default they keep today's white", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.liveAndReplays} />);
+    expect(screen.getByText("Live")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByTestId("icon:radio-outline")).toHaveProp("color", "#FFFFFF");
+  });
+});
+
 describe("LiveSalesRail01, the live show playing on its card", () => {
   /** The card a host element sits in: the nearest button above it. */
   const cardOf = (element: HostElement) => {

@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import WaitlistHeader01 from "./index";
+
+const { colors } = THEME;
 
 /** The shop's currency as the SDK reports it (Jest only lets a stand-in read a name starting "mock"). */
 let mockShopCurrency: string | null = "USD";
@@ -250,5 +253,35 @@ describe("WaitlistHeader01, the filter sheet", () => {
     // A price range with an end that isn't a number offers no price section.
     expect(screen.queryByRole("button", { name: "Price" })).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Status (2)" })).toBeOnTheScreen();
+  });
+});
+
+// The sheet's file is CollectionHeader01's, whose tests cover every word and icon; here, that the tile passes the fields on.
+describe("WaitlistHeader01, the words on the sheet have fields of their own (§6.2 rule 17)", () => {
+  test("the sheet's words and icons, its counts and hints, and what is drawn on the accent", async () => {
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.sheetOwnTextColors} />, user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#101010");
+    expect(screen.getByText("(2)")).toHaveStyle({ color: "#202020" });
+    await open(user, "Status (2)");
+    expect(screen.getByText("Waiting (2)")).toHaveStyle({ color: "#101010" });
+    await user.press(screen.getByRole("checkbox", { name: "Ready for you (3)" }));
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", "#303030");
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: "#303030" });
+    await open(user, "Price");
+    expect(screen.getByText("Min")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByLabelText("Minimum price")).toHaveStyle({ color: "#101010" });
+  });
+
+  test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("(2)")).toHaveStyle({ color: colors.muted.light });
+    await open(user, "Status (2)");
+    await user.press(screen.getByRole("checkbox", { name: "Ready for you (3)" }));
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

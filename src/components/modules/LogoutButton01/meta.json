@@ -115,6 +115,16 @@
           "type": "color"
         },
         {
+          "prop": "confirmTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmMessageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
           "prop": "confirmBackdropColor",
           "label": "Backdrop Color",
           "type": "color"
@@ -122,6 +132,11 @@
         {
           "prop": "confirmAccentColor",
           "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmButtonTextColor",
+          "label": "Confirm Button Text Color",
           "type": "color"
         },
         {

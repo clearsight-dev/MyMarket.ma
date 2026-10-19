@@ -56,6 +56,8 @@ export interface ProductGrid01Props {
   quickAddBarColor?: TColor;
   /** The bar's words. Default: "colors.background". */
   quickAddBarTextColor?: TColor;
+  /** The disabled button's words and icon. Default: "colors.muted". */
+  soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /**
    * For screen readers: the Add to Cart button. `{addToCartLabel}` becomes the button's word (Add to
@@ -179,8 +181,12 @@ export interface ProductGrid01Props {
    */
   favoriteFillColor?: TColor;
   accentColor?: TColor;
+  /** Retry's words, on the accent's fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   productTitleColor?: TColor;
   priceColor?: TColor;
+  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  compareAtPriceColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
   /** `playVideo` is true when the image (not the text) was tapped. */
@@ -387,8 +393,8 @@ interface CardOptions {
 }
 
 type CardColors = Record<
-  | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
-  | "disabledBorder" | "bar" | "barText" | "otherDots"
+  | "card" | "border" | "lightBackground" | "title" | "price" | "compareAtPrice" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
+  | "disabledBorder" | "soldOutButtonText" | "bar" | "barText" | "otherDots"
   | "photoBackground" | "subtitle" | "soldOutBadge" | "soldOutBadgeText" | "saleBadge" | "saleBadgeText" | "favorite"
   | "stockBadge" | "stockBadgeText"
   // Inside the star's outline; empty for none.
@@ -438,7 +444,7 @@ const Card = memo(function Card({
         ? cardOptions.soldOutLabel
         : null;
   const buttonLabel = notForSaleLabel ?? cardOptions.addToCartLabel;
-  const buttonContentColor = notForSaleLabel ? colors.secondaryText : colors.primary;
+  const buttonContentColor = notForSaleLabel ? colors.soldOutButtonText : colors.primary;
   const quickAddName = cardOptions.addToCartAccessibilityLabel.split("{addToCartLabel}").join(buttonLabel).split("{title}").join(product.title);
   const narrow = cardOptions.columns >= 3;
   const bar = cardOptions.showQuickAdd && cardOptions.quickAddStyle === "bar";
@@ -611,7 +617,7 @@ const Card = memo(function Card({
             {cardOptions.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
               <Text
                 allowFontScaling={fontScaling}
-                style={[styles.strike, { color: colors.secondaryText }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}
+                style={[styles.strike, { color: colors.compareAtPrice }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}
               >
                 {formatMoney(product.compareAtPriceRange.min)}
               </Text>
@@ -717,6 +723,7 @@ export default function ProductGrid01({
   quickAddStyle = "bar",
   quickAddBarColor = "colors.text",
   quickAddBarTextColor = "colors.background",
+  soldOutButtonTextColor = "colors.muted",
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,
@@ -770,8 +777,10 @@ export default function ProductGrid01({
   stockBadgeTextColor = "colors.text",
   favoriteColor,
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   productTitleColor = "colors.text",
   priceColor = "colors.text",
+  compareAtPriceColor = "colors.muted",
   productTitleTypography,
   priceTypography,
   onPressProduct,
@@ -792,12 +801,14 @@ export default function ProductGrid01({
       lightBackground: getThemeValue("colors.surface"),
       title: getThemeValue(productTitleColor),
       price: getThemeValue(priceColor),
+      compareAtPrice: getThemeValue(compareAtPriceColor),
       secondaryText: getThemeValue("colors.muted"),
       primary: getThemeValue(accentColor),
       warning: getThemeValue("colors.warning"),
       overlay: getThemeValue("colors.overlay"),
       textOnPrimary: getThemeValue("colors.onPrimary"),
       disabledBorder: getThemeValue("colors.control"),
+      soldOutButtonText: getThemeValue(soldOutButtonTextColor),
       bar: getThemeValue(quickAddBarColor),
       barText: getThemeValue(quickAddBarTextColor),
       otherDots: getThemeValue("colors.control"),
@@ -814,7 +825,7 @@ export default function ProductGrid01({
       stockBadge: getThemeValue(stockBadgeColor),
       stockBadgeText: getThemeValue(stockBadgeTextColor),
     }),
-    [getThemeValue, cardColor, productTitleColor, priceColor, accentColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
+    [getThemeValue, cardColor, productTitleColor, priceColor, compareAtPriceColor, accentColor, soldOutButtonTextColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
       photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor,
       stockBadgeColor, stockBadgeTextColor],
   );
@@ -980,7 +991,7 @@ export default function ProductGrid01({
         onPress={onRetry}
         style={({ pressed }) => [styles.retry, { backgroundColor: colors.primary }, pressed && styles.pressed]}
       >
-        <Text allowFontScaling={fontScaling} style={[{ color: colors.textOnPrimary }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
       </Pressable>
     </View>
   ) : emptyLabel ? (

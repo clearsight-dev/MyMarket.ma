@@ -66,6 +66,8 @@ export const fixtures = {
     auctionProductIds: [products.inAuction.id],
   },
   adding: { products: tagged, showQuickAdd: true, addingProductIds: [products.cardigan.id] },
+  // The sold-out button's words in the PM's own colour (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { soldOutButtonTextColor: "#101010" },
   noFavorites: { products: tagged, showFavorites: false },
   relabelled: {
     products: tagged,

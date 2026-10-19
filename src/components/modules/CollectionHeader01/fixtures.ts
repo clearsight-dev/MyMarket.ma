@@ -176,6 +176,12 @@ export const fixtures = {
   // What a bad publish could send: a word, or a number past the 0–24 range, for the corner radius.
   filterSheetBadCornerRadius: { ...withEveryFacet, filterSheetCornerRadius: "round" as unknown as number },
   filterSheetCornerRadiusTooLarge: { ...withEveryFacet, filterSheetCornerRadius: 99 },
+  // The words on the sheets in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: {
+    filterSheetTextColor: "#101010",
+    filterSheetHintColor: "#202020",
+    filterSheetAccentTextColor: "#303030",
+  },
 
   // The sort sheet, which the sort button opens.
   sortedLowToHigh: { sortId: "price-ascending" },

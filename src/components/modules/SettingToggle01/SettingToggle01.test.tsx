@@ -199,6 +199,28 @@ describe("SettingToggle01", () => {
       expect(opened.getByText(QUESTION).parent).toHaveStyle({ borderRadius: 16, backgroundColor: THEME.colors.elevated.light });
     });
 
+    test("the question and Confirm's words and spinner take the PM's colours (§6.2 rule 17)", async () => {
+      const { rerender } = await renderTile(<SettingToggle01 {...fixtures.ownTextColors} />);
+      await flipSwitch(false);
+      const opened = within(dialog());
+      expect(opened.getByText(QUESTION)).toHaveStyle({ color: "#101010" });
+      expect(opened.getByText("Disable General Notifications")).toHaveStyle({ color: "#202020" });
+      // Cancel's words keep their own colour.
+      expect(opened.getByText("Cancel")).toHaveStyle({ color: THEME.colors.muted.light });
+      await rerender(<SettingToggle01 {...fixtures.ownTextColors} turningOff />);
+      expect(within(dialog()).getByRole("progressbar", { name: "Turning off" })).toHaveProp("color", "#202020");
+    });
+
+    test("by default the question is ink, and Confirm's words and spinner those that read on its fill", async () => {
+      const { rerender } = await renderTile(<SettingToggle01 {...fixtures.notificationsOn} />);
+      await flipSwitch(false);
+      const opened = within(dialog());
+      expect(opened.getByText(QUESTION)).toHaveStyle({ color: THEME.colors.text.light });
+      expect(opened.getByText("Disable General Notifications")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+      await rerender(<SettingToggle01 {...fixtures.notificationsTurningOff} />);
+      expect(within(dialog()).getByRole("progressbar", { name: "Turning off" })).toHaveProp("color", THEME.colors.onPrimary.light);
+    });
+
     test("shows the PM's own words, in the dialog and to screen readers", async () => {
       const onChange = jest.fn();
       const user = userEvent.setup();

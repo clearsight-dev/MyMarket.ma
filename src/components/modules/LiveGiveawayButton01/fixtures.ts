@@ -105,6 +105,8 @@ export const fixtures = {
     priceRowColor: "colors.brandSoft",
     spacing: { marginTop: 4, marginLeft: 8 } as TSpacing,
   },
+  // The words on the sheet in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { placeholderColor: "#101010", errorColor: "#202020" },
   // What a bad publish could send: numbers where words and colours go, a broken spacing.
   badLiveLayerValues: {
     prize: blouse,

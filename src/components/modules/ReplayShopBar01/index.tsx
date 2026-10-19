@@ -101,6 +101,8 @@ export interface ReplayShopBar01Props {
   priceColor?: TColor;
   /** The stars and the Add to Cart button. */
   accentColor?: TColor;
+  /** The disabled button's words and icon. Default: "colors.muted". */
+  soldOutButtonTextColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
   /** The sheet's height, as a share of the screen, 40–90 (%). */
@@ -203,7 +205,7 @@ interface CardWords {
 /** A card photo's shape, width over height. */
 const PHOTO_ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
 
-type CardColors = Record<"surface" | "title" | "price" | "accent" | "muted" | "badge" | "badgeText" | "border", string>;
+type CardColors = Record<"surface" | "title" | "price" | "accent" | "soldOutButtonText" | "badge" | "badgeText" | "border", string>;
 
 interface CardProps {
   product: Product;
@@ -275,7 +277,7 @@ const Card = memo(function Card({ product, onScreen, favorite, beingAuctioned, a
   const price = formatMoney(product.priceRange.min);
   const notForSaleLabel = beingAuctioned ? words.auctionLabel : !product.availableForSale ? words.soldOutLabel : null;
   const buttonLabel = notForSaleLabel ?? words.addToCartLabel;
-  const buttonInk = notForSaleLabel ? colors.muted : colors.accent;
+  const buttonInk = notForSaleLabel ? colors.soldOutButtonText : colors.accent;
   return (
     <View style={styles.card}>
       <Pressable
@@ -381,6 +383,7 @@ export default function ReplayShopBar01({
   productTitleColor = "colors.text",
   priceColor = "colors.text",
   accentColor = "colors.primary",
+  soldOutButtonTextColor = "colors.muted",
   productTitleTypography,
   priceTypography,
   sheetHeightPercent,
@@ -455,12 +458,12 @@ export default function ReplayShopBar01({
       title: getThemeValue(colorOr(productTitleColor, "colors.text")),
       price: getThemeValue(colorOr(priceColor, "colors.text")),
       accent: getThemeValue(colorOr(accentColor, "colors.primary")),
-      muted: getThemeValue("colors.muted"),
+      soldOutButtonText: getThemeValue(colorOr(soldOutButtonTextColor, "colors.muted")),
       badge: getThemeValue(colorOr(badgeColor, "colors.primary")),
       badgeText: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")),
       border: getThemeValue("colors.border"),
     }),
-    [getThemeValue, productTitleColor, priceColor, accentColor, badgeColor, badgeTextColor],
+    [getThemeValue, productTitleColor, priceColor, accentColor, soldOutButtonTextColor, badgeColor, badgeTextColor],
   );
 
   const renderItem = useCallback<ListRenderItem<Product | ReplayShopLink>>(

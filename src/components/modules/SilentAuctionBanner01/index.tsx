@@ -121,6 +121,8 @@ export interface SilentAuctionBanner01Props {
   buttonTextColor?: TColor;
   /** The ring round each lot photo, and the "+N" circle. Default: the brand colour ("colors.primary"). */
   lotPhotoRingColor?: TColor;
+  /** The "+N" on its circle (`lotPhotoRingColor`). Default: the page colour ("colors.background"). */
+  moreLotsTextColor?: TColor;
   /** Card corner radius, 0–24 (default 12). */
   cardRadius?: TNumber;
   /** The card's width over its height, 0.6–1.6 (default 0.9, a little taller than wide). */
@@ -307,6 +309,7 @@ export default function SilentAuctionBanner01({
   buttonColor = "colors.background",
   buttonTextColor = "colors.primary",
   lotPhotoRingColor = "colors.primary",
+  moreLotsTextColor = "colors.background",
   cardRadius = 12,
   cardAspectRatio = CARD_SHAPE,
   spacing,
@@ -433,7 +436,7 @@ export default function SilentAuctionBanner01({
                 ))}
                 {otherLots > 0 ? (
                   <View style={[styles.photo, styles.overlapping, styles.centred, { backgroundColor: ringColor }]}>
-                    <Text allowFontScaling={fontScaling} style={[{ color: photoGround }, text("body", { size: 11, lineHeight: 16.5 })]}>
+                    <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(moreLotsTextColor) }, text("body", { size: 11, lineHeight: 16.5 })]}>
                       {`+${otherLots}`}
                     </Text>
                   </View>

@@ -101,6 +101,10 @@ export interface LiveCommentBox01Props {
   textTypography?: TTypography;
   /** The name sheet's background. */
   sheetColor?: TColor;
+  /** The name sheet's title ("Commenting As:") and the typed name. Default: "colors.text". */
+  sheetTextColor?: TColor;
+  /** The name field's placeholder. Default: "colors.muted". */
+  sheetPlaceholderColor?: TColor;
   saveButtonColor?: TColor;
   saveButtonTextColor?: TColor;
   /** Padding and margin. Default: none. */
@@ -256,6 +260,8 @@ export default function LiveCommentBox01({
   placeholderColor,
   textTypography,
   sheetColor = "colors.elevated",
+  sheetTextColor = "colors.text",
+  sheetPlaceholderColor = "colors.muted",
   saveButtonColor = "colors.primary",
   saveButtonTextColor = "colors.onPrimary",
   spacing,
@@ -411,6 +417,8 @@ export default function LiveCommentBox01({
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
         backgroundColor={colorOr(sheetColor, "colors.elevated")}
+        textColor={colorOr(sheetTextColor, "colors.text")}
+        placeholderColor={colorOr(sheetPlaceholderColor, "colors.muted")}
         buttonColor={colorOr(saveButtonColor, "colors.primary")}
         buttonTextColor={colorOr(saveButtonTextColor, "colors.onPrimary")}
       />

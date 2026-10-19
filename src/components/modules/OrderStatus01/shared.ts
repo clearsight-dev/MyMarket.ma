@@ -35,7 +35,13 @@ export interface ShopifyOrderPageProps {
   errorText: string;
   retryLabel: string;
   backgroundColor: TColor;
+  /** The heading. */
+  titleColor: TColor;
+  /** The message when the page can't load. */
+  errorTextColor: TColor;
   /** The spinner and the Retry button. */
   accentColor: TColor;
+  /** Retry's words. */
+  retryTextColor: TColor;
   titleTypography?: TTypography;
 }

@@ -90,6 +90,16 @@ export const fixtures = {
     closeLabel: "",
     savingLabel: "",
   },
+  // The sheet's words in the PM's own colours (§6.2 rule 17); its save error in the tile's error colour.
+  editProfileOwnTextColors: {
+    status: "signedIn",
+    customer: sarah,
+    editProfileSheetTextColor: "#101010",
+    editProfileSheetLabelColor: "#202020",
+    editProfileSheetPlaceholderColor: "#303030",
+    editProfileSheetButtonTextColor: "#404040",
+    errorColor: "#505050",
+  },
 
   // The card layout: a banner, the card pulled up over its foot, the whole card the button.
   cardSignedIn: { layout: "card", bannerImage: BANNER, status: "signedIn", customer: sarah },

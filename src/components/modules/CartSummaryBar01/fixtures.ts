@@ -48,6 +48,14 @@ const specs = {
   expired: { subtotal: "$6.99", expiredVisible: true },
   // The cart emptied while the dialog is up: the bar goes, the dialog stays.
   expiredWhileHidden: { subtotal: "$6.99", hidden: true, expiredVisible: true },
+  // The expired-items dialog, with the words on it in the PM's own colours (§6.2 rule 17).
+  ownTextColors: {
+    subtotal: "$6.99",
+    expiredVisible: true,
+    expiredTitleColor: "#101010",
+    expiredMessageColor: "#202020",
+    expiredButtonTextColor: "#303030",
+  },
   // Items You Won's checkout bar: the sum of the bids, in its own words.
   itemsYouWon: { subtotal: "$85.00", subtotalLabel: "Total Bids", checkoutLabel: "Pay for My Wins" },
   relabelled: {

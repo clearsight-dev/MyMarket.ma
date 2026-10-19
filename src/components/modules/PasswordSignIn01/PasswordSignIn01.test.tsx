@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo, BackHandler } from "react-native";
-import { showToast } from "@/core/providers";
+import { showToast, THEME } from "@/core/providers";
 import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
-import PasswordSignIn01, { type PasswordSignUpInput, type SignInDetails } from "./index";
+import PasswordSignIn01, { type PasswordSignIn01Props, type PasswordSignUpInput, type SignInDetails } from "./index";
 
 const NETWORK_ERROR = "Couldn't reach the store. Check your connection and try again.";
 
@@ -327,6 +327,44 @@ describe("PasswordSignIn01, creating an account", () => {
     await user.press(screen.getByRole("link", { name: "Back to sign in" }));
     expect(screen.getByRole("header", { name: "Sign In" })).toBeOnTheScreen();
     expect(screen.queryByLabelText("First name")).not.toBeOnTheScreen();
+  });
+});
+
+describe("PasswordSignIn01, the words on its fills have fields of their own (§6.2 rule 17)", () => {
+  /** Every word, hint, message and spinner on the panel and its button, through each of its modes, in these colours. */
+  async function expectWordsIn(colours: { text: string; hint: string; error: string; onButton: string }, props: Partial<PasswordSignIn01Props> = {}) {
+    const onSignIn = signInWith().mockRejectedValue(new Error("Network request failed"));
+    const user = userEvent.setup();
+    await renderTile(<PasswordSignIn01 {...fixtures.withCreateAccount} {...props} onSignIn={onSignIn} />);
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colours.text });
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveStyle({ color: colours.text });
+    expect(screen.getByLabelText("Email")).toHaveProp("placeholderTextColor", colours.hint);
+    expect(screen.getByLabelText("Password")).toHaveProp("placeholderTextColor", colours.hint);
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
+    await user.type(screen.getByLabelText("Password"), "rosewater22");
+    expect(screen.getByLabelText("Email")).toHaveStyle({ color: colours.text });
+    expect(within(screen.getByRole("button", { name: "Sign In" })).getByText("Sign In")).toHaveStyle({ color: colours.onButton });
+    await user.press(screen.getByRole("button", { name: "Sign In" }));
+    expect(await screen.findByRole("alert", { name: NETWORK_ERROR })).toHaveStyle({ color: colours.error });
+
+    await user.press(screen.getByRole("link", { name: "Create an account" }));
+    expect(screen.getByLabelText("First name")).toHaveProp("placeholderTextColor", colours.hint);
+    expect(screen.getByLabelText("Last name")).toHaveProp("placeholderTextColor", colours.hint);
+    await user.press(screen.getByRole("link", { name: "Back to sign in" }));
+    await user.press(screen.getByRole("link", { name: "Forgot password?" }));
+    expect(screen.getByText("Enter your email and we'll send you a link to reset your password.")).toHaveStyle({ color: colours.hint });
+
+    await renderTile(<PasswordSignIn01 {...fixtures.busy} {...props} />);
+    expect(spinners()[0]).toHaveProp("color", colours.onButton);
+  }
+
+  test("the heading, what is typed and the links; the hint and placeholders; the error; the button's words and spinner", async () => {
+    await expectWordsIn({ text: "#101010", hint: "#202020", error: "#303030", onButton: "#404040" }, fixtures.ownTextColors);
+  });
+
+  test("by default they keep today's: ink, muted, the destructive red, and the words for the brand colour", async () => {
+    const { colors } = THEME;
+    await expectWordsIn({ text: colors.text.light, hint: colors.muted.light, error: colors.destructive.light, onButton: colors.onPrimary.light });
   });
 });
 

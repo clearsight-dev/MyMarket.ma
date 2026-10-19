@@ -424,3 +424,25 @@ describe("CartStoreCredit01, the PM's fields", () => {
     }
   });
 });
+
+describe("CartStoreCredit01, the words on the sheet have fields of their own (§6.2 rule 17)", () => {
+  test("the title, the currency sign and the typed amount; the placeholder", async () => {
+    const user = userEvent.setup();
+    await renderCredit(fixtures.sheetOwnTextColors);
+    const amountSheet = await openSheet(user);
+    expect(amountSheet.getByRole("header")).toHaveStyle({ color: "#101010" });
+    expect(amountSheet.getByText("$")).toHaveStyle({ color: "#101010" });
+    expect(amountSheet.getByLabelText("Amount to apply")).toHaveStyle({ color: "#101010" });
+    expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("placeholderTextColor", "#202020");
+  });
+
+  test("unset, they keep today's: ink, and the control grey for the placeholder", async () => {
+    const user = userEvent.setup();
+    await renderCredit(fixtures.ready);
+    const amountSheet = await openSheet(user);
+    expect(amountSheet.getByRole("header")).toHaveStyle({ color: colors.text.light });
+    expect(amountSheet.getByText("$")).toHaveStyle({ color: colors.text.light });
+    expect(amountSheet.getByLabelText("Amount to apply")).toHaveStyle({ color: colors.text.light });
+    expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("placeholderTextColor", colors.control.light);
+  });
+});

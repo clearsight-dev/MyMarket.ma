@@ -87,7 +87,7 @@
         },
         {
           "prop": "outlineColor",
-          "label": "Custom Button & Track Border (empty: the background)",
+          "label": "Custom Button & Track Border (empty: none)",
           "type": "color"
         },
         {
@@ -108,6 +108,11 @@
         {
           "prop": "biddingWarColor",
           "label": "Clock Background in a Bidding War",
+          "type": "color"
+        },
+        {
+          "prop": "clockTextColor",
+          "label": "Clock Text Color",
           "type": "color"
         },
         {

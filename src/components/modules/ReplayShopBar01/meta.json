@@ -203,6 +203,11 @@
           "prop": "cartIcon",
           "label": "Add to Cart Icon",
           "type": "icon"
+        },
+        {
+          "prop": "soldOutButtonTextColor",
+          "label": "Sold Out Button Text Color",
+          "type": "color"
         }
       ]
     },

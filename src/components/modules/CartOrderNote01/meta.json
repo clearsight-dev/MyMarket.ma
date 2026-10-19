@@ -110,6 +110,11 @@
           "type": "color"
         },
         {
+          "prop": "placeholderColor",
+          "label": "Placeholder Color",
+          "type": "color"
+        },
+        {
           "prop": "accentColor",
           "label": "Button Color",
           "type": "color"

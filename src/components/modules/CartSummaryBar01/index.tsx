@@ -118,8 +118,14 @@ export interface CartSummaryBar01Props {
   /** Button height, 44–60. */
   buttonHeight?: TNumber;
   expiredBackgroundColor?: TColor;
+  /** The dialog's title. Default: "colors.text". */
+  expiredTitleColor?: TColor;
+  /** The dialog's message. Default: "colors.muted". */
+  expiredMessageColor?: TColor;
   /** The dialog's icon and button. */
   expiredAccentColor?: TColor;
+  /** The words on the dialog's button, on its fill. Default: "colors.onPrimary". */
+  expiredButtonTextColor?: TColor;
 }
 
 /** Production's words (CartSummaryBar01, and the Cart screen's expired-items dialog). */
@@ -239,7 +245,10 @@ export default function CartSummaryBar01({
   buttonRadius,
   buttonHeight,
   expiredBackgroundColor = "colors.elevated",
+  expiredTitleColor = "colors.text",
+  expiredMessageColor = "colors.muted",
   expiredAccentColor = "colors.primary",
+  expiredButtonTextColor = "colors.onPrimary",
 }: CartSummaryBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // The SDK's figures as the bar shows them; a bad value shows nothing rather than "$NaN".
@@ -283,7 +292,10 @@ export default function CartSummaryBar01({
       message={textOr(expiredMessage, DEFAULTS.expiredMessage)}
       buttonLabel={textOr(expiredButtonLabel, DEFAULTS.expiredButtonLabel)}
       backgroundColor={getThemeValue(expiredBackgroundColor)}
+      titleColor={getThemeValue(expiredTitleColor)}
+      messageColor={getThemeValue(expiredMessageColor)}
       accentColor={getThemeValue(expiredAccentColor)}
+      buttonTextColor={getThemeValue(expiredButtonTextColor)}
     />
   );
   // A hidden bar keeps its dialog: the cart can empty while the shopper reads why checkout stopped.

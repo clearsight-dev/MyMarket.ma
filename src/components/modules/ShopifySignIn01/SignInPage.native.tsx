@@ -20,6 +20,9 @@ export default function SignInPage({
   pageLoadingLabel,
   finishingSignInLabel,
   backgroundColor = "colors.background",
+  titleColor = "colors.text",
+  errorColor = "colors.destructive",
+  spinnerColor = "colors.primary",
   titleTypography,
 }: Omit<ShopifySignIn01Props, "hidden">) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -75,7 +78,7 @@ export default function SignInPage({
   return (
     <View style={[styles.fill, { backgroundColor: getThemeValue(backgroundColor), paddingTop: topInset }]}>
       <View style={[styles.header, { borderBottomColor: getThemeValue("colors.border") }]}>
-        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue("colors.text") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
           {title}
         </Text>
         <Pressable
@@ -94,7 +97,7 @@ export default function SignInPage({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.error, { color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+          style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 13 })]}
         >
           {networkErrorText}
         </Text>
@@ -115,7 +118,7 @@ export default function SignInPage({
               accessibilityRole="progressbar"
               accessibilityLabel={pageLoadingName}
               style={StyleSheet.absoluteFill}
-              color={getThemeValue("colors.primary")}
+              color={getThemeValue(spinnerColor)}
             />
           )}
         />
@@ -126,7 +129,7 @@ export default function SignInPage({
           accessibilityRole="progressbar"
           accessibilityLabel={finishingSignInName}
           style={styles.fill}
-          color={getThemeValue("colors.primary")}
+          color={getThemeValue(spinnerColor)}
         />
       ) : null}
     </View>

@@ -352,7 +352,7 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Border Color",
+          "label": "Button Border Color (empty: none)",
           "type": "color",
           "showWhen": {
             "buttonLabel": {

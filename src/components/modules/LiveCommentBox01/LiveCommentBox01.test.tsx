@@ -367,6 +367,21 @@ describe("LiveCommentBox01", () => {
     expect(drawnByTile()[0]).toHaveStyle({ marginRight: 8 });
   });
 
+  test("the name sheet's title, typed name and placeholder take the PM's colours; by default ink and muted (§6.2 rule 17)", async () => {
+    await renderBox(fixtures.ownTextColors);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#202020");
+    await renderBox(fixtures.needsAName);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
+  });
+
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderBox(fixtures.badLiveLayerValues);
     expect(field()).toHaveProp("placeholder", "Add a Comment ...");

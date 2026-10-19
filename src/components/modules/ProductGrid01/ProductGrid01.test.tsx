@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
@@ -673,5 +673,39 @@ describe("ProductGrid01, the stock badge", () => {
     await renderTile(<ProductGrid01 {...fixtures.stockBadgeLabelsCleared} />);
     expect(screen.getByText("Out of Stock")).toBeOnTheScreen();
     expect(screen.getByText("Unavailable")).toBeOnTheScreen();
+  });
+});
+
+describe("ProductGrid01, every fill's words have a field of their own (§6.2 rule 17)", () => {
+  test("Retry's words, the struck-through price, and the sold-out button's words and cart icon, in the PM's colours", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.error} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: "#101010" });
+    await renderTile(<ProductGrid01 {...fixtures.cards} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("$19.99")).toHaveStyle({ textDecorationLine: "line-through", color: "#202020" });
+    await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} {...fixtures.ownTextColors} />);
+    for (const [name, words] of [["Sold out, Brass Candlestick", "Sold out"], ["Being Auctioned, Auction Bowl", "Being Auctioned"]]) {
+      const button = screen.getByRole("button", { name });
+      expect(within(button).getByText(words)).toHaveStyle({ color: "#303030" });
+      expect(within(button).getByTestId("icon:cart-outline")).toHaveProp("color", "#303030");
+    }
+    // Add to Cart keeps the accent.
+    expect(within(screen.getByRole("button", { name: "Add to Cart, Vintage Santa" })).getByText("Add to Cart")).toHaveStyle({ color: colors.primary.light });
+  });
+
+  test("unset, they keep today's: Retry's words on the accent, the struck-through price and the sold-out button muted", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.error} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    await renderTile(<ProductGrid01 {...fixtures.cards} />);
+    expect(screen.getByText("$19.99")).toHaveStyle({ color: colors.muted.light });
+    await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} />);
+    const soldOut = screen.getByRole("button", { name: "Sold out, Brass Candlestick" });
+    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", colors.muted.light);
+  });
+
+  test("the bar's sold-out words stay the bar's words, faded: the field is the button's", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.quickAdd} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.background.light, opacity: 0.6 });
   });
 });

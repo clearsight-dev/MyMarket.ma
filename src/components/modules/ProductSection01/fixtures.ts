@@ -117,6 +117,8 @@ export const fixtures = {
   // The PM emptied the heading: no heading, never an empty one.
   headingCleared: { products: collection, title: "  " },
   compareAtHidden: { products: collection, showCompareAtPrice: false },
+  // The struck-through price in the PM's own colour (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { compareAtPriceColor: "#101010" },
   // The PM's other card settings, each inside its range.
   ownCardShape: {
     products: collection,

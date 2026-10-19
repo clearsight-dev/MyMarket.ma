@@ -34,6 +34,14 @@ export interface ShopifySignIn01Props {
   finishingSignInLabel?: TText;
 
   backgroundColor?: TColor;
+  /** The heading. Default: "colors.text". */
+  titleColor?: TColor;
+  /** The message when the store can't be reached. Default: "colors.destructive". */
+  errorColor?: TColor;
+  /** The spinners while Shopify's page loads and while signing in. Default: "colors.primary". */
+  spinnerColor?: TColor;
+  /** The web preview's message that sign-in opens on a phone. Default: "colors.muted". */
+  previewMessageColor?: TColor;
   titleTypography?: TTypography;
 }
 

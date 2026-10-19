@@ -51,6 +51,8 @@ export interface CartOrderNote01Props {
   titleTypography?: TTypography;
   /** The note's preview, "Saved" and the count. */
   detailsColor?: TColor;
+  /** The empty field's placeholder. Default: "colors.control". */
+  placeholderColor?: TColor;
   /** Add, Edit, Done and the spinner. */
   accentColor?: TColor;
   /** The message when the note couldn't be saved. */
@@ -139,6 +141,7 @@ export default function CartOrderNote01({
   titleColor = "colors.text",
   titleTypography,
   detailsColor = "colors.muted",
+  placeholderColor = "colors.control",
   accentColor = "colors.primary",
   errorColor = "colors.destructive",
   spacing,
@@ -296,7 +299,7 @@ export default function CartOrderNote01({
             onBlur={() => void save()}
             accessibilityLabel={titleWords}
             placeholder={textOr(placeholder, DEFAULTS.placeholder)}
-            placeholderTextColor={getThemeValue("colors.control")}
+            placeholderTextColor={getThemeValue(placeholderColor)}
             multiline
             maxLength={longest}
             autoFocus

@@ -195,6 +195,30 @@ describe("LogoutButton01", () => {
     expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.destructive.light });
   });
 
+  test("the confirmation's title, message and Confirm's words and spinner take the PM's colours (§6.2 rule 17)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} {...fixtures.ownTextColors} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: "#101010" });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: "#202020" });
+    expect(dialog.getByText("Logout")).toHaveStyle({ color: "#303030" });
+    // Cancel's words keep their own colour.
+    expect(dialog.getByText("Cancel")).toHaveStyle({ color: THEME.colors.muted.light });
+    await rerender(<LogoutButton01 {...fixtures.loggingOut} {...fixtures.ownTextColors} />);
+    expect(spinners()[0]).toHaveProp("color", "#303030");
+  });
+
+  test("by default the title is ink, the message muted, and Confirm's words and spinner those that read on its fill", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.text.light });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(dialog.getByText("Logout")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    await rerender(<LogoutButton01 {...fixtures.loggingOut} />);
+    expect(spinners()[0]).toHaveProp("color", THEME.colors.onPrimary.light);
+  });
+
   test("the PM can hide the confirmation's icon, and the button keeps its own", async () => {
     const user = userEvent.setup();
     await renderTile(<LogoutButton01 {...fixtures.confirmationIconHidden} />);

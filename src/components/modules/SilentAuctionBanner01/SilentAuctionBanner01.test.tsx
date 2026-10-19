@@ -159,6 +159,13 @@ describe("SilentAuctionBanner01, a round with bidding open", () => {
     expect(card()).toHaveStyle({ borderRadius: 4, aspectRatio: 1.2 });
   });
 
+  test("the \"+N\" takes the PM's colour on its circle; by default the page colour (§6.2 rule 17)", async () => {
+    await renderTile(<SilentAuctionBanner01 {...fixtures.activeWithPress} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("+5", { includeHiddenElements: true })).toHaveStyle({ color: "#101010" });
+    await renderTile(<SilentAuctionBanner01 {...fixtures.activeWithPress} />);
+    expect(screen.getByText("+5", { includeHiddenElements: true })).toHaveStyle({ color: THEME.colors.background.light });
+  });
+
   test("the PM's photo count, kept to 1–5", async () => {
     await renderTile(<SilentAuctionBanner01 {...fixtures.twoPhotos} />);
     expect(lotPhotoUris()).toEqual([lotPhoto(2), lotPhoto(1)]);

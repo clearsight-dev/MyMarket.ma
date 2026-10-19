@@ -42,9 +42,15 @@ export interface LogoutButton01Props {
   /** Tints the confirmation's circle and Confirm with the theme's destructive colour. */
   confirmDestructive?: TBoolean;
   confirmBackgroundColor?: TColor;
+  /** The confirmation's title. Default: "colors.text". */
+  confirmTitleColor?: TColor;
+  /** The confirmation's message. Default: "colors.muted". */
+  confirmMessageColor?: TColor;
   confirmBackdropColor?: TColor;
   /** Confirm's fill and the icon's colour. Default: the theme's primary (destructive with `confirmDestructive`). */
   confirmAccentColor?: TColor;
+  /** Confirm's words, and its spinner while signing out, on its fill. Default: "colors.onPrimary". */
+  confirmButtonTextColor?: TColor;
   confirmTitleTypography?: TTypography;
   /** The confirmation's corner radius, 0–24. */
   confirmRadius?: TNumber;
@@ -110,8 +116,11 @@ export default function LogoutButton01({
   showConfirmIcon = true,
   confirmDestructive = false,
   confirmBackgroundColor,
+  confirmTitleColor,
+  confirmMessageColor,
   confirmBackdropColor,
   confirmAccentColor,
+  confirmButtonTextColor,
   confirmTitleTypography,
   confirmRadius,
   confirmButtonRadius,
@@ -170,8 +179,11 @@ export default function LogoutButton01({
         showIcon={showConfirmIcon}
         destructive={confirmDestructive}
         backgroundColor={confirmBackgroundColor}
+        titleColor={confirmTitleColor}
+        messageColor={confirmMessageColor}
         backdropColor={confirmBackdropColor}
         accentColor={confirmAccentColor}
+        confirmTextColor={confirmButtonTextColor}
         titleTypography={confirmTitleTypography}
         borderRadius={confirmRadius}
         buttonRadius={confirmButtonRadius}

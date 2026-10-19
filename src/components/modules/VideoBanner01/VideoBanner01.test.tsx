@@ -125,9 +125,10 @@ describe("VideoBanner01, the caption and the button", () => {
     await renderTile(<VideoBanner01 {...fixtures.banner} onPress={onPress} />);
     expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ color: colors.text.light, textAlign: "center", fontSize: 18, lineHeight: 27 });
     const button = screen.getByRole("link", { name: "SHOP NOW" });
+    // No outline unless the PM sets one: a see-through border over the fill (§6.2 rule 17).
     expect(button).toHaveStyle({
       backgroundColor: colors.primary.light,
-      borderColor: colors.primary.light,
+      borderColor: "transparent",
       borderWidth: 1,
       borderRadius: 0,
       paddingVertical: 6,

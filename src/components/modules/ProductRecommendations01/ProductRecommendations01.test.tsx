@@ -49,6 +49,13 @@ describe("ProductRecommendations01", () => {
     expect(screen.queryByText("$48.00")).not.toBeOnTheScreen();
   });
 
+  test("the compare-at price in the PM's colour; unset, muted as before (§6.2 rule 17)", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("$48.00")).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(screen.getByText("$48.00")).toHaveStyle({ color: colors.muted.light });
+  });
+
   test("draws the product's photo, its first image when it has no featured one, and a blank square with neither", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
     expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/product-11_660x.jpg" });

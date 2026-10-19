@@ -144,6 +144,8 @@ export const fixtures = {
     cardRadius: 4,
     cardAspectRatio: 1.2,
   },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { moreLotsTextColor: "#101010" },
   restyledUpcoming: { round: scheduledRound, upcomingTagColor: "#2A6F97", upcomingTagIcon: "calendar-outline" },
   twoPhotos: { round: openRound, maxLotPhotos: 2 },
   photosOutOfRange: { round: openRound, maxLotPhotos: 99 },

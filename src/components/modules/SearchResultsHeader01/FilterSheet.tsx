@@ -50,7 +50,13 @@ export interface FilterSheetProps {
   /** Show each value's product count beside it. */
   showCounts: boolean;
   backgroundColor: TColor;
+  /** The words and icons on the sheet: the title, ✕, facets, values, chevrons, empty tick boxes, the price fields and amounts. */
+  textColor: TColor;
+  /** The counts, the price fields' labels and hints, and the note when there are no filters. */
+  hintColor: TColor;
   accentColor: TColor;
+  /** What is drawn on the accent's fill: Apply's words, a picked chip's words, a picked tick box's ✓. */
+  accentTextColor: TColor;
   titleTypography?: TTypography;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
@@ -117,7 +123,10 @@ export function FilterSheet({
   showPriceFilter,
   showCounts,
   backgroundColor,
+  textColor,
+  hintColor,
   accentColor,
+  accentTextColor,
   titleTypography,
   cornerRadius,
   buttonCornerRadius,
@@ -151,11 +160,11 @@ export function FilterSheet({
 
   const colors = {
     ink: getThemeValue(accentColor),
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
     border: getThemeValue("colors.control"),
     line: getThemeValue("colors.border"),
-    secondaryText: getThemeValue("colors.muted"),
-    onInk: getThemeValue("colors.onPrimary"),
+    secondaryText: getThemeValue(hintColor),
+    onInk: getThemeValue(accentTextColor),
   };
   const radius = clamp(cornerRadius, 0, 24, 16);
   const buttonRadius = clamp(buttonCornerRadius, 0, 24, 4);

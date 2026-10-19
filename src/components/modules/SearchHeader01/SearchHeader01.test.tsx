@@ -198,3 +198,18 @@ describe("SearchHeader01, a Cancel word and the magnifier", () => {
     expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
   });
 });
+
+describe("SearchHeader01, the placeholder's colour (§6.2 rule 17)", () => {
+  test("the PM's colour for the placeholder and the clear ✕; the typed words keep the text colour", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.ownPlaceholderColor} />);
+    expect(searchField()).toHaveProp("placeholderTextColor", "#101010");
+    expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", "#101010");
+    expect(searchField()).toHaveStyle({ color: THEME.colors.text.light });
+  });
+
+  test("unset, both keep today's muted colour", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.typed} />);
+    expect(searchField()).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
+    expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", THEME.colors.muted.light);
+  });
+});

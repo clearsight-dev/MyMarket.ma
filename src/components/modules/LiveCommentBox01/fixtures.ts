@@ -61,6 +61,8 @@ export const fixtures = {
     saveButtonTextColor: "#FFFFFF",
     spacing: { marginRight: 8 } as TSpacing,
   },
+  // The words on the name sheet in the PM's own colours (§6.2 rule 17), with the sheet asking for a name.
+  ownTextColors: { askForName: true, sheetTextColor: "#101010", sheetPlaceholderColor: "#202020" },
   // What a bad publish could send: numbers where colours and words go, a broken spacing.
   badLiveLayerValues: {
     fieldColor: 3 as unknown as string,

@@ -81,6 +81,8 @@ export interface OrderList01Props {
   chevronColor?: TColor;
   /** The spinners and the Retry button. */
   accentColor?: TColor;
+  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   /** Default: "colors.elevated". */
   cardColor?: TColor;
   /** The card's 1pt border. Default: "colors.border". */
@@ -326,6 +328,7 @@ export default function OrderList01({
   totalTypography,
   chevronColor = "colors.text",
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   cardColor = "colors.elevated",
   cardBorderColor = "colors.border",
   cardRadius,
@@ -429,7 +432,7 @@ export default function OrderList01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
         </Pressable>
       </View>
     );

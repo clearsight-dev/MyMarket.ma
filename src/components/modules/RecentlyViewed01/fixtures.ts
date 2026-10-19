@@ -109,6 +109,8 @@ export const fixtures = {
   // A product with only a first image, and one with no photo at all.
   photoFallbacks: { products: [products.firstImageOnly, products.noPhoto] },
   compareAtHidden: { products: viewed, showCompareAtPrice: false },
+  // The struck-through price in the PM's own colour (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { compareAtPriceColor: "#101010" },
   priceHidden: { products: viewed, showPrice: false },
   // How many show: 8 by default, the PM's number, held to 2–12.
   manyProducts: { products: fourteenProducts },

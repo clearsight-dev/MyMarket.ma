@@ -29,6 +29,8 @@ export interface StoreCreditBalance01Props {
   borderColor?: TColor;
   labelColor?: TColor;
   balanceColor?: TColor;
+  /** The spinner in place of the amount while the balance loads. Default: "colors.primary". */
+  spinnerColor?: TColor;
   errorColor?: TColor;
   labelTypography?: TTypography;
   balanceTypography?: TTypography;
@@ -103,6 +105,7 @@ export default function StoreCreditBalance01({
   borderColor = "colors.border",
   labelColor = "colors.muted",
   balanceColor = "colors.text",
+  spinnerColor = "colors.primary",
   errorColor = "colors.muted",
   labelTypography,
   balanceTypography,
@@ -144,7 +147,7 @@ export default function StoreCreditBalance01({
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)}
-          color={getThemeValue("colors.primary")}
+          color={getThemeValue(spinnerColor)}
           style={styles.spinner}
         />
       ) : amount ? (

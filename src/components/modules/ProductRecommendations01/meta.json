@@ -219,6 +219,11 @@
           "type": "color"
         },
         {
+          "prop": "compareAtPriceColor",
+          "label": "Compare-at Price Color (struck through)",
+          "type": "color"
+        },
+        {
           "prop": "priceTypography",
           "label": "Price Font & Size",
           "type": "typography"

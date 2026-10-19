@@ -133,6 +133,16 @@
           "type": "color"
         },
         {
+          "prop": "placeholderColor",
+          "label": "Name Placeholder Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorColor",
+          "label": "Error Message Color",
+          "type": "color"
+        },
+        {
           "prop": "accentColor",
           "label": "Accent (Gifts, Enter Button, Entered Message)",
           "type": "color"

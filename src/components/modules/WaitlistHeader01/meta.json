@@ -224,8 +224,23 @@
           "type": "color"
         },
         {
+          "prop": "filterSheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetHintColor",
+          "label": "Counts & Hints Color",
+          "type": "color"
+        },
+        {
           "prop": "filterSheetAccentColor",
           "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "filterSheetAccentTextColor",
+          "label": "Text on Accent Color",
           "type": "color"
         },
         {

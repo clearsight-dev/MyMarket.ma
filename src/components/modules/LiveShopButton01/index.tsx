@@ -142,6 +142,8 @@ export interface LiveShopButton01Props {
   buttonTextColor?: TColor;
   sheetColor?: TColor;
   sheetTitleColor?: TColor;
+  /** The sheet's message while the host has added nothing (or no lots). Default: "colors.muted". */
+  emptyMessageColor?: TColor;
   badgeColor?: TColor;
   badgeTextColor?: TColor;
   lotColor?: TColor;
@@ -685,6 +687,7 @@ export default function LiveShopButton01({
   buttonTextColor = "colors.text",
   sheetColor = "colors.elevated",
   sheetTitleColor = "colors.text",
+  emptyMessageColor = "colors.muted",
   badgeColor = "colors.text",
   badgeTextColor = "colors.background",
   lotColor = "colors.text",
@@ -847,6 +850,7 @@ export default function LiveShopButton01({
   const buttonWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
   const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
+  const emptyInk = getThemeValue(colorOr(emptyMessageColor, "colors.muted"));
   const buttonName = wordsOr(buttonAccessibilityLabel, DEFAULTS.buttonAccessibilityLabel);
   // Anything but "thumbnail" (a bad publish included) keeps the pill.
   const thumbnailItem =
@@ -934,7 +938,7 @@ export default function LiveShopButton01({
             {Array.isArray(lots) ? (
               lots.length === 0 ? (
                 <View style={styles.empty}>
-                  <Text allowFontScaling={fontScaling} style={[styles.emptyText, { color: getThemeValue("colors.muted") }, text("body", { size: 16 })]}>
+                  <Text allowFontScaling={fontScaling} style={[styles.emptyText, { color: emptyInk }, text("body", { size: 16 })]}>
                     {wordsOr(lotsEmptyMessage, DEFAULTS.lotsEmptyMessage)}
                   </Text>
                 </View>
@@ -951,7 +955,7 @@ export default function LiveShopButton01({
               )
             ) : products.length === 0 ? (
               <View style={styles.empty}>
-                <Text allowFontScaling={fontScaling} style={[styles.emptyText, { color: getThemeValue("colors.muted") }, text("body", { size: 15 })]}>
+                <Text allowFontScaling={fontScaling} style={[styles.emptyText, { color: emptyInk }, text("body", { size: 15 })]}>
                   {wordsOr(emptyMessage, DEFAULTS.emptyMessage)}
                 </Text>
               </View>

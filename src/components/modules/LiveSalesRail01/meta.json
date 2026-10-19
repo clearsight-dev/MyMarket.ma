@@ -243,6 +243,11 @@
           "type": "color"
         },
         {
+          "prop": "liveTextColor",
+          "label": "Live Badge Text Color",
+          "type": "color"
+        },
+        {
           "prop": "replayPillColor",
           "label": "Replay Badge Color",
           "type": "color"

@@ -93,6 +93,8 @@ export const fixtures = {
   loadingMoreRelabelled: { orders: fourOrders, loadingMore: true, loadingMoreLabel: "Fetching older orders" },
   error: { error: true },
   errorRelabelled: { error: true, errorLabel: "Your orders didn't load", retryLabel: "Try Again" },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { retryTextColor: "#101010" },
   // A failed refresh keeps the rows already shown.
   errorWithRows: { orders: fourOrders, error: true },
   empty: { orders: [] },

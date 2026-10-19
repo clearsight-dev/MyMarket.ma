@@ -79,6 +79,11 @@
           "type": "color"
         },
         {
+          "prop": "placeholderColor",
+          "label": "Placeholder & Clear Icon Color",
+          "type": "color"
+        },
+        {
           "prop": "inputTypography",
           "label": "Text Font & Size",
           "type": "typography"

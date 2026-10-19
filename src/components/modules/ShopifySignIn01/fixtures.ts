@@ -35,6 +35,8 @@ export const fixtures = {
     pageLoadingLabel: "Opening Shopify",
     finishingSignInLabel: "Finishing your sign-in",
   },
+  // The words and spinners on the page in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { titleColor: "#101010", errorColor: "#202020", spinnerColor: "#303030", previewMessageColor: "#404040" },
   // The PM cleared every screen-reader label.
   emptiedScreenReaderLabels: { ...attempt, closeLabel: "", pageLoadingLabel: "", finishingSignInLabel: "" },
 } satisfies Record<string, ShopifySignIn01Props>;

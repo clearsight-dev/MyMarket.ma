@@ -665,3 +665,40 @@ describe("WaitlistGrid01, photos to the image cache", () => {
     expect(mockPrefetchImages.mock.lastCall?.[0]).toEqual(["https://cdn.shopify.com/s/files/1/cable-knit-cardigan_660x.jpg?v=3"]);
   });
 });
+
+describe("WaitlistGrid01, every fill's words have a field of their own (§6.2 rule 17)", () => {
+  test("the card's size and date in the PM's colour, compact and banded; unset, muted as before", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} {...fixtures.ownTextColors} />);
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
+    // The price keeps its own.
+    expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ color: colors.text.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Burgundy / M")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
+    await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} />);
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: colors.muted.light });
+  });
+
+  test("the Success! sheet: its heading, the line's title and price, and Proceed to Checkout's words and spinner", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} {...fixtures.ownTextColors} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: "#303030" });
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheetCheckingOut} {...fixtures.ownTextColors} />);
+    expect(spinners()).toHaveLength(1);
+    expect(spinners()[0]).toHaveProp("color", "#303030");
+  });
+
+  test("unset, the sheet keeps today's: ink for its words, the words on the accent for Proceed to Checkout", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheetCheckingOut} />);
+    expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
+  });
+});

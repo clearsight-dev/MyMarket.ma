@@ -169,6 +169,16 @@
           "type": "color"
         },
         {
+          "prop": "sheetTextColor",
+          "label": "Sheet Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetPlaceholderColor",
+          "label": "Placeholder Color",
+          "type": "color"
+        },
+        {
           "prop": "sheetFieldBorderColor",
           "label": "Field Outline Color",
           "type": "color"

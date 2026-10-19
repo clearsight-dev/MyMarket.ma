@@ -24,7 +24,11 @@ export interface SuccessSheetProps {
   closeLabel: string;
   backdropColor?: TColor;
   backgroundColor?: TColor;
+  /** The heading, and the line's title and price. */
+  textColor?: TColor;
   accentColor?: TColor;
+  /** Proceed to Checkout's words and spinner. */
+  buttonTextColor?: TColor;
   headingTypography?: TTypography;
   /** Sheet corner radius, 0–24. */
   borderRadius?: TNumber;
@@ -58,7 +62,9 @@ export function SuccessSheet({
   closeLabel,
   backdropColor,
   backgroundColor,
+  textColor,
   accentColor,
+  buttonTextColor,
   headingTypography,
   borderRadius,
   thumbRadius,
@@ -67,12 +73,12 @@ export function SuccessSheet({
   const sheet = getThemeValue(backgroundColor ?? "colors.elevated");
   const colors = {
     primary: getThemeValue(accentColor ?? "colors.primary"),
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor ?? "colors.text"),
     secondaryText: getThemeValue("colors.muted"),
     border: getThemeValue("colors.border"),
     lightBackground: getThemeValue("colors.surface"),
   };
-  const onAccent = getThemeValue("colors.onPrimary");
+  const onAccent = getThemeValue(buttonTextColor ?? "colors.onPrimary");
   const radius = clamp(borderRadius, 0, 24, 16);
   const thumb = { width: THUMB, height: THUMB, borderRadius: clamp(thumbRadius, 0, 16, 8), backgroundColor: colors.lightBackground };
   const action = text("body", { size: 14, weight: "600" });

@@ -109,6 +109,10 @@ export interface LiveGiveawayButton01Props {
   sheetColor?: TColor;
   /** The sheet's words. */
   textColor?: TColor;
+  /** The "Entering As:" field's placeholder. Default: "colors.muted". */
+  placeholderColor?: TColor;
+  /** The message when an entry didn't go through. Default: "colors.destructive". */
+  errorColor?: TColor;
   /** The gifts beside the title, the Enter button and the "entered" message. */
   accentColor?: TColor;
   /** The Enter button's word. */
@@ -255,6 +259,8 @@ export default function LiveGiveawayButton01({
   nudgeTextColor = "colors.onPrimary",
   sheetColor = "colors.background",
   textColor = "colors.text",
+  placeholderColor = "colors.muted",
+  errorColor = "colors.destructive",
   accentColor = "colors.primary",
   buttonTextColor = "colors.onPrimary",
   priceRowColor = "colors.surface",
@@ -498,7 +504,7 @@ export default function LiveGiveawayButton01({
                         value={typedName}
                         onChangeText={setTypedName}
                         placeholder={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
-                        placeholderTextColor={getThemeValue("colors.muted")}
+                        placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
                         accessibilityLabel={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
                         autoCapitalize="words"
                         autoCorrect={false}
@@ -515,7 +521,7 @@ export default function LiveGiveawayButton01({
                       allowFontScaling={fontScaling}
                       accessibilityRole="alert"
                       accessibilityLiveRegion="polite"
-                      style={[styles.failed, { color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                      style={[styles.failed, { color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
                     >
                       {failedWords}
                     </Text>

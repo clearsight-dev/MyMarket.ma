@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { backdrop, drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import SearchResultsHeader01 from "./index";
+
+const { colors } = THEME;
 
 /**
  * The shop's currency as the SDK reports it: null until the shop's settings load. (Jest only lets a
@@ -294,5 +297,35 @@ describe("SearchResultsHeader01, without the title", () => {
   test("a word from a bad publish keeps the title", async () => {
     await renderTile(<SearchResultsHeader01 {...fixtures.showTitleAsWord} />);
     expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toBeOnTheScreen();
+  });
+});
+
+// The sheets' files are CollectionHeader01's, whose tests cover every word and icon; here, that the tile passes the fields on.
+describe("SearchResultsHeader01, the words on the sheets have fields of their own (§6.2 rule 17)", () => {
+  test("the filter sheet's words, its counts and Apply's words; the sort sheet's words and Apply's", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} {...fixtures.ownTextColors} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: "#303030" });
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} {...fixtures.ownTextColors} />);
+    await openSortSheet(user);
+    expect(screen.getByRole("header", { name: "Sort" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: "#303030" });
+  });
+
+  test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} />);
+    await openSortSheet(user);
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

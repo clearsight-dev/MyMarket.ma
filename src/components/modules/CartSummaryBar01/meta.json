@@ -273,8 +273,23 @@
           "type": "color"
         },
         {
+          "prop": "expiredTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "expiredMessageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
           "prop": "expiredAccentColor",
           "label": "Icon & Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "expiredButtonTextColor",
+          "label": "Button Text Color",
           "type": "color"
         }
       ]

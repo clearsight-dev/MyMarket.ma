@@ -307,6 +307,17 @@ describe("LiveGiveawayButton01", () => {
     expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: THEME.colors.brandSoft.light });
   });
 
+  test("the name's placeholder and the entry-failed message take the PM's colours; by default muted and destructive (§6.2 rule 17)", async () => {
+    await renderGiveaway({ ...fixtures.askForName, ...fixtures.ownTextColors });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#101010");
+    await renderGiveaway({ ...fixtures.failed, ...fixtures.ownTextColors });
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: "#202020" });
+    await renderGiveaway(fixtures.askForName);
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
+    await renderGiveaway(fixtures.failed);
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: THEME.colors.destructive.light });
+  });
+
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderGiveaway(fixtures.badLiveLayerValues);
     expect(pill()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });

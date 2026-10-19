@@ -41,6 +41,7 @@ export interface AccountProfile01Props {
   textColor?: TColor;
   buttonColor?: TColor;
   buttonTextColor?: TColor;
+  /** The store-unreachable message, and the Edit Profile sheet's message when saving fails. Default: "colors.destructive". */
   errorColor?: TColor;
   titleTypography?: TTypography;
   /** Button corner radius, 0–24. */
@@ -108,8 +109,16 @@ export interface AccountProfile01Props {
   /** For screen readers: the spinner in place of Update Profile while saving. */
   savingLabel?: TText;
   editProfileSheetBackgroundColor?: TColor;
+  /** The sheet's title, the heading over the fields, and the typed names. Default: "colors.text". */
+  editProfileSheetTextColor?: TColor;
+  /** The fields' labels, and the locked email. Default: "colors.muted". */
+  editProfileSheetLabelColor?: TColor;
+  /** The name fields' placeholder. Default: "colors.control". */
+  editProfileSheetPlaceholderColor?: TColor;
   /** The field icons, the switch when on, and Update Profile when there's something to save. */
   editProfileSheetAccentColor?: TColor;
+  /** Update Profile's words and its saving spinner, on the accent's fill. Default: "colors.onPrimary". */
+  editProfileSheetButtonTextColor?: TColor;
   editProfileSheetFieldBorderColor?: TColor;
   /** The sheet's top corner radius, 0–24. */
   editProfileSheetCornerRadius?: TNumber;
@@ -227,7 +236,11 @@ export default function AccountProfile01({
   closeLabel,
   savingLabel,
   editProfileSheetBackgroundColor = "colors.background",
+  editProfileSheetTextColor = "colors.text",
+  editProfileSheetLabelColor = "colors.muted",
+  editProfileSheetPlaceholderColor = "colors.control",
   editProfileSheetAccentColor = "colors.primary",
+  editProfileSheetButtonTextColor = "colors.onPrimary",
   editProfileSheetFieldBorderColor = "colors.border",
   editProfileSheetCornerRadius = 16,
 }: AccountProfile01Props) {
@@ -279,8 +292,13 @@ export default function AccountProfile01({
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
         backgroundColor={editProfileSheetBackgroundColor}
+        textColor={editProfileSheetTextColor}
+        labelColor={editProfileSheetLabelColor}
+        placeholderColor={editProfileSheetPlaceholderColor}
         accentColor={editProfileSheetAccentColor}
+        buttonTextColor={editProfileSheetButtonTextColor}
         fieldBorderColor={editProfileSheetFieldBorderColor}
+        errorColor={errorColor}
         cornerRadius={editProfileSheetCornerRadius}
       />
     ) : null;

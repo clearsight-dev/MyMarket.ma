@@ -106,6 +106,13 @@ describe("RepeatOrders01", () => {
     expect(screen.getByRole("button", { name: ESSENCE })).toBeOnTheScreen();
   });
 
+  test("the compare-at price in the PM's colour; unset, muted as before (§6.2 rule 17)", async () => {
+    await renderTile(<RepeatOrders01 {...fixtures.default} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("$35.40")).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
+    await renderTile(<RepeatOrders01 {...fixtures.default} />);
+    expect(screen.getByText("$35.40")).toHaveStyle({ color: colors.muted.light });
+  });
+
   test("draws the product's first image when it has no featured one, and the grey square with neither", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.photoFallbacks} />);
     expect(photoOf("Bamboo Face Cloth, $9.00")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/cloth-front_660x.jpg" });
