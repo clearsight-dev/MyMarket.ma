@@ -27,13 +27,9 @@ const EMPTY: EmptyState01Props = {
   message: "Once you add something it shows up here, ready when you are.",
   actionLabel: "Start Shopping",
 };
-// Amore's pre-order plan is "Pre-authorize": checkout takes nothing, and the price is charged when the
-// order ships. The pill says the first ({amount}: $0.00), the note the second (decided 2026-10-05, Head
-// of Engineering: "Pre-Authorized at $0 / Pay $<amount> when it ships").
-const LINES: Partial<CartLineList01Props> = {
-  preOrderLabel: "Pre-Authorized at {amount}",
-  preOrderNote: "Pay {amount} when it ships",
-};
+// The pre-order pill and note are the tile's own neutral words; a store with its own plan publishes its
+// own (Amore's "Pre-Authorized at {amount}" is in its Live Layer, 2026-10-19).
+const LINES: Partial<CartLineList01Props> = {};
 const NOTE: Partial<CartOrderNote01Props> = {};
 const STORE_CREDIT: Partial<CartStoreCredit01Props> = {};
 const SUMMARY: Partial<CartSummaryBar01Props> = {};

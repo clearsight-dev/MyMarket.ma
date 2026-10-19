@@ -102,7 +102,7 @@ export interface WaitlistGrid01Props {
    * How each card is laid out. `compact` (the default, the C6 card of 2026-10-08): the title; the price
    * and the size on one line with the bin; a button only when there's something to do. `band`: the bin
    * beside the title; the price, the size and the date each on a line of their own; and a 50-point band
-   * across the card's foot that always says what to do or where the size stands: Preauthorize Now and
+   * across the card's foot that always says what to do or where the size stands: Pre-order Now and
    * Add to Cart to tap, In your cart greyed, Waiting for restock or Being auctioned in words.
    */
   cardLayout?: TEnum<"compact" | "band">;
@@ -193,7 +193,7 @@ export interface WaitlistGrid01Props {
 
 const DEFAULTS = {
   addedOnLabel: "Added on {date}",
-  preorderLabel: "Preauthorize Now",
+  preorderLabel: "Pre-order Now",
   addToCartLabel: "Add to Cart",
   waitingLabel: "Waiting for restock",
   inCartLabel: "In your cart",

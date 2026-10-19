@@ -13324,7 +13324,7 @@
     "fields": [
       {
         "id": "product.tile12.preorderLabel",
-        "label": "Preauthorize Button",
+        "label": "Pre-order Button",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -46546,7 +46546,7 @@
     "fields": [
       {
         "id": "variantSelector.tile4.preorderLabel",
-        "label": "Preauthorize Button",
+        "label": "Pre-order Button",
         "type": "text",
         "maxLength": 30,
         "advanced": false

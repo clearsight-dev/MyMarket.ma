@@ -13,7 +13,7 @@ const MINUTE = 60_000;
 
 /** What a screen reader says for each line: the row read as one element. */
 const DRESS = "Blush Wrap Dress, Size S, $29.00, Quantity 2";
-const MUG = "Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-Authorized at $0.00, Pay $18.00 when it ships";
+const MUG = "Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order · $0.00 today, Pay $18.00 when it ships";
 const PRIZE = "Pearl Drop Earrings, Gold, Giveaway win, FREE, was $32.99, Quantity 1";
 const BOW_CLIPS = "Velvet Bow Clip, $12.00, Quantity 3";
 const CANDLE = /^Fox Run Stick-Um Candle Adhesive, 0\.5-Ounce, \$6\.99, Quantity 1, Reserved till /;
@@ -189,7 +189,7 @@ describe("CartLineList01", () => {
 
   test("a pre-order's pill says what checkout takes now and its note what is charged when it ships, read with the line", async () => {
     await renderTile(<CartLineList01 {...fixtures.lines} />);
-    const pill = screen.getByText("Pre-Authorized at $0.00");
+    const pill = screen.getByText("Pre-order · $0.00 today");
     expect(pill).toHaveStyle({ fontSize: 9.625, fontWeight: "700", letterSpacing: 0.3, color: colors.primary.light });
     expect(pill.parent).toHaveStyle({ backgroundColor: colors.brandSoft.light, borderRadius: 9999, alignSelf: "flex-start" });
     expect(pill.parent).toContainElement(screen.getByTestId("icon:time-outline"));
@@ -197,7 +197,7 @@ describe("CartLineList01", () => {
     expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ fontSize: 10.5, color: colors.muted.light });
     expect(link(MUG)).toContainElement(pill);
     // Only the pre-order has one.
-    expect(screen.getAllByText(/^Pre-Authorized at /)).toHaveLength(1);
+    expect(screen.getAllByText(/^Pre-order · /)).toHaveLength(1);
     expect(screen.getAllByText(/when it ships$/)).toHaveLength(1);
   });
 
@@ -205,14 +205,14 @@ describe("CartLineList01", () => {
     await renderTile(<CartLineList01 {...fixtures.preOrderTwo} />);
     expect(screen.getByText("$18.00")).toBeOnTheScreen();
     expect(screen.getByText("Pay $36.00 when it ships")).toBeOnTheScreen();
-    expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 2, Pre-Authorized at $0.00, Pay $36.00 when it ships")).toBeOnTheScreen();
+    expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 2, Pre-order · $0.00 today, Pay $36.00 when it ships")).toBeOnTheScreen();
   });
 
   test("a cart that doesn't say the amounts: the pill without one, no note, and never a bare {amount}", async () => {
     await renderTile(<CartLineList01 {...fixtures.preOrderAmountsUnknown} />);
     expect(screen.getByText("Pre-order")).toBeOnTheScreen();
     expect(screen.getByText("Pre-order").parent).toContainElement(screen.getByTestId("icon:time-outline"));
-    expect(screen.queryByText(/when it ships|Pre-Authorized|\{amount\}/)).not.toBeOnTheScreen();
+    expect(screen.queryByText(/when it ships|Pre-order ·|\{amount\}/)).not.toBeOnTheScreen();
     expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order")).toBeOnTheScreen();
     await renderTile(<CartLineList01 {...fixtures.preOrderAmountsUnknownRelabelled} />);
     expect(screen.getByText("Coming soon")).toBeOnTheScreen();
@@ -423,8 +423,8 @@ describe("CartLineList01", () => {
     expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("$29.00")).toHaveStyle({ color: "#333333", fontSize: 14 });
     expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: "#444444" });
-    expect(screen.getByText("Pre-Authorized at $0.00")).toHaveStyle({ color: "#555555" });
-    expect(screen.getByText("Pre-Authorized at $0.00").parent).toHaveStyle({ backgroundColor: "#666666" });
+    expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: "#555555" });
+    expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: "#666666" });
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: "#777777" });
     expect(screen.getByText("2")).toHaveStyle({ color: "#888888" });
     expect(screen.getAllByTestId("icon:trash-outline")[0]).toHaveProp("color", "#999999");

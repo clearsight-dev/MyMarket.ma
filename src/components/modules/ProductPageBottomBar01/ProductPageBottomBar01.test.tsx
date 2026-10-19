@@ -109,7 +109,7 @@ describe("ProductPageBottomBar01, one button", () => {
 });
 
 describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for", () => {
-  test("keeps the price, and Preauthorize Now pre-orders it rather than adding or waitlisting", async () => {
+  test("keeps the price, and Pre-order Now pre-orders it rather than adding or waitlisting", async () => {
     const onPreorder = jest.fn();
     const onAddToCart = jest.fn();
     const onAddToWaitlist = jest.fn();
@@ -119,7 +119,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     expect(screen.getByText("$58.00")).toBeOnTheScreen();
     expect(screen.queryByText("Variant Out Of Stock")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Add to Waitlist" })).not.toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Preauthorize Now" }));
+    await user.press(screen.getByRole("button", { name: "Pre-order Now" }));
     expect(onPreorder).toHaveBeenCalledTimes(1);
     expect(onAddToCart).not.toHaveBeenCalled();
     expect(onAddToWaitlist).not.toHaveBeenCalled();
@@ -127,7 +127,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
 
   test("a spinner and no second tap while the pre-order is in flight", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.preorderAdding} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeDisabled();
     expect(spinners()).toHaveLength(1);
   });
 
@@ -135,7 +135,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     await renderTile(<ProductPageBottomBar01 {...fixtures.preorderOwnLabel} />);
     expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeOnTheScreen();
     await renderTile(<ProductPageBottomBar01 {...fixtures.preorderEmptiedLabel} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toHaveTextContent("Preauthorize Now");
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toHaveTextContent("Pre-order Now");
   });
 
   test("a pre-order that landed opens Success!, as any add does", async () => {
@@ -144,7 +144,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     expect(screen.getByText("Flutter Sleeve Tie-Front Blouse")).toBeOnTheScreen();
   });
 
-  test("two buttons, before the cart holds it: Notify Me on the left joins the waitlist, Preauthorize Now on the right pre-orders", async () => {
+  test("two buttons, before the cart holds it: Notify Me on the left joins the waitlist, Pre-order Now on the right pre-orders", async () => {
     const onPreorder = jest.fn();
     const onAddToWaitlist = jest.fn();
     const onAddToCart = jest.fn();
@@ -154,19 +154,19 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     );
     expect(screen.getByText("$58.00")).toBeOnTheScreen();
     const notifyMe = screen.getByRole("button", { name: "Notify Me" });
-    const preauthorize = screen.getByRole("button", { name: "Preauthorize Now" });
+    const preorder = screen.getByRole("button", { name: "Pre-order Now" });
     // Side by side, Notify Me first (on the left), each half the row.
-    expect(notifyMe.parent).toBe(preauthorize.parent);
+    expect(notifyMe.parent).toBe(preorder.parent);
     expect(notifyMe.parent).toHaveStyle({ flexDirection: "row" });
-    expect(notifyMe.parent?.children.indexOf(notifyMe)).toBeLessThan(notifyMe.parent?.children.indexOf(preauthorize) ?? -1);
-    for (const button of [notifyMe, preauthorize]) expect(button).toHaveStyle({ flex: 1 });
+    expect(notifyMe.parent?.children.indexOf(notifyMe)).toBeLessThan(notifyMe.parent?.children.indexOf(preorder) ?? -1);
+    for (const button of [notifyMe, preorder]) expect(button).toHaveStyle({ flex: 1 });
     expect(screen.getByTestId("icon:notifications-outline")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "View Cart" })).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Out of Stock" })).not.toBeOnTheScreen();
     await user.press(notifyMe);
     expect(onAddToWaitlist).toHaveBeenCalledTimes(1);
     expect(onPreorder).not.toHaveBeenCalled();
-    await user.press(preauthorize);
+    await user.press(preorder);
     expect(onPreorder).toHaveBeenCalledTimes(1);
     expect(onAddToWaitlist).toHaveBeenCalledTimes(1);
     expect(onAddToCart).not.toHaveBeenCalled();
@@ -175,27 +175,27 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
   test("two buttons, signed out: Notify Me says it signs in first", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderSignedOut} />);
     expect(screen.getByRole("button", { name: "Login to Get Notified" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeEnabled();
   });
 
-  test("two buttons: Preauthorize Now spins and takes no second tap while the pre-order is in flight, and waits for the sizes", async () => {
+  test("two buttons: Pre-order Now spins and takes no second tap while the pre-order is in flight, and waits for the sizes", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderAdding} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeDisabled();
     expect(spinners()).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Notify Me" })).toBeEnabled();
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderWaitingForVariants} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeBusy();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeBusy();
   });
 
-  test("two buttons: an emptied Preauthorize field keeps the button's name", async () => {
+  test("two buttons: an emptied pre-order field keeps the button's name", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderOwnLabel} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toHaveTextContent("Preauthorize Now");
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toHaveTextContent("Pre-order Now");
   });
 
   test("two buttons, filled: both buttons take the PM's fill and words colour", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.filledTwoButtonsPreorder} />);
-    for (const name of ["Notify Me", "Preauthorize Now"]) {
+    for (const name of ["Notify Me", "Pre-order Now"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({ backgroundColor: "#6C5444" });
       expect(screen.getByText(name)).toHaveStyle({ color: "#FFFFFF" });
     }
@@ -217,7 +217,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     expect(onIncrease).toHaveBeenCalledTimes(1);
     expect(onDecrease).toHaveBeenCalledTimes(1);
     expect(onViewCart).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("button", { name: "Preauthorize Now" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Pre-order Now" })).not.toBeOnTheScreen();
   });
 });
 

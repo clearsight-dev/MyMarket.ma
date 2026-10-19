@@ -212,11 +212,12 @@ export interface CartLineList01Props {
 /**
  * Production's words (CartLineRow01), except the pre-order's pill and note (what checkout takes now
  * and what is charged when it ships) and the giveaway prize's card (both decided 2026-10-05, Head of
- * Engineering).
+ * Engineering). The pill's words are neutral, any store's (2026-10-19, ENG-928): a store with its own
+ * pre-order plan publishes its own (old Amore's "Pre-Authorized at {amount}").
  */
 const DEFAULTS = {
   sizeLabel: "Size {size}",
-  preOrderLabel: "Pre-Authorized at {amount}",
+  preOrderLabel: "Pre-order · {amount} today",
   preOrderNote: "Pay {amount} when it ships",
   preOrderLabelWithoutAmount: "Pre-order",
   reservedLabel: "Reserved till {time}",
@@ -304,7 +305,7 @@ function withAmount(template: string, amount: string | null | undefined): string
 }
 
 /**
- * A pre-order's pill and note: "Pre-Authorized at $0.00", "Pay $58.00 when it ships". Without the
+ * A pre-order's pill and note: "Pre-order · $0.00 today", "Pay $58.00 when it ships". Without the
  * amounts (a cart read before the app asked for them), the pill has its words without one and the note
  * is left out.
  */
