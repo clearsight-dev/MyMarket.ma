@@ -379,6 +379,13 @@ describe("the giveaway", () => {
     expect(hook().giveawayButton.nameSaveFailed).toBe(false);
   });
 
+  test("\"Entering As:\" can't take a name the show's team goes by (Host and Moderator unless Settings › Live Room says)", async () => {
+    const { hook } = await renderGiveaways({ viewerName: null });
+    const { isNameAllowed } = hook().giveawayButton;
+    for (const name of ["Host", "MODERATOR", "h.o.s.t"]) expect(isNameAllowed(name)).toBe(false);
+    for (const name of ["Jane", "The Host"]) expect(isNameAllowed(name)).toBe(true);
+  });
+
   test("a stored sign-in still being read: Enter waits rather than asking for a sign-in", async () => {
     mockCustomer.loggedIn = false;
     mockCustomer.restoring = true;

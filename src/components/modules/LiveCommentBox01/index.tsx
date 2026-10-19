@@ -58,6 +58,11 @@ export interface LiveCommentBox01Props {
    */
   onSaveAccountName?: (firstName: string, lastName: string) => Promise<boolean>;
   /**
+   * False for a name nobody watching may use (the show's team's: Host, Moderator, or the app's list).
+   * "Commenting As:" says so as it is typed, and Save stays off. Unset: every name is allowed.
+   */
+  isNameAllowed?: (name: string) => boolean;
+  /**
    * The box started or stopped taking typing (its keyboard came up or went). The screen lifts its bottom
    * group for this keyboard only: a keyboard from another page or sheet (Shopify's sign-in, the name
    * sheet) must not move it.
@@ -73,6 +78,8 @@ export interface LiveCommentBox01Props {
   lastNamePlaceholder?: TText;
   /** Under the name, when Save didn't go through. */
   nameSaveFailedText?: TText;
+  /** Under the name, when it is one the show's team goes by. */
+  nameNotAllowedText?: TText;
   saveNameLabel?: TText;
   /** For screen readers: the comment box. */
   fieldLabel?: TText;
@@ -119,6 +126,7 @@ const DEFAULTS = {
   firstNamePlaceholder: "First name",
   lastNamePlaceholder: "Last name",
   nameSaveFailedText: "Couldn't save your name. Try again.",
+  nameNotAllowedText: "That name is kept for the show's team. Choose another.",
   saveNameLabel: "Save",
   fieldLabel: "Add a comment",
   sendLabel: "Send comment",
@@ -211,7 +219,8 @@ function useReduceMotion() {
  *   and the next Send asks again. A signed-in shopper comments under their account's name, so Send
  *   waits while it loads; with no name on the account they are asked for a first and a last name,
  *   which go on the account (ENG-686), so they are asked once. A Save that didn't go through says so in
- *   the sheet and sends nothing.
+ *   the sheet and sends nothing. A name the show's team goes by (`isNameAllowed`) is refused as it is
+ *   typed, with the reason.
  * - **"Sign in to comment"** (decided 2026-10-19, Head of Engineering): two switches, one for live
  *   shows and one for auction shows, off by default. On, the box looks the same to a signed-out shopper,
  *   but a tap on it signs them in (`onSignInToComment`) in place of the name sheet; back signed in, the
@@ -239,6 +248,7 @@ export default function LiveCommentBox01({
   onSend,
   onSaveName,
   onSaveAccountName,
+  isNameAllowed,
   onTypingChange,
   placeholder,
   nameTitle,
@@ -246,6 +256,7 @@ export default function LiveCommentBox01({
   firstNamePlaceholder,
   lastNamePlaceholder,
   nameSaveFailedText,
+  nameNotAllowedText,
   saveNameLabel,
   fieldLabel,
   sendLabel,
@@ -404,6 +415,7 @@ export default function LiveCommentBox01({
         accountName={accountNameOf(accountName)}
         onSave={(name) => void saveName(() => onSaveName?.(name))}
         onSaveAccountName={(firstName, lastName) => void saveName(() => onSaveAccountName?.(firstName, lastName))}
+        isNameAllowed={(name) => (typeof isNameAllowed === "function" ? isNameAllowed(name) : true)}
         onClose={() => {
           setWaitingComment(null);
           setNameSaveFailed(false);
@@ -413,6 +425,7 @@ export default function LiveCommentBox01({
         firstNamePlaceholder={textOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
         lastNamePlaceholder={textOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
         saveFailedText={textOr(nameSaveFailedText, DEFAULTS.nameSaveFailedText)}
+        notAllowedText={textOr(nameNotAllowedText, DEFAULTS.nameNotAllowedText)}
         saveLabel={textOr(saveNameLabel, DEFAULTS.saveNameLabel)}
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}

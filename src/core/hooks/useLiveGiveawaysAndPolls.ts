@@ -1,9 +1,18 @@
 import { useIsFocused, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { IDLE_GIVEAWAY, MAX_VIEWER_NAME, useGiveawayEntry, useGiveawayPrize, useLiveSession, useLiveShow } from "@tiledev/sdk-apptile-live-selling";
+import {
+  IDLE_GIVEAWAY,
+  MAX_VIEWER_NAME,
+  isBlockedViewerName,
+  useGiveawayEntry,
+  useGiveawayPrize,
+  useLiveSession,
+  useLiveShow,
+} from "@tiledev/sdk-apptile-live-selling";
 import { formatMoney, useCart, useCustomer, useSignIn, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LiveGiveawayPrize } from "@/components/modules";
 import { useAccountName } from "@/core/hooks/useAccountName";
+import { useBlockedNames } from "@/core/hooks/useBlockedNames";
 import { captureWarning } from "@/core/utils/log";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
@@ -42,6 +51,9 @@ type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
  *     account has; Enter puts them on the account (sdk-shopify's `updateProfile`) and then enters under
  *     that name. So a shopper is asked once, by a giveaway or a comment, whichever comes first. A name
  *     that didn't go on the account says so in the sheet and enters nothing; Enter can be tried again.
+ *     A name the show's team goes by (Host, Moderator, Settings › Live Room; `useBlockedNames`) is
+ *     refused as it is typed, with the reason (decided 2026-10-19, Head of Engineering); the SDK
+ *     refuses it too.
  *   - An entry the host didn't confirm (`enterGiveaway` answers `{ entered: false }`) says so in the
  *     sheet, and Enter can be tried again.
  *   - The host's draw closes the sheet (Freckled Poppy's).
@@ -148,6 +160,8 @@ export function useLiveGiveawaysAndPolls() {
   useEffect(() => {
     if (!entry.sheetOpen) setAccountNameNotSaved(false);
   }, [entry.sheetOpen]);
+  const blockedNames = useBlockedNames();
+  const isNameAllowed = useCallback((name: string) => !isBlockedViewerName(name, blockedNames), [blockedNames]);
 
   // ─── The poll ──────────────────────────────────────────────────────────────────────────────────
   const poll = showing ? (session.poll ?? null) : null;
@@ -179,6 +193,7 @@ export function useLiveGiveawaysAndPolls() {
       askForName,
       accountName: nameToComplete,
       nameSaveFailed: accountNameNotSaved,
+      isNameAllowed,
       nameMaxLength: MAX_VIEWER_NAME,
       entryFailed: entry.entryFailed,
       sheetVisible: entry.sheetOpen,

@@ -131,6 +131,13 @@
           "type": "text",
           "maxLength": 100,
           "advanced": true
+        },
+        {
+          "prop": "nameNotAllowedMessage",
+          "label": "Message for a Team Name (Host, Moderator)",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
         }
       ],
       "settings": [

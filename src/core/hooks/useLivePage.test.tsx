@@ -50,7 +50,8 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useSignIn: () => ({ start: async () => undefined, signingIn: false, failed: false }),
 }));
 const mockAnalytics = { track: jest.fn() };
-jest.mock("@/core/providers", () => ({ useAnalytics: () => mockAnalytics }));
+// Nothing published: the chat's blocked names are the SDK's own (`useBlockedNames`).
+jest.mock("@/core/providers", () => ({ useAnalytics: () => mockAnalytics, useLL: () => undefined }));
 const mockReplayPlayer = { bubbleShown: false, stop: jest.fn() };
 jest.mock("@/core/providers/replayPlayer", () => ({ useReplayPlayer: () => mockReplayPlayer }));
 // Where a link lands is the SDK's `streams.destinationFor` (the stand-in answers "the live player").

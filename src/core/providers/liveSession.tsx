@@ -2,6 +2,7 @@ import { CommonActions } from "@react-navigation/native";
 import { LiveSessionProvider, viewerNameFor } from "@tiledev/sdk-apptile-live-selling";
 import { useCustomer } from "@tiledev/sdk-shopify";
 import type { ReactNode } from "react";
+import { useBlockedNames } from "@/core/hooks/useBlockedNames";
 import { navigationRef } from "@/navigation/navigationRef";
 
 /**
@@ -32,6 +33,9 @@ export function backToTheLiveShow(streamId: string | undefined) {
  *   shows it to everyone. Null with no name on the account, and the comment box asks once and saves the
  *   answer to it (`useLiveChat`); null when signed out, so a name the shopper typed on this phone stays
  *   in charge.
+ * - **`blockedNames`**: the names nobody watching may go by, the show's team's (Settings › Live Room,
+ *   Host and Moderator by default; `useBlockedNames`). The SDK treats one as no name, so the shopper is
+ *   asked, and refuses to save one.
  * - **`onPipRestore`**: the phone's own picture-in-picture window, opened from the Live screen and then
  *   expanded (or, on iOS, left up when the shopper came back by the app's icon), comes back to the Live
  *   screen that's already open (`backToTheLiveShow`). A window opened from the bubble goes back to the
@@ -41,8 +45,9 @@ export function backToTheLiveShow(streamId: string | undefined) {
  */
 export function AppLiveSessionProvider({ children }: { children: ReactNode }) {
   const { customer } = useCustomer();
+  const blockedNames = useBlockedNames();
   return (
-    <LiveSessionProvider viewerName={viewerNameFor(customer)} onPipRestore={backToTheLiveShow}>
+    <LiveSessionProvider viewerName={viewerNameFor(customer)} blockedNames={blockedNames} onPipRestore={backToTheLiveShow}>
       {children}
     </LiveSessionProvider>
   );

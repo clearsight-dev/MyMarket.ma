@@ -86,6 +86,11 @@ export interface LiveGiveawayButton01Props {
   onEnter?: (name?: string) => void;
   /** Enter, with "Entering As:" asking for the account's name: the first name (never empty) and the last (maybe empty), trimmed. */
   onEnterWithAccountName?: (firstName: string, lastName: string) => void;
+  /**
+   * False for a name nobody watching may use (the show's team's: Host, Moderator, or the app's list).
+   * "Entering As:" says so as it is typed, and Enter stays off. Unset: every name is allowed.
+   */
+  isNameAllowed?: (name: string) => boolean;
   /** Enter while signed out, once the sheet has gone (a sign-in can't open over it): the screen signs the shopper in. */
   onSignInToEnter?: () => void;
 
@@ -113,6 +118,8 @@ export interface LiveGiveawayButton01Props {
   nameSaveFailedMessage?: TText;
   /** Over the button when an entry didn't go through. */
   entryFailedMessage?: TText;
+  /** Under "Entering As:", when the name typed is one the show's team goes by. */
+  nameNotAllowedMessage?: TText;
   /** For screen readers: the nudge. `{label}` and `{count}` become its word and the entries. */
   nudgeAccessibilityLabel?: TText;
   /** For screen readers: the sheet's close button and its backdrop. */
@@ -164,6 +171,7 @@ const DEFAULTS = {
   nameSaveFailedMessage: "Couldn't save your name. Try again.",
   // New: without it, a failed entry said nothing and Enter read as a dead button.
   entryFailedMessage: "Couldn't enter the giveaway. Try again.",
+  nameNotAllowedMessage: "That name is kept for the show's team. Choose another.",
   nudgeAccessibilityLabel: "{label}, {count} entries",
   closeLabel: "Close",
   enteringLabel: "Entering the giveaway",
@@ -243,6 +251,8 @@ function useReduceMotion() {
  *   has none, the sheet asks for one ("Entering As:") and Enter carries it. When their account has no
  *   first name (ENG-686), it asks for a first and a last name, and Enter puts them on the account
  *   before entering; one that didn't go on says so, and Enter can be tried again.
+ *   A name the show's team goes by (`isNameAllowed`) is refused as it is typed, with the reason, and
+ *   Enter stays off.
  * - Once entered, the button gives way to "You're officially part of the giveaway, good luck!"; an
  *   entry that didn't go through says so, read out, and Enter can be tried again.
  * - The sheet has a close button beside the title (it is modal to a screen reader), the spinner sits
@@ -266,6 +276,7 @@ export default function LiveGiveawayButton01({
   onCloseSheet,
   onEnter,
   onEnterWithAccountName,
+  isNameAllowed,
   onSignInToEnter,
   nudgeLabel = DEFAULTS.nudgeLabel,
   entriesLabel = DEFAULTS.entriesLabel,
@@ -283,6 +294,7 @@ export default function LiveGiveawayButton01({
   lastNamePlaceholder = DEFAULTS.lastNamePlaceholder,
   nameSaveFailedMessage = DEFAULTS.nameSaveFailedMessage,
   entryFailedMessage = DEFAULTS.entryFailedMessage,
+  nameNotAllowedMessage = DEFAULTS.nameNotAllowedMessage,
   nudgeAccessibilityLabel = DEFAULTS.nudgeAccessibilityLabel,
   closeLabel = DEFAULTS.closeLabel,
   enteringLabel = DEFAULTS.enteringLabel,
@@ -384,6 +396,18 @@ export default function LiveGiveawayButton01({
     if (nameNotSavedShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(notSavedWords);
   }, [nameNotSavedShown, notSavedWords]);
 
+  // ─── A name the show's team goes by is refused as it is typed, read out the same way ───────────
+  const notAllowedWords = wordsOr(nameNotAllowedMessage, DEFAULTS.nameNotAllowedMessage);
+  const asking = visible && sheetVisible && askForName && !signInToEnter && !entered;
+  // Signed in with no first name on the account: its two fields in place of the one.
+  const forAccount = askForName && !signInToEnter && !!accountName && typeof accountName === "object";
+  // The whole name as the room would show it: one field's, or the account's first and last.
+  const nameTyped = forAccount ? [typedFirstName.trim(), typedLastName.trim()].filter(Boolean).join(" ") : typedName.trim();
+  const nameNotAllowed = asking && nameTyped.length > 0 && typeof isNameAllowed === "function" && !isNameAllowed(nameTyped);
+  useEffect(() => {
+    if (nameNotAllowed && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(notAllowedWords);
+  }, [nameNotAllowed, notAllowedWords]);
+
   if (!visible) return null;
 
   const label = wordsOr(nudgeLabel, DEFAULTS.nudgeLabel);
@@ -394,9 +418,7 @@ export default function LiveGiveawayButton01({
   const accent = getThemeValue(colorOr(accentColor, "colors.primary"));
   const onButton = getThemeValue(colorOr(buttonTextColor, "colors.onPrimary"));
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
-  // Signed in with no first name on the account: its two fields in place of the one.
-  const forAccount = askForName && !signInToEnter && !!accountName && typeof accountName === "object";
-  const nameReady = (forAccount ? typedFirstName : typedName).trim().length > 0;
+  const nameReady = (forAccount ? typedFirstName : typedName).trim().length > 0 && !nameNotAllowed;
   const canEnter = !waitingForName && (!askForName || signInToEnter || nameReady);
   const enter = () => {
     if (!canEnter) return;
@@ -607,6 +629,16 @@ export default function LiveGiveawayButton01({
                           style={nameFieldStyle}
                         />
                       )}
+                      {nameNotAllowed ? (
+                        <Text
+                          allowFontScaling={fontScaling}
+                          accessibilityRole="alert"
+                          accessibilityLiveRegion="polite"
+                          style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                        >
+                          {notAllowedWords}
+                        </Text>
+                      ) : null}
                     </View>
                   ) : null}
                   {nameNotSavedShown ? (

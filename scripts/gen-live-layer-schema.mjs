@@ -344,6 +344,23 @@ const APP_GROUPS = [
     ],
   },
   {
+    // Read by src/core/hooks/useBlockedNames.ts: the live session (sdk-apptile-live-selling's
+    // blockedNames) and the name asks on the Live screen. Decided 2026-10-19, Head of Engineering.
+    category: "Live Selling",
+    id: "settings.live",
+    label: "Live Room",
+    fields: [
+      {
+        id: "settings.live.blockedNames",
+        label: "Names Viewers Can't Use",
+        type: "list",
+        maxItems: 15,
+        itemFields: [{ prop: "name", label: "Name", type: "text", maxLength: 24 }],
+        help: "Nobody watching can comment or enter a giveaway under these, signed in or not: they are the show's team's. Capitals, accents, spaces and punctuation don't count (\"H.o.s.t\" is Host). Leave empty for Host and Moderator.",
+      },
+    ],
+  },
+  {
     // Read by src/core/hooks/useCommonButtons.ts, passed to each tile as a default its own field can
     // override (useLLGroup's appSettings). Decided 2026-10-04, Head of Engineering.
     category: "Common Buttons",

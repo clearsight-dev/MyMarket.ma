@@ -198,6 +198,36 @@ describe("LiveCommentBox01", () => {
     expect(nameSheet()).toBeUndefined();
   });
 
+  test("a name the show's team goes by is refused as it is typed, with the reason, signed in or not", async () => {
+    const user = userEvent.setup();
+    const isNameAllowed = (name: string) => !["host", "moderator"].includes(name.toLowerCase());
+    const { onSaveName } = await renderBox({ ...fixtures.needsAName, isNameAllowed });
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Host");
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is kept for the show's team. Choose another.");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent(screen.getByLabelText("Enter your name"), "submitEditing");
+    expect(onSaveName).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Hostess");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveName).toHaveBeenCalledWith("Hostess");
+  });
+
+  test("signed in, the account's name is checked whole: a team name there is said at once", async () => {
+    const isNameAllowed = (name: string) => name !== "Moderator";
+    const { onSaveAccountName } = await renderBox({ askForName: true, accountName: { firstName: "Moderator", lastName: "" }, isNameAllowed });
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is kept for the show's team. Choose another.");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent.changeText(screen.getByLabelText("Last name"), "Jones");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText("Last name"), "submitEditing");
+    expect(onSaveAccountName).toHaveBeenCalledWith("Moderator", "Jones");
+  });
+
   test("a name the room refuses (nothing left of it) keeps the sheet open and sends nothing", async () => {
     const user = userEvent.setup();
     const onSaveName = jest.fn(async (_name: string) => false);
@@ -311,25 +341,30 @@ describe("LiveCommentBox01", () => {
   test("signed in, the account's fields and the failure take their words from the Live Layer", async () => {
     const user = userEvent.setup();
     const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
-    await renderTile(<LiveCommentBox01 {...fixtures.relabelled} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} />);
+    const isNameAllowed = (name: string) => name !== "Host";
+    await renderTile(<LiveCommentBox01 {...fixtures.relabelled} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} isNameAllowed={isNameAllowed} />);
     await fireEvent.changeText(field("Write a comment"), "Hi");
     await fireEvent(field("Write a comment"), "submitEditing");
     await fireEvent.changeText(screen.getByLabelText("Given name"), "Jane");
     expect(screen.getByLabelText("Family name")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Done" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Not saved, try once more");
+    await fireEvent.changeText(screen.getByLabelText("Given name"), "Host");
+    expect(screen.getByRole("alert")).toHaveTextContent("Pick a name that isn't the host's");
   });
 
   test("signed in, the account's fields and the failure fall back to their defaults when cleared", async () => {
     const user = userEvent.setup();
     const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
-    await renderTile(<LiveCommentBox01 {...fixtures.wordsCleared} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} />);
+    await renderTile(<LiveCommentBox01 {...fixtures.wordsCleared} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} isNameAllowed={(name) => name !== "Host"} />);
     await fireEvent.changeText(field(), "Hi");
     await fireEvent(field(), "submitEditing");
     await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
     expect(screen.getByLabelText("Last name")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save your name. Try again.");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Host");
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is kept for the show's team. Choose another.");
   });
 
   test("every cleared word falls back to its default, so every control keeps a name", async () => {

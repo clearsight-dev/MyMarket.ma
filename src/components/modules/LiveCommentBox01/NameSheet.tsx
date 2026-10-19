@@ -30,6 +30,8 @@ export interface NameSheetProps {
   onSave: (name: string) => void;
   /** Signed in: called with the first name (never empty) and the last (maybe empty), as typed. */
   onSaveAccountName: (firstName: string, lastName: string) => void;
+  /** False for a name nobody watching may use (the show's team's): the sheet says so and Save stays off. */
+  isNameAllowed: (name: string) => boolean;
   /** The close button, a tap on the backdrop, or Android's back button. Never while saving. */
   onClose: () => void;
   // The sheet's words: the tile passes them, its DEFAULTS standing in for any the PM cleared.
@@ -38,6 +40,7 @@ export interface NameSheetProps {
   firstNamePlaceholder: string;
   lastNamePlaceholder: string;
   saveFailedText: string;
+  notAllowedText: string;
   saveLabel: string;
   closeLabel: string;
   savingLabel: string;
@@ -60,6 +63,8 @@ export interface NameSheetProps {
  * - **Signed in with no name on the account** (ENG-686, old Amore's and old K-Marie's way): a first
  *   name and a last name, the last optional, starting from what the account already has; Save puts
  *   them on the account.
+ * - **A name the show's team goes by** (Host, Moderator, or the PM's list): said under the field as it
+ *   is typed, and Save stays off until it changes.
  * - **A Save that didn't go through** (the account couldn't be reached, or refused the name) says so
  *   in the sheet, which stays open with the comment still waiting; Save can be tried again. In the
  *   sheet rather than a toast: the sheet is a window of its own, over the app's toasts.
@@ -76,12 +81,14 @@ export function NameSheet({
   accountName,
   onSave,
   onSaveAccountName,
+  isNameAllowed,
   onClose,
   title,
   placeholder,
   firstNamePlaceholder,
   lastNamePlaceholder,
   saveFailedText,
+  notAllowedText,
   saveLabel,
   closeLabel,
   savingLabel,
@@ -121,7 +128,12 @@ export function NameSheet({
   }, [failureShown, saveFailedText]);
 
   const forAccount = accountName !== null;
-  const ready = (forAccount ? firstName.trim().length > 0 : name.trim().length > 0) && !saving;
+  const typedName = forAccount ? [firstName.trim(), lastName.trim()].filter(Boolean).join(" ") : name.trim();
+  const notAllowed = typedName.length > 0 && !isNameAllowed(typedName);
+  useEffect(() => {
+    if (visible && notAllowed && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(notAllowedText);
+  }, [visible, notAllowed, notAllowedText]);
+  const ready = (forAccount ? firstName.trim().length > 0 : name.trim().length > 0) && !notAllowed && !saving;
   const save = () => {
     if (!ready) return;
     if (forAccount) onSaveAccountName(firstName, lastName);
@@ -228,7 +240,16 @@ export function NameSheet({
                 style={fieldStyle}
               />
             )}
-            {failureShown ? (
+            {notAllowed ? (
+              <Text
+                allowFontScaling={fontScaling}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+              >
+                {notAllowedText}
+              </Text>
+            ) : failureShown ? (
               <Text
                 allowFontScaling={fontScaling}
                 accessibilityRole="alert"

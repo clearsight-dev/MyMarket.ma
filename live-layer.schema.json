@@ -102,6 +102,34 @@
   },
   {
     "type": "app",
+    "category": "Live Selling",
+    "id": "settings.live",
+    "label": "Live Room",
+    "screens": [
+      "App"
+    ],
+    "fields": [
+      {
+        "id": "settings.live.blockedNames",
+        "label": "Names Viewers Can't Use",
+        "type": "list",
+        "maxItems": 15,
+        "help": "Nobody watching can comment or enter a giveaway under these, signed in or not: they are the show's team's. Capitals, accents, spaces and punctuation don't count (\"H.o.s.t\" is Host). Leave empty for Host and Moderator.",
+        "itemFields": [
+          {
+            "id": "settings.live.blockedNames.name",
+            "label": "Name",
+            "type": "text",
+            "maxLength": 24,
+            "advanced": false
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "app",
     "category": "Common Buttons",
     "id": "app.buttons",
     "label": "Common Buttons",
@@ -43841,6 +43869,13 @@
         "type": "text",
         "maxLength": 80,
         "advanced": true
+      },
+      {
+        "id": "live.tile4.nameNotAllowedText",
+        "label": "Message for a Team Name (Host, Moderator)",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": true
       }
     ]
   },
@@ -45444,6 +45479,13 @@
         "label": "Entry Didn't Go Through",
         "type": "text",
         "maxLength": 100,
+        "advanced": true
+      },
+      {
+        "id": "live.tile17.nameNotAllowedMessage",
+        "label": "Message for a Team Name (Host, Moderator)",
+        "type": "text",
+        "maxLength": 80,
         "advanced": true
       }
     ]

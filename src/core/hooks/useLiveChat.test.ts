@@ -185,6 +185,27 @@ describe("the Live screen's chat", () => {
     expect(mockCustomer.updateProfile).toHaveBeenCalledTimes(1);
   });
 
+  // Decided 2026-10-19 (Head of Engineering): nobody watching goes by the show's team's names.
+  test("the show's team's names can't be used, signed in or not (Host and Moderator unless Settings › Live Room says)", async () => {
+    const { chat } = await renderChat(ON_AIR, { viewerName: null });
+    const { isNameAllowed } = chat().commentBox;
+    for (const name of ["Host", "moderator", "H.o.s.t", "Hôst 🎤"]) expect(isNameAllowed(name)).toBe(false);
+    for (const name of ["Jess", "The Host", "M0derator"]) expect(isNameAllowed(name)).toBe(true);
+  });
+
+  test("an account named as the team is asked as one with no name, and its answer can't be the team's either", async () => {
+    signedInAs("Host");
+    const { actions, chat } = await renderChat(ON_AIR, { viewerName: null });
+    expect(chat().commentBox).toMatchObject({ askForName: true, accountName: { firstName: "Host", lastName: "" } });
+    await expect(chat().commentBox.onSaveAccountName("Moderator", "")).resolves.toBe(false);
+    expect(mockCustomer.updateProfile).not.toHaveBeenCalled();
+    expect(actions.chooseViewerName).not.toHaveBeenCalled();
+    // A real name that has the word in it is a name.
+    signedInAs("Host", "Smith");
+    const named = await renderChat(ON_AIR, { viewerName: "Host Smith" });
+    expect(named.chat().commentBox).toMatchObject({ askForName: false, accountName: null });
+  });
+
   test("signed in, the account still loading (or the sign-in still being read): Send waits, nobody is asked", async () => {
     mockCustomer.loggedIn = true;
     const { chat } = await renderChat(ON_AIR, { viewerName: null });

@@ -1,10 +1,11 @@
 import { useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { MAX_VIEWER_NAME, useLiveSession } from "@tiledev/sdk-apptile-live-selling";
+import { MAX_VIEWER_NAME, isBlockedViewerName, useLiveSession } from "@tiledev/sdk-apptile-live-selling";
 import { useCustomer, useSignIn } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 import type { LiveCommentMention } from "@/components/modules";
 import { useAccountName } from "@/core/hooks/useAccountName";
+import { useBlockedNames } from "@/core/hooks/useBlockedNames";
 
 /** What the Live screen knows about the show, which decides what the chat shows. */
 export interface LiveChatShow {
@@ -53,6 +54,10 @@ export interface LiveChatShow {
  *   the sheet; closing the sheet sends nothing, and the next Send asks again. sdk-shopify says "Profile
  *   updated" on a save, as it does for Edit Profile: the toast is the app's, under the sheet, so it
  *   shows once the sheet has gone and its keyboard with it.
+ * - **The show's team's names can't be used** (decided 2026-10-19, Head of Engineering: Host and
+ *   Moderator by default, Settings › Live Room; `useBlockedNames`), signed in or not. The sheet says so
+ *   as the name is typed and Save stays off (`isNameAllowed`); an account whose name is one of them is
+ *   asked as one with no name. The SDK refuses them too, and never shows one.
  * - **"Sign in to comment"** (decided 2026-10-19, Head of Engineering; option C of the signed-out room's
  *   research): the comment box's two Live Layer switches, one for live shows and one for auction shows,
  *   off by default. On, a signed-out shopper's tap on the box starts the app's sign-in (`useSignIn`, as
@@ -76,6 +81,7 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
   const { sendComment, sendReaction, chooseViewerName } = session.actions;
   const { loggedIn, restoring } = useCustomer();
   const { accountLoading, nameToComplete, saveNameToAccount } = useAccountName();
+  const blockedNames = useBlockedNames();
 
   // ─── Who the shopper is in the room ──────────────────────────────────────────────────────────────
   const named = !!session.viewerName?.trim();
@@ -125,6 +131,8 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
     },
     [sendComment],
   );
+  /** False for a name the show's team goes by: the sheet says so before Save. */
+  const isNameAllowed = useCallback((name: string) => !isBlockedViewerName(name, blockedNames), [blockedNames]);
   /** Signed out: true once the SDK has saved the name on this phone, and the engine has it for the comment that follows. */
   const saveName = useCallback(async (name: string) => !!(await chooseViewerName(name)), [chooseViewerName]);
   /**
@@ -199,6 +207,7 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
       onSend: send,
       onSaveName: saveName,
       onSaveAccountName: saveAccountName,
+      isNameAllowed,
       onTypingChange: setTyping,
     },
     reactionButton: {

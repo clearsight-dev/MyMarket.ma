@@ -254,6 +254,50 @@ describe("LiveGiveawayButton01", () => {
     expect(screen.getAllByText("Couldn't save your name. Try again.").length).toBeGreaterThan(0);
   });
 
+  // Decided 2026-10-19 (Head of Engineering): nobody watching goes by the show's team's names.
+  test("\"Entering As:\" refuses a name the show's team goes by as it is typed, with the reason read out", async () => {
+    const user = userEvent.setup();
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const isNameAllowed = (name: string) => name.toLowerCase() !== "moderator";
+    const { onEnter } = await renderGiveaway({ ...fixtures.askForName, isNameAllowed });
+    const field = screen.getByLabelText("Enter your name");
+    await fireEvent.changeText(field, "Moderator");
+    const message = screen.getByText("That name is kept for the show's team. Choose another.");
+    expect(message).toHaveProp("accessibilityRole", "alert");
+    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(announce).toHaveBeenCalledWith("That name is kept for the show's team. Choose another.");
+    expect(enterButton()).toBeDisabled();
+    await fireEvent(field, "submitEditing");
+    expect(onEnter).not.toHaveBeenCalled();
+    await fireEvent.changeText(field, "Mo");
+    expect(screen.queryByText("That name is kept for the show's team. Choose another.")).not.toBeOnTheScreen();
+    await user.press(enterButton());
+    expect(onEnter).toHaveBeenLastCalledWith("Mo");
+  });
+
+  test("with the account's two fields, the whole name is checked: a team name is refused, a real name with the word in it isn't", async () => {
+    const isNameAllowed = (name: string) => name !== "Host";
+    const { onEnterWithAccountName } = await renderGiveaway({ ...fixtures.askForAccountName, accountName: { firstName: "Host", lastName: "" }, isNameAllowed });
+    expect(screen.getByText("That name is kept for the show's team. Choose another.")).toBeOnTheScreen();
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText("Last name"), "Smith");
+    expect(screen.queryByText("That name is kept for the show's team. Choose another.")).not.toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText("Last name"), "submitEditing");
+    expect(onEnterWithAccountName).toHaveBeenLastCalledWith("Host", "Smith");
+  });
+
+  test("the team-name message takes its words from the Live Layer", async () => {
+    await renderGiveaway({ ...fixtures.askForName, isNameAllowed: () => false, nameNotAllowedMessage: "Not that one" });
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Host");
+    expect(screen.getByText("Not that one")).toBeOnTheScreen();
+  });
+
+  test("the team-name message falls back to its default when cleared", async () => {
+    await renderGiveaway({ ...fixtures.askForName, isNameAllowed: () => false, nameNotAllowedMessage: "" });
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Host");
+    expect(screen.getByText("That name is kept for the show's team. Choose another.")).toBeOnTheScreen();
+  });
+
   test("while the entry is on its way, a labelled spinner takes the button's place", async () => {
     await renderGiveaway(fixtures.entering);
     expect(spinners()).toHaveLength(1);

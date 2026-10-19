@@ -86,6 +86,13 @@
           "type": "text",
           "maxLength": 80,
           "advanced": true
+        },
+        {
+          "prop": "nameNotAllowedText",
+          "label": "Message for a Team Name (Host, Moderator)",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
         }
       ],
       "style": [

@@ -108,9 +108,9 @@ export const { liveShowFor, canPlayInCard } = jest.requireActual<Pick<LiveSellin
 export const { featuredFirst } = jest.requireActual<Pick<LiveSellingPackage, "featuredFirst">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showLots",
 );
-export const { publicName, firstNameOf, viewerNameFor } = jest.requireActual<Pick<LiveSellingPackage, "publicName" | "firstNameOf" | "viewerNameFor">>(
-  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames",
-);
+export const { publicName, firstNameOf, viewerNameFor, isBlockedViewerName, DEFAULT_BLOCKED_VIEWER_NAMES } = jest.requireActual<
+  Pick<LiveSellingPackage, "publicName" | "firstNameOf" | "viewerNameFor" | "isBlockedViewerName" | "DEFAULT_BLOCKED_VIEWER_NAMES">
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames");
 export const { isHiddenShow, isHiddenFrom, withoutHiddenShows } = jest.requireActual<
   Pick<LiveSellingPackage, "isHiddenShow" | "isHiddenFrom" | "withoutHiddenShows">
 >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/hiddenShows");

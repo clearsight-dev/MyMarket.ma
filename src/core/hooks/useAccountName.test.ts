@@ -52,6 +52,19 @@ describe("the signed-in shopper's name on their account (ENG-686)", () => {
     expect((await accountName()).nameToComplete).toBeNull();
   });
 
+  // Decided 2026-10-19 (Head of Engineering): nobody watching goes by the show's team's names.
+  test("an account named as the show's team is completed like one with no name, and a team name never goes on it", async () => {
+    mockCustomer.loggedIn = true;
+    mockCustomer.customer = { firstName: "Host", lastName: null };
+    const { nameToComplete, saveNameToAccount } = await accountName();
+    expect(nameToComplete).toEqual({ firstName: "Host", lastName: "" });
+    await act(async () => expect(await saveNameToAccount("Mod-erator", "")).toBeNull());
+    expect(mockCustomer.updateProfile).not.toHaveBeenCalled();
+    // A real name with the word in it is a name.
+    mockCustomer.customer = { firstName: "Host", lastName: "Smith" };
+    expect((await accountName()).nameToComplete).toBeNull();
+  });
+
   test("saving: tidied, on the account, and the name as it went on; nothing without a first name or when Shopify says no", async () => {
     mockCustomer.loggedIn = true;
     mockCustomer.customer = { firstName: null, lastName: null };
