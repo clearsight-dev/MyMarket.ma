@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /**
  * Publishes Live Layer data for this app's base layer (category ""), through tile-backend's publish API
- * (`POST /api/apps/:appId/live-layer/:env/publish`, what the dashboard's Publish calls). For step 4 of the
- * drag-and-drop work (2026-10-16): the screens' defaults, written as Live Layer data by
- * `scripts/live-layer-from-screens.mjs` (live-layer/screen-defaults.json), become the app's published
- * values. `tile live-layer publish` would do it, but the CLI has Live Layer writes turned off.
+ * (`POST /api/apps/:appId/live-layer/:env/publish`, what the dashboard's Publish calls). It publishes the
+ * store's own values, `live-layer/store-content.json` (2026-10-19, ENG-928: every value a PM can set, the
+ * theme and the store's words, which the screens and tiles no longer carry), or the screens' defaults of an
+ * app that still has them, written by `scripts/live-layer-from-screens.mjs`. `tile live-layer publish`
+ * would do it, but the CLI has Live Layer writes turned off.
  *
  * What is already published wins: the file only fills keys that aren't published yet, so a PM's edits are
  * never overwritten. A dry run by default; `--yes` publishes. Publishing is outward-facing (shoppers on
- * that environment see it within a poll), so it is asked for first.
+ * that environment see it within a poll), so it is asked for first: dev, checked in the preview, then prod.
  *
  *   TILE_API_URL=https://demo.tile.dev TILE_USER_TOKEN=<your login token> \
- *     node scripts/live-layer-publish.mjs --env dev --file live-layer/screen-defaults.json [--note "…"] [--yes]
+ *     node scripts/live-layer-publish.mjs --env dev --file live-layer/store-content.json [--note "…"] [--yes]
  *
  * The token is your own (the dashboard's `tile_session`), passed in by you; this script never reads a
  * credentials file. Prod also needs the `live_layer:publish:prod` scope.
@@ -21,7 +22,7 @@ import fs from "node:fs";
 const argument = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 const env = argument("--env");
 const file = argument("--file");
-const note = argument("--note") ?? "Screens' defaults moved into the Live Layer (drag-and-drop step 4)";
+const note = argument("--note") ?? "The store's own values, moved out of the code into the Live Layer";
 const publish = process.argv.includes("--yes");
 if (!["dev", "prod"].includes(env ?? "") || !file) {
   console.error("usage: node scripts/live-layer-publish.mjs --env dev|prod --file <config.json> [--note …] [--yes]");
