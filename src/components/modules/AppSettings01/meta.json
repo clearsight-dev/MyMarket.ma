@@ -5,7 +5,10 @@
     "menu"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-tile-notification": "^0.4.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "notificationHistory": {

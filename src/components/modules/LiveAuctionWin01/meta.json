@@ -5,6 +5,8 @@
     "lively"
   ],
   "dependencies": {
+    "@tiledev/sdk-apptile-live-selling": "^0.9.1",
+    "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "liveLayer": {

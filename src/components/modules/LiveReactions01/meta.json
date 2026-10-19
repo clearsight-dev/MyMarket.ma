@@ -4,7 +4,11 @@
   "categories": [
     "lively"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.1.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "reactions": {
       "label": "Floating Reactions",

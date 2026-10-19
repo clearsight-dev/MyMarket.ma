@@ -4,7 +4,11 @@
   "categories": [
     "others"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "heading": {
       "label": "List Heading",

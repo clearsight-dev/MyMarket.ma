@@ -4,7 +4,10 @@
   "categories": [
     "lively"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/sdk-apptile-live-selling": "^0.9.1",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "banner": {
       "label": "Bidding War Banner",

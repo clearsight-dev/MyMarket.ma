@@ -4,7 +4,9 @@
   "categories": [
     "lively"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "chips": {
       "label": "Just Sold",

@@ -4,7 +4,9 @@
   "categories": [
     "internal"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "setting": {
       "label": "Setting",

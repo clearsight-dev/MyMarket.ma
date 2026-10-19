@@ -4,7 +4,9 @@
   "categories": [
     "image-banner"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "bar": {
       "label": "Announcement",

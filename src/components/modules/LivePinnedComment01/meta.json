@@ -5,7 +5,9 @@
     "lively"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-apptile-live-selling": "^0.9.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "banner": {

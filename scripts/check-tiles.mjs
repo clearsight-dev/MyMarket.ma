@@ -7,7 +7,8 @@
  * - Rule 3: no Live Layer reads in a tile (`useLL`, `useLLGroup`, `useLLCats`, `useLiveLayer`).
  * - Rules 5 and 6: imports are `react`, `react-native`, `@tiledev/*`, `@/core/providers`, the tile's own
  *   files, and the packages its `meta.json` declares. Never another tile. Every declared package is
- *   used, by the tile or by its wiring (which a drop writes into the app's screen).
+ *   used, by the tile or by its wiring (which a drop writes into the app's screen), a @tiledev one read
+ *   with the TypeScript checker, even through the app's contract (scripts/lib/sdk-symbols.mjs).
  * - §6.1: writes go through domain hooks: no `fetch`, no SDK client object (`shopify`) in a tile.
  * - §12: no `any` in tiles or in the app contract (`src/core/providers`).
  * - Rule 11: no spacer Views (scripts/lib/ast.mjs).
@@ -38,6 +39,7 @@ import path from "node:path";
 import ts from "typescript";
 import { ROOT, checkSpacers, createReport, parse, walk } from "./lib/ast.mjs";
 import { readCommonButtons } from "./lib/common-buttons.mjs";
+import { tileUses } from "./lib/sdk-symbols.mjs";
 import { checkTileMeta, propsOf } from "./lib/tile-meta.mjs";
 
 const MODULES = "src/components/modules";
@@ -64,6 +66,8 @@ function checkNoAny(sourceFile) {
 }
 
 const tiles = fs.readdirSync(path.join(ROOT, MODULES), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+/** What each tile and its wiring use from the @tiledev packages, read with the TypeScript checker. */
+const usesByTile = tileUses(tiles);
 
 for (const tile of tiles) {
   const dir = `${MODULES}/${tile}`;
@@ -150,8 +154,13 @@ for (const tile of tiles) {
       if (typeof from === "string" && !from.startsWith("@/") && !from.startsWith(".")) usedPackages.add(packageOf(from));
     }
   }
+  // A @tiledev package counts as used wherever the tile or its wiring uses it: `useAnalytics` from
+  // @/core/providers is sdk-analytics-apptile's (the audit of 2026-10-19).
+  const { uses, problems: unreadableUses } = usesByTile.get(tile);
+  for (const packageName of uses.keys()) usedPackages.add(packageName);
+  for (const problem of unreadableUses) report.problems.push(`${dir}/${problem}`);
   for (const packageName of declared) {
-    if (!usedPackages.has(packageName)) report.add(parse(`${dir}/index.tsx`), parse(`${dir}/index.tsx`), `${tile}/meta.json declares "${packageName}", which neither the tile nor its wiring imports`);
+    if (!usedPackages.has(packageName)) report.add(parse(`${dir}/index.tsx`), parse(`${dir}/index.tsx`), `${tile}/meta.json declares "${packageName}", which neither the tile nor its wiring uses`);
   }
 
   // Rule 1: the default export and the props type are named after the folder.

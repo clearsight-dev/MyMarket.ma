@@ -4,7 +4,10 @@
   "categories": [
     "others"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "text": {
       "label": "Text Block",

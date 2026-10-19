@@ -7,7 +7,11 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
     "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.11.0",
+    "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "liveLayer": {

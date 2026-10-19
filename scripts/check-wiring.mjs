@@ -19,6 +19,7 @@ import path from "node:path";
 import ts from "typescript";
 import { ROOT } from "./lib/ast.mjs";
 import { MODULES, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
+import { screenFrom } from "./lib/wired-screen.mjs";
 
 /** Tiles whose data has no source in this app yet, with the reason; checked for shape and compiling only. */
 const NO_DATA_SOURCE = {
@@ -129,38 +130,6 @@ for (const tile of tileNames()) {
     }
   }
   screens.push({ tile, wiring });
-}
-
-/** A screen from a wiring, its placeholders filled in as one drop would. */
-function screenFrom(tile, { imports, rootLevel, classLevel, node }) {
-  const fill = (code) =>
-    code
-      .replaceAll("$screen.$tile", "wired.tile1")
-      .replaceAll('"$screen"', '"wired"')
-      .replaceAll('"$tile"', '"tile1"')
-      .replace(/\$([A-Za-z_]\w*)/g, "$1");
-  const importLines = imports.map(({ from, names = [], types = [] }) => {
-    const defaultName = names.find((name) => name.startsWith("default as "))?.slice("default as ".length);
-    const named = [...names.filter((name) => !name.startsWith("default as ")), ...types.map((type) => `type ${type}`)];
-    const parts = [defaultName, named.length ? `{ ${named.join(", ")} }` : null].filter(Boolean);
-    return `import ${parts.join(", ")} from "${from}";`;
-  });
-  return [
-    `// Built by scripts/check-wiring.mjs from src/components/modules/${tile}/wiring.json.`,
-    ...importLines,
-    "",
-    ...rootLevel.map(fill),
-    "",
-    `export default function Wired${tile}() {`,
-    ...classLevel.map((line) => `  ${fill(line)}`),
-    `  return (`,
-    `    <>`,
-    `      ${fill(node).split("\n").join("\n      ")}`,
-    `    </>`,
-    `  );`,
-    `}`,
-    "",
-  ].join("\n");
 }
 
 const dir = path.join(ROOT, ".wiring-check");

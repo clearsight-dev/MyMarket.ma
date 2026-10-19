@@ -5,6 +5,9 @@
     "internal"
   ],
   "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-webview": "13.15.0"
   },
   "liveLayer": {

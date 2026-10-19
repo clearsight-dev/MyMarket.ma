@@ -6,6 +6,7 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {

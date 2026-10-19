@@ -55,7 +55,7 @@ This file is the source of truth for how the Tile platform works and what has be
 - **What a tile is.** A well-typed React Native component, usually a **section**, sometimes a whole screen (not preferred). Tiles are **never nested**: one tile cannot reference another.
 - **Where tiles come from.** The **source code lives on the tile server**. When someone drops a tile onto a screen in the dashboard:
   1. The code is copied into the app's `modules/` folder.
-  2. The npm packages in the tile's `dependencies` array (stored in the database) are added to package.json.
+  2. The npm packages in the tile's `dependencies` array (stored in the database) are added to package.json, where the app doesn't have them. One it has in an older version than the tile declares is left as it is (checked 2026-10-19 in tile-web-v2-shopify's `packageJsonWithDependencies`; raising it is the unmerged branch `manasluthra/drop-raises-package-versions`), and a drop into an app that already has the tile's folder adds none (ARCHITECTURE §6.2 rule 6).
   3. The tile's `meta.json` entries are added to `live-layer.schema.json`.
 
   Each app keeps its own frozen copy. A tile updated on the server is not pushed to apps, and there is no fork or diff tracking yet.

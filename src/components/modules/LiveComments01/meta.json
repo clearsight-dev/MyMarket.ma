@@ -6,7 +6,9 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@shopify/flash-list": "2.0.2"
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/sdk-apptile-live-selling": "^0.9.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "chat": {
