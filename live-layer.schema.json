@@ -13020,7 +13020,7 @@
     "fields": [
       {
         "id": "product.tile12.accentColor",
-        "label": "Button Color",
+        "label": "Button Outline Color",
         "type": "color",
         "advanced": false
       },
@@ -13081,6 +13081,12 @@
       {
         "id": "product.tile12.selectionColor",
         "label": "Selection Words Color (beside the price)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.compareAtPriceColor",
+        "label": "Old Price Color (struck through)",
         "type": "color",
         "advanced": false
       },
@@ -13234,6 +13240,29 @@
   },
   {
     "type": "tile",
+    "category": "style",
+    "id": "product.tile12.outOfStock.style",
+    "label": "Out of Stock",
+    "screens": [
+      "Product"
+    ],
+    "fields": [
+      {
+        "id": "product.tile12.outOfStockTitleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.outOfStockMessageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "product.tile12.inCart.basic",
     "label": "View Cart (once the cart holds the size)",
@@ -13305,6 +13334,12 @@
       {
         "id": "product.tile12.viewCartBorderColor",
         "label": "View Cart Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.inCartNoteColor",
+        "label": "Note Color (above View Cart)",
         "type": "color",
         "advanced": false
       }
@@ -13452,6 +13487,12 @@
       {
         "id": "product.tile12.noticeTextColor",
         "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.noticeDetailsColor",
+        "label": "Details Color (and the ?)",
         "type": "color",
         "advanced": false
       }
@@ -13623,6 +13664,12 @@
         "advanced": false
       },
       {
+        "id": "product.tile12.sheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile12.sheetBackdropColor",
         "label": "Backdrop Color",
         "type": "color",
@@ -13630,7 +13677,13 @@
       },
       {
         "id": "product.tile12.sheetAccentColor",
-        "label": "Accent Color",
+        "label": "Accent Color (Checkout fill, Continue outline and words)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.sheetButtonTextColor",
+        "label": "Proceed to Checkout Text Color",
         "type": "color",
         "advanced": false
       },
@@ -13729,8 +13782,20 @@
         "advanced": false
       },
       {
+        "id": "product.tile12.waitlistSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile12.waitlistSheetButtonColor",
         "label": "Sign In Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "product.tile12.waitlistSheetButtonTextColor",
+        "label": "Sign In Button Text Color",
         "type": "color",
         "advanced": false
       }
@@ -46389,7 +46454,7 @@
     "fields": [
       {
         "id": "variantSelector.tile4.accentColor",
-        "label": "Button Color",
+        "label": "Button Outline Color",
         "type": "color",
         "advanced": false
       },
@@ -46450,6 +46515,12 @@
       {
         "id": "variantSelector.tile4.selectionColor",
         "label": "Selection Words Color (beside the price)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.compareAtPriceColor",
+        "label": "Old Price Color (struck through)",
         "type": "color",
         "advanced": false
       },
@@ -46603,6 +46674,29 @@
   },
   {
     "type": "tile",
+    "category": "style",
+    "id": "variantSelector.tile4.outOfStock.style",
+    "label": "Out of Stock",
+    "screens": [
+      "VariantSelector"
+    ],
+    "fields": [
+      {
+        "id": "variantSelector.tile4.outOfStockTitleColor",
+        "label": "Title Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.outOfStockMessageColor",
+        "label": "Message Color",
+        "type": "color",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
     "category": "basic",
     "id": "variantSelector.tile4.inCart.basic",
     "label": "View Cart (once the cart holds the size)",
@@ -46674,6 +46768,12 @@
       {
         "id": "variantSelector.tile4.viewCartBorderColor",
         "label": "View Cart Border Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.inCartNoteColor",
+        "label": "Note Color (above View Cart)",
         "type": "color",
         "advanced": false
       }
@@ -46821,6 +46921,12 @@
       {
         "id": "variantSelector.tile4.noticeTextColor",
         "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.noticeDetailsColor",
+        "label": "Details Color (and the ?)",
         "type": "color",
         "advanced": false
       }
@@ -46992,6 +47098,12 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile4.sheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile4.sheetBackdropColor",
         "label": "Backdrop Color",
         "type": "color",
@@ -46999,7 +47111,13 @@
       },
       {
         "id": "variantSelector.tile4.sheetAccentColor",
-        "label": "Accent Color",
+        "label": "Accent Color (Checkout fill, Continue outline and words)",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.sheetButtonTextColor",
+        "label": "Proceed to Checkout Text Color",
         "type": "color",
         "advanced": false
       },
@@ -47098,8 +47216,20 @@
         "advanced": false
       },
       {
+        "id": "variantSelector.tile4.waitlistSheetTextColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "variantSelector.tile4.waitlistSheetButtonColor",
         "label": "Sign In Button Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "variantSelector.tile4.waitlistSheetButtonTextColor",
+        "label": "Sign In Button Text Color",
         "type": "color",
         "advanced": false
       }

@@ -70,7 +70,7 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Button Color",
+          "label": "Button Outline Color",
           "type": "color"
         },
         {
@@ -122,6 +122,11 @@
         {
           "prop": "selectionColor",
           "label": "Selection Words Color (beside the price)",
+          "type": "color"
+        },
+        {
+          "prop": "compareAtPriceColor",
+          "label": "Old Price Color (struck through)",
           "type": "color"
         },
         {
@@ -235,6 +240,18 @@
           "label": "Show the Heart on the Waitlist Button",
           "type": "boolean"
         }
+      ],
+      "style": [
+        {
+          "prop": "outOfStockTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "outOfStockMessageColor",
+          "label": "Message Color",
+          "type": "color"
+        }
       ]
     },
     "inCart": {
@@ -280,6 +297,11 @@
         {
           "prop": "viewCartBorderColor",
           "label": "View Cart Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "inCartNoteColor",
+          "label": "Note Color (above View Cart)",
           "type": "color"
         }
       ]
@@ -369,6 +391,11 @@
         {
           "prop": "noticeTextColor",
           "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "noticeDetailsColor",
+          "label": "Details Color (and the ?)",
           "type": "color"
         }
       ]
@@ -480,13 +507,23 @@
           "type": "color"
         },
         {
+          "prop": "sheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
           "prop": "sheetBackdropColor",
           "label": "Backdrop Color",
           "type": "color"
         },
         {
           "prop": "sheetAccentColor",
-          "label": "Accent Color",
+          "label": "Accent Color (Checkout fill, Continue outline and words)",
+          "type": "color"
+        },
+        {
+          "prop": "sheetButtonTextColor",
+          "label": "Proceed to Checkout Text Color",
           "type": "color"
         },
         {
@@ -560,8 +597,18 @@
           "type": "color"
         },
         {
+          "prop": "waitlistSheetTextColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
           "prop": "waitlistSheetButtonColor",
           "label": "Sign In Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "waitlistSheetButtonTextColor",
+          "label": "Sign In Button Text Color",
           "type": "color"
         }
       ]

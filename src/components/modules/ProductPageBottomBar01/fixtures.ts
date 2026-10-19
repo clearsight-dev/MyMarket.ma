@@ -169,6 +169,18 @@ export const fixtures = {
   // Sold out: the waitlist button alone, without its heart; 16 under the bar's top, or at it without the price.
   outOfStockButtonOnly: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showWaitlistIcon: false, waitlistLabel: "Notify Me" },
   outOfStockButtonOnlyNoPrice: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showPrice: false, spacing: { paddingTop: 12 } },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownWordsColors: {
+    compareAtPriceColor: "#101010",
+    outOfStockTitleColor: "#202020",
+    outOfStockMessageColor: "#303030",
+    inCartNoteColor: "#404040",
+    noticeDetailsColor: "#505050",
+    sheetTextColor: "#606060",
+    sheetButtonTextColor: "#707070",
+    waitlistSheetTextColor: "#808080",
+    waitlistSheetButtonTextColor: "#909090",
+  },
   // A combination the store doesn't sell, in the PM's own disabled colours.
   noSuchCombinationOwnColors: { ...chosen, mode: "buy", soldOut: true, oneButtonDisabledColor: "#D8D8D8", oneButtonDisabledTextColor: "#9B9B9B" },
   // In an auction: the message alone, centred, on a band of its own under a dark bar.

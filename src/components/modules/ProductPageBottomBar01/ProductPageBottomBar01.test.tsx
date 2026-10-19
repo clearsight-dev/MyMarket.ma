@@ -381,9 +381,9 @@ describe("ProductPageBottomBar01, its own colours (ENG-690)", () => {
     expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
   });
 
-  test("the accent alone fills the button with it, inside its own ring", async () => {
+  test("the accent is the ring alone: the fill and its words keep their own fields (§6.2 rule 17)", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.buy} accentColor="colors.accent" />);
-    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: colors.accent.light, borderColor: colors.accent.light });
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.accent.light });
     expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
   });
 
@@ -398,6 +398,57 @@ describe("ProductPageBottomBar01, its own colours (ENG-690)", () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.outlinedCompactTwoButtons} />);
     expect(screen.getByText("2")).toHaveStyle({ color: colors.primary.light });
     expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.primary.light);
+  });
+
+  test("the stepper's − and + while off: the words' colour, faint, never a grey that may vanish on the fill", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsAllInCart} />);
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByRole("button", { name: "Add one more" })).toHaveStyle({ opacity: 0.35 });
+    expect(screen.getByRole("button", { name: "Remove one" })).not.toHaveStyle({ opacity: 0.35 });
+  });
+});
+
+describe("ProductPageBottomBar01, every fill's words have a field of their own (§6.2 rule 17)", () => {
+  test("the bar's words: the old price, sold out's title and message, the in-cart note", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} {...fixtures.ownWordsColors} />);
+    expect(screen.getByText("$72.00")).toHaveStyle({ color: "#101010" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} {...fixtures.ownWordsColors} />);
+    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: "#303030" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.lastOneInCart} {...fixtures.ownWordsColors} />);
+    expect(screen.getByText("You have the last one in your cart.")).toHaveStyle({ color: "#404040" });
+  });
+
+  test("by default they keep today's: muted, and ink for the title", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByText("$72.00")).toHaveStyle({ color: colors.muted.light });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} />);
+    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: colors.muted.light });
+  });
+
+  test("in an auction: the details and their ?", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auction} {...fixtures.ownWordsColors} />);
+    expect(screen.getByTestId("icon:help-circle-outline")).toHaveProp("color", "#505050");
+    await user.press(screen.getByRole("button", { name: "More about this auction" }));
+    expect(screen.getByText(/currently unavailable/)).toHaveStyle({ color: "#505050" });
+  });
+
+  test("the Success! sheet: its heading, the line's title and price, and Proceed to Checkout's words and spinner", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} {...fixtures.ownWordsColors} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: "#606060" });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: "#606060" });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: "#707070" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.checkingOut} {...fixtures.ownWordsColors} />);
+    expect(spinners()[0]).toHaveProp("color", "#707070");
+  });
+
+  test("the Notify Me sheet: its heading and message, and the sign-in button's words", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} {...fixtures.ownWordsColors} />);
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toHaveStyle({ color: "#808080" });
+    expect(screen.getByText(/Sign in or create an account/)).toHaveStyle({ color: "#808080" });
+    expect(screen.getByText("Sign in")).toHaveStyle({ color: "#909090" });
   });
 });
 
@@ -785,13 +836,14 @@ describe("ProductPageBottomBar01, the Notify Me sheet", () => {
     expect(backdrop("Close")).toBeEmptyElement();
   });
 
-  test("by default the sheet is the raised colour and the sign-in button takes the bar's accent", async () => {
+  test("by default the sheet is the raised colour and the sign-in button the brand colour with its words; the bar's ring colour doesn't reach it", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
     expect(sheetOf("Sign in to get notified")).toHaveStyle({ backgroundColor: colors.elevated.light });
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toHaveStyle({ color: colors.text.light });
     expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("Sign in")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} accentColor="colors.accent" />);
-    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.primary.light });
   });
 
   test("the PM's words and colours; the sheet's own signed-in flag wins over the bar's", async () => {
