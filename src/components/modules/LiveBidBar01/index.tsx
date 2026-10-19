@@ -106,7 +106,7 @@ export interface LiveBidBar01Props {
   customAccessibilityLabel?: TText;
   /** For screen readers: the slide, which a double tap bids. `{amount}` becomes the next bid. */
   slideAccessibilityLabel?: TText;
-  /** For screen readers: the sheets' close buttons and backdrops. */
+  /** For screen readers: the sheets' close buttons. */
   closeLabel?: TText;
   /** For screen readers: the terms' backdrop, which closes them without agreeing. */
   termsCloseLabel?: TText;

@@ -34,7 +34,7 @@ export interface LogoutButton01Props {
   confirmMessage?: TText;
   /** The confirmation's Confirm button. Emptied, it falls back to the default. */
   confirmLabel?: TText;
-  /** The confirmation's Cancel button, and the backdrop's name for screen readers. Emptied, it falls back to the default. */
+  /** The confirmation's Cancel button. Emptied, it falls back to the default. */
   cancelLabel?: TText;
   /** An Ionicons name, in the tinted circle above the confirmation's title. An unknown name falls back to the default. */
   confirmIcon?: TText;

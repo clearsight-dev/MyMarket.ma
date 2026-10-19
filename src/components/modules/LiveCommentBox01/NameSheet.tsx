@@ -155,11 +155,12 @@ export function NameSheet({
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <View style={styles.root}>
           {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
-              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. */}
+              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. It
+              is no button to a screen reader: the sheet's ✕ is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={closeLabel}
-            accessibilityState={{ disabled: saving }}
+            testID="name-sheet-backdrop"
+            accessible={false}
+            importantForAccessibility="no"
             disabled={saving}
             onPress={close}
             style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}

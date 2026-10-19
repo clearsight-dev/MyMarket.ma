@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo, StyleSheet, TextInput } from "react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import LiveCommentBox01, { type LiveCommentBox01Props } from "./index";
 
@@ -120,12 +120,15 @@ describe("LiveCommentBox01", () => {
     expect(field()).toHaveProp("value", "");
   });
 
-  test("closing the name sheet sends nothing and keeps the words in the box", async () => {
+  test("closing the name sheet sends nothing and keeps the words in the box; its Close is the only Close, the backdrop no button to a screen reader", async () => {
     const user = userEvent.setup();
     const { onSend, onSaveName } = await renderBox(fixtures.needsAName);
     await fireEvent.changeText(field(), "Hello");
     await fireEvent(field(), "submitEditing");
-    await user.press(backdrop("Close"));
+    // A tap on the backdrop still closes the sheet.
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("name-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("name-sheet-backdrop"));
     expect(nameSheet()).toBeUndefined();
     await fireEvent(field(), "submitEditing");
     await user.press(screen.getByRole("button", { name: "Close" }));

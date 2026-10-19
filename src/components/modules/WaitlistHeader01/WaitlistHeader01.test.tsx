@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import WaitlistHeader01 from "./index";
@@ -178,7 +178,7 @@ describe("WaitlistHeader01, the filter sheet", () => {
     };
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close filters" })),
-      () => user.press(backdrop("Close filters")),
+      () => user.press(sheetBackdrop("filter-sheet-backdrop")),
       () => fireEvent(sheetWindow(), "requestClose"),
     ];
     for (const close of closers) {
@@ -190,12 +190,17 @@ describe("WaitlistHeader01, the filter sheet", () => {
     expect(onApplyFilters).not.toHaveBeenCalled();
   });
 
-  test("screen readers reach each of the sheet's controls on its own", async () => {
+  test("screen readers reach each of the sheet's controls on its own, and its Close is the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
     const user = userEvent.setup();
     await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
     for (const name of ["Close filters", "Status (2)", "Price", "Clear", "Apply Filters"]) {
-      expect(insideAnotherControl(screen.getAllByRole("button", { name })[0])).toBe(false);
+      expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
+    expect(screen.getAllByRole("button", { name: "Close filters", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("filter-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    await user.press(backdrop);
+    expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
   });
 
   test("stays up when the PM hid the button and the count", async () => {

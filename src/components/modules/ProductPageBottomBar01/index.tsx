@@ -167,7 +167,7 @@ export interface ProductPageBottomBar01Props {
   waitlistSheetSignedInMessage?: TText;
   /** The signed-out sheet's button. */
   waitlistSheetLoginLabel?: TText;
-  /** For screen readers: the Notify Me sheet's close button, and its backdrop. */
+  /** For screen readers: the Notify Me sheet's close button. */
   waitlistSheetCloseLabel?: TText;
 
   /**
@@ -1169,10 +1169,12 @@ function SheetFrame({
     >
       <View style={styles.sheetRoot}>
         {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
-            inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its buttons. */}
+            inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its buttons. It is
+            no button to a screen reader: the sheet's ✕ is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={closeLabel}
+          testID="bar-sheet-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
         />

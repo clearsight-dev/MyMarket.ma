@@ -41,7 +41,7 @@ export interface SettingToggle01Props {
   confirmMessage?: TText;
   /** The dialog's Confirm button. Emptied, it falls back to the default. */
   confirmLabel?: TText;
-  /** The dialog's Cancel button, and the backdrop's name for screen readers. Emptied, it falls back to the default. */
+  /** The dialog's Cancel button. Emptied, it falls back to the default. */
   cancelLabel?: TText;
   /** For screen readers: the spinner on Confirm. Emptied, it falls back to the default. */
   turningOffLabel?: TText;

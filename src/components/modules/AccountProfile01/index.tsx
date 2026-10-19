@@ -104,7 +104,7 @@ export interface AccountProfile01Props {
   saveLabel?: TText;
   /** Under the fields when the store didn't take the changes. */
   saveErrorText?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: the spinner in place of Update Profile while saving. */
   savingLabel?: TText;

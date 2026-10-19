@@ -63,15 +63,25 @@ export function drawnByTile(): (HostElement | string)[] {
 }
 
 /**
- * A sheet's backdrop: a button of its own under the sheet, labelled like the sheet's close (or
- * cancel) button. iOS's VoiceOver skips it while the sheet is open (the sheet is modal to it), so it
- * is the one only the hidden elements hold.
+ * A sheet's or dialog's backdrop, by its test id (`filter-sheet-backdrop`, …). A tap on it closes the
+ * sheet, but it is no button to a screen reader (docs/ARCHITECTURE.md §6.2 rule 9), and it sits beside
+ * a sheet that is modal to one, so it is found among the hidden elements.
  */
-export function backdrop(label: string): HostElement {
-  const reachable = screen.queryAllByRole("button", { name: label });
-  const [found] = screen.getAllByRole("button", { name: label, includeHiddenElements: true }).filter((button) => !reachable.includes(button));
-  if (!found) throw new Error(`no backdrop labelled "${label}"`);
-  return found;
+export function sheetBackdrop(testID: string): HostElement {
+  return screen.getByTestId(testID, { includeHiddenElements: true });
+}
+
+/**
+ * True when a backdrop is no button to a screen reader: not an accessibility element on either phone
+ * (Android's TalkBack heard a labelled one as a second Close), with no role or name.
+ */
+export function hiddenFromScreenReaders(element: HostElement): boolean {
+  return (
+    element.props.accessible === false &&
+    element.props.importantForAccessibility === "no" &&
+    element.props.accessibilityRole === undefined &&
+    element.props.accessibilityLabel === undefined
+  );
 }
 
 /** True when a control sits inside another control, which a screen reader may read as one element. */

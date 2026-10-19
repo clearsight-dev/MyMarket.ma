@@ -3,7 +3,7 @@ import { fireEvent, screen, userEvent, within } from "@testing-library/react-nat
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures, usd } from "./fixtures";
 import CartStoreCredit01, { type CartStoreCredit01Props } from "./index";
 
@@ -269,7 +269,7 @@ describe("CartStoreCredit01, the amount sheet", () => {
     expect(amountSheet.queryByRole("button", { name: "Apply to Cart" })).toBeNull();
     expect(spinners().map((s) => s.props.accessibilityLabel)).toContain("Applying your store credit");
     expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("editable", false);
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("store-credit-sheet-backdrop"));
     await fireEvent(sheet(), "requestClose");
     expect(findSheet()).toBeDefined();
   });
@@ -314,12 +314,23 @@ describe("CartStoreCredit01, the amount sheet", () => {
     await user.press(within(sheet()).getByRole("button", { name: "Close" }));
     expect(findSheet()).toBeUndefined();
     await openSheet(user);
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("store-credit-sheet-backdrop"));
     expect(findSheet()).toBeUndefined();
     await openSheet(user);
     await fireEvent(sheet(), "requestClose");
     expect(findSheet()).toBeUndefined();
     expect(onApply).not.toHaveBeenCalled();
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it, and a tap on it still closes the sheet", async () => {
+    const user = userEvent.setup();
+    await renderCredit(fixtures.ready);
+    await openSheet(user);
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("store-credit-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    await user.press(backdrop);
+    expect(findSheet()).toBeUndefined();
   });
 
   test("every opening starts from the prefilled amount as it is then", async () => {

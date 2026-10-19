@@ -122,7 +122,7 @@ export interface LiveGiveawayButton01Props {
   nameNotAllowedMessage?: TText;
   /** For screen readers: the nudge. `{label}` and `{count}` become its word and the entries. */
   nudgeAccessibilityLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: the spinner while the entry is on its way. */
   enteringLabel?: TText;
@@ -468,10 +468,13 @@ export default function LiveGiveawayButton01({
             sheet above the keyboard when "Entering As:" asks for a name. */}
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           <View style={styles.sheetRoot}>
-            {/* The backdrop is beside the sheet, never around it, so each control stays reachable. */}
+            {/* The backdrop is beside the sheet, never around it, so each control stays reachable. A tap on
+                it closes the sheet, but it is no button to a screen reader: the sheet's ✕ is its one Close
+                (docs/ARCHITECTURE.md §6.2 rule 9). */}
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={close}
+              testID="giveaway-sheet-backdrop"
+              accessible={false}
+              importantForAccessibility="no"
               onPress={onCloseSheet}
               style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
             />

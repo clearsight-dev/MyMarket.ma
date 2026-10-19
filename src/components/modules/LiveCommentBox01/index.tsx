@@ -85,7 +85,7 @@ export interface LiveCommentBox01Props {
   fieldLabel?: TText;
   /** For screen readers: the Send button. */
   sendLabel?: TText;
-  /** For screen readers: the name sheet's close button and its backdrop. */
+  /** For screen readers: the name sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: Save while the name is being saved. */
   savingLabel?: TText;

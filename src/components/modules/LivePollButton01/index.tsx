@@ -44,7 +44,7 @@ export interface LivePollButton01Props {
   voteForLabel?: TText;
   /** For screen readers: a choice once voted. `{option}` and `{percent}` become its words and share. */
   resultLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
 
   /** The chip's fill. */
@@ -237,10 +237,13 @@ export default function LivePollButton01({
         statusBarTranslucent
       >
         <View style={styles.sheetRoot}>
-          {/* The backdrop is beside the sheet, never around it, so each choice stays reachable. */}
+          {/* The backdrop is beside the sheet, never around it, so each choice stays reachable. A tap on it
+              closes the sheet, but it is no button to a screen reader: the sheet's ✕ is its one Close
+              (docs/ARCHITECTURE.md §6.2 rule 9). */}
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={close}
+            testID="poll-sheet-backdrop"
+            accessible={false}
+            importantForAccessibility="no"
             onPress={onCloseSheet}
             style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
           />

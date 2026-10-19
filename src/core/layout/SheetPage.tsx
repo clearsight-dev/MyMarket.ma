@@ -5,7 +5,7 @@ import { ToastHost, useTheme } from "@/core/providers";
 
 export interface SheetPageProps {
   onClose: () => void;
-  /** The close button's and the backdrop's accessibility label. */
+  /** The close button's accessibility label. */
   closeLabel: string;
   /**
    * Tiles, placed by the screen. The panel is a column as tall as what it holds: a `ScrollView` that
@@ -31,9 +31,12 @@ export function SheetPage({ onClose, closeLabel, children }: SheetPageProps) {
   const { getThemeValue } = useTheme();
   return (
     <View style={styles.root}>
+      {/* A tap closes the page, but the backdrop is no button to a screen reader: the top row's close
+          button is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={closeLabel}
+        testID="sheet-page-backdrop"
+        accessible={false}
+        importantForAccessibility="no"
         onPress={onClose}
         style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
       />

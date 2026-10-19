@@ -3,7 +3,7 @@ import { act, fireEvent, screen, userEvent, within } from "@testing-library/reac
 import { AccessibilityInfo, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { amountsOf, figures, fixtures } from "./fixtures";
 import CartSummaryBar01 from "./index";
 
@@ -238,7 +238,7 @@ describe("CartSummaryBar01", () => {
     expect(onCloseExpired).not.toHaveBeenCalled();
     await user.press(dialog().getByRole("button", { name: "Got it" }));
     expect(onCloseExpired).toHaveBeenCalledTimes(1);
-    await user.press(backdrop("Got it"));
+    await user.press(sheetBackdrop("expired-dialog-backdrop"));
     expect(onCloseExpired).toHaveBeenCalledTimes(2);
     const window = findDialog();
     if (!window) throw new Error("the dialog isn't open");
@@ -256,10 +256,17 @@ describe("CartSummaryBar01", () => {
     expect(checkout()).toBeOnTheScreen();
   });
 
-  test("screen readers reach Got it on its own; the backdrop is a Got it button beside the panel", async () => {
-    await renderTile(<CartSummaryBar01 {...fixtures.expired} />);
+  test("screen readers reach Got it on its own, the only Got it: the backdrop is no button to them, and a tap on it still closes the dialog", async () => {
+    const onCloseExpired = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CartSummaryBar01 {...fixtures.expired} onCloseExpired={onCloseExpired} />);
     expect(insideAnotherControl(dialog().getByRole("button", { name: "Got it" }))).toBe(false);
-    expect(backdrop("Got it")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Got it", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("expired-dialog-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onCloseExpired).toHaveBeenCalledTimes(1);
   });
 
   test("Items You Won uses it with its own words, the sum of the bids as its subtotal", async () => {
@@ -385,7 +392,9 @@ describe("CartSummaryBar01, the total with details", () => {
     await user.press(opened.getByRole("button", { name: "Close bill details" }));
     expect(findDialog()).toBeUndefined();
     await user.press(detailsLink());
-    await user.press(backdrop("Close bill details"));
+    expect(screen.getAllByRole("button", { name: "Close bill details", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bill-details-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bill-details-sheet-backdrop"));
     expect(findDialog()).toBeUndefined();
     await user.press(detailsLink());
     const window = findDialog();

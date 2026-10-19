@@ -2,7 +2,7 @@ import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo, BackHandler } from "react-native";
 import { showToast, THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import PasswordSignIn01, { type PasswordSignIn01Props, type PasswordSignUpInput, type SignInDetails } from "./index";
 
@@ -78,7 +78,7 @@ describe("PasswordSignIn01, on the Sign In page", () => {
     await user.press(screen.getByRole("header", { name: "Sign In" }));
     expect(onClose).not.toHaveBeenCalled();
     await user.press(screen.getByRole("button", { name: "Close" }));
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("sign-in-backdrop"));
     expect(await back.press()).toBe(true);
     expect(onClose).toHaveBeenCalledTimes(3);
   });
@@ -212,8 +212,10 @@ describe("PasswordSignIn01, signing in", () => {
     expect(screen.getByRole("header", { name: "Sign In" })).toBeOnTheScreen();
   });
 
-  test("screen readers reach each control on the panel on its own; the backdrop is a Close button beside the panel", async () => {
-    await renderTile(<PasswordSignIn01 {...fixtures.signIn} />);
+  test("screen readers reach each control on the panel on its own, Close the only Close: the backdrop is no button to them, and a tap on it still closes the page", async () => {
+    const onClose = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<PasswordSignIn01 {...fixtures.signIn} onClose={onClose} />);
     for (const control of [
       screen.getByRole("button", { name: "Close" }),
       screen.getByLabelText("Email"),
@@ -223,7 +225,12 @@ describe("PasswordSignIn01, signing in", () => {
     ]) {
       expect(insideAnotherControl(control)).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("sign-in-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   test("keeps clear of the home indicator", async () => {
@@ -374,8 +381,8 @@ describe("PasswordSignIn01, the PM's words", () => {
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.relabelled} onSignIn={onSignIn} />);
     expect(screen.getByRole("header", { name: "Welcome Back" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
-    expect(backdrop("Dismiss")).toBeOnTheScreen();
+    // The PM's word is the close button's alone: the backdrop has no name.
+    expect(screen.getAllByRole("button", { name: "Dismiss", includeHiddenElements: true })).toHaveLength(1);
     await user.type(screen.getByLabelText("Email address"), "shopper@example.com");
     await user.type(screen.getByLabelText("Your password"), "rosewater22");
     await user.press(screen.getByRole("button", { name: "Log In" }));
@@ -394,10 +401,9 @@ describe("PasswordSignIn01, the PM's words", () => {
     expect(screen.getByRole("button", { name: "Join Now" })).toBeOnTheScreen();
   });
 
-  test("an emptied close label falls back to Close, so the close button and the backdrop keep a name", async () => {
+  test("an emptied close label falls back to Close, so the close button keeps a name", async () => {
     await renderTile(<PasswordSignIn01 {...fixtures.emptiedCloseLabel} />);
     expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
-    expect(backdrop("Close")).toBeOnTheScreen();
   });
 });
 

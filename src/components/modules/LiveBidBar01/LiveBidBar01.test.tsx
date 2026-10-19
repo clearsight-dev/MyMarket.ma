@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import { typedAmount } from "./BidSheets";
 import LiveBidBar01, { clockWords } from "./index";
@@ -158,9 +158,41 @@ describe("LiveBidBar01", () => {
     expect(screen.getByText("final sale")).toHaveStyle({ fontWeight: "700" });
     await user.press(screen.getByRole("button", { name: "Agree and Continue" }));
     expect(onAcceptTerms).toHaveBeenCalledTimes(1);
-    await user.press(backdrop("Close without accepting"));
+    await user.press(screen.getByRole("button", { name: "Close without accepting", includeHiddenElements: true }));
     expect(onCloseStep).toHaveBeenCalledTimes(1);
     expect(onAcceptTerms).toHaveBeenCalledTimes(1);
+  });
+
+  test("a sheet with a button that closes it has the only one: its backdrop is no button to a screen reader, and a tap on it still closes the sheet", async () => {
+    const onCloseStep = jest.fn();
+    const user = userEvent.setup();
+    // Unpaid wins: Continue watching.
+    await renderTile(<LiveBidBar01 {...fixtures.unpaidWins} onCloseStep={onCloseStep} />);
+    expect(screen.getAllByRole("button", { name: "Continue watching", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(onCloseStep).toHaveBeenCalledTimes(1);
+    // The variant to bid on: its ✕.
+    await renderTile(<LiveBidBar01 {...fixtures.variantToChoose} onCloseStep={onCloseStep} />);
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(onCloseStep).toHaveBeenCalledTimes(2);
+    // The custom bid: Skip.
+    await renderTile(<LiveBidBar01 {...fixtures.justOpened} />);
+    await user.press(custom("$20.00"));
+    expect(screen.queryAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(0);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(screen.queryByRole("header", { name: "Place a Custom Bid" })).not.toBeOnTheScreen();
+  });
+
+  test("the rules have no button that closes them, so their backdrop keeps its name: the way to close them without agreeing", async () => {
+    await renderTile(<LiveBidBar01 {...fixtures.rulesToAccept} />);
+    const backdrop = sheetBackdrop("bid-sheet-backdrop");
+    expect(backdrop).toHaveProp("accessibilityRole", "button");
+    expect(backdrop).toHaveProp("accessibilityLabel", "Close without accepting");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(false);
   });
 
   test("unpaid wins from another show: Checkout now opens Items You Won, Continue watching closes it", async () => {
@@ -254,9 +286,9 @@ describe("LiveBidBar01", () => {
     await user.press(custom());
     expect(screen.getByRole("header", { name: "Place a Custom Bid" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Skip" })).toBeOnTheScreen();
-    expect(backdrop("Close")).toBeOnTheScreen();
     await renderTile(<LiveBidBar01 {...fixtures.wordsCleared} step="terms" />);
     expect(screen.getByRole("button", { name: "Agree and Continue" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close without accepting", includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText(/binding commitment/)).toBeOnTheScreen();
   });
 

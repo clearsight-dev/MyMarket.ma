@@ -3,7 +3,7 @@ import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { showToast, THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures, items } from "./fixtures";
 import WaitlistGrid01 from "./index";
 
@@ -546,16 +546,23 @@ describe("WaitlistGrid01, the Success! sheet", () => {
     await renderTile(<WaitlistGrid01 {...fixtures.successSheet} onCloseSheet={onCloseSheet} />);
     await user.press(screen.getByRole("header", { name: "Success!" }));
     expect(onCloseSheet).not.toHaveBeenCalled();
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("success-sheet-backdrop"));
     expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
-  test("screen readers reach each of the sheet's buttons on its own; the backdrop is a Close button beside the sheet", async () => {
-    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} />);
+  test("screen readers reach each of the sheet's buttons on its own, Close the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
+    const onCloseSheet = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} onCloseSheet={onCloseSheet} />);
     for (const name of ["Close", "Proceed to Checkout", "Continue Shopping"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("success-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("Android's back button closes the sheet", async () => {
@@ -594,7 +601,8 @@ describe("WaitlistGrid01, the Success! sheet", () => {
     expect(screen.getByRole("header", { name: "Added to Your Bag" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Check Out Now" })).toHaveTextContent("Check Out Now");
     expect(screen.getByRole("button", { name: "Keep Browsing" })).toHaveTextContent("Keep Browsing");
-    expect(backdrop("Dismiss")).toBeEmptyElement();
+    // The PM's word for Close is the close button's alone: the backdrop has no name.
+    expect(screen.getAllByRole("button", { name: "Dismiss", includeHiddenElements: true })).toHaveLength(1);
   });
 
   test("still draws when a bad publish sends words and out-of-range corner radii", async () => {

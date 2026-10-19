@@ -66,7 +66,7 @@ export interface CartStoreCredit01Props {
   sheetNote?: TText;
   /** Under the field when what is typed isn't an amount. */
   invalidAmountText?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: the spinner while the balance loads. */
   loadingLabel?: TText;

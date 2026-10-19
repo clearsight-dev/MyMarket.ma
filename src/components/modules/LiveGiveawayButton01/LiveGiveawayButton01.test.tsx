@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { blouse, fixtures } from "./fixtures";
 import LiveGiveawayButton01, { type LiveGiveawayButton01Props } from "./index";
 
@@ -332,11 +332,21 @@ describe("LiveGiveawayButton01", () => {
     const user = userEvent.setup();
     const { onCloseSheet } = await renderGiveaway(fixtures.sheetOpen);
     await user.press(screen.getByRole("button", { name: "Close" }));
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("giveaway-sheet-backdrop"));
     await act(async () => {
       sheetModal().props.onRequestClose?.();
     });
     expect(onCloseSheet).toHaveBeenCalledTimes(3);
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it, and a tap on it still closes the sheet", async () => {
+    const user = userEvent.setup();
+    const { onCloseSheet } = await renderGiveaway(fixtures.sheetOpen);
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("giveaway-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("no control sits inside another", async () => {

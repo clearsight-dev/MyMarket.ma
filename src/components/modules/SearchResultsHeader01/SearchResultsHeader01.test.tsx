@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { backdrop, drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import SearchResultsHeader01 from "./index";
@@ -130,9 +130,14 @@ describe("SearchResultsHeader01, the sort sheet", () => {
     const onSelectSort = jest.fn();
     const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} onSelectSort={onSelectSort} />);
+    await openSortSheet(user);
+    // The sheet's ✕ is the only Close sort a screen reader finds: the backdrop is no button to it.
+    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("sort-sheet-backdrop"))).toBe(true);
+    await user.press(screen.getByRole("button", { name: "Close sort" }));
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close sort" })),
-      () => user.press(backdrop("Close sort")),
+      () => user.press(sheetBackdrop("sort-sheet-backdrop")),
       () => fireEvent(sheetWindow("Sort"), "requestClose"),
     ];
     for (const close of closers) {
@@ -176,9 +181,14 @@ describe("SearchResultsHeader01, the filter sheet", () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    await openFilterSheet(user);
+    // The sheet's ✕ is the only Close filters a screen reader finds: the backdrop is no button to it.
+    expect(screen.getAllByRole("button", { name: "Close filters", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("filter-sheet-backdrop"))).toBe(true);
+    await user.press(screen.getByRole("button", { name: "Close filters" }));
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close filters" })),
-      () => user.press(backdrop("Close filters")),
+      () => user.press(sheetBackdrop("filter-sheet-backdrop")),
       () => fireEvent(sheetWindow("Filter"), "requestClose"),
     ];
     for (const close of closers) {

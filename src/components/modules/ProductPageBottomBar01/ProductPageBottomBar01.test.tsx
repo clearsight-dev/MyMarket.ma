@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
 import ProductPageBottomBar01 from "./index";
@@ -248,18 +248,25 @@ describe("ProductPageBottomBar01, the Success! sheet", () => {
     await user.press(screen.getByText("Linen Shirt Dress"));
     await user.press(screen.getByRole("header", { name: "Success!" }));
     expect(onCloseSheet).not.toHaveBeenCalled();
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("bar-sheet-backdrop"));
     expect(onCloseSheet).toHaveBeenCalledTimes(1);
     await fireEvent(sheetWindow(), "requestClose");
     expect(onCloseSheet).toHaveBeenCalledTimes(2);
   });
 
-  test("screen readers reach each of its buttons on its own; the backdrop is a Close button beside the sheet", async () => {
-    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} />);
+  test("screen readers reach each of its buttons on its own, Close the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
+    const onCloseSheet = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} onCloseSheet={onCloseSheet} />);
     for (const name of ["Close", "Proceed to Checkout", "Continue Shopping"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("bar-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("shows the bar's price for the line just added", async () => {
@@ -815,7 +822,7 @@ describe("ProductPageBottomBar01, the Notify Me sheet", () => {
     expect(onSignIn).toHaveBeenCalledTimes(1);
     expect(onCloseWaitlistSheet).not.toHaveBeenCalled();
     await user.press(screen.getByRole("button", { name: "Close" }));
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("bar-sheet-backdrop"));
     await fireEvent(sheetWindow("Sign in to get notified"), "requestClose");
     expect(onCloseWaitlistSheet).toHaveBeenCalledTimes(3);
   });
@@ -828,12 +835,14 @@ describe("ProductPageBottomBar01, the Notify Me sheet", () => {
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeOnTheScreen();
   });
 
-  test("screen readers reach each of its buttons on its own; the backdrop is a Close button beside the sheet", async () => {
+  test("screen readers reach each of its buttons on its own, Close the only Close: the backdrop is no button to them", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
     for (const name of ["Close", "Sign in"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bar-sheet-backdrop"))).toBe(true);
+    expect(sheetBackdrop("bar-sheet-backdrop")).toBeEmptyElement();
   });
 
   test("by default the sheet is the raised colour and the sign-in button the brand colour with its words; the bar's ring colour doesn't reach it", async () => {

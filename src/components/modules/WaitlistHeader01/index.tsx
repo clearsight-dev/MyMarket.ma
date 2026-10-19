@@ -74,7 +74,7 @@ export interface WaitlistHeader01Props {
   applyLabel?: TText;
   /** Shown when the sheet has no filters to offer. Empty shows nothing there. */
   emptyLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   showStatusFilter?: TBoolean;
   showPriceFilter?: TBoolean;

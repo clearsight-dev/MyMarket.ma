@@ -63,7 +63,7 @@ export interface CartSummaryBar01Props {
   detailsTitle?: TText;
   /** The sheet's last line: the amount to pay. */
   totalPayableLabel?: TText;
-  /** For screen readers: the sheet's ✕, and its backdrop. */
+  /** For screen readers: the sheet's ✕. */
   detailsCloseLabel?: TText;
   checkoutLabel?: TText;
   /** The amount to pay on the button, after its words: "Checkout · $29.00". Default on. */

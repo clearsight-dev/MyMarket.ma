@@ -262,10 +262,12 @@ function PasswordSignInPanel({
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.fill}>
       <View style={styles.root}>
         {/* A tap on the dimmed backdrop closes the page. The panel is a plain view drawn over it, not
-            inside it, so a tap on the panel doesn't, and a screen reader reaches each of its controls. */}
+            inside it, so a tap on the panel doesn't, and a screen reader reaches each of its controls. It is
+            no button to a screen reader: the panel's ✕ is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={closeButtonName}
+          testID="sign-in-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor) }]}
         />

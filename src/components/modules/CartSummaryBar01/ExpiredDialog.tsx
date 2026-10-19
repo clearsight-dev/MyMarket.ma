@@ -10,7 +10,7 @@ export interface ExpiredDialogProps {
   title: string;
   /** An empty message draws nothing. */
   message: string;
-  /** The one button, and the backdrop's name for screen readers. */
+  /** The one button. */
   buttonLabel: string;
   /** The panel's colour, resolved. */
   backgroundColor: string;
@@ -47,10 +47,12 @@ export function ExpiredDialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => onClose?.()} statusBarTranslucent>
       <View style={styles.root}>
         {/* A tap on the dimmed backdrop closes it. The panel is a plain view drawn over it, not inside
-            it, so a tap on the panel doesn't, and a screen reader reaches its button. */}
+            it, so a tap on the panel doesn't, and a screen reader reaches its button, the one way out it
+            needs: the backdrop is no button to one (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={buttonLabel}
+          testID="expired-dialog-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
         />

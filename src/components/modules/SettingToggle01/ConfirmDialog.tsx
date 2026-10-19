@@ -75,11 +75,12 @@ export function ConfirmDialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => cancel?.()} statusBarTranslucent>
       <View style={styles.root}>
         {/* A tap on the dimmed backdrop cancels. The panel is a plain view drawn over it, not inside it,
-            so a tap on the panel doesn't, and a screen reader reaches each of its buttons. */}
+            so a tap on the panel doesn't, and a screen reader reaches each of its buttons. It is no button
+            to a screen reader: the dialog's Cancel is its one Cancel (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={cancelLabel}
-          accessibilityState={{ disabled: busy }}
+          testID="confirm-dialog-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           disabled={busy}
           onPress={cancel}
           style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}

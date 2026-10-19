@@ -124,7 +124,12 @@ function EmptyVariantStep({ visible, onClose }: { visible: boolean; onClose: () 
   return null;
 }
 
-/** A sheet's frame: the dimmed backdrop beside the panel (never around it), and the panel. */
+/**
+ * A sheet's frame: the dimmed backdrop beside the panel (never around it), and the panel. A tap on the
+ * backdrop closes the sheet. To a screen reader it is no button where the sheet has one that closes it
+ * (✕, Skip, Continue watching), its one way out (docs/ARCHITECTURE.md §6.2 rule 9); the rules have no
+ * such button, so their backdrop keeps a name (`backdropLabel`): the way to close them without agreeing.
+ */
 function SheetFrame({
   visible,
   reduceMotion,
@@ -137,7 +142,8 @@ function SheetFrame({
 }: {
   visible: boolean;
   reduceMotion: boolean;
-  backdropLabel: string;
+  /** Only for a sheet with no button that closes it: the backdrop is then a button by this name. */
+  backdropLabel?: string;
   onClose: () => void;
   onDismiss?: () => void;
   avoidKeyboard?: boolean;
@@ -148,7 +154,10 @@ function SheetFrame({
   const panel = (
     <View style={styles.root}>
       <Pressable
-        accessibilityRole="button"
+        testID="bid-sheet-backdrop"
+        accessible={!!backdropLabel}
+        importantForAccessibility={backdropLabel ? "auto" : "no"}
+        accessibilityRole={backdropLabel ? "button" : undefined}
         accessibilityLabel={backdropLabel}
         onPress={onClose}
         style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
@@ -276,7 +285,6 @@ function CustomBidSheet({
     <SheetFrame
       visible={customOpen}
       reduceMotion={reduceMotion}
-      backdropLabel={words.closeLabel}
       onClose={onCloseCustom}
       onDismiss={sendBidOnceClosed}
       avoidKeyboard
@@ -433,8 +441,8 @@ function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onClose
 
 /**
  * Wins from an earlier auction not paid for yet (BiddingBlockedSheet01): the cart in a soft
- * circle, the words, and "Checkout now" (Items You Won) beside "Continue watching". The backdrop is
- * "Continue watching".
+ * circle, the words, and "Checkout now" (Items You Won) beside "Continue watching". A tap on the
+ * backdrop does what "Continue watching" does.
  */
 function UnpaidWinsSheet({ visible, reduceMotion, words, look, onSeeWins, onCloseStep }: BidSheetsProps & { visible: boolean }) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -443,7 +451,6 @@ function UnpaidWinsSheet({ visible, reduceMotion, words, look, onSeeWins, onClos
     <SheetFrame
       visible={visible}
       reduceMotion={reduceMotion}
-      backdropLabel={words.continueLabel}
       onClose={onCloseStep}
       panelStyle={[styles.centredSheet, { paddingBottom: insets.bottom + 16 }]}
     >
@@ -497,7 +504,6 @@ function VariantSheet({ reduceMotion, words, look, product, onChooseVariant, onC
     <SheetFrame
       visible
       reduceMotion={reduceMotion}
-      backdropLabel={words.closeLabel}
       onClose={onCloseStep}
       panelStyle={[styles.narrowSheet, { paddingBottom: insets.bottom + 16 }]}
     >

@@ -4,7 +4,7 @@ import type { ProfileChanges } from "@tiledev/sdk-shopify";
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { BANNER, fixtures } from "./fixtures";
 import AccountProfile01 from "./index";
 
@@ -544,7 +544,7 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
 
     editProfile = await openSheet(user);
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("edit-profile-sheet-backdrop"));
     expect(findSheet()).toBeUndefined();
 
     editProfile = await openSheet(user);
@@ -689,7 +689,7 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
 
     expect(editProfile.getByRole("button", { name: "Close" })).toBeDisabled();
     await user.press(editProfile.getByRole("button", { name: "Close" }));
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("edit-profile-sheet-backdrop"));
     await fireEvent(sheet(), "requestClose");
     expect(findSheet()).toBeDefined();
 
@@ -748,7 +748,7 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(editProfile.getByLabelText("First Name")).toHaveDisplayValue("Sarah");
   });
 
-  test("screen readers reach each control on its own; the backdrop is a Close button beside the sheet", async () => {
+  test("screen readers reach each control on its own, and the sheet's Close is the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
     const user = userEvent.setup();
     await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={saveProfile()} />);
     const editProfile = await openSheet(user);
@@ -756,8 +756,13 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(insideAnotherControl(editProfile.getByRole("button", { name: "Update Profile" }))).toBe(false);
     expect(insideAnotherControl(editProfile.getByRole("switch", { name: CONSENT }))).toBe(false);
     for (const label of ["First Name", "Last Name", "Email"]) expect(insideAnotherControl(editProfile.getByLabelText(label))).toBe(false);
-    expect(backdrop("Close")).toBeEmptyElement();
-    expect(backdrop("Close")).toBeEnabled();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("edit-profile-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    expect(backdrop).toBeEnabled();
+    await user.press(backdrop);
+    expect(findSheet()).toBeUndefined();
   });
 
   test("signed out, the sheet goes with the tile, and signing in again doesn't bring it back", async () => {
@@ -782,7 +787,8 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(editProfile.getByLabelText("Family Name")).toHaveDisplayValue("Mitchell");
     expect(editProfile.getByLabelText("Email Address")).toHaveDisplayValue("sarah.mitchell@example.com");
     expect(editProfile.getByRole("switch", { name: "Send me news about drops and offers." })).toBeOnTheScreen();
-    expect(backdrop("Close My Details")).toBeOnTheScreen();
+    // The PM's name for the close button is the close button's alone: the backdrop has none.
+    expect(screen.getAllByRole("button", { name: "Close My Details", includeHiddenElements: true })).toHaveLength(1);
     await fireEvent.changeText(editProfile.getByLabelText("Given Name"), "Sara");
     await user.press(editProfile.getByRole("button", { name: "Save" }));
     expect(editProfile.getByRole("alert", { name: "We couldn't save that. Try again in a moment." })).toBeOnTheScreen();
@@ -809,7 +815,6 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(editProfile.getByText("Email")).toBeOnTheScreen();
     expect(editProfile.getByRole("switch", { name: CONSENT })).toBeOnTheScreen();
     expect(editProfile.getByRole("button", { name: "Close" })).toBeOnTheScreen();
-    expect(backdrop("Close")).toBeOnTheScreen();
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
     await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
     expect(editProfile.getByRole("alert", { name: "Couldn't update your profile. Try again." })).toBeOnTheScreen();

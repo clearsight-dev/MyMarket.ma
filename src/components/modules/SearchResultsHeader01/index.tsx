@@ -126,7 +126,7 @@ export interface SearchResultsHeader01Props {
    */
   sortSheetLayout?: TEnum<"radioButtons" | "tickList">;
   sortSheetTitle?: TText;
-  /** For screen readers: the sort sheet's close button and its backdrop. */
+  /** For screen readers: the sort sheet's close button. */
   sortCloseLabel?: TText;
   sortApplyLabel?: TText;
   // The orders' words, as the sort sheet lists them.
@@ -153,7 +153,7 @@ export interface SearchResultsHeader01Props {
   applyLabel?: TText;
   /** Shown when the results have no filters. Empty shows nothing there. */
   emptyLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   showInStock?: TBoolean;
   /** Show Shopify's list and boolean facets (vendor, type, colour, …), each a section of tick boxes. */

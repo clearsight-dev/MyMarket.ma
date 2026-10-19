@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import CollectionHeader01 from "./index";
@@ -409,7 +409,7 @@ describe("CollectionHeader01, the filter sheet", () => {
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close filters" })),
-      () => user.press(backdrop("Close filters")),
+      () => user.press(sheetBackdrop("filter-sheet-backdrop")),
       () => fireEvent(sheetWindow(), "requestClose"),
     ];
     for (const close of closers) {
@@ -421,13 +421,18 @@ describe("CollectionHeader01, the filter sheet", () => {
     expect(onApplyFilters).not.toHaveBeenCalled();
   });
 
-  test("screen readers reach each of the sheet's controls on its own; the backdrop is a close button beside the sheet", async () => {
+  test("screen readers reach each of the sheet's controls on its own, and its Close is the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
     const user = userEvent.setup();
     await renderWithSheetOpen(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />, user);
     for (const name of ["Close filters", "Clear", "Apply Filters", "Price", "Color (2)"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Close filters")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close filters", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("filter-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(screen.queryByRole("header", { name: "Filter" })).not.toBeOnTheScreen();
   });
 
   test("with no facets, says so, or shows nothing there when the PM cleared the message", async () => {
@@ -484,8 +489,8 @@ describe("CollectionHeader01, the filter sheet", () => {
     expect(screen.getByRole("checkbox", { name: "Ready to Ship" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reset" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Show Results" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
-    expect(backdrop("Close")).toBeOnTheScreen();
+    // The PM's name is the close button's alone: the backdrop has none.
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
     await open(user, "Price");
     expect(screen.getByText("From")).toBeOnTheScreen();
     expect(screen.getByText("To")).toBeOnTheScreen();
@@ -500,8 +505,7 @@ describe("CollectionHeader01, the filter sheet", () => {
     expect(screen.getByRole("checkbox", { name: "Show In Stock Only" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Clear" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Apply Filters" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Close filters" })).toBeOnTheScreen();
-    expect(backdrop("Close filters")).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Close filters", includeHiddenElements: true })).toHaveLength(1);
     await open(user, "Price");
     expect(screen.getByLabelText("Minimum price")).toBeOnTheScreen();
     expect(screen.getByLabelText("Maximum price")).toBeOnTheScreen();
@@ -568,10 +572,12 @@ describe("CollectionHeader01, the sort sheet", () => {
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.sortedLowToHigh} onSelectSort={onSelectSort} />);
     await openSortSheet(user);
-    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(2);
+    // The sheet's ✕ is the only Close sort a screen reader finds: the backdrop is no button to it.
+    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("sort-sheet-backdrop"))).toBe(true);
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close sort" })),
-      () => user.press(backdrop("Close sort")),
+      () => user.press(sheetBackdrop("sort-sheet-backdrop")),
       () => fireEvent(sortSheetWindow(), "requestClose"),
     ];
     for (const close of closers) {
@@ -590,13 +596,13 @@ describe("CollectionHeader01, the sort sheet", () => {
     expect(screen.getByRole("header", { name: "Order by" })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Top sellers" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Show" })).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Done", includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Done", includeHiddenElements: true })).toHaveLength(1);
     await renderTile(<CollectionHeader01 {...fixtures.sortLabelsCleared} />);
     await openSortSheet(user);
     expect(screen.getByRole("header", { name: "Sort" })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Recommended" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Apply" })).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(1);
   });
 
   test("an order the sheet doesn't have reads as Recommended", async () => {
@@ -723,7 +729,7 @@ describe("CollectionHeader01, the sort sheet as a tick list", () => {
     const onSelectSort = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.sortTickList} onSelectSort={onSelectSort} />);
-    for (const close of [() => user.press(screen.getByRole("button", { name: "Close sort" })), () => user.press(backdrop("Close sort"))]) {
+    for (const close of [() => user.press(screen.getByRole("button", { name: "Close sort" })), () => user.press(sheetBackdrop("sort-sheet-backdrop"))]) {
       await openSortSheet(user);
       await close();
       expect(screen.queryByRole("header", { name: "Sort by" })).not.toBeOnTheScreen();
@@ -912,7 +918,7 @@ describe("CollectionHeader01, the filter sheet as chips", () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetChips} onApplyFilters={onApplyFilters} />);
-    for (const close of [() => user.press(screen.getByRole("button", { name: "Close filters" })), () => user.press(backdrop("Close filters"))]) {
+    for (const close of [() => user.press(screen.getByRole("button", { name: "Close filters" })), () => user.press(sheetBackdrop("filter-sheet-backdrop"))]) {
       await openFilterSheet(user);
       await user.press(screen.getByRole("checkbox", { name: "Tops (8)" }));
       await close();

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import LivePollButton01, { type LivePollButton01Props } from "./index";
 
@@ -120,11 +120,21 @@ describe("LivePollButton01", () => {
     const user = userEvent.setup();
     const { onCloseSheet } = await renderPoll(fixtures.sheetOpen);
     await user.press(screen.getByRole("button", { name: "Close poll" }));
-    await user.press(backdrop("Close poll"));
+    await user.press(sheetBackdrop("poll-sheet-backdrop"));
     await act(async () => {
       sheetModal().props.onRequestClose?.();
     });
     expect(onCloseSheet).toHaveBeenCalledTimes(3);
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it, and a tap on it still closes the sheet", async () => {
+    const user = userEvent.setup();
+    const { onCloseSheet } = await renderPoll(fixtures.sheetOpen);
+    expect(screen.getAllByRole("button", { name: "Close poll", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("poll-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("no control sits inside another", async () => {

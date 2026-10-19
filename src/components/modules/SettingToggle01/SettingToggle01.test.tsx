@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import SettingToggle01 from "./index";
 
@@ -120,7 +120,7 @@ describe("SettingToggle01", () => {
       expect(findDialog()).toBeUndefined();
 
       await flipSwitch(false);
-      await user.press(backdrop("Cancel"));
+      await user.press(sheetBackdrop("confirm-dialog-backdrop"));
       expect(findDialog()).toBeUndefined();
 
       await flipSwitch(false);
@@ -154,10 +154,10 @@ describe("SettingToggle01", () => {
       expect(confirm).toBeBusy();
       expect(confirm).toBeDisabled();
       expect(opened.getByRole("button", { name: "Cancel" })).toBeDisabled();
-      expect(backdrop("Cancel")).toBeDisabled();
+      expect(sheetBackdrop("confirm-dialog-backdrop")).toBeDisabled();
       await user.press(confirm);
       await user.press(opened.getByRole("button", { name: "Cancel" }));
-      await user.press(backdrop("Cancel"));
+      await user.press(sheetBackdrop("confirm-dialog-backdrop"));
       await fireEvent(dialog(), "requestClose");
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(within(dialog()).getByText(QUESTION)).toBeOnTheScreen();
@@ -177,15 +177,21 @@ describe("SettingToggle01", () => {
       expect(findDialog()).toBeUndefined();
     });
 
-    test("screen readers reach Confirm and Cancel each on its own; the backdrop is a Cancel button beside the panel", async () => {
+    test("screen readers reach Confirm and Cancel each on its own, Cancel the only Cancel: the backdrop is no button to them, and a tap on it still cancels", async () => {
+      const user = userEvent.setup();
       await renderTile(<SettingToggle01 {...fixtures.notificationsOn} />);
       await flipSwitch(false);
       const opened = within(dialog());
       for (const name of ["Disable General Notifications", "Cancel"]) {
         expect(insideAnotherControl(opened.getByRole("button", { name }))).toBe(false);
       }
-      expect(backdrop("Cancel")).toBeEmptyElement();
-      expect(backdrop("Cancel")).toBeEnabled();
+      expect(screen.getAllByRole("button", { name: "Cancel", includeHiddenElements: true })).toHaveLength(1);
+      const backdrop = sheetBackdrop("confirm-dialog-backdrop");
+      expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+      expect(backdrop).toBeEmptyElement();
+      expect(backdrop).toBeEnabled();
+      await user.press(backdrop);
+      expect(findDialog()).toBeUndefined();
     });
 
     test("Confirm uses the theme's primary colour, and the dialog its own corners", async () => {
@@ -230,7 +236,8 @@ describe("SettingToggle01", () => {
       const opened = within(dialog());
       expect(opened.getByText("Stop hearing about offers?")).toBeOnTheScreen();
       expect(opened.getByRole("button", { name: "Keep Them On" })).toHaveTextContent("Keep Them On");
-      expect(backdrop("Keep Them On")).toBeOnTheScreen();
+      // The PM's word is Cancel's alone: the backdrop has no name.
+      expect(screen.getAllByRole("button", { name: "Keep Them On", includeHiddenElements: true })).toHaveLength(1);
       await user.press(opened.getByRole("button", { name: "Turn Off Offers" }));
       expect(onChange).toHaveBeenCalledWith(false);
       await rerender(<SettingToggle01 {...fixtures.pmWords} turningOff onChange={onChange} />);
@@ -244,7 +251,6 @@ describe("SettingToggle01", () => {
       expect(opened.queryByText(QUESTION)).not.toBeOnTheScreen();
       expect(opened.getByRole("button", { name: "Disable General Notifications" })).toHaveTextContent("Disable General Notifications");
       expect(opened.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
-      expect(backdrop("Cancel")).toBeOnTheScreen();
       await rerender(<SettingToggle01 {...fixtures.wordsCleared} turningOff />);
       expect(within(dialog()).getByRole("progressbar", { name: "Turning off" })).toBeOnTheScreen();
     });
