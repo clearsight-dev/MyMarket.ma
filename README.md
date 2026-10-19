@@ -3,7 +3,7 @@
 **Amore's app on Tile, and the base every next Tile Shopify app is copied from** (decided 2026-10-13, Head of Engineering). It runs on Amore's test store, so every path can be tested end to end.
 
 What is Amore's own (a next app changes these):
-- **Store and services:** Shopify `skandi-apparel.myshopify.com` (a **test store**: Cart Hold claims, test customers and real orders through the Bogus Gateway are all allowed), its Customer Account client, Apptile app `c6a46a39…`, live-selling company `cafaed78a1`, OneSignal and Segment, all in `app.json` `extra`.
+- **Store and services:** Shopify `skandi-apparel.myshopify.com` (a **test store**: Cart Hold claims, test customers and real orders through the Bogus Gateway are all allowed), its Customer Account client, Apptile app `c6a46a39…`, live-selling company `cafaed78a1`, OneSignal and Segment, and the tag on its Sentry crashes (`extra.sentry.appTag`, `amorefashion`), all in `app.json` `extra`.
 - **Tile app:** `ed7b925eae1a0a72d76fb0ed` (the "UI Kit Amore" app), in `tile.json`.
 - **Look:** Amore's colours, fonts, wordmark, icon and splash.
 - **Home's tabs:** old Amore's six (Featured, Most Popular, Sale, Activewear, Tops, Shoes & More); see `docs/ARCHITECTURE.md` "Home today".

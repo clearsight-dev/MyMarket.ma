@@ -166,11 +166,14 @@ export const PUSH = {
   oneSignalAppId: extra.push.oneSignalAppId,
 } as const;
 
+/** app.json's `extra.sentry.appTag`, read as optional: an app with no tag of its own sends none, rather than another app's. */
+const sentryAppTag = (extra.sentry as { appTag?: string }).appTag;
+
 /**
  * Crash reporting. Apptile's shared `tile-mobile-apps` project, as k-marie. The environment says
  * which app and channel (`amorefashion-production` / `amorefashion-dev`) and every event is tagged
- * `app: amorefashion`, but Sentry groups by stack trace, so two apps that crash in the same SDK frame
- * share one issue. Only this app's own project would separate them.
+ * `app: <extra.sentry.appTag>` (`amorefashion` here), but Sentry groups by stack trace, so two apps that
+ * crash in the same SDK frame share one issue. Only this app's own project would separate them.
  * Native release builds only: dev builds and the web preview show the error on screen already.
  */
 export const SENTRY = {
@@ -181,7 +184,7 @@ export const SENTRY = {
   // Off: on, it attaches IP addresses and request headers to every event.
   sendDefaultPii: extra.sentry.sendDefaultPii,
   // The project is shared with other Apptile apps; the tag is what a dashboard groups by.
-  tags: { app: "amorefashion" },
+  tags: sentryAppTag ? { app: sentryAppTag } : undefined,
 } as const;
 
 /**

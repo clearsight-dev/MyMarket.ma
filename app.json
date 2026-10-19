@@ -155,7 +155,8 @@
         "dsn": "https://f74c7cc8c514cdf92977fbd9180cf788@o4505046154936320.ingest.us.sentry.io/4511936489193472",
         "environment": "amorefashion",
         "tracesSampleRate": 0.2,
-        "sendDefaultPii": false
+        "sendDefaultPii": false,
+        "appTag": "amorefashion"
       },
       "logRocket": {
         "appId": "97heiy/tile-mobile"
