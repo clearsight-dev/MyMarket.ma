@@ -25,10 +25,16 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
 }));
 jest.mock("@/core/hooks/notifications", () => ({ useUnreadNotificationCount: () => 0 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "favorites.tile4": {"title": "There's nothing in your favorites.", "message": "If there's a product you like, tap the star, and it will show up in the list here!", "actionLabel": "Explore Products"},
+  "favorites.tile3": {"title": "Favorites", "countLabel": "{count} saved"},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });

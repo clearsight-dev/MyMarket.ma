@@ -30,10 +30,21 @@ jest.mock("@tiledev/react-native-performant-image", () => {
   const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
   return { Image, default: Image, usePrefetchImages: () => undefined };
 });
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "article.tile1": {"showDivider": false},
+  "article.tile5": {"title": "", "message": "Loading the article…"},
+  "article.tile6": {"icon": "newspaper-outline", "title": "This article isn't here", "message": "It may have moved, or been taken down.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+  "article.tile7": {"icon": "cloud-offline-outline", "title": "Couldn't load this article", "message": "Check your connection and try again.", "actionLabel": "Retry", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+  "article.tile2": {"aspectRatio": 1.5},
+  "article.tile3": {"headingTypography": {"fontSize": 24, "lineHeight": 31}, "bodyTypography": {"fontSize": 13}, "gap": 8, "spacing": {"paddingTop": 20, "paddingRight": 16, "paddingBottom": 4, "paddingLeft": 16}},
+  "article.tile4": {"blockGap": 14, "bodyTypography": {"fontSize": 15, "lineHeight": 24}},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const ARTICLE: ArticleRecord = {

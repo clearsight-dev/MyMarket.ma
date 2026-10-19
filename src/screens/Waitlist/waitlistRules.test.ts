@@ -40,7 +40,7 @@ function size(overrides: Partial<StandaloneVariant> = {}, tags: string[] | undef
 const cartHolding = (units: number) => ({ lines: [{ merchandise: { id: "gid://shopify/ProductVariant/1" }, quantity: units }] }) as unknown as Cart;
 
 describe("the Waitlist card's footer (sdk-shopify's waitlistActionFor, the product page's rule)", () => {
-  test("sold out and enrolled: Preauthorize Now", () => {
+  test("sold out and enrolled: the pre-order button", () => {
     expect(cardActionFor(size(), null)).toBe("preorder");
     expect(cardActionFor(size({ quantityAvailable: -2 }), null)).toBe("preorder");
   });

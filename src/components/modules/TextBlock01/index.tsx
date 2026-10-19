@@ -2,7 +2,7 @@ import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface TextBlock01Props {
   llPath?: string;
@@ -19,8 +19,6 @@ export interface TextBlock01Props {
    * https:// address or a picture inside the app's code (a `data:image/…` address); anything else draws no logo.
    */
   logo?: TImage;
-  /** The logo's width over its height (¼ to 10), passed in with it. Measured from the picture when not. */
-  logoAspectRatio?: TNumber;
   /** How wide the logo draws, 40–200 (default 100). Its height follows from its shape. */
   logoWidth?: TNumber;
   /** What screen readers say for the logo. Empty: the default. */
@@ -97,13 +95,13 @@ const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : 
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
- * The logo's width over its height: the one the screen passed, else measured from the picture. Nothing
- * until it is known, so the logo never draws at a wrong size and then jumps.
+ * The logo's width over its height, measured from the picture (the Theme panel's logo carries only its
+ * width). Nothing until it is known, so the logo never draws at a wrong size and then jumps.
  */
-function useLogoShape(address: string | null, givenShape: number | undefined): number | null {
+function useLogoShape(address: string | null): number | null {
   const [measuredShape, setMeasuredShape] = useState<{ address: string; shape: number } | null>(null);
   useEffect(() => {
-    if (!address || givenShape !== undefined) return;
+    if (!address) return;
     let stillMounted = true;
     Image.getSize(
       address,
@@ -115,9 +113,9 @@ function useLogoShape(address: string | null, givenShape: number | undefined): n
     return () => {
       stillMounted = false;
     };
-  }, [address, givenShape]);
+  }, [address]);
   if (!address) return null;
-  const shape = givenShape ?? (measuredShape?.address === address ? measuredShape.shape : undefined);
+  const shape = measuredShape?.address === address ? measuredShape.shape : undefined;
   return shape === undefined || shape <= 0 ? null : Math.min(LOGO_SHAPE.max, Math.max(LOGO_SHAPE.min, shape));
 }
 
@@ -132,7 +130,6 @@ export default function TextBlock01({
   body,
   showLogo = false,
   logo,
-  logoAspectRatio,
   logoWidth,
   logoLabel,
   textAlign = "left",
@@ -146,14 +143,15 @@ export default function TextBlock01({
 }: TextBlock01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const logoAddress = showLogo === true && hide !== true ? drawableAddress(logo) : null;
-  const logoShape = useLogoShape(logoAddress, numberOrNothing(logoAspectRatio));
+  const logoShape = useLogoShape(logoAddress);
   if (hide === true) return null;
 
   const headingWords = wordsOf(heading);
   const lineWords = wordsOf(subheading);
   const bodyWords = wordsOf(body);
   const logoShown = !!logoAddress && logoShape !== null;
-  if (!headingWords && !lineWords && !bodyWords && !logoShown) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (!headingWords && !lineWords && !bodyWords && !logoShown) return <EmptyTilePlaceholder tileName="TextBlock01" height={80} message="Add words in the dashboard" />;
 
   const centred = textAlign === "center";
   const alignment = { textAlign: centred ? ("center" as const) : ("left" as const) };

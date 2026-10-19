@@ -1,7 +1,7 @@
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TNumber, TShopifyCollectionList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme, withAlpha } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme, withAlpha } from "@/core/providers";
 
 /** The most circles drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `max`). */
 const MAX_ITEMS = 15;
@@ -90,7 +90,8 @@ export default function CollectionsCarousel01({
     const words = typeof item?.title === "string" ? item.title.trim() : "";
     return handle && words ? [{ handle, words, imageUrl: typeof item.image === "string" && item.image ? item.image : null }] : [];
   }).slice(0, MAX_ITEMS);
-  if (circles.length === 0) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (circles.length === 0) return <EmptyTilePlaceholder tileName="CollectionsCarousel01" height={140} />;
 
   const headingShown = showTitle && typeof title === "string" && !!title.trim();
   const size = circleWidth(circleSize);

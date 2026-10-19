@@ -10,6 +10,12 @@
       ]
     },
     {
+      "from": "@/config",
+      "names": [
+        "APP_NAME"
+      ]
+    },
+    {
       "from": "@/core/hooks/useLivePage",
       "names": [
         "useLivePage"
@@ -22,10 +28,12 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const STORE_AS_HOST: LiveComments01Props = { hostName: APP_NAME };"
+  ],
   "classLevel": [
     "const page = useLivePage();",
-    "const $group = useLLGroup<LiveComments01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<LiveComments01Props>([\"$screen\", \"$tile\"], undefined, STORE_AS_HOST);"
   ],
   "node": "<LiveComments01 llPath=\"$screen.$tile\" {...$group} {...page.chat.comments} />"
 }

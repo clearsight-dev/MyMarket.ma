@@ -23,9 +23,16 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useOrders: () => mockOrders,
   useSignIn: () => ({ start: mockSignInStart, signingIn: false, failed: false }),
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "orderHistory.tile1": {"title": "Order History", "showCart": false},
+  "orderHistory.tile2": {"icon": "log-in-outline", "title": "Sign in to view your orders", "message": "Your order history will appear here once you sign in.", "actionLabel": "Sign In"},
+  "orderHistory.tile3": {"icon": "cube-outline", "title": "No orders yet", "message": "When you place an order, it will show up here.", "actionLabel": "Start Shopping"},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
-  useLLGroup: (_path: unknown, defaults: object) => defaults,
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const ORDER = {

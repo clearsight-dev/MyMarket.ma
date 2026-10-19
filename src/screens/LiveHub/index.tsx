@@ -18,24 +18,23 @@ import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useStoreHeader } from "@/core/hooks/useStoreHeader";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`liveHub.tile<N>`), in old Amore's words (its `liveHub.*` keys).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const LIVE_HEADING: ListHeader01Props = { title: "Live now" };
-// Old Amore's card had no words of its own under `liveHub.*`: the tile's defaults are its words.
-const LIVE_CARD: LiveNowCard01Props = {};
 const PAST_HEADING: ListHeader01Props = {
   title: "Shop Past lives",
   subtitle: "Watch a sale back and shop everything the host held up.",
 };
-const GRID: ReplayGrid01Props = {};
 const NO_SHOWS: EmptyState01Props = {
-  icon: "tv-outline",
   title: "No shows yet",
   message: "When the team goes live, the recording lands here so you can shop it any time.",
   actionLabel: "Start Shopping",
 };
 const LOAD_FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
   title: "Couldn't load the shows",
   message: "Check your connection and give it another go.",
   actionLabel: "Try again",
@@ -65,11 +64,11 @@ export default function LiveHub() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["liveHub", "tile1"], HEADER, commonButtons.storeHeader);
+  const header = useLLGroup<StoreHeader01Props>(["liveHub", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.storeHeader });
   const liveHeading = useLLGroup(["liveHub", "tile2"], LIVE_HEADING);
-  const liveCard = useLLGroup(["liveHub", "tile3"], LIVE_CARD);
+  const liveCard = useLLGroup<LiveNowCard01Props>(["liveHub", "tile3"]);
   const pastHeading = useLLGroup(["liveHub", "tile4"], PAST_HEADING);
-  const grid = useLLGroup(["liveHub", "tile5"], GRID);
+  const grid = useLLGroup<ReplayGrid01Props>(["liveHub", "tile5"]);
   const noShows = useLLGroup(["liveHub", "tile6"], NO_SHOWS);
   const loadFailed = useLLGroup(["liveHub", "tile7"], LOAD_FAILED);
 

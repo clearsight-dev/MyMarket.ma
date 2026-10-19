@@ -58,11 +58,17 @@ jest.mock("@/core/hooks/useKeyboardHeight", () => ({
     return height;
   },
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "cartItems.tile1": {"icon": "cart-outline", "title": "Your cart is empty", "message": "Once you add something it shows up here, ready when you are.", "actionLabel": "Start Shopping"},
+  "cartItems.tile2": {"preOrderLabel": "Pre-Authorized at {amount}", "preOrderNote": "Pay {amount} when it ships"},
+};
 // The tiles' Live Layer defaults, as published with nothing over them.
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: unknown) => defaults,
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });

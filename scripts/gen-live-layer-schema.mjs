@@ -86,7 +86,8 @@ const INSTANCES = [
   ["product.tile12", "ProductPageBottomBar01", ["Product"]],
   ["search.tile1", "SearchHeader01", ["Search"]],
   ["search.tile2", "EmptyState01", ["Search"]],
-  ["search.tile3", "ProductGrid01", ["Search"]],
+  // The results are the search's, not a collection's.
+  ["search.tile3", "ProductGrid01", ["Search"], { omitFields: ["collectionHandle"] }],
   ["search.tile4", "SearchResultsHeader01", ["Search"]],
   ["search.tile5", "EmptyState01", ["Search"]],
   // The page before anything is typed (2026-10-05): category pills and a collection's products.
@@ -157,7 +158,8 @@ const INSTANCES = [
   ["notificationHistory.tile2", "EmptyState01", ["NotificationHistory"]],
   ["notificationHistory.tile3", "NotificationList01", ["NotificationHistory"]],
   ["favorites.tile1", "StoreHeader01", ["Favorites"]],
-  ["favorites.tile2", "ProductGrid01", ["Favorites"]],
+  // The products are the saved ones, not a collection's.
+  ["favorites.tile2", "ProductGrid01", ["Favorites"], { omitFields: ["collectionHandle"] }],
   ["favorites.tile3", "ListHeader01", ["Favorites"]],
   ["favorites.tile4", "EmptyState01", ["Favorites"]],
   ["waitlist.tile1", "StoreHeader01", ["Waitlist"]],
@@ -388,6 +390,40 @@ const APP_GROUPS = [
         help: "Every product card's photo, the shows' product cards included. Leave empty for each card's own.",
       },
     ],
+  },
+  {
+    // Read by src/core/providers/ThemeProvider/useBrandOverrides.ts: each a colour laid over the base's
+    // neutral THEME (monochrome ink), so a PM can set every slot (decided 2026-10-19, ENG-928). Primary and
+    // accent aren't here: they are the Theme panel's (`brand.colors`), which wins over this group.
+    category: "Theme",
+    id: "app.theme.colors",
+    label: "Theme Colours",
+    fields: [
+      ["secondary", "Secondary", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
+      ["background", "Page", "Behind every screen."],
+      ["surface", "Soft Panels", "Placeholders, soft panels and the circle behind an empty page's icon."],
+      ["elevated", "Cards and Sheets", "Cards, sheets and the header."],
+      ["border", "Lines and Outlines", "Rules between rows and the outlines of cards and buttons."],
+      ["text", "Text", "Words and the icons beside them."],
+      ["muted", "Secondary Text", "Smaller words under a title: dates, notes, counts."],
+      ["onPrimary", "Text on Primary", "Words and icons on a button or badge in the primary colour."],
+      ["success", "Success", "Savings and free gifts."],
+      ["warning", "Warning", "A product card's flag."],
+      ["destructive", "Error", "Failures, and removing something."],
+      ["info", "Info", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
+      ["brandSoft", "Soft Tint", "Tinted backgrounds: the cart's pre-order pill, an order's status badge, a confirmation's circle."],
+      ["icon", "Icons", "The header's, rows' and controls' icons."],
+      ["control", "Control Outlines", "Outlines of fields and switches, and a switch's track when off."],
+      ["hairline", "Light Lines", "A lighter rule than Lines and Outlines."],
+      ["emptyIcon", "Empty Page Icon", "The icon on a page with nothing to show."],
+      ["dotInactive", "Inactive Dots", "The dots under a photo slider, except the one shown."],
+      ["logout", "Log Out", "The Log Out row."],
+      ["scrim", "Shade Over Videos", "Behind the controls over a video."],
+      ["backdrop", "Shade Behind Sheets", "Over the page while a sheet or menu is open."],
+      ["backdropStrong", "Heavier Shade", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
+      ["overlay", "Video Badge", "The badge on a product card that has a video."],
+      ["videoIcon", "Photo Slider Icons", "The controls on the product page's photos."],
+    ].map(([slot, label, help]) => ({ id: `app.theme.colors.${slot}`, label, type: "color", help: `${help} Leave empty for the app's own.` })),
   },
   {
     category: "Alerts & Toasts",

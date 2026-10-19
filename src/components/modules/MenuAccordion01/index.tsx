@@ -26,7 +26,7 @@ import {
   useWindowDimensions,
   type LayoutChangeEvent,
 } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -276,7 +276,8 @@ export default function MenuAccordion01({
 
   const heading = wordsOf(title);
   const shown = drawableItems(items);
-  if (!heading || shown.length === 0) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (!heading || shown.length === 0) return <EmptyTilePlaceholder tileName="MenuAccordion01" height={120} message="Add a heading and items in the dashboard" />;
 
   const toggle = () => {
     const next = !open;

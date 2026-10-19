@@ -32,12 +32,18 @@ jest.mock("@tiledev/sdk-shopify", () => ({
 }));
 const mockTrack = jest.fn();
 const mockShowToast = jest.fn();
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "itemsYouWon.tile1": {"icon": "trophy-outline", "title": "", "message": "Sign in to see the items you've won.", "actionLabel": "Sign In", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+  "itemsYouWon.tile2": {"icon": "trophy-outline", "title": "", "message": "There are currently no items you've won!", "actionLabel": "Continue Shopping", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useAnalytics: () => ({ track: mockTrack }),
   showToast: (...args: unknown[]) => mockShowToast(...args),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const ROW = {

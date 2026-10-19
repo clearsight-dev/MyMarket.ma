@@ -6,9 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OrderConfirmation01, type OrderConfirmation01Props } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults (`orderConfirmed.tile1`): the tile's own are production's words and look.
-const CONFIRMATION: Partial<OrderConfirmation01Props> = {};
-
 type OrderConfirmedRoute = RouteProp<{ OrderConfirmed: { checkoutOpenedAt?: number } | undefined }, "OrderConfirmed">;
 
 /**
@@ -28,7 +25,7 @@ export default function OrderConfirmed() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { checkoutOpenedAt } = useRoute<OrderConfirmedRoute>().params ?? {};
   const order = useOrderConfirmation(checkoutOpenedAt);
-  const confirmation = useLLGroup(["orderConfirmed", "tile1"], CONFIRMATION);
+  const confirmation = useLLGroup<Partial<OrderConfirmation01Props>>(["orderConfirmed", "tile1"]);
   const continueShopping = useCallback(() => nav.dispatch(StackActions.popTo("Tabs", { screen: "Home" })), [nav]);
   useFocusEffect(
     useCallback(() => {

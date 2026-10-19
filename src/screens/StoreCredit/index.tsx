@@ -17,23 +17,15 @@ import {
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`storeCredit.tile<N>`), in production's words.
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const HEADER: SettingsHeader01Props = { title: "Store Credit" };
-// Amore's signed-out store credit: the icon in its circle, a title and a line, a rounded button (2026-10-05).
 const SIGNED_OUT: EmptyState01Props = {
-  icon: "wallet-outline",
   title: "Sign in to see your credit",
   message: "Your store credit and the transactions behind it will appear here once you sign in.",
   actionLabel: "Sign In",
 };
-const BALANCE: Partial<StoreCreditBalance01Props> = {};
-// Old Amore's "Activity" over the ledger, lined up with the lines' 16-point sides (2026-10-05).
-const ACTIVITY_HEADING: ListHeader01Props = {
-  title: "Activity",
-  showCount: false,
-  spacing: { paddingTop: 0, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 },
-};
-const ACTIVITY: Partial<StoreCreditLedger01Props> = {};
+const ACTIVITY_HEADING: ListHeader01Props = { title: "Activity" };
 
 /**
  * The shopper's store credit, from Account's Store Credit row or the `store-credit` link: the balance
@@ -58,9 +50,9 @@ export default function StoreCredit() {
   const commonButtons = useCommonButtons();
   const header = useLLGroup(["storeCredit", "tile1"], HEADER, commonButtons.settingsHeader);
   const signedOut = useLLGroup(["storeCredit", "tile2"], SIGNED_OUT);
-  const balance = useLLGroup(["storeCredit", "tile3"], BALANCE);
+  const balance = useLLGroup<Partial<StoreCreditBalance01Props>>(["storeCredit", "tile3"]);
   const activityHeading = useLLGroup(["storeCredit", "tile4"], ACTIVITY_HEADING);
-  const activity = useLLGroup(["storeCredit", "tile5"], ACTIVITY);
+  const activity = useLLGroup<Partial<StoreCreditLedger01Props>>(["storeCredit", "tile5"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

@@ -1,4 +1,40 @@
 {
+  "brand": {
+    "colors": {
+      "primary": "#6C5444",
+      "accent": "#A94D62"
+    }
+  },
+  "app": {
+    "theme": {
+      "colors": {
+        "secondary": "#A94D62",
+        "background": "#FFFFFF",
+        "surface": "#F1F1F1",
+        "elevated": "#FFFFFF",
+        "border": "#E4E3E3",
+        "text": "#1C1714",
+        "muted": "#777472",
+        "onPrimary": "#FFFFFF",
+        "success": "#1C1714",
+        "warning": "#1C1714",
+        "destructive": "#B3261E",
+        "info": "#6C5444",
+        "brandSoft": "#EDEAE9",
+        "icon": "#1C1714",
+        "control": "#D6D5D5",
+        "hairline": "#EDECEC",
+        "emptyIcon": "#1C1714",
+        "dotInactive": "#BBB9B8",
+        "logout": "#605D5A",
+        "scrim": "rgba(28,23,20,0.45)",
+        "backdrop": "rgba(0,0,0,0.2)",
+        "backdropStrong": "rgba(28,23,20,0.4)",
+        "overlay": "#1C1714",
+        "videoIcon": "#1C1714"
+      }
+    }
+  },
   "accessibility": {
     "tile1": {
       "title": "Accessibility",
@@ -44,27 +80,22 @@
     },
     "tile12": {
       "label": "App Policy",
-      "url": "https://skandi-apparel.apptile.io/policies/privacy-policy",
       "dividerColor": "colors.text"
     },
     "tile13": {
       "label": "Contact Us",
-      "url": "https://skandi-apparel.apptile.io/pages/contact",
       "dividerColor": "colors.text"
     },
     "tile14": {
       "label": "Shipping",
-      "url": "https://skandi-apparel.apptile.io/policies/shipping-policy",
       "dividerColor": "colors.text"
     },
     "tile15": {
       "label": "Returns",
-      "url": "https://skandi-apparel.apptile.io/policies/refund-policy",
       "dividerColor": "colors.text"
     },
     "tile16": {
-      "label": "",
-      "url": "",
+      "label": "WIN A CAR!",
       "dividerColor": "colors.text"
     }
   },
@@ -76,25 +107,155 @@
       "title": "Activewear",
       "items": [
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458667323",
+          "handle": "active-tops",
           "title": "Tops",
-          "collectionHandle": "active-tops",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458700091",
+          "handle": "active-bottoms",
           "title": "Bottoms",
-          "collectionHandle": "active-bottoms",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458732859",
+          "handle": "active-sets",
           "title": "Sets",
-          "collectionHandle": "active-sets",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
         }
       ]
     },
     "tile2": {
       "title": "Activewear",
       "showTitle": false
+    }
+  },
+  "article": {
+    "tile1": {
+      "showDivider": false
+    },
+    "tile5": {
+      "title": "",
+      "message": "Loading the article…"
+    },
+    "tile6": {
+      "icon": "newspaper-outline",
+      "title": "This article isn't here",
+      "message": "It may have moved, or been taken down.",
+      "actionLabel": "Go Back",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    },
+    "tile7": {
+      "icon": "cloud-offline-outline",
+      "title": "Couldn't load this article",
+      "message": "Check your connection and try again.",
+      "actionLabel": "Retry",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    },
+    "tile2": {
+      "aspectRatio": 1.5
+    },
+    "tile3": {
+      "headingTypography": {
+        "fontSize": 24,
+        "lineHeight": 31
+      },
+      "bodyTypography": {
+        "fontSize": 13
+      },
+      "gap": 8,
+      "spacing": {
+        "paddingTop": 20,
+        "paddingRight": 16,
+        "paddingBottom": 4,
+        "paddingLeft": 16
+      }
+    },
+    "tile4": {
+      "blockGap": 14,
+      "bodyTypography": {
+        "fontSize": 15,
+        "lineHeight": 24
+      }
+    }
+  },
+  "blog": {
+    "tile1": {
+      "showDivider": false
+    },
+    "tile3": {
+      "title": "",
+      "message": "Loading the blog…"
+    },
+    "tile4": {
+      "icon": "newspaper-outline",
+      "title": "This blog isn't here",
+      "message": "It may have moved, or been taken down.",
+      "actionLabel": "Go Back",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    },
+    "tile5": {
+      "icon": "newspaper-outline",
+      "title": "No posts yet",
+      "message": "New stories will show up here.",
+      "actionLabel": "Go Back",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    },
+    "tile6": {
+      "icon": "cloud-offline-outline",
+      "title": "Couldn't load this blog",
+      "message": "Check your connection and try again.",
+      "actionLabel": "Retry",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    }
+  },
+  "blogs": {
+    "tile1": {
+      "title": "Blogs",
+      "showDivider": false
+    },
+    "tile3": {
+      "title": "",
+      "message": "Loading the blogs…"
+    },
+    "tile4": {
+      "icon": "newspaper-outline",
+      "title": "No posts yet",
+      "message": "New stories will show up here.",
+      "actionLabel": "Go Back",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
+    },
+    "tile5": {
+      "icon": "cloud-offline-outline",
+      "title": "Couldn't load the blogs",
+      "message": "Check your connection and try again.",
+      "actionLabel": "Retry",
+      "circleColor": "transparent",
+      "iconColor": "colors.control",
+      "iconSize": 48,
+      "buttonRadius": 24
     }
   },
   "cartItems": {
@@ -120,6 +281,13 @@
       "showDivider": true
     }
   },
+  "clips": {
+    "tile9": {
+      "showTitle": false,
+      "showMute": false,
+      "showPip": false
+    }
+  },
   "collection": {
     "tile1": {
       "showDivider": false,
@@ -127,12 +295,12 @@
     },
     "tile3": {
       "showTitle": false
+    },
+    "tile2": {
+      "imageFit": "contain"
     }
   },
   "favorites": {
-    "tile1": {
-      "title": "Amore Fashion"
-    },
     "tile4": {
       "title": "There's nothing in your favorites.",
       "message": "If there's a product you like, tap the star, and it will show up in the list here!",
@@ -161,14 +329,8 @@
     }
   },
   "homeLayout": {
-    "tile1": {
-      "title": "Amore Fashion"
-    },
     "tile2": {
       "message": "WELCOME TO OUR STORE"
-    },
-    "tile4": {
-      "url": ""
     }
   },
   "itemsYouWon": {
@@ -193,15 +355,8 @@
       "buttonRadius": 24
     }
   },
-  "live": {
-    "tile3": {
-      "hostName": "Amore Fashion"
-    }
-  },
+  "live": {},
   "liveHub": {
-    "tile1": {
-      "title": "Amore Fashion"
-    },
     "tile6": {
       "icon": "tv-outline",
       "title": "No shows yet",
@@ -306,7 +461,8 @@
     "tile12": {
       "layout": "twoButtons",
       "buttonColor": "colors.primary",
-      "buttonTextColor": "colors.onPrimary"
+      "buttonTextColor": "colors.onPrimary",
+      "preorderLabel": "Preauthorize Now"
     }
   },
   "replay": {
@@ -315,9 +471,6 @@
       "title": "This show has ended",
       "message": "There's no recording to watch right now. Have a look at what else is on.",
       "actionLabel": "Keep Shopping"
-    },
-    "tile5": {
-      "hostName": "Amore Fashion"
     },
     "tile4": {
       "buyLabel": "Buy"
@@ -342,32 +495,53 @@
       "title": "Shop by category",
       "items": [
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430453424443",
+          "handle": "tops",
           "title": "Tops",
-          "collectionHandle": "tops"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430453686587",
+          "handle": "t-shirts",
           "title": "T-Shirts",
-          "collectionHandle": "t-shirts"
+          "image": null
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458667323",
+          "handle": "active-tops",
           "title": "Active Tops",
-          "collectionHandle": "active-tops"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458700091",
+          "handle": "active-bottoms",
           "title": "Active Bottoms",
-          "collectionHandle": "active-bottoms"
+          "image": null
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430460830011",
+          "handle": "cardigans",
           "title": "Cardigans",
-          "collectionHandle": "cardigans"
+          "image": null
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430457192763",
+          "handle": "shoes-accessories",
           "title": "Shoes & Accessories",
-          "collectionHandle": "shoes-accessories"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/443693957435",
+          "handle": "sale",
           "title": "Sale",
-          "collectionHandle": "sale"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125"
         }
       ]
     },
@@ -404,31 +578,38 @@
   },
   "shop": {
     "tile1": {
-      "title": "Amore Fashion",
       "showNotifications": false
     },
     "tile38": {
       "title": "SHOP ALL:",
       "items": [
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458667323",
+          "handle": "active-tops",
           "title": "Activewear",
-          "collectionHandle": "active-tops",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430453424443",
+          "handle": "tops",
           "title": "Tops",
-          "collectionHandle": "tops",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430457192763",
+          "handle": "shoes-accessories",
           "title": "Shoes + Accessories",
-          "collectionHandle": "shoes-accessories",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/4ac3d61330c249a9bb00d2bb655a492a-Max.jpg?v=1736408094"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/443693957435",
+          "handle": "sale",
           "title": "Sale",
-          "collectionHandle": "sale",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/817c28bdb7dc4671891af6ab2c031916-Max.jpg?v=1736408125"
         }
       ]
     },
@@ -436,34 +617,46 @@
       "title": "Shop by Collections",
       "items": [
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/492626903355",
+          "handle": "all",
           "title": "Featured",
-          "collectionHandle": "all",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/f8940461ffff4b529e2bb4ad14c8a26d.jpg?v=1671020754"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/f8940461ffff4b529e2bb4ad14c8a26d.jpg?v=1671020754"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/442027835707",
+          "handle": "most-popular",
           "title": "Most Popular",
-          "collectionHandle": "most-popular",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/bbed36512caf41fa991dfa4b566f34f5-Max.jpg?v=1671022366"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/bbed36512caf41fa991dfa4b566f34f5-Max.jpg?v=1671022366"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458732859",
+          "handle": "active-sets",
           "title": "Active Sets",
-          "collectionHandle": "active-sets",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430458700091",
+          "handle": "active-bottoms",
           "title": "Active Bottoms",
-          "collectionHandle": "active-bottoms",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/496417603899",
+          "handle": "storm-breaker",
           "title": "Storm Breaker",
-          "collectionHandle": "storm-breaker",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/storm-breaker.png?v=1766593694"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/storm-breaker.png?v=1766593694"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/441624985915",
+          "handle": "neutrals",
           "title": "Neutrals",
-          "collectionHandle": "neutrals",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/b93ad8583ea54524bf07323b07d20057-Max.jpg?v=1671019956"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/b93ad8583ea54524bf07323b07d20057-Max.jpg?v=1671019956"
         }
       ]
     }
@@ -497,24 +690,32 @@
       "title": "Tops",
       "items": [
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430453424443",
+          "handle": "tops",
           "title": "All",
-          "collectionHandle": "tops",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/3e3cf1dd13f1417180d1bc31dc89ac63.jpg?v=1736408155"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430453686587",
+          "handle": "t-shirts",
           "title": "T-Shirts",
-          "collectionHandle": "t-shirts",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/6e5126512a814504a54c7a8f628dadd1-Max.jpg?v=1671019051"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/6e5126512a814504a54c7a8f628dadd1-Max.jpg?v=1671019051"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430460830011",
+          "handle": "cardigans",
           "title": "Cardigans",
-          "collectionHandle": "cardigans",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/7edd538fbd124dc4a9137484eaf1041c-Max.jpg?v=1671025248"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/7edd538fbd124dc4a9137484eaf1041c-Max.jpg?v=1671025248"
         },
         {
+          "type": "collection",
+          "id": "gid://shopify/Collection/430460764475",
+          "handle": "sweater-pullover",
           "title": "Sweaters",
-          "collectionHandle": "sweater-pullover",
-          "imageUrl": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/5f159b3fa31c47b1a6647d87b03bac4a-Max.jpg?v=1671024806"
+          "image": "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/5f159b3fa31c47b1a6647d87b03bac4a-Max.jpg?v=1671024806"
         }
       ]
     },
@@ -568,17 +769,24 @@
       "labelTypography": {
         "textTransform": "uppercase",
         "letterSpacing": 0.5
-      }
+      },
+      "preorderLabel": "Preauthorize Now"
     }
   },
   "waitlist": {
-    "tile1": {
-      "title": "Amore Fashion"
-    },
     "tile4": {
       "title": "There's nothing in your waitlist.",
       "message": "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
       "actionLabel": "Explore Products"
+    },
+    "tile2": {
+      "preorderLabel": "Preauthorize Now"
+    }
+  },
+  "webPage": {
+    "tile1": {
+      "showCart": false,
+      "showDivider": true
     }
   }
 }

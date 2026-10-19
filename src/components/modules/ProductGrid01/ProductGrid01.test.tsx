@@ -588,10 +588,12 @@ describe("ProductGrid01, a listing card's look", () => {
   });
 
   test("the star doesn't follow the accent: it has its own field (§6.2 rule 17)", async () => {
-    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0]]} accentColor="colors.accent" />);
+    // A colour of the test's own for the accent field: the base's theme draws its accent in its primary
+    // (2026-10-19), so the theme's two can't tell the star's colour apart.
+    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0]]} accentColor="#A94D62" />);
     const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
     expect(drawsIn(star, colors.primary.light)).toBe(true);
-    expect(drawsIn(star, colors.accent.light)).toBe(false);
+    expect(drawsIn(star, "#A94D62")).toBe(false);
   });
 
   test("a bad publish: an unknown alignment is left, a metafield key that isn't words is no line, cleared words fall back", async () => {

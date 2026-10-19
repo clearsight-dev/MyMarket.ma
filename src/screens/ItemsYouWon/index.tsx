@@ -14,29 +14,13 @@ import {
 } from "@/components/modules";
 import { showToast, useAnalytics, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`itemsYouWon.tile<N>`), in production's words and look.
-const SIGNED_OUT: EmptyState01Props = {
-  icon: "trophy-outline",
-  title: "",
-  message: "Sign in to see the items you've won.",
-  actionLabel: "Sign In",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
-};
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const SIGNED_OUT: EmptyState01Props = { message: "Sign in to see the items you've won.", actionLabel: "Sign In" };
 const NOTHING_WON: EmptyState01Props = {
-  icon: "trophy-outline",
-  title: "",
   message: "There are currently no items you've won!",
   actionLabel: "Continue Shopping",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
-const WINS: Partial<AuctionWinsList01Props> = {};
-const SUMMARY: Partial<CartSummaryBar01Props> = {};
 
 /**
  * The Items You Won tab: what the shopper won in live shows and hasn't paid for, with its own checkout
@@ -67,8 +51,8 @@ export default function ItemsYouWon() {
   const hasWins = wins.rows.length > 0;
   const signedOut = useLLGroup(["itemsYouWon", "tile1"], SIGNED_OUT);
   const nothingWon = useLLGroup(["itemsYouWon", "tile2"], NOTHING_WON);
-  const winsList = useLLGroup(["itemsYouWon", "tile3"], WINS);
-  const summary = useLLGroup(["itemsYouWon", "tile4"], SUMMARY);
+  const winsList = useLLGroup<Partial<AuctionWinsList01Props>>(["itemsYouWon", "tile3"]);
+  const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["itemsYouWon", "tile4"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

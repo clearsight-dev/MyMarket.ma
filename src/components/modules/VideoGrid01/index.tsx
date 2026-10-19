@@ -4,7 +4,7 @@ import type { TBoolean, TColor, TEnum, TImage, TList, TNumber, TSpacing, TText, 
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 /** One video the PM lists: where it plays from, the picture on its card, and the words under it. */
 export interface VideoGridItem {
@@ -331,8 +331,10 @@ export default function VideoGrid01({
   const stop = useCallback((key: string) => setChosenKey((current) => (current === key ? null : current)), []);
 
   // After every hook, so hiding never changes the hook order.
-  const shown = hide === true ? [] : drawableVideos(videos);
-  if (shown.length === 0) return null;
+  if (hide === true) return null;
+  const shown = drawableVideos(videos);
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (shown.length === 0) return <EmptyTilePlaceholder tileName="VideoGrid01" height={240} />;
 
   const inGrid = layout === "grid";
   const gapBetweenCards = numberInRange(gap, 0, 24, 12);

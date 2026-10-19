@@ -15,33 +15,19 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { BLOG_IMAGE } from "@/core/utils/images";
 import { openArticlePage, openBlogPage } from "@/navigation/blogPages";
 
-// Live Layer defaults, one per tile instance (`blogs.tile<N>`).
-const HEADER: Partial<SettingsHeader01Props> = { title: "Blogs", showDivider: false };
-const LIST: Partial<BlogsList01Props> = {};
-// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
-const LOADING: EmptyState01Props = {
-  title: "",
-  message: "Loading the blogs…",
-};
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: Partial<SettingsHeader01Props> = { title: "Blogs" };
+const LOADING: EmptyState01Props = { message: "Loading the blogs…" };
 const NO_POSTS: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "No posts yet",
   message: "New stories will show up here.",
   actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
 const FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
   title: "Couldn't load the blogs",
   message: "Check your connection and try again.",
   actionLabel: "Retry",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
 
 /**
@@ -62,7 +48,8 @@ export default function Blogs() {
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
   const header = useLLGroup(["blogs", "tile1"], HEADER, commonButtons.settingsHeader);
-  const list = useLLGroup(["blogs", "tile2"], LIST);
+  const list = useLLGroup<Partial<BlogsList01Props>>(["blogs", "tile2"]);
+  // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
   const loading = useLLGroup(["blogs", "tile3"], LOADING);
   const noPosts = useLLGroup(["blogs", "tile4"], NO_POSTS);
   const failed = useLLGroup(["blogs", "tile5"], FAILED);

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, jest, test } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen } from "@testing-library/react-native";
 import { Image, StyleSheet } from "react-native";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
@@ -18,13 +18,18 @@ function block(): HostElement {
 /** The logo, by what screen readers hear for it. */
 const logo = (name = "Store logo") => screen.getByRole("image", { name });
 
-/** Every picture measured as four times wider than tall, as a brand logo the screen passes without its shape. */
-function measureLogosAsFourWide() {
+/** Every picture measured at this size: the tile measures the logo it is passed for its shape. */
+function measureLogosAs(width: number, height: number) {
   return jest.spyOn(Image, "getSize").mockImplementation((_uri, onSize) => {
-    onSize?.(800, 200);
-    return Promise.resolve({ width: 800, height: 200 });
+    onSize?.(width, height);
+    return Promise.resolve({ width, height });
   });
 }
+
+// A logo four times wider than tall, unless a test measures it otherwise.
+beforeEach(() => {
+  measureLogosAs(800, 200);
+});
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -42,7 +47,7 @@ describe("TextBlock01", () => {
     expect(screen.queryByRole("image")).not.toBeOnTheScreen();
   });
 
-  test("the brand logo the screen passes sits just after the heading, on its line, at its shape, named for screen readers", async () => {
+  test("the brand logo the screen passes sits just after the heading, on its line, at its measured shape, named for screen readers", async () => {
     await renderTile(<TextBlock01 {...fixtures.withLogo} />);
     expect(logo()).toHaveProp("source", { uri: fixtures.withLogo.logo });
     expect(logo()).toHaveProp("resizeMode", "contain");
@@ -53,22 +58,24 @@ describe("TextBlock01", () => {
     expect(heading.parent).toHaveStyle({ flexDirection: "row", alignItems: "center" });
   });
 
-  test("the wordmark inside the app's code draws too", async () => {
+  test("a picture inside the app's code draws too", async () => {
+    measureLogosAs(340, 100);
     await renderTile(<TextBlock01 {...fixtures.logoInCode} />);
     expect(logo()).toHaveProp("source", { uri: fixtures.logoInCode.logo });
     expect(logo()).toHaveStyle({ width: 100, height: 100 / 3.4 });
   });
 
-  test("a logo passed without its shape is measured, and draws only once its shape is known", async () => {
-    const neverMeasured = jest.spyOn(Image, "getSize").mockImplementation(() => Promise.resolve({ width: 0, height: 0 }));
-    await renderTile(<TextBlock01 {...fixtures.logoShapeNotGiven} />);
+  test("the logo is measured, and draws only once its shape is known", async () => {
+    jest.spyOn(Image, "getSize").mockImplementation(() => Promise.resolve({ width: 0, height: 0 }));
+    await renderTile(<TextBlock01 {...fixtures.withLogo} />);
     expect(screen.queryByRole("image")).not.toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Made with care" })).toBeOnTheScreen();
-    neverMeasured.mockRestore();
+  });
 
-    const getSize = measureLogosAsFourWide();
-    await renderTile(<TextBlock01 {...fixtures.logoShapeNotGiven} />);
-    expect(getSize).toHaveBeenCalledWith(fixtures.logoShapeNotGiven.logo, expect.any(Function), expect.any(Function));
+  test("a measured logo draws at its shape", async () => {
+    const getSize = measureLogosAs(800, 200);
+    await renderTile(<TextBlock01 {...fixtures.withLogo} />);
+    expect(getSize).toHaveBeenCalledWith(fixtures.withLogo.logo, expect.any(Function), expect.any(Function));
     expect(logo()).toHaveStyle({ width: 100, height: 25 });
   });
 
@@ -89,7 +96,7 @@ describe("TextBlock01", () => {
     expect(screen.getByRole("header", { name: "Made with care" })).toHaveStyle({ fontSize: 18, fontWeight: "700", letterSpacing: 1 });
     expect(screen.getByText("for every day")).toHaveStyle({ fontSize: 18, fontWeight: "700", letterSpacing: 1 });
     expect(screen.getByText(fixtures.designed.body)).toHaveStyle({ fontSize: 14, lineHeight: 20 });
-    expect(logo("Our shop")).toHaveStyle({ width: 100, height: 100 / 3.4 });
+    expect(logo("Our shop")).toHaveStyle({ width: 100, height: 25 });
     expect(block()).toHaveStyle({ gap: 4, paddingTop: 16, paddingRight: 16, paddingBottom: 50, paddingLeft: 16 });
   });
 
@@ -160,12 +167,9 @@ describe("TextBlock01, a bad publish", () => {
     expect(screen.queryByRole("image")).not.toBeOnTheScreen();
   });
 
-  test("a logo shape in words is measured instead; one out of range is held to 10 wide to 1 tall", async () => {
-    const getSize = measureLogosAsFourWide();
-    await renderTile(<TextBlock01 {...fixtures.logoShapeInWords} />);
-    expect(getSize).toHaveBeenCalled();
-    expect(logo()).toHaveStyle({ width: 100, height: 25 });
-    await renderTile(<TextBlock01 {...fixtures.logoShapeOutOfRange} />);
+  test("a logo wider than 10 to 1 is held to that shape", async () => {
+    measureLogosAs(8000, 100);
+    await renderTile(<TextBlock01 {...fixtures.withLogo} />);
     expect(logo()).toHaveStyle({ width: 100, height: 10 });
   });
 

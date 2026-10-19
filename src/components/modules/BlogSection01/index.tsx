@@ -27,7 +27,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface BlogSection01Props {
   llPath?: string;
@@ -548,8 +548,10 @@ export default function BlogSection01({
     if (errorShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorWords);
   }, [errorShown, errorWords]);
 
-  // After every hook, so hiding never changes the hook order. Nothing to show draws nothing: no gap.
-  if (hide === true || (shownArticles.length === 0 && !waiting && !failed)) return null;
+  // After every hook, so hiding never changes the hook order. Nothing to show draws nothing: no gap; on
+  // the dev Live Layer, a placeholder a PM can see and fill (2026-10-19).
+  if (hide === true) return null;
+  if (shownArticles.length === 0 && !waiting && !failed) return <EmptyTilePlaceholder tileName="BlogSection01" height={260} message="Pick a blog in the dashboard" />;
 
   const titleWords = typeof title === "string" ? title.trim() : "";
   const subtitleWords = typeof subtitle === "string" ? subtitle.trim() : "";

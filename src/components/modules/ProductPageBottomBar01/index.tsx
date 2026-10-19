@@ -14,7 +14,7 @@ export interface ProductPageBottomBar01Props {
    * `oneButton` (the default): one button under the price, as production. `twoButtons`: once the cart
    * holds the size, View Cart beside a quantity stepper; out of stock, Notify Me beside a disabled
    * "Out of Stock"; fully reserved, Add to Waitlist beside a disabled "Fully Reserved"; pre-order,
-   * Notify Me beside Preauthorize Now until the cart holds the size's pre-order line, then View Cart
+   * Notify Me beside Pre-order Now until the cart holds the size's pre-order line, then View Cart
    * beside the stepper. No "Success!" sheet there: the screen doesn't open it, as the bar itself shows
    * the add.
    */
@@ -26,7 +26,7 @@ export interface ProductPageBottomBar01Props {
    * price goes and the waitlist offer takes its place. `heldInOtherCarts`: every unit is in other
    * shoppers' carts (Cart Hold); one button: the same as `soldOut`. `blocked` (an auction): the block
    * without a waitlist. `preorder`: the size is sold out but the store takes pre-orders for it (a selling
-   * plan), so the price stays and the button is Preauthorize Now (`onPreorder`), with no stock limit on + either.
+   * plan), so the price stays and the button is Pre-order Now (`onPreorder`), with no stock limit on + either.
    */
   mode?: PurchaseMode;
   /** How many of the size the cart holds (pre-order: on its plan): the `allInCart` note, and the stepper's number. */
@@ -59,7 +59,7 @@ export interface ProductPageBottomBar01Props {
    */
   bottomInset?: number;
   onAddToCart?: () => void;
-  /** Preauthorize Now: one of the sold-out size on its pre-order plan. */
+  /** Pre-order Now: one of the sold-out size on its pre-order plan. */
   onPreorder?: () => void;
   onAddToWaitlist?: () => void;
   onViewCart?: () => void;
@@ -143,7 +143,7 @@ export interface ProductPageBottomBar01Props {
   /** One button: the heart on the waitlist button. Default: on. */
   showWaitlistIcon?: TBoolean;
   /**
-   * One button: a More Details button beside it (Add to Cart, View Cart, Preauthorize Now, Sold out or the
+   * One button: a More Details button beside it (Add to Cart, View Cart, Pre-order Now, Sold out or the
    * waitlist), the two sharing the row; a tap calls `onMoreDetails`. Only when the screen gives it one,
    * never in an auction or the two-button layout. Default: off.
    */
@@ -275,7 +275,7 @@ export interface ProductPageBottomBar01Props {
 
 const DEFAULTS = {
   addToCartLabel: "Add to Cart",
-  preorderLabel: "Preauthorize Now",
+  preorderLabel: "Pre-order Now",
   soldOutLabel: "Sold out",
   selectionPrefix: "Your Selection:",
   viewCartLabel: "View Cart",
@@ -352,14 +352,14 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
  * chosen combination can't be bought (the price goes, as in production); the auction notice; and the
  * "Success!" sheet once an add lands, with Proceed to Checkout and Continue Shopping. The sheet stays
  * up with a spinner while checkout opens, rather than dismissing onto an unchanged screen. A sold-out
- * size the store takes pre-orders for keeps the price, with Preauthorize Now in place of Add to Cart.
+ * size the store takes pre-orders for keeps the price, with Pre-order Now in place of Add to Cart.
  * The Notify Me sheet the screen opens after the waitlist button says the shopper is on the list, or,
  * signed out, why to sign in, with a button that does.
  *
  * `layout: "twoButtons"` is the other bar: Add to Cart until the cart holds the size, then View Cart
  * beside a − n + stepper (+ off once the cart holds every unit, never for a pre-order); Notify Me or
  * Add to Waitlist beside a disabled "Out of Stock" or "Fully Reserved"; for a pre-order, Notify Me
- * beside Preauthorize Now (no cart icon, for room) until the cart holds it. The screen decides the mode
+ * beside Pre-order Now (no cart icon, for room) until the cart holds it. The screen decides the mode
  * and does the adding; this draws, formatting the SDK's money and sizing the photo itself.
  *
  * With one button, a More Details button can share its row (`showMoreDetails`, off by default): the
@@ -603,10 +603,10 @@ export default function ProductPageBottomBar01({
   ) : null;
 
   let bottomBar;
-  // The bar's button adds the size: Add to Cart, or Preauthorize Now for a pre-order.
+  // The bar's button adds the size: Add to Cart, or Pre-order Now for a pre-order.
   const buttonAdds = mode === "buy" || mode === "preorder";
   // A pre-order the cart doesn't hold yet: Notify Me (the waitlist, for when it's back in stock) on the
-  // left, Preauthorize Now on the right (decided 2026-10-05, Head of Engineering).
+  // left, Pre-order Now on the right (decided 2026-10-05, Head of Engineering).
   const preorderNotInCart = mode === "preorder" && inCartCount <= 0;
   // Two buttons once the cart holds the size, when it can't be bought, and for a pre-order; Add to Cart
   // alone until the cart holds the size.
@@ -630,7 +630,7 @@ export default function ProductPageBottomBar01({
     const canIncrease = buttonAdds && !busy;
     const disabledLabel = mode === "soldOut" ? outOfStockLabel : fullyReservedLabel;
     const preorderButtonLabel = preorderLabel || DEFAULTS.preorderLabel;
-    // Preauthorize Now waits, busy, for the product's sizes and while an add is in flight.
+    // Pre-order Now waits, busy, for the product's sizes and while an add is in flight.
     const preorderInactive = adding || pending;
     bottomBar = (
       <View style={container}>

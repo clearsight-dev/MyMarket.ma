@@ -15,14 +15,13 @@ import { useNotificationHistoryPage } from "@/core/hooks/notifications";
 import { useLLGroup, useTheme } from "@/core/providers";
 import { openPushLink, pushLinkDestination } from "@/navigation/pushLinks";
 
-// Live Layer defaults, one per tile instance (`notificationHistory.tile<N>`), in production's words.
-const HEADER: SettingsHeader01Props = { title: "Notifications", showCart: false, showDivider: false };
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Notifications" };
 const EMPTY: EmptyState01Props = {
-  icon: "notifications-outline",
   title: "No notifications yet",
   message: "Offers, live sale reminders and product drops will show up here.",
 };
-const LIST: Partial<NotificationList01Props> = {};
 
 /**
  * What the store has sent, newest first: the store header's bell opens it. The list is the scroller;
@@ -42,7 +41,7 @@ export default function NotificationHistory() {
   useFocusEffect(history.viewed);
   const header = useLLGroup(["notificationHistory", "tile1"], HEADER);
   const empty = useLLGroup(["notificationHistory", "tile2"], EMPTY);
-  const list = useLLGroup(["notificationHistory", "tile3"], LIST);
+  const list = useLLGroup<Partial<NotificationList01Props>>(["notificationHistory", "tile3"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

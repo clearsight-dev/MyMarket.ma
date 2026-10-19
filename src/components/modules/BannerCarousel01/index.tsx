@@ -26,7 +26,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 /** One slide: its picture, its words (each optional) and where a tap goes. */
 export interface BannerSlide {
@@ -296,7 +296,9 @@ export default function BannerCarousel01({
     return () => clearInterval(timer);
   }, [moving, shown.length, step, seconds]);
 
-  if (shown.length === 0) return null;
+  if (hide) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (shown.length === 0) return <EmptyTilePlaceholder tileName="BannerCarousel01" height={220} />;
 
   const over = layout !== "wordsBelow";
   const centred = wordsAlign !== "left";

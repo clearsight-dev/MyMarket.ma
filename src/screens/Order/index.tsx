@@ -17,15 +17,11 @@ import {
 import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`order.tile<N>`). The order's name heads the status card,
-// so the bar names the page (2026-10-05).
-const HEADER: SettingsHeader01Props = { title: "Order Details" };
-const BUY_AGAIN: Partial<BuyAgainButton01Props> = {};
-const STATUS: Partial<OrderStatus01Props> = {};
-const ITEMS: Partial<OrderLineItems01Props> = {};
-const TOTALS: Partial<OrderTotals01Props> = {};
-
 type OrderRoute = RouteProp<{ Order: { id?: string } }, "Order">;
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Order Details" };
 
 /**
  * One order, from Order History or the `orders/:id` link, read as an order summary (redesigned
@@ -51,10 +47,10 @@ export default function Order() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
   const header = useLLGroup(["order", "tile1"], HEADER, commonButtons.settingsHeader);
-  const buyAgain = useLLGroup(["order", "tile2"], BUY_AGAIN);
-  const status = useLLGroup(["order", "tile3"], STATUS);
-  const items = useLLGroup(["order", "tile4"], ITEMS);
-  const totals = useLLGroup(["order", "tile5"], TOTALS);
+  const buyAgain = useLLGroup<Partial<BuyAgainButton01Props>>(["order", "tile2"]);
+  const status = useLLGroup<Partial<OrderStatus01Props>>(["order", "tile3"]);
+  const items = useLLGroup<Partial<OrderLineItems01Props>>(["order", "tile4"]);
+  const totals = useLLGroup<Partial<OrderTotals01Props>>(["order", "tile5"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.surface }]}>

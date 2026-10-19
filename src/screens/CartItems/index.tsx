@@ -20,26 +20,15 @@ import { useLL, useLLGroup, useTheme } from "@/core/providers";
 import { captureError } from "@/core/utils/log";
 import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 
-// Live Layer defaults, one per tile instance (`cartItems.tile<N>`).
-// Amore's empty cart: the icon in its circle, a title and a line, a rounded button (2026-10-05).
+type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const EMPTY: EmptyState01Props = {
-  icon: "cart-outline",
   title: "Your cart is empty",
   message: "Once you add something it shows up here, ready when you are.",
   actionLabel: "Start Shopping",
 };
-// Amore's pre-order plan is "Pre-authorize": checkout takes nothing, and the price is charged when the
-// order ships. The pill says the first ({amount}: $0.00), the note the second (decided 2026-10-05, Head
-// of Engineering: "Pre-Authorized at $0 / Pay $<amount> when it ships").
-const LINES: Partial<CartLineList01Props> = {
-  preOrderLabel: "Pre-Authorized at {amount}",
-  preOrderNote: "Pay {amount} when it ships",
-};
-const NOTE: Partial<CartOrderNote01Props> = {};
-const STORE_CREDIT: Partial<CartStoreCredit01Props> = {};
-const SUMMARY: Partial<CartSummaryBar01Props> = {};
-
-type CartItemsRoute = RouteProp<{ CartItems: { expired?: boolean } | undefined }, "CartItems">;
 
 /**
  * The Cart tab: sdk-shopify's `useCartPage` (0.14) and `useCartStoreCredit` (0.15), their fields passed
@@ -73,10 +62,10 @@ export default function CartItems() {
   const checkout = useCheckout(checkoutRoutes(nav));
 
   const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
-  const lines = useLLGroup(["cartItems", "tile2"], LINES);
-  const note = useLLGroup(["cartItems", "tile3"], NOTE);
-  const storeCredit = useLLGroup(["cartItems", "tile4"], STORE_CREDIT);
-  const summary = useLLGroup(["cartItems", "tile5"], SUMMARY);
+  const lines = useLLGroup<Partial<CartLineList01Props>>(["cartItems", "tile2"]);
+  const note = useLLGroup<Partial<CartOrderNote01Props>>(["cartItems", "tile3"]);
+  const storeCredit = useLLGroup<Partial<CartStoreCredit01Props>>(["cartItems", "tile4"]);
+  const summary = useLLGroup<Partial<CartSummaryBar01Props>>(["cartItems", "tile5"]);
   const hasLines = cart.lines.length > 0;
 
   // The order note's keyboard on Android. Android draws edge to edge (Expo 54), so its window no longer

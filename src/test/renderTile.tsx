@@ -1,7 +1,8 @@
 import { act, render, screen } from "@testing-library/react-native";
 import type { ReactElement, ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ThemeProvider } from "@/core/providers";
+import { ThemeProvider, type LiveLayerEnvironment } from "@/core/providers";
+import { LiveLayerEnvironmentContext } from "@/core/providers/LiveLayerProvider";
 
 /** An iPhone 15's screen: 390×844, with its status bar and home indicator. */
 const PHONE = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, right: 0, bottom: 34, left: 0 } };
@@ -18,9 +19,16 @@ function AppProviders({ children }: { children: ReactNode }) {
 /**
  * Renders a tile as a screen does: inside the app's safe area and theme, with every value as a prop (a
  * tile never reads the Live Layer itself, so no Live Layer is needed). Query the result with `screen`.
+ * `liveLayerEnvironment` is the Live Layer the app reads (default `prod`, a shopper's): on `dev` a tile with
+ * nothing to show draws its placeholder (`EmptyTilePlaceholder`, 2026-10-19).
  */
-export async function renderTile(tile: ReactElement) {
-  const result = await render(tile, { wrapper: AppProviders });
+export async function renderTile(tile: ReactElement, { liveLayerEnvironment = "prod" }: { liveLayerEnvironment?: LiveLayerEnvironment } = {}) {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <LiveLayerEnvironmentContext.Provider value={liveLayerEnvironment}>
+      <AppProviders>{children}</AppProviders>
+    </LiveLayerEnvironmentContext.Provider>
+  );
+  const result = await render(tile, { wrapper });
   await waitForFrame();
   return result;
 }

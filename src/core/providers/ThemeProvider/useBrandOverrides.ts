@@ -35,9 +35,31 @@ interface Brand {
   resolveFace: (slot: TypographySlot, weight?: string | number, family?: string) => string | null;
 }
 
+/** A colour written out (`#111`, `#111111`, `#11111180`, `rgb(…)`, `rgba(…)`): what a theme slot may hold. */
+const COLOUR = /^(#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%]+\))$/i;
+
+/**
+ * A published theme colour, or undefined when it isn't one. A slot holds a colour, never a token
+ * (`"colors.primary"` in a slot would be read as the colour itself) nor anything else a hand-edited
+ * publish might send; a `{ light, dark }` pair keeps the sides that are colours.
+ */
+function themeColour(value: unknown): string | Partial<Dual> | undefined {
+  if (typeof value === "string") return COLOUR.test(value.trim()) ? value.trim() : undefined;
+  if (!value || typeof value !== "object") return undefined;
+  const pair: Partial<Dual> = {};
+  for (const mode of ["light", "dark"] as const) {
+    const side = (value as Partial<Record<string, unknown>>)[mode];
+    if (typeof side === "string" && COLOUR.test(side.trim())) pair[mode] = side.trim();
+  }
+  return pair.light || pair.dark ? pair : undefined;
+}
+
 /**
  * The Live Layer brand theme: token overrides (`app.theme`, then `brand` on top) and a font-face
- * resolver. A bare hex becomes `{ light }` so the base dark value survives.
+ * resolver. The base's `THEME` is neutral (monochrome ink), so a store's colours are all here: the Theme
+ * panel's primary and accent (`brand.colors`) and the Settings panel's Theme Colours (`app.theme.colors`).
+ * A brand bare hex becomes `{ light }` so the base dark value survives; anything that isn't a colour is
+ * left out, so the slot keeps the base's.
  */
 export function useBrand(): Brand {
   const brand = useLL<BrandPayload>(BRAND);
@@ -46,9 +68,14 @@ export function useBrand(): Brand {
 
   const overrides = useMemo(() => {
     if (!brand && !appTheme) return undefined;
-    const colors: Record<string, string | Partial<Dual>> = { ...appTheme?.colors };
+    const colors: Record<string, string | Partial<Dual>> = {};
+    for (const [slot, value] of Object.entries(appTheme?.colors ?? {})) {
+      const colour = themeColour(value);
+      if (colour) colors[slot] = colour;
+    }
     for (const [slot, value] of Object.entries(brand?.colors ?? {})) {
-      colors[slot] = typeof value === "string" ? { light: value } : value;
+      const colour = themeColour(value);
+      if (colour) colors[slot] = typeof colour === "string" ? { light: colour } : colour;
     }
     // Typography families stay as published; `font()` turns them into loaded faces.
     const typography = { ...appTheme?.typography, ...brand?.typography };

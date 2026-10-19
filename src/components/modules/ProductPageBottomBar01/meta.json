@@ -1,6 +1,6 @@
 {
   "name": "ProductPageBottomBar01",
-  "description": "The product page's bottom bar: price and Add to Cart or Preauthorize Now, the cart or quantity, the sold-out waitlist, and the \"Success!\" and Notify Me sheets.",
+  "description": "The product page's bottom bar: price and Add to Cart or Pre-order Now, the cart or quantity, the sold-out waitlist, and the \"Success!\" and Notify Me sheets.",
   "categories": [
     "PDP"
   ],
@@ -185,7 +185,7 @@
       "basic": [
         {
           "prop": "preorderLabel",
-          "label": "Preauthorize Button",
+          "label": "Pre-order Button",
           "type": "text",
           "maxLength": 30
         }

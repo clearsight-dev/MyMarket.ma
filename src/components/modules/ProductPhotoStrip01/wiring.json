@@ -101,7 +101,6 @@
     }
   ],
   "rootLevel": [
-    "const BOTTOM_BAR: ProductPageBottomBar01Props = {\n  showPriceDivider: false,\n  buttonColor: \"colors.text\",\n  buttonTextColor: \"colors.background\",\n  buttonRadius: 2,\n  labelTypography: { textTransform: \"uppercase\", letterSpacing: 0.5 },\n};",
     "type VariantSelectorRoute = RouteProp<\n  {\n    VariantSelector: {\n      handle: string;\n      variantId?: string;\n      lineAttributes?: CartLineAttribute[];\n      addedFromShow?: AddedFromShow;\n      attributionSource?: AttributionSource;\n      announceToLiveRoom?: LiveRoomAnnouncement;\n      beingAuctioned?: boolean;\n    };\n  },\n  \"VariantSelector\"\n>;"
   ],
   "classLevel": [
@@ -111,7 +110,7 @@
     "const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =\n  useRoute<VariantSelectorRoute>().params;",
     "const close = () => nav.goBack();",
     "const commonButtons = useCommonButtons();",
-    "const bottomBar = useLLGroup([\"variantSelector\", \"tile4\"], BOTTOM_BAR, commonButtons.productPageBottomBar);",
+    "const bottomBar = useLLGroup<ProductPageBottomBar01Props>([\"variantSelector\", \"tile4\"], undefined, commonButtons.productPageBottomBar);",
     "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
     "const [sheetOpened, setSheetOpened] = useState(false);",
     "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",

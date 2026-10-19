@@ -13,27 +13,6 @@ import {
 import { usePushNotifications } from "@/core/hooks/notifications";
 import { showToast, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`notifications.tile<N>`), in production's words and look:
-// no cart and no line under the bar; a 21pt bold section title.
-const HEADER: SettingsHeader01Props = { title: "Notifications", showCart: false, showDivider: false };
-const SECTION: MenuHeader01Props = {
-  title: "Notification Preference",
-  titleTypography: { fontSize: 21 },
-  spacing: { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 },
-};
-const GENERAL: Partial<SettingToggle01Props> = {
-  label: "General",
-  description: "Push notifications about your orders,\ndeliveries, and account on your device.",
-  confirmTurnOff: true,
-};
-// Amore's notice while the phone's settings refuse push: why the switch can't help, and the way there.
-const PUSH_REFUSED: NoticeCard01Props = {
-  icon: "notifications-off-outline",
-  title: "Notifications are off for this app",
-  message: "You turned them off in your device settings, so we can't switch them back on from here.",
-  actionLabel: "Open Settings",
-};
-
 const COPY = {
   deniedTitle: "Notifications are off",
   deniedMessage: "Notifications are turned off for this app in your device settings. Turn them on there to receive updates.",
@@ -43,6 +22,20 @@ const COPY = {
 };
 
 const openPhoneSettings = () => void Linking.openSettings().catch(() => undefined);
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Notifications" };
+const SECTION: MenuHeader01Props = { title: "Notification Preference" };
+const GENERAL: Partial<SettingToggle01Props> = {
+  label: "General",
+  description: "Push notifications about your orders,\ndeliveries, and account on your device.",
+};
+const PUSH_REFUSED: NoticeCard01Props = {
+  title: "Notifications are off for this app",
+  message: "You turned them off in your device settings, so we can't switch them back on from here.",
+  actionLabel: "Open Settings",
+};
 
 /**
  * Account's Notifications row: one switch that turns push on and off on this phone (Off asks first),
@@ -87,7 +80,7 @@ export default function Notifications() {
         turningOff={push.turningOff}
         onChange={push.setEnabled}
       />
-      {/* Amore's notice under the switch while the phone refuses push for the app (2026-10-05). */}
+      {/* The notice under the switch while the phone refuses push for the app (2026-10-05). */}
       <NoticeCard01 llPath="notifications.tile4" {...pushRefused} visible={push.permission === "denied"} onPressAction={openPhoneSettings} />
     </View>
   );

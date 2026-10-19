@@ -10,15 +10,23 @@
       ]
     },
     {
+      "from": "@/config",
+      "names": [
+        "BRAND"
+      ]
+    },
+    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const REWARDS_PAGE: RewardsBubble01Props = { url: BRAND.rewardsUrl };"
+  ],
   "classLevel": [
-    "const $group = useLLGroup<RewardsBubble01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<RewardsBubble01Props>([\"$screen\", \"$tile\"], undefined, REWARDS_PAGE);"
   ],
   "node": "<RewardsBubble01 llPath=\"$screen.$tile\" {...$group} />"
 }

@@ -19,45 +19,21 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { longDate } from "@/core/utils/dates";
 import { BLOG_IMAGE } from "@/core/utils/images";
 
-// Live Layer defaults, one per tile instance (`article.tile<N>`). The bar's title is the article's blog,
-// the photo the article's, the heading its title and the line under it its day and author (data, not
-// fields: INSTANCES leaves them out).
-const HEADER: Partial<SettingsHeader01Props> = { showDivider: false };
-const PHOTO: Partial<ImageBanner01Props> = { aspectRatio: 3 / 2 };
-const TITLE: Partial<TextBlock01Props> = {
-  headingTypography: { fontSize: 24, lineHeight: 31 },
-  bodyTypography: { fontSize: 13 },
-  gap: 8,
-  spacing: { paddingTop: 20, paddingRight: 16, paddingBottom: 4, paddingLeft: 16 },
-};
-const BODY: Partial<ProductDescription01Props> = { blockGap: 14, bodyTypography: { fontSize: 15, lineHeight: 24 } };
-// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
-const LOADING: EmptyState01Props = {
-  title: "",
-  message: "Loading the article…",
-};
+type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: string } }, "Article">;
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOADING: EmptyState01Props = { message: "Loading the article…" };
 const NOT_FOUND: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "This article isn't here",
   message: "It may have moved, or been taken down.",
   actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
 const FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
   title: "Couldn't load this article",
   message: "Check your connection and try again.",
   actionLabel: "Retry",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
-
-type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: string } }, "Article">;
 
 /**
  * One blog article, from a blog section's card (BlogSection01) or a `blogs/:blogHandle/:articleHandle`
@@ -83,10 +59,11 @@ export default function Article() {
   const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }));
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["article", "tile1"], HEADER, commonButtons.settingsHeader);
-  const photo = useLLGroup(["article", "tile2"], PHOTO);
-  const title = useLLGroup(["article", "tile3"], TITLE);
-  const body = useLLGroup(["article", "tile4"], BODY);
+  const header = useLLGroup<Partial<SettingsHeader01Props>>(["article", "tile1"], undefined, commonButtons.settingsHeader);
+  const photo = useLLGroup<Partial<ImageBanner01Props>>(["article", "tile2"]);
+  const title = useLLGroup<Partial<TextBlock01Props>>(["article", "tile3"]);
+  const body = useLLGroup<Partial<ProductDescription01Props>>(["article", "tile4"]);
+  // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
   const loading = useLLGroup(["article", "tile5"], LOADING);
   const notFound = useLLGroup(["article", "tile6"], NOT_FOUND);
   const failed = useLLGroup(["article", "tile7"], FAILED);

@@ -15,47 +15,26 @@ import { useLLGroup, useTheme } from "@/core/providers";
 import { BLOG_IMAGE } from "@/core/utils/images";
 import { openArticlePage } from "@/navigation/blogPages";
 
-// Live Layer defaults, one per tile instance (`blog.tile<N>`). The bar's title is the blog's own (data,
-// not a field: INSTANCES leaves it out).
-const HEADER: Partial<SettingsHeader01Props> = { showDivider: false };
-const GRID: Partial<ArticleGrid01Props> = {};
-// While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below), over the message.
-const LOADING: EmptyState01Props = {
-  title: "",
-  message: "Loading the blog…",
-};
+type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOADING: EmptyState01Props = { message: "Loading the blog…" };
 const NOT_FOUND: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "This blog isn't here",
   message: "It may have moved, or been taken down.",
   actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
 const NO_POSTS: EmptyState01Props = {
-  icon: "newspaper-outline",
   title: "No posts yet",
   message: "New stories will show up here.",
   actionLabel: "Go Back",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
 const FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
   title: "Couldn't load this blog",
   message: "Check your connection and try again.",
   actionLabel: "Retry",
-  circleColor: "transparent",
-  iconColor: "colors.control",
-  iconSize: 48,
-  buttonRadius: 24,
 };
-
-type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
 
 /**
  * One blog's articles, newest first, more as the shopper scrolls (decided 2026-10-19): the blogs page's
@@ -84,8 +63,9 @@ export default function Blog() {
   const noPostsShown = !!page.blog && page.articles.length === 0 && !page.loading && !page.error;
   // The Settings panel's Common Buttons: the header's cart icon.
   const commonButtons = useCommonButtons();
-  const header = useLLGroup(["blog", "tile1"], HEADER, commonButtons.settingsHeader);
-  const grid = useLLGroup(["blog", "tile2"], GRID);
+  const header = useLLGroup<Partial<SettingsHeader01Props>>(["blog", "tile1"], undefined, commonButtons.settingsHeader);
+  const grid = useLLGroup<Partial<ArticleGrid01Props>>(["blog", "tile2"]);
+  // While it loads: the tile's spinner in the icon's place (the screen turns it on: `showSpinner` below).
   const loading = useLLGroup(["blog", "tile3"], LOADING);
   const notFound = useLLGroup(["blog", "tile4"], NOT_FOUND);
   const noPosts = useLLGroup(["blog", "tile5"], NO_POSTS);

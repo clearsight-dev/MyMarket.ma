@@ -13,21 +13,14 @@ import { CARD_IMAGE } from "@/core/utils/images";
 import { openProductPage } from "@/navigation/productPage";
 import { quickAddRoutes } from "@/navigation/variantPage";
 
-// Live Layer defaults, one per tile instance (`shoesAndMore.tile<N>`).
-const GRID: ProductGrid01Props = { collectionHandle: "shoes-accessories" };
-// The grid is only a grid: its heading and filter button are this tile, the grid's child.
-// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
-// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
-const HEADER: CollectionHeader01Props = { title: "Shoes & More", showTitle: false };
-
 /** Home tab: Shoes & More. */
 export default function ShoesAndMore() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
-  const grid = useLLGroup(["shoesAndMore", "tile1"], GRID, commonButtons.productCards);
-  const header = useLLGroup(["shoesAndMore", "tile2"], HEADER);
+  const grid = useLLGroup<ProductGrid01Props>(["shoesAndMore", "tile1"], undefined, commonButtons.productCards);
+  const header = useLLGroup<CollectionHeader01Props>(["shoesAndMore", "tile2"]);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
   // filters; the shopper's products per row (every grid with the switch together); favourites; Quick Add.
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });

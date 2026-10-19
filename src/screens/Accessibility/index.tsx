@@ -10,13 +10,10 @@ import {
 } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`accessibility.tile<N>`), in production's words and look.
-const HEADER: SettingsHeader01Props = { title: "Accessibility", showCart: false, showDivider: false };
-const SECTION: MenuHeader01Props = {
-  title: "Font Preferences",
-  titleTypography: { fontSize: 21 },
-  spacing: { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 },
-};
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Accessibility" };
+const SECTION: MenuHeader01Props = { title: "Font Preferences" };
 const DYNAMIC_FONT_SIZE: Partial<SettingToggle01Props> = {
   label: "Dynamic Font Size",
   description: "Uses your device settings to show bigger,\neasier-to-read text.",

@@ -66,7 +66,7 @@ export interface LiveComments01Props {
   textColor?: TColor;
   /** The host's and moderators' names and the fill of their tag, when the tags are on. */
   staffColor?: TColor;
-  /** The words on the host's and moderators' tag. */
+  /** The words on the host's and moderators' tag. Default: the theme's ink (`colors.text`), dark on the gold. */
   staffTagTextColor?: TColor;
   /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. */
   bidColor?: TColor;
@@ -247,7 +247,7 @@ export default function LiveComments01({
   authorColor = "colors.background",
   textColor = "colors.background",
   staffColor = STAFF_GOLD,
-  staffTagTextColor = "#1C1714",
+  staffTagTextColor = "colors.text",
   bidColor = BID_GREEN,
   toggleColor = "colors.text",
   toggleTextColor = "colors.background",
@@ -288,7 +288,7 @@ export default function LiveComments01({
     author: getThemeValue(colorOr(authorColor, "colors.background")),
     words: getThemeValue(colorOr(textColor, "colors.background")),
     staff: getThemeValue(colorOr(staffColor, STAFF_GOLD)),
-    staffTagText: getThemeValue(colorOr(staffTagTextColor, "#1C1714")),
+    staffTagText: getThemeValue(colorOr(staffTagTextColor, "colors.text")),
     bid: getThemeValue(colorOr(bidColor, BID_GREEN)),
     // 14 on 19, the name bold.
     authorText: text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography),

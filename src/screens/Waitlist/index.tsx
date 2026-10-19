@@ -20,14 +20,12 @@ import { isAuctioned } from "@/core/utils/auction";
 import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 import { openProductPage } from "@/navigation/productPage";
 
-// Live Layer defaults, one per tile instance (`waitlist.tile<N>`).
-// Amore's Waitlist header has the search button, as the other tabs' (2026-10-05).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-const GRID: WaitlistGrid01Props = {};
-// The grid is only a grid: the Filter button, the count and the filter sheet are this tile, the grid's
-// child (C6, 2026-10-08). It replaced the "Waitlist · 3 waiting" heading, waitlist.tile3, whose number
-// isn't reused: the tab already says Waitlist.
-const FILTERS: WaitlistHeader01Props = {};
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_NAME };
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const EMPTY: EmptyState01Props = {
   title: "There's nothing in your waitlist.",
   message: "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
@@ -63,9 +61,10 @@ export default function Waitlist() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const commonButtons = useCommonButtons();
 
-  const header = useLLGroup(["waitlist", "tile1"], HEADER, commonButtons.storeHeader);
-  const grid = useLLGroup(["waitlist", "tile2"], GRID, commonButtons.waitlistCards);
-  const filters = useLLGroup(["waitlist", "tile6"], FILTERS);
+  const header = useLLGroup<StoreHeader01Props>(["waitlist", "tile1"], undefined, { ...STORE_NAME, ...commonButtons.storeHeader });
+  const grid = useLLGroup<WaitlistGrid01Props>(["waitlist", "tile2"], undefined, commonButtons.waitlistCards);
+  // It replaced the "Waitlist · 3 waiting" heading, waitlist.tile3, whose number isn't reused (C6, 2026-10-08).
+  const filters = useLLGroup<WaitlistHeader01Props>(["waitlist", "tile6"]);
   const empty = useLLGroup(["waitlist", "tile4"], EMPTY);
 
   return (

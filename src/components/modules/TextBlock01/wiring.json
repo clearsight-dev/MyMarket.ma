@@ -15,13 +15,6 @@
         "useBrandLogo",
         "useLLGroup"
       ]
-    },
-    {
-      "from": "@/config/wordmark",
-      "names": [
-        "WORDMARK_ASPECT_RATIO",
-        "WORDMARK_URI"
-      ]
     }
   ],
   "rootLevel": [],
@@ -29,5 +22,5 @@
     "const brandLogo = useBrandLogo();",
     "const $group = useLLGroup<TextBlock01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<TextBlock01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={brandLogo?.uri || WORDMARK_URI}\n  logoAspectRatio={brandLogo?.uri ? undefined : WORDMARK_ASPECT_RATIO}\n/>"
+  "node": "<TextBlock01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={brandLogo?.uri}\n/>"
 }

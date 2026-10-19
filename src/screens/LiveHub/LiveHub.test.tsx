@@ -34,10 +34,18 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useWishlist: () => ({ ids: [] }),
 }));
 jest.mock("@/core/hooks/notifications", () => ({ useUnreadNotificationCount: () => 0 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "liveHub.tile6": {"icon": "tv-outline", "title": "No shows yet", "message": "When the team goes live, the recording lands here so you can shop it any time.", "actionLabel": "Start Shopping"},
+  "liveHub.tile7": {"icon": "cloud-offline-outline", "title": "Couldn't load the shows", "message": "Check your connection and give it another go.", "actionLabel": "Try again"},
+  "liveHub.tile2": {"title": "Live now"},
+  "liveHub.tile4": {"title": "Shop Past lives", "subtitle": "Watch a sale back and shop everything the host held up."},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const REPLAY = { id: "feed-1", streamingId: "s-1", title: "Fall Drop", videoUrl: "https://v/1.m3u8", thumbnailUrl: null, productIds: [], viewCount: 12, publishedAt: "2026-10-01T10:00:00Z" } as Replay;

@@ -28,14 +28,23 @@ jest.mock("@tiledev/react-native-performant-image", () => {
   const { Image } = jest.requireActual<typeof import("react-native")>("react-native");
   return { Image, default: Image, usePrefetchImages: () => undefined };
 });
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "blogs.tile1": {"title": "Blogs", "showDivider": false},
+  "blogs.tile3": {"title": "", "message": "Loading the blogs…"},
+  "blogs.tile4": {"icon": "newspaper-outline", "title": "No posts yet", "message": "New stories will show up here.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+  "blogs.tile5": {"icon": "cloud-offline-outline", "title": "Couldn't load the blogs", "message": "Check your connection and try again.", "actionLabel": "Retry", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+};
 let mockListValues: Record<string, unknown> = {};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  // The list's published values, laid over the screen's defaults, as useLLGroup does.
+  // What's published, laid over the screen's defaults, as useLLGroup does; the list's own per test.
   useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({
     ...appDefaults,
     ...defaults,
+    ...mockPublished[path.join(".")],
     ...(path.join(".") === "blogs.tile2" ? mockListValues : {}),
   }),
 }));

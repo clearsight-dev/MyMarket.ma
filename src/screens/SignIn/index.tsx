@@ -10,10 +10,6 @@ import {
 } from "@/components/modules";
 import { ToastHost, useLLGroup } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`signIn.tile<N>`).
-const PASSWORD_SIGN_IN: PasswordSignIn01Props = {};
-const SHOPIFY_SIGN_IN: ShopifySignIn01Props = {};
-
 type SignInRoute = RouteProp<{ SignIn: { method: AuthMethod } }, "SignIn">;
 
 /**
@@ -35,8 +31,8 @@ export default function SignIn() {
   const close = () => nav.goBack();
   const page = useSignInPage({ method, onDone: close });
 
-  const passwordSignIn = useLLGroup(["signIn", "tile1"], PASSWORD_SIGN_IN);
-  const shopifySignIn = useLLGroup(["signIn", "tile2"], SHOPIFY_SIGN_IN);
+  const passwordSignIn = useLLGroup<PasswordSignIn01Props>(["signIn", "tile1"]);
+  const shopifySignIn = useLLGroup<ShopifySignIn01Props>(["signIn", "tile2"]);
 
   return (
     <View style={styles.root}>

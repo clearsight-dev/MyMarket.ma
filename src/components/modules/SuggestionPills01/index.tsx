@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TEnum, TNumber, TShopifyResourceList, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 /** The most pills drawn: they're laid out without recycling, so 15 at most (§6.4's list rule; the Live Layer field's `max`). */
 const MAX_ITEMS = 15;
@@ -162,7 +162,9 @@ export default function SuggestionPills01({
     const isProduct = item?.type === "product";
     return handle && words ? [{ handle, words, isProduct }] : [];
   }).slice(0, MAX_ITEMS);
-  if (hide || pills.length === 0) return null;
+  if (hide) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (pills.length === 0) return <EmptyTilePlaceholder tileName="SuggestionPills01" height={96} />;
 
   const headingShown = showTitle && typeof title === "string" && !!title.trim();
   const iconName = (typeof icon === "string" && icon.trim() ? icon.trim() : DEFAULTS.icon) as keyof typeof Ionicons.glyphMap;
