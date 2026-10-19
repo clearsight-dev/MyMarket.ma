@@ -14403,12 +14403,6 @@
     ],
     "fields": [
       {
-        "id": "search.tile3.collectionHandle",
-        "label": "Show Products From (Collection)",
-        "type": "shopifyCollectionHandle",
-        "advanced": false
-      },
-      {
         "id": "search.tile3.emptyLabel",
         "label": "Message When Empty",
         "type": "text",
@@ -28469,12 +28463,6 @@
       "Favorites"
     ],
     "fields": [
-      {
-        "id": "favorites.tile2.collectionHandle",
-        "label": "Show Products From (Collection)",
-        "type": "shopifyCollectionHandle",
-        "advanced": false
-      },
       {
         "id": "favorites.tile2.emptyLabel",
         "label": "Message When Empty",

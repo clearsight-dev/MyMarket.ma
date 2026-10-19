@@ -86,7 +86,8 @@ const INSTANCES = [
   ["product.tile12", "ProductPageBottomBar01", ["Product"]],
   ["search.tile1", "SearchHeader01", ["Search"]],
   ["search.tile2", "EmptyState01", ["Search"]],
-  ["search.tile3", "ProductGrid01", ["Search"]],
+  // The results are the search's, not a collection's.
+  ["search.tile3", "ProductGrid01", ["Search"], { omitFields: ["collectionHandle"] }],
   ["search.tile4", "SearchResultsHeader01", ["Search"]],
   ["search.tile5", "EmptyState01", ["Search"]],
   // The page before anything is typed (2026-10-05): category pills and a collection's products.
@@ -157,7 +158,8 @@ const INSTANCES = [
   ["notificationHistory.tile2", "EmptyState01", ["NotificationHistory"]],
   ["notificationHistory.tile3", "NotificationList01", ["NotificationHistory"]],
   ["favorites.tile1", "StoreHeader01", ["Favorites"]],
-  ["favorites.tile2", "ProductGrid01", ["Favorites"]],
+  // The products are the saved ones, not a collection's.
+  ["favorites.tile2", "ProductGrid01", ["Favorites"], { omitFields: ["collectionHandle"] }],
   ["favorites.tile3", "ListHeader01", ["Favorites"]],
   ["favorites.tile4", "EmptyState01", ["Favorites"]],
   ["waitlist.tile1", "StoreHeader01", ["Waitlist"]],
