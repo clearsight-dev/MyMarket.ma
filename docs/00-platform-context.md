@@ -362,6 +362,11 @@ An app's own values live in its published Live Layer, not its screens (docs/ARCH
 - **Before choosing the next number, read `tile build list`** (each build's version), not only `app.json`. TestFlight refuses a build number it already has for that version.
 - Found 2026-10-13: 13.0.3 (205) went to TestFlight on 2026-10-11 with its numbers set for those builds only, `app.json` still said 13.0.2 (204), and 205 was nearly picked again. The next build is 13.0.4 (206).
 
+### A `node_modules` link must stay out of git (2026-10-19)
+
+- **`.gitignore` says `node_modules`, not `node_modules/`.** A pattern ending in `/` matches only a folder, so a worktree whose `node_modules` is a symlink to another checkout's (the usual way to test a branch without installing) had the link picked up by `git add -A` and committed. Cherry-picking that commit into the checkout the link pointed at made git replace its real `node_modules` folder (ignored files are expendable to git) with the link, which then pointed at itself: every test and tool in it and in every worktree linked to it broke at once. Found 2026-10-19 merging an ENG-928 branch; fixed by taking the link out of the commit and `npm ci` (Node 22).
+- Before committing from a worktree, `git status` must not list `node_modules`.
+
 ### A build checks its OTA fingerprint (2026-10-19, ENG-928)
 
 - **`"fingerprint": "check"` on `@tiledev/tile-updater` in app.json** (decided 2026-10-19, Head of Engineering, for every store cut from the base): prebuild works the fingerprint out again with `@tiledev/tile-push-cli` and **fails the build** when it no longer matches `fingerprint.json`, then puts the stored file back. Without it the plugin copied `fingerprint.json` into the build unchecked, so a native module added or upgraded without a new `tile ota fingerprint create` shipped a binary whose stored hash lied, and an update needing the new native code could reach it.
