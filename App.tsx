@@ -7,7 +7,7 @@ import type { ComponentType } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
-import { CART_SOURCE_NAME, ENV, LIVE_LAYER_SNAPSHOT, LOGROCKET, SENTRY, SHOPIFY, TILE, WAITLIST, WISHLIST } from "@/config";
+import { CART_SOURCE_NAME, ENV, LIVE_LAYER_SNAPSHOT, LOGROCKET, SENTRY, SHOPIFY, STORE_CREDIT, TILE, WAITLIST, WISHLIST } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
 import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
@@ -141,12 +141,6 @@ const CART_ATTRIBUTES = [{ key: "source_name", value: CART_SOURCE_NAME }];
  * add did ("Live shop today"). Checkout lands it before it opens (`useCheckout().prepare`).
  */
 const ATTRIBUTION = { enabled: true };
-
-/**
- * Amore's store credit is Tile Credit, as old Amore (amore-ui-kit `TILE_CREDIT`; decided 2026-10-05,
- * Head of Engineering): any signed-in shopper has a balance, whichever way they signed in.
- */
-const STORE_CREDIT = { source: "tile", tileCreditBaseUrl: "https://tile-credit.apptile.io" } as const;
 
 /**
  * Saved products (Favorites) and waited-on sizes (Waitlist) are drawn as cards, so the provider loads

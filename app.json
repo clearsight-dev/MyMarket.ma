@@ -144,6 +144,10 @@
         "shopId": "68978180411",
         "clientId": "6610c288-b5bf-4f2d-ba42-f61f1d226090"
       },
+      "storeCredit": {
+        "source": "tile",
+        "tileCreditBaseUrl": "https://tile-credit.apptile.io"
+      },
       "analytics": {
         "enabled": true,
         "segmentWriteKey": "9a5acKJMxRiVBs5606GD6n4aGhHSDdUK"

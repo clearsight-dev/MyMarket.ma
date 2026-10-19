@@ -1,3 +1,4 @@
+import type { StoreCreditOptions } from "@tiledev/sdk-shopify";
 import { TileUpdater } from "@tiledev/tile-updater";
 import { Platform } from "react-native";
 import app from "../../app.json";
@@ -60,6 +61,14 @@ export const SHOPIFY = extra.shopify;
 export const CART_SOURCE_NAME = "apptile-mobile-app-builder";
 
 export const CUSTOMER_ACCOUNT = extra.customerAccount;
+
+/**
+ * Where the shopper's store credit comes from (sdk-shopify `StoreCreditOptions`, `ShopifyProvider`'s
+ * `storeCredit`): app.json's `extra.storeCredit`. Amore's is Tile Credit, as old Amore (amore-ui-kit
+ * `TILE_CREDIT`; decided 2026-10-05, Head of Engineering): any signed-in shopper has a balance, whichever
+ * way they signed in. Read as optional: an app without it has no store credit (`useStoreCredit` shows none).
+ */
+export const STORE_CREDIT = (extra as { storeCredit?: StoreCreditOptions }).storeCredit;
 
 /**
  * The live-selling SDK's config. `silentAuctions` (sdk-apptile-live-selling 0.12): the store's id on
