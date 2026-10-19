@@ -5,7 +5,8 @@
     "blogs"
   ],
   "dependencies": {
-    "@shopify/flash-list": "2.0.2"
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/sdk-shopify": "^0.18.0"
   },
   "liveLayer": {
     "blogs": {
