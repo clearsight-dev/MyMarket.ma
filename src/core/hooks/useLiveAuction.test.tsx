@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, renderHook } from "@testing-library/react-native";
 import { BID_ON_ITS_WAY_MS, type AuctionState, type LastAuctionWin, type LiveProduct, type LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import type { Product } from "@tiledev/sdk-shopify";
+import { APP_NAME } from "@/config";
 import { setTestLiveSession, type TestLiveSession } from "@/test/stand-ins/liveSelling";
 import { useLiveAuction } from "./useLiveAuction";
 
@@ -168,8 +169,8 @@ describe("useLiveAuction", () => {
     expect(auction().bidBar).toMatchObject({ visible: true, currencyCode: "USD", highestBid: 45, nextBid: 50, isLeading: false, bidCap: null, extendedSeconds: 30, step: null });
     expect(auction().bidBar.closesAt).toBe(ROUND.closesAt);
     expect(auction().finalCountdown).toEqual({ visible: true, closesAt: ROUND.closesAt });
-    // The store's name in the bidding rules.
-    expect(auction().bidBar.shopName).toBe("Amore Fashion");
+    // The store's name in the bidding rules: app.json's name.
+    expect(auction().bidBar.shopName).toBe(APP_NAME);
   });
 
   test("the featured lot's round on the card: its state, the highest bid formatted, the leader by the name the SDK hands out", async () => {

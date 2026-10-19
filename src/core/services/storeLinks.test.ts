@@ -5,7 +5,8 @@ import { Linking } from "react-native";
 const mockOpenBrowser = jest.fn(async (_url: string) => ({ type: "opened" }));
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: (url: string) => mockOpenBrowser(url) }));
 
-import { STORE_WEB_HOSTS } from "@/config";
+import app from "../../../app.json";
+import { APP_SCHEME, STORE_WEB_HOSTS } from "@/config";
 import {
   asAppLink,
   forgetLastStorePage,
@@ -16,7 +17,9 @@ import {
   shopifyPathForApp,
 } from "./storeLinks";
 
+// Read from config, so every app made from this one passes these with its own domain and scheme.
 const STORE = STORE_WEB_HOSTS[0];
+const SCHEME = APP_SCHEME;
 
 beforeEach(() => {
   mockOpenBrowser.mockClear();
@@ -27,18 +30,18 @@ beforeEach(() => {
 // for opens in the in-app browser, and a link's ref and utm_ tags go on the cart for the Live Layer's days.
 describe("the store's web links", () => {
   test("the store's domain is app.json's web domain, and only an https link on it is the store's", () => {
-    expect(STORE).toBe("skandi-apparel.apptile.io");
+    expect(STORE).toBe(app.expo.extra.shopify.webDomains[0].toLowerCase());
     expect(isStoreWebLink(`https://${STORE}/collections/tops?ref=a`)).toBe(true);
-    expect(isStoreWebLink(`HTTPS://SKANDI-APPAREL.APPTILE.IO/`)).toBe(true);
+    expect(isStoreWebLink(`HTTPS://${STORE.toUpperCase()}/`)).toBe(true);
     expect(isStoreWebLink("https://instagram.com/p/x")).toBe(false);
     expect(isStoreWebLink(`http://${STORE}/`)).toBe(false);
-    expect(isStoreWebLink("amorefashion://collections/tops")).toBe(false);
+    expect(isStoreWebLink(`${SCHEME}://collections/tops`)).toBe(false);
   });
 
   test("a push's store link becomes the app's own link, tags and all; any other link is left as it was", () => {
-    expect(asAppLink(`https://${STORE}/products/navy-dress?ref=brandi10&utm_source=push`)).toBe("amorefashion://products/navy-dress?ref=brandi10&utm_source=push");
-    expect(asAppLink(`https://${STORE}`)).toBe("amorefashion://");
-    expect(asAppLink("amorefashion://live")).toBe("amorefashion://live");
+    expect(asAppLink(`https://${STORE}/products/navy-dress?ref=brandi10&utm_source=push`)).toBe(`${SCHEME}://products/navy-dress?ref=brandi10&utm_source=push`);
+    expect(asAppLink(`https://${STORE}`)).toBe(`${SCHEME}://`);
+    expect(asAppLink(`${SCHEME}://live`)).toBe(`${SCHEME}://live`);
     expect(asAppLink("https://example.com/x")).toBe("https://example.com/x");
   });
 

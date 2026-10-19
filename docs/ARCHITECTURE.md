@@ -1470,6 +1470,8 @@ Design stays as the production app's, except for design choices that are decided
 
 **A tile test that checks a theme colour reads it from `THEME`** (`THEME.colors.accent.light`, `` `${THEME.colors.text.light}8c` ``), never as a hex. Every client app is a copy of the base with its own theme, and its copy of the tests must pass unchanged; a hex a test sets on the tile itself is fine. Written 2026-10-17, after eight tile tests (seven live tiles and StoreHeader01's unread dot) failed in a client copy with nothing wrong.
 
+**Likewise, a test that checks an app.json value reads it from `@/config`** (`STORE_WEB_HOSTS`, `APP_SCHEME`, `APP_NAME`…), never as Amore's own text: the store's domain, the link scheme and the app's name are each app's. Written 2026-10-19, after `storeLinks.test.ts` (Amore's domain and `amorefashion://`) and `useLiveAuction.test.tsx` ("Amore Fashion") failed in any app with its own config.
+
 **A screen test renders the screen once.** To check a second state (hidden, then shown), write a second test, never `screen.unmount()` and a second `render` in one test: in a client copy's Home test that hung Jest with no timeout and no CPU use (2026-10-18), and splitting it into two tests fixed it.
 
 ## 13. Agent guidance
