@@ -41,6 +41,9 @@ export const fixtures = {
   signedOut: { prize: blouse, entryCount: 12, sheetVisible: true, signInToEnter: true },
   waitingForName: { prize: blouse, entryCount: 12, sheetVisible: true, waitingForName: true },
   askForName: { prize: blouse, entryCount: 12, sheetVisible: true, askForName: true, nameMaxLength: 24 },
+  // Signed in with no first name on the account (ENG-686): its first and last name, starting from what it has.
+  askForAccountName: { prize: blouse, entryCount: 12, sheetVisible: true, askForName: true, accountName: { firstName: "", lastName: "Doe" }, nameMaxLength: 24 },
+  accountNameNotSaved: { prize: blouse, entryCount: 12, sheetVisible: true, askForName: true, accountName: { firstName: "", lastName: "" }, nameSaveFailed: true },
   entering: { prize: blouse, entryCount: 12, sheetVisible: true, entering: true },
   entered: { prize: blouse, entryCount: 13, sheetVisible: true, entered: true },
   failed: { prize: blouse, entryCount: 12, sheetVisible: true, entryFailed: true },

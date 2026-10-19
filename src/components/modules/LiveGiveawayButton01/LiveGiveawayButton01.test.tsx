@@ -31,6 +31,7 @@ async function renderGiveaway(props: LiveGiveawayButton01Props) {
     onOpenSheet: jest.fn(),
     onCloseSheet: jest.fn(),
     onEnter: jest.fn<(name?: string) => void>(),
+    onEnterWithAccountName: jest.fn<(firstName: string, lastName: string) => void>(),
     onSignInToEnter: jest.fn(),
   };
   await renderTile(<LiveGiveawayButton01 {...callbacks} {...props} />);
@@ -202,6 +203,55 @@ describe("LiveGiveawayButton01", () => {
     expect(onEnter).toHaveBeenLastCalledWith("Jane");
     await fireEvent(field, "submitEditing");
     expect(onEnter).toHaveBeenCalledTimes(2);
+  });
+
+  // ENG-686, option A (decided 2026-10-19, Head of Engineering): the comment box's way, for giveaways too.
+  test("an account with no first name: \"Entering As:\" asks for a first and a last name, starting from the account, and Enter carries both", async () => {
+    const user = userEvent.setup();
+    const { onEnter, onEnterWithAccountName } = await renderGiveaway(fixtures.askForAccountName);
+    expect(screen.getByText("Entering As:")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Enter your name")).not.toBeOnTheScreen();
+    const first = screen.getByLabelText("First name");
+    const last = screen.getByLabelText("Last name");
+    expect(first).toHaveProp("value", "");
+    expect(last).toHaveProp("value", "Doe");
+    expect(first).toHaveProp("maxLength", 24);
+    expect(first).toHaveProp("returnKeyType", "next");
+    expect(last).toHaveProp("returnKeyType", "done");
+    // The first name is needed (spaces aren't one); the last isn't.
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(first, "   ");
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(first, " Jane ");
+    await user.press(enterButton());
+    expect(onEnterWithAccountName).toHaveBeenLastCalledWith("Jane", "Doe");
+    await fireEvent.changeText(last, "");
+    await fireEvent(last, "submitEditing");
+    expect(onEnterWithAccountName).toHaveBeenLastCalledWith("Jane", "");
+    expect(onEnter).not.toHaveBeenCalled();
+  });
+
+  test("a name that didn't go on the account says so, read out, and Enter can be tried again", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    await renderGiveaway(fixtures.accountNameNotSaved);
+    const message = screen.getByText("Couldn't save your name. Try again.");
+    expect(message).toHaveProp("accessibilityRole", "alert");
+    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(announce).toHaveBeenCalledWith("Couldn't save your name. Try again.");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    expect(enterButton()).toBeEnabled();
+  });
+
+  test("the account's fields and its failure take their words from the Live Layer, their defaults when cleared", async () => {
+    const words = { firstNamePlaceholder: "Given name", lastNamePlaceholder: "Family name", nameSaveFailedMessage: "Not saved" };
+    await renderGiveaway({ ...fixtures.accountNameNotSaved, ...words });
+    expect(screen.getByLabelText("Given name")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Family name")).toBeOnTheScreen();
+    expect(screen.getByText("Not saved")).toBeOnTheScreen();
+    await renderGiveaway({ ...fixtures.accountNameNotSaved, firstNamePlaceholder: "", lastNamePlaceholder: "", nameSaveFailedMessage: "" });
+    expect(screen.getAllByLabelText("First name").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Last name").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Couldn't save your name. Try again.").length).toBeGreaterThan(0);
   });
 
   test("while the entry is on its way, a labelled spinner takes the button's place", async () => {

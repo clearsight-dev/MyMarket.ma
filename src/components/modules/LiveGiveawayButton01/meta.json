@@ -107,6 +107,25 @@
           "maxLength": 40
         },
         {
+          "prop": "firstNamePlaceholder",
+          "label": "First Name Placeholder (account with no name)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "lastNamePlaceholder",
+          "label": "Last Name Placeholder (account with no name)",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "nameSaveFailedMessage",
+          "label": "Name Didn't Go on the Account",
+          "type": "text",
+          "maxLength": 100,
+          "advanced": true
+        },
+        {
           "prop": "entryFailedMessage",
           "label": "Entry Didn't Go Through",
           "type": "text",

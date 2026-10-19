@@ -45237,6 +45237,27 @@
         "advanced": false
       },
       {
+        "id": "live.tile17.firstNamePlaceholder",
+        "label": "First Name Placeholder (account with no name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "live.tile17.lastNamePlaceholder",
+        "label": "Last Name Placeholder (account with no name)",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "live.tile17.nameSaveFailedMessage",
+        "label": "Name Didn't Go on the Account",
+        "type": "text",
+        "maxLength": 100,
+        "advanced": true
+      },
+      {
         "id": "live.tile17.entryFailedMessage",
         "label": "Entry Didn't Go Through",
         "type": "text",

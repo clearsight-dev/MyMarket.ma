@@ -4,6 +4,7 @@ import { useCustomer, useSignIn } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 import type { LiveCommentMention } from "@/components/modules";
+import { useAccountName } from "@/core/hooks/useAccountName";
 
 /** What the Live screen knows about the show, which decides what the chat shows. */
 export interface LiveChatShow {
@@ -44,8 +45,9 @@ export interface LiveChatShow {
  *   emailed code leaves the name blank, and the room showed such a shopper by their email's part before
  *   the @ (the SDK's fallback until 0.13.0). The comment box asks for a first and a last name (the last
  *   optional, starting from what the account has), saves them on the account (sdk-shopify's
- *   `updateProfile`) and only then sends the comment, so the account, the room and the next show all
- *   have it. A name typed as a guest before signing in isn't used for this: the account's name governs
+ *   `updateProfile`, through `useAccountName`) and only then sends the comment, so the account, the
+ *   room and the next show all have it. A giveaway entry asks the same way (`useLiveGiveawaysAndPolls`),
+ *   so whichever comes first asks, once. A name typed as a guest before signing in isn't used for this: the account's name governs
  *   (old Amore's), and the sheet starts from the account. Asked only once the account has loaded: a name
  *   that hasn't arrived isn't a missing one. A save that didn't go through sends nothing and says so in
  *   the sheet; closing the sheet sends nothing, and the next Send asks again. sdk-shopify says "Profile
@@ -72,19 +74,15 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
   // The SDK's session: it changes only on the room's events, never on a clock ("Live auctions today").
   const session = useLiveSession();
   const { sendComment, sendReaction, chooseViewerName } = session.actions;
-  const { loggedIn, restoring, customer, updateProfile } = useCustomer();
+  const { loggedIn, restoring } = useCustomer();
+  const { accountLoading, nameToComplete, saveNameToAccount } = useAccountName();
 
   // ─── Who the shopper is in the room ──────────────────────────────────────────────────────────────
   const named = !!session.viewerName?.trim();
   // A stored sign-in is still being read on app open: not a signed-out shopper to ask.
   const signedIn = !!loggedIn || !!restoring;
-  // Signed in, the account not read yet (on app open, or a moment after signing in): its name isn't known.
-  const accountLoading = !!restoring || (!!loggedIn && !customer);
-  const accountFirstName = customer?.firstName?.trim() ?? "";
-  const accountLastName = customer?.lastName?.trim() ?? "";
-  // The account has been read and has no first name (blank, or only spaces): asked once, saved to it.
-  const accountNeedsAName = !!loggedIn && !accountLoading && !accountFirstName;
-  const askForName = accountNeedsAName || (!named && !signedIn);
+  // Signed in with no first name on the account (`useAccountName`): asked once, and saved to it.
+  const askForName = !!nameToComplete || (!named && !signedIn);
 
   // ─── "Sign in to comment", and back to the box ───────────────────────────────────────────────────
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -113,7 +111,6 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
     // Back without signing in: the box stays as it was, now and after a later sign-in elsewhere.
     else if (!loggedIn && cameBackOnShow) setBackToTheBox(false);
   }, [backToTheBox, loggedIn, screenOnShow]);
-  const accountName = accountNeedsAName ? { firstName: accountFirstName, lastName: accountLastName } : null;
 
   // ─── Commenting ─────────────────────────────────────────────────────────────────────────────────
   const [sending, setSending] = useState(false);
@@ -137,13 +134,10 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
    */
   const saveAccountName = useCallback(
     async (firstName: string, lastName: string) => {
-      const first = firstName.replace(/\s+/g, " ").trim();
-      const last = lastName.replace(/\s+/g, " ").trim();
-      if (!first) return false;
-      if (!(await updateProfile({ firstName: first, lastName: last }))) return false;
-      return !!(await chooseViewerName(last ? `${first} ${last}` : first));
+      const savedName = await saveNameToAccount(firstName, lastName);
+      return !!savedName && !!(await chooseViewerName(savedName));
     },
-    [updateProfile, chooseViewerName],
+    [saveNameToAccount, chooseViewerName],
   );
 
   const [mention, setMention] = useState<LiveCommentMention | null>(null);
@@ -193,7 +187,7 @@ export function useLiveChat({ onAir, canComment, canReact, openLink, auction = f
     commentBox: {
       visible: commentBoxShown,
       askForName,
-      accountName,
+      accountName: nameToComplete,
       waitingForName: accountLoading,
       signedOut: !signedIn,
       auction,

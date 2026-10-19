@@ -18,11 +18,19 @@ jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
   MAX_VIEWER_NAME: 24,
 }));
-const mockCustomer: { loggedIn: boolean; restoring: boolean; customer: { email: string; firstName: string } | null } = {
+const mockCustomer: {
+  loggedIn: boolean;
+  restoring: boolean;
+  customer: { email: string; firstName: string; lastName?: string } | null;
+  updateProfile: (changes: { firstName?: string; lastName?: string }) => Promise<boolean>;
+} = {
   loggedIn: true,
   restoring: false,
   customer: { email: "jane@example.com", firstName: "Jane" },
+  updateProfile: async () => true,
 };
+/** sdk-shopify's profile save, which the test watches: true when Shopify took the name. */
+const mockUpdateProfile = jest.fn(async (_changes: { firstName?: string; lastName?: string }) => true);
 const mockProductsByIds = jest.fn<(ids: string[], options?: unknown) => Promise<Product[]>>();
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
@@ -140,6 +148,8 @@ beforeEach(() => {
   mockCustomer.loggedIn = true;
   mockCustomer.restoring = false;
   mockCustomer.customer = { email: "jane@example.com", firstName: "Jane" };
+  mockUpdateProfile.mockResolvedValue(true);
+  mockCustomer.updateProfile = mockUpdateProfile;
   mockSignIn.signingIn = false;
   mockProductsByIds.mockResolvedValue([BLOUSE]);
 });
@@ -313,10 +323,12 @@ describe("the giveaway", () => {
   test("the entry carries a name: while a signed-in shopper's loads Enter waits; with none, the sheet asks and the entry follows the name", async () => {
     mockCustomer.customer = null;
     const { actions, hook, change } = await renderGiveaways({ viewerName: null });
-    expect(hook().giveawayButton).toMatchObject({ waitingForName: true, askForName: false });
-    mockCustomer.customer = { email: "", firstName: "" };
+    expect(hook().giveawayButton).toMatchObject({ waitingForName: true, askForName: false, accountName: null });
+    // Loaded with a name the room still has none for (the SDK refuses some names): the room's own ask,
+    // one name, kept on the phone.
+    mockCustomer.customer = { email: "jane@example.com", firstName: "Jane" };
     await change();
-    expect(hook().giveawayButton).toMatchObject({ waitingForName: false, askForName: true });
+    expect(hook().giveawayButton).toMatchObject({ waitingForName: false, askForName: true, accountName: null });
     await act(async () => hook().giveawayButton.onEnter("  Jane  "));
     expect(actions.chooseViewerName).toHaveBeenCalledWith("  Jane  ");
     // Not until the session holds the name: the SDK sends the entry under the name it holds then.
@@ -324,6 +336,47 @@ describe("the giveaway", () => {
     expect(hook().giveawayButton.entering).toBe(true);
     await change({ viewerName: "Jane" });
     expect(actions.enterGiveaway).toHaveBeenCalledTimes(1);
+  });
+
+  // ENG-686, option A (decided 2026-10-19, Head of Engineering): the comment box's way, for giveaways too.
+  test("an account with no first name (blank or spaces): \"Entering As:\" asks for the account's name, starting from what it has", async () => {
+    mockCustomer.customer = { email: "jane@example.com", firstName: "  ", lastName: " Doe " };
+    // Even with a name typed as a guest on this phone: the account's governs.
+    const { hook } = await renderGiveaways({ viewerName: "Guest Jess" });
+    expect(hook().giveawayButton).toMatchObject({ waitingForName: false, askForName: true, accountName: { firstName: "", lastName: "Doe" }, nameSaveFailed: false });
+  });
+
+  test("Enter with the account's name: it goes on the account first, then the entry goes under it", async () => {
+    mockCustomer.customer = { email: "jane@example.com", firstName: "" };
+    const { actions, hook, change } = await renderGiveaways({ viewerName: null });
+    await act(async () => hook().giveawayButton.onOpenSheet());
+    await act(async () => hook().giveawayButton.onEnterWithAccountName(" Jane ", " Doe "));
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ firstName: "Jane", lastName: "Doe" });
+    expect(actions.chooseViewerName).toHaveBeenCalledWith("Jane Doe");
+    expect(hook().giveawayButton.entering).toBe(true);
+    // The account now has the name, and the session with it: the entry goes, under it.
+    mockCustomer.customer = { email: "jane@example.com", firstName: "Jane", lastName: "Doe" };
+    await change({ viewerName: "Jane Doe" });
+    expect(actions.enterGiveaway).toHaveBeenCalledTimes(1);
+    // Asked once: neither the giveaway nor the comment box asks again.
+    expect(hook().giveawayButton).toMatchObject({ askForName: false, accountName: null });
+  });
+
+  test("a name that didn't go on the account (refused, offline): nothing is entered, the sheet says so, and Enter can be tried again", async () => {
+    mockCustomer.customer = { email: "jane@example.com", firstName: "" };
+    mockUpdateProfile.mockResolvedValueOnce(false);
+    const { actions, hook } = await renderGiveaways({ viewerName: null });
+    await act(async () => hook().giveawayButton.onOpenSheet());
+    await act(async () => hook().giveawayButton.onEnterWithAccountName("Jane", ""));
+    expect(actions.chooseViewerName).not.toHaveBeenCalled();
+    expect(actions.enterGiveaway).not.toHaveBeenCalled();
+    expect(hook().giveawayButton).toMatchObject({ entering: false, nameSaveFailed: true });
+    // No first name: nothing goes to the account at all.
+    await act(async () => hook().giveawayButton.onEnterWithAccountName("   ", "Doe"));
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(1);
+    // The failure goes with the sheet.
+    await act(async () => hook().giveawayButton.onCloseSheet());
+    expect(hook().giveawayButton.nameSaveFailed).toBe(false);
   });
 
   test("a stored sign-in still being read: Enter waits rather than asking for a sign-in", async () => {

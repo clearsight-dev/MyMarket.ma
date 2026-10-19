@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { act, renderHook } from "@testing-library/react-native";
+import { useAccountName } from "./useAccountName";
+
+// Jest lets a mock factory read only names that start with "mock".
+const mockCustomer = {
+  loggedIn: false,
+  restoring: false,
+  customer: null as { firstName: string | null; lastName: string | null } | null,
+  updateProfile: jest.fn(async (_changes: { firstName?: string; lastName?: string }) => true),
+};
+jest.mock("@tiledev/sdk-shopify", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  useCustomer: () => mockCustomer,
+}));
+
+const accountName = async () => (await renderHook(() => useAccountName())).result.current;
+
+describe("the signed-in shopper's name on their account (ENG-686)", () => {
+  beforeEach(() => {
+    mockCustomer.loggedIn = false;
+    mockCustomer.restoring = false;
+    mockCustomer.customer = null;
+    mockCustomer.updateProfile = jest.fn(async (_changes: { firstName?: string; lastName?: string }) => true);
+  });
+
+  test("signed out: nothing to load or complete (a guest's name stays on the phone)", async () => {
+    expect(await accountName()).toMatchObject({ accountLoading: false, nameToComplete: null });
+  });
+
+  test("a stored sign-in being read, or signed in a moment ago with no profile yet: loading, nothing asked", async () => {
+    mockCustomer.restoring = true;
+    expect(await accountName()).toMatchObject({ accountLoading: true, nameToComplete: null });
+    mockCustomer.restoring = false;
+    mockCustomer.loggedIn = true;
+    expect(await accountName()).toMatchObject({ accountLoading: true, nameToComplete: null });
+  });
+
+  test("read with no first name (none, blank or spaces): the name to complete, starting from what it has", async () => {
+    mockCustomer.loggedIn = true;
+    mockCustomer.customer = { firstName: null, lastName: null };
+    expect(await accountName()).toMatchObject({ accountLoading: false, nameToComplete: { firstName: "", lastName: "" } });
+    mockCustomer.customer = { firstName: "   ", lastName: " Doe " };
+    expect((await accountName()).nameToComplete).toEqual({ firstName: "", lastName: "Doe" });
+  });
+
+  test("read with a first name: nothing to complete, a last name or not", async () => {
+    mockCustomer.loggedIn = true;
+    mockCustomer.customer = { firstName: "Jane", lastName: null };
+    expect((await accountName()).nameToComplete).toBeNull();
+    mockCustomer.customer = { firstName: "Jane", lastName: "Doe" };
+    expect((await accountName()).nameToComplete).toBeNull();
+  });
+
+  test("saving: tidied, on the account, and the name as it went on; nothing without a first name or when Shopify says no", async () => {
+    mockCustomer.loggedIn = true;
+    mockCustomer.customer = { firstName: null, lastName: null };
+    const { saveNameToAccount } = await accountName();
+    await act(async () => expect(await saveNameToAccount("  Jane   Mary ", " Doe ")).toBe("Jane Mary Doe"));
+    expect(mockCustomer.updateProfile).toHaveBeenLastCalledWith({ firstName: "Jane Mary", lastName: "Doe" });
+    await act(async () => expect(await saveNameToAccount("Jane", "  ")).toBe("Jane"));
+    expect(mockCustomer.updateProfile).toHaveBeenLastCalledWith({ firstName: "Jane", lastName: "" });
+    await act(async () => expect(await saveNameToAccount("   ", "Doe")).toBeNull());
+    expect(mockCustomer.updateProfile).toHaveBeenCalledTimes(2);
+    mockCustomer.updateProfile.mockResolvedValueOnce(false);
+    await act(async () => expect(await saveNameToAccount("Jane", "Doe")).toBeNull());
+  });
+});

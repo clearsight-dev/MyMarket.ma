@@ -3,6 +3,7 @@ import { IDLE_GIVEAWAY, MAX_VIEWER_NAME, useGiveawayEntry, useGiveawayPrize, use
 import { formatMoney, useCart, useCustomer, useSignIn, type Product } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LiveGiveawayPrize } from "@/components/modules";
+import { useAccountName } from "@/core/hooks/useAccountName";
 import { captureWarning } from "@/core/utils/log";
 
 type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
@@ -33,8 +34,14 @@ type LiveRoute = RouteProp<{ Live: { streamId?: string } | undefined }, "Live">;
  *     signing in (the Sign In page closed, or the system's sheet dismissed), nothing reopens. The SDK's
  *     `useGiveawayEntry` does this; "back here" is this screen focused with no system sheet up.
  *   - **The entry carries the room's name for the shopper** (`session.viewerName`: their account's
- *     name, never an email). While it loads, Enter waits; if the room has none, the sheet asks
- *     ("Entering As:", old Amore's) and the entry goes once the SDK holds the name.
+ *     name, never an email). While their account loads, Enter waits; if the room has none, the sheet
+ *     asks ("Entering As:", old Amore's) and the entry goes once the SDK holds the name.
+ *   - **An account with no first name is asked for one, and it goes on the account** (ENG-686, decided
+ *     2026-10-19 by the Head of Engineering: option A, the comment box's way, `useAccountName`).
+ *     "Entering As:" asks for a first and a last name (the last optional), starting from what the
+ *     account has; Enter puts them on the account (sdk-shopify's `updateProfile`) and then enters under
+ *     that name. So a shopper is asked once, by a giveaway or a comment, whichever comes first. A name
+ *     that didn't go on the account says so in the sheet and enters nothing; Enter can be tried again.
  *   - An entry the host didn't confirm (`enterGiveaway` answers `{ entered: false }`) says so in the
  *     sheet, and Enter can be tried again.
  *   - The host's draw closes the sheet (Freckled Poppy's).
@@ -61,6 +68,7 @@ export function useLiveGiveawaysAndPolls() {
   const session = useLiveSession<Product>();
   const { voteInPoll } = session.actions;
   const { loggedIn, restoring, customer } = useCustomer();
+  const { accountLoading, nameToComplete, saveNameToAccount } = useAccountName();
   const cartId = useCart().cart?.id ?? null;
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
@@ -113,9 +121,33 @@ export function useLiveGiveawaysAndPolls() {
   // ─── Who the shopper is to the giveaway ────────────────────────────────────────────────────────
   const named = !!session.viewerName?.trim();
   const signInToEnter = !loggedIn && !restoring;
-  // A stored sign-in still being read, or a signed-in shopper's profile (and so their name) still on its way.
-  const waitingForName = !!restoring || (!!loggedIn && !named && !customer);
-  const askForName = !!loggedIn && !named && !!customer;
+  // A stored sign-in still being read, or a signed-in shopper's account (and so their name) still on its way.
+  const waitingForName = accountLoading;
+  // No first name on the account: asked, and saved to it. Else the room's own ask, kept on the phone.
+  const askForName = !!nameToComplete || (!!loggedIn && !named && !!customer);
+
+  // "Entering As:" for the account: the name goes on the account, then the entry goes under it.
+  const [savingAccountName, setSavingAccountName] = useState(false);
+  const [accountNameNotSaved, setAccountNameNotSaved] = useState(false);
+  const enterUnder = entry.enter;
+  const enterWithAccountName = useCallback(
+    async (firstName: string, lastName: string) => {
+      setSavingAccountName(true);
+      setAccountNameNotSaved(false);
+      try {
+        const savedName = await saveNameToAccount(firstName, lastName);
+        if (savedName) enterUnder(savedName);
+        else setAccountNameNotSaved(true);
+      } finally {
+        setSavingAccountName(false);
+      }
+    },
+    [saveNameToAccount, enterUnder],
+  );
+  // A failure belongs to the sheet it happened in.
+  useEffect(() => {
+    if (!entry.sheetOpen) setAccountNameNotSaved(false);
+  }, [entry.sheetOpen]);
 
   // ─── The poll ──────────────────────────────────────────────────────────────────────────────────
   const poll = showing ? (session.poll ?? null) : null;
@@ -141,16 +173,19 @@ export function useLiveGiveawaysAndPolls() {
       prize,
       entryCount: giveaway.entryCount,
       entered: giveaway.registered,
-      entering: entry.entering,
+      entering: entry.entering || savingAccountName,
       signInToEnter,
       waitingForName,
       askForName,
+      accountName: nameToComplete,
+      nameSaveFailed: accountNameNotSaved,
       nameMaxLength: MAX_VIEWER_NAME,
       entryFailed: entry.entryFailed,
       sheetVisible: entry.sheetOpen,
       onOpenSheet: entry.openSheet,
       onCloseSheet: entry.closeSheet,
       onEnter: entry.enter,
+      onEnterWithAccountName: (firstName: string, lastName: string) => void enterWithAccountName(firstName, lastName),
       onSignInToEnter: entry.signInToEnter,
     },
     giveawayDraw: {
