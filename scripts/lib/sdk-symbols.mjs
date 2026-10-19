@@ -1,7 +1,8 @@
 /**
- * What each tile uses from the @tiledev packages (docs/ARCHITECTURE.md §6.2 rule 6; the tile dependencies
- * audit, 2026-10-19). A drop writes a tile and its wiring into an app, so a tile's `meta.json` declares
- * every package the two use, including one the wiring reaches only through the app's contract.
+ * What each tile uses from the @tiledev packages, and since which version each package has it
+ * (docs/ARCHITECTURE.md §6.2 rule 6; the tile dependencies audit, 2026-10-19). A drop writes a tile and
+ * its wiring into an app that may be on an older SDK, so a tile's `meta.json` declares, for each package,
+ * a version that has everything the tile and its wiring use.
  *
  * What a tile uses is read with the TypeScript checker, from the tile's own files (not its tests) and
  * from a screen built from its wiring (scripts/lib/wired-screen.mjs, as check:wiring builds it). Each use
@@ -10,8 +11,12 @@
  * - a member, by the names of what holds it and its own, joined by dots: a field read
  *   (`StoreCreditPage.retry`), an option passed (`UseProductPageOptions.parseDescription`), a prop set
  *   on a package's component (`LiveVideoTargetProps.autoPip`), and an argument by its place (`useSignIn(1)`).
- * A member the tile's own types declare too (`OptionValueState & { preorder?: boolean }`) is marked as
- * not required: the tile builds without it.
+ * A member the tile's own types declare too (`OptionValueState & { preorder?: boolean }`) still
+ * typechecks on a version without it, so it is "better on newer": listed, but it sets no minimum.
+ *
+ * scripts/sdk-symbol-versions.mjs reads every published version of each package and writes, for each
+ * name the tiles use, the version since which every release has it: scripts/lib/sdk-symbol-versions.json.
+ * check:tiles holds each tile's declared version to it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +24,8 @@ import ts from "typescript";
 import { ROOT } from "./ast.mjs";
 import { MODULES, tileNames } from "./tile-meta.mjs";
 import { screenFrom } from "./wired-screen.mjs";
+
+export const SYMBOL_VERSIONS = "scripts/lib/sdk-symbol-versions.json";
 
 /** "@tiledev/sdk-shopify" for an import of that package or of a file inside it; null for any other. */
 export const tiledevPackageOf = (importPath) => importPath.match(/^(@tiledev\/[^/]+)(\/|$)/)?.[1] ?? null;
@@ -59,7 +66,7 @@ function partOf(node) {
 }
 
 /**
- * A member's name, read from where the package's type files declare it:
+ * A member's name, the same in the installed package and in every published version of it:
  * `StoreCreditPage.retry`, `UseProductPageOptions.recommendations.enabled`, `useSignIn(1)`. Null for a
  * declaration that isn't a member, has a computed name, or isn't held by anything named.
  */
@@ -73,6 +80,25 @@ export function memberName(declaration) {
   }
   if (parts.length < 2) return null;
   return parts.reduce((name, part) => (part.startsWith("(") ? `${name}${part}` : `${name}.${part}`));
+}
+
+/** Every member some type files declare: a published release's, read by scripts/sdk-symbol-versions.mjs. */
+export function membersDeclaredIn(sourceFiles) {
+  const members = new Set();
+  const visit = (node) => {
+    const name = memberName(node);
+    if (name) members.add(name);
+    ts.forEachChild(node, visit);
+  };
+  for (const sourceFile of sourceFiles) visit(sourceFile);
+  return members;
+}
+
+/** The names a package's main entry exports, from a program over that entry. */
+export function exportsOf(program, entryFile) {
+  const checker = program.getTypeChecker();
+  const moduleSymbol = checker.getSymbolAtLocation(program.getSourceFile(entryFile));
+  return new Set(moduleSymbol ? checker.getExportsOfModule(moduleSymbol).map((symbol) => symbol.name) : []);
 }
 
 const isTestFile = (file) => /\.test\.tsx?$/.test(file);
@@ -212,4 +238,84 @@ export function tileUses(tiles = tileNames()) {
     result.set(tile, { uses, problems });
   }
   return result;
+}
+
+/** The lowest version a declared range allows: "^0.17.0", "~5.6.0", "0.5.1" → "0.17.0"; null when it can't be read. */
+export function lowestVersion(range) {
+  const match = /^\s*(?:\^|~|>=|=)?\s*v?(\d+\.\d+\.\d+)\s*$/.exec(range ?? "");
+  return match ? match[1] : null;
+}
+
+/** Below 0, 0 or above 0 as version `a` is older than, the same as or newer than `b` ("0.9.1" before "0.10.0"). */
+export function compareVersions(a, b) {
+  const [left, right] = [a, b].map((version) => version.split(".").map(Number));
+  for (let part = 0; part < 3; part++) if (left[part] !== right[part]) return left[part] - right[part];
+  return 0;
+}
+
+/**
+ * The oldest release from which every later one has `name`, counting back from the newest that has it:
+ * releases is [{ version, names }], oldest first. Null when none has it. A name dropped and added again
+ * counts from when it came back.
+ */
+export function sinceVersion(releases, name) {
+  let first = null;
+  for (const release of [...releases].reverse()) {
+    if (release.names.has(name)) first = release.version;
+    else if (first) break;
+  }
+  return first;
+}
+
+/**
+ * What's wrong with a tile's `dependencies` (§6.2 rule 6), as messages, each starting with the file it's
+ * about ("meta.json", "index.tsx:3", "wiring.json"):
+ * - every @tiledev package the tile or its wiring uses is declared, from a version that has everything
+ *   they use (`symbolVersions`) and no newer than this app's own (a drop never raises an app further
+ *   than the tile needs);
+ * - every package the wiring imports is declared;
+ * - any other package at the range this app's package.json gives it.
+ * `uses` is the tile's from `tileUses`; `wiringPackages` the packages its wiring.json imports, @tiledev
+ * ones aside.
+ */
+export function dependencyProblems({ declared, uses, wiringPackages, appPackages, symbolVersions }) {
+  const problems = [];
+  for (const [packageName, names] of uses) {
+    let needed = null;
+    let neededFor = null;
+    let oldest = null;
+    for (const [name, { required, where }] of names) {
+      const since = symbolVersions[packageName]?.[name];
+      if (!since) {
+        problems.push(`${where}  uses ${name} from ${packageName}, which ${SYMBOL_VERSIONS} doesn't list: run node scripts/sdk-symbol-versions.mjs (a name no published release has stays unlisted until one does)`);
+        continue;
+      }
+      if (!oldest || compareVersions(since, oldest) < 0) oldest = since;
+      if (required && (!needed || compareVersions(since, needed) > 0)) [needed, neededFor] = [since, `${name} (${where})`];
+    }
+    const lowest = needed ?? oldest;
+    if (!lowest) continue;
+    const range = declared[packageName];
+    const appVersion = lowestVersion(appPackages[packageName]);
+    if (!range) {
+      problems.push(`meta.json  doesn't declare "${packageName}", which the tile or its wiring uses: declare "^${lowest}"${neededFor ? `, the release that added ${neededFor}` : ""}`);
+      continue;
+    }
+    const declaredLowest = lowestVersion(range);
+    if (!declaredLowest) problems.push(`meta.json  "${packageName}": "${range}" names no lowest version: write "^${lowest}"`);
+    else if (compareVersions(declaredLowest, lowest) < 0) {
+      problems.push(`meta.json  "${packageName}": "${range}" is older than the tile needs: ${neededFor} came in ${needed}, so declare "^${needed}"`);
+    } else if (appVersion && compareVersions(declaredLowest, appVersion) > 0) {
+      problems.push(`meta.json  "${packageName}": "${range}" is newer than this app's ${appPackages[packageName]}: a drop would raise an app further than the tile needs ("^${lowest}")`);
+    }
+  }
+  for (const packageName of wiringPackages) {
+    if (!declared[packageName]) problems.push(`wiring.json  imports "${packageName}", which meta.json doesn't declare: declare "${appPackages[packageName] ?? "the app's range"}"`);
+  }
+  for (const [packageName, range] of Object.entries(declared)) {
+    if (tiledevPackageOf(packageName)) continue;
+    if (!appPackages[packageName]) problems.push(`meta.json  declares "${packageName}", which this app's package.json doesn't have`);
+    else if (range !== appPackages[packageName]) problems.push(`meta.json  "${packageName}": "${range}" isn't this app's "${appPackages[packageName]}": a tile declares the range the app pins`);
+  }
+  return problems;
 }

@@ -7,8 +7,10 @@
  * - Rule 3: no Live Layer reads in a tile (`useLL`, `useLLGroup`, `useLLCats`, `useLiveLayer`).
  * - Rules 5 and 6: imports are `react`, `react-native`, `@tiledev/*`, `@/core/providers`, the tile's own
  *   files, and the packages its `meta.json` declares. Never another tile. Every declared package is
- *   used, by the tile or by its wiring (which a drop writes into the app's screen), a @tiledev one read
- *   with the TypeScript checker, even through the app's contract (scripts/lib/sdk-symbols.mjs).
+ *   used, by the tile or by its wiring (which a drop writes into the app's screen), and every package
+ *   either uses is declared: a @tiledev one from a version that has all they use from it, read from the
+ *   code and checked against scripts/lib/sdk-symbol-versions.json, and no newer than this app's; any
+ *   other at this app's own range (scripts/lib/sdk-symbols.mjs; the audit of 2026-10-19).
  * - §6.1: writes go through domain hooks: no `fetch`, no SDK client object (`shopify`) in a tile.
  * - §12: no `any` in tiles or in the app contract (`src/core/providers`).
  * - Rule 11: no spacer Views (scripts/lib/ast.mjs).
@@ -39,7 +41,7 @@ import path from "node:path";
 import ts from "typescript";
 import { ROOT, checkSpacers, createReport, parse, walk } from "./lib/ast.mjs";
 import { readCommonButtons } from "./lib/common-buttons.mjs";
-import { tileUses } from "./lib/sdk-symbols.mjs";
+import { SYMBOL_VERSIONS, dependencyProblems, tileUses } from "./lib/sdk-symbols.mjs";
 import { checkTileMeta, propsOf } from "./lib/tile-meta.mjs";
 
 const MODULES = "src/components/modules";
@@ -66,17 +68,19 @@ function checkNoAny(sourceFile) {
 }
 
 const tiles = fs.readdirSync(path.join(ROOT, MODULES), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+const appPackages = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).dependencies;
+const symbolVersions = JSON.parse(fs.readFileSync(path.join(ROOT, SYMBOL_VERSIONS), "utf8"));
 /** What each tile and its wiring use from the @tiledev packages, read with the TypeScript checker. */
 const usesByTile = tileUses(tiles);
 
 for (const tile of tiles) {
   const dir = `${MODULES}/${tile}`;
   const metaPath = path.join(ROOT, dir, "meta.json");
-  let declared = new Set();
+  let declaredRanges = {};
   if (!fs.existsSync(metaPath)) report.problems.push(`${dir}/meta.json  missing: the tile's record (name, description, categories, dependencies, liveLayer)`);
   else {
     const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
-    declared = new Set(Object.keys(meta.dependencies ?? {}));
+    declaredRanges = meta.dependencies ?? {};
     for (const problem of checkTileMeta(tile, meta)) report.problems.push(`${dir}/meta.json  ${problem}`);
   }
   const props = propsOf(tile);
@@ -126,7 +130,7 @@ for (const tile of tiles) {
       }
       const packageName = packageOf(importPath);
       usedPackages.add(packageName);
-      if (!declared.has(packageName)) report.add(sourceFile, statement, `imports "${packageName}", which ${tile}/meta.json doesn't declare (rule 6)`);
+      if (!(packageName in declaredRanges)) report.add(sourceFile, statement, `imports "${packageName}", which ${tile}/meta.json doesn't declare (rule 6)`);
     }
 
     walk(sourceFile, (node) => {
@@ -148,18 +152,24 @@ for (const tile of tiles) {
 
   // The wiring's imports count too: a drop writes the wiring into the app's screen, so a package (and the
   // version) only the wiring needs is declared here, e.g. a hook a newer sdk-shopify added (2026-10-19).
+  const wiringPackages = new Set();
   const wiringPath = path.join(ROOT, dir, "wiring.json");
   if (fs.existsSync(wiringPath)) {
     for (const { from } of JSON.parse(fs.readFileSync(wiringPath, "utf8")).imports ?? []) {
-      if (typeof from === "string" && !from.startsWith("@/") && !from.startsWith(".")) usedPackages.add(packageOf(from));
+      if (typeof from !== "string" || from.startsWith("@/") || from.startsWith(".") || ALWAYS.has(from)) continue;
+      usedPackages.add(packageOf(from));
+      if (!from.startsWith("@tiledev/")) wiringPackages.add(packageOf(from));
     }
   }
   // A @tiledev package counts as used wherever the tile or its wiring uses it: `useAnalytics` from
-  // @/core/providers is sdk-analytics-apptile's (the audit of 2026-10-19).
+  // @/core/providers is sdk-analytics-apptile's. Each is declared at a version with all they use from it
+  // (the audit of 2026-10-19).
   const { uses, problems: unreadableUses } = usesByTile.get(tile);
   for (const packageName of uses.keys()) usedPackages.add(packageName);
-  for (const problem of unreadableUses) report.problems.push(`${dir}/${problem}`);
-  for (const packageName of declared) {
+  for (const problem of [...unreadableUses, ...dependencyProblems({ declared: declaredRanges, uses, wiringPackages, appPackages, symbolVersions })]) {
+    report.problems.push(`${dir}/${problem}`);
+  }
+  for (const packageName of Object.keys(declaredRanges)) {
     if (!usedPackages.has(packageName)) report.add(parse(`${dir}/index.tsx`), parse(`${dir}/index.tsx`), `${tile}/meta.json declares "${packageName}", which neither the tile nor its wiring uses`);
   }
 
