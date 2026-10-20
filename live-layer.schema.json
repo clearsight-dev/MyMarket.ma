@@ -39239,13 +39239,15 @@
         "id": "article.tile2.picturePosition",
         "label": "Picture Side",
         "help": "Words beside.",
-        "type": "alignment",
+        "type": "radio",
         "options": [
           {
-            "value": "left"
+            "value": "left",
+            "label": "Left"
           },
           {
-            "value": "right"
+            "value": "right",
+            "label": "Right"
           }
         ],
         "default": "left",
@@ -44566,14 +44568,16 @@
       {
         "id": "live.tile2.statusPlacement",
         "label": "Pills Place",
-        "help": "Where the Live and viewers pills sit. Right End: At the Right End (with the sound, picture-in-picture and cart buttons off).",
-        "type": "alignment",
+        "help": "Where the Live and viewers pills sit. Left: beside Back. Right: at the right end, with the sound, picture-in-picture and cart buttons off.",
+        "type": "radio",
         "options": [
           {
-            "value": "left"
+            "value": "left",
+            "label": "Left"
           },
           {
-            "value": "right"
+            "value": "right",
+            "label": "Right"
           }
         ],
         "default": "left",

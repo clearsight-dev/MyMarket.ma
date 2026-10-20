@@ -316,6 +316,18 @@ describe("an alignment: left, center or right, as the dashboard's alignment icon
   test("ProductSection01, to be split, keeps its plain choice", () => {
     assert.deepEqual(problemsAfter("ProductSection01", () => undefined), []);
   });
+
+  test("a side choice is a radio with its words, never an alignment", () => {
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => {
+        field("picturePosition").type = "alignment";
+        field("picturePosition").options = [{ value: "left" }, { value: "right" }];
+      }),
+      /a side choice such as "picturePosition" is a "radio" with its words, "Left" and "Right"/,
+    );
+    // A radio of left and right on a side choice is right as it is.
+    assert.deepEqual(problemsAfter("LiveHeader01", () => undefined), []);
+  });
 });
 
 describe("labels fit the panel: at most 36 characters as it shows them", () => {

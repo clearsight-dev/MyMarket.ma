@@ -110,13 +110,15 @@
         {
           "prop": "picturePosition",
           "label": "Picture Side",
-          "type": "alignment",
+          "type": "radio",
           "options": [
             {
-              "value": "left"
+              "value": "left",
+              "label": "Left"
             },
             {
-              "value": "right"
+              "value": "right",
+              "label": "Right"
             }
           ],
           "default": "left",

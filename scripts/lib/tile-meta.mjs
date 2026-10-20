@@ -152,7 +152,8 @@ export const INTEGRATION_CODES = new Set([
  * `radio` is a choice of up to 5 drawn as a row of buttons, `enum` a longer one in a dropdown (decided
  * 2026-10-20, Head of Engineering: "drop-down UI is not the best one"; same `options`). `alignment` is a
  * choice of left, center and right, drawn as the alignment icons (decided the same day: "use alignment
- * control in dashboard"): its `options` are `{ value }` alone, some of "left", "center", "right" in that order.
+ * control in dashboard"): its `options` are `{ value }` alone, some of "left", "center", "right" in that
+ * order, and only on a field that lines things up (`align`, `…Align`; `alignmentProblems`).
  */
 const FIELD_TYPES = new Set([
   "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "layout",
@@ -338,9 +339,27 @@ export function fieldBoundsProblems(id, field) {
   return problems;
 }
 
-/** A choice of left, center or right written as a plain choice: it is an alignment (decided 2026-10-20). */
+/**
+ * Whether a field lines things up along their line: its prop is `align` or ends in `Align` (`textAlign`,
+ * `titleAlign`, `wordsAlign`, `dotsAlign`, `labelAlign`). Only these are alignments; a side choice that
+ * happens to take "left" and "right" (`picturePosition`, `statusPlacement`: which side a part sits on) is
+ * a radio with its words, "Left" and "Right" (decided 2026-10-20, Head of Engineering: side choices
+ * aren't text alignment).
+ */
+const isAlignmentProp = (prop) => typeof prop === "string" && /^(align|\w+Align)$/.test(prop);
+
+/**
+ * An alignment written as a plain choice, or a plain choice written as an alignment (decided 2026-10-20):
+ * an `…Align` field choosing only among left, center and right is an alignment, drawn as the dashboard's
+ * alignment icons; any other field isn't one. `prop` is the field's prop, else the last part of its id.
+ */
 export function alignmentProblems(id, field) {
+  const prop = field.prop ?? String(field.id ?? id).replace(/"/g, "").split(".").pop();
+  if (field.type === "alignment" && !isAlignmentProp(prop)) {
+    return [`${id}: only a field that lines up words, a heading, a label or dots (its prop "align" or "…Align") is an alignment; a side choice such as "${prop}" is a "radio" with its words, "Left" and "Right" (decided 2026-10-20, Head of Engineering)`];
+  }
   if (field.type !== "enum" && field.type !== "radio") return [];
+  if (!isAlignmentProp(prop)) return [];
   if (!field.options?.length || !field.options.every((option) => ALIGNMENTS.includes(option?.value))) return [];
   return [`${id}: a choice of ${field.options.map((option) => option.value).join(", ")} is an alignment: "type": "alignment" (decided 2026-10-20, Head of Engineering: "use alignment control in dashboard")`];
 }
