@@ -1,0 +1,71 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ProductCarousel01"
+      ],
+      "types": [
+        "ProductCarousel01Props"
+      ]
+    },
+    {
+      "from": "@/core/hooks/useCommonButtons",
+      "names": [
+        "useCommonButtons"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@/core/utils/images",
+      "names": [
+        "CARD_IMAGE"
+      ]
+    },
+    {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
+      "from": "@/navigation/variantPage",
+      "names": [
+        "quickAddRoutes"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCollectionProducts",
+        "useQuickAdd",
+        "useWishlist"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const commonButtons = useCommonButtons();",
+    "const $group = useLLGroup<ProductCarousel01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);",
+    "const $products = useCollectionProducts({\n    handle: $group.collectionHandle,\n    pageSize: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
+    "const wishlist = useWishlist();",
+    "const quickAdd = useQuickAdd(quickAddRoutes(nav));"
+  ],
+  "node": "<ProductCarousel01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  loading={$products.loading}\n  error={$products.error}\n  onRetry={$products.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProductPage(nav, product.handle)}\n  onPressViewAll={() => nav.navigate(\"Collection\", { handle: $group.collectionHandle })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+}

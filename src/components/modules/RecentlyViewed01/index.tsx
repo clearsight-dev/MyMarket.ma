@@ -289,7 +289,10 @@ interface CardProps {
   onToggleFavorite?: (product: Product) => void;
 }
 
-/** A copy of ProductSection01's card (a tile never imports another), its photo always above the words. */
+/**
+ * A copy of ProductSection01's card, the product tiles' `ProductCard.tsx` since that tile's split (2026-10-20;
+ * a tile never imports another), its photo always above the words.
+ */
 const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, adding, favorite, onPress, onQuickAdd, onToggleFavorite }: CardProps) {
   const { text, fontScaling } = useTheme();
   const { colors, inset } = cardStyle;
@@ -437,8 +440,8 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
  * heading (the old catalog's Recently Viewed Items). The screen reads them (sdk-shopify
  * `useRecentlyViewed`, kept on the phone, with today's price and stock) and passes them in. While they
  * load and none are known it shows the heading and a spinner; with none viewed it draws nothing, so it
- * leaves no gap. The card is a copy of ProductSection01's (a tile never imports another), with the same
- * fields: a tap opens the product, and it offers Quick Add to Cart and the favourite icon.
+ * leaves no gap. The card is a copy of ProductSection01's, now the product tiles' (a tile never imports
+ * another), with the same fields: a tap opens the product, and it offers Quick Add to Cart and the favourite icon.
  */
 export default function RecentlyViewed01({
   products = [],

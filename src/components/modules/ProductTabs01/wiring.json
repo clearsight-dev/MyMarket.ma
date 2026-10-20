@@ -3,10 +3,10 @@
     {
       "from": "@/components/modules",
       "names": [
-        "ProductSection01"
+        "ProductTabs01"
       ],
       "types": [
-        "ProductSection01Props"
+        "ProductTabs01Props"
       ]
     },
     {
@@ -68,13 +68,13 @@
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<ProductSection01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);",
+    "const $group = useLLGroup<ProductTabs01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);",
     "const [$chosenTab, $setChosenTab] = useState<string>();",
-    "const $tabs = $group.showTabs === true ? ($group.tabCollections ?? []).filter((tab) => typeof tab?.handle === \"string\" && !!tab.handle.trim() && typeof tab.title === \"string\" && !!tab.title.trim()) : [];",
-    "const $shownCollection = $tabs.find((tab) => tab.handle === $chosenTab)?.handle ?? $tabs[0]?.handle ?? $group.collectionHandle;",
+    "const $tabs = ($group.tabCollections ?? []).filter((tab) => typeof tab?.handle === \"string\" && !!tab.handle.trim() && typeof tab.title === \"string\" && !!tab.title.trim());",
+    "const $shownCollection = $tabs.find((tab) => tab.handle === $chosenTab)?.handle ?? $tabs[0]?.handle;",
     "const $products = useCollectionProducts({\n    handle: $shownCollection,\n    pageSize: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
     "const wishlist = useWishlist();",
     "const quickAdd = useQuickAdd(quickAddRoutes(nav));"
   ],
-  "node": "<ProductSection01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  loading={$products.loading}\n  error={$products.error}\n  selectedTabHandle={$shownCollection}\n  onSelectTab={$setChosenTab}\n  onRetry={$products.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProductPage(nav, product.handle)}\n  onPressViewAll={() => nav.navigate(\"Collection\", { handle: $shownCollection })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+  "node": "<ProductTabs01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  loading={$products.loading}\n  error={$products.error}\n  selectedTabHandle={$shownCollection}\n  onSelectTab={$setChosenTab}\n  onRetry={$products.retry}\n  favoriteIds={wishlist.ids}\n  onPressProduct={(product) => openProductPage(nav, product.handle)}\n  onPressViewAll={() => nav.navigate(\"Collection\", { handle: $shownCollection })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
 }

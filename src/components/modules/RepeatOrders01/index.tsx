@@ -246,8 +246,9 @@ interface CardProps {
 }
 
 /**
- * A copy of ProductSection01's card (a tile never imports another), its photo always above the words,
- * with Buy Again at its foot in place of Add to Cart.
+ * A copy of ProductSection01's card, the product tiles' `ProductCard.tsx` since that tile's split (2026-10-20;
+ * a tile never imports another), its photo always above the words, with Buy Again at its foot in place of
+ * Add to Cart.
  */
 const Card = memo(function Card({ product, variantTitle, cardStyle, buyAgain, onOpenProduct }: CardProps) {
   const { text, fontScaling } = useTheme();
@@ -356,7 +357,8 @@ const Card = memo(function Card({ product, variantTitle, cardStyle, buyAgain, on
  * Again opens the product's page (decided 2026-10-18, Head of Engineering: "Always open the product
  * page"), so the card has no Add to Cart (§6.2 rule 15's exception). While they load and none are known
  * it shows the heading and a spinner; signed out, or with no orders, it draws nothing, so it leaves no
- * gap. The card is a copy of ProductSection01's (a tile never imports another), with the same fields.
+ * gap. The card is a copy of ProductSection01's, now the product tiles' (a tile never imports another),
+ * with the same fields.
  */
 export default function RepeatOrders01({
   products = [],

@@ -176,8 +176,9 @@ const PROP_TYPE_OF_FIELD = {
  * The field types that hold a list. Only these may say `fillOnDrop` (optional, true or false): `false`
  * keeps the list empty when the tile is dropped, where the dashboard otherwise fills an empty collection
  * list with the store's collections (tile-web-v2-shopify `starterValues`). For a list behind an off
- * switch, such as ProductSection01's collection tabs (2026-10-18): filled, it would take the store's
- * first collections from the tile's other collection fields.
+ * switch: filled, it would take the store's first collections from the tile's other collection fields.
+ * Its one user, ProductSection01's collection tabs (2026-10-18), went with that tile's split (2026-10-20):
+ * ProductTabs01's tabs are its content, filled on a drop.
  */
 const LIST_FIELD_TYPES = new Set(["shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list"]);
 /**
@@ -247,12 +248,6 @@ const MOST_LAYOUTS = 5;
 const CONTENT_FIELD_TYPES = new Set([
   "text", "textarea", "url", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
 ]);
-/**
- * The tiles left as they were: ProductSection01, to be split into three tiles (decided 2026-10-20, Head
- * of Engineering: "way complicated"), so its `layout` stays a plain choice with no designs, and its
- * numbers aren't moved under Advanced (rule 18).
- */
-const TILES_TO_BE_SPLIT = new Set(["ProductSection01"]);
 /** What a PM fine-tunes, under Advanced (rule 18, decided 2026-10-20): a number, a spacing box, a typography. */
 const FINE_TUNING_TYPES = new Set(["slider", "number", "spacing", "typography"]);
 /** A layout's own keys: its id, the words over its picture, the picture's address and what it sets. */
@@ -426,12 +421,12 @@ export function checkTileMeta(tile, meta) {
         }
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
         else problems.push(...labelProblems(`"${id}"`, field, section.label));
-        if (!TILES_TO_BE_SPLIT.has(tile)) problems.push(...alignmentProblems(`"${id}"`, field));
+        problems.push(...alignmentProblems(`"${id}"`, field));
         if (field.type === "alignment" && !("default" in field)) {
           const code = codeDefaults.get(field.prop);
           if (code && "value" in code) problems.push(`"${id}": an alignment names its default, the code's: "default": ${JSON.stringify(code.value)}`);
         }
-        if (FINE_TUNING_TYPES.has(field.type) && field.advanced !== true && !TILES_TO_BE_SPLIT.has(tile)) {
+        if (FINE_TUNING_TYPES.has(field.type) && field.advanced !== true) {
           problems.push(`"${id}": a ${field.type} is fine-tuning, behind "Show advanced": "advanced": true (rule 18: a PM sees the Layout, the content and a few switches first)`);
         }
         problems.push(...fieldBoundsProblems(`"${id}"`, field));
@@ -542,7 +537,6 @@ function layoutProblems(tile, meta, propTypes) {
   if (!field && layouts === undefined) return problems;
   if (!field) return [...problems, `"layouts": ${tile} has no "layout" field to pick them with (liveLayer, the first field of the first section's basic)`];
   if (field.field.type !== "layout") {
-    if (TILES_TO_BE_SPLIT.has(tile) && layouts === undefined) return problems;
     return [...problems, `"${field.id}": a tile's layout is a set of designs: type "layout", its designs in the record's "layouts" (rule 16), not ${field.field.type}`];
   }
   if (!Array.isArray(layouts)) return [...problems, `"layouts" is missing: ${tile}'s designs, [{ id, label, picture, values }] (rule 16)`];
@@ -616,7 +610,7 @@ function layoutProblems(tile, meta, propTypes) {
   return problems;
 }
 
-/** The same tile's next number, for a layout that becomes a tile of its own: ProductSection01 → ProductSection02. */
+/** The same tile's next number, for a layout that becomes a tile of its own: ProductCarousel01 → ProductCarousel02. */
 const nextTileName = (tile) => tile.replace(/(\d{2})$/, (number) => String(Number(number) + 1).padStart(2, "0"));
 
 /** Each field of a tile's record, by its prop: where it is (`liveLayer.<section>.<group>.<prop>`), its section and itself. */

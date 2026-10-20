@@ -70,13 +70,15 @@ export {
   type SignInDetails,
 } from "./PasswordSignIn01";
 export { default as PdpOverlayControls01, type PdpOverlayControls01Props } from "./PdpOverlayControls01";
+export { default as ProductCarousel01, type ProductCarousel01Props } from "./ProductCarousel01";
 export { default as ProductDescription01, type ProductDescription01Props } from "./ProductDescription01";
 export { default as ProductGrid01, type ProductGrid01Props } from "./ProductGrid01";
+export { default as ProductGridSection01, type ProductGridSection01Props } from "./ProductGridSection01";
 export { default as ProductMediaSlider01, type ProductMediaSlider01Props } from "./ProductMediaSlider01";
 export { default as ProductPageBottomBar01, type ProductPageBottomBar01Props } from "./ProductPageBottomBar01";
 export { default as ProductPhotoStrip01, type ProductPhotoStrip01Props } from "./ProductPhotoStrip01";
 export { default as ProductRecommendations01, type ProductRecommendations01Props } from "./ProductRecommendations01";
-export { default as ProductSection01, type ProductSection01Props } from "./ProductSection01";
+export { default as ProductTabs01, type ProductTabs01Props } from "./ProductTabs01";
 export { default as ProductTitle01, type ProductTitle01Props } from "./ProductTitle01";
 export { default as RecentlyViewed01, type RecentlyViewed01Props } from "./RecentlyViewed01";
 export { default as RepeatOrders01, type RepeatOrders01Props } from "./RepeatOrders01";

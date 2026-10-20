@@ -55,7 +55,7 @@ describe("showWhen", () => {
   });
 
   test("a number out of the field's range", () => {
-    assertRefused(problemsAfter("ProductSection01", (_, field) => (field("gap").showWhen = { productCount: 20 })), /"productCount" can't be 20 \(it takes a number, 2–12\)/);
+    assertRefused(problemsAfter("ProductCarousel01", (_, field) => (field("gap").showWhen = { productCount: 20 })), /"productCount" can't be 20 \(it takes a number, 2–12\)/);
   });
 
   test("filled on a field that isn't words, a link or a list", () => {
@@ -103,7 +103,7 @@ describe("showWhen", () => {
 
   test("a field behind one that hides, without that one's conditions", () => {
     assertRefused(
-      problemsAfter("ProductSection01", (_, field) => {
+      problemsAfter("ProductCarousel01", (_, field) => {
         field("showTitle").default = true;
         field("titleOnPill").default = false;
         field("titleOnPill").showWhen = { showTitle: true };
@@ -150,18 +150,18 @@ describe("a list's columns", () => {
 describe("Common Buttons", () => {
   test("a field they fill never hides", () => {
     assertRefused(
-      problemsAfter("ProductSection01", (_, field) => (field("cartIcon").showWhen = { showViewAll: true })),
+      problemsAfter("ProductCarousel01", (_, field) => (field("cartIcon").showWhen = { showViewAll: true })),
       /Common Buttons fill "cartIcon" \(useCommonButtons\(\)\.productCards\), which the panel can't see per tile, so it never hides/,
     );
   });
 
   test("…nor through its section's showWhen", () => {
-    assertRefused(problemsAfter("ProductSection01", (_, __, section) => (section("quickAdd").showWhen = { showViewAll: true })), /Common Buttons fill "addToCartLabel" .*\(its section's/);
+    assertRefused(problemsAfter("ProductCarousel01", (_, __, section) => (section("quickAdd").showWhen = { showViewAll: true })), /Common Buttons fill "addToCartLabel" .*\(its section's/);
   });
 
   test("a field they fill decides nothing", () => {
     assertRefused(
-      problemsAfter("ProductSection01", (_, field) => {
+      problemsAfter("ProductCarousel01", (_, field) => {
         field("showQuickAdd").default = false;
         field("quickAddColor").showWhen = { showQuickAdd: true };
       }),
@@ -173,7 +173,7 @@ describe("Common Buttons", () => {
     const { bundles, propsByTile, problems } = readCommonButtons();
     assert.deepEqual(problems, []);
     assert.deepEqual([...bundles.get("buyAgainCards")], ["imageAspectRatio", "imageFit"]);
-    assert.ok(propsByTile.get("ProductSection01").has("showQuickAdd"), "ProductSection01's wiring takes productCards");
+    for (const tile of ["ProductCarousel01", "ProductGridSection01", "ProductTabs01"]) assert.ok(propsByTile.get(tile).has("showQuickAdd"), `${tile}'s wiring takes productCards`);
     assert.ok(propsByTile.get("StoreHeader01").has("cartIcon"), "the screens pass storeHeader to StoreHeader01");
     assert.ok(propsByTile.get("StoreHeader01").has("wishlistIcon"), "storeHeader carries the Favorites button's icon");
     assert.ok(propsByTile.get("SettingsHeader01").has("favoritesIcon"), "settingsHeader carries the Favorites button's icon");
@@ -225,8 +225,7 @@ describe("the Layout (rule 16)", () => {
     assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].fixture = "grid")), /"fixture" isn't part of a layout/);
   });
 
-  test("a tile whose layout stays a plain choice: ProductSection01, to be split", () => {
-    assert.deepEqual(problemsAfter("ProductSection01", () => undefined), []);
+  test("a layout that is a plain choice", () => {
     assertRefused(problemsAfter("VideoGrid01", (meta, field) => {
       delete meta.layouts;
       field("layout").type = "enum";
@@ -327,9 +326,6 @@ describe("an alignment: left, center or right, as the dashboard's alignment icon
     assertRefused(problemsAfter("VideoGrid01", (_, field) => delete field("titleAlign").default), /an alignment names its default, the code's: "default": "left"/);
   });
 
-  test("ProductSection01, to be split, keeps its plain choice", () => {
-    assert.deepEqual(problemsAfter("ProductSection01", () => undefined), []);
-  });
 
   test("a side choice is a radio with its words, never an alignment", () => {
     assertRefused(
@@ -366,7 +362,6 @@ test("a number, a spacing box and a typography are Advanced (rule 18)", () => {
   for (const prop of ["gap", "spacing", "captionTypography"]) {
     assertRefused(problemsAfter("VideoGrid01", (_, field) => delete field(prop).advanced), /is fine-tuning, behind "Show advanced": "advanced": true/);
   }
-  assert.deepEqual(problemsAfter("ProductSection01", (_, field) => delete field("gap").advanced), [], "ProductSection01 is left as it was until it is split");
 });
 
 test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {

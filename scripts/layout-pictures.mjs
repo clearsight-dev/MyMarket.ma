@@ -56,10 +56,15 @@ const PICTURES = {
   LiveNowCard01: { fixture: "banner" },
   LiveSalesRail01: { fixture: "liveAndReplays" },
   MenuAccordion01: { fixture: "cards", byLayout: { linksOutlined: "linksOutlined", linksFilled: "linksFilled" }, withProps: { accordionStartsOpen: true } },
+  // The product sections: Add to Cart on (the app's Allow Quick Add), so each design's button shows; four
+  // products in the grids, so a grid fits the square.
+  ProductCarousel01: { fixture: "cards", byLayout: { overPicture: "overPicture" }, withProps: { showQuickAdd: true } },
   ProductDescription01: { fixture: "paragraphsAndBullets" },
+  ProductGridSection01: { fixture: "grid", byLayout: { list: "list" }, withProps: { showQuickAdd: true, productCount: 4 } },
   ProductPageBottomBar01: { fixture: "buy", byLayout: { twoButtons: "twoButtonsSomeInCart" } },
   SuggestionPills01: { fixture: "byCategory", byLayout: { blockRow: "trendingBlockInRow", blockColumns: "trendingBlockInColumns" } },
   VideoBanner01: { fixture: "banner", byLayout: { pictureBeside: "pictureBeside", captionBox: "captionBox", headingAbove: "headingAbove" }, callbacks: ["onPress"] },
+  ProductTabs01: { fixture: "row", withProps: { showQuickAdd: true, showFavorites: true, showSaleBadge: true, productCount: 4 } },
   VideoGrid01: { fixture: "row" },
 };
 /** The tiles drawn with the test store's collection photos (a banner's, a menu's); the others take its product photos. */
