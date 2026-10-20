@@ -47,6 +47,7 @@ const PICTURES = {
   AccountProfile01: { fixture: "cardSignedOut" },
   BannerCarousel01: { fixture: "wordsOver", byLayout: { peekingCards: "peekingCards", twoSideBySide: "twoSideBySide" } },
   BlogSection01: { fixture: "default", byLayout: { listWordsOverPhoto: "listWordsOverPhoto" } },
+  CollectionGroups01: { fixture: "twoGroups" },
   CollectionsGrid01: { fixture: "bento" },
   IconList01: { fixture: "promisePills", byLayout: { roundedCards: "roundedCards" } },
   ImageBanner01: { fixture: "wordsBelow" },
@@ -62,7 +63,7 @@ const PICTURES = {
   VideoGrid01: { fixture: "row" },
 };
 /** The tiles drawn with the test store's collection photos (a banner's, a menu's); the others take its product photos. */
-const COLLECTION_PHOTO_TILES = ["AccountProfile01", "BannerCarousel01", "BlogSection01", "CollectionsGrid01", "ImageBanner01", "ImageBanner02", "MenuAccordion01", "VideoBanner01", "VideoGrid01"];
+const COLLECTION_PHOTO_TILES = ["AccountProfile01", "BannerCarousel01", "BlogSection01", "CollectionGroups01", "CollectionsGrid01", "ImageBanner01", "ImageBanner02", "MenuAccordion01", "VideoBanner01", "VideoGrid01"];
 /** Real photos from the test store, as the Store's pictures use: the fixtures point at made-up addresses, which draw nothing. */
 const SHOP = "https://cdn.shopify.com/s/files/1/0689/7818/0411";
 const COLLECTION_PHOTOS = [

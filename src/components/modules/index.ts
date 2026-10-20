@@ -15,6 +15,7 @@ export { default as CartSummaryBar01, type CartSummaryBar01Props } from "./CartS
 export { default as CheckoutWebView01, type CheckoutWebView01Props } from "./CheckoutWebView01";
 export { default as ClipReel01, type ClipReel01Props, type ClipReelItem } from "./ClipReel01";
 export { default as ClipsRail01, type ClipsRail01Props, type ClipsRailItem, type ClipsRailProduct } from "./ClipsRail01";
+export { default as CollectionGroups01, type CollectionGroups01Props } from "./CollectionGroups01";
 export { default as CollectionHeader01, type CollectionHeader01Props } from "./CollectionHeader01";
 export { default as CollectionLink01, type CollectionLink01Props } from "./CollectionLink01";
 export { default as CollectionsCarousel01, type CollectionsCarousel01Props } from "./CollectionsCarousel01";

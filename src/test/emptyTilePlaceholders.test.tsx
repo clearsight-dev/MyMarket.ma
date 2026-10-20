@@ -42,6 +42,7 @@ describe("EmptyTilePlaceholder", () => {
 /** Each tile that draws the placeholder: its props with nothing to show, and a fixture with something. */
 const TILES: [tile: string, empty: Record<string, unknown>, filled: string][] = [
   ["CollectionsGrid01", { title: "SHOP ALL:", items: [] }, "shopAll"],
+  ["CollectionGroups01", { firstGroupName: "Women" }, "twoGroups"],
   ["CollectionsCarousel01", { title: "Shop by Collections", items: [] }, "byCollections"],
   ["SuggestionPills01", { title: "Shop by category", items: [] }, "byCategory"],
   ["BannerCarousel01", { slides: [] }, "wordsOver"],
@@ -58,7 +59,7 @@ const TILES: [tile: string, empty: Record<string, unknown>, filled: string][] = 
   ["CollectionLink01", { title: "New Arrivals" }, "newArrivals"],
 ];
 
-const TILES_THAT_HIDE = new Set(["CollectionsGrid01", "SuggestionPills01", "BannerCarousel01", "VideoGrid01", "ImageBanner01", "ImageBanner02", "VideoBanner01", "ProductRecommendations01", "BlogSection01", "TextBlock01"]);
+const TILES_THAT_HIDE = new Set(["CollectionsGrid01", "CollectionGroups01", "SuggestionPills01", "BannerCarousel01", "VideoGrid01", "ImageBanner01", "ImageBanner02", "VideoBanner01", "ProductRecommendations01", "BlogSection01", "TextBlock01"]);
 
 describe.each(TILES)("%s with nothing to show", (tile, empty, filled) => {
   const Tile = (require(`../components/modules/${tile}`) as { default: ComponentType<Record<string, unknown>> }).default;

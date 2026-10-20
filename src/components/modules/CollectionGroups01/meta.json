@@ -1,0 +1,273 @@
+{
+  "name": "CollectionGroups01",
+  "description": "Groups of collections behind a row of tabs, each card a photo beside the collection's name, two to a line or one.",
+  "categories": [
+    "collections"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "layouts": [
+    {
+      "id": "twoColumns",
+      "label": "Two Columns",
+      "picture": "",
+      "values": {
+        "photoWidth": 56,
+        "cardRadius": 4,
+        "gap": 12,
+        "nameTypography": {}
+      }
+    },
+    {
+      "id": "oneColumn",
+      "label": "One Column",
+      "picture": "",
+      "values": {
+        "photoWidth": 72,
+        "cardRadius": 4,
+        "gap": 10,
+        "nameTypography": {
+          "fontSize": 16
+        }
+      }
+    }
+  ],
+  "liveLayer": {
+    "section": {
+      "label": "Groups",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "twoColumns"
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Section",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    "firstGroup": {
+      "label": "First Group",
+      "basic": [
+        {
+          "prop": "firstGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 1.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "firstGroupCollections",
+          "label": "Collections",
+          "type": "shopifyCollectionList",
+          "max": 12,
+          "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo."
+        }
+      ]
+    },
+    "secondGroup": {
+      "label": "Second Group",
+      "showWhen": {
+        "firstGroupCollections": {
+          "filled": true
+        }
+      },
+      "basic": [
+        {
+          "prop": "secondGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 2.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "secondGroupCollections",
+          "label": "Collections",
+          "type": "shopifyCollectionList",
+          "max": 12,
+          "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
+          "fillOnDrop": false
+        }
+      ]
+    },
+    "thirdGroup": {
+      "label": "Third Group",
+      "showWhen": {
+        "firstGroupCollections": {
+          "filled": true
+        },
+        "secondGroupCollections": {
+          "filled": true
+        }
+      },
+      "basic": [
+        {
+          "prop": "thirdGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 3.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "thirdGroupCollections",
+          "label": "Collections",
+          "type": "shopifyCollectionList",
+          "max": 12,
+          "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
+          "fillOnDrop": false
+        }
+      ]
+    },
+    "fourthGroup": {
+      "label": "Fourth Group",
+      "showWhen": {
+        "firstGroupCollections": {
+          "filled": true
+        },
+        "secondGroupCollections": {
+          "filled": true
+        },
+        "thirdGroupCollections": {
+          "filled": true
+        }
+      },
+      "basic": [
+        {
+          "prop": "fourthGroupName",
+          "label": "Name",
+          "help": "The tab's words. Empty: Group 4.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "fourthGroupCollections",
+          "label": "Collections",
+          "type": "shopifyCollectionList",
+          "max": 12,
+          "help": "Up to 12. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
+          "fillOnDrop": false
+        }
+      ]
+    },
+    "tabs": {
+      "label": "Tabs",
+      "showWhen": {
+        "firstGroupCollections": {
+          "filled": true
+        },
+        "secondGroupCollections": {
+          "filled": true
+        }
+      },
+      "style": [
+        {
+          "prop": "selectedTabColor",
+          "label": "Open Tab Color",
+          "help": "The open group's tab.",
+          "type": "color"
+        },
+        {
+          "prop": "selectedTabTextColor",
+          "label": "Open Tab Text",
+          "help": "The open group's tab's words.",
+          "type": "color"
+        },
+        {
+          "prop": "tabColor",
+          "label": "Tab Color",
+          "help": "The other tabs.",
+          "type": "color"
+        },
+        {
+          "prop": "tabTextColor",
+          "label": "Tab Text Color",
+          "help": "The other tabs' words.",
+          "type": "color"
+        },
+        {
+          "prop": "tabTypography",
+          "label": "Tab Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "tabCornerRadius",
+          "label": "Tab Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "The tab row's corners. 0–24",
+          "advanced": true
+        }
+      ]
+    },
+    "cards": {
+      "label": "Cards",
+      "style": [
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Outline Color",
+          "type": "color"
+        },
+        {
+          "prop": "nameColor",
+          "label": "Name Color",
+          "type": "color"
+        },
+        {
+          "prop": "nameTypography",
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "photoWidth",
+          "label": "Photo Width",
+          "type": "slider",
+          "min": 40,
+          "max": 120,
+          "help": "The square photo at the card's left. 40–120",
+          "advanced": true
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "Between the cards. 4–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}
