@@ -46315,7 +46315,7 @@
       },
       {
         "id": "live.tile23.termsCloseLabel",
-        "label": "Rules' Backdrop",
+        "label": "Rules' Close Button",
         "type": "text",
         "maxLength": 40,
         "advanced": true

@@ -311,7 +311,7 @@
         },
         {
           "prop": "termsCloseLabel",
-          "label": "Rules' Backdrop",
+          "label": "Rules' Close Button",
           "type": "text",
           "maxLength": 40,
           "advanced": true

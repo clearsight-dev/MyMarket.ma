@@ -75,6 +75,8 @@ interface BidSheetsProps {
 const SHEET_CLOSE_WAIT_MS = 500;
 /** Long sheets stop short of the status bar. */
 const TERMS_MAX_HEIGHT = "82%";
+/** Around the rules' ✕, 32 wide: 44 to a finger, as the poll and giveaway sheets' close. */
+const CLOSE_REACH = 6;
 
 /**
  * What a shopper typed, as money: digits and one decimal point with at most two places. Anything
@@ -126,14 +128,12 @@ function EmptyVariantStep({ visible, onClose }: { visible: boolean; onClose: () 
 
 /**
  * A sheet's frame: the dimmed backdrop beside the panel (never around it), and the panel. A tap on the
- * backdrop closes the sheet. To a screen reader it is no button where the sheet has one that closes it
- * (✕, Skip, Continue watching), its one way out (docs/ARCHITECTURE.md §6.2 rule 9); the rules have no
- * such button, so their backdrop keeps a name (`backdropLabel`): the way to close them without agreeing.
+ * backdrop closes the sheet, but it is no button to a screen reader: each sheet has its own button that
+ * closes it (✕, Skip, Continue watching), its one way out (docs/ARCHITECTURE.md §6.2 rule 9).
  */
 function SheetFrame({
   visible,
   reduceMotion,
-  backdropLabel,
   onClose,
   onDismiss,
   avoidKeyboard,
@@ -142,8 +142,6 @@ function SheetFrame({
 }: {
   visible: boolean;
   reduceMotion: boolean;
-  /** Only for a sheet with no button that closes it: the backdrop is then a button by this name. */
-  backdropLabel?: string;
   onClose: () => void;
   onDismiss?: () => void;
   avoidKeyboard?: boolean;
@@ -155,10 +153,8 @@ function SheetFrame({
     <View style={styles.root}>
       <Pressable
         testID="bid-sheet-backdrop"
-        accessible={!!backdropLabel}
-        importantForAccessibility={backdropLabel ? "auto" : "no"}
-        accessibilityRole={backdropLabel ? "button" : undefined}
-        accessibilityLabel={backdropLabel}
+        accessible={false}
+        importantForAccessibility="no"
         onPress={onClose}
         style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
       />
@@ -395,8 +391,11 @@ function CustomBidSheet({
 
 /**
  * The bidding rules (AuctionTermsSheet01), once per phone before the first bid: the title
- * in the store's colour, the rules scrolling under it, "Agree and Continue" pinned below. The backdrop
- * closes it without agreeing: agreeing is something the shopper does, never a dismissal read as one.
+ * in the store's colour with a ✕ beside it, the rules scrolling under it, "Agree and Continue" pinned
+ * below. The ✕ and the backdrop close it without agreeing: agreeing is something the shopper does, never
+ * a dismissal read as one. The ✕ is the poll and giveaway sheets' (decided 2026-10-20, Head of
+ * Engineering): until then the backdrop was the only way out, which VoiceOver skips, so on an iPhone a
+ * screen reader could only agree.
  */
 function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onCloseStep }: BidSheetsProps & { visible: boolean }) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -407,13 +406,23 @@ function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onClose
     <SheetFrame
       visible={visible}
       reduceMotion={reduceMotion}
-      backdropLabel={words.termsCloseLabel}
       onClose={onCloseStep}
       panelStyle={[styles.sheet, { paddingBottom: insets.bottom + 16, maxHeight: TERMS_MAX_HEIGHT }]}
     >
-      <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.centred, { color: look.button }, text("heading", { size: 19, weight: "700" })]}>
-        {words.termsTitle}
-      </Text>
+      <View style={styles.termsTitleRow}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.centred, { color: look.button }, text("heading", { size: 19, weight: "700" })]}>
+          {words.termsTitle}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={words.termsCloseLabel}
+          hitSlop={CLOSE_REACH}
+          onPress={onCloseStep}
+          style={({ pressed }) => [styles.termsClose, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+        >
+          <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+        </Pressable>
+      </View>
       <ScrollView style={styles.termsBody} contentContainerStyle={styles.termsBodyContent} showsVerticalScrollIndicator={false}>
         {paragraphs.map((paragraph, index) => (
           <Text key={index} allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 16, lineHeight: 23 })]}>
@@ -601,6 +610,9 @@ const styles = StyleSheet.create({
   pick: { borderWidth: 1, borderRadius: 9999, paddingHorizontal: 16, paddingVertical: 8, alignItems: "center", justifyContent: "center" },
   bidButton: { marginTop: 18, height: 46, borderRadius: 9999, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   verdict: { marginTop: 6, textAlign: "center" },
+  // The rules' title stays centred, clear of the ✕ at the right of its row (the poll and giveaway sheets' close).
+  termsTitleRow: { minHeight: 32, paddingHorizontal: 40, alignItems: "center", justifyContent: "center" },
+  termsClose: { position: "absolute", right: 0, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   termsBody: { flexGrow: 0, flexShrink: 1, marginTop: 16 },
   termsBodyContent: { gap: 14, paddingBottom: 4 },
   wideButton: { marginTop: 20, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 9999, alignSelf: "stretch" },

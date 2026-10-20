@@ -108,7 +108,7 @@ export interface LiveBidBar01Props {
   slideAccessibilityLabel?: TText;
   /** For screen readers: the sheets' close buttons. */
   closeLabel?: TText;
-  /** For screen readers: the terms' backdrop, which closes them without agreeing. */
+  /** For screen readers: the rules' ✕, which closes them without agreeing. */
   termsCloseLabel?: TText;
   /** The highest bid before the first, the slide's own amount: off says `yetToBidLabel` instead. */
   showStartingBidFirst?: TBoolean;

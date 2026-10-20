@@ -81,6 +81,7 @@ export const fixtures = {
     customAccessibilityLabel: "Offer more than {amount}",
     slideAccessibilityLabel: "Slide to offer {amount}",
     infoAccessibilityLabel: "Top bid {amount}, {timeLeft} to go",
+    termsCloseLabel: "Not now",
   },
   // Every word field cleared: each falls back to its default.
   wordsCleared: {
@@ -106,6 +107,7 @@ export const fixtures = {
     customAccessibilityLabel: "",
     slideAccessibilityLabel: "",
     closeLabel: "",
+    termsCloseLabel: "",
   },
   restyled: {
     highestBid: 45,
