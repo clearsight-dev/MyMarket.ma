@@ -18,8 +18,11 @@ function variant(size: string, available: boolean): ProductVariant {
   };
 }
 
-/** The lot under the hammer: a tote in two sizes, the large one sold out. */
-export const lotWithSizes: Product = {
+/**
+ * The lot under the hammer: a tote in two sizes, the large one sold out, with no star rating (`rating`,
+ * sdk-shopify 0.20.0, typed so the fixture builds on an sdk-shopify without it too).
+ */
+export const lotWithSizes: Product & { rating: null } = {
   id: "gid://shopify/Product/8059452752187",
   handle: "leather-tote",
   title: "Leather Tote",
@@ -41,6 +44,7 @@ export const lotWithSizes: Product = {
   hasVideo: false,
   media: [],
   metafields: {},
+  rating: null,
   updatedAt: "2026-10-01T00:00:00Z",
   createdAt: "2026-09-01T00:00:00Z",
 };

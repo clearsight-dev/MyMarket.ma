@@ -4,8 +4,11 @@ import type { ProductRecommendations01Props } from "./index";
 
 const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
 
-/** A product as the store sends it; only what a card reads has a value. */
-function product(id: number, title: string, overrides: Partial<Product> = {}): Product {
+/**
+ * A product as the store sends it; only what a card reads has a value. It has no star rating: `rating`
+ * (sdk-shopify 0.20.0) is null, typed so the fixture builds on an sdk-shopify without it too.
+ */
+function product(id: number, title: string, overrides: Partial<Product> = {}): Product & { rating: null } {
   return {
     id: `gid://shopify/Product/${id}`,
     handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -31,6 +34,7 @@ function product(id: number, title: string, overrides: Partial<Product> = {}): P
     updatedAt: "2026-10-01T00:00:00Z",
     createdAt: "2026-09-01T00:00:00Z",
     ...overrides,
+    rating: null,
   };
 }
 
