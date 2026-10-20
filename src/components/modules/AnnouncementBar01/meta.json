@@ -57,17 +57,16 @@
         {
           "prop": "textAlign",
           "label": "Text Align",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "center",
-              "label": "Center"
+              "value": "left"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "center"
         }
       ],
       "style": [

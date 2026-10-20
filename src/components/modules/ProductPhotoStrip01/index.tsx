@@ -224,7 +224,7 @@ export default function ProductPhotoStrip01({
   loadingLabel = DEFAULTS.loadingLabel,
   imageAspectRatio,
   cardWidth,
-  align,
+  align = "left",
   cardRadius,
   imageBackgroundColor,
   spacing,

@@ -303,17 +303,16 @@
         {
           "prop": "dotsAlign",
           "label": "Dots Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "left"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "center"
             }
           ],
+          "default": "center",
           "showWhen": {
             "showDots": true
           }
@@ -368,17 +367,16 @@
         {
           "prop": "wordsAlign",
           "label": "Words Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "center"
         }
       ],
       "style": [

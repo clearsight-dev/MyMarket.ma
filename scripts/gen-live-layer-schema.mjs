@@ -25,14 +25,14 @@
  * placements went unlisted with nothing failing).
  *
  * Rules: every field is read by the app and bounded — text has maxLength, numbers are sliders with
- * min/max, choices are radios (up to 5) or enums, the Layout its designs. The tile clamps the same bounds, so a bad publish
+ * min/max, choices are radios (up to 5) or enums, left/center/right an alignment, the Layout its designs. The tile clamps the same bounds, so a bad publish
  * still can't break it.
  */
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { ROOT, parse, tilePlacements, walk } from "./lib/ast.mjs";
-import { effectiveShowWhen, fieldBoundsProblems, labelProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
+import { alignmentProblems, effectiveShowWhen, fieldBoundsProblems, labelProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
 
 const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
 const slider = (prop, label, min, max, extra = {}) =>
@@ -638,7 +638,7 @@ function valuesScreensSet() {
 // ─── Guards: a placement or app field that can't be built fails the build ───────────────────────────
 // Each tile's own fields (a real prop, bounded) are checked with its record, by check:tiles.
 const problems = [];
-for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field), ...labelProblems(field.id, field, group.label));
+for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field), ...labelProblems(field.id, field, group.label), ...alignmentProblems(field.id, field));
 const screenValues = valuesScreensSet();
 for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
   if (!TILE_SECTIONS[tile]) {

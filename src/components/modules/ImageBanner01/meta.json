@@ -298,17 +298,16 @@
           "prop": "picturePosition",
           "label": "Picture Side",
           "help": "Words beside.",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "right",
-              "label": "Right"
+              "value": "right"
             }
           ],
+          "default": "left",
           "showWhen": {
             "layout": "wordsBeside"
           }
@@ -513,15 +512,13 @@
         {
           "prop": "wordsAlign",
           "label": "Words Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
           ]
         }

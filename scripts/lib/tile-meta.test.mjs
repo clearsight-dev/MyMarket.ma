@@ -293,6 +293,31 @@ describe("a choice: buttons for up to 5, a dropdown for more", () => {
   });
 });
 
+describe("an alignment: left, center or right, as the dashboard's alignment icons", () => {
+  test("a plain choice of left and center is an alignment", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => {
+        field("titleAlign").type = "radio";
+        field("titleAlign").options = [{ value: "left", label: "Left" }, { value: "center", label: "Centre" }];
+      }),
+      /a choice of left, center is an alignment: "type": "alignment"/,
+    );
+  });
+
+  test("its options: some of left, center, right, in that order, each once", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").options = [{ value: "center" }, { value: "left" }])), /an alignment's options are 2 or 3 of/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").options = [{ value: "left" }, { value: "centre" }])), /an alignment's options are 2 or 3 of/);
+  });
+
+  test("it names its default when the code has one", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => delete field("titleAlign").default), /an alignment names its default, the code's: "default": "left"/);
+  });
+
+  test("ProductSection01, to be split, keeps its plain choice", () => {
+    assert.deepEqual(problemsAfter("ProductSection01", () => undefined), []);
+  });
+});
+
 describe("labels fit the panel: at most 36 characters as it shows them", () => {
   test("a label too long, its group's name trimmed off first", () => {
     assertRefused(

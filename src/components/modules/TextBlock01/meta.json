@@ -49,17 +49,16 @@
         {
           "prop": "textAlign",
           "label": "Text Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Center"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         },
         {
           "prop": "logoLabel",

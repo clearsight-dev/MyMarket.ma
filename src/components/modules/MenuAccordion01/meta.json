@@ -256,17 +256,16 @@
         {
           "prop": "wordsAlign",
           "label": "Heading Place",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Lower left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Middle"
+              "value": "center"
             }
           ],
+          "default": "left",
           "showWhen": {
             "imageUrl": {
               "filled": true

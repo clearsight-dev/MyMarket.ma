@@ -25,17 +25,16 @@
         {
           "prop": "titleAlign",
           "label": "Title Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "left"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "center"
         },
         {
           "prop": "backIcon",

@@ -36,17 +36,16 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
           ],
+          "default": "left",
           "showWhen": {
             "showTitle": true
           }
@@ -226,17 +225,16 @@
         {
           "prop": "textAlign",
           "label": "Text Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         }
       ],
       "style": [

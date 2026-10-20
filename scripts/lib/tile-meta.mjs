@@ -150,10 +150,12 @@ export const INTEGRATION_CODES = new Set([
  * Layout, a radio group of picture cards (decided 2026-10-20, Head of Engineering): each option one of the
  * designs in the record's `layouts`, which the generator writes into the field (rule 16, `layoutProblems`).
  * `radio` is a choice of up to 5 drawn as a row of buttons, `enum` a longer one in a dropdown (decided
- * 2026-10-20, Head of Engineering: "drop-down UI is not the best one"; same `options`).
+ * 2026-10-20, Head of Engineering: "drop-down UI is not the best one"; same `options`). `alignment` is a
+ * choice of left, center and right, drawn as the alignment icons (decided the same day: "use alignment
+ * control in dashboard"): its `options` are `{ value }` alone, some of "left", "center", "right" in that order.
  */
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "icon", "url", "layout",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "layout",
   "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
@@ -187,6 +189,8 @@ const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList
 const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle"]);
 /** The most choices a `radio` takes, and the fewest an `enum` (a dropdown) may: more buttons than fit a row are a dropdown's. */
 const MOST_RADIO_OPTIONS = 5;
+/** What an alignment chooses from, in its order. */
+const ALIGNMENTS = ["left", "center", "right"];
 /** The most rows a list field may declare: lists are drawn without recycling, so 15 by §6.4's list rule. */
 const LIST_MAX_ITEMS = 15;
 const FIELD_GROUPS = ["basic", "settings", "style"];
@@ -262,7 +266,7 @@ const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transp
  * meaning (tile-web-v2-shopify `component-schemas/shared/types.ts`). A value or a list names a choice,
  * an on/off or a number; `filled` names words, a link or a list.
  */
-const VALUE_FIELD_TYPES = new Set(["enum", "radio", "layout", "boolean", "slider", "number"]);
+const VALUE_FIELD_TYPES = new Set(["enum", "radio", "alignment", "layout", "boolean", "slider", "number"]);
 const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
@@ -303,6 +307,13 @@ export function fieldBoundsProblems(id, field) {
   if (field.type === "radio" && field.options?.length > MOST_RADIO_OPTIONS) {
     problems.push(`${id}: ${field.options.length} choices are a dropdown's: "enum" (a radio has at most ${MOST_RADIO_OPTIONS})`);
   }
+  if (field.type === "alignment") {
+    const values = (field.options ?? []).map((option) => option?.value);
+    const inOrder = ALIGNMENTS.filter((value) => values.includes(value));
+    if (values.length < 2 || values.some((value) => !ALIGNMENTS.includes(value)) || values.join() !== inOrder.join()) {
+      problems.push(`${id}: an alignment's options are 2 or 3 of ${ALIGNMENTS.map((value) => `{ "value": "${value}" }`).join(", ")}, in that order, each once`);
+    }
+  }
   if (field.type === "enum" && field.options?.length && field.options.length <= MOST_RADIO_OPTIONS) {
     problems.push(`${id}: ${field.options.length} choices are buttons: "radio", not a dropdown (decided 2026-10-20, Head of Engineering: "drop-down UI is not the best one")`);
   }
@@ -325,6 +336,13 @@ export function fieldBoundsProblems(id, field) {
     if (!Array.isArray(field.itemFields) || field.itemFields.length === 0) problems.push(`${id}: list needs itemFields, a column each`);
   }
   return problems;
+}
+
+/** A choice of left, center or right written as a plain choice: it is an alignment (decided 2026-10-20). */
+export function alignmentProblems(id, field) {
+  if (field.type !== "enum" && field.type !== "radio") return [];
+  if (!field.options?.length || !field.options.every((option) => ALIGNMENTS.includes(option?.value))) return [];
+  return [`${id}: a choice of ${field.options.map((option) => option.value).join(", ")} is an alignment: "type": "alignment" (decided 2026-10-20, Head of Engineering: "use alignment control in dashboard")`];
 }
 
 /** Everything wrong with a tile's record, as messages (empty when it's right). */
@@ -359,6 +377,7 @@ export function checkTileMeta(tile, meta) {
   }
   const props = propsOf(tile);
   const propTypes = propTypesOf(tile);
+  const codeDefaults = codeDefaultsOf(tile);
   problems.push(...layoutProblems(tile, meta, propTypes));
   for (const [key, section] of Object.entries(sections)) {
     if (typeof section?.label !== "string" || !section.label) problems.push(`"liveLayer.${key}" needs a "label"`);
@@ -381,6 +400,11 @@ export function checkTileMeta(tile, meta) {
         }
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
         else problems.push(...labelProblems(`"${id}"`, field, section.label));
+        if (!TILES_TO_BE_SPLIT.has(tile)) problems.push(...alignmentProblems(`"${id}"`, field));
+        if (field.type === "alignment" && !("default" in field)) {
+          const code = codeDefaults.get(field.prop);
+          if (code && "value" in code) problems.push(`"${id}": an alignment names its default, the code's: "default": ${JSON.stringify(code.value)}`);
+        }
         if (FINE_TUNING_TYPES.has(field.type) && field.advanced !== true && !TILES_TO_BE_SPLIT.has(tile)) {
           problems.push(`"${id}": a ${field.type} is fine-tuning, behind "Show advanced": "advanced": true (rule 18: a PM sees the Layout, the content and a few switches first)`);
         }
@@ -434,6 +458,7 @@ function layoutCanSet(field, value) {
   switch (field.type) {
     case "enum":
     case "radio":
+    case "alignment":
     case "boolean":
     case "slider":
     case "number":
@@ -600,6 +625,7 @@ function canTake(field, value) {
   switch (field.type) {
     case "enum":
     case "radio":
+    case "alignment":
     case "layout":
       return (field.options ?? []).some((option) => option.value === value);
     case "boolean":
@@ -733,7 +759,7 @@ function showWhenProblems(tile, sections) {
       }
       for (const value of values) {
         if (!canTake(named, value)) {
-          const takes = ["enum", "radio", "layout"].includes(named.type) ? `one of ${(named.options ?? []).map((option) => JSON.stringify(option.value)).join(", ")}` : named.type === "boolean" ? "true or false" : `a number, ${named.min}–${named.max}`;
+          const takes = ["enum", "radio", "alignment", "layout"].includes(named.type) ? `one of ${(named.options ?? []).map((option) => JSON.stringify(option.value)).join(", ")}` : named.type === "boolean" ? "true or false" : `a number, ${named.min}–${named.max}`;
           problems.push(`"${where}.${key}": "${key}" can't be ${JSON.stringify(value)} (it takes ${takes})`);
         }
       }

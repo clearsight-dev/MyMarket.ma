@@ -1344,17 +1344,16 @@
       {
         "id": "homeLayout.tile2.textAlign",
         "label": "Text Align",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Center"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       }
     ]
@@ -1491,15 +1490,13 @@
       {
         "id": "homeLayout.tile3.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
         "advanced": false
@@ -2431,17 +2428,16 @@
       {
         "id": "home.tile2.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -3889,17 +3885,16 @@
       {
         "id": "mostPopular.tile1.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -5347,17 +5342,16 @@
       {
         "id": "sale.tile1.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -6805,17 +6799,16 @@
       {
         "id": "activewear.tile1.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -8263,17 +8256,16 @@
       {
         "id": "tops.tile1.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -9721,17 +9713,16 @@
       {
         "id": "shoesAndMore.tile1.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -13381,17 +13372,16 @@
       {
         "id": "product.tile9.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       },
       {
@@ -15496,17 +15486,16 @@
       {
         "id": "search.tile3.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -17470,17 +17459,16 @@
       {
         "id": "search.tile8.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       },
       {
@@ -18002,17 +17990,16 @@
       {
         "id": "account.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -18791,17 +18778,16 @@
       {
         "id": "account.tile7.align",
         "label": "Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -19087,17 +19073,16 @@
       {
         "id": "account.tile9.align",
         "label": "Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -19450,17 +19435,16 @@
       {
         "id": "account.tile11.align",
         "label": "Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -20215,17 +20199,16 @@
       {
         "id": "account.tile17.align",
         "label": "Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -20506,17 +20489,16 @@
       {
         "id": "notifications.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -20778,17 +20760,16 @@
       {
         "id": "notifications.tile2.align",
         "label": "Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -21205,17 +21186,16 @@
       {
         "id": "accessibility.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -21477,17 +21457,16 @@
       {
         "id": "accessibility.tile2.align",
         "label": "Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -24628,17 +24607,16 @@
       {
         "id": "checkout.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -25273,17 +25251,16 @@
       {
         "id": "orderHistory.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -26389,17 +26366,16 @@
       {
         "id": "order.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -26675,21 +26651,19 @@
         "id": "order.tile2.align",
         "label": "Alignment",
         "help": "When not full width.",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "right",
-            "label": "Right"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "right"
           }
         ],
+        "default": "right",
         "advanced": false
       }
     ]
@@ -27581,17 +27555,16 @@
       {
         "id": "storeCredit.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -28660,17 +28633,16 @@
       {
         "id": "notificationHistory.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -30053,17 +30025,16 @@
       {
         "id": "favorites.tile2.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -33575,17 +33546,16 @@
       {
         "id": "collection.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -34018,17 +33988,16 @@
       {
         "id": "collection.tile2.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -38756,17 +38725,16 @@
       {
         "id": "article.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -39271,17 +39239,16 @@
         "id": "article.tile2.picturePosition",
         "label": "Picture Side",
         "help": "Words beside.",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "right",
-            "label": "Right"
+            "value": "right"
           }
         ],
+        "default": "left",
         "showWhen": {
           "article.tile2.layout": "wordsBeside"
         },
@@ -39500,15 +39467,13 @@
       {
         "id": "article.tile2.wordsAlign",
         "label": "Words Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
         "showWhen": {
@@ -39929,17 +39894,16 @@
       {
         "id": "article.tile3.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Center"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       },
       {
@@ -40897,17 +40861,16 @@
       {
         "id": "blogs.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -41205,17 +41168,16 @@
       {
         "id": "blogs.tile2.titleAlign",
         "label": "Name Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -41494,17 +41456,16 @@
       {
         "id": "blogs.tile2.textAlign",
         "label": "Words Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -42307,17 +42268,16 @@
       {
         "id": "blog.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -42787,17 +42747,16 @@
       {
         "id": "blog.tile2.textAlign",
         "label": "Words Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -43899,17 +43858,16 @@
       {
         "id": "webPage.tile1.titleAlign",
         "label": "Title Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "left"
           },
           {
-            "value": "left",
-            "label": "Left"
+            "value": "center"
           }
         ],
+        "default": "center",
         "advanced": false
       },
       {
@@ -44609,17 +44567,16 @@
         "id": "live.tile2.statusPlacement",
         "label": "Pills Place",
         "help": "Where the Live and viewers pills sit. Right End: At the Right End (with the sound, picture-in-picture and cart buttons off).",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Beside Back"
+            "value": "left"
           },
           {
-            "value": "right",
-            "label": "Right End"
+            "value": "right"
           }
         ],
+        "default": "left",
         "advanced": false
       }
     ]
@@ -49912,17 +49869,16 @@
         "id": "variantSelector.tile8.align",
         "label": "Alignment",
         "help": "Too few photos to fill the strip.",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       },
       {
@@ -50189,17 +50145,16 @@
       {
         "id": "variantSelector.tile9.textAlign",
         "label": "Text Alignment",
-        "type": "radio",
+        "type": "alignment",
         "options": [
           {
-            "value": "left",
-            "label": "Left"
+            "value": "left"
           },
           {
-            "value": "center",
-            "label": "Centre"
+            "value": "center"
           }
         ],
+        "default": "left",
         "advanced": false
       },
       {

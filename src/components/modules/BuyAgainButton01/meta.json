@@ -39,21 +39,19 @@
           "prop": "align",
           "label": "Alignment",
           "help": "When not full width.",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "right",
-              "label": "Right"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "right"
             }
-          ]
+          ],
+          "default": "right"
         }
       ],
       "style": [

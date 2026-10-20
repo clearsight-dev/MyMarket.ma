@@ -110,17 +110,16 @@
         {
           "prop": "picturePosition",
           "label": "Picture Side",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "right",
-              "label": "Right"
+              "value": "right"
             }
           ],
+          "default": "left",
           "showWhen": {
             "layout": "pictureBeside"
           }
@@ -207,17 +206,16 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
           ],
+          "default": "left",
           "showWhen": {
             "title": {
               "filled": true
@@ -284,18 +282,16 @@
         {
           "prop": "wordsAlign",
           "label": "Words Alignment",
-          "type": "radio",
+          "help": "The caption, its line and the button. Unset: centred, left in a caption box.",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ],
-          "help": "The caption, its line and the button. Unset: centred, left in a caption box."
+          ]
         },
         {
           "prop": "captionBox",

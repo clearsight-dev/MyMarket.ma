@@ -59,17 +59,16 @@
         {
           "prop": "titleAlign",
           "label": "Name Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         }
       ],
       "style": [
@@ -275,17 +274,16 @@
         {
           "prop": "textAlign",
           "label": "Words Alignment",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         }
       ],
       "style": [

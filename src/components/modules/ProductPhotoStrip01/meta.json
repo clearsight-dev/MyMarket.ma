@@ -58,17 +58,16 @@
           "prop": "align",
           "label": "Alignment",
           "help": "Too few photos to fill the strip.",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         },
         {
           "prop": "cardRadius",

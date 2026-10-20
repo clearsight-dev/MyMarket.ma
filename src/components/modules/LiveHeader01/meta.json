@@ -115,17 +115,16 @@
           "prop": "statusPlacement",
           "label": "Pills Place",
           "help": "Where the Live and viewers pills sit. Right End: At the Right End (with the sound, picture-in-picture and cart buttons off).",
-          "type": "radio",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Beside Back"
+              "value": "left"
             },
             {
-              "value": "right",
-              "label": "Right End"
+              "value": "right"
             }
-          ]
+          ],
+          "default": "left"
         }
       ],
       "style": [
