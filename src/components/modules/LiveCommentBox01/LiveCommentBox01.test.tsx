@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import { AccessibilityInfo, StyleSheet, TextInput } from "react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import LiveCommentBox01, { type LiveCommentBox01Props } from "./index";
 
@@ -18,9 +18,11 @@ const nameSheet = () =>
 async function renderBox(props: LiveCommentBox01Props = {}) {
   const onSend = jest.fn<(text: string) => void>();
   const onSaveName = jest.fn(async (_name: string) => true);
-  const view = await renderTile(<LiveCommentBox01 onSend={onSend} onSaveName={onSaveName} {...props} />);
-  const rerender = (next: LiveCommentBox01Props) => view.rerender(<LiveCommentBox01 onSend={onSend} onSaveName={onSaveName} {...next} />);
-  return { onSend, onSaveName, rerender };
+  const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => true);
+  const callbacks = { onSend, onSaveName, onSaveAccountName };
+  const view = await renderTile(<LiveCommentBox01 {...callbacks} {...props} />);
+  const rerender = (next: LiveCommentBox01Props) => view.rerender(<LiveCommentBox01 {...callbacks} {...next} />);
+  return { onSend, onSaveName, onSaveAccountName, rerender };
 }
 
 describe("LiveCommentBox01", () => {
@@ -118,12 +120,15 @@ describe("LiveCommentBox01", () => {
     expect(field()).toHaveProp("value", "");
   });
 
-  test("closing the name sheet sends nothing and keeps the words in the box", async () => {
+  test("closing the name sheet sends nothing and keeps the words in the box; its Close is the only Close, the backdrop no button to a screen reader", async () => {
     const user = userEvent.setup();
     const { onSend, onSaveName } = await renderBox(fixtures.needsAName);
     await fireEvent.changeText(field(), "Hello");
     await fireEvent(field(), "submitEditing");
-    await user.press(backdrop("Close"));
+    // A tap on the backdrop still closes the sheet.
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("name-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("name-sheet-backdrop"));
     expect(nameSheet()).toBeUndefined();
     await fireEvent(field(), "submitEditing");
     await user.press(screen.getByRole("button", { name: "Close" }));
@@ -131,6 +136,99 @@ describe("LiveCommentBox01", () => {
     expect(onSaveName).not.toHaveBeenCalled();
     expect(onSend).not.toHaveBeenCalled();
     expect(field()).toHaveProp("value", "Hello");
+  });
+
+  test("signed in with no name on the account: a first and a last name, saved to the account, then the comment goes out", async () => {
+    const user = userEvent.setup();
+    const { onSend, onSaveName, onSaveAccountName } = await renderBox(fixtures.accountWithoutAName);
+    await fireEvent.changeText(field(), "Hello from Leeds");
+    await user.press(screen.getByRole("button", { name: "Send comment" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Enter your name")).not.toBeOnTheScreen();
+    const first = screen.getByLabelText("First name");
+    const last = screen.getByLabelText("Last name");
+    expect(first).toHaveProp("maxLength", 24);
+    expect(last).toHaveProp("maxLength", 24);
+    expect(first).toHaveProp("returnKeyType", "next");
+    expect(last).toHaveProp("returnKeyType", "done");
+    // The last name is optional; the first isn't (blank or spaces).
+    await fireEvent.changeText(last, "Doe");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent.changeText(first, "   ");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent.changeText(first, "Jane");
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveAccountName).toHaveBeenCalledWith("Jane", "Doe");
+    expect(onSaveName).not.toHaveBeenCalled();
+    expect(onSend).toHaveBeenCalledWith("Hello from Leeds");
+    expect(onSaveAccountName.mock.invocationCallOrder[0]).toBeLessThan(onSend.mock.invocationCallOrder[0]);
+    expect(nameSheet()).toBeUndefined();
+  });
+
+  test("signed in, the sheet starts from the account's name: a last name already there needn't be typed again", async () => {
+    const { onSaveAccountName } = await renderBox(fixtures.accountWithALastName);
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByLabelText("First name")).toHaveProp("value", "");
+    expect(screen.getByLabelText("Last name")).toHaveProp("value", "Doe");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    await fireEvent(screen.getByLabelText("Last name"), "submitEditing");
+    expect(onSaveAccountName).toHaveBeenCalledWith("Jane", "Doe");
+  });
+
+  test("a Save that didn't go through says so in the sheet, sends nothing, and can be tried again", async () => {
+    const user = userEvent.setup();
+    const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
+    const onSend = jest.fn<(text: string) => void>();
+    await renderTile(<LiveCommentBox01 {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} onSend={onSend} />);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSend).not.toHaveBeenCalled();
+    expect(nameSheet()).toBeDefined();
+    const failed = screen.getByRole("alert");
+    expect(failed).toHaveTextContent("Couldn't save your name. Try again.");
+    expect(failed).toHaveProp("accessibilityLiveRegion", "polite");
+    // Changing the name puts the message away; the next Save that goes through sends the comment.
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Janet");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    onSaveAccountName.mockResolvedValueOnce(true);
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveAccountName).toHaveBeenLastCalledWith("Janet", "");
+    expect(onSend).toHaveBeenCalledWith("Hello");
+    expect(nameSheet()).toBeUndefined();
+  });
+
+  test("a name the show's team goes by is refused as it is typed, with the reason, signed in or not", async () => {
+    const user = userEvent.setup();
+    const isNameAllowed = (name: string) => !["host", "moderator"].includes(name.toLowerCase());
+    const { onSaveName } = await renderBox({ ...fixtures.needsAName, isNameAllowed });
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Host");
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is kept for the show's team. Choose another.");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent(screen.getByLabelText("Enter your name"), "submitEditing");
+    expect(onSaveName).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Hostess");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSaveName).toHaveBeenCalledWith("Hostess");
+  });
+
+  test("signed in, the account's name is checked whole: a team name there is said at once", async () => {
+    const isNameAllowed = (name: string) => name !== "Moderator";
+    const { onSaveAccountName } = await renderBox({ askForName: true, accountName: { firstName: "Moderator", lastName: "" }, isNameAllowed });
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is kept for the show's team. Choose another.");
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProp("accessibilityState", { disabled: true });
+    await fireEvent.changeText(screen.getByLabelText("Last name"), "Jones");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText("Last name"), "submitEditing");
+    expect(onSaveAccountName).toHaveBeenCalledWith("Moderator", "Jones");
   });
 
   test("a name the room refuses (nothing left of it) keeps the sheet open and sends nothing", async () => {
@@ -144,6 +242,11 @@ describe("LiveCommentBox01", () => {
     await user.press(screen.getByRole("button", { name: "Save" }));
     expect(onSend).not.toHaveBeenCalled();
     expect(nameSheet()).toBeDefined();
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save your name. Try again.");
+    // Closed and opened again: the message is gone with the name that failed.
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    await fireEvent(field(), "submitEditing");
+    expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
   });
 
   test("while the name saves, Save is a spinner and the sheet can't be closed", async () => {
@@ -175,6 +278,45 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByRole("button", { name: "Send comment" })).toHaveProp("accessibilityState", { disabled: true, busy: true });
   });
 
+  // Decided 2026-10-19 (Head of Engineering): a Live Layer switch per kind of show, off by default.
+  test("\"Sign in to comment\" on, signed out: the box looks the same, and a tap on it signs the shopper in instead of asking a name", async () => {
+    const user = userEvent.setup();
+    const onSignInToComment = jest.fn();
+    const { onSend } = await renderBox({ ...fixtures.signInToComment, onSignInToComment });
+    expect(screen.queryByLabelText("Add a comment")).not.toBeOnTheScreen();
+    const box = screen.getByRole("button", { name: "Sign in to comment" });
+    expect(within(box).getByText("Add a Comment ...")).toBeOnTheScreen();
+    await user.press(box);
+    expect(onSignInToComment).toHaveBeenCalledTimes(1);
+    expect(nameSheet()).toBeUndefined();
+    expect(onSend).not.toHaveBeenCalled();
+    expect(insideAnotherControl(box)).toBe(false);
+  });
+
+  test("each kind of show has its own switch; off, or signed in, the box takes typing as before", async () => {
+    // On for auctions only: a live show's box takes typing, an auction show's signs in.
+    await renderBox({ signedOut: true, askForName: true, signInToCommentOnAuctions: true });
+    expect(field()).toBeOnTheScreen();
+    const { rerender } = await renderBox(fixtures.signInToCommentOnAuctions);
+    expect(screen.getAllByRole("button", { name: "Sign in to comment" }).length).toBeGreaterThan(0);
+    // Signed in (or the switch off): the field.
+    await rerender({ ...fixtures.signInToCommentOnAuctions, signedOut: false });
+    expect(screen.getAllByLabelText("Add a comment").length).toBeGreaterThan(0);
+  });
+
+  test("back from signing in, the keyboard comes up in the box", async () => {
+    const { rerender } = await renderBox({ ...fixtures.signInToComment });
+    await rerender({ ...fixtures.signInToComment, signedOut: false, askForName: false });
+    // React Native's test copy of the field shares one `focus` mock between every field.
+    const typing = TextInput.prototype as unknown as { focus: jest.Mock };
+    typing.focus.mockClear();
+    await rerender({ ...fixtures.signInToComment, signedOut: false, askForName: false, keyboardRequest: 1 });
+    expect(typing.focus).toHaveBeenCalledTimes(1);
+    // The same request again doesn't; a new one does.
+    await rerender({ ...fixtures.signInToComment, signedOut: false, askForName: false, keyboardRequest: 1 });
+    expect(typing.focus).toHaveBeenCalledTimes(1);
+  });
+
   test("hidden by the screen (the show isn't on air), nothing renders", async () => {
     await renderBox(fixtures.hidden);
     expect(drawnByTile()).toHaveLength(0);
@@ -190,6 +332,42 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByLabelText("First name")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Not now" })).toBeOnTheScreen();
+  });
+
+  test("the box that signs in takes its screen-reader words from the Live Layer, its default when cleared", async () => {
+    const { rerender } = await renderBox({ ...fixtures.relabelled, ...fixtures.signInToComment });
+    expect(screen.getByRole("button", { name: "Log in to chat" })).toBeOnTheScreen();
+    await rerender({ ...fixtures.wordsCleared, ...fixtures.signInToComment });
+    expect(screen.getByRole("button", { name: "Sign in to comment" })).toBeOnTheScreen();
+  });
+
+  test("signed in, the account's fields and the failure take their words from the Live Layer", async () => {
+    const user = userEvent.setup();
+    const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
+    const isNameAllowed = (name: string) => name !== "Host";
+    await renderTile(<LiveCommentBox01 {...fixtures.relabelled} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} isNameAllowed={isNameAllowed} />);
+    await fireEvent.changeText(field("Write a comment"), "Hi");
+    await fireEvent(field("Write a comment"), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("Given name"), "Jane");
+    expect(screen.getByLabelText("Family name")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Not saved, try once more");
+    await fireEvent.changeText(screen.getByLabelText("Given name"), "Host");
+    expect(screen.getByRole("alert")).toHaveTextContent("Pick a name that isn't the host's");
+  });
+
+  test("signed in, the account's fields and the failure fall back to their defaults when cleared", async () => {
+    const user = userEvent.setup();
+    const onSaveAccountName = jest.fn(async (_firstName: string, _lastName: string) => false);
+    await renderTile(<LiveCommentBox01 {...fixtures.wordsCleared} {...fixtures.accountWithoutAName} onSaveAccountName={onSaveAccountName} isNameAllowed={(name) => name !== "Host"} />);
+    await fireEvent.changeText(field(), "Hi");
+    await fireEvent(field(), "submitEditing");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    expect(screen.getByLabelText("Last name")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save your name. Try again.");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Host");
+    expect(screen.getByRole("alert")).toHaveTextContent("That name is kept for the show's team. Choose another.");
   });
 
   test("every cleared word falls back to its default, so every control keeps a name", async () => {
@@ -208,7 +386,7 @@ describe("LiveCommentBox01", () => {
     await renderBox(fixtures.needsAName);
     expect(field().parent).toHaveStyle({ height: 44, borderRadius: 9999, paddingLeft: 16, backgroundColor: THEME.colors.text.light });
     expect(field()).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15 });
-    expect(field()).toHaveProp("placeholderTextColor", "#FFFFFFa6");
+    expect(field()).toHaveProp("placeholderTextColor", `${THEME.colors.background.light}a6`);
     const send = screen.getByRole("button", { name: "Send comment" });
     expect(send).toHaveStyle({ width: 44, height: 44 });
     expect(screen.getByTestId("icon:send")).toHaveProp("color", THEME.colors.background.light);
@@ -225,6 +403,21 @@ describe("LiveCommentBox01", () => {
     expect(field()).toHaveStyle({ color: "#FFF8E1" });
     expect(field()).toHaveProp("placeholderTextColor", "#CCCCCC");
     expect(drawnByTile()[0]).toHaveStyle({ marginRight: 8 });
+  });
+
+  test("the name sheet's title, typed name and placeholder take the PM's colours; by default ink and muted (§6.2 rule 17)", async () => {
+    await renderBox(fixtures.ownTextColors);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#202020");
+    await renderBox(fixtures.needsAName);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {

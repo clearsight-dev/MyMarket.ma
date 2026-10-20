@@ -1,7 +1,8 @@
 import { act, render, screen } from "@testing-library/react-native";
 import type { ReactElement, ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ThemeProvider } from "@/core/providers";
+import { ThemeProvider, type LiveLayerEnvironment } from "@/core/providers";
+import { LiveLayerEnvironmentContext } from "@/core/providers/LiveLayerProvider";
 
 /** An iPhone 15's screen: 390×844, with its status bar and home indicator. */
 const PHONE = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, right: 0, bottom: 34, left: 0 } };
@@ -18,9 +19,16 @@ function AppProviders({ children }: { children: ReactNode }) {
 /**
  * Renders a tile as a screen does: inside the app's safe area and theme, with every value as a prop (a
  * tile never reads the Live Layer itself, so no Live Layer is needed). Query the result with `screen`.
+ * `liveLayerEnvironment` is the Live Layer the app reads (default `prod`, a shopper's): on `dev` a tile with
+ * nothing to show draws its placeholder (`EmptyTilePlaceholder`, 2026-10-19).
  */
-export async function renderTile(tile: ReactElement) {
-  const result = await render(tile, { wrapper: AppProviders });
+export async function renderTile(tile: ReactElement, { liveLayerEnvironment = "prod" }: { liveLayerEnvironment?: LiveLayerEnvironment } = {}) {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <LiveLayerEnvironmentContext.Provider value={liveLayerEnvironment}>
+      <AppProviders>{children}</AppProviders>
+    </LiveLayerEnvironmentContext.Provider>
+  );
+  const result = await render(tile, { wrapper });
   await waitForFrame();
   return result;
 }
@@ -55,15 +63,25 @@ export function drawnByTile(): (HostElement | string)[] {
 }
 
 /**
- * A sheet's backdrop: a button of its own under the sheet, labelled like the sheet's close (or
- * cancel) button. iOS's VoiceOver skips it while the sheet is open (the sheet is modal to it), so it
- * is the one only the hidden elements hold.
+ * A sheet's or dialog's backdrop, by its test id (`filter-sheet-backdrop`, …). A tap on it closes the
+ * sheet, but it is no button to a screen reader (docs/ARCHITECTURE.md §6.2 rule 9), and it sits beside
+ * a sheet that is modal to one, so it is found among the hidden elements.
  */
-export function backdrop(label: string): HostElement {
-  const reachable = screen.queryAllByRole("button", { name: label });
-  const [found] = screen.getAllByRole("button", { name: label, includeHiddenElements: true }).filter((button) => !reachable.includes(button));
-  if (!found) throw new Error(`no backdrop labelled "${label}"`);
-  return found;
+export function sheetBackdrop(testID: string): HostElement {
+  return screen.getByTestId(testID, { includeHiddenElements: true });
+}
+
+/**
+ * True when a backdrop is no button to a screen reader: not an accessibility element on either phone
+ * (Android's TalkBack heard a labelled one as a second Close), with no role or name.
+ */
+export function hiddenFromScreenReaders(element: HostElement): boolean {
+  return (
+    element.props.accessible === false &&
+    element.props.importantForAccessibility === "no" &&
+    element.props.accessibilityRole === undefined &&
+    element.props.accessibilityLabel === undefined
+  );
 }
 
 /** True when a control sits inside another control, which a screen reader may read as one element. */

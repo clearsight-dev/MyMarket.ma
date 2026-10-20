@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+/**
+ * Before a store build or an update ships: does the store's Live Layer carry its own values? (ENG-928,
+ * 2026-10-19.) The base's code carries no store's values (docs/ARCHITECTURE.md §7.4), so a build or update
+ * whose published Live Layer lacks them shows the neutral base: no logo, the base's ink, no collections.
+ *
+ * It reads the bundled copy, src/config/liveLayerSnapshot.json (what the build or update carries: run
+ * `npm run live-layer:snapshot` first; `npm run ota:deploy` does), for the production environment unless
+ * `--env dev`, and warns about:
+ * - nothing published at all;
+ * - no logo (`brand.logo`) or no primary colour (`brand.colors.primary`), the Theme panel's;
+ * - each catalogue field a screen's tile has with nothing picked (a grid's collection, a list of
+ *   collections), from live-layer.schema.json;
+ * and lists the tile instances with nothing published, which show their tiles' own neutral defaults.
+ *
+ * It only warns: it never fails a build or an update (decided by the Head of Engineering, 2026-10-19).
+ *
+ *   npm run live-layer:launch-check [-- --env dev]
+ */
+import fs from "node:fs";
+import { launchWarnings } from "./lib/launch-check.mjs";
+
+const env = process.argv.includes("--env") ? process.argv[process.argv.indexOf("--env") + 1] : "prod";
+if (!["prod", "dev"].includes(env)) {
+  console.error("usage: node scripts/live-layer-launch-check.mjs [--env prod|dev]");
+  process.exit(0);
+}
+
+const read = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
+const snapshot = read("../src/config/liveLayerSnapshot.json")[env];
+const schema = read("../live-layer.schema.json");
+// The base layer (category ""): the file every device without a taxonomy reads.
+const blobKey = snapshot?.manifest?.layers?.[""]?.blobKey;
+const config = blobKey ? snapshot.files?.[blobKey] ?? null : null;
+
+const { warnings, unpublishedInstances } = launchWarnings(schema, config);
+const where = `${env} Live Layer (src/config/liveLayerSnapshot.json${snapshot ? `, published ${snapshot.manifest.generatedAt}` : ""})`;
+if (warnings.length === 0) {
+  console.log(`live-layer:launch-check: the ${where} has the store's logo, primary colour and catalogue.`);
+} else {
+  console.warn(`live-layer:launch-check: WARNING, the ${where} lacks the store's own values; a build or update now shows the neutral base there:`);
+  for (const warning of warnings) console.warn(`  - ${warning}`);
+  console.warn("  Publish them (docs/00-platform-context.md, \"Before every build and update\"), then npm run live-layer:snapshot.");
+}
+if (config && unpublishedInstances.length) {
+  console.log(`  ${unpublishedInstances.length} tile instance(s) with nothing published show their tiles' own defaults: ${unpublishedInstances.join(", ")}`);
+}

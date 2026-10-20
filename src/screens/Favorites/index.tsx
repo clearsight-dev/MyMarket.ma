@@ -12,13 +12,14 @@ import {
   type ProductGrid01Props,
   type StoreHeader01Props,
 } from "@/components/modules";
-import { APP_NAME } from "@/config";
-import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`favorites.tile<N>`).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-const GRID: ProductGrid01Props = {};
-// The grid is only a grid: its heading and count are this tile, the grid's child.
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const HEADING: ListHeader01Props = { title: "Favorites", countLabel: "{count} saved" };
 const EMPTY: EmptyState01Props = {
   title: "There's nothing in your favorites.",
@@ -42,18 +43,23 @@ export default function Favorites() {
   // The store header's counts, logo and routes, the same on every screen that shows it.
   const { itemCount } = useCart();
   const unreadCount = useUnreadNotificationCount();
-  const logo = useBrandLogo();
+  // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
+  const brandLogo = useBrandLogo();
   const favorites = useFavoritesPage();
   useFocusEffect(favorites.viewed);
   const wishlist = useWishlist();
   // Quick Add to Cart on the cards, when Common Buttons turns it on.
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
 
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
-  const header = useLLGroup(["favorites", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
-  const grid = useLLGroup(["favorites", "tile2"], GRID, {
+  const header = useLLGroup<StoreHeader01Props>(["favorites", "tile1"], undefined, {
+    ...STORE_NAME,
+    cartIcon: app.buttons.cartIcon,
+    wishlistIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const grid = useLLGroup<ProductGrid01Props>(["favorites", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,
@@ -72,15 +78,16 @@ export default function Favorites() {
       <StoreHeader01
         llPath="favorites.tile1"
         {...header}
-        logo={logo.uri}
-        logoWidth={logo.size}
-        logoAspectRatio={logo.aspectRatio}
+        logo={brandLogo?.uri}
+        logoWidth={brandLogo?.size}
         unreadCount={unreadCount}
         cartCount={itemCount}
+        wishlistCount={wishlist.ids.length}
         onPressAccount={() => nav.navigate("Account")}
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
+        onPressWishlist={() => nav.navigate("Favorites")}
       />
       <EmptyState01
         llPath="favorites.tile4"

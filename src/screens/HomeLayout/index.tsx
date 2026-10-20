@@ -1,6 +1,6 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useOngoingLive } from "@tiledev/sdk-apptile-live-selling";
-import { useCart } from "@tiledev/sdk-shopify";
+import { useCart, useWishlist } from "@tiledev/sdk-shopify";
 import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -14,15 +14,12 @@ import {
   type RewardsBubble01Props,
   type StoreHeader01Props,
 } from "@/components/modules";
-import { APP_NAME, BRAND } from "@/config";
-import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`homeLayout.tile<N>`).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-// Amore's announcement (amore-ui-kit `BRAND.announcement`).
-const ANNOUNCEMENT: AnnouncementBar01Props = { message: "WELCOME TO OUR STORE" };
-const LIVE_BANNER: LiveBanner01Props = {};
-const REWARDS: RewardsBubble01Props = { url: BRAND.rewardsUrl };
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
+const REWARDS_PAGE: RewardsBubble01Props = { url: APP_INFO.brand.rewardsUrl };
 
 /**
  * Wraps the Home top tabs (the bottom tab's `layout`): the header and announcement stay pinned
@@ -33,18 +30,24 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
   // The store header's counts, logo and routes, the same on every screen that shows it.
   const { itemCount } = useCart();
+  const wishlist = useWishlist();
   const unreadCount = useUnreadNotificationCount();
-  const logo = useBrandLogo();
+  // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
+  const brandLogo = useBrandLogo();
   const { liveNow: live } = useOngoingLive();
   const [dismissedStream, setDismissedStream] = useState<string | null>(null);
 
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
-  const header = useLLGroup(["homeLayout", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
-  const announcement = useLLGroup(["homeLayout", "tile2"], ANNOUNCEMENT);
-  const liveBanner = useLLGroup(["homeLayout", "tile3"], LIVE_BANNER);
-  const rewards = useLLGroup(["homeLayout", "tile4"], REWARDS);
+  const header = useLLGroup<StoreHeader01Props>(["homeLayout", "tile1"], undefined, {
+    ...STORE_NAME,
+    cartIcon: app.buttons.cartIcon,
+    wishlistIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const announcement = useLLGroup<AnnouncementBar01Props>(["homeLayout", "tile2"]);
+  const liveBanner = useLLGroup<LiveBanner01Props>(["homeLayout", "tile3"]);
+  const rewards = useLLGroup<RewardsBubble01Props>(["homeLayout", "tile4"], undefined, REWARDS_PAGE);
 
   const bannerVisible = Boolean(live) && dismissedStream !== live?.streamingId;
   const openLive = () => live && nav.navigate("Live", { streamId: live.streamingId });
@@ -54,15 +57,16 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
       <StoreHeader01
         llPath="homeLayout.tile1"
         {...header}
-        logo={logo.uri}
-        logoWidth={logo.size}
-        logoAspectRatio={logo.aspectRatio}
+        logo={brandLogo?.uri}
+        logoWidth={brandLogo?.size}
         unreadCount={unreadCount}
         cartCount={itemCount}
+        wishlistCount={wishlist.ids.length}
         onPressAccount={() => nav.navigate("Account")}
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
+        onPressWishlist={() => nav.navigate("Favorites")}
       />
       <AnnouncementBar01 llPath="homeLayout.tile2" {...announcement} />
       <View style={styles.tabs}>{children}</View>

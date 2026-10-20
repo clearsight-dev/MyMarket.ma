@@ -1,11 +1,14 @@
 import type { Product } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import type { ReplayShopBar01Props } from "./index";
+import type { ReplayShopBar01Props, ReplayShopLink } from "./index";
 
 const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
 
-/** A product as the store sends it; only what a card reads has a value. */
-function product(id: number, title: string, overrides: Partial<Product> = {}): Product {
+/**
+ * A product as the store sends it; only what a card reads has a value. It has no star rating: `rating`
+ * (sdk-shopify 0.20.0) is null, typed so the fixture builds on an sdk-shopify without it too.
+ */
+function product(id: number, title: string, overrides: Partial<Product> = {}): Product & { rating: null } {
   return {
     id: `gid://shopify/Product/${id}`,
     handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -30,8 +33,8 @@ function product(id: number, title: string, overrides: Partial<Product> = {}): P
     metafields: {},
     updatedAt: "2026-10-01T00:00:00Z",
     createdAt: "2026-09-01T00:00:00Z",
-    rating: null,
     ...overrides,
+    rating: null,
   };
 }
 
@@ -45,9 +48,18 @@ export const products = {
 
 const tagged = [products.cardigan, products.tee, products.soldOut, products.inAuction];
 
+/** Links the host added (lots that are web addresses, not products of the store), as the screen hands them over. */
+export const links = {
+  hoops: { kind: "link", id: "88", title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/hoops.jpg", url: "https://go.example-affiliate.com/r?id=12" },
+  // One the app can't open (not https): shown, but not a button.
+  oldPage: { kind: "link", id: "89", title: "Old Page", price: "", imageUrl: null, url: null },
+} satisfies Record<string, ReplayShopLink>;
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   tagged: { products: tagged, onScreenProductId: products.tee.id, favoriteIds: [products.cardigan.id] },
+  // Links the host added sit among the products in the host's order (2026-10-19); the hoops are on screen.
+  withLinks: { products: [products.cardigan, links.hoops, products.tee, links.oldPage], onScreenProductId: links.hoops.id, showQuickAdd: true },
   // Nothing tagged on the show: no bar.
   nothingTagged: { products: [] },
   hidden: { visible: false, products: tagged },
@@ -58,6 +70,8 @@ export const fixtures = {
     auctionProductIds: [products.inAuction.id],
   },
   adding: { products: tagged, showQuickAdd: true, addingProductIds: [products.cardigan.id] },
+  // The sold-out button's words in the PM's own colour (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { soldOutButtonTextColor: "#101010" },
   noFavorites: { products: tagged, showFavorites: false },
   relabelled: {
     products: tagged,

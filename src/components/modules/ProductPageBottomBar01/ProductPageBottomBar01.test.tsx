@@ -1,16 +1,19 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
 import { fixtures } from "./fixtures";
 import ProductPageBottomBar01 from "./index";
+
+const { colors } = THEME;
 
 /** The line just added in the sheet: its photo first, then its title and price. */
 const addedLine = () => screen.getByText("Linen Shirt Dress").parent?.parent;
 
-/** The sheet's window, which Android's back button reaches: the Modal holding the heading. */
-function sheetWindow() {
-  let element: HostElement | null = screen.getByRole("header", { name: "Success!" });
+/** A sheet's window, which Android's back button reaches: the Modal holding its heading. */
+function sheetWindow(heading = "Success!") {
+  let element: HostElement | null = screen.getByRole("header", { name: heading });
   while (element && element.type !== "Modal") element = element.parent;
   if (!element) throw new Error("the sheet isn't open");
   return element;
@@ -106,7 +109,7 @@ describe("ProductPageBottomBar01, one button", () => {
 });
 
 describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for", () => {
-  test("keeps the price, and Preauthorize Now pre-orders it rather than adding or waitlisting", async () => {
+  test("keeps the price, and Pre-order Now pre-orders it rather than adding or waitlisting", async () => {
     const onPreorder = jest.fn();
     const onAddToCart = jest.fn();
     const onAddToWaitlist = jest.fn();
@@ -116,7 +119,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     expect(screen.getByText("$58.00")).toBeOnTheScreen();
     expect(screen.queryByText("Variant Out Of Stock")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Add to Waitlist" })).not.toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Preauthorize Now" }));
+    await user.press(screen.getByRole("button", { name: "Pre-order Now" }));
     expect(onPreorder).toHaveBeenCalledTimes(1);
     expect(onAddToCart).not.toHaveBeenCalled();
     expect(onAddToWaitlist).not.toHaveBeenCalled();
@@ -124,7 +127,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
 
   test("a spinner and no second tap while the pre-order is in flight", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.preorderAdding} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeDisabled();
     expect(spinners()).toHaveLength(1);
   });
 
@@ -132,7 +135,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     await renderTile(<ProductPageBottomBar01 {...fixtures.preorderOwnLabel} />);
     expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeOnTheScreen();
     await renderTile(<ProductPageBottomBar01 {...fixtures.preorderEmptiedLabel} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toHaveTextContent("Preauthorize Now");
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toHaveTextContent("Pre-order Now");
   });
 
   test("a pre-order that landed opens Success!, as any add does", async () => {
@@ -141,7 +144,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     expect(screen.getByText("Flutter Sleeve Tie-Front Blouse")).toBeOnTheScreen();
   });
 
-  test("two buttons, before the cart holds it: Notify Me on the left joins the waitlist, Preauthorize Now on the right pre-orders", async () => {
+  test("two buttons, before the cart holds it: Notify Me on the left joins the waitlist, Pre-order Now on the right pre-orders", async () => {
     const onPreorder = jest.fn();
     const onAddToWaitlist = jest.fn();
     const onAddToCart = jest.fn();
@@ -151,19 +154,19 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     );
     expect(screen.getByText("$58.00")).toBeOnTheScreen();
     const notifyMe = screen.getByRole("button", { name: "Notify Me" });
-    const preauthorize = screen.getByRole("button", { name: "Preauthorize Now" });
+    const preorder = screen.getByRole("button", { name: "Pre-order Now" });
     // Side by side, Notify Me first (on the left), each half the row.
-    expect(notifyMe.parent).toBe(preauthorize.parent);
+    expect(notifyMe.parent).toBe(preorder.parent);
     expect(notifyMe.parent).toHaveStyle({ flexDirection: "row" });
-    expect(notifyMe.parent?.children.indexOf(notifyMe)).toBeLessThan(notifyMe.parent?.children.indexOf(preauthorize) ?? -1);
-    for (const button of [notifyMe, preauthorize]) expect(button).toHaveStyle({ flex: 1 });
+    expect(notifyMe.parent?.children.indexOf(notifyMe)).toBeLessThan(notifyMe.parent?.children.indexOf(preorder) ?? -1);
+    for (const button of [notifyMe, preorder]) expect(button).toHaveStyle({ flex: 1 });
     expect(screen.getByTestId("icon:notifications-outline")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "View Cart" })).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Out of Stock" })).not.toBeOnTheScreen();
     await user.press(notifyMe);
     expect(onAddToWaitlist).toHaveBeenCalledTimes(1);
     expect(onPreorder).not.toHaveBeenCalled();
-    await user.press(preauthorize);
+    await user.press(preorder);
     expect(onPreorder).toHaveBeenCalledTimes(1);
     expect(onAddToWaitlist).toHaveBeenCalledTimes(1);
     expect(onAddToCart).not.toHaveBeenCalled();
@@ -172,27 +175,27 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
   test("two buttons, signed out: Notify Me says it signs in first", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderSignedOut} />);
     expect(screen.getByRole("button", { name: "Login to Get Notified" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeEnabled();
   });
 
-  test("two buttons: Preauthorize Now spins and takes no second tap while the pre-order is in flight, and waits for the sizes", async () => {
+  test("two buttons: Pre-order Now spins and takes no second tap while the pre-order is in flight, and waits for the sizes", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderAdding} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeDisabled();
     expect(spinners()).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Notify Me" })).toBeEnabled();
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderWaitingForVariants} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeBusy();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeBusy();
   });
 
-  test("two buttons: an emptied Preauthorize field keeps the button's name", async () => {
+  test("two buttons: an emptied pre-order field keeps the button's name", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderOwnLabel} />);
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toHaveTextContent("Preauthorize Now");
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toHaveTextContent("Pre-order Now");
   });
 
   test("two buttons, filled: both buttons take the PM's fill and words colour", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.filledTwoButtonsPreorder} />);
-    for (const name of ["Notify Me", "Preauthorize Now"]) {
+    for (const name of ["Notify Me", "Pre-order Now"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({ backgroundColor: "#6C5444" });
       expect(screen.getByText(name)).toHaveStyle({ color: "#FFFFFF" });
     }
@@ -214,7 +217,7 @@ describe("ProductPageBottomBar01, a sold-out size the store takes pre-orders for
     expect(onIncrease).toHaveBeenCalledTimes(1);
     expect(onDecrease).toHaveBeenCalledTimes(1);
     expect(onViewCart).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("button", { name: "Preauthorize Now" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Pre-order Now" })).not.toBeOnTheScreen();
   });
 });
 
@@ -245,18 +248,25 @@ describe("ProductPageBottomBar01, the Success! sheet", () => {
     await user.press(screen.getByText("Linen Shirt Dress"));
     await user.press(screen.getByRole("header", { name: "Success!" }));
     expect(onCloseSheet).not.toHaveBeenCalled();
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("bar-sheet-backdrop"));
     expect(onCloseSheet).toHaveBeenCalledTimes(1);
     await fireEvent(sheetWindow(), "requestClose");
     expect(onCloseSheet).toHaveBeenCalledTimes(2);
   });
 
-  test("screen readers reach each of its buttons on its own; the backdrop is a Close button beside the sheet", async () => {
-    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} />);
+  test("screen readers reach each of its buttons on its own, Close the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
+    const onCloseSheet = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} onCloseSheet={onCloseSheet} />);
     for (const name of ["Close", "Proceed to Checkout", "Continue Shopping"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("bar-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("shows the bar's price for the line just added", async () => {
@@ -368,6 +378,87 @@ test("ProductPageBottomBar01: a price that can't be read shows nothing, and a ph
   expect(addedLine()?.children[0]).not.toHaveProp("source");
 });
 
+describe("ProductPageBottomBar01, its own colours (ENG-690)", () => {
+  test("unset, Add to Cart is filled: the brand colour, its words and icon in the colour that reads on it", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.primary.light });
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onPrimary.light);
+    await renderTile(<ProductPageBottomBar01 {...fixtures.adding} />);
+    expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
+  });
+
+  test("the accent is the ring alone: the fill and its words keep their own fields (§6.2 rule 17)", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} accentColor="colors.accent" />);
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.accent.light });
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("unset, the stepper is filled too, and its number takes the words' colour, not ink", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsSomeInCart} />);
+    expect(screen.getByRole("button", { name: "Add one more" }).parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.onPrimary.light);
+  });
+
+  test("an outlined bar: the number takes the words' colour the PM set, as − and + do", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outlinedCompactTwoButtons} />);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.primary.light);
+  });
+
+  test("the stepper's − and + while off: the words' colour, faint, never a grey that may vanish on the fill", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsAllInCart} />);
+    expect(screen.getByTestId("icon:add")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByRole("button", { name: "Add one more" })).toHaveStyle({ opacity: 0.35 });
+    expect(screen.getByRole("button", { name: "Remove one" })).not.toHaveStyle({ opacity: 0.35 });
+  });
+});
+
+describe("ProductPageBottomBar01, every fill's words have a field of their own (§6.2 rule 17)", () => {
+  test("the bar's words: the old price, sold out's title and message, the in-cart note", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} {...fixtures.ownWordsColors} />);
+    expect(screen.getByText("$72.00")).toHaveStyle({ color: "#101010" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} {...fixtures.ownWordsColors} />);
+    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: "#303030" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.lastOneInCart} {...fixtures.ownWordsColors} />);
+    expect(screen.getByText("You have the last one in your cart.")).toHaveStyle({ color: "#404040" });
+  });
+
+  test("by default they keep today's: muted, and ink for the title", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByText("$72.00")).toHaveStyle({ color: colors.muted.light });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} />);
+    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: colors.muted.light });
+  });
+
+  test("in an auction: the details and their ?", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auction} {...fixtures.ownWordsColors} />);
+    expect(screen.getByTestId("icon:help-circle-outline")).toHaveProp("color", "#505050");
+    await user.press(screen.getByRole("button", { name: "More about this auction" }));
+    expect(screen.getByText(/currently unavailable/)).toHaveStyle({ color: "#505050" });
+  });
+
+  test("the Success! sheet: its heading, the line's title and price, and Proceed to Checkout's words and spinner", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} {...fixtures.ownWordsColors} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: "#606060" });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: "#606060" });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: "#707070" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.checkingOut} {...fixtures.ownWordsColors} />);
+    expect(spinners()[0]).toHaveProp("color", "#707070");
+  });
+
+  test("the Notify Me sheet: its heading and message, and the sign-in button's words", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} {...fixtures.ownWordsColors} />);
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toHaveStyle({ color: "#808080" });
+    expect(screen.getByText(/Sign in or create an account/)).toHaveStyle({ color: "#808080" });
+    expect(screen.getByText("Sign in")).toHaveStyle({ color: "#909090" });
+  });
+});
+
 describe("ProductPageBottomBar01, a filled button", () => {
   test("the PM can fill the button and colour its words and icon to suit", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.filled} />);
@@ -388,6 +479,15 @@ describe("ProductPageBottomBar01, a filled button", () => {
     expect(screen.getByText("View Cart")).toHaveStyle({ color: "#FFFFFF" });
     expect(screen.getByTestId("icon:add")).toHaveProp("color", "#FFFFFF");
     expect(screen.getByText("2")).toHaveStyle({ color: "#FFFFFF" });
+  });
+});
+
+describe("ProductPageBottomBar01, the selection words' colour", () => {
+  test("ink by default; the PM's colour when set, so they read on a dark bar", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: THEME.colors.text.light });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} backgroundColor="#030303" selectionColor="#FFFFFF" />);
+    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: "#FFFFFF" });
   });
 });
 
@@ -529,9 +629,37 @@ describe("ProductPageBottomBar01, the line along its top and the room under it",
     expect(bar()).toHaveStyle({ paddingBottom: 12, paddingTop: 4 });
   });
 
-  test("on a phone with a home bar, the home bar's room wins over a smaller bottom", async () => {
+  test("12 above the safe area, so the buttons clear the home indicator or Android's buttons, not sit on them (ENG-572)", async () => {
+    // No home bar: today's 16, the least in all.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noHomeBar} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 16 });
+    // An iPhone's home indicator: 34 + 12.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicator} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 46 });
+    // Android's three-button navigation bar: 48 + 12.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.androidButtons} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 60 });
+  });
+
+  test("the two-button bar and the auction's line are lifted alike", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicatorTwoButtons} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 46 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicatorAuction} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 46 });
+  });
+
+  test("the PM's bottom replaces the 12, still on top of the safe area; 0 is flush on purpose", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.compactBottomOnAPhoneWithAHomeBar} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 42 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.compactBottomOnAnAndroidWithButtons} />);
+    expect(bar()).toHaveStyle({ paddingBottom: 56 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.flushOnPurpose} />);
     expect(bar()).toHaveStyle({ paddingBottom: 34 });
+  });
+
+  test("the sheets keep the safe area alone under their buttons", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.homeIndicator} sheetVisible sheetTitle="Linen Shirt Dress" />);
+    expect(screen.getByRole("header", { name: "Success!" }).parent?.parent).toHaveStyle({ paddingBottom: 34 });
   });
 
   test("a bad publish keeps the 1pt line and the tile's own room", async () => {
@@ -539,5 +667,274 @@ describe("ProductPageBottomBar01, the line along its top and the room under it",
     expect(bar()).toHaveStyle({ borderTopWidth: 1, paddingBottom: 16 });
     expect(bar()).not.toHaveStyle({ paddingTop: -3 });
     expect(screen.getByRole("button", { name: "Add to Cart" })).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPageBottomBar01, without the price, the in-cart note or the bar", () => {
+  const bar = () => drawnByTile()[0] as HostElement;
+
+  test("without the price: no selection or price, and the button at the bar's own top", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noPrice} />);
+    expect(screen.queryByText("$58.00")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/Your Selection/)).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Cart" }).parent).toHaveStyle({ paddingTop: 0, paddingHorizontal: 16 });
+    expect(bar()).toHaveStyle({ paddingTop: 12, paddingBottom: 12 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noPriceTwoButtons} />);
+    expect(screen.queryByText("$58.00")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "View Cart" }).parent).toHaveStyle({ paddingTop: 0 });
+  });
+
+  test("by default the price shows, with the button 16 under its line", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
+    expect(screen.getByText("$58.00")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Cart" }).parent).toHaveStyle({ paddingTop: 16 });
+  });
+
+  test("every unit in the cart: no note when the PM turns it off, and View Cart's longer words", async () => {
+    const onViewCart = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.allInCartWithoutNote} onViewCart={onViewCart} />);
+    expect(screen.queryByText("You have the last one in your cart.")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "That's all we have - go to your cart" }));
+    expect(onViewCart).toHaveBeenCalledTimes(1);
+    // By default the note shows.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.lastOneInCart} />);
+    expect(screen.getByText("You have the last one in your cart.")).toBeOnTheScreen();
+  });
+
+  test("hidden, the bar draws nothing; a sheet already open stays", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+    await renderTile(<ProductPageBottomBar01 {...fixtures.hiddenWithSheetOpen} />);
+    expect(screen.queryByRole("button", { name: "Add to Cart" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Success!" })).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPageBottomBar01, sold out with the waitlist button alone", () => {
+  test("no title or message and no heart; the button joins the waitlist, 16 under the bar's top", async () => {
+    const onAddToWaitlist = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStockButtonOnly} onAddToWaitlist={onAddToWaitlist} />);
+    expect(screen.queryByText("Variant Out Of Stock")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/waitlist it/)).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:heart-outline")).not.toBeOnTheScreen();
+    const button = screen.getByRole("button", { name: "Notify Me" });
+    expect(button).not.toHaveStyle({ marginTop: 16 });
+    expect(button.parent).toHaveStyle({ paddingTop: 16 });
+    await user.press(button);
+    expect(onAddToWaitlist).toHaveBeenCalledTimes(1);
+  });
+
+  test("without the price, it sits at the bar's own top, where Add to Cart does", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStockButtonOnlyNoPrice} />);
+    expect(screen.getByRole("button", { name: "Add to Waitlist" }).parent).toHaveStyle({ paddingTop: 0 });
+    expect(drawnByTile()[0]).toHaveStyle({ paddingTop: 12 });
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+  });
+
+  test("by default: the title and message over the button, which has its heart", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} />);
+    expect(screen.getByText("Variant Out Of Stock")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Waitlist" })).toHaveStyle({ marginTop: 16 });
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+  });
+
+  test("a bad publish keeps the title, the heart and the price's place", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.badSoldOutOptions} />);
+    expect(screen.getByText("Variant Out Of Stock")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPageBottomBar01, one button's Sold out colours", () => {
+  test("the PM's fill and ring, and words and icon", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noSuchCombinationOwnColors} />);
+    const button = screen.getByRole("button", { name: "Sold out" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveStyle({ backgroundColor: "#D8D8D8", borderColor: "#D8D8D8" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#9B9B9B" });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", "#9B9B9B");
+  });
+
+  test("by default it stays neutral, never the filled Add to Cart: grey, ringed in the control colour, muted words", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noSuchCombination} />);
+    const button = screen.getByRole("button", { name: "Sold out" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveStyle({ backgroundColor: colors.surface.light, borderColor: colors.control.light });
+    expect(button).not.toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.muted.light);
+  });
+});
+
+describe("ProductPageBottomBar01, the auction notice's layout and colours", () => {
+  test("message only: the details alone, centred, on the notice's own band; nothing to tap", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auctionMessageOnly} />);
+    const message = screen.getByText("This product is currently unavailable as it is part of an active auction.");
+    expect(message).toHaveStyle({ textAlign: "center", fontSize: 13, color: colors.accent.light });
+    expect(message.parent).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(screen.queryByText("This item is being auctioned")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:hammer-outline")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button")).not.toBeOnTheScreen();
+  });
+
+  test("message only, emptied: the default details", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auctionMessageEmptied} />);
+    expect(screen.getByText("This product is currently unavailable as it is part of an active auction.")).toBeOnTheScreen();
+  });
+
+  test("the title's line takes the notice's colours too: the band, the gavel and the title", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auctionOwnColors} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.accent.light);
+  });
+
+  test("by default: the bar's background and the text colour; a bad layout is the title with its ?", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auction} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.text.light);
+    await renderTile(<ProductPageBottomBar01 {...fixtures.badBlockedLayout} />);
+    expect(screen.getByRole("button", { name: "More about this auction" })).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPageBottomBar01, the Notify Me sheet", () => {
+  /** The sheet itself: the view holding its heading's row. */
+  const sheetOf = (heading: string) => screen.getByRole("header", { name: heading }).parent?.parent;
+
+  test("isn't there until the screen opens it", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} />);
+    expect(screen.queryByText("Sign in to get notified")).not.toBeOnTheScreen();
+    expect(screen.queryByText("You're all set")).not.toBeOnTheScreen();
+  });
+
+  test("signed out: why to sign in, and a button that does; Close, the backdrop and Android's back button close it", async () => {
+    const onSignIn = jest.fn();
+    const onCloseWaitlistSheet = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} onSignIn={onSignIn} onCloseWaitlistSheet={onCloseWaitlistSheet} />);
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toBeOnTheScreen();
+    expect(screen.getByText("Sign in or create an account to hear when this product is back.")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Sign in" }));
+    expect(onSignIn).toHaveBeenCalledTimes(1);
+    expect(onCloseWaitlistSheet).not.toHaveBeenCalled();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    await user.press(sheetBackdrop("bar-sheet-backdrop"));
+    await fireEvent(sheetWindow("Sign in to get notified"), "requestClose");
+    expect(onCloseWaitlistSheet).toHaveBeenCalledTimes(3);
+  });
+
+  test("signed in: that the shopper is on the list, and no button but Close", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedIn} />);
+    expect(screen.getByRole("header", { name: "You're all set" })).toBeOnTheScreen();
+    expect(screen.getByText("We'll let you know as soon as this product is back in stock.")).toBeOnTheScreen();
+    expect(within(sheetWindow("You're all set")).getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeOnTheScreen();
+  });
+
+  test("screen readers reach each of its buttons on its own, Close the only Close: the backdrop is no button to them", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
+    for (const name of ["Close", "Sign in"]) {
+      expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
+    }
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bar-sheet-backdrop"))).toBe(true);
+    expect(sheetBackdrop("bar-sheet-backdrop")).toBeEmptyElement();
+  });
+
+  test("by default the sheet is the raised colour and the sign-in button the brand colour with its words; the bar's ring colour doesn't reach it", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
+    expect(sheetOf("Sign in to get notified")).toHaveStyle({ backgroundColor: colors.elevated.light });
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Sign in")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} accentColor="colors.accent" />);
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("the PM's words and colours; the sheet's own signed-in flag wins over the bar's", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetOwnLook} />);
+    expect(screen.getByRole("header", { name: "Log in to get notified" })).toBeOnTheScreen();
+    expect(screen.getByText("Sign in to hear when it's back.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
+    expect(sheetOf("Log in to get notified")).toHaveStyle({ backgroundColor: colors.surface.light });
+  });
+
+  test("emptied words keep their defaults", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetEmptiedWords} />);
+    expect(screen.getByRole("header", { name: "You're all set" })).toBeOnTheScreen();
+    expect(screen.getByText("We'll let you know as soon as this product is back in stock.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+  });
+});
+
+describe("ProductPageBottomBar01, More Details beside the one button", () => {
+  test("off by default: the one button alone, even when the screen can open the page", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} onMoreDetails={jest.fn()} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.queryByText("More Details")).not.toBeOnTheScreen();
+  });
+
+  test("on: Add to Cart and More Details share the row, alike, each doing its own job", async () => {
+    const onAddToCart = jest.fn();
+    const onMoreDetails = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetails} onAddToCart={onAddToCart} onMoreDetails={onMoreDetails} />);
+    const add = screen.getByRole("button", { name: "Add to Cart" });
+    const more = screen.getByRole("button", { name: "More Details" });
+    expect(add.parent).toBe(more.parent);
+    expect(add.parent).toHaveStyle({ flexDirection: "row", gap: 12 });
+    expect(add).toHaveStyle({ flex: 1 });
+    expect(more).toHaveStyle({ flex: 1, height: 52, backgroundColor: colors.primary.light, borderColor: colors.primary.light, borderRadius: 26 });
+    expect(screen.getByText("More Details")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("More Details")).toHaveProp("numberOfLines", 1);
+    await user.press(more);
+    expect(onMoreDetails).toHaveBeenCalledTimes(1);
+    expect(onAddToCart).not.toHaveBeenCalled();
+    await user.press(add);
+    expect(onAddToCart).toHaveBeenCalledTimes(1);
+  });
+
+  test("not without a way to open the page: no button that does nothing", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetails} />);
+    expect(screen.queryByRole("button", { name: "More Details" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to Cart" })).not.toHaveStyle({ flex: 1 });
+  });
+
+  test("beside View Cart, under the in-cart note", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsInCart} onMoreDetails={jest.fn()} />);
+    expect(screen.getByText("You have the last one in your cart.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "View Cart" }).parent).toBe(screen.getByRole("button", { name: "More Details" }).parent);
+  });
+
+  test("sold out: beside the waitlist button, the row 16 under the message; the button alone, the row at the top", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsOutOfStock} onMoreDetails={jest.fn()} />);
+    const waitlist = screen.getByRole("button", { name: "Add to Waitlist" });
+    expect(waitlist.parent).toBe(screen.getByRole("button", { name: "More Details" }).parent);
+    expect(waitlist.parent).toHaveStyle({ flexDirection: "row", marginTop: 16 });
+    expect(waitlist).not.toHaveStyle({ marginTop: 16 });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsOutOfStockButtonOnly} onMoreDetails={jest.fn()} />);
+    const row = screen.getByRole("button", { name: "Add to Waitlist" }).parent;
+    expect(row).toBe(screen.getByRole("button", { name: "More Details" }).parent);
+    expect(row).not.toHaveStyle({ marginTop: 16 });
+  });
+
+  test("the PM's words and colours; emptied words keep the default", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsRestyled} onMoreDetails={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "View Product" })).toHaveStyle({ backgroundColor: "#111111", borderColor: "#333333" });
+    expect(screen.getByText("View Product")).toHaveStyle({ color: "#FAFAFA" });
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetailsEmptiedLabel} onMoreDetails={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "More Details" })).toBeOnTheScreen();
+  });
+
+  test("never in the two-button layout or an auction, and words for the switch aren't on", async () => {
+    for (const props of [fixtures.moreDetailsTwoButtons, fixtures.moreDetailsTwoButtonsInCart, fixtures.moreDetailsAuction, fixtures.moreDetailsBadSwitch]) {
+      await renderTile(<ProductPageBottomBar01 {...props} onMoreDetails={jest.fn()} />);
+      expect(screen.queryByRole("button", { name: "More Details" })).not.toBeOnTheScreen();
+    }
   });
 });

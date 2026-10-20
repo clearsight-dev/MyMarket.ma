@@ -5,6 +5,9 @@
     "internal"
   ],
   "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-webview": "13.15.0"
   },
   "liveLayer": {
@@ -33,14 +36,16 @@
         },
         {
           "prop": "previewMessage",
-          "label": "Web Preview Message",
+          "label": "Preview Message",
+          "help": "Shown in the web preview, which can't draw it.",
           "type": "textarea",
           "maxLength": 200,
           "advanced": true
         },
         {
           "prop": "openLabel",
-          "label": "Web Preview Button (opens a new tab)",
+          "label": "Web Preview Button",
+          "help": "Opens a new tab.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -49,12 +54,12 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
           "prop": "spinnerColor",
-          "label": "Loading Spinner Color",
+          "label": "Spinner Color",
           "type": "color"
         },
         {
@@ -75,7 +80,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -84,7 +90,7 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "While Checkout Loads",
+          "label": "Checkout Loading",
           "type": "text",
           "maxLength": 40,
           "advanced": true

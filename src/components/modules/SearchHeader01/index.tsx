@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
@@ -19,11 +19,22 @@ export interface SearchHeader01Props {
   /** Opens with the keyboard up. */
   autoFocus?: TBoolean;
   showCart?: TBoolean;
+  /**
+   * How the shopper leaves: `backArrow`, an arrow at the left (the default), or `cancelWord`, a word
+   * after the field (`cancelLabel`). Both call `onBack`.
+   */
+  closeButton?: TEnum<"backArrow" | "cancelWord">;
+  /** The `cancelWord` button's words, which screen readers also hear. Empty: "Cancel". */
+  cancelLabel?: TText;
+  /** The magnifier at the start of the field. Default: on. */
+  showFieldIcon?: TBoolean;
 
   backgroundColor?: TColor;
   fieldBorderColor?: TColor;
   fieldColor?: TColor;
   textColor?: TColor;
+  /** The field's placeholder words and its clear ✕. Default: "colors.muted". */
+  placeholderColor?: TColor;
   iconColor?: TColor;
   buttonBorderColor?: TColor;
   badgeColor?: TColor;
@@ -44,6 +55,7 @@ export interface SearchHeader01Props {
 
 const DEFAULTS = {
   placeholder: "Search",
+  cancelLabel: "Cancel",
   cartIcon: "cart-outline",
   backLabel: "Go back",
   inputLabel: "Search products",
@@ -79,7 +91,10 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** Back, a pill-shaped search field with a clear button, and the cart. The field opens focused. */
+/**
+ * Back, a pill-shaped search field with a clear button, and the cart; or the field, a Cancel word and
+ * the cart. The field opens focused.
+ */
 export default function SearchHeader01({
   value = "",
   onChangeText,
@@ -90,10 +105,14 @@ export default function SearchHeader01({
   placeholder = DEFAULTS.placeholder,
   autoFocus = true,
   showCart = true,
+  closeButton = "backArrow",
+  cancelLabel,
+  showFieldIcon = true,
   backgroundColor = "colors.background",
   fieldBorderColor = "colors.control",
   fieldColor,
   textColor = "colors.text",
+  placeholderColor = "colors.muted",
   iconColor = "colors.text",
   buttonBorderColor = "colors.control",
   badgeColor = "colors.primary",
@@ -110,23 +129,29 @@ export default function SearchHeader01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = {
     icon: getThemeValue(iconColor),
-    secondaryText: getThemeValue("colors.muted"),
+    secondaryText: getThemeValue(placeholderColor),
   };
   const count = Math.max(0, Math.floor(Number(cartCount) || 0));
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
+  // Anything but "cancelWord" (a bad publish included) is the arrow.
+  const cancelWordShown = closeButton === "cancelWord";
+  const cancelWords = typeof cancelLabel === "string" && cancelLabel.trim() ? cancelLabel.trim() : DEFAULTS.cancelLabel;
+  const textStyle = [{ color: getThemeValue(textColor) }, text("body", { size: 15 }, inputTypography)];
 
   return (
     <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor) }}>
       <View style={[styles.row, spacingStyle(spacing, SPACING)]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={backLabel}
-          hitSlop={8}
-          onPress={onBack}
-          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
-        >
-          <Ionicons name="chevron-back" size={26} color={colors.icon} />
-        </Pressable>
+        {cancelWordShown ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={backLabel}
+            hitSlop={8}
+            onPress={onBack}
+            style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+          >
+            <Ionicons name="chevron-back" size={26} color={colors.icon} />
+          </Pressable>
+        )}
         <View
           style={[
             styles.field,
@@ -137,7 +162,7 @@ export default function SearchHeader01({
             },
           ]}
         >
-          <Ionicons name="search-outline" size={18} color={colors.icon} />
+          {showFieldIcon ? <Ionicons name="search-outline" size={18} color={colors.icon} /> : null}
           <TextInput
             allowFontScaling={fontScaling}
             value={value}
@@ -150,7 +175,7 @@ export default function SearchHeader01({
             autoCapitalize="none"
             returnKeyType="search"
             accessibilityLabel={inputLabel}
-            style={[styles.input, { color: getThemeValue(textColor) }, text("body", { size: 15 }, inputTypography)]}
+            style={[styles.input, ...textStyle]}
           />
           {value.length > 0 ? (
             <Pressable
@@ -164,6 +189,20 @@ export default function SearchHeader01({
             </Pressable>
           ) : null}
         </View>
+        {cancelWordShown ? (
+          // In the field's text colour and font; screen readers hear its words.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={cancelWords}
+            hitSlop={8}
+            onPress={onBack}
+            style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
+          >
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={textStyle}>
+              {cancelWords}
+            </Text>
+          </Pressable>
+        ) : null}
         {showCart ? (
           <Pressable
             accessibilityRole="button"
@@ -190,6 +229,7 @@ export default function SearchHeader01({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   back: { width: 32, height: 40, alignItems: "center", justifyContent: "center" },
+  cancel: { height: 40, justifyContent: "center" },
   field: {
     flex: 1,
     flexDirection: "row",

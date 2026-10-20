@@ -2,7 +2,7 @@ import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import { AccessibilityInfo, BackHandler } from "react-native";
 import type { ReactElement } from "react";
-import { showToast } from "@/core/providers";
+import { showToast, THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners } from "@/test/renderTile";
 import { callbackUrl, fixtures, nextAttemptUrl, shopifyPageUrl } from "./fixtures";
 import ShopifySignIn01 from "./index";
@@ -224,5 +224,47 @@ describe("ShopifySignIn01, Shopify's page", () => {
     expect(screen.getByRole("progressbar", { name: "Signing you in" })).toBeOnTheScreen();
     await renderTile(spinnerWhileLoading);
     expect(screen.getByRole("progressbar", { name: "Loading sign-in" })).toBeOnTheScreen();
+  });
+});
+
+describe("ShopifySignIn01, the words on its page have fields of their own (§6.2 rule 17)", () => {
+  test("the heading, the store-unreachable message and both spinners take the PM's colours", async () => {
+    const { onCallback, storeUnreachable } = finishSigningInLater();
+    await renderTile(<ShopifySignIn01 {...fixtures.open} {...fixtures.ownTextColors} onCallback={onCallback} />);
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: "#101010" });
+    const spinnerWhileLoading = pageLoadingSpinner();
+    await askToLoad(callbackUrl);
+    expect(screen.getByRole("progressbar", { name: "Signing you in" })).toHaveProp("color", "#303030");
+    await act(async () => storeUnreachable());
+    expect(screen.getByRole("alert", { name: NETWORK_ERROR })).toHaveStyle({ color: "#202020" });
+    await renderTile(spinnerWhileLoading);
+    expect(screen.getByRole("progressbar", { name: "Loading sign-in" })).toHaveProp("color", "#303030");
+  });
+
+  test("by default they keep today's: ink, the destructive red, the brand colour", async () => {
+    const { colors } = THEME;
+    const { onCallback, storeUnreachable } = finishSigningInLater();
+    await renderTile(<ShopifySignIn01 {...fixtures.open} onCallback={onCallback} />);
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colors.text.light });
+    const spinnerWhileLoading = pageLoadingSpinner();
+    await askToLoad(callbackUrl);
+    expect(screen.getByRole("progressbar", { name: "Signing you in" })).toHaveProp("color", colors.primary.light);
+    await act(async () => storeUnreachable());
+    expect(screen.getByRole("alert", { name: NETWORK_ERROR })).toHaveStyle({ color: colors.destructive.light });
+    await renderTile(spinnerWhileLoading);
+    expect(screen.getByRole("progressbar", { name: "Loading sign-in" })).toHaveProp("color", colors.primary.light);
+  });
+
+  test("in the web preview: the heading and the preview message take the PM's colours; by default ink and muted", async () => {
+    // The preview's page (`SignInPage.tsx`): jest picks the phone's for "./SignInPage", so it is asked for by its file.
+    const { default: PreviewPage } = jest.requireActual<{ default: typeof ShopifySignIn01 }>("./SignInPage.tsx");
+    const preview = "Signing in with your Shopify account opens on a phone. The preview can't receive its return to the app.";
+    await renderTile(<PreviewPage {...fixtures.open} {...fixtures.ownTextColors} />);
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText(preview)).toHaveStyle({ color: "#404040" });
+    expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
+    await renderTile(<PreviewPage {...fixtures.open} />);
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByText(preview)).toHaveStyle({ color: THEME.colors.muted.light });
   });
 });

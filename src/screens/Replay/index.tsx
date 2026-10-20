@@ -17,19 +17,16 @@ import {
   type ReplayPlayer01Props,
   type ReplayShopBar01Props,
 } from "@/components/modules";
-import { APP_NAME } from "@/config";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`replay.tile<N>`), in old Amore's words (its `replay.*` keys).
-const PLAYER: ReplayPlayer01Props = {};
-const HEADER: ReplayHeader01Props = {};
-const CONTROLS: ReplayControls01Props = {};
-const NOW_CARD: ReplayNowCard01Props = { buyLabel: "Buy" };
-// The host's comments read as the store talking (old Amore's `hostName`, its store's name).
-const COMMENTS: ReplayComments01Props = { hostName: APP_NAME };
-const SHOP_BAR: ReplayShopBar01Props = { barLabel: "Shop this show", sheetTitle: "All Products", onScreenLabel: "ON SCREEN" };
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+// The host's comments read as the store talking (old Amore's `hostName`).
+const STORE_AS_HOST: ReplayComments01Props = { hostName: APP_INFO.name };
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const MISSING: EmptyState01Props = {
-  icon: "videocam-off-outline",
   title: "This show has ended",
   message: "There's no recording to watch right now. Have a look at what else is on.",
   actionLabel: "Keep Shopping",
@@ -50,21 +47,21 @@ export default function Replay() {
   const insets = useSafeAreaInsets();
   const page = useReplayPage();
 
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
-  const player = useLLGroup(["replay", "tile1"], PLAYER);
-  const header = useLLGroup(["replay", "tile2"], HEADER, { cartIcon: app.buttons.cartIcon });
-  const controls = useLLGroup(["replay", "tile3"], CONTROLS);
-  const nowCard = useLLGroup(["replay", "tile4"], NOW_CARD, {
+  const player = useLLGroup<ReplayPlayer01Props>(["replay", "tile1"]);
+  const header = useLLGroup<ReplayHeader01Props>(["replay", "tile2"], undefined, { cartIcon: app.buttons.cartIcon });
+  const controls = useLLGroup<ReplayControls01Props>(["replay", "tile3"]);
+  const nowCard = useLLGroup<ReplayNowCard01Props>(["replay", "tile4"], undefined, {
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageFit: app.productPhotos.fit,
   });
-  const comments = useLLGroup(["replay", "tile5"], COMMENTS);
-  const shopBar = useLLGroup(["replay", "tile6"], SHOP_BAR, {
+  const comments = useLLGroup<ReplayComments01Props>(["replay", "tile5"], undefined, STORE_AS_HOST);
+  const shopBar = useLLGroup<ReplayShopBar01Props>(["replay", "tile6"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,

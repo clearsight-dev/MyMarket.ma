@@ -6,7 +6,12 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@shopify/flash-list": "2.0.2"
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/sdk-shopify": "^0.4.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
     "button": {
@@ -17,6 +22,24 @@
           "label": "Button",
           "type": "text",
           "maxLength": 20
+        }
+      ],
+      "settings": [
+        {
+          "prop": "buttonStyle",
+          "label": "Button Style",
+          "help": "Pill: icon and word. Thumbnail: another lot's photo, the word under it in white.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Pill"
+            },
+            {
+              "value": "thumbnail",
+              "label": "Thumbnail"
+            }
+          ]
         }
       ],
       "style": [
@@ -32,13 +55,14 @@
         },
         {
           "prop": "buttonTextColor",
-          "label": "Button Text & Icon Color",
+          "label": "Button Text Color",
           "type": "color"
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -59,13 +83,14 @@
         },
         {
           "prop": "onScreenLabel",
-          "label": "Badge on the Featured Product",
+          "label": "Featured Badge",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "lotLabel",
-          "label": "Lot Pill ({lotNumber} = the lot's number)",
+          "label": "Lot Pill",
+          "help": "{lotNumber} is the lot's number.",
           "type": "text",
           "maxLength": 16
         }
@@ -73,11 +98,12 @@
       "settings": [
         {
           "prop": "sheetHeightPercent",
-          "label": "Sheet Height (% of the screen)",
+          "label": "Sheet Height",
           "type": "slider",
           "min": 40,
           "max": 90,
-          "help": "40–90"
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         },
         {
           "prop": "showLotNumbers",
@@ -86,7 +112,7 @@
         },
         {
           "prop": "showFavorites",
-          "label": "Show Favourite Stars",
+          "label": "Show Favorites",
           "type": "boolean"
         }
       ],
@@ -102,23 +128,28 @@
           "type": "color"
         },
         {
+          "prop": "emptyMessageColor",
+          "label": "Empty Text Color",
+          "type": "color"
+        },
+        {
           "prop": "badgeColor",
-          "label": "Featured Badge & Border Color",
+          "label": "Featured Color",
           "type": "color"
         },
         {
           "prop": "badgeTextColor",
-          "label": "Featured Badge Text Color",
+          "label": "Featured Text",
           "type": "color"
         },
         {
           "prop": "lotColor",
-          "label": "Lot Pill Background",
+          "label": "Lot Pill Color",
           "type": "color"
         },
         {
           "prop": "lotTextColor",
-          "label": "Lot Pill Text Color",
+          "label": "Lot Pill Text",
           "type": "color"
         },
         {
@@ -138,33 +169,37 @@
         },
         {
           "prop": "favoriteColor",
-          "label": "Favourite Star Color",
+          "label": "Star Color",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favourite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favourite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         },
         {
           "prop": "productTitleTypography",
-          "label": "Product Name Font & Size",
-          "type": "typography"
+          "label": "Product Name Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
-          "type": "typography"
+          "label": "Price Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -187,11 +222,12 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "help": "Fill: the shape (crops the edges.",
+          "type": "radio",
           "options": [
             {
               "value": "cover",
-              "label": "Fill the shape (crops the edges)"
+              "label": "Fill"
             },
             {
               "value": "contain",
@@ -218,7 +254,8 @@
         },
         {
           "prop": "auctionLabel",
-          "label": "In an Auction Button",
+          "label": "Auction Button",
+          "help": "The button on a product in an auction.",
           "type": "text",
           "maxLength": 30
         }
@@ -226,7 +263,7 @@
       "settings": [
         {
           "prop": "showQuickAdd",
-          "label": "Show Add to Cart on Each Product",
+          "label": "Show Add to Cart",
           "type": "boolean"
         }
       ],
@@ -250,35 +287,39 @@
         },
         {
           "prop": "lotAccessibilityLabel",
-          "label": "A Card's Lot ({lotNumber})",
+          "label": "A Card's Lot",
+          "help": "{lotNumber}.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "closeLabel",
-          "label": "Sheet's Close Button",
+          "label": "Close Button",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Star (not saved)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Star (saved)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "addToCartAccessibilityLabel",
-          "label": "Add to Cart ({addToCartLabel}, {title})",
+          "label": "Add to Cart",
+          "help": "{addToCartLabel}, {title}.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -297,19 +338,21 @@
       "basic": [
         {
           "prop": "lotsEmptyMessage",
-          "label": "Before the Host Adds a Lot",
+          "label": "No Lots Yet",
+          "help": "Before the host adds a lot.",
           "type": "text",
           "maxLength": 80
         },
         {
           "prop": "lotStartingBidLabel",
-          "label": "Under Each Lot's Title ({price} = the opening bid)",
+          "label": "Starting Bid",
+          "help": "Under each lot's title. {price} is the opening bid.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "biddingLiveLabel",
-          "label": "Lot's State: Bidding Open",
+          "label": "Bidding Open",
           "type": "text",
           "maxLength": 24
         },
@@ -321,7 +364,7 @@
         },
         {
           "prop": "upcomingLabel",
-          "label": "Lot's State: Not Open Yet",
+          "label": "Not Open Yet",
           "type": "text",
           "maxLength": 24
         }

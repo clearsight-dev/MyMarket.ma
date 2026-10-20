@@ -43,6 +43,10 @@ export interface AmountSheetProps {
   closeLabel: string;
   applyingLabel: string;
   backgroundColor: TColor;
+  /** The title, the currency sign and the typed amount. */
+  textColor: TColor;
+  /** The field's "0.00" while it is empty. */
+  placeholderColor: TColor;
   /** The Apply button. */
   accentColor: TColor;
   accentTextColor: TColor;
@@ -90,6 +94,8 @@ export function AmountSheet({
   closeLabel,
   applyingLabel,
   backgroundColor,
+  textColor,
+  placeholderColor,
   accentColor,
   accentTextColor,
   fieldBorderColor,
@@ -124,7 +130,7 @@ export function AmountSheet({
   };
 
   const colors = {
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
     note: getThemeValue(noteColor),
     accent: getThemeValue(accentColor),
     onAccent: getThemeValue(accentTextColor),
@@ -141,11 +147,12 @@ export function AmountSheet({
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <View style={styles.root}>
           {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
-              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. */}
+              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. It
+              is no button to a screen reader: the sheet's ✕ is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={closeLabel}
-            accessibilityState={{ disabled: applying }}
+            testID="store-credit-sheet-backdrop"
+            accessible={false}
+            importantForAccessibility="no"
             disabled={applying}
             onPress={close}
             style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
@@ -204,7 +211,7 @@ export function AmountSheet({
                     // stock "Done" toolbar above the keyboard, which broke the sheet (fixed 2026-10-08).
                     // Apply stays in view above the keyboard.
                     placeholder="0.00"
-                    placeholderTextColor={getThemeValue("colors.control")}
+                    placeholderTextColor={getThemeValue(placeholderColor)}
                     accessibilityLabel={fieldLabel}
                     accessibilityState={{ disabled: applying }}
                     style={[styles.input, { color: colors.text }, text("heading", { size: 21, weight: "600" })]}

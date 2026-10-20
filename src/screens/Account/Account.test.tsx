@@ -38,15 +38,18 @@ jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
   usePushNotifications: () => ({ permission: null, enabled: false }),
 }));
+// What the Live Layer has published, by tile ("account.tile10"): nothing unless a test sets it.
+let mockPublished: Record<string, object> = {};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoggedIn = true;
+  mockPublished = {};
 });
 
 describe("Account, on sdk-shopify", () => {
@@ -62,6 +65,16 @@ describe("Account, on sdk-shopify", () => {
     await user.press(screen.getAllByRole("button", { name: "Logout" })[0]);
     await user.press(screen.getAllByRole("button", { name: "Logout" }).at(-1)!);
     expect(mockLogout).toHaveBeenCalledTimes(1);
+  });
+
+  test("Notification Center is off until the Live Layer turns it on; then it opens the notifications sent", async () => {
+    const user = userEvent.setup();
+    await renderTile(<Account />);
+    expect(screen.queryByRole("button", { name: "Notification Center" })).not.toBeOnTheScreen();
+    mockPublished = { "account.tile10": { showNotificationHistory: true } };
+    await renderTile(<Account />);
+    await user.press(screen.getByRole("button", { name: "Notification Center" }));
+    expect(mockNav.navigate).toHaveBeenCalledWith("NotificationHistory");
   });
 
   test("signing in on the app's own page goes to SignIn with the method", async () => {

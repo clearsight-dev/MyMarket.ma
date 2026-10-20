@@ -140,6 +140,10 @@ export const fixtures = {
     oneDayAgoLabel: "",
     daysAgoLabel: "",
   },
+  // The times hidden, in one list and under day headings; a bad publish of the switch keeps them.
+  timesHidden: { notifications: sent, canOpen: opensWhenLinked, showTime: false },
+  timesHiddenByDay: { notifications: overDays, groupByDay: true, showTime: false },
+  timesSwitchNotABoolean: { notifications: sent, showTime: "no" as unknown as boolean },
   partlyEmpty: {
     notifications: [
       sentNotification({ id: "only-title", title: "Only a title", body: null, sentAt: sentMinutesAgo(2 * HOUR), link: appLink("collections/new") }),
@@ -160,6 +164,8 @@ export const fixtures = {
   error: { error: true },
   errorRelabelled: { error: true, errorLabel: "No news right now", retryLabel: "Try Again" },
   errorWordsCleared: { error: true, errorLabel: "", retryLabel: "" },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { retryTextColor: "#101010" },
   // A failed refresh keeps the rows already shown.
   errorWithRows: { notifications: sent, canOpen: opensWhenLinked, error: true },
   empty: { notifications: [] },

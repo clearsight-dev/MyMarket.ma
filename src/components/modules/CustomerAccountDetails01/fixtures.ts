@@ -31,6 +31,12 @@ export const fixtures = {
     orderHistoryIcon: "receipt-outline",
     storeCreditIcon: "gift-outline",
   },
+  // A box per row: outlined, filled and rounded, without icons.
+  outlinedRows: { storeCredit: usd("19.75"), rowStyle: "outlined", rowColor: "colors.surface", rowCornerRadius: 8, showIcons: false },
+  outlinedRowsWithoutLines: { storeCredit: usd("19.75"), rowStyle: "outlined", showDividers: false },
+  // An unknown row style, and a word and a number out of 0–16 for the corners.
+  badRowLook: { storeCredit: usd("19.75"), rowStyle: "boxed" as unknown as "outlined", rowCornerRadius: "round" as unknown as number },
+  badRowCornersTooLarge: { storeCredit: usd("19.75"), rowStyle: "outlined", rowCornerRadius: 40 },
   // What a bad publish could send: icon names that don't exist, and words and negatives in the spacing.
   badLiveLayerValues: {
     storeCredit: usd("19.75"),

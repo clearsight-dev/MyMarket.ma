@@ -1,0 +1,37 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "VideoBanner01"
+      ],
+      "types": [
+        "VideoBanner01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused",
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const screenOnShow = useIsFocused();",
+    "const $group = useLLGroup<VideoBanner01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<VideoBanner01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n/>"
+}

@@ -1,0 +1,43 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "BlogSection01"
+      ],
+      "types": [
+        "BlogSection01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "BLOG_IMAGE",
+        "useBlogArticles"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<BlogSection01Props>([\"$screen\", \"$tile\"]);",
+    "const $blog = useBlogArticles($group.blogHandle, {\n    limit: Math.min(12, Math.max(1, Math.round(Number($group.articleCount) || 6))),\n    imageTransform: BLOG_IMAGE,\n  });"
+  ],
+  "node": "<BlogSection01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  articles={$blog.articles}\n  loading={$blog.loading}\n  error={$blog.error}\n  onRetry={$blog.refresh}\n  onPressArticle={(article) => nav.navigate(\"Article\", { blogHandle: article.blog.handle, articleHandle: article.handle })}\n  onPressViewAll={() => nav.navigate(\"Blogs\")}\n/>"
+}

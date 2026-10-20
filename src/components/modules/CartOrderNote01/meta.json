@@ -5,7 +5,11 @@
     "cart"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "note": {
@@ -49,7 +53,8 @@
         },
         {
           "prop": "counterLabel",
-          "label": "Character Count ({count} = how many, {max} = the most)",
+          "label": "Character Count",
+          "help": "{count} is how many, {max} is the most.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -58,15 +63,17 @@
       "settings": [
         {
           "prop": "maxLength",
-          "label": "Longest Note (characters)",
+          "label": "Longest Note",
           "type": "slider",
           "min": 50,
           "max": 500,
-          "help": "50–500"
+          "help": "Characters. 50–500",
+          "advanced": true
         },
         {
           "prop": "showCounter",
-          "label": "Show Character Count",
+          "label": "Show Count",
+          "help": "How many characters are left.",
           "type": "boolean"
         }
       ],
@@ -83,16 +90,17 @@
         },
         {
           "prop": "borderColor",
-          "label": "Card & Field Outline Color",
+          "label": "Outline Color",
           "type": "color"
         },
         {
           "prop": "borderRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -101,12 +109,19 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "detailsColor",
-          "label": "Preview, Saved & Count Color",
+          "label": "Details Color",
+          "help": "The preview, Saved and the count.",
+          "type": "color"
+        },
+        {
+          "prop": "placeholderColor",
+          "label": "Placeholder Color",
           "type": "color"
         },
         {
@@ -117,7 +132,8 @@
         {
           "prop": "spacing",
           "label": "Card Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -126,7 +142,7 @@
       "basic": [
         {
           "prop": "saveErrorText",
-          "label": "Message When the Note Isn't Saved",
+          "label": "Note Not Saved",
           "type": "text",
           "maxLength": 80,
           "advanced": true

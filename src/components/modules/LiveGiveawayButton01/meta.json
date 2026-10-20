@@ -6,6 +6,9 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
@@ -20,7 +23,8 @@
         },
         {
           "prop": "entriesLabel",
-          "label": "After the Entry Count",
+          "label": "Entries Word",
+          "help": "After the entry count.",
           "type": "text",
           "maxLength": 20
         }
@@ -39,7 +43,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -54,7 +59,7 @@
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Title",
+          "label": "Subtitle",
           "type": "text",
           "maxLength": 80
         },
@@ -78,7 +83,7 @@
         },
         {
           "prop": "descriptionTitle",
-          "label": "Description Heading",
+          "label": "Description Title",
           "type": "text",
           "maxLength": 40
         },
@@ -96,7 +101,8 @@
         },
         {
           "prop": "nameTitle",
-          "label": "Name Field Heading (when the shopper has no name)",
+          "label": "Name Field Heading",
+          "help": "When the shopper has no name.",
           "type": "text",
           "maxLength": 30
         },
@@ -107,17 +113,46 @@
           "maxLength": 40
         },
         {
-          "prop": "entryFailedMessage",
-          "label": "Entry Didn't Go Through",
+          "prop": "firstNamePlaceholder",
+          "label": "First Name Hint",
+          "help": "Account with no name.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "lastNamePlaceholder",
+          "label": "Last Name Hint",
+          "help": "Account with no name.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "nameSaveFailedMessage",
+          "label": "Name Not Saved",
           "type": "text",
           "maxLength": 100,
+          "advanced": true
+        },
+        {
+          "prop": "entryFailedMessage",
+          "label": "Entry Failed",
+          "type": "text",
+          "maxLength": 100,
+          "advanced": true
+        },
+        {
+          "prop": "nameNotAllowedMessage",
+          "label": "Team Name Taken",
+          "help": "When the name is the show's team's. Host, Moderator.",
+          "type": "text",
+          "maxLength": 80,
           "advanced": true
         }
       ],
       "settings": [
         {
           "prop": "showDescription",
-          "label": "Show the Prize's Description",
+          "label": "Show Description",
           "type": "boolean"
         }
       ],
@@ -133,8 +168,19 @@
           "type": "color"
         },
         {
+          "prop": "placeholderColor",
+          "label": "Hint Color",
+          "type": "color"
+        },
+        {
+          "prop": "errorColor",
+          "label": "Error Color",
+          "type": "color"
+        },
+        {
           "prop": "accentColor",
-          "label": "Accent (Gifts, Enter Button, Entered Message)",
+          "label": "Accent",
+          "help": "Gifts, Enter Button, Entered Message.",
           "type": "color"
         },
         {
@@ -154,7 +200,8 @@
       "settings": [
         {
           "prop": "nudgeAccessibilityLabel",
-          "label": "Pill ({label} and {count} become its words and entries)",
+          "label": "Pill",
+          "help": "{label} and {count} become its words and entries.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

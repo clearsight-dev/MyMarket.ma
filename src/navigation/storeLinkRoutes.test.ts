@@ -3,6 +3,7 @@ import { createPathConfigForStaticNavigation, getStateFromPath, type NavigationS
 
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn(async () => ({ type: "opened" })) }));
 
+import { STORE_WEB_HOSTS } from "@/config";
 import { shopifyPathForApp } from "@/core/services/storeLinks";
 import { RootStack } from "./index";
 
@@ -50,9 +51,33 @@ describe("a store link opens its screen", () => {
     expect(screenFor("home")?.name).toBe("Home");
   });
 
+  test("a blog article is its page in the app (2026-10-18)", () => {
+    expect(screenFor("/blogs/news/fall-drop")).toEqual({ name: "Article", params: { blogHandle: "news", articleHandle: "fall-drop" } });
+    expect(screenFor("/blogs/news/fall-drop?ref=newsletter")).toMatchObject({ name: "Article", params: { blogHandle: "news", articleHandle: "fall-drop" } });
+  });
+
+  test("a blog is its page in the app, and so are all the blogs (2026-10-19: until then a blog opened in the in-app browser)", () => {
+    expect(screenFor("/blogs/news")).toEqual({ name: "Blog", params: { blogHandle: "news" } });
+    expect(screenFor("/blogs/news?ref=newsletter")).toMatchObject({ name: "Blog", params: { blogHandle: "news" } });
+    expect(screenFor("/blogs")?.name).toBe("Blogs");
+  });
+
+  test("a store page in the app's own frame (2026-10-19): `page?url=` with a page of the store's site, and its title", () => {
+    const faq = `https://${STORE_WEB_HOSTS[0]}/pages/faq`;
+    expect(screenFor(`page?url=${encodeURIComponent(faq)}&title=FAQ`)).toEqual({ name: "WebPage", params: { url: faq, title: "FAQ" } });
+    expect(screenFor(`page?url=${encodeURIComponent(faq)}`)).toEqual({ name: "WebPage", params: { url: faq } });
+  });
+
+  test("a link can't put another site in the app's frame: its address is dropped, and the page says it can't load", () => {
+    for (const other of ["https://evil.example/login", `https://${STORE_WEB_HOSTS[0]}.evil.example/x`, `http://${STORE_WEB_HOSTS[0]}/pages/faq`]) {
+      expect(screenFor(`page?url=${encodeURIComponent(other)}&title=Sign%20In`)).toEqual({ name: "WebPage", params: { url: "", title: "Sign In" } });
+    }
+  });
+
   test("a page the app has no screen for has none: the in-app browser opens it", () => {
     expect(screenFor("/pages/about")).toBeNull();
-    expect(screenFor("/blogs/news/fall-drop")).toBeNull();
+    // A blog's tag page: the app has no screen for a blog's articles under one tag.
+    expect(screenFor("/blogs/news/tagged/sale")).toBeNull();
     expect(screenFor("/policies/privacy-policy")).toBeNull();
     expect(screenFor("/account/orders/123")).toBeNull();
   });

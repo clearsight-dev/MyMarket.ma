@@ -34,6 +34,12 @@ export interface LiveGiveawayPrize {
   description: string | null;
 }
 
+/** A signed-in shopper's name on their account, as the screen passes it (`accountName`). */
+export interface GiveawayNameOnAccount {
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
 export interface LiveGiveawayButton01Props {
   llPath?: string;
   /**
@@ -58,6 +64,14 @@ export interface LiveGiveawayButton01Props {
   waitingForName?: boolean;
   /** The room has no name for this signed-in shopper: the sheet asks for one ("Entering As:") above Enter. */
   askForName?: boolean;
+  /**
+   * The shopper's account has no first name: "Entering As:" asks for a first and a last name (the last
+   * optional), starting from these, and Enter puts them on the account and then enters
+   * (`onEnterWithAccountName`). Null or unset: one name, kept on the phone (`onEnter`).
+   */
+  accountName?: GiveawayNameOnAccount | null;
+  /** The name didn't go on the account: the sheet says so over the button, which can be tried again. */
+  nameSaveFailed?: boolean;
   /** The longest name the room takes (the SDK's `MAX_VIEWER_NAME`). */
   nameMaxLength?: number;
   /** The last entry didn't go through: the sheet says so over the button, which can be tried again. */
@@ -70,6 +84,13 @@ export interface LiveGiveawayButton01Props {
   onCloseSheet?: () => void;
   /** Enter, signed in. With "Entering As:" it carries the name typed, trimmed. */
   onEnter?: (name?: string) => void;
+  /** Enter, with "Entering As:" asking for the account's name: the first name (never empty) and the last (maybe empty), trimmed. */
+  onEnterWithAccountName?: (firstName: string, lastName: string) => void;
+  /**
+   * False for a name nobody watching may use (the show's team's: Host, Moderator, or the app's list).
+   * "Entering As:" says so as it is typed, and Enter stays off. Unset: every name is allowed.
+   */
+  isNameAllowed?: (name: string) => boolean;
   /** Enter while signed out, once the sheet has gone (a sign-in can't open over it): the screen signs the shopper in. */
   onSignInToEnter?: () => void;
 
@@ -90,11 +111,18 @@ export interface LiveGiveawayButton01Props {
   /** Over the name field, when the room has no name for the shopper. */
   nameTitle?: TText;
   namePlaceholder?: TText;
+  /** "Entering As:" for the account's name: its two fields. */
+  firstNamePlaceholder?: TText;
+  lastNamePlaceholder?: TText;
+  /** Over the button when the name didn't go on the account. */
+  nameSaveFailedMessage?: TText;
   /** Over the button when an entry didn't go through. */
   entryFailedMessage?: TText;
+  /** Under "Entering As:", when the name typed is one the show's team goes by. */
+  nameNotAllowedMessage?: TText;
   /** For screen readers: the nudge. `{label}` and `{count}` become its word and the entries. */
   nudgeAccessibilityLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: the spinner while the entry is on its way. */
   enteringLabel?: TText;
@@ -109,6 +137,10 @@ export interface LiveGiveawayButton01Props {
   sheetColor?: TColor;
   /** The sheet's words. */
   textColor?: TColor;
+  /** The "Entering As:" field's placeholder. Default: "colors.muted". */
+  placeholderColor?: TColor;
+  /** The messages under the sheet: an entry that didn't go through, a name not saved, a name kept for the show's team. Default: "colors.destructive". */
+  errorColor?: TColor;
   /** The gifts beside the title, the Enter button and the "entered" message. */
   accentColor?: TColor;
   /** The Enter button's word. */
@@ -134,8 +166,12 @@ const DEFAULTS = {
   enteredMessage: "You're officially part of the giveaway, good luck!",
   nameTitle: "Entering As:",
   namePlaceholder: "Enter your name",
+  firstNamePlaceholder: "First name",
+  lastNamePlaceholder: "Last name",
+  nameSaveFailedMessage: "Couldn't save your name. Try again.",
   // New: without it, a failed entry said nothing and Enter read as a dead button.
   entryFailedMessage: "Couldn't enter the giveaway. Try again.",
+  nameNotAllowedMessage: "That name is kept for the show's team. Choose another.",
   nudgeAccessibilityLabel: "{label}, {count} entries",
   closeLabel: "Close",
   enteringLabel: "Entering the giveaway",
@@ -212,7 +248,11 @@ function useReduceMotion() {
  *   screen's sign-in only once the sheet has gone (ENG-583: a sign-in can't open over a sheet still
  *   on screen). The screen reopens the sheet afterwards.
  * - **The entry carries a name:** while a signed-in shopper's name loads, Enter waits; when the room
- *   has none, the sheet asks for one ("Entering As:") and Enter carries it.
+ *   has none, the sheet asks for one ("Entering As:") and Enter carries it. When their account has no
+ *   first name (ENG-686), it asks for a first and a last name, and Enter puts them on the account
+ *   before entering; one that didn't go on says so, and Enter can be tried again.
+ *   A name the show's team goes by (`isNameAllowed`) is refused as it is typed, with the reason, and
+ *   Enter stays off.
  * - Once entered, the button gives way to "You're officially part of the giveaway, good luck!"; an
  *   entry that didn't go through says so, read out, and Enter can be tried again.
  * - The sheet has a close button beside the title (it is modal to a screen reader), the spinner sits
@@ -227,12 +267,16 @@ export default function LiveGiveawayButton01({
   signInToEnter = false,
   waitingForName = false,
   askForName = false,
+  accountName = null,
+  nameSaveFailed = false,
   nameMaxLength = NAME_MAX_LENGTH,
   entryFailed = false,
   sheetVisible = false,
   onOpenSheet,
   onCloseSheet,
   onEnter,
+  onEnterWithAccountName,
+  isNameAllowed,
   onSignInToEnter,
   nudgeLabel = DEFAULTS.nudgeLabel,
   entriesLabel = DEFAULTS.entriesLabel,
@@ -246,7 +290,11 @@ export default function LiveGiveawayButton01({
   enteredMessage = DEFAULTS.enteredMessage,
   nameTitle = DEFAULTS.nameTitle,
   namePlaceholder = DEFAULTS.namePlaceholder,
+  firstNamePlaceholder = DEFAULTS.firstNamePlaceholder,
+  lastNamePlaceholder = DEFAULTS.lastNamePlaceholder,
+  nameSaveFailedMessage = DEFAULTS.nameSaveFailedMessage,
   entryFailedMessage = DEFAULTS.entryFailedMessage,
+  nameNotAllowedMessage = DEFAULTS.nameNotAllowedMessage,
   nudgeAccessibilityLabel = DEFAULTS.nudgeAccessibilityLabel,
   closeLabel = DEFAULTS.closeLabel,
   enteringLabel = DEFAULTS.enteringLabel,
@@ -255,6 +303,8 @@ export default function LiveGiveawayButton01({
   nudgeTextColor = "colors.onPrimary",
   sheetColor = "colors.background",
   textColor = "colors.text",
+  placeholderColor = "colors.muted",
+  errorColor = "colors.destructive",
   accentColor = "colors.primary",
   buttonTextColor = "colors.onPrimary",
   priceRowColor = "colors.surface",
@@ -292,10 +342,19 @@ export default function LiveGiveawayButton01({
 
   // ─── The name typed for "Entering As:" ─────────────────────────────────────────────────────────
   const [typedName, setTypedName] = useState("");
-  // Empty at every opening: a name abandoned last time shouldn't be sitting there.
+  const [typedFirstName, setTypedFirstName] = useState("");
+  const [typedLastName, setTypedLastName] = useState("");
+  const lastNameField = useRef<TextInput>(null);
+  // At every opening: empty for one name (a name abandoned last time shouldn't be sitting there); the
+  // account's own for its name (a last name already there needn't be typed again).
+  const startingFirstName = typeof accountName?.firstName === "string" ? accountName.firstName.trim() : "";
+  const startingLastName = typeof accountName?.lastName === "string" ? accountName.lastName.trim() : "";
   useEffect(() => {
-    if (sheetVisible) setTypedName("");
-  }, [sheetVisible]);
+    if (!sheetVisible) return;
+    setTypedName("");
+    setTypedFirstName(startingFirstName);
+    setTypedLastName(startingLastName);
+  }, [sheetVisible, startingFirstName, startingLastName]);
 
   // ─── Signing in once the sheet has gone ────────────────────────────────────────────────────────
   const afterClose = useRef<(() => void) | null>(null);
@@ -331,6 +390,23 @@ export default function LiveGiveawayButton01({
   useEffect(() => {
     if (failureShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(failedWords);
   }, [failureShown, failedWords]);
+  const notSavedWords = wordsOr(nameSaveFailedMessage, DEFAULTS.nameSaveFailedMessage);
+  const nameNotSavedShown = visible && sheetVisible && nameSaveFailed && !entered && !entering;
+  useEffect(() => {
+    if (nameNotSavedShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(notSavedWords);
+  }, [nameNotSavedShown, notSavedWords]);
+
+  // ─── A name the show's team goes by is refused as it is typed, read out the same way ───────────
+  const notAllowedWords = wordsOr(nameNotAllowedMessage, DEFAULTS.nameNotAllowedMessage);
+  const asking = visible && sheetVisible && askForName && !signInToEnter && !entered;
+  // Signed in with no first name on the account: its two fields in place of the one.
+  const forAccount = askForName && !signInToEnter && !!accountName && typeof accountName === "object";
+  // The whole name as the room would show it: one field's, or the account's first and last.
+  const nameTyped = forAccount ? [typedFirstName.trim(), typedLastName.trim()].filter(Boolean).join(" ") : typedName.trim();
+  const nameNotAllowed = asking && nameTyped.length > 0 && typeof isNameAllowed === "function" && !isNameAllowed(nameTyped);
+  useEffect(() => {
+    if (nameNotAllowed && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(notAllowedWords);
+  }, [nameNotAllowed, notAllowedWords]);
 
   if (!visible) return null;
 
@@ -342,14 +418,17 @@ export default function LiveGiveawayButton01({
   const accent = getThemeValue(colorOr(accentColor, "colors.primary"));
   const onButton = getThemeValue(colorOr(buttonTextColor, "colors.onPrimary"));
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
-  const nameReady = typedName.trim().length > 0;
+  const nameReady = (forAccount ? typedFirstName : typedName).trim().length > 0 && !nameNotAllowed;
   const canEnter = !waitingForName && (!askForName || signInToEnter || nameReady);
   const enter = () => {
     if (!canEnter) return;
     if (signInToEnter) closeThenSignIn();
+    else if (forAccount) onEnterWithAccountName?.(typedFirstName.trim(), typedLastName.trim());
     else onEnter?.(askForName ? typedName.trim() : undefined);
   };
   const description = typeof prize?.description === "string" ? prize.description.trim() : "";
+  const nameLimit = Math.max(1, Math.round(Number(nameMaxLength) || NAME_MAX_LENGTH));
+  const nameFieldStyle = [styles.nameField, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })];
 
   return (
     <View style={[styles.root, spacingStyle(spacing, SPACING)]}>
@@ -389,10 +468,13 @@ export default function LiveGiveawayButton01({
             sheet above the keyboard when "Entering As:" asks for a name. */}
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           <View style={styles.sheetRoot}>
-            {/* The backdrop is beside the sheet, never around it, so each control stays reachable. */}
+            {/* The backdrop is beside the sheet, never around it, so each control stays reachable. A tap on
+                it closes the sheet, but it is no button to a screen reader: the sheet's ✕ is its one Close
+                (docs/ARCHITECTURE.md §6.2 rule 9). */}
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={close}
+              testID="giveaway-sheet-backdrop"
+              accessible={false}
+              importantForAccessibility="no"
               onPress={onCloseSheet}
               style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
             />
@@ -493,29 +575,91 @@ export default function LiveGiveawayButton01({
                       <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 14, weight: "700" })]}>
                         {wordsOr(nameTitle, DEFAULTS.nameTitle)}
                       </Text>
-                      <TextInput
-                        allowFontScaling={fontScaling}
-                        value={typedName}
-                        onChangeText={setTypedName}
-                        placeholder={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
-                        placeholderTextColor={getThemeValue("colors.muted")}
-                        accessibilityLabel={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
-                        autoCapitalize="words"
-                        autoCorrect={false}
-                        editable={!entering}
-                        maxLength={Math.max(1, Math.round(Number(nameMaxLength) || NAME_MAX_LENGTH))}
-                        returnKeyType="done"
-                        onSubmitEditing={enter}
-                        style={[styles.nameField, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })]}
-                      />
+                      {forAccount ? (
+                        <>
+                          <TextInput
+                            allowFontScaling={fontScaling}
+                            value={typedFirstName}
+                            onChangeText={setTypedFirstName}
+                            placeholder={wordsOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
+                            placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
+                            accessibilityLabel={wordsOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
+                            autoCapitalize="words"
+                            autoCorrect={false}
+                            autoComplete="given-name"
+                            textContentType="givenName"
+                            editable={!entering}
+                            maxLength={nameLimit}
+                            // Not Enter: the last name is below, and entering from here would skip it.
+                            returnKeyType="next"
+                            submitBehavior="submit"
+                            onSubmitEditing={() => lastNameField.current?.focus()}
+                            style={nameFieldStyle}
+                          />
+                          <TextInput
+                            allowFontScaling={fontScaling}
+                            ref={lastNameField}
+                            value={typedLastName}
+                            onChangeText={setTypedLastName}
+                            placeholder={wordsOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
+                            placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
+                            accessibilityLabel={wordsOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
+                            autoCapitalize="words"
+                            autoCorrect={false}
+                            autoComplete="family-name"
+                            textContentType="familyName"
+                            editable={!entering}
+                            maxLength={nameLimit}
+                            returnKeyType="done"
+                            onSubmitEditing={enter}
+                            style={nameFieldStyle}
+                          />
+                        </>
+                      ) : (
+                        <TextInput
+                          allowFontScaling={fontScaling}
+                          value={typedName}
+                          onChangeText={setTypedName}
+                          placeholder={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
+                          placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
+                          accessibilityLabel={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
+                          autoCapitalize="words"
+                          autoCorrect={false}
+                          editable={!entering}
+                          maxLength={nameLimit}
+                          returnKeyType="done"
+                          onSubmitEditing={enter}
+                          style={nameFieldStyle}
+                        />
+                      )}
+                      {nameNotAllowed ? (
+                        <Text
+                          allowFontScaling={fontScaling}
+                          accessibilityRole="alert"
+                          accessibilityLiveRegion="polite"
+                          style={[{ color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
+                        >
+                          {notAllowedWords}
+                        </Text>
+                      ) : null}
                     </View>
+                  ) : null}
+                  {nameNotSavedShown ? (
+                    <Text
+                      allowFontScaling={fontScaling}
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={[styles.failed, { color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
+                    >
+                      {notSavedWords}
+                    </Text>
                   ) : null}
                   {failureShown ? (
                     <Text
                       allowFontScaling={fontScaling}
                       accessibilityRole="alert"
                       accessibilityLiveRegion="polite"
-                      style={[styles.failed, { color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                      style={[styles.failed, { color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
                     >
                       {failedWords}
                     </Text>

@@ -1,13 +1,42 @@
 {
   "name": "AppSettings01",
-  "description": "The app's own settings rows: Notifications, with its status, and Accessibility.",
+  "description": "The app's own settings rows: Notification Center, Notifications with its status, and Accessibility.",
   "categories": [
     "menu"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-tile-notification": "^0.4.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
+    "notificationHistory": {
+      "label": "Notification Center Row",
+      "basic": [
+        {
+          "prop": "notificationHistoryLabel",
+          "label": "Label",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showNotificationHistory",
+          "label": "Show Row",
+          "type": "boolean",
+          "help": "A row, drawn first, to the notifications the store has sent."
+        }
+      ],
+      "style": [
+        {
+          "prop": "notificationHistoryIcon",
+          "label": "Icon",
+          "type": "icon"
+        }
+      ]
+    },
     "notifications": {
       "label": "Notifications Row",
       "basic": [
@@ -38,7 +67,8 @@
         },
         {
           "prop": "showNotificationsStatus",
-          "label": "Show Enabled / Disabled",
+          "label": "Show Status",
+          "help": "Enabled or Disabled.",
           "type": "boolean"
         }
       ],
@@ -86,11 +116,33 @@
         {
           "prop": "showDividers",
           "label": "Show Dividers",
-          "type": "boolean"
+          "type": "boolean",
+          "help": "Off: no line under each row, or round each row when outlined."
         },
         {
           "prop": "showChevrons",
           "label": "Show Arrows",
+          "type": "boolean"
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Row Style",
+          "help": "Divided: a line under each row. Outlined: a border round each row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ]
+        },
+        {
+          "prop": "showIcons",
+          "label": "Show Icons",
           "type": "boolean"
         }
       ],
@@ -102,8 +154,9 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Row Font & Size",
-          "type": "typography"
+          "label": "Row Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -113,12 +166,28 @@
         {
           "prop": "dividerColor",
           "label": "Divider Color",
+          "type": "color",
+          "help": "The outline's color too, when the rows are outlined."
+        },
+        {
+          "prop": "rowColor",
+          "label": "Row Color",
           "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Row Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "rowSpacing",
           "label": "Row Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

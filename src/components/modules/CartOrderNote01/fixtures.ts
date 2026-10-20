@@ -63,4 +63,6 @@ export const fixtures = {
     spacing: { paddingTop: "lots", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
   limitTooHigh: { note: null, maxLength: 5000 },
+  // The field's placeholder in the PM's own colour (§6.2 rule 17).
+  ownPlaceholderColor: { note: null, placeholderColor: "#777777" },
 } satisfies Record<string, CartOrderNote01Props>;

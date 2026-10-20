@@ -48,6 +48,14 @@ const specs = {
   expired: { subtotal: "$6.99", expiredVisible: true },
   // The cart emptied while the dialog is up: the bar goes, the dialog stays.
   expiredWhileHidden: { subtotal: "$6.99", hidden: true, expiredVisible: true },
+  // The expired-items dialog, with the words on it in the PM's own colours (§6.2 rule 17).
+  ownTextColors: {
+    subtotal: "$6.99",
+    expiredVisible: true,
+    expiredTitleColor: "#101010",
+    expiredMessageColor: "#202020",
+    expiredButtonTextColor: "#303030",
+  },
   // Items You Won's checkout bar: the sum of the bids, in its own words.
   itemsYouWon: { subtotal: "$85.00", subtotalLabel: "Total Bids", checkoutLabel: "Pay for My Wins" },
   relabelled: {
@@ -111,6 +119,58 @@ const specs = {
     buttonHeight: 48,
     expiredBackgroundColor: "#999999",
     expiredAccentColor: "#AAAAAA",
+  },
+  // The total with a link to the bill: a discount and store credit off, so the subtotal is struck.
+  totalWithDetails: {
+    subtotal: "$58.00",
+    discount: "$5.80",
+    discountCodes: ["SAVE10"],
+    credit: "$20.00",
+    total: "$32.20",
+    summaryLayout: "totalWithDetails",
+  },
+  // Nothing off: the amount to pay is the subtotal, with nothing struck.
+  totalWithDetailsNothingOff: { subtotal: "$6.99", summaryLayout: "totalWithDetails" },
+  totalWithDetailsRestyled: {
+    subtotal: "$58.00",
+    discount: "$5.80",
+    discountCodes: ["SAVE10"],
+    total: "$52.20",
+    summaryLayout: "totalWithDetails",
+    showStruckTotal: false,
+    detailsLabel: "See the bill",
+    detailsTitle: "Your bill",
+    totalPayableLabel: "To pay now",
+    detailsCloseLabel: "Close the bill",
+    detailsColor: "colors.accent",
+  },
+  // Checkout held back until the shopper answers a line's questions.
+  blocked: { subtotal: "$6.99", checkoutBlocked: true, blockedMessage: "Please customize your items to checkout" },
+  blockedPmColors: {
+    subtotal: "$6.99",
+    checkoutBlocked: true,
+    blockedMessage: "Please customize your items to checkout",
+    disabledButtonColor: "#E0E0E0",
+    disabledButtonTextColor: "colors.text",
+    blockedMessageColor: "colors.accent",
+  },
+  blockedWithoutMessage: { subtotal: "$6.99", checkoutBlocked: true },
+  // Words set, nothing held back: no words.
+  messageWithoutBlock: { subtotal: "$6.99", blockedMessage: "Please customize your items to checkout" },
+  // Only the fill set: the words keep the button's own colour, and nothing is dimmed.
+  disabledPmFill: { subtotal: "$6.99", checkoutDisabled: true, disabledButtonColor: "#E0E0E0" },
+  itemCount: { subtotal: "$85.00", subtotalLabel: "{count} Items: Total (excluding delivery)", itemCount: 3 },
+  countUnknown: { subtotal: "$85.00", subtotalLabel: "{count} Items: Total (excluding delivery)" },
+  // What a bad publish could send to the layout and the held-back words.
+  badLayoutValues: {
+    subtotal: "$58.00",
+    discount: "$5.80",
+    total: "$52.20",
+    summaryLayout: "sheet" as unknown as "rows",
+    subtotalLabel: "{count} Items",
+    itemCount: "three" as unknown as number,
+    checkoutBlocked: true,
+    blockedMessage: 7 as unknown as string,
   },
   // What a bad publish could send: words and out-of-range numbers in the number fields.
   badLiveLayerValues: {

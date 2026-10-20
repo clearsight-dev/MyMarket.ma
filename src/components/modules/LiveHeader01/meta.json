@@ -1,11 +1,13 @@
 {
   "name": "LiveHeader01",
-  "description": "The bar over a live show, in one row: back, the LIVE pill with the clock, how many are watching, sound, picture-in-picture and the cart.",
+  "description": "The bar over a live show, in one row: back, the LIVE pill with the clock, how many are watching, sound, picture-in-picture and the cart with its hold timer.",
   "categories": [
     "lively"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "header": {
@@ -18,14 +20,30 @@
           "maxLength": 12
         },
         {
+          "prop": "auctionLiveLabel",
+          "label": "Auction Live Pill",
+          "help": "Empty: as above.",
+          "type": "text",
+          "maxLength": 16
+        },
+        {
+          "prop": "backText",
+          "label": "Back Words",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
           "prop": "thousandsSuffix",
-          "label": "Thousands Ending (the k in 1.2k)",
+          "label": "Thousands Ending",
+          "help": "The k in 1.2k.",
           "type": "text",
           "maxLength": 4
         },
         {
           "prop": "millionsSuffix",
-          "label": "Millions Ending (the M in 1.5M)",
+          "label": "Millions Ending",
+          "help": "The M in 1.5M.",
           "type": "text",
           "maxLength": 4
         }
@@ -37,29 +55,78 @@
           "type": "boolean"
         },
         {
+          "prop": "showLiveDot",
+          "label": "Show Live Dot",
+          "type": "boolean"
+        },
+        {
           "prop": "showClock",
-          "label": "Show How Long It's Been On",
+          "label": "Show Clock",
+          "help": "How long the show has been on.",
           "type": "boolean"
         },
         {
           "prop": "showViewerCount",
-          "label": "Show How Many Are Watching",
+          "label": "Show Viewers",
           "type": "boolean"
         },
         {
           "prop": "showMute",
-          "label": "Show the Sound Button",
+          "label": "Show Sound",
           "type": "boolean"
         },
         {
           "prop": "showPip",
-          "label": "Show the Picture-in-Picture Button",
+          "label": "Show Mini Player",
+          "help": "Picture-in-picture: the show in a small window.",
           "type": "boolean"
         },
         {
           "prop": "showCart",
-          "label": "Show the Cart Button",
-          "type": "boolean"
+          "label": "Show Cart",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "showHoldTimer",
+          "label": "Show Hold Timer",
+          "help": "Under the cart button.",
+          "type": "boolean",
+          "default": true,
+          "showWhen": {
+            "showCart": true
+          }
+        },
+        {
+          "prop": "holdTimerMinutes",
+          "label": "Timer Shows At",
+          "type": "slider",
+          "min": 1,
+          "max": 60,
+          "help": "Minutes left on the cart hold. 1–60",
+          "default": 10,
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "statusPlacement",
+          "label": "Pills Place",
+          "help": "Where the Live and viewers pills sit. Left: beside Back. Right: at the right end, with the sound, picture-in-picture and cart buttons off.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
         }
       ],
       "style": [
@@ -70,7 +137,7 @@
         },
         {
           "prop": "pipIcon",
-          "label": "Picture-in-Picture Icon",
+          "label": "Mini Player Icon",
           "type": "icon"
         },
         {
@@ -80,30 +147,41 @@
         },
         {
           "prop": "buttonColor",
-          "label": "Sound & Picture-in-Picture Background",
+          "label": "Button Color",
+          "help": "The sound and mini player buttons.",
           "type": "color"
         },
         {
           "prop": "iconColor",
-          "label": "Back Arrow & Button Icon Color",
+          "label": "Icon Color",
+          "help": "The back arrow, its words and the buttons' icons.",
           "type": "color"
         },
         {
+          "prop": "backTextTypography",
+          "label": "Back Words Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
           "prop": "buttonSize",
-          "label": "Sound & Picture-in-Picture Size",
+          "label": "Button Size",
           "type": "slider",
           "min": 26,
           "max": 40,
-          "help": "26–40"
+          "help": "26–40",
+          "advanced": true
         },
         {
           "prop": "liveColor",
-          "label": "Live Pill Color (LIVE half)",
+          "label": "Live Half Color",
+          "help": "The pill's LIVE half.",
           "type": "color"
         },
         {
           "prop": "clockColor",
-          "label": "Live Pill Color (clock half)",
+          "label": "Clock Half Color",
+          "help": "The pill's clock half.",
           "type": "color"
         },
         {
@@ -118,17 +196,27 @@
         },
         {
           "prop": "pillTextColor",
-          "label": "LIVE & Viewers Text Color",
+          "label": "Pill Text Color",
           "type": "color"
         },
         {
           "prop": "pillTypography",
-          "label": "Pill Font & Size",
-          "type": "typography"
+          "label": "Pill Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "pillRadius",
+          "label": "Pill Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "Unset: fully round. 0–16",
+          "advanced": true
         },
         {
           "prop": "cartColor",
-          "label": "Cart Button Background",
+          "label": "Cart Button",
           "type": "color"
         },
         {
@@ -142,7 +230,8 @@
           "type": "slider",
           "min": 30,
           "max": 48,
-          "help": "30–48"
+          "help": "30–48",
+          "advanced": true
         },
         {
           "prop": "badgeColor",
@@ -155,9 +244,38 @@
           "type": "color"
         },
         {
+          "prop": "holdTimerColor",
+          "label": "Hold Timer Color",
+          "type": "color",
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
+        },
+        {
+          "prop": "holdTimerTextColor",
+          "label": "Hold Timer Text",
+          "type": "color",
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
+        },
+        {
+          "prop": "holdTimerTypography",
+          "label": "Hold Timer Font",
+          "type": "typography",
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          },
+          "advanced": true
+        },
+        {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -166,35 +284,39 @@
       "settings": [
         {
           "prop": "shrinkLabel",
-          "label": "Back Button (shrinks the show)",
+          "label": "Back, Shrinks",
+          "help": "Read while the back button shrinks the show.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "closeLabel",
-          "label": "Back Button (closes the show)",
+          "label": "Back, Closes",
+          "help": "Read while the back button closes the show.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "muteLabel",
-          "label": "Sound Button (sound on)",
+          "label": "Sound On",
+          "help": "Read while the sound is on.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "unmuteLabel",
-          "label": "Sound Button (sound off)",
+          "label": "Sound Off",
+          "help": "Read while the sound is off.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "pipLabel",
-          "label": "Picture-in-Picture Button",
+          "label": "Mini Player",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -208,17 +330,31 @@
         },
         {
           "prop": "watchingLabel",
-          "label": "Viewers ({count} = how many)",
+          "label": "Viewers",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "clockLabel",
-          "label": "Clock ({time} = how long it's been on)",
+          "label": "Clock",
+          "help": "{time} is how long it's been on.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
+        },
+        {
+          "prop": "holdTimerLabel",
+          "label": "Cart Hold Timer",
+          "help": "{time} is time left.",
+          "type": "text",
+          "maxLength": 50,
+          "advanced": true,
+          "showWhen": {
+            "showCart": true,
+            "showHoldTimer": true
+          }
         }
       ]
     }

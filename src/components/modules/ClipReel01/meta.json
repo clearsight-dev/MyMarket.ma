@@ -6,7 +6,10 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
     "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.1.0",
     "expo-video": "~3.0.16"
   },
   "liveLayer": {
@@ -37,7 +40,7 @@
       "style": [
         {
           "prop": "controlColor",
-          "label": "Button & Product Bar Background",
+          "label": "Buttons & Bar",
           "type": "color"
         },
         {
@@ -47,11 +50,12 @@
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 28,
-          "help": "0–28"
+          "help": "0–28",
+          "advanced": true
         }
       ]
     },
@@ -80,11 +84,12 @@
         },
         {
           "prop": "productBarRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "buyButtonColor",
@@ -93,18 +98,20 @@
         },
         {
           "prop": "buyLabelColor",
-          "label": "Buy Button Text Color",
+          "label": "Buy Text Color",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Product Name Font & Size",
-          "type": "typography"
+          "label": "Product Name Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
-          "type": "typography"
+          "label": "Price Font",
+          "type": "typography",
+          "advanced": true
         }
       ]
     },
@@ -138,7 +145,8 @@
       "settings": [
         {
           "prop": "buyAccessibilityLabel",
-          "label": "Buy Button ({buyLabel} = its word, {title} = the product)",
+          "label": "Buy Button",
+          "help": "{buyLabel} is its word, {title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

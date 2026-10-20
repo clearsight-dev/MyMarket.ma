@@ -12,13 +12,8 @@
     {
       "from": "@/core/providers",
       "names": [
+        "APP_INFO",
         "useLLGroup"
-      ]
-    },
-    {
-      "from": "expo-constants",
-      "names": [
-        "default as Constants"
       ]
     }
   ],
@@ -26,5 +21,5 @@
   "classLevel": [
     "const $group = useLLGroup<AppVersion01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<AppVersion01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  version={Constants.expoConfig?.version}\n  refNumber={Constants.expoConfig?.extra?.refNumber}\n/>"
+  "node": "<AppVersion01 llPath=\"$screen.$tile\" {...$group} version={APP_INFO.version} refNumber={APP_INFO.refNumber} />"
 }

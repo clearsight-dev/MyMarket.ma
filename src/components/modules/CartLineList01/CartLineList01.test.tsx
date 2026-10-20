@@ -13,7 +13,7 @@ const MINUTE = 60_000;
 
 /** What a screen reader says for each line: the row read as one element. */
 const DRESS = "Blush Wrap Dress, Size S, $29.00, Quantity 2";
-const MUG = "Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-Authorized at $0.00, Pay $18.00 when it ships";
+const MUG = "Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order · $0.00 today, Pay $18.00 when it ships";
 const PRIZE = "Pearl Drop Earrings, Gold, Giveaway win, FREE, was $32.99, Quantity 1";
 const BOW_CLIPS = "Velvet Bow Clip, $12.00, Quantity 3";
 const CANDLE = /^Fox Run Stick-Um Candle Adhesive, 0\.5-Ounce, \$6\.99, Quantity 1, Reserved till /;
@@ -189,7 +189,7 @@ describe("CartLineList01", () => {
 
   test("a pre-order's pill says what checkout takes now and its note what is charged when it ships, read with the line", async () => {
     await renderTile(<CartLineList01 {...fixtures.lines} />);
-    const pill = screen.getByText("Pre-Authorized at $0.00");
+    const pill = screen.getByText("Pre-order · $0.00 today");
     expect(pill).toHaveStyle({ fontSize: 9.625, fontWeight: "700", letterSpacing: 0.3, color: colors.primary.light });
     expect(pill.parent).toHaveStyle({ backgroundColor: colors.brandSoft.light, borderRadius: 9999, alignSelf: "flex-start" });
     expect(pill.parent).toContainElement(screen.getByTestId("icon:time-outline"));
@@ -197,7 +197,7 @@ describe("CartLineList01", () => {
     expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ fontSize: 10.5, color: colors.muted.light });
     expect(link(MUG)).toContainElement(pill);
     // Only the pre-order has one.
-    expect(screen.getAllByText(/^Pre-Authorized at /)).toHaveLength(1);
+    expect(screen.getAllByText(/^Pre-order · /)).toHaveLength(1);
     expect(screen.getAllByText(/when it ships$/)).toHaveLength(1);
   });
 
@@ -205,14 +205,14 @@ describe("CartLineList01", () => {
     await renderTile(<CartLineList01 {...fixtures.preOrderTwo} />);
     expect(screen.getByText("$18.00")).toBeOnTheScreen();
     expect(screen.getByText("Pay $36.00 when it ships")).toBeOnTheScreen();
-    expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 2, Pre-Authorized at $0.00, Pay $36.00 when it ships")).toBeOnTheScreen();
+    expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 2, Pre-order · $0.00 today, Pay $36.00 when it ships")).toBeOnTheScreen();
   });
 
   test("a cart that doesn't say the amounts: the pill without one, no note, and never a bare {amount}", async () => {
     await renderTile(<CartLineList01 {...fixtures.preOrderAmountsUnknown} />);
     expect(screen.getByText("Pre-order")).toBeOnTheScreen();
     expect(screen.getByText("Pre-order").parent).toContainElement(screen.getByTestId("icon:time-outline"));
-    expect(screen.queryByText(/when it ships|Pre-Authorized|\{amount\}/)).not.toBeOnTheScreen();
+    expect(screen.queryByText(/when it ships|Pre-order ·|\{amount\}/)).not.toBeOnTheScreen();
     expect(link("Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order")).toBeOnTheScreen();
     await renderTile(<CartLineList01 {...fixtures.preOrderAmountsUnknownRelabelled} />);
     expect(screen.getByText("Coming soon")).toBeOnTheScreen();
@@ -423,8 +423,8 @@ describe("CartLineList01", () => {
     expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ color: "#222222" });
     expect(screen.getByText("$29.00")).toHaveStyle({ color: "#333333", fontSize: 14 });
     expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: "#444444" });
-    expect(screen.getByText("Pre-Authorized at $0.00")).toHaveStyle({ color: "#555555" });
-    expect(screen.getByText("Pre-Authorized at $0.00").parent).toHaveStyle({ backgroundColor: "#666666" });
+    expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: "#555555" });
+    expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: "#666666" });
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: "#777777" });
     expect(screen.getByText("2")).toHaveStyle({ color: "#888888" });
     expect(screen.getAllByTestId("icon:trash-outline")[0]).toHaveProp("color", "#999999");
@@ -568,5 +568,117 @@ describe("CartLineList01, a line just added from the cart", () => {
     await settle();
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
     scrollToEnd.mockRestore();
+  });
+});
+
+describe("CartLineList01, cards and line options", () => {
+  /** The dress's line read with its total (two at $29.00) and its size beside the title. */
+  const DRESS_TOTAL = "Blush Wrap Dress, S, $58.00, Quantity 2";
+
+  test("cards: each line on a raised card, the spacing box round the stack and 12 between cards; no dividers", async () => {
+    await renderTile(<CartLineList01 {...fixtures.cards} />);
+    expect(rowOf(DRESS)).toHaveStyle({
+      flexDirection: "row",
+      gap: 12,
+      backgroundColor: colors.elevated.light,
+      borderRadius: 4,
+      paddingTop: 16,
+      paddingRight: 16,
+      paddingBottom: 16,
+      paddingLeft: 16,
+    });
+    expect(rowOf(DRESS)).not.toHaveStyle({ borderBottomWidth: 1 });
+    // The box's top above the first card, its bottom under the last, its sides beside each; 12 between.
+    expect(rowOf(DRESS).parent).toHaveStyle({ paddingTop: 8, paddingRight: 8, paddingLeft: 8, paddingBottom: 0 });
+    expect(rowOf(BOW_CLIPS).parent).toHaveStyle({ paddingTop: 12, paddingBottom: 8 });
+    // A prize keeps its own card, in a card's place.
+    expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF" });
+    expect(link(PRIZE).parent).toHaveStyle({ paddingTop: 12, paddingBottom: 0, paddingLeft: 8 });
+  });
+
+  test("cards in the PM's colour, corners, padding and gap", async () => {
+    await renderTile(<CartLineList01 {...fixtures.cardsRestyled} />);
+    expect(rowOf(DRESS)).toHaveStyle({ backgroundColor: colors.surface.light, borderRadius: 10, paddingTop: 12, paddingLeft: 12 });
+    expect(rowOf(DRESS).parent).toHaveStyle({ paddingTop: 16, paddingLeft: 16 });
+    expect(rowOf(BOW_CLIPS).parent).toHaveStyle({ paddingTop: 20, paddingBottom: 16 });
+  });
+
+  test("a tall photo shown whole on the PM's colour, the size beside the title, and the line's total", async () => {
+    await renderTile(<CartLineList01 {...fixtures.boutiqueLine} />);
+    expect(photoOf(DRESS_TOTAL).parent).toHaveStyle({ width: 90, height: 126, backgroundColor: "#FFFFFF" });
+    expect(photoOf(DRESS_TOTAL)).toHaveProp("resizeMode", "contain");
+    const size = screen.getByText("S");
+    expect(size).toHaveStyle({ textAlign: "right", maxWidth: "45%", flexShrink: 0, color: colors.muted.light });
+    expect(size).toHaveProp("numberOfLines", 1);
+    expect(size.parent).toHaveStyle({ flexDirection: "row" });
+    expect(size.parent).toContainElement(screen.getByText("Blush Wrap Dress"));
+    expect(screen.getByText("$58.00")).toBeOnTheScreen();
+    expect(screen.queryByText("$29.00")).not.toBeOnTheScreen();
+  });
+
+  test("the box stepper: − n + in one outlined box, each still its own named button", async () => {
+    const onIncrease = jest.fn();
+    const onDecrease = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CartLineList01 {...fixtures.boutiqueLine} onIncrease={onIncrease} onDecrease={onDecrease} />);
+    const minus = screen.getByRole("button", { name: "Decrease quantity of Blush Wrap Dress" });
+    const plus = screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" });
+    expect(minus).toHaveTextContent("−");
+    expect(plus).toHaveTextContent("+");
+    expect(minus.parent).toHaveStyle({ flexDirection: "row", borderWidth: 1, borderRadius: 8, borderColor: colors.control.light });
+    expect(minus.parent).toContainElement(plus);
+    expect(minus).toHaveStyle({ paddingHorizontal: 14, paddingVertical: 6 });
+    expect(minus).not.toHaveStyle({ borderWidth: 1 });
+    expect(screen.getAllByText("−")[0]).toHaveStyle({ fontSize: 18, lineHeight: 24, color: colors.text.light });
+    expect(screen.getByText("2")).toHaveStyle({ fontSize: 12, lineHeight: 24, fontWeight: "600" });
+    expect(screen.getByText("2").parent).toHaveStyle({ minWidth: 34 });
+    expect(screen.queryByTestId("icon:remove")).not.toBeOnTheScreen();
+    await user.press(minus);
+    await user.press(plus);
+    expect(onDecrease).toHaveBeenCalledWith("line-1");
+    expect(onIncrease).toHaveBeenCalledWith("line-1");
+    // The sold-out line holds every unit: its + is off, as with round buttons.
+    expect(screen.getByRole("button", { name: "Increase quantity of Velvet Bow Clip" })).toBeDisabled();
+    await renderTile(<CartLineList01 {...fixtures.boutiqueLineUpdating} />);
+    const spinner = screen.getByRole("progressbar", { name: "Updating Blush Wrap Dress" });
+    expect(spinner.parent?.parent).toHaveStyle({ borderWidth: 1, borderRadius: 8 });
+  });
+
+  test("a sold-out line says so under the price, in the PM's colour, read with the line", async () => {
+    await renderTile(<CartLineList01 {...fixtures.boutiqueLine} />);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: colors.accent.light, fontSize: 10.5, fontWeight: "600" });
+    expect(link("Velvet Bow Clip, $36.00, Sold out, Quantity 3")).toContainElement(soldOut);
+    expect(screen.getAllByText("Sold out")).toHaveLength(1);
+    await renderTile(<CartLineList01 {...fixtures.soldOutWordsCleared} />);
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.destructive.light });
+  });
+
+  test("off by default: rows with dividers, square photos cropped on the surface colour, the size under the title, one unit's price, round buttons, no sold-out words", async () => {
+    await renderTile(<CartLineList01 {...fixtures.soldOutLine} />);
+    expect(rowOf(DRESS)).toHaveStyle({ borderBottomWidth: 1, paddingTop: 16 });
+    expect(rowOf(DRESS)).not.toHaveStyle({ backgroundColor: colors.elevated.light });
+    expect(photoOf(DRESS).parent).toHaveStyle({ width: 96, height: 96, backgroundColor: colors.surface.light });
+    expect(photoOf(DRESS)).toHaveProp("resizeMode", "cover");
+    expect(screen.getByText("Size S").parent).not.toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByText("$12.00")).toBeOnTheScreen();
+    expect(screen.queryByText("$36.00")).not.toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:remove")).toHaveLength(2);
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(link(BOW_CLIPS)).toBeOnTheScreen();
+  });
+
+  test("a bad publish: unknown choices are the defaults; card numbers out of range are held, words and negatives their defaults", async () => {
+    await renderTile(<CartLineList01 {...fixtures.badLineOptions} />);
+    expect(rowOf(DRESS)).toHaveStyle({ borderBottomWidth: 1 });
+    expect(photoOf(DRESS).parent).toHaveStyle({ width: 96, height: 96 });
+    expect(photoOf(DRESS)).toHaveProp("resizeMode", "cover");
+    expect(screen.getByText("Size S")).toBeOnTheScreen();
+    expect(screen.getByText("$29.00")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:remove")).toHaveLength(2);
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    await renderTile(<CartLineList01 {...fixtures.badCardValues} />);
+    expect(rowOf(DRESS)).toHaveStyle({ borderRadius: 16, paddingTop: 16, paddingLeft: 16 });
+    expect(rowOf(BOW_CLIPS).parent).toHaveStyle({ paddingTop: 12 });
   });
 });

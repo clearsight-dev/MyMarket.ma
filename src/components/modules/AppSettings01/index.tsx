@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export type AppSettingsRow = "notifications" | "accessibility";
+export type AppSettingsRow = "notificationHistory" | "notifications" | "accessibility";
 
 export interface AppSettings01Props {
   llPath?: string;
@@ -15,21 +15,35 @@ export interface AppSettings01Props {
   notificationsOnLabel?: TText;
   notificationsOffLabel?: TText;
 
+  /** The row to the notifications the store has sent, drawn first. */
+  notificationHistoryLabel?: TText;
   notificationsLabel?: TText;
   accessibilityLabel?: TText;
   /** Ionicons names. An unknown name falls back to the default icon. */
+  notificationHistoryIcon?: TText;
   notificationsIcon?: TText;
   accessibilityIcon?: TText;
+  /** Default: off. */
+  showNotificationHistory?: TBoolean;
   showNotifications?: TBoolean;
   showAccessibility?: TBoolean;
   /** The Enabled/Disabled pill on the Notifications row. */
   showNotificationsStatus?: TBoolean;
+  /** Each row's line: under it (`divided`), or all round it (`outlined`). */
   showDividers?: TBoolean;
   showChevrons?: TBoolean;
+  /** The icon at the start of each row. */
+  showIcons?: TBoolean;
+  /** `divided` (the default): a line under each row. `outlined`: a 1pt border on all four sides. Both in `dividerColor`. */
+  rowStyle?: TEnum<"divided" | "outlined">;
 
   textColor?: TColor;
   iconColor?: TColor;
   dividerColor?: TColor;
+  /** Each row's fill. Default: none. */
+  rowColor?: TColor;
+  /** Each row's corner radius, 0–16 (default 0, square). */
+  rowCornerRadius?: TNumber;
   pillColor?: TColor;
   labelTypography?: TTypography;
   /** Padding and margin of each row. Default: 18 above and below, 16 at the sides. */
@@ -39,10 +53,12 @@ export interface AppSettings01Props {
 }
 
 const DEFAULTS = {
+  notificationHistoryLabel: "Notification Center",
   notificationsLabel: "Notifications",
   notificationsOnLabel: "Enabled",
   notificationsOffLabel: "Disabled",
   accessibilityLabel: "Accessibility",
+  notificationHistoryIcon: "notifications-outline",
   notificationsIcon: "notifications-outline",
   accessibilityIcon: "options-outline",
 };
@@ -67,29 +83,43 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
 const icon = (name: unknown, fallback: string) =>
   (typeof name === "string" && name in Ionicons.glyphMap ? name : fallback) as IconName;
 
 /**
- * The app's own settings rows: Notifications (with its status) and Accessibility. Either can be hidden,
- * and a row without a label isn't drawn. With neither row drawn, the tile renders nothing.
+ * The app's own settings rows: Notification Center (off by default), Notifications (with its status)
+ * and Accessibility. Each can be hidden, and a row without a label isn't drawn. With no row drawn, the
+ * tile renders nothing.
  */
 export default function AppSettings01({
   notificationsOn,
   notificationsOnLabel,
   notificationsOffLabel,
+  notificationHistoryLabel = DEFAULTS.notificationHistoryLabel,
   notificationsLabel = DEFAULTS.notificationsLabel,
   accessibilityLabel = DEFAULTS.accessibilityLabel,
+  notificationHistoryIcon = DEFAULTS.notificationHistoryIcon,
   notificationsIcon = DEFAULTS.notificationsIcon,
   accessibilityIcon = DEFAULTS.accessibilityIcon,
+  showNotificationHistory = false,
   showNotifications = true,
   showAccessibility = true,
   showNotificationsStatus = true,
   showDividers = true,
   showChevrons = true,
+  showIcons = true,
+  rowStyle = "divided",
   textColor = "colors.text",
   iconColor = "colors.text",
   dividerColor = "colors.border",
+  rowColor,
+  rowCornerRadius,
   pillColor = "colors.primary",
   labelTypography,
   rowSpacing,
@@ -97,18 +127,25 @@ export default function AppSettings01({
 }: AppSettings01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // A row without a label would be a blank row that can still be tapped, read out as just its status.
+  const notificationHistoryRowVisible = showNotificationHistory === true && !!notificationHistoryLabel;
   const notificationsRowVisible = showNotifications && !!notificationsLabel;
   const accessibilityRowVisible = showAccessibility && !!accessibilityLabel;
-  if (!notificationsRowVisible && !accessibilityRowVisible) return null;
+  if (!notificationHistoryRowVisible && !notificationsRowVisible && !accessibilityRowVisible) return null;
   const colors = {
     text: getThemeValue(textColor),
     icon: getThemeValue(iconColor),
     pillBackground: getThemeValue(pillColor),
   };
-  const rowStyle = {
+  const lineWidth = showDividers ? 1 : 0;
+  const lineColor = getThemeValue(dividerColor);
+  const rowLook = {
     ...spacingStyle(rowSpacing, ROW_SPACING),
-    borderBottomWidth: showDividers ? 1 : 0,
-    borderBottomColor: getThemeValue(dividerColor),
+    // An unknown style is `divided`.
+    ...(rowStyle === "outlined"
+      ? { borderWidth: lineWidth, borderColor: lineColor }
+      : { borderBottomWidth: lineWidth, borderBottomColor: lineColor }),
+    backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+    borderRadius: clamp(rowCornerRadius, 0, 16, 0),
   };
 
   const row = (id: AppSettingsRow, iconName: IconName, label: string, value?: string | null) => (
@@ -116,9 +153,9 @@ export default function AppSettings01({
       accessibilityRole="button"
       accessibilityLabel={value ? `${label}, ${value}` : label}
       onPress={() => onPressRow?.(id)}
-      style={({ pressed }) => [styles.row, rowStyle, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, rowLook, pressed && styles.pressed]}
     >
-      <Ionicons name={iconName} size={22} color={colors.icon} />
+      {showIcons ? <Ionicons name={iconName} size={22} color={colors.icon} /> : null}
       <Text allowFontScaling={fontScaling} style={[styles.label, { color: colors.text }, text("body", { size: 14 }, labelTypography)]}>{label}</Text>
       {value ? (
         <View style={[styles.pill, { borderColor: colors.pillBackground }]}>
@@ -138,6 +175,9 @@ export default function AppSettings01({
 
   return (
     <View>
+      {notificationHistoryRowVisible
+        ? row("notificationHistory", icon(notificationHistoryIcon, DEFAULTS.notificationHistoryIcon), notificationHistoryLabel)
+        : null}
       {notificationsRowVisible
         ? row("notifications", icon(notificationsIcon, DEFAULTS.notificationsIcon), notificationsLabel, showNotificationsStatus ? notificationsStatus : null)
         : null}

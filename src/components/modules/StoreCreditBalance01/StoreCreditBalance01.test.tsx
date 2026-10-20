@@ -63,6 +63,13 @@ describe("StoreCreditBalance01", () => {
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
   });
 
+  test("the spinner takes the PM's colour; unset, the brand colour (§6.2 rule 17)", async () => {
+    await renderTile(<StoreCreditBalance01 {...fixtures.firstLoad} {...fixtures.ownTextColors} />);
+    expect(screen.getByRole("progressbar", { name: "Loading your store credit" })).toHaveProp("color", "#101010");
+    await renderTile(<StoreCreditBalance01 {...fixtures.firstLoad} />);
+    expect(screen.getByRole("progressbar", { name: "Loading your store credit" })).toHaveProp("color", THEME.colors.primary.light);
+  });
+
   test("when it couldn't load, the card says so in a muted line, and tells the screen reader (VoiceOver too)", async () => {
     const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     await renderTile(<StoreCreditBalance01 {...fixtures.loadFailed} />);

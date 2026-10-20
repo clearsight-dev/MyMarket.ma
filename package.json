@@ -2,6 +2,13 @@
   "name": "amorefashion",
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": ["expo-tracking-transparency"]
+      }
+    }
+  },
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
@@ -11,14 +18,16 @@
     "schema": "node scripts/gen-live-layer-schema.mjs",
     "schema:check": "node scripts/gen-live-layer-schema.mjs --check",
     "live-layer:snapshot": "node scripts/live-layer-snapshot.mjs",
+    "live-layer:launch-check": "node scripts/live-layer-launch-check.mjs",
     "check:screens": "node scripts/check-screens.mjs",
     "check:tiles": "node scripts/check-tiles.mjs",
+    "test:checks": "node --test scripts/lib/*.test.mjs",
     "check:app-links": "node scripts/check-app-links.mjs",
     "check:wiring": "node scripts/check-wiring.mjs",
     "wiring": "node scripts/wiring-from-screens.mjs",
     "tile:check": "tile check",
-    "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run check:app-links && npm run check:wiring && npm run schema:check && npm run tile:check && npm test",
-    "ota:deploy": "npm run live-layer:snapshot && tile ota deploy && node scripts/upload-ota-sourcemaps.mjs"
+    "verify": "npm run typecheck && npm run check:screens && npm run check:tiles && npm run test:checks && npm run check:app-links && npm run check:wiring && npm run schema:check && npm run tile:check && npm test",
+    "ota:deploy": "npm run live-layer:snapshot && npm run live-layer:launch-check && tile ota deploy && node scripts/upload-ota-sourcemaps.mjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
@@ -37,18 +46,18 @@
     "@sentry/react-native": "~7.2.0",
     "@shopify/flash-list": "2.0.2",
     "@tiledev/react-native-performant-image": "0.3.0",
-    "@tiledev/sdk-analytics-apptile": "0.5.0",
-    "@tiledev/sdk-analytics-core": "0.3.2",
+    "@tiledev/sdk-analytics-apptile": "0.6.0",
+    "@tiledev/sdk-analytics-core": "0.3.3",
     "@tiledev/sdk-app-monitoring": "0.1.0",
     "@tiledev/sdk-apptile-cart-hold": "0.6.0",
     "@tiledev/sdk-apptile-cart-sync": "0.7.0",
-    "@tiledev/sdk-apptile-live-selling": "0.11.0",
+    "@tiledev/sdk-apptile-live-selling": "0.14.0",
     "@tiledev/sdk-apptile-live-selling-native": "0.1.0",
-    "@tiledev/sdk-shopify": "0.15.0",
-    "@tiledev/sdk-tile-notification": "0.5.0",
+    "@tiledev/sdk-shopify": "0.21.0",
+    "@tiledev/sdk-tile-notification": "0.6.0",
     "@tiledev/tile-fonts": "0.1.2",
     "@tiledev/tile-updater": "0.5.1",
-    "@tiledev/types": "0.1.0",
+    "@tiledev/types": "0.2.0",
     "expo": "~54.0.36",
     "expo-application": "~7.0.8",
     "expo-build-properties": "~1.0.10",
@@ -62,6 +71,7 @@
     "expo-linking": "~8.0.12",
     "expo-secure-store": "~15.0.8",
     "expo-splash-screen": "~31.0.13",
+    "expo-tracking-transparency": "~6.0.8",
     "expo-video": "~3.0.16",
     "expo-web-browser": "~15.0.11",
     "react": "19.1.0",
@@ -115,6 +125,7 @@
     "expo-secure-store": "~15.0.8",
     "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",
+    "expo-tracking-transparency": "~6.0.8",
     "expo-updates": "~29.0.20",
     "expo-video": "~3.0.16",
     "expo-web-browser": "~15.0.11"

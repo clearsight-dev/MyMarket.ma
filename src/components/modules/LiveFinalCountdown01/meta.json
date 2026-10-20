@@ -4,18 +4,22 @@
   "categories": [
     "lively"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "countdown": {
       "label": "Final Countdown",
       "settings": [
         {
           "prop": "seconds",
-          "label": "Count the Last Seconds",
+          "label": "Seconds Counted",
           "type": "slider",
           "min": 1,
           "max": 10,
-          "help": "1–10"
+          "help": "1–10",
+          "advanced": true
         }
       ],
       "style": [

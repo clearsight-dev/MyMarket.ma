@@ -6,6 +6,8 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "liveLayer": {
@@ -14,7 +16,8 @@
       "basic": [
         {
           "prop": "selectingLabel",
-          "label": "While the Names Roll",
+          "label": "Choosing Words",
+          "help": "While the names roll.",
           "type": "text",
           "maxLength": 30
         },
@@ -26,13 +29,15 @@
         },
         {
           "prop": "youWonLabel",
-          "label": "Over the Winner, for the Shopper Who Won",
+          "label": "You Won Words",
+          "help": "Over the winner, for the shopper who won.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "wonLabel",
-          "label": "Under the Winner's Name",
+          "label": "Won Words",
+          "help": "Under the winner's name.",
           "type": "text",
           "maxLength": 40
         }
@@ -49,7 +54,8 @@
           "type": "slider",
           "min": 0,
           "max": 40,
-          "help": "0–40"
+          "help": "0–40",
+          "advanced": true
         },
         {
           "prop": "withHaptics",
@@ -60,7 +66,8 @@
       "style": [
         {
           "prop": "cardColor",
-          "label": "Card Color (its gradient is made from it)",
+          "label": "Card Color",
+          "help": "Its gradient is made from it.",
           "type": "color"
         },
         {
@@ -70,7 +77,7 @@
         },
         {
           "prop": "headerColor",
-          "label": "Words Over the Card",
+          "label": "Header Color",
           "type": "color"
         }
       ]

@@ -6,6 +6,8 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
@@ -27,23 +29,26 @@
         },
         {
           "prop": "textColor",
-          "label": "Text & Send Icon Color",
+          "label": "Text & Send Icon",
           "type": "color"
         },
         {
           "prop": "placeholderColor",
-          "label": "Placeholder Color (empty: the text color at 65%)",
+          "label": "Placeholder Color",
+          "help": "Empty: the text color at 65%.",
           "type": "color"
         },
         {
           "prop": "textTypography",
-          "label": "Text Font & Size",
-          "type": "typography"
+          "label": "Text Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -59,6 +64,21 @@
         {
           "prop": "namePlaceholder",
           "label": "Name Placeholder",
+          "help": "Signed out.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "firstNamePlaceholder",
+          "label": "First Name Hint",
+          "help": "Signed in.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "lastNamePlaceholder",
+          "label": "Last Name Hint",
+          "help": "Signed in.",
           "type": "text",
           "maxLength": 40
         },
@@ -67,6 +87,21 @@
           "label": "Save Button",
           "type": "text",
           "maxLength": 24
+        },
+        {
+          "prop": "nameSaveFailedText",
+          "label": "Name Not Saved",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
+        },
+        {
+          "prop": "nameNotAllowedText",
+          "label": "Team Name Taken",
+          "help": "When the name is the show's team's. Host, Moderator.",
+          "type": "text",
+          "maxLength": 80,
+          "advanced": true
         }
       ],
       "style": [
@@ -76,14 +111,41 @@
           "type": "color"
         },
         {
+          "prop": "sheetTextColor",
+          "label": "Sheet Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetPlaceholderColor",
+          "label": "Hint Color",
+          "type": "color"
+        },
+        {
           "prop": "saveButtonColor",
-          "label": "Save Button Background",
+          "label": "Save Button",
           "type": "color"
         },
         {
           "prop": "saveButtonTextColor",
-          "label": "Save Button Text Color",
+          "label": "Save Button Text",
           "type": "color"
+        }
+      ]
+    },
+    "signIn": {
+      "label": "Sign In to Comment",
+      "settings": [
+        {
+          "prop": "signInToComment",
+          "label": "On Live Shows",
+          "type": "boolean",
+          "help": "On: a signed-out shopper's tap on the comment box opens the sign-in, and the box is ready to type in once they are back. Off: they comment under a name they type."
+        },
+        {
+          "prop": "signInToCommentOnAuctions",
+          "label": "On Auction Shows",
+          "type": "boolean",
+          "help": "The same, on an auction show."
         }
       ]
     },
@@ -106,7 +168,16 @@
         },
         {
           "prop": "charactersLeftLabel",
-          "label": "Characters Left ({count} is the number)",
+          "label": "Characters Left",
+          "help": "{count} is the number.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "signInToCommentLabel",
+          "label": "Box Opens Sign-in",
+          "help": "Read when the comment box opens the sign-in.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

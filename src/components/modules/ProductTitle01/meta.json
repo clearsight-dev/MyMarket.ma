@@ -5,7 +5,13 @@
     "PDP"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "title": {
@@ -13,7 +19,8 @@
       "settings": [
         {
           "prop": "showSelectedVariant",
-          "label": "Show the Chosen Variant After the Name",
+          "label": "Show Variant",
+          "help": "The chosen variant after the name.",
           "type": "boolean"
         }
       ],
@@ -25,13 +32,15 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Name Font & Size",
-          "type": "typography"
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -40,7 +49,8 @@
       "settings": [
         {
           "prop": "showImage",
-          "label": "Show the Photo Beside the Name",
+          "label": "Show Photo",
+          "help": "Beside the name.",
           "type": "boolean"
         }
       ],
@@ -48,7 +58,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -66,15 +76,16 @@
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Photo Background While Loading",
+          "label": "Photo Background",
           "type": "color"
         }
       ]
@@ -84,19 +95,21 @@
       "settings": [
         {
           "prop": "showFavorite",
-          "label": "Show the Favourite Star",
+          "label": "Show Favorite",
           "type": "boolean"
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Star (not saved, screen reader)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Star (saved, screen reader)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -105,17 +118,19 @@
       "style": [
         {
           "prop": "favoriteColor",
-          "label": "Favourite Star Color",
+          "label": "Star Color",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favourite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favourite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         }
       ]
@@ -130,7 +145,8 @@
         },
         {
           "prop": "shareLabel",
-          "label": "Share Button (screen reader)",
+          "label": "Share Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -153,7 +169,8 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "shareIconSize",
@@ -161,7 +178,8 @@
           "type": "slider",
           "min": 14,
           "max": 28,
-          "help": "14–28"
+          "help": "14–28",
+          "advanced": true
         }
       ]
     },
@@ -178,7 +196,7 @@
       "settings": [
         {
           "prop": "showLowStock",
-          "label": "Show Low Stock Message",
+          "label": "Show Low Stock",
           "type": "boolean"
         }
       ],
@@ -198,6 +216,13 @@
           "label": "Badge Text",
           "type": "text",
           "maxLength": 40
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showAuctionBadge",
+          "label": "Show Auction Badge",
+          "type": "boolean"
         }
       ],
       "style": [

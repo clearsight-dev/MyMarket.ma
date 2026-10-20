@@ -20,6 +20,10 @@ export interface SettingsHeader01Props {
   backIcon?: TEnum<"chevron-back" | "close">;
   /** The cart button on the right, with its count. */
   showCart?: TBoolean;
+  /** A search button on the right, before the favourites and the cart. Default: off. */
+  showSearch?: TBoolean;
+  /** The search button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the magnifier. */
+  searchIcon?: TText;
   cartCount?: TNumber;
   /** The favourites button, left of the cart, with the count of saved products. Default: off. */
   showFavorites?: TBoolean;
@@ -53,9 +57,12 @@ export interface SettingsHeader01Props {
   cartLabel?: TText;
   /** For screen readers: the favourites button. Empty: "Favorites". */
   favoritesLabel?: TText;
+  /** For screen readers: the search button. Empty: "Search". */
+  searchLabel?: TText;
   onBack?: () => void;
   onPressCart?: () => void;
   onPressFavorites?: () => void;
+  onPressSearch?: () => void;
 }
 
 const DEFAULTS = {
@@ -67,6 +74,8 @@ const DEFAULTS = {
   cartLabel: "Cart",
   favoritesIcon: "star-outline",
   favoritesLabel: "Favorites",
+  searchIcon: "search-outline",
+  searchLabel: "Search",
   secureBadgeLabel: "Secure",
   secureBadgeIcon: "lock-closed",
 } as const;
@@ -78,21 +87,23 @@ const BUTTON = 40;
 const EDGE = 12;
 /** Between the title and a button. */
 const TITLE_GAP = 8;
-/** Between the favourites and cart buttons. */
+/** Between the buttons on the right (search, favourites, cart). */
 const BUTTON_GAP = 4;
 
 /**
  * The title bar of the app's inner pages (Account and its sub-screens, the cart, Checkout): back (or
- * close) on the left, the title, and on the right the cart or a "Secure" badge. A centred title is
- * centred on the bar itself, so it stays put whether or not the cart is shown; a title on the left
- * starts beside the back button and runs up to the cart or the badge, or to the edge when there is
- * neither.
+ * close) on the left, the title, and on the right search, favourites and the cart or a "Secure" badge.
+ * A centred title is centred on the bar itself, so it stays put whether or not the cart is shown; a
+ * title on the left starts beside the back button and runs up to the buttons or the badge, or to the
+ * edge when there is none.
  */
 export default function SettingsHeader01({
   title = DEFAULTS.title,
   titleAlign = "center",
   backIcon = DEFAULTS.backIcon,
   showCart = true,
+  showSearch = false,
+  searchIcon = DEFAULTS.searchIcon,
   cartCount = 0,
   showFavorites = false,
   favoritesCount = 0,
@@ -114,9 +125,11 @@ export default function SettingsHeader01({
   backLabel,
   cartLabel,
   favoritesLabel,
+  searchLabel,
   onBack,
   onPressCart,
   onPressFavorites,
+  onPressSearch,
 }: SettingsHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // The secure badge's width, once laid out: its words are the PM's, so the title keeps clear of it.
@@ -138,6 +151,12 @@ export default function SettingsHeader01({
   const favoritesIconName = (
     typeof favoritesIcon === "string" && favoritesIcon in Ionicons.glyphMap ? favoritesIcon : DEFAULTS.favoritesIcon
   ) as IconName;
+  // Only a real true shows it: a word from a bad publish keeps it off.
+  const searchShown = showSearch === true;
+  const searchButtonLabel = searchLabel || DEFAULTS.searchLabel;
+  const searchIconName = (
+    typeof searchIcon === "string" && searchIcon in Ionicons.glyphMap ? searchIcon : DEFAULTS.searchIcon
+  ) as IconName;
   const secureBadgeShown = !showCart && showSecureBadge === true;
   const secureBadgeWords = typeof secureBadgeLabel === "string" && secureBadgeLabel ? secureBadgeLabel : DEFAULTS.secureBadgeLabel;
   const secureBadgeIconName = (
@@ -147,7 +166,9 @@ export default function SettingsHeader01({
   const titleOnLeft = titleAlign === "left";
   // How much of the bar's right side the buttons or the badge take; 0 when none shows.
   const rightTaken =
-    (showFavorites ? BUTTON + (showCart ? BUTTON_GAP : 0) : 0) + (showCart ? BUTTON : secureBadgeShown ? secureBadgeWidth : 0);
+    (searchShown ? BUTTON + (showFavorites || showCart ? BUTTON_GAP : 0) : 0) +
+    (showFavorites ? BUTTON + (showCart ? BUTTON_GAP : 0) : 0) +
+    (showCart ? BUTTON : secureBadgeShown ? secureBadgeWidth : 0);
   // A centred title keeps the same room on both sides, enough for back and for whatever is on the right.
   const centredSide = EDGE + Math.max(BUTTON, rightTaken) + TITLE_GAP;
 
@@ -194,14 +215,36 @@ export default function SettingsHeader01({
         >
           <Ionicons name={backIconName} size={24} color={colors.text} />
         </Pressable>
+        {searchShown ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={searchButtonLabel}
+            hitSlop={8}
+            onPress={onPressSearch}
+            // First on the right, before the favourites and the cart.
+            style={({ pressed }) => [
+              styles.button,
+              styles.firstOnRight,
+              (showFavorites || showCart) && styles.beforeNextButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name={searchIconName} size={24} color={getThemeValue(iconColor)} />
+          </Pressable>
+        ) : null}
         {showFavorites ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={savedCount > 0 ? `${favoritesButtonLabel}, ${savedCount}` : favoritesButtonLabel}
             hitSlop={8}
             onPress={onPressFavorites}
-            // Beside the cart, which keeps the right edge.
-            style={({ pressed }) => [styles.button, styles.favorites, showCart && styles.beforeCart, pressed && styles.pressed]}
+            // Beside the cart, which keeps the right edge; after search when it shows.
+            style={({ pressed }) => [
+              styles.button,
+              !searchShown && styles.firstOnRight,
+              showCart && styles.beforeNextButton,
+              pressed && styles.pressed,
+            ]}
           >
             <Ionicons name={favoritesIconName} size={24} color={getThemeValue(iconColor)} />
             {savedCount > 0 ? (
@@ -268,9 +311,9 @@ const styles = StyleSheet.create({
   titleLeft: { textAlign: "left" },
   button: { width: BUTTON, height: BUTTON, alignItems: "center", justifyContent: "center" },
   ring: { borderWidth: 1, borderRadius: BUTTON / 2 },
-  // The back button holds the left; the favourites button sits at the right, before the cart.
-  favorites: { marginLeft: "auto" },
-  beforeCart: { marginRight: BUTTON_GAP },
+  // The back button holds the left; the first of search and favourites starts the right side, before the cart.
+  firstOnRight: { marginLeft: "auto" },
+  beforeNextButton: { marginRight: BUTTON_GAP },
   pressed: { opacity: 0.5 },
   badge: {
     position: "absolute",

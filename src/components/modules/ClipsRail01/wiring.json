@@ -1,0 +1,63 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ClipsRail01"
+      ],
+      "types": [
+        "ClipsRail01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useClips"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "CARD_IMAGE",
+        "formatMoney",
+        "openWebPage",
+        "useProductsById",
+        "useQuickAdd"
+      ]
+    },
+    {
+      "from": "react",
+      "names": [
+        "useMemo"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<ClipsRail01Props>([\"$screen\", \"$tile\"]);",
+    "const $clips = useClips();",
+    "// Each clip's first product, read by id (sdk-shopify 0.17 `useProductsById`: { products, byId, loading }).",
+    "const $productIds = useMemo(() => $clips.clips.flatMap((clip) => clip.productIds.slice(0, 1)), [$clips.clips]);",
+    "const $products = useProductsById($productIds, { imageTransform: CARD_IMAGE });",
+    "const $railClips = useMemo(\n    () =>\n      $clips.clips.map((clip) => {\n        const product = $products.byId[clip.productIds[0]];\n        return {\n          id: clip.id,\n          title: clip.title,\n          posterUrl: clip.posterUrl,\n          product: product && {\n            id: product.id,\n            handle: product.handle,\n            title: product.title,\n            price: formatMoney(product.priceRange.min),\n            imageUrl: product.featuredImage?.url,\n            soldOut: !product.availableForSale,\n          },\n        };\n      }),\n    [$clips.clips, $products.byId],\n  );",
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
+  ],
+  "node": "<ClipsRail01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  clips={$railClips}\n  loading={$clips.loading || $products.loading}\n  addingProductIds={quickAdd.addingProductIds}\n  onOpenClip={(_index, clip) => nav.navigate(\"Clips\", { clipId: clip.id })}\n  onAddToCart={(product) => {\n    const storeProduct = $products.byId[product.id];\n    if (storeProduct) quickAdd.add(storeProduct);\n  }}\n  onOpenLink={openWebPage}\n/>"
+}

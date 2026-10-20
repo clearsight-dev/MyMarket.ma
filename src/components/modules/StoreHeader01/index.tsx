@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TImage, TNumber, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TImage, TNumber, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useState } from "react";
 import { type ImageSourcePropType, Pressable, StyleSheet, Text, View } from "react-native";
@@ -8,6 +8,11 @@ import { useTheme } from "@/core/providers";
 
 export interface StoreHeader01Props {
   llPath?: string;
+  /**
+   * Hide the header: no buttons, logo or divider, only the room the phone's status bar needs (the top
+   * safe area, in the header's colour), so the page never slides under it. Default: off.
+   */
+  hide?: TBoolean;
   /** The brand logo, passed in by the screen (the Theme panel's `brand.logo`); never a per-tile field. */
   logo?: TImage | ImageSourcePropType;
   /** Logo width in px (the Theme panel's logo size, 40–200). Wins over `logoHeight`. */
@@ -16,8 +21,11 @@ export interface StoreHeader01Props {
   logoHeight?: TNumber;
   /** Tallest a logo sized by its width may draw (24–48), so a large brand logo can't blow up the header. */
   logoMaxHeight?: TNumber;
-  /** Width ÷ height (¼ to 10). Measured from the image when omitted. */
-  logoAspectRatio?: TNumber;
+  /**
+   * Width ÷ height (¼ to 10), from code only: no field sets it (the bundled wordmark's shape did, until the
+   * base went neutral on 2026-10-19). Measured from the image when omitted, which is every case today.
+   */
+  logoAspectRatio?: number;
   /** The store's name: shown when there is no logo, and what screen readers hear for the logo. */
   title?: TText;
   titleColor?: TColor;
@@ -25,6 +33,29 @@ export interface StoreHeader01Props {
   showAccount?: TBoolean;
   showNotifications?: TBoolean;
   showSearch?: TBoolean;
+  /** A menu button. Default: off. */
+  showMenu?: TBoolean;
+  /** A Favorites button (the saved products, the SDK's wishlist), with their count. Default: off. */
+  showWishlist?: TBoolean;
+  /** The cart button. Default: on (the shopper's way to checkout). */
+  showCart?: TBoolean;
+  /**
+   * Where the buttons sit. `accountLeft` (default): account and notifications left, search, Favorites
+   * and cart right (the menu first on the left). `menuLeft`: menu and search left; notifications,
+   * Favorites, account and cart right.
+   */
+  buttonLayout?: TEnum<"accountLeft" | "menuLeft">;
+  /** The notifications button's unread mark: the `count` (default) or a `dot`. */
+  notificationBadge?: TEnum<"count" | "dot">;
+  /** The unread dot's colour. Default: "colors.accent". */
+  dotColor?: TColor;
+  /**
+   * The Favorites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star.
+   * Default: "star-outline", as a star is Favorites and a heart the Waitlist (ENG-682, 2026-10-19; a
+   * heart until then). The screens pass Common Buttons' not-saved icon, which this field overrides.
+   */
+  wishlistIcon?: TText;
+  wishlistCount?: TNumber;
   /** Draw the round outline on the account and cart buttons. */
   showButtonRings?: TBoolean;
   showDivider?: TBoolean;
@@ -36,18 +67,25 @@ export interface StoreHeader01Props {
   buttonBorderColor?: TColor;
   badgeColor?: TColor;
   badgeTextColor?: TColor;
+  /** The most a badge counts before it shows "+": `"99"` (default, 100 shows "99+") or `"999"` (1000 shows "999+"). */
+  maxBadgeCount?: TEnum<"99" | "999">;
   /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
   cartIcon?: TText;
   accountLabel?: TText;
   notificationsLabel?: TText;
   searchLabel?: TText;
   cartLabel?: TText;
+  menuLabel?: TText;
+  /** For screen readers: the Favorites button. Empty: "Favorites" ("Wishlist" until 2026-10-19). */
+  wishlistLabel?: TText;
   /** For screen readers, the logo when the store's name is empty. */
   logoLabel?: TText;
   onPressAccount?: () => void;
   onPressNotifications?: () => void;
   onPressSearch?: () => void;
   onPressCart?: () => void;
+  onPressMenu?: () => void;
+  onPressWishlist?: () => void;
 }
 
 const DEFAULTS = {
@@ -58,6 +96,9 @@ const DEFAULTS = {
   searchLabel: "Search",
   cartLabel: "Cart",
   logoLabel: "Store logo",
+  menuLabel: "Menu",
+  wishlistLabel: "Favorites",
+  wishlistIcon: "star-outline",
 };
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -85,8 +126,12 @@ function givenNumber(value: unknown): number | undefined {
 /** A count as a whole number of 0 or more: a word, a negative or a fraction never draws a wrong badge. */
 const wholeCount = (value: unknown) => Math.max(0, Math.floor(Number(value) || 0));
 
-function badgeText(count: number) {
-  return count > 99 ? "99+" : String(count);
+/** The most a badge counts: 99 unless the PM chose 999 (a publish may send it as a number). */
+const badgeLimitOf = (maxBadgeCount: unknown) => (String(maxBadgeCount) === "999" ? 999 : 99);
+
+/** A count as its badge shows it: past the limit, the limit and "+". */
+function badgeText(count: number, limit: number) {
+  return count > limit ? `${limit}+` : String(count);
 }
 
 interface IconButtonProps {
@@ -98,10 +143,14 @@ interface IconButtonProps {
   badge?: number;
   badgeColor: string;
   badgeTextColor: string;
+  /** The most the badge counts before it shows "+". */
+  badgeLimit: number;
+  /** Draw the badge as a dot of this colour instead of the count. */
+  dot?: string;
   onPress?: () => void;
 }
 
-function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, onPress }: IconButtonProps) {
+function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badgeColor, badgeTextColor, badgeLimit, dot, onPress }: IconButtonProps) {
   const { text, fontScaling } = useTheme();
   const a11y = badge > 0 ? `${label}, ${badge}` : label;
   return (
@@ -117,9 +166,11 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
       ]}
     >
       <Ionicons name={icon} size={22} color={color} />
-      {badge > 0 ? (
+      {badge > 0 && dot ? (
+        <View style={[styles.dot, { backgroundColor: dot }]} />
+      ) : badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: badgeColor }]}>
-          <Text allowFontScaling={fontScaling} style={[{ color: badgeTextColor }, text("body", { size: 10, weight: "700" })]}>{badgeText(badge)}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: badgeTextColor }, text("body", { size: 10, weight: "700" })]}>{badgeText(badge, badgeLimit)}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -127,10 +178,13 @@ function IconButton({ icon, label, color, bordered, borderColor, badge = 0, badg
 }
 
 /**
- * Account and notifications on the left, the brand logo in the middle, search and cart on the right.
- * The cart button is always shown: it's the shopper's way to checkout.
+ * Account and notifications on the left, the brand logo in the middle, search and cart on the right;
+ * or, laid out menu-first, menu and search on the left and the rest on the right. A menu and a
+ * Favorites button are there to switch on, and the cart (shown by default) to switch off. A PM can hide
+ * the whole header (`hide`), which keeps only the status bar's room.
  */
 export default function StoreHeader01({
+  hide = false,
   logo,
   logoWidth,
   logoHeight = LOGO_HEIGHT.default,
@@ -142,6 +196,14 @@ export default function StoreHeader01({
   showAccount = true,
   showNotifications = true,
   showSearch = true,
+  showMenu = false,
+  showWishlist = false,
+  showCart = true,
+  buttonLayout = "accountLeft",
+  notificationBadge = "count",
+  dotColor = "colors.accent",
+  wishlistIcon = DEFAULTS.wishlistIcon,
+  wishlistCount = 0,
   showButtonRings = true,
   showDivider = true,
   unreadCount = 0,
@@ -152,16 +214,21 @@ export default function StoreHeader01({
   buttonBorderColor = "colors.control",
   badgeColor = "colors.primary",
   badgeTextColor = "colors.onPrimary",
+  maxBadgeCount = "99",
   cartIcon = DEFAULTS.cartIcon,
   accountLabel = DEFAULTS.accountLabel,
   notificationsLabel = DEFAULTS.notificationsLabel,
   searchLabel = DEFAULTS.searchLabel,
   cartLabel = DEFAULTS.cartLabel,
   logoLabel = DEFAULTS.logoLabel,
+  menuLabel = DEFAULTS.menuLabel,
+  wishlistLabel = DEFAULTS.wishlistLabel,
   onPressAccount,
   onPressNotifications,
   onPressSearch,
   onPressCart,
+  onPressMenu,
+  onPressWishlist,
 }: StoreHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const shared = {
@@ -169,6 +236,7 @@ export default function StoreHeader01({
     borderColor: getThemeValue(buttonBorderColor),
     badgeColor: getThemeValue(badgeColor),
     badgeTextColor: getThemeValue(badgeTextColor),
+    badgeLimit: badgeLimitOf(maxBadgeCount),
   };
 
   const source = typeof logo === "string" ? { uri: logo } : logo;
@@ -178,8 +246,10 @@ export default function StoreHeader01({
   const givenShape = givenNumber(logoAspectRatio);
   const givenWidth = givenNumber(logoWidth);
   const [measured, setMeasured] = useState<number | null>(null);
+  const hidden = hide === true;
   useEffect(() => {
-    if (givenShape !== undefined || !uri) return;
+    // A hidden header draws no logo, so it measures none.
+    if (hidden || givenShape !== undefined || !uri) return;
     let stillMounted = true;
     Image.getSize(
       uri,
@@ -189,7 +259,14 @@ export default function StoreHeader01({
     return () => {
       stillMounted = false;
     };
-  }, [uri, givenShape]);
+  }, [hidden, uri, givenShape]);
+
+  // After every hook, so hiding never changes the hook order. Only a PM's "on" hides it: a bad publish
+  // never takes the store's top bar away.
+  if (hidden) {
+    return <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor) }} />;
+  }
+
   const aspect = clamp(givenShape ?? measured ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
   const maxHeight = clamp(logoMaxHeight, LOGO_HEIGHT.min, LOGO_HEIGHT.max, LOGO_HEIGHT.default);
   const widthInBounds = givenWidth ? clamp(givenWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.min) : undefined;
@@ -201,6 +278,51 @@ export default function StoreHeader01({
   // What screen readers hear for the heading: the store's name, or for a logo without one, the logo's label.
   const headingLabel = title || (source ? logoLabel || DEFAULTS.logoLabel : "");
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
+  const wishlistIconName = (
+    typeof wishlistIcon === "string" && wishlistIcon in Ionicons.glyphMap ? wishlistIcon : DEFAULTS.wishlistIcon
+  ) as IconName;
+  const menuFirst = buttonLayout === "menuLeft";
+  // `false` is off; anything else a bad publish could send keeps the default.
+  const cartShown = showCart !== false;
+
+  const menuButton = showMenu === true ? (
+    <IconButton icon="menu-outline" label={menuLabel || DEFAULTS.menuLabel} onPress={onPressMenu} {...shared} />
+  ) : null;
+  const accountButton = showAccount ? (
+    <IconButton icon="person-outline" label={accountLabel || DEFAULTS.accountLabel} bordered={showButtonRings} onPress={onPressAccount} {...shared} />
+  ) : null;
+  const notificationsButton = showNotifications ? (
+    <IconButton
+      icon="notifications-outline"
+      label={notificationsLabel || DEFAULTS.notificationsLabel}
+      badge={wholeCount(unreadCount)}
+      dot={notificationBadge === "dot" ? getThemeValue(dotColor) : undefined}
+      onPress={onPressNotifications}
+      {...shared}
+    />
+  ) : null;
+  const searchButton = showSearch ? (
+    <IconButton icon="search-outline" label={searchLabel || DEFAULTS.searchLabel} onPress={onPressSearch} {...shared} />
+  ) : null;
+  const wishlistButton = showWishlist === true ? (
+    <IconButton
+      icon={wishlistIconName}
+      label={wishlistLabel || DEFAULTS.wishlistLabel}
+      badge={wholeCount(wishlistCount)}
+      onPress={onPressWishlist}
+      {...shared}
+    />
+  ) : null;
+  const cartButton = cartShown ? (
+    <IconButton
+      icon={cartIconName}
+      label={cartLabel || DEFAULTS.cartLabel}
+      bordered={showButtonRings}
+      badge={wholeCount(cartCount)}
+      onPress={onPressCart}
+      {...shared}
+    />
+  ) : null;
 
   return (
     <SafeAreaView
@@ -213,18 +335,9 @@ export default function StoreHeader01({
     >
       <View style={styles.row}>
         <View style={styles.side}>
-          {showAccount ? (
-            <IconButton icon="person-outline" label={accountLabel || DEFAULTS.accountLabel} bordered={showButtonRings} onPress={onPressAccount} {...shared} />
-          ) : null}
-          {showNotifications ? (
-            <IconButton
-              icon="notifications-outline"
-              label={notificationsLabel || DEFAULTS.notificationsLabel}
-              badge={wholeCount(unreadCount)}
-              onPress={onPressNotifications}
-              {...shared}
-            />
-          ) : null}
+          {menuButton}
+          {menuFirst ? searchButton : accountButton}
+          {menuFirst ? null : notificationsButton}
         </View>
 
         <View
@@ -247,17 +360,10 @@ export default function StoreHeader01({
         </View>
 
         <View style={[styles.side, styles.end]}>
-          {showSearch ? (
-            <IconButton icon="search-outline" label={searchLabel || DEFAULTS.searchLabel} onPress={onPressSearch} {...shared} />
-          ) : null}
-          <IconButton
-            icon={cartIconName}
-            label={cartLabel || DEFAULTS.cartLabel}
-            bordered={showButtonRings}
-            badge={wholeCount(cartCount)}
-            onPress={onPressCart}
-            {...shared}
-          />
+          {menuFirst ? notificationsButton : searchButton}
+          {wishlistButton}
+          {menuFirst ? accountButton : null}
+          {cartButton}
         </View>
       </View>
     </SafeAreaView>
@@ -272,6 +378,8 @@ const styles = StyleSheet.create({
   title: { letterSpacing: 0.5 },
   button: { width: BUTTON, height: BUTTON, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.5 },
+  // The unread mark as a dot, at the bell's top right.
+  dot: { position: "absolute", top: 8, right: 9, width: 8, height: 8, borderRadius: 4 },
   badge: {
     position: "absolute",
     top: 0,

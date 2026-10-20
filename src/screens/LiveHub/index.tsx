@@ -1,6 +1,6 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useLiveHubPage } from "@tiledev/sdk-apptile-live-selling";
-import { useCart } from "@tiledev/sdk-shopify";
+import { useCart, useWishlist } from "@tiledev/sdk-shopify";
 import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { StyleSheet, View } from "react-native";
 import {
@@ -15,27 +15,25 @@ import {
   type ReplayGrid01Props,
   type StoreHeader01Props,
 } from "@/components/modules";
-import { APP_NAME } from "@/config";
-import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`liveHub.tile<N>`), in old Amore's words (its `liveHub.*` keys).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const LIVE_HEADING: ListHeader01Props = { title: "Live now" };
-// Old Amore's card had no words of its own under `liveHub.*`: the tile's defaults are its words.
-const LIVE_CARD: LiveNowCard01Props = {};
 const PAST_HEADING: ListHeader01Props = {
   title: "Shop Past lives",
   subtitle: "Watch a sale back and shop everything the host held up.",
 };
-const GRID: ReplayGrid01Props = {};
 const NO_SHOWS: EmptyState01Props = {
-  icon: "tv-outline",
   title: "No shows yet",
   message: "When the team goes live, the recording lands here so you can shop it any time.",
   actionLabel: "Start Shopping",
 };
 const LOAD_FAILED: EmptyState01Props = {
-  icon: "cloud-offline-outline",
   title: "Couldn't load the shows",
   message: "Check your connection and give it another go.",
   actionLabel: "Try again",
@@ -59,20 +57,26 @@ export default function LiveHub() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   // The store header's counts, logo and routes, the same on every screen that shows it.
   const { itemCount } = useCart();
+  const wishlist = useWishlist();
   const unreadCount = useUnreadNotificationCount();
-  const logo = useBrandLogo();
+  // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
+  const brandLogo = useBrandLogo();
   const shows = useLiveHubPage({ screenOnShow: useIsFocused() });
   useFocusEffect(shows.viewed);
   const onAir = shows.onAir;
 
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
-  const header = useLLGroup(["liveHub", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
+  const header = useLLGroup<StoreHeader01Props>(["liveHub", "tile1"], undefined, {
+    ...STORE_NAME,
+    cartIcon: app.buttons.cartIcon,
+    wishlistIcon: app.buttons.wishlistNotSavedIcon,
+  });
   const liveHeading = useLLGroup(["liveHub", "tile2"], LIVE_HEADING);
-  const liveCard = useLLGroup(["liveHub", "tile3"], LIVE_CARD);
+  const liveCard = useLLGroup<LiveNowCard01Props>(["liveHub", "tile3"]);
   const pastHeading = useLLGroup(["liveHub", "tile4"], PAST_HEADING);
-  const grid = useLLGroup(["liveHub", "tile5"], GRID);
+  const grid = useLLGroup<ReplayGrid01Props>(["liveHub", "tile5"]);
   const noShows = useLLGroup(["liveHub", "tile6"], NO_SHOWS);
   const loadFailed = useLLGroup(["liveHub", "tile7"], LOAD_FAILED);
 
@@ -81,15 +85,16 @@ export default function LiveHub() {
       <StoreHeader01
         llPath="liveHub.tile1"
         {...header}
-        logo={logo.uri}
-        logoWidth={logo.size}
-        logoAspectRatio={logo.aspectRatio}
+        logo={brandLogo?.uri}
+        logoWidth={brandLogo?.size}
         unreadCount={unreadCount}
         cartCount={itemCount}
+        wishlistCount={wishlist.ids.length}
         onPressAccount={() => nav.navigate("Account")}
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
+        onPressWishlist={() => nav.navigate("Favorites")}
       />
       <EmptyState01
         llPath="liveHub.tile6"

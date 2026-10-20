@@ -109,6 +109,8 @@ export const fixtures = {
   loadingMore: { entries: fourLines, loadingMore: true },
   error: { error: true },
   errorRelabelled: { error: true, errorText: "Your activity didn't load", retryLabel: "Try again" },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { retryTextColor: "#101010" },
   // A failed refresh keeps the lines already shown.
   errorWithLines: { entries: fourLines, error: true },
   empty: { entries: [] },

@@ -22,6 +22,8 @@ export const fixtures = {
   confirmationWordsCleared: { signedIn: true, confirmTitle: "", confirmMessage: "", confirmLabel: "", cancelLabel: "" },
   confirmationWarningColors: { signedIn: true, confirmDestructive: true },
   confirmationIconHidden: { signedIn: true, showConfirmIcon: false },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { confirmTitleColor: "#101010", confirmMessageColor: "#202020", confirmButtonTextColor: "#303030" },
   // What a bad publish could send: an alignment and icons that don't exist, words and negatives in
   // the spacing, and words and out-of-range numbers in the confirmation's corner radii.
   badLiveLayerValues: {

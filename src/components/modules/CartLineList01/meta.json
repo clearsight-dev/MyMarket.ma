@@ -1,12 +1,17 @@
 {
   "name": "CartLineList01",
-  "description": "The cart's lines, each with its photo, size, price, pre-order and reservation notes, a quantity stepper and remove.",
+  "description": "The cart's lines, as rows or cards, each with its photo, size, price, pre-order and reservation notes, a quantity stepper and remove.",
   "categories": [
     "cart"
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@shopify/flash-list": "2.0.2"
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "lines": {
@@ -14,19 +19,28 @@
       "basic": [
         {
           "prop": "sizeLabel",
-          "label": "Size ({size} = the size)",
+          "label": "Size",
+          "help": "{size} is the size.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "freeLabel",
-          "label": "Giveaway Price (once free)",
+          "label": "Giveaway Price",
+          "help": "Once free.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "prizePriceLabel",
-          "label": "Before a Giveaway Prize's Price",
+          "label": "Before Prize Price",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "soldOutLabel",
+          "label": "Sold Out",
+          "help": "A line that can't be bought.",
           "type": "text",
           "maxLength": 20
         }
@@ -41,6 +55,71 @@
           "prop": "showDividers",
           "label": "Show Dividers",
           "type": "boolean"
+        },
+        {
+          "prop": "lineStyle",
+          "label": "Line Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Rows with dividers"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            }
+          ]
+        },
+        {
+          "prop": "sizePlacement",
+          "label": "Size Position",
+          "type": "radio",
+          "options": [
+            {
+              "value": "below",
+              "label": "Under the title"
+            },
+            {
+              "value": "besideTitle",
+              "label": "Beside the title"
+            }
+          ]
+        },
+        {
+          "prop": "priceShows",
+          "label": "Price Shows",
+          "type": "radio",
+          "options": [
+            {
+              "value": "unit",
+              "label": "One unit's price"
+            },
+            {
+              "value": "lineTotal",
+              "label": "The line's total"
+            }
+          ]
+        },
+        {
+          "prop": "stepperStyle",
+          "label": "Quantity Buttons",
+          "type": "radio",
+          "options": [
+            {
+              "value": "circles",
+              "label": "Round buttons"
+            },
+            {
+              "value": "box",
+              "label": "One outlined box"
+            }
+          ]
+        },
+        {
+          "prop": "showSoldOut",
+          "label": "Show Sold Out",
+          "type": "boolean"
         }
       ],
       "style": [
@@ -50,15 +129,88 @@
           "type": "slider",
           "min": 64,
           "max": 120,
-          "help": "64–120"
+          "help": "64–120",
+          "advanced": true
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 48,
-          "help": "0–48"
+          "help": "0–48",
+          "advanced": true
+        },
+        {
+          "prop": "imageAspectRatio",
+          "label": "Photo Shape",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "5:7",
+              "label": "Portrait 5:7"
+            }
+          ]
+        },
+        {
+          "prop": "imageFit",
+          "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill"
+            },
+            {
+              "value": "contain",
+              "label": "Whole photo"
+            }
+          ]
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "help": "Cards.",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "Cards. 0–16",
+          "advanced": true
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Card Padding",
+          "help": "Cards.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "cardGap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "Cards. 0–24",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -67,8 +219,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "sizeColor",
@@ -82,12 +235,13 @@
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
-          "type": "typography"
+          "label": "Price Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "stepperBorderColor",
-          "label": "Quantity Button Outline Color",
+          "label": "Stepper Outline",
           "type": "color"
         },
         {
@@ -106,6 +260,11 @@
           "type": "color"
         },
         {
+          "prop": "soldOutColor",
+          "label": "Sold Out Color",
+          "type": "color"
+        },
+        {
           "prop": "accentColor",
           "label": "Spinner Color",
           "type": "color"
@@ -113,7 +272,9 @@
         {
           "prop": "spacing",
           "label": "Row Spacing",
-          "type": "spacing"
+          "help": "With cards: round the cards.",
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -122,19 +283,22 @@
       "basic": [
         {
           "prop": "preOrderLabel",
-          "label": "Pill ({amount} = charged at checkout, e.g. $0.00)",
+          "label": "Pill",
+          "help": "{amount} is charged at checkout, e.g. $0.00.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "preOrderNote",
-          "label": "Note Under the Pill ({amount} = charged when it ships)",
+          "label": "Pill Note",
+          "help": "{amount} is charged when it ships.",
           "type": "text",
           "maxLength": 80
         },
         {
           "prop": "preOrderLabelWithoutAmount",
-          "label": "Pill When the Amounts Aren't Known",
+          "label": "Pill, No Amounts",
+          "help": "While the amounts aren't known.",
           "type": "text",
           "maxLength": 20,
           "advanced": true
@@ -153,22 +317,22 @@
         },
         {
           "prop": "prizeCardColor",
-          "label": "Giveaway Prize Card Color",
+          "label": "Prize Card Color",
           "type": "color"
         },
         {
           "prop": "prizeCardBorderColor",
-          "label": "Giveaway Prize Card Border",
+          "label": "Prize Card Outline",
           "type": "color"
         },
         {
           "prop": "prizeIconColor",
-          "label": "Giveaway Prize Gift Color",
+          "label": "Prize Gift Color",
           "type": "color"
         },
         {
           "prop": "prizeFullPriceColor",
-          "label": "Giveaway Prize Struck Price Color",
+          "label": "Prize Old Price",
           "type": "color"
         }
       ]
@@ -178,7 +342,8 @@
       "basic": [
         {
           "prop": "reservedLabel",
-          "label": "Reserved ({time} = when it ends)",
+          "label": "Reserved",
+          "help": "{time} is when it ends.",
           "type": "text",
           "maxLength": 40
         },
@@ -202,56 +367,63 @@
       "settings": [
         {
           "prop": "increaseLabel",
-          "label": "+ Button ({title} = the product)",
+          "label": "+ Button",
+          "help": "{title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "decreaseLabel",
-          "label": "− Button ({title} = the product)",
+          "label": "− Button",
+          "help": "{title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "removeLabel",
-          "label": "Remove Button ({title} = the product)",
+          "label": "Remove Button",
+          "help": "{title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "quantityLabel",
-          "label": "Quantity ({count} = how many)",
+          "label": "Quantity",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "updatingLabel",
-          "label": "Line Updating Spinner ({title} = the product)",
+          "label": "Updating a Line",
+          "help": "{title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "loadingLabel",
-          "label": "Cart Loading Spinner",
+          "label": "Cart Loading",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "prizeLabel",
-          "label": "What a Giveaway Prize Is Called",
+          "label": "Prize Word",
+          "help": "What a giveaway prize is called.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "fullPriceLabel",
-          "label": "Giveaway's Struck Price ({price} = the price)",
+          "label": "Prize Old Price",
+          "help": "{price} is the price.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

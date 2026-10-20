@@ -1,0 +1,382 @@
+/**
+ * The checks on a tile's record (scripts/lib/tile-meta.mjs): every real tile passes, and each refusal
+ * fires on a bad sample. A sample is a real tile's `meta.json` with one thing broken, so the tile's own
+ * props and code defaults are what it is checked against. Each sample writes every `showWhen` it relies
+ * on itself, so it doesn't change when a tile's own do.
+ *
+ *   npm run test:checks
+ */
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import { readCommonButtons } from "./common-buttons.mjs";
+import { checkTileMeta, effectiveShowWhen, readTileMeta, tileNames } from "./tile-meta.mjs";
+
+/** A tile's record with `change` applied to a copy: (meta, field(prop), section(key)) => void. */
+function problemsAfter(tile, change) {
+  const meta = structuredClone(readTileMeta(tile));
+  const sections = meta.liveLayer;
+  const field = (prop) => {
+    for (const section of Object.values(sections)) {
+      for (const group of ["basic", "settings", "style"]) {
+        const found = (section[group] ?? []).find((candidate) => candidate.prop === prop);
+        if (found) return found;
+      }
+    }
+    throw new Error(`${tile} has no field ${prop}`);
+  };
+  change(meta, field, (key) => sections[key]);
+  return checkTileMeta(tile, meta);
+}
+
+/** Fails unless some problem matches `pattern`, and shows them all when none does. */
+function assertRefused(problems, pattern) {
+  assert.ok(problems.some((problem) => pattern.test(problem)), `expected a problem matching ${pattern}, got:\n  ${problems.join("\n  ") || "(none)"}`);
+}
+
+test("every tile's record passes", () => {
+  for (const tile of tileNames()) assert.deepEqual(checkTileMeta(tile, readTileMeta(tile)), [], tile);
+});
+
+describe("showWhen", () => {
+  test("a key that isn't a field of the tile", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = { colour: true })), /"colour" is not a field of CollectionsGrid01/);
+  });
+
+  test("a choice the field doesn't have, alone or in a list", () => {
+    assertRefused(
+      problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = { layout: "carousel" })),
+      /"layout" can't be "carousel" \(it takes one of "grid", "row", "staggered", "bento", "list"\)/,
+    );
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = { layout: ["grid", "carousel"] })), /"layout" can't be "carousel"/);
+  });
+
+  test("an on/off named with something else", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("titleColor").showWhen = { showTitle: "yes" })), /"showTitle" can't be "yes" \(it takes true or false\)/);
+  });
+
+  test("a number out of the field's range", () => {
+    assertRefused(problemsAfter("ProductCarousel01", (_, field) => (field("gap").showWhen = { productCount: 20 })), /"productCount" can't be 20 \(it takes a number, 2–12\)/);
+  });
+
+  test("filled on a field that isn't words, a link or a list", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("titleColor").showWhen = { showTitle: { filled: true } })), /"filled" is for words, a link or a list .*"showTitle" is boolean/);
+  });
+
+  test("a value on words (filled is the only condition for them)", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("subtitleColor").showWhen = { subtitle: "Sale" })), /a value or a list names a choice, an on\/off or a number .*"subtitle" is text/);
+  });
+
+  test("a condition of another shape", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("subtitleColor").showWhen = { subtitle: { filled: "yes" } })), /a condition is a value, a list of values, or \{ "filled": true \}/);
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("subtitleColor").showWhen = { subtitle: { hasWords: true } })), /a condition is a value, a list of values/);
+  });
+
+  test("an empty showWhen, and an empty list", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = {})), /an object of conditions/);
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").showWhen = { layout: [] })), /an empty list lets nothing through/);
+  });
+
+  test("a field named with a value has no default", () => {
+    assertRefused(
+      problemsAfter("CollectionsGrid01", (_, field) => {
+        delete field("layout").default;
+        field("columns").showWhen = { layout: "grid" };
+      }),
+      /names it with a value, so it needs a "default" \(what CollectionsGrid01 uses while it's unset: "grid", as CollectionsGrid01's code\)/,
+    );
+  });
+
+  test("a loop, of two fields or of one", () => {
+    assertRefused(
+      problemsAfter("CollectionsGrid01", (_, field) => {
+        field("showTitle").default = true;
+        field("title").showWhen = { showTitle: true };
+        field("showTitle").showWhen = { title: { filled: true } };
+      }),
+      /goes round in a loop \((showTitle → title → showTitle|title → showTitle → title)\)/,
+    );
+    assertRefused(
+      problemsAfter("CollectionsGrid01", (_, field) => (field("nameOnBar").showWhen = { nameOnBar: true, layout: ["grid", "staggered", "bento"] })),
+      /goes round in a loop \(nameOnBar → nameOnBar\)/,
+    );
+  });
+
+  test("a field behind one that hides, without that one's conditions", () => {
+    assertRefused(
+      problemsAfter("ProductCarousel01", (_, field) => {
+        field("showTitle").default = true;
+        field("titleOnPill").default = false;
+        field("titleOnPill").showWhen = { showTitle: true };
+        field("titlePillColor").showWhen = { titleOnPill: true };
+      }),
+      /names "titleOnPill", which shows only when "showTitle" is true: add that here too/,
+    );
+  });
+
+  test("a field's key that its section names too, letting more through", () => {
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field, section) => {
+        field("layout").default = "picture";
+        section("words").showWhen = { layout: ["wordsOver", "wordsBeside", "wordsAbove"] };
+        field("backgroundColor").showWhen = { layout: ["picture", "wordsAbove"] };
+      }),
+      /its section's showWhen names "layout" too, and this lets through what that doesn't/,
+    );
+  });
+
+  test("a section's showWhen is checked like a field's", () => {
+    assertRefused(problemsAfter("ImageBanner01", (_, __, section) => (section("words").showWhen = { look: "bold" })), /liveLayer\.words\.showWhen": "look" is not a field of ImageBanner01/);
+  });
+
+  test("a list's column has no showWhen or default", () => {
+    assertRefused(problemsAfter("BannerCarousel01", (_, field) => (field("slides").itemFields[1].showWhen = { layout: "wordsOver" })), /a list's column has no showWhen/);
+  });
+});
+
+describe("a list's columns", () => {
+  test("a Shopify picker's column is typed for what it keeps in the list's item", () => {
+    const column = (field, prop) => field("slides").itemFields.find((candidate) => candidate.prop === prop);
+    assertRefused(
+      problemsAfter("BannerCarousel01", (_, field) => (column(field, "productHandle").type = "shopifyCollectionHandle")),
+      /a shopifyCollectionHandle column is typed TShopifyCollectionHandle in the list's item, not TShopifyProductHandle/,
+    );
+  });
+
+  test("a column the list editor can't draw", () => {
+    assertRefused(problemsAfter("BannerCarousel01", (_, field) => (field("slides").itemFields[0].type = "typography")), /a list column is one of/);
+  });
+});
+
+describe("Common Buttons", () => {
+  test("a field they fill never hides", () => {
+    assertRefused(
+      problemsAfter("ProductCarousel01", (_, field) => (field("cartIcon").showWhen = { showViewAll: true })),
+      /Common Buttons fill "cartIcon" \(useAppSettings\(\)\.buttons\.cartIcon\), which the panel can't see per tile, so it never hides/,
+    );
+  });
+
+  test("…nor through its section's showWhen", () => {
+    assertRefused(problemsAfter("ProductCarousel01", (_, __, section) => (section("quickAdd").showWhen = { showViewAll: true })), /Common Buttons fill "addToCartLabel" .*\(its section's/);
+  });
+
+  test("a field they fill decides nothing", () => {
+    assertRefused(
+      problemsAfter("ProductCarousel01", (_, field) => {
+        field("showQuickAdd").default = false;
+        field("quickAddColor").showWhen = { showQuickAdd: true };
+      }),
+      /names "showQuickAdd", which the app's Common Buttons fill \(useAppSettings\(\)\.buttons\.allowQuickAdd\)/,
+    );
+  });
+
+  test("they are read from the screens and the wirings: each useLLGroup's app settings, under the tile's own prop names", () => {
+    const { bundles, propsByTile, problems } = readCommonButtons();
+    assert.deepEqual(problems, []);
+    assert.deepEqual([...bundles.get("productPhotos.aspectRatio")], ["imageAspectRatio"]);
+    for (const tile of ["ProductCarousel01", "ProductGridSection01", "ProductTabs01"]) {
+      assert.deepEqual([...propsByTile.get(tile).get("showQuickAdd")], ["buttons.allowQuickAdd"], `${tile}'s wiring takes the Quick Add switch`);
+    }
+    assert.ok(propsByTile.get("StoreHeader01").has("cartIcon"), "the screens pass the cart icon to StoreHeader01");
+    assert.deepEqual([...propsByTile.get("StoreHeader01").get("wishlistIcon")], ["buttons.wishlistNotSavedIcon"], "the store header's Favorites button takes the wishlist icon");
+    assert.ok(propsByTile.get("SettingsHeader01").has("favoritesIcon"), "SettingsHeader01's Favorites button takes the wishlist icon");
+    assert.ok(propsByTile.get("UpcomingAuctionsRail01").has("favoriteNotSavedIcon"), "UpcomingAuctionsRail01's wiring takes the favourite stars");
+    assert.ok(!propsByTile.get("RepeatOrders01").has("showQuickAdd"), "RepeatOrders01 takes the photos alone");
+    assert.equal(propsByTile.get("CollectionsGrid01"), undefined, "CollectionsGrid01 takes none");
+  });
+});
+
+describe("default", () => {
+  test("differs from the tile's code", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("layout").default = "row")), /"row", but CollectionsGrid01's code uses "grid" when "layout" is unset/);
+  });
+
+  test("on a prop the code gives no default", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").default = 2)), /CollectionsGrid01's code gives "columns" no default/);
+  });
+
+  test("a code default that isn't a plain value", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("items").default = [])), /code default for "items" is `\[\]`, not a plain value/);
+  });
+
+  test("a value the field can't take", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").default = "lots")), /"lots" isn't a value this slider field takes/);
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("layout").default = "carousel")), /"carousel" isn't a value this layout field takes/);
+  });
+});
+
+describe("the Layout (rule 16)", () => {
+  /** A sixth design, as the first: what the tests below add or break. */
+  const sixth = (meta, id = "masonry") => ({ ...structuredClone(meta.layouts[0]), id, label: "Masonry" });
+
+  test("at most 5 layouts: a 6th is a new tile", () => {
+    assertRefused(
+      problemsAfter("CollectionsGrid01", (meta) => meta.layouts.push(sixth(meta))),
+      /6 layouts; a tile has at most 5 \(decided 2026-10-18, Head of Engineering\)\. A 6th layout is a new tile \(CollectionsGrid02\)/,
+    );
+  });
+
+  test("one layout is no choice", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => meta.layouts.splice(1)), /1 layout is no choice/);
+  });
+
+  test("each is a design the tile draws, named once, with its picture", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].id = "masonry")), /"masonry" isn't a layout VideoGrid01 draws \(its props' layout takes "row", "grid"\)/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].id = "row")), /id "row" twice/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].picture = "http://cdn.example.com/grid.jpg")), /"picture" is the https address of the layout's picture/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].label = " ")), /needs a "label", the words over its picture/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].fixture = "grid")), /"fixture" isn't part of a layout/);
+  });
+
+  test("a layout that is a plain choice", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta, field) => {
+      delete meta.layouts;
+      field("layout").type = "enum";
+      field("layout").options = [{ value: "row", label: "Row" }, { value: "grid", label: "Grid" }];
+    }), /a tile's layout is a set of designs: type "layout"/);
+  });
+
+  test("the field is the Layout, first in the first section's Basic, always shown", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (meta) => {
+        const [layout, ...rest] = meta.liveLayer.videos.basic;
+        meta.liveLayer.videos.basic = [...rest, layout];
+      }),
+      /the Layout is the first field of the first section's basic \(liveLayer\.videos\.basic\[0\]\)/,
+    );
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("layout").type = "enum")), /a tile's layout is a set of designs: type "layout"/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("layout").showWhen = { hide: false })), /the Layout always shows/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("layout").default = "grid")), /the first layout's id, "row": a drop with nothing set looks like the first layout/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => delete meta.layouts), /"layouts" is missing/);
+  });
+
+  test("every layout sets the same fields, so picking one resets what another set", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => delete meta.layouts[1].values.cornerRadius), /every layout sets the same fields.* it leaves out cornerRadius/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].values.gap = 8)), /it sets gap, which layouts\[0\] doesn't/);
+  });
+
+  test("what a layout sets: a look field of its own tile, by its prop, to a value its control holds", () => {
+    const setting = (prop, value) => (meta) => {
+      for (const layout of meta.layouts) layout.values[prop] = value;
+    };
+    assertRefused(problemsAfter("VideoGrid01", setting("card.gap", 8)), /a prop's name, without dots/);
+    assertRefused(problemsAfter("VideoGrid01", setting("layout", "grid")), /never hold the layout itself/);
+    assertRefused(problemsAfter("VideoGrid01", setting("shadow", 2)), /not a field of VideoGrid01/);
+    assertRefused(problemsAfter("VideoGrid01", setting("title", "Our videos")), /a text field is content the PM gives; a layout sets only look/);
+    assertRefused(problemsAfter("ProductPageBottomBar01", setting("cartIcon", "bag-outline")), /the app's Common Buttons fill "cartIcon"/);
+    assertRefused(problemsAfter("SuggestionPills01", (meta) => {
+      for (const layout of meta.layouts) layout.values.items = [];
+    }), /a shopifyResourceList field is content the PM gives/);
+    assertRefused(problemsAfter("VideoGrid01", setting("cornerRadius", 40)), /40 isn't a value this slider field holds/);
+    assertRefused(problemsAfter("VideoGrid01", setting("captionColor", "pinkish")), /"pinkish" isn't a value this color field holds/);
+    assertRefused(problemsAfter("VideoGrid01", setting("spacing", { paddingTop: -4 })), /isn't a value this spacing field holds/);
+    assertRefused(problemsAfter("VideoGrid01", setting("captionTypography", { fontSize: "big" })), /isn't a value this typography field holds/);
+  });
+
+  test("the first layout is the tile's own defaults", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[0].values.captionLines = "1")), /"1", but VideoGrid01's code uses "2" when "captionLines" is unset: the first layout is the tile's own defaults/);
+    assertRefused(
+      problemsAfter("VideoGrid01", (meta) => {
+        for (const layout of meta.layouts) layout.values.spacing = { paddingTop: 8 };
+      }),
+      /a spacing the code gives no default is \{\}, which draws the tile's own/,
+    );
+  });
+
+  test("only the tile's own Layout is a layout: a part's look is \"… Style\"", () => {
+    assertRefused(problemsAfter("CollectionHeader01", (_, field) => (field("sortSheetLayout").label = "Sort Sheet Layout")), /only the tile's own Layout is called a layout; a part's look is "… Style"/);
+    assertRefused(problemsAfter("CollectionHeader01", (_, field) => (field("sortSheetLayout").type = "layout")), /only the "layout" prop is a Layout/);
+  });
+});
+
+describe("a choice: buttons for up to 5, a dropdown for more", () => {
+  test("an enum of 5 or fewer is a radio", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("captionLines").type = "enum")), /4 choices are buttons: "radio", not a dropdown/);
+  });
+
+  test("a radio of more than 5 is an enum", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => {
+        field("captionLines").options.push({ value: "4", label: "4" }, { value: "5", label: "5" });
+      }),
+      /6 choices are a dropdown's: "enum" \(a radio has at most 5\)/,
+    );
+  });
+
+  test("a radio names its choices like an enum", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("captionLines").options = [])), /radio needs options/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").showWhen = { captionLines: "9" })), /"captionLines" can't be "9" \(it takes one of "0", "1", "2", "3"\)/);
+  });
+});
+
+describe("an alignment: left, center or right, as the dashboard's alignment icons", () => {
+  test("a plain choice of left and center is an alignment", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => {
+        field("titleAlign").type = "radio";
+        field("titleAlign").options = [{ value: "left", label: "Left" }, { value: "center", label: "Centre" }];
+      }),
+      /a choice of left, center is an alignment: "type": "alignment"/,
+    );
+  });
+
+  test("its options: some of left, center, right, in that order, each once", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").options = [{ value: "center" }, { value: "left" }])), /an alignment's options are 2 or 3 of/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").options = [{ value: "left" }, { value: "centre" }])), /an alignment's options are 2 or 3 of/);
+  });
+
+  test("it names its default when the code has one", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => delete field("titleAlign").default), /an alignment names its default, the code's: "default": "left"/);
+  });
+
+
+  test("a side choice is a radio with its words, never an alignment", () => {
+    assertRefused(
+      problemsAfter("ImageBanner01", (_, field) => {
+        field("picturePosition").type = "alignment";
+        field("picturePosition").options = [{ value: "left" }, { value: "right" }];
+      }),
+      /a side choice such as "picturePosition" is a "radio" with its words, "Left" and "Right"/,
+    );
+    // A radio of left and right on a side choice is right as it is.
+    assert.deepEqual(problemsAfter("LiveHeader01", () => undefined), []);
+  });
+});
+
+describe("labels fit the panel: at most 36 characters as it shows them", () => {
+  test("a label too long, its group's name trimmed off first", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => (field("gap").label = "Gap Between the Cards, Above and Below Each Row")),
+      /"Gap Between the Cards, Above and Below Each Row" is 47 characters; a label is at most 36/,
+    );
+    // Under "Videos", "Videos Gap Between the Cards in the Row" shows as "Gap Between the Cards in the Row" (32).
+    assert.deepEqual(problemsAfter("VideoGrid01", (_, field) => (field("gap").label = "Videos Gap Between the Cards in the Row")), []);
+  });
+
+  test("a choice too long", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").options[0].label = "At the left, under the heading's own line")),
+      /the choice "At the left, under the heading's own line" is 41 characters/,
+    );
+  });
+});
+
+test("a number, a spacing box and a typography are Advanced (rule 18)", () => {
+  for (const prop of ["gap", "spacing", "captionTypography"]) {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => delete field(prop).advanced), /is fine-tuning, behind "Show advanced": "advanced": true/);
+  }
+});
+
+test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {
+  assertRefused(
+    problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyCollectionHandle")),
+    /a shopifyCollectionHandle field's prop is typed TShopifyCollectionHandle, not TShopifyBlogHandle/,
+  );
+  assertRefused(problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyBlog")), /type "shopifyBlog" is not a PM control/);
+});
+
+test("a field's whole showWhen is its section's with its own", () => {
+  const section = { label: "Dark Fade", showWhen: { layout: "wordsOver", scrim: ["bottom", "full"] } };
+  assert.deepEqual(effectiveShowWhen(section, { prop: "scrimStart", showWhen: { scrim: "bottom" } }), { layout: "wordsOver", scrim: "bottom" });
+  assert.deepEqual(effectiveShowWhen(section, { prop: "scrimOpacity" }), { layout: "wordsOver", scrim: ["bottom", "full"] });
+  assert.equal(effectiveShowWhen({ label: "Words" }, { prop: "wordsAlign" }), null);
+});

@@ -26,12 +26,10 @@
       ]
     }
   ],
-  "rootLevel": [
-    "const GRID: ProductGrid01Props = { collectionHandle: \"all\" };"
-  ],
+  "rootLevel": [],
   "classLevel": [
     "const app = useAppSettings();",
-    "const grid = useLLGroup([\"home\", \"tile2\"], GRID, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const grid = useLLGroup<ProductGrid01Props>([\"home\", \"tile2\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
     "const $group = useLLGroup<CollectionHeader01Props>([\"$screen\", \"$tile\"]);",
     "const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });",
     "const { columns, setColumns } = useGridColumns(grid.columns);"

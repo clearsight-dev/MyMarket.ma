@@ -7,6 +7,10 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-app-monitoring": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
@@ -21,7 +25,8 @@
         },
         {
           "prop": "balanceLabel",
-          "label": "Balance ({balance} = the balance)",
+          "label": "Balance",
+          "help": "{balance} is the balance.",
           "type": "text",
           "maxLength": 40
         },
@@ -33,7 +38,8 @@
         },
         {
           "prop": "appliedLabel",
-          "label": "Credit Applied ({amount} = what it takes off)",
+          "label": "Credit Applied",
+          "help": "{amount} is what it takes off.",
           "type": "text",
           "maxLength": 40
         },
@@ -45,7 +51,7 @@
         },
         {
           "prop": "atCheckoutNote",
-          "label": "Note When It's Used at Checkout",
+          "label": "At Checkout Note",
           "type": "text",
           "maxLength": 80
         }
@@ -68,15 +74,16 @@
         },
         {
           "prop": "borderRadius",
-          "label": "Pre-Order Strip Rounded Corners",
+          "label": "Strip Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "blockedBackgroundColor",
-          "label": "Pre-Order Strip Color",
+          "label": "Strip Color",
           "type": "color"
         },
         {
@@ -86,38 +93,42 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Label Font & Size",
-          "type": "typography"
+          "label": "Label Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "balanceColor",
-          "label": "Balance & Applied Amount Color",
+          "label": "Amounts Color",
           "type": "color"
         },
         {
           "prop": "balanceTypography",
-          "label": "Balance & Applied Amount Font & Size",
-          "type": "typography"
+          "label": "Amounts Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "accentColor",
-          "label": "Apply, Applied Amount & Lock Color",
+          "label": "Accent Color",
+          "help": "Apply, the applied amount and the lock.",
           "type": "color"
         },
         {
           "prop": "accentTextColor",
-          "label": "Sheet Button Text Color",
+          "label": "Button Text Color",
           "type": "color"
         },
         {
           "prop": "noteColor",
-          "label": "Notes & Remove Color",
+          "label": "Notes Color",
           "type": "color"
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -132,7 +143,8 @@
         },
         {
           "prop": "sheetBalanceLabel",
-          "label": "Balance ({balance} = the balance)",
+          "label": "Balance",
+          "help": "{balance} is the balance.",
           "type": "text",
           "maxLength": 40
         },
@@ -144,7 +156,7 @@
         },
         {
           "prop": "sheetNote",
-          "label": "Note Under the Field",
+          "label": "Field Note",
           "type": "text",
           "maxLength": 100
         },
@@ -156,7 +168,7 @@
         },
         {
           "prop": "invalidAmountText",
-          "label": "When What's Typed Isn't an Amount",
+          "label": "Not an Amount",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -169,17 +181,28 @@
           "type": "color"
         },
         {
+          "prop": "sheetTextColor",
+          "label": "Sheet Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "sheetPlaceholderColor",
+          "label": "Placeholder Color",
+          "type": "color"
+        },
+        {
           "prop": "sheetFieldBorderColor",
-          "label": "Field Outline Color",
+          "label": "Field Outline",
           "type": "color"
         },
         {
           "prop": "sheetCornerRadius",
-          "label": "Sheet Rounded Corners",
+          "label": "Sheet Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     },
@@ -219,7 +242,7 @@
         },
         {
           "prop": "closeLabel",
-          "label": "Sheet's Close Button",
+          "label": "Close Button",
           "type": "text",
           "maxLength": 30,
           "advanced": true

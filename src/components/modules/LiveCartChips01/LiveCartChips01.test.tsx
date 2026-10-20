@@ -23,7 +23,7 @@ describe("LiveCartChips01", () => {
   test("the look: dark pills, who added it at 75% of the light colour, the product bold in full", async () => {
     await renderTile(<LiveCartChips01 {...fixtures.adds} />);
     expect(screen.getByText("Jane added").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, maxWidth: "75%", paddingHorizontal: 12, paddingVertical: 6 });
-    expect(screen.getByText("Jane added")).toHaveStyle({ color: "#FFFFFFbf", fontSize: 13, fontWeight: "600" });
+    expect(screen.getByText("Jane added")).toHaveStyle({ color: `${THEME.colors.background.light}bf`, fontSize: 13, fontWeight: "600" });
     expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: THEME.colors.background.light, fontWeight: "700" });
     expect(screen.getByText("Sold 104")).toHaveStyle({ color: THEME.colors.background.light, fontWeight: "700" });
     expect(screen.getAllByTestId("icon:cart")[0]).toHaveProp("color", THEME.colors.background.light);
@@ -61,8 +61,8 @@ describe("LiveCartChips01", () => {
   test("takes its look from the Live Layer, theme tokens included", async () => {
     await renderTile(<LiveCartChips01 {...fixtures.restyled} />);
     expect(screen.getByText("Jane added").parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
-    // Who added it: the text colour at 75%.
-    expect(screen.getByText("Jane added")).toHaveStyle({ color: "#FFFFFFbf" });
+    // Who added it: the text colour (the fixture's colors.onPrimary) at 75%.
+    expect(screen.getByText("Jane added")).toHaveStyle({ color: `${THEME.colors.onPrimary.light}bf` });
     expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: "#F5C451" });
     expect(stack()).toHaveStyle({ paddingLeft: 20, paddingRight: 12, marginBottom: 4 });
   });

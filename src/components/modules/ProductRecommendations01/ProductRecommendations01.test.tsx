@@ -2,9 +2,12 @@ import { StyleSheet } from "react-native";
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
 import ProductRecommendations01 from "./index";
+
+const { colors } = THEME;
 
 /** A card is a share of the window's width. */
 const cardWidthAt = (share: number) => Math.round(Dimensions.get("window").width * share);
@@ -44,6 +47,13 @@ describe("ProductRecommendations01", () => {
     await renderTile(<ProductRecommendations01 {...fixtures.compareAtHidden} />);
     expect(screen.getByText("$34.99")).toBeOnTheScreen();
     expect(screen.queryByText("$48.00")).not.toBeOnTheScreen();
+  });
+
+  test("the compare-at price in the PM's colour; unset, muted as before (§6.2 rule 17)", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("$48.00")).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(screen.getByText("$48.00")).toHaveStyle({ color: colors.muted.light });
   });
 
   test("draws the product's photo, its first image when it has no featured one, and a blank square with neither", async () => {
@@ -222,6 +232,15 @@ describe("ProductRecommendations01's product photos", () => {
   });
 });
 
+describe("ProductRecommendations01, a 5:7 photo and its ground", () => {
+  test("the surface colour behind the photo by default; the PM's shape and colour when set", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardShape} />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardShape} imageAspectRatio="5:7" imageBackgroundColor="#FFFFFF" />);
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 5 / 7, backgroundColor: "#FFFFFF" });
+  });
+});
+
 describe("ProductRecommendations01, the name and price inside the card", () => {
   /** What holds a card's name and price. */
   const textOf = (title: string) => screen.getByText(title).parent;
@@ -241,5 +260,238 @@ describe("ProductRecommendations01, the name and price inside the card", () => {
     expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingTop: 8, paddingLeft: 8, paddingBottom: 6, gap: 3.5 });
     await renderTile(<ProductRecommendations01 {...fixtures.textGapTooWide} />);
     expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ gap: 12 });
+  });
+});
+
+describe("ProductRecommendations01's View All", () => {
+  test("is off by default: the heading on its own, as before", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} onPressViewAll={jest.fn()} />);
+    expect(screen.queryByText("View All")).not.toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "You May Also Like" })).toHaveStyle({ paddingHorizontal: 16, paddingBottom: 12 });
+  });
+
+  test("sits at the heading's right, outlined in ink, named with the heading, and a tap goes to the screen", async () => {
+    const onPressViewAll = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} onPressViewAll={onPressViewAll} />);
+    const viewAll = screen.getByRole("button", { name: "View All: You May Also Like" });
+    const row = screen.getByRole("header", { name: "You May Also Like" }).parent;
+    expect(row).toHaveStyle({ flexDirection: "row", paddingHorizontal: 16, paddingBottom: 12 });
+    expect(row).toContainElement(viewAll);
+    expect(viewAll).toHaveStyle({ marginLeft: "auto", borderWidth: 1, borderRadius: 0, borderColor: colors.text.light });
+    expect(screen.getByText("View All")).toHaveStyle({ color: colors.text.light });
+    await user.press(viewAll);
+    expect(onPressViewAll).toHaveBeenCalledTimes(1);
+  });
+
+  test("takes the PM's words, screen-reader words, colours, border, corners and size", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownViewAll} />);
+    const viewAll = screen.getByRole("button", { name: "See every product in You May Also Like" });
+    expect(viewAll).toHaveStyle({ borderWidth: 2, borderRadius: 12, borderColor: "#9AB3D5" });
+    expect(screen.getByText("Shop All")).toHaveStyle({ color: "#2B4C7E", fontSize: 14 });
+  });
+
+  test("shows alone at the right with the heading hidden, and not at all when the screen gives it nowhere to go", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.viewAllWithoutHeading} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "View All: You May Also Like" })).toHaveStyle({ marginLeft: "auto" });
+    await renderTile(<ProductRecommendations01 {...fixtures.viewAllWithNoAction} />);
+    expect(screen.queryByText("View All")).not.toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "You May Also Like" })).toHaveStyle({ paddingHorizontal: 16 });
+  });
+
+  test("a bad publish: cleared words fall back, a border or corners that aren't numbers keep the defaults, and numbers stop at the slider's ends", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
+    expect(screen.getByRole("button", { name: "View All: You May Also Like" })).toHaveStyle({ borderWidth: 1, borderRadius: 0 });
+    await renderTile(<ProductRecommendations01 {...fixtures.newNumbersTooBig} />);
+    expect(screen.getByRole("button", { name: "View All: You May Also Like" })).toHaveStyle({ borderWidth: 2, borderRadius: 20 });
+    await renderTile(<ProductRecommendations01 {...fixtures.newNumbersTooSmall} />);
+    expect(screen.getByRole("button", { name: "View All: You May Also Like" })).toHaveStyle({ borderWidth: 0, borderRadius: 0 });
+  });
+});
+
+describe("ProductRecommendations01's favourite icon", () => {
+  test("is off by default", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} favoriteIds={[products.onSale.id]} />);
+    expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:star")).not.toBeOnTheScreen();
+  });
+
+  test("on each photo's top right in a 34pt circle, saved on a favourite, and a tap passes the product to the screen", async () => {
+    const onToggleFavorite = jest.fn();
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} onToggleFavorite={onToggleFavorite} onPressProduct={onPressProduct} />);
+    const favorite = screen.getByRole("button", { name: "Remove from favorites" });
+    expect(favorite).toBeSelected();
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
+    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: colors.elevated.light });
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(2);
+    expect(insideAnotherControl(favorite)).toBe(false);
+    await user.press(favorite);
+    expect(onToggleFavorite).toHaveBeenCalledWith(products.onSale);
+    expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("takes the PM's icons, screen-reader words and colours", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownFavorites} />);
+    expect(screen.getByRole("button", { name: "Take off wishlist" })).toHaveStyle({ backgroundColor: "#FCE4EC" });
+    expect(screen.getAllByRole("button", { name: "Save to wishlist" })).toHaveLength(2);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", "#C2185B");
+    expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(2);
+  });
+});
+
+describe("ProductRecommendations01's badges", () => {
+  test("are off by default", async () => {
+    await renderTile(<ProductRecommendations01 products={[products.onSale, products.soldOut]} />);
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
+  });
+
+  test("Sold out on a product that can't be bought and the saving on one on sale, at the photo's top left", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} />);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: colors.text.light });
+    expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: colors.border.light });
+    // $48.00 less $34.99.
+    const saving = screen.getByText("Save $13.01");
+    expect(saving).toHaveStyle({ color: colors.onPrimary.light });
+    expect(saving.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("take the PM's words, colours and size", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownBadges} />);
+    expect(screen.getByText("$13.01 off")).toHaveStyle({ color: "#F1F8E9", fontSize: 14 });
+    expect(screen.getByText("$13.01 off").parent).toHaveStyle({ backgroundColor: "#2E7D32" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#FAFAFA", fontSize: 14 });
+    expect(screen.getByText("Sold out").parent).toHaveStyle({ backgroundColor: "#424242" });
+  });
+
+  test("one at most: Sold out wins over the saving", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.soldOutBeatsSaving} />);
+    expect(screen.getByText("Sold out")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish: an on that isn't true is off, and cleared words fall back", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
+    // "yes" isn't on: no sold-out badge (the Sold out button stays).
+    expect(screen.getAllByText("Sold out")).toHaveLength(1);
+    expect(screen.getByText("Save $13.01")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
+  });
+});
+
+describe("ProductRecommendations01's card options", () => {
+  /** What holds a card's name and price. */
+  const textOf = (title: string) => screen.getByText(title).parent;
+
+  test("centres the name and the price; left by default, and for anything but centre", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} />);
+    expect(screen.getByText("Sage Linen Wrap Top")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("$34.99").parent).toHaveStyle({ justifyContent: "center" });
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(screen.getByText("Sage Linen Wrap Top")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("$34.99").parent).not.toHaveStyle({ justifyContent: "center" });
+    await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
+    expect(screen.getByText("Sage Linen Wrap Top")).not.toHaveStyle({ textAlign: "center" });
+  });
+
+  test("12 between cards by default, none after the last; the PM's gap, held to 4–24", async () => {
+    // What holds a card and the gap after it.
+    const gapAfter = (cardName: string) => cardOf(cardName)?.parent;
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(gapAfter("Sage Linen Wrap Top, $42.99")).toHaveStyle({ paddingRight: 12 });
+    expect(gapAfter("Mystery Gift Box, $42.99")).not.toHaveStyle({ paddingRight: 12 });
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardLook} />);
+    expect(gapAfter("Sage Linen Wrap Top, $42.99")).toHaveStyle({ paddingRight: 20 });
+    await renderTile(<ProductRecommendations01 {...fixtures.newNumbersTooBig} />);
+    expect(gapAfter("Sage Linen Wrap Top, $42.99")).toHaveStyle({ paddingRight: 24 });
+    await renderTile(<ProductRecommendations01 {...fixtures.newNumbersTooSmall} />);
+    expect(gapAfter("Sage Linen Wrap Top, $42.99")).toHaveStyle({ paddingRight: 4 });
+    await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
+    expect(gapAfter("Sage Linen Wrap Top, $42.99")).toHaveStyle({ paddingRight: 12 });
+  });
+
+  test("the card's border in the theme's border colour by default, or the PM's", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: colors.border.light });
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardLook} />);
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: "#D7CCC8" });
+  });
+
+  test("no room inside the card by default; the PM's goes round the photo and words, and the badge and icon move with the photo", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).not.toHaveStyle({ paddingTop: 6 });
+    await renderTile(<ProductRecommendations01 {...fixtures.ownCardLook} />);
+    expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).toHaveStyle({ paddingTop: 6, paddingRight: 4, paddingLeft: 4 });
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ top: 12, right: 10 });
+    expect(screen.getByText("Save $13.01").parent).toHaveStyle({ top: 12, left: 10 });
+    // The name and price keep their own room inside it.
+    expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingTop: 8, paddingLeft: 8 });
+  });
+
+  test("draws every card the screen sends (10 at most) by default, or the PM's number, held to 1–10", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+    expect(screen.getAllByRole("button")).toHaveLength(4);
+    await renderTile(<ProductRecommendations01 {...fixtures.fewerCards} />);
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Pearl Drop Earrings, $42.99" })).not.toBeOnTheScreen();
+    await renderTile(<ProductRecommendations01 {...fixtures.noCardsAsked} />);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await renderTile(<ProductRecommendations01 products={Array.from({ length: 12 }, (_, index) => ({ ...products.wrapTop, id: `card-${index}` }))} />);
+    expect(screen.getAllByRole("button")).toHaveLength(10);
+    await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
+    expect(screen.getAllByRole("button", { name: /\$/ })).toHaveLength(3);
+  });
+});
+
+describe("ProductRecommendations01's Add to Cart style", () => {
+  test("outlined by default, as before: a rounded outline in the brand colour with the cart icon; Sold out in grey", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.quickAdd} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({
+      borderWidth: 1,
+      borderRadius: 20,
+      marginHorizontal: 8,
+      borderColor: colors.primary.light,
+      backgroundColor: colors.elevated.light,
+    });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: colors.control.light });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(3);
+  });
+
+  test("filled: a square plate as wide as the card, words on the brand colour, no icon, and the spinner on the plate", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.filledQuickAdd} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({
+      borderWidth: 0,
+      borderRadius: 0,
+      marginHorizontal: 0,
+      marginBottom: 0,
+      backgroundColor: colors.primary.light,
+    });
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ backgroundColor: colors.control.light });
+    expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
+    const spinner = screen.getByRole("progressbar", { name: "Adding to cart" });
+    expect(spinner).toHaveProp("color", colors.onPrimary.light);
+    expect(spinner.parent).toHaveStyle({ borderRadius: 0, backgroundColor: colors.primary.light });
+  });
+
+  test("takes the PM's colours for the button and the sold-out button", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.ownQuickAddColors} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ borderColor: "#3E2723" });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: "#5D4037" });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: "#BDBDBD" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#9E9E9E" });
+  });
+
+  test("anything but filled (a bad publish) is outlined", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ borderRadius: 20, borderWidth: 1 });
+    expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(3);
   });
 });

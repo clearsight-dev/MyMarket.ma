@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollection, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { usePrefetchImages } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
@@ -15,7 +15,7 @@ export interface ProductGrid01Props {
   listTile?: string;
   llPath?: string;
   /** The collection this grid shows. The screen loads it and passes `products` in. */
-  collectionHandle?: TShopifyCollection;
+  collectionHandle?: TShopifyCollectionHandle;
   /** The screen isn't showing a grid right now (search, before anything is typed). Nothing renders. */
   hidden?: boolean;
   products?: TList<Product>;
@@ -56,6 +56,8 @@ export interface ProductGrid01Props {
   quickAddBarColor?: TColor;
   /** The bar's words. Default: "colors.background". */
   quickAddBarTextColor?: TColor;
+  /** The disabled button's words and icon. Default: "colors.muted". */
+  soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /**
    * For screen readers: the Add to Cart button. `{addToCartLabel}` becomes the button's word (Add to
@@ -70,6 +72,13 @@ export interface ProductGrid01Props {
   cartIcon?: TText;
   /** IDs of the products being added to the cart right now: their buttons show a spinner. */
   addingProductIds?: TList<string>;
+  /**
+   * IDs of the products the screen marks unavailable (gone from the store, drawn from what the device
+   * kept): their photo and name open nothing and their Add to Cart is off, in `unavailableBadgeLabel`'s
+   * words. The star still works, so a shopper can remove one. Data from the screen, not a Live Layer
+   * field. Default: none.
+   */
+  unavailableProductIds?: string[];
   /** Product tag that shows the flag badge. */
   flagTag?: TText;
   flagLabel?: TText;
@@ -117,6 +126,57 @@ export interface ProductGrid01Props {
   textSpacing?: TSpacing;
   /** Gap between the product name and the price, 0–12. Default: 6. */
   textGap?: TNumber;
+  /** Where the name, the line under it and the price sit across the card: `left` (default) or `center`. */
+  textAlign?: TEnum<"left" | "center">;
+  /** The colour behind a photo, seen round one shown whole (`contain`) and while it loads. Default: "colors.surface". */
+  photoBackgroundColor?: TColor;
+  /**
+   * A line between the name and the price: a product metafield, `namespace.key`, which the app fetches
+   * with every product (sdk-shopify's `productMetafields`). Empty (the default), or a product without
+   * it: no line, and no room kept for one.
+   */
+  subtitleMetafield?: TText;
+  /** Default: "colors.muted". */
+  subtitleColor?: TColor;
+  subtitleTypography?: TTypography;
+  /**
+   * A badge at the photo's top left on a product that can't be bought, in `soldOutLabel`'s words. With
+   * `showStockBadge` on, that badge draws instead. Default: off.
+   */
+  showSoldOutBadge?: TBoolean;
+  /** Default: "colors.border". */
+  soldOutBadgeColor?: TColor;
+  /** Default: "colors.text". */
+  soldOutBadgeTextColor?: TColor;
+  /** A badge at the photo's top left on a product on sale, with what it saves. Default: off. */
+  showSaleBadge?: TBoolean;
+  /** The sale badge's words: `{amount}` becomes the saving. Default: "Save {amount}". */
+  saleBadgeLabel?: TText;
+  /** Default: "colors.primary". */
+  saleBadgeColor?: TColor;
+  /** Default: "colors.onPrimary". */
+  saleBadgeTextColor?: TColor;
+  /**
+   * A badge at the photo's top left saying a product can't be had: `outOfStockBadgeLabel` on one that
+   * can't be bought, `unavailableBadgeLabel` on one in `unavailableProductIds`. It takes the sold-out
+   * badge's place. Default: off.
+   */
+  showStockBadge?: TBoolean;
+  /** Default: "Out of Stock". */
+  outOfStockBadgeLabel?: TText;
+  /** The stock badge's words, and the Add to Cart button's, on a product the screen marks unavailable. Default: "Unavailable". */
+  unavailableBadgeLabel?: TText;
+  /** Default: "colors.border". */
+  stockBadgeColor?: TColor;
+  /** Default: "colors.text". */
+  stockBadgeTextColor?: TColor;
+  /** No price on a product carrying `flagTag` (one being auctioned). Default: off. */
+  hidePriceWhenFlagged?: TBoolean;
+  /**
+   * The favourite icon's colour. Default: "colors.primary". Until 2026-10-19 it was `accentColor`'s,
+   * which fills Retry and rings Add to Cart: an icon never takes another role's field (§6.2 rule 17).
+   */
+  favoriteColor?: TColor;
   /**
    * A colour inside the star's outline on a product that isn't a favourite yet, so the photo doesn't
    * show through it: the favourite icon's filled shape, drawn under the outline. Empty (the default):
@@ -124,8 +184,12 @@ export interface ProductGrid01Props {
    */
   favoriteFillColor?: TColor;
   accentColor?: TColor;
+  /** Retry's words, on the accent's fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   productTitleColor?: TColor;
   priceColor?: TColor;
+  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  compareAtPriceColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
   /** `playVideo` is true when the image (not the text) was tapped. */
@@ -174,6 +238,9 @@ const DEFAULTS = {
   colorOptionNames: "Color, Colour",
   moreColorsLabel: "+{count}",
   colorsAccessibilityLabel: "{count} colors: {names}",
+  saleBadgeLabel: "Save {amount}",
+  outOfStockBadgeLabel: "Out of Stock",
+  unavailableBadgeLabel: "Unavailable",
 } as const;
 
 /** The PM's Ionicons name, or the default when the icon set has no icon by that name. */
@@ -260,6 +327,20 @@ function hasDiscount(product: Product) {
   return compareAt > Number(product.priceRange.min.amount);
 }
 
+/** What a product on sale saves (its compare-at price less its price), as money; null when it isn't on sale. */
+function savingOf(product: Product): string | null {
+  if (!hasDiscount(product) || !product.compareAtPriceRange) return null;
+  const saving = Number(product.compareAtPriceRange.min.amount) - Number(product.priceRange.min.amount);
+  return formatMoney({ amount: saving.toFixed(2), currencyCode: product.priceRange.min.currencyCode });
+}
+
+/** A product's metafield as one line of words: its value, trimmed; empty when the product has none. */
+function metafieldLine(product: Product, key: string): string {
+  if (!key) return "";
+  const value: unknown = (product as { metafields?: Record<string, unknown> }).metafields?.[key];
+  return typeof value === "string" ? value.trim() : "";
+}
+
 interface CardOptions {
   columns: number;
   aspect: number;
@@ -301,11 +382,24 @@ interface CardOptions {
   cartIcon: IconName;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
+  textAlign: "left" | "center";
+  /** The metafield shown under the name (`namespace.key`); empty for none. */
+  subtitleKey: string;
+  subtitleTypography?: TTypography;
+  showSoldOutBadge: boolean;
+  showSaleBadge: boolean;
+  saleBadgeLabel: string;
+  hidePriceWhenFlagged: boolean;
+  showStockBadge: boolean;
+  outOfStockBadgeLabel: string;
+  unavailableBadgeLabel: string;
 }
 
 type CardColors = Record<
-  | "card" | "border" | "lightBackground" | "title" | "price" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
-  | "disabledBorder" | "bar" | "barText" | "otherDots"
+  | "card" | "border" | "lightBackground" | "title" | "price" | "compareAtPrice" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
+  | "disabledBorder" | "soldOutButtonText" | "bar" | "barText" | "otherDots"
+  | "photoBackground" | "subtitle" | "soldOutBadge" | "soldOutBadgeText" | "saleBadge" | "saleBadgeText" | "favorite"
+  | "stockBadge" | "stockBadgeText"
   // Inside the star's outline; empty for none.
   | "favoriteFill",
   string
@@ -317,6 +411,8 @@ interface CardProps {
   beingAuctioned: boolean;
   /** The screen is adding this product to the cart: its button shows a spinner. */
   adding: boolean;
+  /** The screen marks this product unavailable: it opens nothing and can't be added. */
+  unavailable: boolean;
   options: CardOptions;
   colors: CardColors;
   onPress: (product: Product, options: { playVideo: boolean }) => void;
@@ -333,6 +429,7 @@ const Card = memo(function Card({
   favorite,
   beingAuctioned,
   adding,
+  unavailable,
   options: cardOptions,
   colors,
   onPress,
@@ -342,9 +439,15 @@ const Card = memo(function Card({
   const { text, fontScaling } = useTheme();
   const photoUrls = photoUrlsOf(product, cardOptions.photosPerCard, cardOptions.photoWidth);
   // Why the product can't be added from here, as the button's word; null when it can be.
-  const notForSaleLabel = beingAuctioned ? cardOptions.auctionLabel : !product.availableForSale ? cardOptions.soldOutLabel : null;
+  const notForSaleLabel = unavailable
+    ? cardOptions.unavailableBadgeLabel
+    : beingAuctioned
+      ? cardOptions.auctionLabel
+      : !product.availableForSale
+        ? cardOptions.soldOutLabel
+        : null;
   const buttonLabel = notForSaleLabel ?? cardOptions.addToCartLabel;
-  const buttonContentColor = notForSaleLabel ? colors.secondaryText : colors.primary;
+  const buttonContentColor = notForSaleLabel ? colors.soldOutButtonText : colors.primary;
   const quickAddName = cardOptions.addToCartAccessibilityLabel.split("{addToCartLabel}").join(buttonLabel).split("{title}").join(product.title);
   const narrow = cardOptions.columns >= 3;
   const bar = cardOptions.showQuickAdd && cardOptions.quickAddStyle === "bar";
@@ -362,6 +465,31 @@ const Card = memo(function Card({
   // The star's fill sits under the outline of a product that isn't a favourite yet; a favourite's icon is filled already.
   const starFilled = !!colors.favoriteFill && !favorite;
   const { textSpacing } = cardOptions;
+  const centred = cardOptions.textAlign === "center";
+  const subtitle = metafieldLine(product, cardOptions.subtitleKey);
+  const priceHidden = cardOptions.hidePriceWhenFlagged && beingAuctioned;
+  const price = formatMoney(product.priceRange.min);
+  // One badge at most, in this order: the auction flag; then the stock badge (unavailable, then out of
+  // stock); then sold out; then the saving. The stock badge says what the sold-out badge says, so with
+  // both on only the stock badge draws.
+  const flagShown = cardOptions.showFlag && beingAuctioned;
+  const stockLabel = !cardOptions.showStockBadge
+    ? null
+    : unavailable
+      ? cardOptions.unavailableBadgeLabel
+      : product.availableForSale === false
+        ? cardOptions.outOfStockBadgeLabel
+        : null;
+  const saving = cardOptions.showSaleBadge && product.availableForSale && !unavailable ? savingOf(product) : null;
+  const badge: { label: string; fill: string; ink: string } | null = flagShown
+    ? null
+    : stockLabel
+      ? { label: stockLabel, fill: colors.stockBadge, ink: colors.stockBadgeText }
+      : cardOptions.showSoldOutBadge && !cardOptions.showStockBadge && !product.availableForSale
+        ? { label: cardOptions.soldOutLabel, fill: colors.soldOutBadge, ink: colors.soldOutBadgeText }
+        : saving
+          ? { label: cardOptions.saleBadgeLabel.split("{amount}").join(saving), fill: colors.saleBadge, ink: colors.saleBadgeText }
+          : null;
   return (
     <View
       style={[
@@ -380,15 +508,23 @@ const Card = memo(function Card({
         photoUrls={photoUrls}
         aspect={cardOptions.aspect}
         fit={cardOptions.fit}
-        placeholderColor={colors.lightBackground}
+        placeholderColor={colors.photoBackground}
         accessibilityLabel={product.hasVideo ? cardOptions.playVideoLabel.split("{title}").join(product.title) : product.title}
         showDots={cardOptions.showPhotoDots}
         dotColor={colors.title}
         otherDotColor={colors.otherDots}
         dotsBottom={(bar ? barHeight : 0) + 8}
+        disabled={unavailable}
         onPress={() => onPress(product, { playVideo: true })}
       >
-        {cardOptions.showFlag && beingAuctioned ? (
+        {badge ? (
+          <View pointerEvents="none" style={[styles.badge, { backgroundColor: badge.fill }]}>
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: badge.ink }, text("body", { size: narrow ? 10 : 12 })]}>
+              {badge.label}
+            </Text>
+          </View>
+        ) : null}
+        {flagShown ? (
           // Three a row, the badge's words may wrap rather than run under the star (2026-10-08).
           <View pointerEvents="none" style={[styles.flag, narrow && styles.flagNarrow, { backgroundColor: colors.warning }]}>
             <View style={[styles.flagDot, { backgroundColor: colors.textOnPrimary }]} />
@@ -418,7 +554,7 @@ const Card = memo(function Card({
             <Ionicons
               name={favorite ? cardOptions.favoriteSavedIcon : cardOptions.favoriteNotSavedIcon}
               size={starSize}
-              color={colors.primary}
+              color={colors.favorite}
               style={starFilled ? styles.overFill : undefined}
             />
           </Pressable>
@@ -455,30 +591,42 @@ const Card = memo(function Card({
           accessibilityRole="button"
           // What it shows, in its order: the title, then the price (as the recommendations' cards read).
           // With only the title, a screen reader never said what a product costs (2026-10-16).
-          accessibilityLabel={`${product.title}, ${formatMoney(product.priceRange.min)}`}
+          accessibilityLabel={[product.title, subtitle, priceHidden ? "" : price].filter(Boolean).join(", ")}
+          disabled={unavailable}
           onPress={() => onPress(product, { playVideo: false })}
           style={({ pressed }) => [textSpacing, { gap: cardOptions.textGap }, pressed && styles.pressed]}
         >
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={cardOptions.titleLines}
-            style={[{ color: colors.title }, text("body", { size: narrow ? 12 : 14 }, cardOptions.productTitleTypography)]}
+            style={[{ color: colors.title }, centred && styles.centred, text("body", { size: narrow ? 12 : 14 }, cardOptions.productTitleTypography)]}
           >
             {product.title}
           </Text>
-          <View style={[styles.priceRow, { paddingRight: circlesWidth ? circlesWidth + 4 : 0 }]}>
+          {subtitle ? (
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[{ color: colors.subtitle }, centred && styles.centred, text("body", { size: narrow ? 11 : 13 }, cardOptions.subtitleTypography)]}
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+          {priceHidden ? null : (
+          <View style={[styles.priceRow, centred && styles.priceRowCentred, { paddingRight: circlesWidth ? circlesWidth + 4 : 0 }]}>
             <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}>
-              {formatMoney(product.priceRange.min)}
+              {price}
             </Text>
             {cardOptions.showCompareAt && hasDiscount(product) && product.compareAtPriceRange ? (
               <Text
                 allowFontScaling={fontScaling}
-                style={[styles.strike, { color: colors.secondaryText }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}
+                style={[styles.strike, { color: colors.compareAtPrice }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}
               >
                 {formatMoney(product.compareAtPriceRange.min)}
               </Text>
             ) : null}
           </View>
+          )}
         </Pressable>
         {/* Over the price line's right end, beside the card's link rather than inside it, so a screen reader
             reads the colours on their own. */}
@@ -578,12 +726,14 @@ export default function ProductGrid01({
   quickAddStyle = "bar",
   quickAddBarColor = "colors.text",
   quickAddBarTextColor = "colors.background",
+  soldOutButtonTextColor = "colors.muted",
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,
   addingLabel = DEFAULTS.addingLabel,
   cartIcon = DEFAULTS.cartIcon,
   addingProductIds = [],
+  unavailableProductIds = [],
   flagTag = "SEARCH-BLOCKED",
   flagLabel = DEFAULTS.flagLabel,
   showFlag = true,
@@ -610,9 +760,30 @@ export default function ProductGrid01({
   textSpacing,
   textGap = 6,
   favoriteFillColor,
+  textAlign = "left",
+  photoBackgroundColor = "colors.surface",
+  subtitleMetafield = "",
+  subtitleColor = "colors.muted",
+  subtitleTypography,
+  showSoldOutBadge = false,
+  soldOutBadgeColor = "colors.border",
+  soldOutBadgeTextColor = "colors.text",
+  showSaleBadge = false,
+  saleBadgeLabel = DEFAULTS.saleBadgeLabel,
+  saleBadgeColor = "colors.primary",
+  saleBadgeTextColor = "colors.onPrimary",
+  hidePriceWhenFlagged = false,
+  showStockBadge = false,
+  outOfStockBadgeLabel = DEFAULTS.outOfStockBadgeLabel,
+  unavailableBadgeLabel = DEFAULTS.unavailableBadgeLabel,
+  stockBadgeColor = "colors.border",
+  stockBadgeTextColor = "colors.text",
+  favoriteColor,
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   productTitleColor = "colors.text",
   priceColor = "colors.text",
+  compareAtPriceColor = "colors.muted",
   productTitleTypography,
   priceTypography,
   onPressProduct,
@@ -633,19 +804,34 @@ export default function ProductGrid01({
       lightBackground: getThemeValue("colors.surface"),
       title: getThemeValue(productTitleColor),
       price: getThemeValue(priceColor),
+      compareAtPrice: getThemeValue(compareAtPriceColor),
       secondaryText: getThemeValue("colors.muted"),
       primary: getThemeValue(accentColor),
       warning: getThemeValue("colors.warning"),
       overlay: getThemeValue("colors.overlay"),
       textOnPrimary: getThemeValue("colors.onPrimary"),
       disabledBorder: getThemeValue("colors.control"),
+      soldOutButtonText: getThemeValue(soldOutButtonTextColor),
       bar: getThemeValue(quickAddBarColor),
       barText: getThemeValue(quickAddBarTextColor),
       otherDots: getThemeValue("colors.control"),
       // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
       favoriteFill: typeof favoriteFillColor === "string" && favoriteFillColor.trim() !== "" ? getThemeValue(favoriteFillColor) : "",
+      photoBackground: getThemeValue(photoBackgroundColor),
+      subtitle: getThemeValue(subtitleColor),
+      soldOutBadge: getThemeValue(soldOutBadgeColor),
+      soldOutBadgeText: getThemeValue(soldOutBadgeTextColor),
+      saleBadge: getThemeValue(saleBadgeColor),
+      saleBadgeText: getThemeValue(saleBadgeTextColor),
+      // Only a colour the PM set; otherwise the accent, as before.
+      // Its own field, else the theme's brand colour (`accentColor`'s own default), never `accentColor`'s value.
+      favorite: getThemeValue(typeof favoriteColor === "string" && favoriteColor.trim() !== "" ? favoriteColor : "colors.primary"),
+      stockBadge: getThemeValue(stockBadgeColor),
+      stockBadgeText: getThemeValue(stockBadgeTextColor),
     }),
-    [getThemeValue, cardColor, productTitleColor, priceColor, accentColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor],
+    [getThemeValue, cardColor, productTitleColor, priceColor, compareAtPriceColor, accentColor, soldOutButtonTextColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
+      photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor,
+      stockBadgeColor, stockBadgeTextColor],
   );
   const columnCount = Math.round(clamp(columns, 1, 3, 2));
   const gridSpacing = spacingStyle(spacing, SPACING);
@@ -721,16 +907,33 @@ export default function ProductGrid01({
       cartIcon: iconOrDefault(cartIcon, DEFAULTS.cartIcon),
       productTitleTypography,
       priceTypography,
+      // Anything but "center" (a bad publish included) is left.
+      textAlign: textAlign === "center" ? "center" : "left",
+      subtitleKey: typeof subtitleMetafield === "string" ? subtitleMetafield.trim() : "",
+      subtitleTypography,
+      showSoldOutBadge: showSoldOutBadge === true,
+      showSaleBadge: showSaleBadge === true,
+      saleBadgeLabel: (typeof saleBadgeLabel === "string" && saleBadgeLabel) || DEFAULTS.saleBadgeLabel,
+      hidePriceWhenFlagged: hidePriceWhenFlagged === true,
+      showStockBadge: showStockBadge === true,
+      outOfStockBadgeLabel: (typeof outOfStockBadgeLabel === "string" && outOfStockBadgeLabel) || DEFAULTS.outOfStockBadgeLabel,
+      unavailableBadgeLabel: (typeof unavailableBadgeLabel === "string" && unavailableBadgeLabel) || DEFAULTS.unavailableBadgeLabel,
     }),
     [columnCount, aspect, photos, photoWidth, showPhotoDots, quickAddStyle, showColors, colorOptionNames, circles, moreColorsLabel, colorsAccessibilityLabel,
       imageFit, radius, showCardBorder, textSpacing, textGap, lines, showFlag, showFavorites, showVideoBadge, showCompareAtPrice, flagLabel,
       playVideoLabel, addFavoriteLabel, removeFavoriteLabel, favoriteSavedIcon, favoriteNotSavedIcon, showQuickAdd,
-      addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon, productTitleTypography, priceTypography],
+      addToCartLabel, addToCartAccessibilityLabel, soldOutLabel, addingLabel, cartIcon, productTitleTypography, priceTypography,
+      textAlign, subtitleMetafield, subtitleTypography, showSoldOutBadge, showSaleBadge, saleBadgeLabel, hidePriceWhenFlagged,
+      showStockBadge, outOfStockBadgeLabel, unavailableBadgeLabel],
   );
   const favorites = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const productsBeingAdded = useMemo(() => new Set(addingProductIds), [addingProductIds]);
+  const unavailableProducts = useMemo(() => new Set(unavailableProductIds), [unavailableProductIds]);
   // What the list redraws its cards for: a card's own props say which of them changed.
-  const favoritesAndAdding = useMemo(() => ({ favorites, productsBeingAdded }), [favorites, productsBeingAdded]);
+  const cardStates = useMemo(
+    () => ({ favorites, productsBeingAdded, unavailableProducts }),
+    [favorites, productsBeingAdded, unavailableProducts],
+  );
 
   // Cards get callbacks with one identity for the grid's life, reading the screen's latest ones.
   const latestCallbacks = useRef({ onPressProduct, onToggleFavorite, onQuickAdd });
@@ -763,6 +966,7 @@ export default function ProductGrid01({
           favorite={favorites.has(item.id)}
           beingAuctioned={item.tags.includes(flagTag)}
           adding={productsBeingAdded.has(item.id)}
+          unavailable={unavailableProducts.has(item.id)}
           options={options}
           colors={colors}
           onPress={pressProduct}
@@ -771,8 +975,8 @@ export default function ProductGrid01({
         />
       </View>
     ),
-    [columnCount, left, right, top, bottom, marginTop, marginBottom, lastRow, gapBetweenCards, favorites, productsBeingAdded, flagTag,
-      options, colors, pressProduct, toggleFavorite, quickAdd],
+    [columnCount, left, right, top, bottom, marginTop, marginBottom, lastRow, gapBetweenCards, favorites, productsBeingAdded, unavailableProducts,
+      flagTag, options, colors, pressProduct, toggleFavorite, quickAdd],
   );
 
   const empty = loading ? (
@@ -791,7 +995,7 @@ export default function ProductGrid01({
         onPress={onRetry}
         style={({ pressed }) => [styles.retry, { backgroundColor: colors.primary }, pressed && styles.pressed]}
       >
-        <Text allowFontScaling={fontScaling} style={[{ color: colors.textOnPrimary }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
       </Pressable>
     </View>
   ) : emptyLabel ? (
@@ -809,7 +1013,7 @@ export default function ProductGrid01({
       numColumns={columnCount}
       keyExtractor={(product) => product.id}
       renderItem={renderItem}
-      extraData={favoritesAndAdding}
+      extraData={cardStates}
       ListHeaderComponent={children ? <>{children}</> : null}
       ListEmptyComponent={
         empty ? (
@@ -885,6 +1089,10 @@ const styles = StyleSheet.create({
   barLabel: { textAlign: "center" },
   barLabelOff: { opacity: 0.6 },
   priceRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, minHeight: 18 },
+  priceRowCentred: { justifyContent: "center" },
+  centred: { textAlign: "center" },
+  // At the photo's top left: square, its words on one line.
+  badge: { position: "absolute", left: 6, top: 6, paddingVertical: 2, paddingHorizontal: 6, maxWidth: "70%" },
   // On the price line's right end (its `paddingRight` keeps the room), inside the text's spacing.
   colors: { position: "absolute" },
   strike: { textDecorationLine: "line-through" },

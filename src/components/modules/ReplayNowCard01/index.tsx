@@ -13,6 +13,16 @@ export interface ReplayNowProduct {
   /** Formatted ("$58.00"). */
   price: string;
   imageUrl?: string | null;
+  /**
+   * A link the host added (a lot that is a web address, not a product of the store; 2026-10-19): the
+   * photo's strip says `openLabel`, there is no star, and a tap opens its page.
+   */
+  isLink?: boolean;
+  /**
+   * False: the card is words, not a button, and has no strip (a link the app can't open: the app's web
+   * page loads https only). Default: a button.
+   */
+  canOpen?: boolean;
 }
 
 export interface ReplayNowCard01Props {
@@ -23,13 +33,15 @@ export interface ReplayNowCard01Props {
   product?: ReplayNowProduct | null;
   /** The product is in the shopper's favourites. */
   favorite?: boolean;
-  /** The card: buy the product (the screen opens the variant page). */
+  /** The card: buy the product (the screen opens the variant page), or open the link. */
   onOpen?: () => void;
   onToggleFavorite?: () => void;
   onShare?: () => void;
 
   /** The word on the photo's strip. */
   buyLabel?: TText;
+  /** The word on the photo's strip when the host's lot on screen is a link: a tap opens its page. */
+  openLabel?: TText;
   /** For screen readers: the card. `{buyLabel}`, `{title}` and `{price}` become its words. */
   openAccessibilityLabel?: TText;
   /** For screen readers: the star on a product that isn't a favourite yet. */
@@ -65,6 +77,7 @@ export interface ReplayNowCard01Props {
 
 const DEFAULTS = {
   buyLabel: "Buy",
+  openLabel: "Open",
   openAccessibilityLabel: "{buyLabel} {title}, {price}",
   addFavoriteLabel: "Add to favorites",
   removeFavoriteLabel: "Remove from favorites",
@@ -110,7 +123,10 @@ const fill = (template: string, words: Record<string, string>) =>
  * The product the host is showing at this point in a recording: as the video moves through the show,
  * this follows the host's running order. The photo with its Buy strip, the title and the price are
  * one button that buys it (the screen opens the variant page); the favourite star and share sit
- * beside it, never inside it. It sits on the video, so it is a dark card with light words.
+ * beside it, never inside it. It sits on the video, so it is a dark card with light words. A link the
+ * host added (2026-10-19, `product.isLink`) is drawn the same with "Open" on its strip (`openLabel`) and
+ * no star: a tap opens its page, and share shares its address. One the app can't open (`canOpen` false)
+ * is words, not a button, with no strip.
  */
 export default function ReplayNowCard01({
   visible = true,
@@ -120,6 +136,7 @@ export default function ReplayNowCard01({
   onToggleFavorite,
   onShare,
   buyLabel = DEFAULTS.buyLabel,
+  openLabel = DEFAULTS.openLabel,
   openAccessibilityLabel = DEFAULTS.openAccessibilityLabel,
   addFavoriteLabel = DEFAULTS.addFavoriteLabel,
   removeFavoriteLabel = DEFAULTS.removeFavoriteLabel,
@@ -143,8 +160,19 @@ export default function ReplayNowCard01({
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible || !product) return null;
   const ink = getThemeValue(colorOr(textColor, "#FFFFFF"));
-  const buyWord = buyLabel || DEFAULTS.buyLabel;
+  // A link the host added is opened, not bought: "Open" on its strip, and nothing to keep in favourites.
+  const isLink = product.isLink === true;
+  const opens = product.canOpen !== false;
+  const buyWord = isLink ? openLabel || DEFAULTS.openLabel : buyLabel || DEFAULTS.buyLabel;
   const words = { buyLabel: buyWord, title: product.title, price: product.price };
+  const cardName = opens
+    ? fill(openAccessibilityLabel || DEFAULTS.openAccessibilityLabel, words)
+        .replace(/,\s*,/g, ",")
+        .replace(/[,\s]+$/, "")
+    : [product.title, product.price].filter(Boolean).join(", ");
+  const starShown = showFavorite !== false && !isLink;
+  // A link that opens nothing has no address worth sharing either.
+  const shareShown = showShare !== false && opens;
 
   return (
     <View
@@ -155,8 +183,9 @@ export default function ReplayNowCard01({
       ]}
     >
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={fill(openAccessibilityLabel || DEFAULTS.openAccessibilityLabel, words)}
+        accessibilityRole={opens ? "button" : "text"}
+        accessibilityLabel={cardName}
+        disabled={!opens}
         onPress={onOpen}
         style={({ pressed }) => [styles.open, pressed && styles.pressed]}
       >
@@ -170,7 +199,7 @@ export default function ReplayNowCard01({
             transition={0}
           />
           ) : null}
-          {showBuyLabel !== false ? (
+          {showBuyLabel !== false && opens ? (
             <View style={[styles.buyStrip, { backgroundColor: getThemeValue(colorOr(buyStripColor, "rgba(255,255,255,0.9)")) }]}>
               <Text
                 allowFontScaling={fontScaling}
@@ -191,9 +220,9 @@ export default function ReplayNowCard01({
         </View>
       </Pressable>
 
-      {showFavorite !== false || showShare !== false ? (
+      {starShown || shareShown ? (
         <View style={styles.actions}>
-          {showFavorite !== false ? (
+          {starShown ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={favorite ? removeFavoriteLabel || DEFAULTS.removeFavoriteLabel : addFavoriteLabel || DEFAULTS.addFavoriteLabel}
@@ -209,7 +238,7 @@ export default function ReplayNowCard01({
               />
             </Pressable>
           ) : null}
-          {showShare !== false ? (
+          {shareShown ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={fill(shareLabel || DEFAULTS.shareLabel, words)}

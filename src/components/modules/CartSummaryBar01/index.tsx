@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type CartAmountsDueNow, type Money } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TNumber, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TText, TTypography } from "@tiledev/types";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
+import { BillDetailsSheet, type BillRow } from "./BillDetailsSheet";
 import { ExpiredDialog } from "./ExpiredDialog";
 
 export interface CartSummaryBar01Props {
@@ -21,6 +22,13 @@ export interface CartSummaryBar01Props {
   checkingOut?: boolean;
   /** Checkout can't open yet (a line is changing, or there's no checkout yet): the button is dimmed and off. */
   checkoutDisabled?: boolean;
+  /**
+   * Checkout is held back until the shopper does something (a line still needs their answers): the
+   * button is off, as with `checkoutDisabled`, and `blockedMessage` says why under it.
+   */
+  checkoutBlocked?: boolean;
+  /** How many items the cart holds: it fills `{count}` in `subtotalLabel`. */
+  itemCount?: number;
   onCheckout?: () => void;
   /** The screen's bottom safe-area inset: room under the footnote (16 at least). */
   bottomInset?: number;
@@ -30,6 +38,7 @@ export interface CartSummaryBar01Props {
   /** Its button, a tap on its backdrop, or Android's back. */
   onCloseExpired?: () => void;
 
+  /** `{count}` becomes `itemCount`; without a count from the screen, the default words. */
   subtotalLabel?: TText;
   /** The discount's row when it has no code. */
   discountLabel?: TText;
@@ -40,6 +49,22 @@ export interface CartSummaryBar01Props {
   /** The store credit's row. */
   creditLabel?: TText;
   totalLabel?: TText;
+  /**
+   * `rows` (the default): the subtotal, or the breakdown line by line, on the bar. `totalWithDetails`:
+   * `totalLabel` over a `detailsLabel` link at the left, the amount to pay at the right with the subtotal
+   * struck under it while something came off; the link opens a sheet with the lines and `totalPayableLabel`.
+   */
+  summaryLayout?: TEnum<"rows" | "totalWithDetails">;
+  /** `totalWithDetails`: the subtotal struck through under the amount to pay, while something came off. Default on. */
+  showStruckTotal?: TBoolean;
+  /** `totalWithDetails`: the link that opens the sheet. */
+  detailsLabel?: TText;
+  /** The sheet's title. */
+  detailsTitle?: TText;
+  /** The sheet's last line: the amount to pay. */
+  totalPayableLabel?: TText;
+  /** For screen readers: the sheet's ✕. */
+  detailsCloseLabel?: TText;
   checkoutLabel?: TText;
   /** The amount to pay on the button, after its words: "Checkout · $29.00". Default on. */
   showAmountOnButton?: TBoolean;
@@ -52,6 +77,8 @@ export interface CartSummaryBar01Props {
   expiredTitle?: TText;
   expiredMessage?: TText;
   expiredButtonLabel?: TText;
+  /** Under the button while checkout is held back (`checkoutBlocked`). Empty (the default): no words. */
+  blockedMessage?: TText;
 
   backgroundColor?: TColor;
   /** The line along the bar's top, and the one above the total. */
@@ -72,6 +99,17 @@ export interface CartSummaryBar01Props {
   /** The button's colour. */
   buttonColor?: TColor;
   buttonTextColor?: TColor;
+  /**
+   * The button while it can't be pressed (`checkoutDisabled`, `checkoutBlocked`). Neither set (the
+   * default): the button's own colours, dimmed. Either set: no dimming, and the one left unset is the
+   * button's own.
+   */
+  disabledButtonColor?: TColor;
+  disabledButtonTextColor?: TColor;
+  /** `blockedMessage`. Default: "colors.destructive". */
+  blockedMessageColor?: TColor;
+  /** `totalWithDetails`: the link. Default: "colors.primary". */
+  detailsColor?: TColor;
   /** The amount to pay: the subtotal alone, or the total under the breakdown. */
   amountTypography?: TTypography;
   buttonTypography?: TTypography;
@@ -80,8 +118,14 @@ export interface CartSummaryBar01Props {
   /** Button height, 44–60. */
   buttonHeight?: TNumber;
   expiredBackgroundColor?: TColor;
+  /** The dialog's title. Default: "colors.text". */
+  expiredTitleColor?: TColor;
+  /** The dialog's message. Default: "colors.muted". */
+  expiredMessageColor?: TColor;
   /** The dialog's icon and button. */
   expiredAccentColor?: TColor;
+  /** The words on the dialog's button, on its fill. Default: "colors.onPrimary". */
+  expiredButtonTextColor?: TColor;
 }
 
 /** Production's words (CartSummaryBar01, and the Cart screen's expired-items dialog). */
@@ -99,6 +143,10 @@ const DEFAULTS = {
   expiredMessage:
     "Some items are no longer reserved, so they cannot be checked out. Remove them from your cart and add them again to reserve them.",
   expiredButtonLabel: "Got it",
+  detailsLabel: "View details",
+  detailsTitle: "Bill Details",
+  totalPayableLabel: "Total Payable",
+  detailsCloseLabel: "Close bill details",
 };
 
 /** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
@@ -112,6 +160,20 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
+/** A colour the PM set: words that aren't empty. */
+const colorSet = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
+
+/**
+ * The subtotal's words with `{count}` filled in by how many items the cart holds; the default words
+ * when they need a count the screen didn't give, so the bar never shows a hole.
+ */
+function withCount(words: string, itemCount: unknown): string {
+  if (!words.includes("{count}")) return words;
+  return typeof itemCount === "number" && Number.isFinite(itemCount) && itemCount >= 0
+    ? words.split("{count}").join(String(Math.round(itemCount)))
+    : DEFAULTS.subtotalLabel;
+}
+
 /** How long the note stays up after a tap on the ⓘ. */
 const NOTE_SHOWN_MS = 5000;
 /** The note's bubble: its widest, which fits a 320-point screen beside the bar's 16-point edge. */
@@ -124,15 +186,20 @@ const TIP_SIZE = 10;
  * when a discount or store credit came off, the breakdown (Subtotal, the discount, the store credit, a
  * hairline, Total); then Checkout with the amount to pay on it. The shipping note sits behind an ⓘ
  * beside the amount to pay ("maybe behind a info icon", the same day): a tap shows it in a bubble for a
- * few seconds, and a screen reader hears it as the ⓘ's name. Checkout dims while it can't open and shows
- * a spinner while it opens. It carries the "Expired items in your cart" dialog that a refused checkout
- * opens (§6.2 rule 13). Items You Won uses it too, with its own words; the screen formats every amount.
+ * few seconds, and a screen reader hears it as the ⓘ's name. Checkout dims while it can't open (or takes
+ * the PM's disabled colours), says why under it while it is held back, and shows a spinner while it
+ * opens. It carries the "Expired items in your cart" dialog that a refused checkout opens (§6.2 rule
+ * 13). The other layout (2026-10-17) puts the total over a "View details" link that opens the Bill
+ * Details sheet, also part of this tile. Items You Won uses it too, with its own words; the screen
+ * formats every amount.
  */
 export default function CartSummaryBar01({
   hidden = false,
   amounts,
   checkingOut = false,
   checkoutDisabled = false,
+  checkoutBlocked = false,
+  itemCount,
   onCheckout,
   bottomInset = 0,
   expiredVisible = false,
@@ -143,6 +210,12 @@ export default function CartSummaryBar01({
   discountAmountLabel,
   creditLabel,
   totalLabel,
+  summaryLayout = "rows",
+  showStruckTotal = true,
+  detailsLabel,
+  detailsTitle,
+  totalPayableLabel,
+  detailsCloseLabel,
   checkoutLabel,
   showAmountOnButton = true,
   checkingOutLabel,
@@ -151,6 +224,7 @@ export default function CartSummaryBar01({
   expiredTitle,
   expiredMessage,
   expiredButtonLabel,
+  blockedMessage = "",
   backgroundColor = "colors.background",
   borderColor = "colors.border",
   labelColor = "colors.muted",
@@ -162,12 +236,19 @@ export default function CartSummaryBar01({
   footnoteBubbleTextColor = "colors.background",
   buttonColor = "colors.primary",
   buttonTextColor = "colors.onPrimary",
+  disabledButtonColor,
+  disabledButtonTextColor,
+  blockedMessageColor = "colors.destructive",
+  detailsColor = "colors.primary",
   amountTypography,
   buttonTypography,
   buttonRadius,
   buttonHeight,
   expiredBackgroundColor = "colors.elevated",
+  expiredTitleColor = "colors.text",
+  expiredMessageColor = "colors.muted",
   expiredAccentColor = "colors.primary",
+  expiredButtonTextColor = "colors.onPrimary",
 }: CartSummaryBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // The SDK's figures as the bar shows them; a bad value shows nothing rather than "$NaN".
@@ -179,6 +260,22 @@ export default function CartSummaryBar01({
   const [noteShown, setNoteShown] = useState(false);
   // Where the ⓘ's middle is, from the label's left edge, so the bubble's tip points at it.
   const [infoIconMiddle, setInfoIconMiddle] = useState<number | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // Anything but the other layout (a bad publish included) is the rows.
+  const withDetails = summaryLayout === "totalWithDetails";
+  const blockedWords = checkoutBlocked === true && typeof blockedMessage === "string" ? blockedMessage.trim() : "";
+  const blockedShown = !hidden && blockedWords !== "";
+
+  // The sheet goes with the bar (the cart emptied), and opens again only from its link.
+  useEffect(() => {
+    if (hidden || !withDetails) setDetailsOpen(false);
+  }, [hidden, withDetails]);
+
+  // Why checkout is held back, when it appears. Android reads it through the live region; iOS gives the
+  // alert role no meaning, so VoiceOver is told directly.
+  useEffect(() => {
+    if (blockedShown && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(blockedWords);
+  }, [blockedShown, blockedWords]);
 
   // The note goes again by itself, as a tooltip does.
   useEffect(() => {
@@ -195,7 +292,10 @@ export default function CartSummaryBar01({
       message={textOr(expiredMessage, DEFAULTS.expiredMessage)}
       buttonLabel={textOr(expiredButtonLabel, DEFAULTS.expiredButtonLabel)}
       backgroundColor={getThemeValue(expiredBackgroundColor)}
+      titleColor={getThemeValue(expiredTitleColor)}
+      messageColor={getThemeValue(expiredMessageColor)}
       accentColor={getThemeValue(expiredAccentColor)}
+      buttonTextColor={getThemeValue(expiredButtonTextColor)}
     />
   );
   // A hidden bar keeps its dialog: the cart can empty while the shopper reads why checkout stopped.
@@ -214,7 +314,7 @@ export default function CartSummaryBar01({
   // A total only with what took something off: a total with nothing between it and the subtotal
   // disagrees with it for no stated reason, and a discount with no total leaves the shopper to do the sum.
   const breakdown = (!!discount || !!credit) && !!total;
-  const subtotalWords = textOr(subtotalLabel, DEFAULTS.subtotalLabel);
+  const subtotalWords = withCount(textOr(subtotalLabel, DEFAULTS.subtotalLabel), itemCount);
   const totalWords = textOr(totalLabel, DEFAULTS.totalLabel);
   const codes = discountCodes.filter((code) => typeof code === "string" && code.trim() !== "").join(", ");
   const discountWords = codes
@@ -229,52 +329,75 @@ export default function CartSummaryBar01({
   const withNote = showFootnote !== false;
   const amountToPayStyle = text("body", { size: 17.5, weight: "700" }, amountTypography);
   const lineWords = text("body", { size: 12.25 });
+  // The button while it can't be pressed: the PM's colours, or the button's own dimmed.
+  const buttonOff = checkoutDisabled || checkoutBlocked === true;
+  const disabledColors = buttonOff && (colorSet(disabledButtonColor) || colorSet(disabledButtonTextColor));
+  const buttonFill = disabledColors && colorSet(disabledButtonColor) ? getThemeValue(disabledButtonColor) : colors.button;
+  const buttonInk = disabledColors && colorSet(disabledButtonTextColor) ? getThemeValue(disabledButtonTextColor) : colors.buttonText;
 
   const bubbleColor = getThemeValue(footnoteBubbleColor);
   const tipLeft = infoIconMiddle === null ? 12 : Math.max(infoIconMiddle - TIP_SIZE / 2, 8);
 
-  // The amount to pay's own row: its label with the ⓘ, and the amount. The bubble stands above the label.
-  const payRow = (words: string, amount: string, style: object) => (
-    <View style={style}>
-      <View style={styles.labelWithInfo}>
-        {withNote && noteShown ? (
-          // A line with no height along the label's top, as wide as the bubble may be: the bubble stands
-          // on it. A percentage (`bottom: "100%"` on the row) left it over the row on an iPhone (2026-10-08).
-          <View pointerEvents="none" style={styles.bubbleStand}>
-            <View style={[styles.bubble, { backgroundColor: bubbleColor, minWidth: tipLeft + TIP_SIZE + 12 }]}>
-              <Text
-                allowFontScaling={fontScaling}
-                accessibilityLiveRegion="polite"
-                style={[{ color: getThemeValue(footnoteBubbleTextColor) }, text("body", { size: 12.25, lineHeight: 17 })]}
-              >
-                {footnoteWords}
-              </Text>
-              <View style={[styles.bubbleTip, { left: tipLeft, backgroundColor: bubbleColor }]} />
-            </View>
+  // The amount to pay's label with the ⓘ; the bubble stands above the label.
+  const labelWithInfo = (words: string, amount: string, labelStyle: object) => (
+    <View style={styles.labelWithInfo}>
+      {withNote && noteShown ? (
+        // A line with no height along the label's top, as wide as the bubble may be: the bubble stands
+        // on it. A percentage (`bottom: "100%"` on the row) left it over the row on an iPhone (2026-10-08).
+        <View pointerEvents="none" style={styles.bubbleStand}>
+          <View style={[styles.bubble, { backgroundColor: bubbleColor, minWidth: tipLeft + TIP_SIZE + 12 }]}>
+            <Text
+              allowFontScaling={fontScaling}
+              accessibilityLiveRegion="polite"
+              style={[{ color: getThemeValue(footnoteBubbleTextColor) }, text("body", { size: 12.25, lineHeight: 17 })]}
+            >
+              {footnoteWords}
+            </Text>
+            <View style={[styles.bubbleTip, { left: tipLeft, backgroundColor: bubbleColor }]} />
           </View>
-        ) : null}
-        <Text allowFontScaling={fontScaling} accessibilityLabel={`${words}, ${amount}`} style={[{ color: colors.label }, text("body", { size: 14 })]}>
-          {words}
-        </Text>
-        {withNote ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={footnoteWords}
-            accessibilityState={{ expanded: noteShown }}
-            hitSlop={12}
-            onPress={() => setNoteShown((shown) => !shown)}
-            onLayout={(event) => setInfoIconMiddle(event.nativeEvent.layout.x + event.nativeEvent.layout.width / 2)}
-            style={({ pressed }) => [styles.info, pressed && styles.pressed]}
-          >
-            <Ionicons name="information-circle-outline" size={17} color={colors.footnote} />
-          </Pressable>
-        ) : null}
-      </View>
-      <Text allowFontScaling={fontScaling} importantForAccessibility="no" accessibilityElementsHidden style={[{ color: colors.amount }, amountToPayStyle]}>
-        {amount}
+        </View>
+      ) : null}
+      <Text allowFontScaling={fontScaling} accessibilityLabel={`${words}, ${amount}`} style={[{ color: colors.label }, labelStyle]}>
+        {words}
       </Text>
+      {withNote ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={footnoteWords}
+          accessibilityState={{ expanded: noteShown }}
+          hitSlop={12}
+          onPress={() => setNoteShown((shown) => !shown)}
+          onLayout={(event) => setInfoIconMiddle(event.nativeEvent.layout.x + event.nativeEvent.layout.width / 2)}
+          style={({ pressed }) => [styles.info, pressed && styles.pressed]}
+        >
+          <Ionicons name="information-circle-outline" size={17} color={colors.footnote} />
+        </Pressable>
+      ) : null}
     </View>
   );
+  // The amount, which a screen reader hears with its label.
+  const amountShown = (amount: string) => (
+    <Text allowFontScaling={fontScaling} importantForAccessibility="no" accessibilityElementsHidden style={[{ color: colors.amount }, amountToPayStyle]}>
+      {amount}
+    </Text>
+  );
+  // The amount to pay's own row: its label with the ⓘ, and the amount.
+  const payRow = (words: string, amount: string, style: object) => (
+    <View style={style}>
+      {labelWithInfo(words, amount, text("body", { size: 14 }))}
+      {amountShown(amount)}
+    </View>
+  );
+
+  // The bar's lines, for the sheet: the subtotal, then what came off (only with a total, as on the bar).
+  const billRows: BillRow[] = [
+    { label: subtotalWords, amount: subtotal, amountColor: colors.amount },
+    ...(breakdown && discount ? [{ label: discountWords, amount: takenOff(discount), amountColor: colors.discount }] : []),
+    ...(breakdown && credit ? [{ label: creditWords, amount: takenOff(credit), amountColor: colors.credit }] : []),
+  ];
+  const detailsWords = textOr(detailsLabel, DEFAULTS.detailsLabel);
+  // Under the amount to pay, what it was before something came off.
+  const struckSubtotal = withDetails && breakdown && showStruckTotal !== false ? subtotal : "";
 
   return (
     <>
@@ -288,7 +411,37 @@ export default function CartSummaryBar01({
           },
         ]}
       >
-        {breakdown ? (
+        {withDetails ? (
+          <View style={styles.detailsRow}>
+            <View style={styles.detailsColumn}>
+              {labelWithInfo(totalWords, amountToPay, text("body", { size: 14, weight: "700" }))}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={detailsWords}
+                hitSlop={8}
+                onPress={() => setDetailsOpen(true)}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(detailsColor) }, text("body", { size: 12.25 })]}>
+                  {detailsWords}
+                </Text>
+              </Pressable>
+            </View>
+            <View style={styles.amountColumn}>
+              {amountShown(amountToPay)}
+              {struckSubtotal ? (
+                <Text
+                  allowFontScaling={fontScaling}
+                  importantForAccessibility="no"
+                  accessibilityElementsHidden
+                  style={[styles.struck, { color: colors.label }, text("body", { size: 11 })]}
+                >
+                  {struckSubtotal}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        ) : breakdown ? (
           <View style={styles.breakdown}>
             <View accessible accessibilityLabel={`${subtotalWords}, ${subtotal}`} style={styles.line}>
               <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.lineLabel, { color: colors.label }, lineWords]}>
@@ -329,17 +482,17 @@ export default function CartSummaryBar01({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={buttonWords}
-            accessibilityState={{ disabled: checkoutDisabled || checkingOut, busy: checkingOut }}
-            disabled={checkoutDisabled || checkingOut}
+            accessibilityState={{ disabled: buttonOff || checkingOut, busy: checkingOut }}
+            disabled={buttonOff || checkingOut}
             onPress={onCheckout}
             style={({ pressed }) => [
               styles.button,
               {
                 height: clamp(buttonHeight, 44, 60, 52),
                 borderRadius: clamp(buttonRadius, 0, 30, 26),
-                backgroundColor: colors.button,
+                backgroundColor: buttonFill,
               },
-              checkoutDisabled && styles.dimmed,
+              buttonOff && !disabledColors && styles.dimmed,
               pressed && styles.pressed,
             ]}
           >
@@ -348,16 +501,40 @@ export default function CartSummaryBar01({
                 accessible
                 accessibilityRole="progressbar"
                 accessibilityLabel={textOr(checkingOutLabel, DEFAULTS.checkingOutLabel)}
-                color={colors.buttonText}
+                color={buttonInk}
               />
             ) : (
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: colors.buttonText }, text("body", { size: 14, weight: "600" }, buttonTypography)]}>
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: buttonInk }, text("body", { size: 14, weight: "600" }, buttonTypography)]}>
                 {buttonWords}
               </Text>
             )}
           </Pressable>
+          {blockedShown ? (
+            <Text
+              allowFontScaling={fontScaling}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={[styles.blockedMessage, { color: getThemeValue(blockedMessageColor) }, text("body", { size: 14, lineHeight: 20 })]}
+            >
+              {blockedWords}
+            </Text>
+          ) : null}
         </View>
       </View>
+      {withDetails ? (
+        <BillDetailsSheet
+          visible={detailsOpen}
+          onClose={() => setDetailsOpen(false)}
+          title={textOr(detailsTitle, DEFAULTS.detailsTitle)}
+          closeLabel={textOr(detailsCloseLabel, DEFAULTS.detailsCloseLabel)}
+          rows={billRows}
+          payableLabel={textOr(totalPayableLabel, DEFAULTS.totalPayableLabel)}
+          payableAmount={amountToPay}
+          labelColor={colors.label}
+          payableColor={colors.amount}
+          bottomInset={clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0)}
+        />
+      ) : null}
       {dialog}
     </>
   );
@@ -387,7 +564,13 @@ const styles = StyleSheet.create({
   // Above the label, lined up with it; drawn over whatever sits there (the store credit row).
   bubble: { position: "absolute", left: 0, bottom: TIP_SIZE, maxWidth: BUBBLE_MAX_WIDTH, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
   bubbleTip: { position: "absolute", bottom: -TIP_SIZE / 2, width: TIP_SIZE, height: TIP_SIZE, transform: [{ rotate: "45deg" }] },
+  // The total over the link at the left, the amount over the struck subtotal at the right.
+  detailsRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  detailsColumn: { flexShrink: 1, alignItems: "flex-start", gap: 2 },
+  amountColumn: { flexShrink: 0, alignItems: "flex-end" },
+  struck: { textDecorationLine: "line-through" },
   buttonArea: { paddingHorizontal: 16 },
+  blockedMessage: { marginTop: 8, textAlign: "center" },
   button: { alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   dimmed: { opacity: 0.6 },
   pressed: { opacity: 0.8 },

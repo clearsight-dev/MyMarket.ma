@@ -12,13 +12,16 @@
     {
       "from": "@/core/providers",
       "names": [
+        "APP_INFO",
         "useLLGroup"
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const REWARDS_PAGE: RewardsBubble01Props = { url: APP_INFO.brand.rewardsUrl };"
+  ],
   "classLevel": [
-    "const $group = useLLGroup<RewardsBubble01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<RewardsBubble01Props>([\"$screen\", \"$tile\"], undefined, REWARDS_PAGE);"
   ],
   "node": "<RewardsBubble01 llPath=\"$screen.$tile\" {...$group} />"
 }

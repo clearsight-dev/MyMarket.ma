@@ -10,22 +10,22 @@
       ]
     },
     {
+      "from": "@/core/hooks/useClipsPage",
+      "names": [
+        "useClipsPage"
+      ]
+    },
+    {
       "from": "@/core/providers",
       "names": [
         "useAppSettings",
         "useLLGroup"
       ]
-    },
-    {
-      "from": "@tiledev/sdk-apptile-live-selling",
-      "names": [
-        "useReplayPage"
-      ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
-    "const page = useReplayPage();",
+    "const page = useClipsPage();",
     "const app = useAppSettings();",
     "const $group = useLLGroup<ReplayHeader01Props>([\"$screen\", \"$tile\"], undefined, { cartIcon: app.buttons.cartIcon });"
   ],

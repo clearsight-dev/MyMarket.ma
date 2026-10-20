@@ -24,10 +24,17 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useSignIn: () => ({ start: mockSignInStart, signingIn: false, failed: false }),
   useCart: () => ({ itemCount: 0 }),
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "storeCredit.tile1": {"title": "Store Credit"},
+  "storeCredit.tile2": {"icon": "wallet-outline", "title": "Sign in to see your credit", "message": "Your store credit and the transactions behind it will appear here once you sign in.", "actionLabel": "Sign In"},
+  "storeCredit.tile4": {"title": "Activity", "showCount": false, "spacing": {"paddingTop": 0, "paddingRight": 16, "paddingBottom": 4, "paddingLeft": 16}},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const ENTRY = { id: "e1", kind: "credit", isCredit: true, amount: { amount: "20.00", currencyCode: "USD" }, createdAt: "2026-10-05T15:00:00Z", note: null, orderName: null } as unknown as StoreCreditEntry;
@@ -68,5 +75,23 @@ describe("Store Credit, on sdk-shopify's useStoreCreditPage", () => {
     expect(screen.queryByText("Activity")).not.toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Sign In" }));
     expect(mockSignInStart).toHaveBeenCalledTimes(1);
+  });
+
+  test("a first load that failed: Retry reads the balance and the activity again (ENG-674)", async () => {
+    const user = userEvent.setup();
+    mockPage = { ...mockPage, balance: null, balanceFailed: true, history: { ...mockPage.history, entries: [] }, historyFailed: true };
+    await renderTile(<StoreCredit />);
+    await user.press(screen.getByRole("button", { name: "Retry" }));
+    expect(mockPage.retry).toHaveBeenCalledTimes(1);
+    expect(mockPage.history.refresh).not.toHaveBeenCalled();
+  });
+
+  test("while Retry runs: the card's and the list's spinners, not their errors", async () => {
+    mockPage = { ...mockPage, balance: null, balanceLoading: true, history: { ...mockPage.history, entries: [] }, historyLoading: true, retrying: true };
+    await renderTile(<StoreCredit />);
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeOnTheScreen();
+    expect(screen.queryByText("Couldn't load your activity")).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Loading your activity")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Loading your store credit")).toBeOnTheScreen();
   });
 });

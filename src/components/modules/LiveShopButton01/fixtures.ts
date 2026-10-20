@@ -1,11 +1,14 @@
 import type { Product } from "@tiledev/sdk-shopify";
 import type { TSpacing } from "@tiledev/types";
-import type { LiveShopButton01Props } from "./index";
+import type { LiveShopButton01Props, LiveShopLink } from "./index";
 
 const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
 
-/** A product as the store sends it; only what a card reads has a value. */
-function product(id: number, title: string, overrides: Partial<Product> = {}): Product {
+/**
+ * A product as the store sends it; only what a card reads has a value. It has no star rating: `rating`
+ * (sdk-shopify 0.20.0) is null, typed so the fixture builds on an sdk-shopify without it too.
+ */
+function product(id: number, title: string, overrides: Partial<Product> = {}): Product & { rating: null } {
   return {
     id: `gid://shopify/Product/${id}`,
     handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -30,8 +33,8 @@ function product(id: number, title: string, overrides: Partial<Product> = {}): P
     metafields: {},
     updatedAt: "2026-10-01T00:00:00Z",
     createdAt: "2026-09-01T00:00:00Z",
-    rating: null,
     ...overrides,
+    rating: null,
   };
 }
 
@@ -47,6 +50,13 @@ export const products = {
     compareAtPriceRange: { min: dollars("64.00"), max: dollars("64.00") },
   }),
 };
+
+/** Links the host added (lots that are web addresses, not products of the store), as the screen hands them over. */
+export const links = {
+  hoops: { kind: "link", id: "88", title: "Gold Hoops", price: "$45.00", imageUrl: "https://cdn.example.com/hoops.jpg", url: "https://go.example-affiliate.com/r?id=12" },
+  // One the app can't open (not https): shown, but not a button.
+  oldPage: { kind: "link", id: "89", title: "Old Page", price: "$12.00", imageUrl: null, url: null },
+} satisfies Record<string, LiveShopLink>;
 
 // The featured product first, as the screen orders them.
 const onTheShow = [products.tee, products.cardigan, products.soldOut, products.inAuction];
@@ -88,6 +98,17 @@ export const fixtures = {
     showFavorites: "no" as unknown as boolean,
   },
   onTheShow: { products: onTheShow, lotNumbers, onScreenProductId: products.tee.id, favoriteIds: [products.cardigan.id] },
+  // Links the host added sit among the products in the host's order (2026-10-19), the featured link first.
+  withLinks: {
+    products: [links.hoops, products.tee, products.cardigan, links.oldPage],
+    lotNumbers: { ...lotNumbers, [links.hoops.id]: "109" },
+    onScreenProductId: links.hoops.id,
+    showQuickAdd: true,
+  },
+  // A show of links only: the sheet lists them, not the empty words.
+  linksOnly: { products: [links.hoops] },
+  // An auction show with a link among its lots: opened, not bid on.
+  auctionWithLink: { products: onTheShow, lots: [...lots.slice(0, 2), links.hoops], showQuickAdd: true },
   // The PM turns the lot numbers off.
   lotNumbersOff: { products: onTheShow, lotNumbers, onScreenProductId: products.tee.id, showLotNumbers: false },
   onSale: { products: [products.onSale] },
@@ -160,6 +181,8 @@ export const fixtures = {
     sheetHeightPercent: 70,
     spacing: { marginLeft: 20, marginBottom: 4 } as TSpacing,
   },
+  // The words on the sheet in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { emptyMessageColor: "#101010" },
   // What a bad publish could send: words where numbers go, icons the app can't draw, a broken spacing.
   badLiveLayerValues: {
     products: onTheShow,
@@ -169,4 +192,15 @@ export const fixtures = {
     spacing: { paddingTop: "abc", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
   sheetTooTall: { products: onTheShow, sheetHeightPercent: 120 },
+
+  // The button as a thumbnail: the featured tee is first, so it pictures the first other product, the cardigan.
+  thumbnail: { products: onTheShow, lotNumbers, onScreenProductId: products.tee.id, buttonStyle: "thumbnail", buttonLabel: "Shop All" },
+  // On an auction show, in the host's order: the tee is featured third, so it pictures the lot before it, the tote.
+  thumbnailAuction: { products: onTheShow, lots, onScreenProductId: products.tee.id, buttonStyle: "thumbnail" },
+  // Only the product on screen: the circle is drawn empty, and still opens the sheet.
+  thumbnailNoOtherLot: { products: [products.tee], onScreenProductId: products.tee.id, buttonStyle: "thumbnail" },
+  // The link before the featured product pictures the thumbnail with its own photo.
+  thumbnailLink: { products: [products.tee, links.hoops], onScreenProductId: products.tee.id, buttonStyle: "thumbnail" },
+  // What a bad publish could send for the style: a word it doesn't know.
+  badButtonStyle: { products: onTheShow, buttonStyle: "round" as "pill" },
 } satisfies Record<string, LiveShopButton01Props>;

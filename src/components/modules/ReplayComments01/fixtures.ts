@@ -43,4 +43,11 @@ export const fixtures = {
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
   tooTall: { comments: chat, hasChat: true, maxHeightPercent: 90 },
+
+  // The host's own comments set apart: a colour of their own, on the right.
+  hostSetApart: { comments: chat, hasChat: true, hostName: "Example Store", hostBubbleColor: "colors.accent", hostOnRight: true },
+  // The host's colour cleared: their comments take everyone's.
+  hostColorCleared: { comments: chat, hasChat: true, bubbleColor: "#00000099", hostBubbleColor: "" },
+  // What a bad publish could send for the host's look: a number for the colour, words for the switch.
+  hostBadValues: { comments: chat, hasChat: true, hostBubbleColor: 9 as unknown as string, hostOnRight: "yes" as unknown as boolean },
 } satisfies Record<string, ReplayComments01Props>;

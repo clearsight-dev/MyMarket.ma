@@ -18,13 +18,15 @@
     {
       "from": "@tiledev/sdk-apptile-live-selling",
       "names": [
+        "useLivePage",
         "useLiveShop"
       ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
-    "const shop = useLiveShop();",
+    "const page = useLivePage();",
+    "const shop = useLiveShop({ openLink: page.openLink });",
     "const $group = useLLGroup<LiveCartChips01Props>([\"$screen\", \"$tile\"]);"
   ],
   "node": "<LiveCartChips01 llPath=\"$screen.$tile\" {...$group} {...shop.cartChips} />"

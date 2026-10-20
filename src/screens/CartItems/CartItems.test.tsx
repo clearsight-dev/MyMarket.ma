@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import type { Cart, CartLine, CartPage, UseCartPageOptions } from "@tiledev/sdk-shopify";
-import { Keyboard, Platform, View } from "react-native";
+import { Platform, View } from "react-native";
 import { renderTile } from "@/test/renderTile";
 import CartItems from "./index";
 
@@ -47,11 +47,28 @@ jest.mock("@react-navigation/native", () => ({
     useEffect(effect, [effect]);
   },
 }));
+// Android's keyboard height (Reanimated's, src/core/hooks/useKeyboardHeight), 0 until a test moves it, as
+// the real hook's state does once the keyboard settles.
+let mockKeyboardSettlesAt: (height: number) => void = () => undefined;
+jest.mock("@/core/hooks/useKeyboardHeight", () => ({
+  useKeyboardHeight: () => {
+    const React = jest.requireActual<typeof import("react")>("react");
+    const [height, setHeight] = React.useState(0);
+    mockKeyboardSettlesAt = setHeight;
+    return height;
+  },
+}));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "cartItems.tile1": {"icon": "cart-outline", "title": "Your cart is empty", "message": "Once you add something it shows up here, ready when you are.", "actionLabel": "Start Shopping"},
+  "cartItems.tile2": {"preOrderLabel": "Pre-Authorized at {amount}", "preOrderNote": "Pay {amount} when it ships"},
+};
 // The tiles' Live Layer defaults, as published with nothing over them.
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: unknown) => defaults,
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
@@ -196,48 +213,73 @@ describe("the Cart, on sdk-shopify's useCartPage", () => {
 });
 
 // The order note's keyboard (2026-10-16): Android draws edge to edge, so its window no longer shrinks for
-// the keyboard and the screen makes the room; iOS lifts the note with the list's own insets.
+// the keyboard and the screen makes the room, from Reanimated's keyboard height (ENG-575, 2026-10-19); iOS
+// lifts the note with the list's own insets.
 describe("room for the keyboard", () => {
-  /** The keyboard's listeners, by event, as the screen added them. */
-  let keyboardListeners: Record<string, (event: unknown) => void>;
+  /** Where the screen sits in the 844 pt window, as `measureInWindow` answers. */
+  let screenInWindow: { top: number; height: number };
   beforeEach(() => {
-    keyboardListeners = {};
-    jest.spyOn(Keyboard, "addListener").mockImplementation(((eventName: string, listener: (event: unknown) => void) => {
-      keyboardListeners[eventName] = listener;
-      return { remove: () => undefined };
-    }) as unknown as typeof Keyboard.addListener);
-    // Under the header and the Cart's tabs: the screen starts 150 down an 844 pt window and reaches its foot.
-    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(0, 150, 390, 694));
+    // Under the header and the Cart's tabs: the screen starts 150 down the window and reaches its foot.
+    screenInWindow = { top: 150, height: 694 };
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(0, screenInWindow.top, 390, screenInWindow.height));
   });
 
-  /** The screen laid out: its frame in its parent, and where it starts in the window. */
+  /** The screen laid out, so it measures where it sits in the window. */
   async function screenIsLaidOut() {
-    const room = screen.getByTestId("keyboard-room");
-    // KeyboardAvoidingView keeps the event (`persist`), as React's own events allow.
-    const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 694 } }, persist: () => undefined };
-    await fireEvent(room, "layout", layout);
-    await fireEvent(room.parent!, "layout", layout);
+    await fireEvent(screen.getByTestId("keyboard-room"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: screenInWindow.height } } });
   }
+  const room = () => screen.getByTestId("keyboard-room");
 
-  /** A 300 pt keyboard up, its top 544 down the window. */
-  const keyboardUp = { endCoordinates: { screenX: 0, screenY: 544, width: 390, height: 300 }, duration: 0, easing: "keyboard" };
+  describe("Android", () => {
+    beforeEach(() => {
+      jest.replaceProperty(Platform, "OS", "android");
+    });
 
-  test("on Android the screen ends where the keyboard starts, less the safe area the bar keeps clear", async () => {
-    jest.replaceProperty(Platform, "OS", "android");
-    await renderTile(<CartItems />);
-    await screenIsLaidOut();
-    await act(async () => keyboardListeners.keyboardDidShow?.(keyboardUp));
-    // The keyboard covers the screen's last 300; the summary bar already keeps the 34 under it clear.
-    expect(screen.getByTestId("keyboard-room")).toHaveStyle({ paddingBottom: 266 });
-    await act(async () => keyboardListeners.keyboardDidHide?.(null));
-    expect(screen.getByTestId("keyboard-room")).toHaveStyle({ paddingBottom: 0 });
+    test("the screen ends where the keyboard starts, less the safe area the bar keeps clear; closed, no room", async () => {
+      await renderTile(<CartItems />);
+      await screenIsLaidOut();
+      expect(room()).toHaveStyle({ paddingBottom: 0 });
+      await act(async () => mockKeyboardSettlesAt(300));
+      // The keyboard covers the screen's last 300; the summary bar already keeps the 34 under it clear.
+      expect(room()).toHaveStyle({ paddingBottom: 266 });
+      await act(async () => mockKeyboardSettlesAt(0));
+      expect(room()).toHaveStyle({ paddingBottom: 0 });
+    });
+
+    test("Gboard's emoji panel, taller with the keyboard still up, makes more room; letters, less", async () => {
+      await renderTile(<CartItems />);
+      await screenIsLaidOut();
+      await act(async () => mockKeyboardSettlesAt(300));
+      await act(async () => mockKeyboardSettlesAt(436));
+      expect(room()).toHaveStyle({ paddingBottom: 402 });
+      await act(async () => mockKeyboardSettlesAt(300));
+      expect(room()).toHaveStyle({ paddingBottom: 266 });
+    });
+
+    test("a screen ending above the window's foot makes room only for what the keyboard covers of it", async () => {
+      // 94 of window under the screen's foot: the keyboard's first 94 cover none of it.
+      screenInWindow = { top: 150, height: 600 };
+      await renderTile(<CartItems />);
+      await screenIsLaidOut();
+      await act(async () => mockKeyboardSettlesAt(300));
+      expect(room()).toHaveStyle({ paddingBottom: 300 - 94 - 34 });
+      // A keyboard shorter than that and the safe area: none.
+      await act(async () => mockKeyboardSettlesAt(100));
+      expect(room()).toHaveStyle({ paddingBottom: 0 });
+    });
+
+    test("before the screen has measured itself, it is taken to reach the window's foot", async () => {
+      await renderTile(<CartItems />);
+      await act(async () => mockKeyboardSettlesAt(300));
+      expect(room()).toHaveStyle({ paddingBottom: 266 });
+    });
   });
 
   test("on iOS it makes none: the list's own insets lift the note", async () => {
     jest.replaceProperty(Platform, "OS", "ios");
     await renderTile(<CartItems />);
     await screenIsLaidOut();
-    await act(async () => keyboardListeners.keyboardWillChangeFrame?.(keyboardUp));
-    expect(screen.getByTestId("keyboard-room")).not.toHaveStyle({ paddingBottom: 266 });
+    await act(async () => mockKeyboardSettlesAt(300));
+    expect(room()).toHaveStyle({ paddingBottom: 0 });
   });
 });

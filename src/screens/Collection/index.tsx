@@ -13,19 +13,6 @@ import {
 } from "@/components/modules";
 import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`collection.tile<N>`). Production's bar had no line under it;
-// Amore's has the favourites star before the cart, and its heading a Sort button beside the filter (2026-10-05).
-const HEADER: SettingsHeader01Props = { showDivider: false, showFavorites: true };
-const GRID: ProductGrid01Props = {};
-/**
- * Amore's collection cards show whole photos (2026-10-05). Under the app's Product Photos rather than
- * in `GRID`, so a fit set there for every card reaches this page too (2026-10-08): a screen's own
- * default would outrank it.
- */
-const WHOLE_PHOTOS: ProductGrid01Props = { imageFit: "contain" };
-// The collection's title is in the bar above, so the heading over the grid shows only its buttons.
-const HEADING: CollectionHeader01Props = { showTitle: false };
-
 type CollectionRoute = RouteProp<{ Collection: { handle?: string } }, "Collection">;
 
 /**
@@ -42,10 +29,13 @@ export default function Collection() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const analytics = useAnalytics();
   const { handle } = useRoute<CollectionRoute>().params ?? {};
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
-  const header = useLLGroup(["collection", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
-  const grid = useLLGroup(["collection", "tile2"], GRID, {
+  const header = useLLGroup<SettingsHeader01Props>(["collection", "tile1"], undefined, {
+    cartIcon: app.buttons.cartIcon,
+    favoritesIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const grid = useLLGroup<ProductGrid01Props>(["collection", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,
@@ -54,9 +44,9 @@ export default function Collection() {
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
-    imageFit: app.productPhotos.fit ?? WHOLE_PHOTOS.imageFit,
+    imageFit: app.productPhotos.fit,
   });
-  const heading = useLLGroup(["collection", "tile3"], HEADING);
+  const heading = useLLGroup<CollectionHeader01Props>(["collection", "tile3"]);
   const products = useCollectionPage({
     handle,
     imageTransform: CARD_IMAGE,

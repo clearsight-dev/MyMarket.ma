@@ -1,38 +1,159 @@
 {
   "name": "CollectionsGrid01",
-  "description": "A grid of collection cards, each a photo over the collection's name, under an optional heading.",
+  "description": "Collection cards for any page: a grid, a sideways row, a staggered grid, bento blocks or a list, under an optional heading.",
   "categories": [
     "collections"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "layouts": [
+    {
+      "id": "grid",
+      "label": "Grid",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
+      "values": {
+        "borderColor": "colors.text",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "row",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
+      "values": {
+        "borderColor": "colors.text",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "staggered",
+      "label": "Staggered",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
+      "values": {
+        "borderColor": "colors.text",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "bento",
+      "label": "Bento",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
+      "values": {
+        "borderColor": "colors.border",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "list",
+      "label": "List",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
+      "values": {
+        "borderColor": "colors.border",
+        "titleTypography": {
+          "fontSize": 18,
+          "fontWeight": "700",
+          "letterSpacing": 2
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "heading": {
       "label": "Heading",
       "basic": [
         {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "grid"
+        },
+        {
           "prop": "title",
-          "label": "Heading Text (empty hides it)",
+          "label": "Heading Text",
+          "help": "Leave empty for none.",
           "type": "text",
-          "maxLength": 40
+          "maxLength": 40,
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "subtitle",
+          "label": "Subheading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 120
         }
       ],
       "settings": [
         {
           "prop": "showTitle",
           "label": "Show Heading",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleOnPill",
+          "label": "Heading on a Pill",
+          "type": "boolean",
+          "help": "The heading on a rounded patch of colour.",
+          "default": false,
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "style": [
         {
           "prop": "titleColor",
           "label": "Heading Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
-          "type": "typography"
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "titlePillColor",
+          "label": "Heading Pill Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true,
+            "titleOnPill": true
+          }
+        },
+        {
+          "prop": "subtitleColor",
+          "label": "Line Color",
+          "type": "color",
+          "showWhen": {
+            "subtitle": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "subtitleTypography",
+          "label": "Line Font",
+          "type": "typography",
+          "showWhen": {
+            "subtitle": {
+              "filled": true
+            }
+          },
+          "advanced": true
         }
       ]
     },
@@ -42,59 +163,338 @@
         {
           "prop": "items",
           "label": "Cards",
-          "type": "list",
-          "maxItems": 15,
-          "help": "Up to 15. A card needs its text and a collection; a tap opens the collection.",
-          "itemFields": [
-            {
-              "prop": "title",
-              "label": "Card Text",
-              "type": "text",
-              "maxLength": 30
-            },
-            {
-              "prop": "collectionHandle",
-              "label": "Collection",
-              "type": "shopifyCollectionHandle"
-            },
-            {
-              "prop": "imageUrl",
-              "label": "Photo (link)",
-              "type": "url"
-            }
-          ]
+          "type": "shopifyCollectionList",
+          "max": 15,
+          "help": "Up to 15. A card shows its collection's name and photo and opens it; click a card to change its words or photo."
         }
       ],
       "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Grid",
+          "type": "boolean",
+          "help": "Hides the heading and the cards."
+        },
         {
           "prop": "columns",
           "label": "Cards per Row",
           "type": "slider",
           "min": 1,
-          "max": 3,
-          "help": "1–3"
+          "max": 4,
+          "help": "Grid. 1–4",
+          "showWhen": {
+            "layout": "grid"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "photoShape",
+          "label": "Photo Shape",
+          "help": "Grid. Square: A square (the whole photo). Arch: An arch (the card's top round).",
+          "type": "radio",
+          "options": [
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "arch",
+              "label": "Arch"
+            }
+          ],
+          "default": "square",
+          "showWhen": {
+            "layout": "grid"
+          }
+        },
+        {
+          "prop": "rowPhotoShape",
+          "label": "Row Photo Shape",
+          "help": "The photos' shape in a row. Portrait: 2:3. Landscape: 3:2.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "circle",
+              "label": "A circle"
+            },
+            {
+              "value": "square",
+              "label": "A square"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            }
+          ],
+          "default": "circle",
+          "showWhen": {
+            "layout": "row"
+          }
+        },
+        {
+          "prop": "hideNames",
+          "label": "Hide Names",
+          "type": "boolean",
+          "help": "The photos alone, in every layout. Screen readers still say each card's name.",
+          "default": false
+        },
+        {
+          "prop": "namePlacement",
+          "label": "Name Place",
+          "help": "Over Photo: Over the photo's foot, on a light strip. On a Pill: over the photo. On a Bar: On a coloured bar across the photo's foot.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "under",
+              "label": "Under the photo"
+            },
+            {
+              "value": "overPhoto",
+              "label": "Over Photo"
+            },
+            {
+              "value": "onPill",
+              "label": "On a Pill"
+            },
+            {
+              "value": "onBar",
+              "label": "On a Bar"
+            }
+          ],
+          "default": "under",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "rowNamePlacement",
+          "label": "Row Name Place",
+          "help": "Where the name sits in a row. On a Pill: over the photo. Over Photo: Over the photo's foot, on a light strip.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "onPill",
+              "label": "On a Pill"
+            },
+            {
+              "value": "under",
+              "label": "Under the photo"
+            },
+            {
+              "value": "overPhoto",
+              "label": "Over Photo"
+            }
+          ],
+          "default": "onPill",
+          "showWhen": {
+            "layout": "row",
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "nameOnBar",
+          "label": "Name on a Bar",
+          "type": "boolean",
+          "help": "The older switch. Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+          "default": false,
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "namePlacement": "under",
+            "hideNames": false
+          },
+          "advanced": true
+        },
+        {
+          "prop": "labelAlign",
+          "label": "Name Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "namePlacement": [
+              "under",
+              "overPhoto",
+              "onBar"
+            ],
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "showArrow",
+          "label": "Show Arrows",
+          "help": "List.",
+          "type": "boolean",
+          "default": true,
+          "showWhen": {
+            "layout": "list"
+          }
         }
       ],
       "style": [
         {
           "prop": "labelColor",
           "label": "Card Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "hideNames": false
+          }
         },
         {
           "prop": "labelTypography",
-          "label": "Card Text Font & Size",
-          "type": "typography"
+          "label": "Card Text Font",
+          "type": "typography",
+          "showWhen": {
+            "hideNames": false
+          },
+          "advanced": true
         },
         {
           "prop": "borderColor",
           "label": "Card Outline Color",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento",
+              "list"
+            ]
+          }
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "help": "Behind the name.",
+          "type": "color"
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24 (not on a circle)",
+          "advanced": true
+        },
+        {
+          "prop": "nameBarColor",
+          "label": "Name Bar Color",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "namePlacement": "onBar",
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "circleSize",
+          "label": "Circle Size",
+          "type": "slider",
+          "min": 80,
+          "max": 160,
+          "help": "Row. 80–160",
+          "showWhen": {
+            "layout": "row",
+            "rowPhotoShape": "circle"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 0.25,
+          "max": 0.9,
+          "help": "Share of the screen, row. 0.25–0.9: past 0.5 the next card peeks in",
+          "showWhen": {
+            "layout": "row",
+            "rowPhotoShape": [
+              "square",
+              "portrait",
+              "landscape"
+            ]
+          },
+          "advanced": true
+        },
+        {
+          "prop": "pillColor",
+          "label": "Name Pill Color",
+          "type": "color",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "row",
+              "staggered",
+              "bento"
+            ],
+            "hideNames": false
+          }
+        },
+        {
+          "prop": "besidePhotoWidth",
+          "label": "Photo Width",
+          "type": "slider",
+          "min": 48,
+          "max": 160,
+          "help": "List. 48–160",
+          "showWhen": {
+            "layout": "list"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "arrowIcon",
+          "label": "Arrow Icon",
+          "help": "List.",
+          "type": "icon",
+          "showWhen": {
+            "layout": "list",
+            "showArrow": true
+          }
+        },
+        {
+          "prop": "backgroundColor",
+          "label": "Section Background",
           "type": "color"
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

@@ -20,6 +20,8 @@ export interface CardPhotosProps {
   /** Lifts the dots above whatever sits at the photo's foot (the Add to Cart bar). */
   dotsBottom: number;
   onPress: () => void;
+  /** A product that can't be opened (one the screen marks unavailable): a tap does nothing. Default: false. */
+  disabled?: boolean;
   /** Drawn over the photos: the badges, the star and the bar. */
   children?: ReactNode;
 }
@@ -45,6 +47,7 @@ export function CardPhotos({
   otherDotColor,
   dotsBottom,
   onPress,
+  disabled = false,
   children,
 }: CardPhotosProps) {
   const [width, setWidth] = useState(0);
@@ -63,6 +66,7 @@ export function CardPhotos({
       // Only the first photo is offered to screen readers.
       accessibilityElementsHidden={index > 0}
       importantForAccessibility={index > 0 ? "no-hide-descendants" : "auto"}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [index > 0 || width ? { width } : styles.fill, pressed && styles.pressed]}
     >

@@ -47,8 +47,8 @@
     }
   ],
   "rootLevel": [
-    "const RECOMMENDED: ProductRecommendations01Props = {\n  title: \"Recommended for you\",\n  collectionHandle: \"most-popular\",\n  cardWidthFraction: 0.46,\n};",
-    "type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, \"Search\">;"
+    "type SearchRoute = RouteProp<{ Search: { query?: string } | undefined }, \"Search\">;",
+    "const RECOMMENDED: ProductRecommendations01Props = { title: \"Recommended for you\" };"
   ],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
@@ -56,7 +56,7 @@
     "const routeQuery = useRoute<SearchRoute>().params?.query;",
     "const app = useAppSettings();",
     "const $group = useLLGroup<SearchHeader01Props>([\"$screen\", \"$tile\"], undefined, { cartIcon: app.buttons.cartIcon });",
-    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
+    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
     "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
     "const { itemCount } = useCart();"
   ],

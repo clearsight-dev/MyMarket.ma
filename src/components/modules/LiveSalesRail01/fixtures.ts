@@ -268,6 +268,9 @@ export const fixtures = {
   gapTooSmall: { replays: someReplays, gap: 1 },
   gridOverlayCards: { ...onAir, replays: someReplays, layout: "grid" },
 
+  // The words on each badge in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { liveTextColor: "#101010" },
+
   // The live card playing the show (the screen says so), with the words on the photo and under it.
   livePlaying: { ...onAir, replays: [replays.sweaters], videoActive: true },
   livePlayingBelow: { ...onAir, replays: [replays.sweaters], cardStyle: "below", videoActive: true },

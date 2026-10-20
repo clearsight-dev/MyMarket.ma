@@ -278,4 +278,6 @@ export const fixtures = {
     sheetRadius: "round" as unknown as number,
     thumbRadius: 999,
   },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { detailsColor: "#101010", sheetTextColor: "#202020", sheetButtonTextColor: "#303030" },
 } satisfies Record<string, WaitlistGrid01Props>;

@@ -18,7 +18,10 @@
       "bundleIdentifier": "com.amorefashion.app",
       "buildNumber": "206",
       "appleTeamId": "8SQ493N52G",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSUserTrackingUsageDescription": "Amore Fashion would like to use your app and web activity in order to improve your experience and grow our community."
+      }
     },
     "android": {
       "package": "com.amorefashion.app",
@@ -56,7 +59,8 @@
       [
         "@tiledev/tile-updater",
         {
-          "channel": "production"
+          "channel": "production",
+          "fingerprint": "check"
         }
       ],
       [
@@ -111,6 +115,7 @@
         }
       ],
       "./plugins/withSceneLifecycle",
+      "./plugins/withBaseFontWeight",
       "expo-secure-store",
       "expo-web-browser",
       [
@@ -143,6 +148,10 @@
         "shopId": "68978180411",
         "clientId": "6610c288-b5bf-4f2d-ba42-f61f1d226090"
       },
+      "storeCredit": {
+        "source": "tile",
+        "tileCreditBaseUrl": "https://tile-credit.apptile.io"
+      },
       "analytics": {
         "enabled": true,
         "segmentWriteKey": "9a5acKJMxRiVBs5606GD6n4aGhHSDdUK"
@@ -154,7 +163,8 @@
         "dsn": "https://f74c7cc8c514cdf92977fbd9180cf788@o4505046154936320.ingest.us.sentry.io/4511936489193472",
         "environment": "amorefashion",
         "tracesSampleRate": 0.2,
-        "sendDefaultPii": false
+        "sendDefaultPii": false,
+        "appTag": "amorefashion"
       },
       "logRocket": {
         "appId": "97heiy/tile-mobile"

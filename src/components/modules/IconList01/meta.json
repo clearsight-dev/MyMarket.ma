@@ -1,0 +1,268 @@
+{
+  "name": "IconList01",
+  "description": "A few short points, each an icon with its words and an optional number, as cards side by side or a line each, under a heading.",
+  "categories": [
+    "image-banner"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/types": "^0.1.0"
+  },
+  "layouts": [
+    {
+      "id": "row",
+      "label": "Side by Side",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ca0f8de8-f95c-4294-9a76-5bb4da2f455a/original.jpg",
+      "values": {
+        "titleAlign": "center",
+        "iconColor": "colors.primary",
+        "columns": "3",
+        "cardShape": "pill",
+        "cardRadius": 12
+      }
+    },
+    {
+      "id": "list",
+      "label": "List",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7d9d319e-5cb6-4b18-8731-53ce7836c050/original.jpg",
+      "values": {
+        "titleAlign": "left",
+        "iconColor": "colors.text",
+        "columns": "3",
+        "cardShape": "pill",
+        "cardRadius": 12
+      }
+    },
+    {
+      "id": "roundedCards",
+      "label": "Rounded Cards",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9de8704a-028e-4780-be9b-b4a78ecbf1fe/original.jpg",
+      "values": {
+        "titleAlign": "center",
+        "iconColor": "colors.primary",
+        "columns": "2",
+        "cardShape": "rounded",
+        "cardRadius": 12
+      }
+    }
+  ],
+  "liveLayer": {
+    "heading": {
+      "label": "Heading",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "row"
+        },
+        {
+          "prop": "title",
+          "label": "Heading",
+          "type": "text",
+          "maxLength": 60,
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showTitle",
+          "label": "Show Heading",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleAlign",
+          "label": "Heading Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "showTitle": true
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color",
+          "showWhen": {
+            "showTitle": true
+          }
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "showWhen": {
+            "showTitle": true
+          },
+          "advanced": true
+        }
+      ]
+    },
+    "points": {
+      "label": "Points",
+      "basic": [
+        {
+          "prop": "items",
+          "label": "Points",
+          "type": "list",
+          "maxItems": 6,
+          "help": "Up to 6. Each needs words; the number is optional, and an empty icon draws a tick.",
+          "itemFields": [
+            {
+              "prop": "icon",
+              "label": "Icon",
+              "type": "icon"
+            },
+            {
+              "prop": "label",
+              "label": "Words",
+              "type": "text",
+              "maxLength": 60
+            },
+            {
+              "prop": "number",
+              "label": "Number (optional)",
+              "type": "text",
+              "maxLength": 4
+            }
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "columns",
+          "label": "Cards per Line",
+          "type": "radio",
+          "options": [
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            }
+          ],
+          "default": "3",
+          "showWhen": {
+            "layout": [
+              "row",
+              "roundedCards"
+            ]
+          }
+        },
+        {
+          "prop": "cardShape",
+          "label": "Card Shape",
+          "help": "Pill: round ends.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Pill"
+            },
+            {
+              "value": "rounded",
+              "label": "Rounded corners"
+            }
+          ],
+          "default": "pill"
+        }
+      ],
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "showWhen": {
+            "cardShape": "rounded"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color",
+          "help": "Empty: a soft brand colour for cards side by side, none in a list."
+        },
+        {
+          "prop": "iconSize",
+          "label": "Icon Size",
+          "type": "slider",
+          "min": 16,
+          "max": 48,
+          "help": "16–48",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "numberColor",
+          "label": "Number Color",
+          "type": "color"
+        },
+        {
+          "prop": "numberTypography",
+          "label": "Number Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "textColor",
+          "label": "Words Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Words Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Points",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24",
+          "advanced": true
+        },
+        {
+          "prop": "cardSpacing",
+          "label": "Card Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

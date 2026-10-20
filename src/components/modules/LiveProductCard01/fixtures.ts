@@ -9,9 +9,31 @@ const cardigan: LiveFeaturedProduct = {
   lotNumber: "104",
 };
 
+/** A link the host featured (a web address, not a product of the store): its title, price and photo. */
+const hoops: LiveFeaturedProduct = {
+  id: "88",
+  title: "Gold Hoops",
+  price: "$45.00",
+  imageUrl: "https://cdn.example.com/hoops.jpg",
+  lotNumber: "107",
+  isLink: true,
+};
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   featured: { product: cardigan },
+  // A link the host featured: Open on the bar, its price, no star; share shares its address.
+  featuredLink: { product: hoops },
+  // A link on an auction show: still Open, never an auction line or state (the screen sends no round for it).
+  featuredLinkOnAuction: {
+    product: { ...hoops, lotNumber: null },
+    canBuy: false,
+    canShare: false,
+    auctionRound: { state: "upcoming", highestBid: null, leaderName: null, leaderIsYou: false },
+  },
+  // A link the app can't open (not https): words, not a button, with no bar.
+  linkThatCantOpen: { product: { ...hoops, canOpen: false }, canShare: false },
+  linkRelabelled: { product: hoops, openLabel: "Shop it" },
   favourite: { product: cardigan, favorite: true },
   // The PM turns the lot number off.
   lotNumberOff: { product: cardigan, showLotNumber: false },
@@ -118,6 +140,7 @@ export const fixtures = {
   wordsCleared: {
     product: cardigan,
     buyLabel: "",
+    openLabel: "",
     lotLabel: "",
     startingBidLabel: "",
     betweenLotsLabel: "",

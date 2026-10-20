@@ -148,7 +148,8 @@ function useReduceMotion() {
  * and a bar to drag through the show with the time so far and its length. While the shopper drags the
  * bar the screen follows the finger (`onScrub`, so the product on screen follows too) and goes there
  * when the finger lifts (`onSeek`). The screen decides when they show; they fade in and out (at once
- * with reduce motion). Screen readers adjust the bar by a skip at a time.
+ * with reduce motion). Screen readers adjust the bar by a skip at a time. Each control has a test id
+ * (`replay-…`), so end-to-end flows find it the same way on iOS and Android.
  */
 export default function ReplayControls01({
   visible = true,
@@ -262,6 +263,7 @@ export default function ReplayControls01({
       <View style={styles.buttons}>
         {showSkipButtons !== false ? (
           <Pressable
+            testID="replay-skip-back-button"
             accessibilityRole="button"
             accessibilityLabel={(skipBackLabel || DEFAULTS.skipBackLabel).split("{seconds}").join(skipWords)}
             hitSlop={8}
@@ -272,6 +274,7 @@ export default function ReplayControls01({
           </Pressable>
         ) : null}
         <Pressable
+          testID="replay-play-pause-button"
           accessibilityRole="button"
           accessibilityLabel={playing ? pauseLabel || DEFAULTS.pauseLabel : playLabel || DEFAULTS.playLabel}
           hitSlop={8}
@@ -283,6 +286,7 @@ export default function ReplayControls01({
         </Pressable>
         {showSkipButtons !== false ? (
           <Pressable
+            testID="replay-skip-forward-button"
             accessibilityRole="button"
             accessibilityLabel={(skipForwardLabel || DEFAULTS.skipForwardLabel).split("{seconds}").join(skipWords)}
             hitSlop={8}
@@ -301,6 +305,7 @@ export default function ReplayControls01({
           </Text>
         ) : null}
         <View
+          testID="replay-seek-bar"
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={seekBarLabel || DEFAULTS.seekBarLabel}

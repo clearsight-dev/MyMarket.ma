@@ -1,6 +1,7 @@
 import { TileUpdater, useTileUpdater, type TileUpdaterErrorKind } from "@tiledev/tile-updater";
 import { useEffect, useMemo } from "react";
 import { Image, Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { SPLASH } from "@/config";
 import { showToast, useLL, useTheme } from "@/core/providers";
 
 /**
@@ -26,6 +27,10 @@ import { showToast, useLL, useTheme } from "@/core/providers";
  * **Its size is the window's, in numbers** (`useWindowDimensions`), not `absoluteFill`: `splash.png`
  * has no `@2x`/`@3x` name, so it would draw at 1242×2208 points, mostly off the screen, as it did in
  * Freckled Poppy.
+ *
+ * **Its colours are the app's splash** (`SPLASH`, from app.json's `expo-splash-screen`): the
+ * background is the splash's, and the words and bar are white or near-black, whichever reads better
+ * on it (`inkFor`), so every app made from this one shows its own splash, not Amore's brown.
  *
  * **A failed update is a toast**, in the app's own toast (it sits clear of the tab bar; tile-updater's
  * covers it and takes its taps). The app the shopper already has still works, so each message says
@@ -64,7 +69,7 @@ function UpdateScreenOnPhone() {
       <Image
         source={SPLASH_IMAGE}
         // app.json's splash `resizeMode`, so this is the launch splash exactly.
-        resizeMode="contain"
+        resizeMode={SPLASH.resizeMode}
         style={{ width, height }}
         accessibilityIgnoresInvertColors
       />
@@ -155,10 +160,35 @@ function useAppUpdateWords(): AppUpdateWords {
 
 // The same picture as app.json's splash, bundled so it shows with no network.
 const SPLASH_IMAGE = require("../../../assets/splash.png");
-/** app.json's splash `backgroundColor`: the bands above and below the picture. */
-const SPLASH_BACKGROUND = "#6C5444";
-/** The wordmark's white in `splash.png`, so the words and bar read as part of the picture whatever the theme. */
-const SPLASH_INK = "#FFFFFF";
+
+const LIGHT_INK = "#FFFFFF";
+const DARK_INK = "#111111";
+
+/**
+ * The words' and bar's colour on a splash `background` (`#rgb` or `#rrggbb`): white or near-black,
+ * whichever has the higher contrast with it (WCAG's contrast ratio, from each colour's relative
+ * luminance). Fixed rather than the theme's, so they read as part of the picture whatever the theme.
+ * app.json's splash names no colour for words, so it is worked out: white on Amore's brown `#6C5444`
+ * (7.0:1, against near-black's 2.7:1), near-black on a white or pale splash.
+ */
+export function inkFor(background: string): string {
+  const hex = background.slice(1);
+  const full = hex.length === 3 ? hex.replace(/./g, "$&$&") : hex;
+  const [red, green, blue] = [0, 2, 4].map((start) => {
+    // sRGB to linear light, as WCAG defines it.
+    const channel = parseInt(full.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  // DARK_INK's relative luminance: #11 is 0.0056 in linear light.
+  const againstLight = 1.05 / (luminance + 0.05);
+  const againstDark = (luminance + 0.05) / (0.0056 + 0.05);
+  return againstLight >= againstDark ? LIGHT_INK : DARK_INK;
+}
+
+/** The splash's background: the bands above and below the picture. */
+const SPLASH_BACKGROUND = SPLASH.backgroundColor;
+const SPLASH_INK = inkFor(SPLASH_BACKGROUND);
 /**
  * How far the words and bar sit above the bottom edge. A number rather than the safe area: 72 clears
  * the home indicator on every current iPhone (Freckled Poppy's).

@@ -1,0 +1,123 @@
+{
+  "name": "TextBlock01",
+  "description": "A block of words: a heading with the brand logo after it if wanted, a line under it and a paragraph.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.1.0"
+  },
+  "liveLayer": {
+    "text": {
+      "label": "Text Block",
+      "basic": [
+        {
+          "prop": "heading",
+          "label": "Heading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "subheading",
+          "label": "Subheading",
+          "help": "Leave empty for none.",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "body",
+          "label": "Paragraph",
+          "help": "Leave empty for none.",
+          "type": "textarea",
+          "maxLength": 1000
+        }
+      ],
+      "settings": [
+        {
+          "prop": "hide",
+          "label": "Hide Text Block",
+          "type": "boolean"
+        },
+        {
+          "prop": "showLogo",
+          "label": "Show Logo",
+          "type": "boolean",
+          "help": "The brand logo after the heading. The logo set in the Theme panel."
+        },
+        {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "prop": "logoLabel",
+          "label": "Logo",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "subheadingTypography",
+          "label": "Line Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "bodyTypography",
+          "label": "Paragraph Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "logoWidth",
+          "label": "Logo Width",
+          "type": "slider",
+          "min": 40,
+          "max": 200,
+          "help": "40–200",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Line Gap",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

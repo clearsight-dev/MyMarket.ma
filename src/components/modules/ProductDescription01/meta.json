@@ -5,26 +5,34 @@
     "PDP"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.17.0",
+    "@tiledev/types": "^0.1.0"
   },
+  "layouts": [
+    {
+      "id": "open",
+      "label": "Open",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4f8c379d-12f8-403d-9e8e-4d3fcec19baa/original.jpg",
+      "values": {}
+    },
+    {
+      "id": "accordion",
+      "label": "Accordion",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/2b57d3d3-f7c2-4a10-b629-e298708bac81/original.jpg",
+      "values": {}
+    }
+  ],
   "liveLayer": {
     "layout": {
       "label": "Layout",
-      "settings": [
+      "basic": [
         {
           "prop": "layout",
           "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "open",
-              "label": "Always open"
-            },
-            {
-              "value": "accordion",
-              "label": "Accordion: a row that opens when tapped"
-            }
-          ]
+          "type": "layout",
+          "default": "open"
         }
       ]
     },
@@ -38,21 +46,24 @@
         },
         {
           "prop": "bodyTypography",
-          "label": "Font & Size",
-          "type": "typography"
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "blockGap",
-          "label": "Gap Between Paragraphs",
+          "label": "Paragraph Gap",
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "bulletGlyph",
@@ -76,7 +87,12 @@
       "settings": [
         {
           "prop": "showAccordionIcon",
-          "label": "Show the Icon Before the Title",
+          "label": "Show Icon",
+          "type": "boolean"
+        },
+        {
+          "prop": "accordionStartsOpen",
+          "label": "Start Open",
           "type": "boolean"
         }
       ],
@@ -88,12 +104,14 @@
         },
         {
           "prop": "accordionTitleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "dividerColor",
-          "label": "Line Color (above and below)",
+          "label": "Line Color",
+          "help": "Above and below.",
           "type": "color"
         }
       ]

@@ -5,7 +5,9 @@
     "internal"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-tile-notification": "^0.5.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "notice": {
@@ -25,7 +27,8 @@
         },
         {
           "prop": "actionLabel",
-          "label": "Link Text (empty hides it)",
+          "label": "Link Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
         },
@@ -38,7 +41,7 @@
       "settings": [
         {
           "prop": "showActionArrow",
-          "label": "Arrow After the Link",
+          "label": "Show Link Arrow",
           "type": "boolean"
         }
       ],
@@ -60,8 +63,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "messageColor",
@@ -70,8 +74,9 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
-          "type": "typography"
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "actionColor",
@@ -80,8 +85,9 @@
         },
         {
           "prop": "actionTypography",
-          "label": "Link Font & Size",
-          "type": "typography"
+          "label": "Link Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "cornerRadius",
@@ -89,12 +95,14 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

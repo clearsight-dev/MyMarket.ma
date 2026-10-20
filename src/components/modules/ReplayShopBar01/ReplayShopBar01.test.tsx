@@ -1,10 +1,10 @@
 import { StyleSheet } from "react-native";
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
-import { fixtures, products } from "./fixtures";
+import { drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { fixtures, links, products } from "./fixtures";
 import ReplayShopBar01 from "./index";
 
 const bar = (name = "Shop this show") => screen.getByRole("button", { name });
@@ -109,8 +109,18 @@ describe("ReplayShopBar01", () => {
     await user.press(screen.getByRole("button", { name: "Close" }));
     expect(sheetModal()).toBeUndefined();
     user = await openSheet();
-    await user.press(backdrop("Close"));
+    await user.press(screen.getByTestId("shop-sheet-backdrop", { includeHiddenElements: true }));
     expect(sheetModal()).toBeUndefined();
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} />);
+    await openSheet();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = screen.getByTestId("shop-sheet-backdrop", { includeHiddenElements: true });
+    expect(backdrop).toHaveProp("accessible", false);
+    expect(backdrop).toHaveProp("importantForAccessibility", "no");
+    expect(backdrop.props.accessibilityLabel).toBeUndefined();
   });
 
   test("no control sits inside another", async () => {
@@ -142,6 +152,23 @@ describe("ReplayShopBar01", () => {
     await openSheet();
     expect(spinners()).toHaveLength(1);
     expect(screen.getByLabelText("Adding to cart")).toHaveProp("accessibilityRole", "progressbar");
+  });
+
+  test("Sold out's and Being Auctioned's words and cart icon in the PM's colour; unset, muted as before (§6.2 rule 17)", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} {...fixtures.ownTextColors} />);
+    await openSheet();
+    for (const [name, words] of [["Sold out, Ribbed Midi Skirt", "Sold out"], ["Being Auctioned, Leather Tote", "Being Auctioned"]]) {
+      const button = screen.getByRole("button", { name });
+      expect(within(button).getByText(words)).toHaveStyle({ color: "#101010" });
+      expect(within(button).getByTestId("icon:cart-outline")).toHaveProp("color", "#101010");
+    }
+    // Add to Cart keeps the accent.
+    expect(within(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).getByText("Add to Cart")).toHaveStyle({ color: THEME.colors.primary.light });
+    await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} />);
+    await openSheet();
+    const soldOut = screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" });
+    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", THEME.colors.muted.light);
   });
 
   test("the stars can be turned off; a product with no photo keeps its place", async () => {
@@ -256,5 +283,52 @@ describe("ReplayShopBar01's product photos", () => {
     await renderTile(<ReplayShopBar01 {...fixtures.tagged} imageAspectRatio="2:3" />);
     await openSheet();
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
+  });
+});
+
+// 2026-10-19: Replay dropped the links the host added; they are cards among the products now.
+describe("ReplayShopBar01: links the host added", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("a link is a card among the products: its photo, title, price and ON SCREEN; no star, no Add to Cart", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.withLinks} />);
+    await openSheet();
+    const card = screen.getByRole("button", { name: "Gold Hoops, $45.00, ON SCREEN" });
+    expect(within(card).getByText("$45.00")).toBeOnTheScreen();
+    expect(within(card).getByText("ON SCREEN")).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: /^Add to Cart, / })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /favorites$/ })).toHaveLength(2);
+  });
+
+  test("picking a link closes the sheet, and hands it to the screen once the sheet has gone", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.withLinks} onOpenLink={onOpenLink} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Gold Hoops, $45.00, ON SCREEN" }));
+    expect(sheetModal()).toBeUndefined();
+    await sheetGone(sheet);
+    expect(onOpenLink).toHaveBeenCalledWith(links.hoops);
+  });
+
+  test("a link the app can't open is words, not a button; with no price none is shown", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.withLinks} onOpenLink={onOpenLink} />);
+    const user = await openSheet();
+    expect(screen.queryByRole("button", { name: /Old Page/ })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Old Page")).toBeOnTheScreen();
+    await user.press(screen.getByText("Old Page"));
+    expect(onOpenLink).not.toHaveBeenCalled();
+  });
+
+  test("a show of links only still has its bar", async () => {
+    await renderTile(<ReplayShopBar01 products={[links.hoops]} />);
+    await openSheet();
+    expect(screen.getByRole("button", { name: "Gold Hoops, $45.00" })).toBeOnTheScreen();
   });
 });

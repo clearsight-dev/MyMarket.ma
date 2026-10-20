@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
-import { classifyComment, type LiveComment } from "@tiledev/sdk-apptile-live-selling";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { classifyComment, displayHost, toCommentSegments, type LiveComment } from "@tiledev/sdk-apptile-live-selling";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions, type AccessibilityActionEvent } from "react-native";
 import { useTheme } from "@/core/providers";
 
 export interface LiveComments01Props {
@@ -20,6 +20,12 @@ export interface LiveComments01Props {
   onToggleHidden?: () => void;
   /** A tap on a name: the screen puts "@name" in the comment box. None: names aren't tappable. */
   onPressName?: (name: string) => void;
+  /**
+   * A tap on a link in a line from the host or a moderator: the screen opens it (inside the app, the show
+   * in the bubble). Only theirs: a shopper's links, a tip's, and anything that isn't https stay words
+   * (ENG-656). None: no link is tappable.
+   */
+  onOpenLink?: (url: string) => void;
 
   /** The name on the host's own lines when the show doesn't give one (the room's history says "You"). */
   hostName?: TText;
@@ -35,6 +41,8 @@ export interface LiveComments01Props {
   ownLabel?: TText;
   /** For screen readers: the action on a line that replies to whoever said it. `{name}` becomes the name. */
   replyLabel?: TText;
+  /** For screen readers: the action on a host's or moderator's line that opens a link in it. `{link}` becomes its site. */
+  openLinkLabel?: TText;
   /** The button that puts the chat away and brings it back. */
   showToggle?: TBoolean;
   /** The host's and moderators' names in gold with a "Host" or "Moderator" tag. Off by default: drawn like everyone's. */
@@ -43,15 +51,22 @@ export interface LiveComments01Props {
   showBidAccents?: TBoolean;
   /** The chat's height at most, as a share of the screen, 10–40 (%). */
   maxHeightPercent?: TNumber;
+  /**
+   * Whose lines sit on the right: the shopper's own (`own`, the default), the host's and moderators'
+   * (`staff`, the shopper's own then on the left with everyone's), or nobody's (`none`).
+   */
+  rightSide?: TEnum<"own" | "staff" | "none">;
 
   bubbleColor?: TColor;
-  /** The shopper's own lines, which sit on the right. */
+  /** The shopper's own lines. */
   ownBubbleColor?: TColor;
+  /** The host's and moderators' lines. Empty: `bubbleColor`, as everyone's. */
+  staffBubbleColor?: TColor;
   authorColor?: TColor;
   textColor?: TColor;
   /** The host's and moderators' names and the fill of their tag, when the tags are on. */
   staffColor?: TColor;
-  /** The words on the host's and moderators' tag. */
+  /** The words on the host's and moderators' tag. Default: the theme's ink (`colors.text`), dark on the gold. */
   staffTagTextColor?: TColor;
   /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. */
   bidColor?: TColor;
@@ -73,6 +88,7 @@ const DEFAULTS = {
   showLabel: "Show Comments",
   ownLabel: "You",
   replyLabel: "Reply to {name}",
+  openLinkLabel: "Open {link}",
   // Up to a third of the screen (0.34).
   maxHeightPercent: 34,
 };
@@ -151,6 +167,18 @@ function useReduceMotion() {
   return reduceMotion;
 }
 
+/** The app opens https pages only (its web page loads nothing else): any other link stays words. */
+const OPENS = /^https:\/\//i;
+
+/**
+ * A line's words with its links found (the SDK's `toCommentSegments`, which reads `www.` as https), each
+ * link that opens marked; null when it has none to open.
+ */
+function linksIn(text: string): { text: string; url: string | null }[] | null {
+  const segments = toCommentSegments(text).map((segment) => ({ text: segment.text, url: segment.kind === "link" && OPENS.test(segment.url) ? segment.url : null }));
+  return segments.some((segment) => segment.url) ? segments : null;
+}
+
 /**
  * The name a line is drawn under. The room shows it to everyone, so an email address is never drawn
  * whole: only the part before the @ (a name sent by an older app, or already in the room's history).
@@ -171,7 +199,8 @@ function nameOf(comment: LiveComment, hostName: string, unnamed: string): string
  *   at most 60% of the width; the shopper's own lines sit on the right, as sent, and a screen reader
  *   reads them as "You". The host's and moderators' names can be gold with a tag ("Host",
  *   "Moderator", `showStaffTags`); off by default, though a screen reader always hears
- *   the tag.
+ *   the tag. Their lines can have a bubble colour of their own, and the right side can be theirs
+ *   instead of the shopper's, or nobody's (`rightSide`).
  * - A tap on a name replies: the screen puts "@name" in the comment box (screen readers: the line's
  *   action). Not on the shopper's own lines.
  * - **Virtualised** (FlashList): the SDK keeps up to 300 lines, and only those near the pane are drawn.
@@ -183,6 +212,13 @@ function nameOf(comment: LiveComment, hostName: string, unnamed: string): string
  * - **An auction's lines** (phase 4; DEL-3012, in the bidding green): a bid's
  *   amount ("Bid $64.00") and a winner's whole line ("… is the winner of …") are green. They arrive as
  *   the gateway's plain text, so they are known by their shape; the PM can turn it off.
+ * - **Links from the host and moderators only** (ENG-656, 2026-10-19, Head of Engineering): in their
+ *   lines an https link is underlined and a tap hands it to the screen (`onOpenLink`), which opens it in
+ *   the app; a screen reader has an action per link ("Open example.com"). Who wrote the line decides
+ *   (the comment's `source`), never what the words look like: a shopper's link (`USER`, and a `TIP`,
+ *   which carries a shopper's words) is always words, however it is spelled, and so is a link that
+ *   isn't https. Decided where the line is drawn, so it holds for the room's history and for lines sent
+ *   from other apps, which no send-side check sees.
  */
 export default function LiveComments01({
   visible = true,
@@ -190,6 +226,7 @@ export default function LiveComments01({
   hidden = false,
   onToggleHidden,
   onPressName,
+  onOpenLink,
   hostName,
   hostTag,
   moderatorTag,
@@ -198,16 +235,19 @@ export default function LiveComments01({
   showLabel,
   ownLabel,
   replyLabel,
+  openLinkLabel,
   showToggle = true,
   showStaffTags = false,
   showBidAccents = true,
   maxHeightPercent,
+  rightSide = "own",
   bubbleColor = "colors.text",
   ownBubbleColor = "colors.text",
+  staffBubbleColor,
   authorColor = "colors.background",
   textColor = "colors.background",
   staffColor = STAFF_GOLD,
-  staffTagTextColor = "#1C1714",
+  staffTagTextColor = "colors.text",
   bidColor = BID_GREEN,
   toggleColor = "colors.text",
   toggleTextColor = "colors.background",
@@ -235,15 +275,20 @@ export default function LiveComments01({
   const tags = { HOST: textOr(hostTag, DEFAULTS.hostTag), MODERATOR: textOr(moderatorTag, DEFAULTS.moderatorTag) } as Record<string, string>;
   const you = textOr(ownLabel, DEFAULTS.ownLabel);
   const reply = textOr(replyLabel, DEFAULTS.replyLabel);
+  const openLinkWords = textOr(openLinkLabel, DEFAULTS.openLinkLabel);
   const staffTagsShown = showStaffTags === true;
   const accents = showBidAccents !== false;
+  // An unknown value (a bad publish) keeps the default: the shopper's own lines on the right.
+  const rightSideBelongsTo = rightSide === "staff" || rightSide === "none" ? rightSide : "own";
   const look = {
     bubble: getThemeValue(colorOr(bubbleColor, "colors.text")),
     ownBubble: getThemeValue(colorOr(ownBubbleColor, "colors.text")),
+    // Everyone's colour unless the PM gave the host and moderators their own.
+    staffBubble: getThemeValue(colorOr(staffBubbleColor, colorOr(bubbleColor, "colors.text"))),
     author: getThemeValue(colorOr(authorColor, "colors.background")),
     words: getThemeValue(colorOr(textColor, "colors.background")),
     staff: getThemeValue(colorOr(staffColor, STAFF_GOLD)),
-    staffTagText: getThemeValue(colorOr(staffTagTextColor, "#1C1714")),
+    staffTagText: getThemeValue(colorOr(staffTagTextColor, "colors.text")),
     bid: getThemeValue(colorOr(bidColor, BID_GREEN)),
     // 14 on 19, the name bold.
     authorText: text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography),
@@ -258,22 +303,40 @@ export default function LiveComments01({
     // A screen reader hears who is the host whether or not the tag is drawn.
     const tag = tags[comment.source] ?? null;
     const tagShown = staffTagsShown ? tag : null;
+    const fromStaff = !comment.isOwn && (comment.source === "HOST" || comment.source === "MODERATOR");
+    const onTheRight = rightSideBelongsTo === "own" ? comment.isOwn : rightSideBelongsTo === "staff" ? fromStaff : false;
+    const bubbleFill = comment.isOwn ? look.ownBubble : fromStaff ? look.staffBubble : look.bubble;
     const words = comment.tipAmount ? `${comment.text} · ${comment.tipAmount}` : comment.text;
     const line = accents ? classifyComment(comment.text) : PLAIN_LINE;
     const canReply = !!onPressName && !comment.isOwn;
     const replyWords = reply.replace("{name}", name);
     const replyToAuthor = canReply ? () => onPressName(name) : undefined;
+    // Only the host's and moderators' links open (`fromStaff`, ENG-656); a shopper's and a tip's are words.
+    const segments = onOpenLink && fromStaff && line.kind === "plain" ? linksIn(comment.text) : null;
+    const linkUrls = segments ? segments.flatMap((segment) => (segment.url ? [segment.url] : [])) : [];
+    const actions = [
+      ...(canReply ? [{ name: "activate", label: replyWords }] : []),
+      ...linkUrls.map((url, at) => ({ name: `openLink${at}`, label: openLinkWords.replace("{link}", displayHost(url)) })),
+    ];
+    const onAction = (event: AccessibilityActionEvent) => {
+      const action = event.nativeEvent.actionName;
+      if (action === "activate") replyToAuthor?.();
+      else if (action.startsWith("openLink")) {
+        const url = linkUrls[Number(action.slice("openLink".length))];
+        if (url) onOpenLink?.(url);
+      }
+    };
     return (
-      <View style={[styles.cell, comment.isOwn ? styles.ownCell : null]}>
-        {/* One element for a screen reader: who said what. Replying is its action, so the name isn't
-            a second control inside it. */}
+      <View style={[styles.cell, onTheRight ? styles.rightCell : null]}>
+        {/* One element for a screen reader: who said what. Replying is its action, and so is opening each
+            of a host's or moderator's links, so neither the name nor a link is a second control inside it. */}
         <View
           accessible
           accessibilityLabel={`${comment.isOwn ? you : name}${tag ? `, ${tag}` : ""}: ${words}`}
           accessibilityHint={canReply ? replyWords : undefined}
-          accessibilityActions={canReply ? [{ name: "activate", label: replyWords }] : undefined}
-          onAccessibilityAction={replyToAuthor}
-          style={[styles.bubble, { backgroundColor: comment.isOwn ? look.ownBubble : look.bubble }]}
+          accessibilityActions={actions.length ? actions : undefined}
+          onAccessibilityAction={actions.length ? onAction : undefined}
+          style={[styles.bubble, { backgroundColor: bubbleFill }]}
         >
           <View style={styles.authorRow}>
             <Text
@@ -305,6 +368,19 @@ export default function LiveComments01({
                 {line.amount}
               </Text>
               {comment.tipAmount ? ` · ${comment.tipAmount}` : ""}
+            </Text>
+          ) : segments ? (
+            // A host's or moderator's line with links: each underlined, a tap opens it.
+            <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
+              {segments.map(({ text: piece, url }, at) =>
+                url ? (
+                  <Text key={at} allowFontScaling={fontScaling} onPress={() => onOpenLink?.(url)} style={styles.link}>
+                    {piece}
+                  </Text>
+                ) : (
+                  piece
+                ),
+              )}
             </Text>
           ) : (
             <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
@@ -376,7 +452,7 @@ const styles = StyleSheet.create({
   root: { gap: 6 },
   // FlashList places each line itself: the space between lines (6) is the cell's padding.
   cell: { paddingVertical: 3, alignItems: "flex-start" },
-  ownCell: { alignItems: "flex-end" },
+  rightCell: { alignItems: "flex-end" },
   // The bubble: at most 60% of the width.
   bubble: { maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
   authorRow: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -384,4 +460,6 @@ const styles = StyleSheet.create({
   tag: { borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
   toggle: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
   pressed: { opacity: 0.7 },
+  // A link the host or a moderator put in the chat: the words' colour, underlined.
+  link: { textDecorationLine: "underline" },
 });

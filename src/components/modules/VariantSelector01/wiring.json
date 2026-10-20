@@ -44,6 +44,7 @@
         "CARD_IMAGE",
         "PRODUCT_PAGE_IMAGE",
         "isAuctioned",
+        "shopify",
         "useProductPage",
         "useSignIn"
       ]
@@ -63,7 +64,6 @@
     }
   ],
   "rootLevel": [
-    "const BOTTOM_BAR: Partial<ProductPageBottomBar01Props> = {\n  layout: \"twoButtons\",\n  buttonColor: \"colors.primary\",\n  buttonTextColor: \"colors.onPrimary\",\n};",
     "type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: \"1\" } }, \"Product\">;"
   ],
   "classLevel": [
@@ -74,9 +74,9 @@
     "const [sheetVisible, setSheetVisible] = useState(false);",
     "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));\n    return () => task.cancel();\n  }, []);",
     "const app = useAppSettings();",
-    "const bottomBar = useLLGroup([\"product\", \"tile12\"], BOTTOM_BAR, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    waitlistLabel: app.buttons.addToWaitlistLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
+    "const bottomBar = useLLGroup<Partial<ProductPageBottomBar01Props>>([\"product\", \"tile12\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    waitlistLabel: app.buttons.addToWaitlistLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
     "const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate(\"SignIn\", { method }), alertOnFailure: true });",
-    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed.\n    onView: (product) => analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product)),\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\") setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n    onSignInNeeded: () => void signIn.start(),\n    onJoinedWaitlist: (joined) => {\n      // What gets the shopper a push when it's back: the platform's automation selects on this event.\n      if (joined.added) {\n        const subscribed = waitlistSubscriptionEvent(joined);\n        analytics.track(subscribed.name, subscribed.properties);\n      }\n      nav.navigate(\"Tabs\", { screen: \"Waitlist\" });\n    },\n  });",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed. The view also goes on this phone's\n    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.\n    onView: (product) => {\n      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));\n      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });\n    },\n    onAdded: () => {\n      // \"Success!\" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n    onSignInNeeded: () => void signIn.start(),\n    onJoinedWaitlist: (joined) => {\n      // What gets the shopper a push when it's back: the platform's automation selects on this event.\n      if (joined.added) {\n        const subscribed = waitlistSubscriptionEvent(joined);\n        analytics.track(subscribed.name, subscribed.properties);\n      }\n      nav.navigate(\"Tabs\", { screen: \"Waitlist\" });\n    },\n  });",
     "const { shown: displayedProduct, selection, status, purchase } = productPage;",
     "const $group = useLLGroup<VariantSelector01Props>([\"$screen\", \"$tile\"]);"
   ],

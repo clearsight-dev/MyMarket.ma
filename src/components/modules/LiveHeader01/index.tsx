@@ -1,7 +1,7 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { useShowClock } from "@tiledev/sdk-apptile-live-selling";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { Pressable, StyleSheet, Text, View, type Insets, type StyleProp, type TextStyle } from "react-native";
+import { useAuctionCountdown, useShowClock } from "@tiledev/sdk-apptile-live-selling";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { Pressable, StyleSheet, Text, View, type Insets, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -19,6 +19,8 @@ export interface LiveHeader01Props {
   startedAt?: number | null;
   /** How many are watching. None while it isn't known: no viewer pill. */
   viewerCount?: number | null;
+  /** The show is an auction: the LIVE pill says `auctionLiveLabel` when there are such words. */
+  isAuction?: boolean;
   /** The show's sound is off. */
   muted?: boolean;
   /** There is a show to silence: the sound button can show. */
@@ -29,6 +31,12 @@ export interface LiveHeader01Props {
   backShrinks?: boolean;
   /** The items in the cart: the cart button's badge (none at 0, "99+" above 99). */
   cartCount?: number;
+  /**
+   * When each of the cart's holds ends, on the phone's clock (milliseconds, like `Date.now()`): Cart
+   * Hold keeps a line for the shopper until then. The hold timer under the cart button counts down to
+   * the soonest one still running. None, or an empty list: no timer.
+   */
+  holdEndTimes?: number[] | null;
   onBack?: () => void;
   onToggleMute?: () => void;
   /** The picture-in-picture button: the show shrinks into the floating bubble. */
@@ -37,6 +45,10 @@ export interface LiveHeader01Props {
 
   /** The pill that says the show is on air. */
   liveLabel?: TText;
+  /** The same pill on an auction show ("LIVE AUCTION"). Empty: `liveLabel`. */
+  auctionLiveLabel?: TText;
+  /** Words right of the back icon ("Back"), in its colour. Empty: the icon alone. */
+  backText?: TText;
   /** After a viewer count in thousands: 1.2k. */
   thousandsSuffix?: TText;
   /** After a viewer count in millions: 1.5M. */
@@ -57,12 +69,26 @@ export interface LiveHeader01Props {
   watchingLabel?: TText;
   /** For screen readers: the clock. `{time}` becomes how long the show has been on. */
   clockLabel?: TText;
+  /** For screen readers: the hold timer. `{time}` becomes the time left, as the pill shows it ("9:59"). */
+  holdTimerLabel?: TText;
   showLiveBadge?: TBoolean;
+  /** The dot before the LIVE word. */
+  showLiveDot?: TBoolean;
   showViewerCount?: TBoolean;
   showClock?: TBoolean;
   showMute?: TBoolean;
   showPip?: TBoolean;
   showCart?: TBoolean;
+  /** The hold timer under the cart button (on by default). It goes with the cart button. */
+  showHoldTimer?: TBoolean;
+  /** The hold timer shows once the soonest hold has this many minutes left, or fewer: 1–60, default 10. */
+  holdTimerMinutes?: TNumber;
+  /**
+   * Where the LIVE pill and the viewer count sit in the row: `left`, right after back (the default), or
+   * `right`, at the row's right end with LIVE outermost. The right end is the buttons', so `right` takes
+   * effect only with the sound, picture-in-picture and cart buttons all switched off.
+   */
+  statusPlacement?: TEnum<"left" | "right">;
   /** An Ionicons name: the back button's icon. */
   backIcon?: TText;
   /** An Ionicons name: the picture-in-picture button's icon. None, or one Ionicons doesn't have: the picture-in-picture mark. */
@@ -72,8 +98,9 @@ export interface LiveHeader01Props {
 
   /** The round sound and picture-in-picture buttons' fill. */
   buttonColor?: TColor;
-  /** The back arrow and the icons on the round buttons. */
+  /** The back arrow, its words and the icons on the round buttons. */
   iconColor?: TColor;
+  backTextTypography?: TTypography;
   /** The LIVE half of the pill. */
   liveColor?: TColor;
   /** The viewer count's pill. */
@@ -84,12 +111,19 @@ export interface LiveHeader01Props {
   clockColor?: TColor;
   clockTextColor?: TColor;
   pillTypography?: TTypography;
+  /** The pills' corners, 0–16. None: fully round. */
+  pillRadius?: TNumber;
   /** The cart button's circle. */
   cartColor?: TColor;
   cartIconColor?: TColor;
   /** The cart count's badge. */
   badgeColor?: TColor;
   badgeTextColor?: TColor;
+  /** The hold timer's pill. */
+  holdTimerColor?: TColor;
+  /** The hold timer's time left. */
+  holdTimerTextColor?: TColor;
+  holdTimerTypography?: TTypography;
   /** The sound and picture-in-picture buttons' size, 26–40. */
   buttonSize?: TNumber;
   /** The cart button's size, 30–48. */
@@ -111,11 +145,14 @@ const DEFAULTS = {
   cartLabel: "Cart",
   watchingLabel: "{count} watching",
   clockLabel: "Live for {time}",
+  holdTimerLabel: "Cart reservation ends in {time}",
   backIcon: "arrow-back" as IconName,
   cartIcon: "cart-outline" as IconName,
   // The sizes of the ui-kit's LiveHeader01 and VideoCartButton01.
   buttonSize: 30,
   cartSize: 36,
+  // Old Amore's: the timer showed in a hold's last ten minutes (ENG-691).
+  holdTimerMinutes: 10,
 };
 
 /**
@@ -126,6 +163,8 @@ const PIP_MARK = "picture-in-picture-alt" as const;
 
 /** The back arrow: the icon alone, no circle. */
 const BACK_SIZE = 26;
+/** A radius past any pill's height: fully round. */
+const ROUND = 9999;
 /** Between the pieces of the row. */
 const GAP = 8;
 /** What a finger needs, each way (Apple's 44 points). */
@@ -134,7 +173,8 @@ const FINGER = 44;
 /**
  * Below the buttons the row reaches 4 further, so each button is 44 to a finger with its reach inside
  * the row: a reach past its parent's edge takes no touches. 2 above it, as the old app's buttons sat 6
- * under the status bar.
+ * under the status bar. Around the row and the hold timer under it (since 2026-10-19), so the timer
+ * keeps to the same sides.
  */
 const SPACING: TSpacing = { paddingTop: 2, paddingRight: 12, paddingLeft: 12 };
 
@@ -202,6 +242,58 @@ function ShowClock({ startedAt, label, fontScaling, style }: { startedAt: number
   );
 }
 
+/** The soonest of the cart's holds still running at `now`, or null: anything in the list that isn't a time is left out. */
+function soonestHoldEnd(holdEndTimes: unknown, now: number): number | null {
+  if (!Array.isArray(holdEndTimes)) return null;
+  let soonest: number | null = null;
+  for (const end of holdEndTimes) {
+    if (typeof end === "number" && Number.isFinite(end) && end > now && (soonest === null || end < soonest)) soonest = end;
+  }
+  return soonest;
+}
+
+/** "9:59", "10:00": the time a hold has left, its seconds rounded up, so the last second reads 0:01 and 0:00 never shows. */
+function minutesAndSeconds(timeLeftMs: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(timeLeftMs / 1000));
+  return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
+}
+
+/**
+ * The hold timer's pill, under the cart button (ENG-691; old Amore's): m:ss to the soonest of the
+ * cart's holds still running, once it has `showWithinMs` or less to go. Nothing at 0: the cart's own
+ * handling of a hold that ran out takes over, and a later hold still running, if that close, takes its
+ * place. Its own component, as `ShowClock`, so each second draws only the pill, never the rest of the
+ * header. It counts with the SDK's `useAuctionCountdown`, which counts down to any moment, not only an
+ * auction round's close.
+ */
+function HoldTimer({
+  holdEndTimes,
+  showWithinMs,
+  label,
+  fontScaling,
+  pillStyle,
+  textStyle,
+}: {
+  holdEndTimes: unknown;
+  showWithinMs: number;
+  label: string;
+  fontScaling: boolean;
+  pillStyle: StyleProp<ViewStyle>;
+  textStyle: StyleProp<TextStyle>;
+}) {
+  const soonest = soonestHoldEnd(holdEndTimes, Date.now());
+  const timeLeft = useAuctionCountdown(soonest);
+  if (soonest === null || timeLeft <= 0 || timeLeft > showWithinMs) return null;
+  const time = minutesAndSeconds(timeLeft);
+  return (
+    <View accessible accessibilityLabel={label.split("{time}").join(time)} style={pillStyle}>
+      <Text allowFontScaling={fontScaling} style={textStyle}>
+        {time}
+      </Text>
+    </View>
+  );
+}
+
 /**
  * How far a button reaches past its edges so it is 44 points to a finger: up and down evenly, and across
  * only half the gap toward a button beside it (two buttons never claim the same spot), the rest on its
@@ -243,22 +335,34 @@ const BACK_REACH_BESIDE_BUTTON: Insets = { ...BACK_REACH, left: 12, right: 6 };
  * - **The clock is the header's own:** it counts up from `startedAt` a second at a time, and only its
  *   words are drawn again each second (`ShowClock`), never the screen. It stops while it isn't shown.
  * - **Picture-in-picture and the cart** shrink the show into the bubble; the cart then opens the Cart.
+ * - **The hold timer** (ENG-691, 2026-10-19; old Amore's): under the cart button, a pill with the time
+ *   left on the soonest of the cart's holds (`holdEndTimes`), "9:59", in its last 10 minutes
+ *   (`holdTimerMinutes`), counting down a second at a time and gone at 0 (`HoldTimer`). A row of its own
+ *   under the buttons, right-aligned under the cart, so the row stays as it is and what is under the
+ *   header moves down while the pill shows. It goes with the cart button, and stays once the show has
+ *   ended (a hold is the cart's, not the show's). Not a button: the cart beside it is the one control.
+ * - Off by default: words beside the back arrow, the LIVE pill's own words on an auction show, square
+ *   pills, no dot, and the pills at the right end of the row once every button there is switched off.
  */
 export default function LiveHeader01({
   visible = true,
   ended = false,
   startedAt = null,
   viewerCount = null,
+  isAuction = false,
   muted = false,
   canMute = true,
   canPip = true,
   backShrinks = false,
   cartCount = 0,
+  holdEndTimes = null,
   onBack,
   onToggleMute,
   onPip,
   onCart,
   liveLabel,
+  auctionLiveLabel,
+  backText,
   thousandsSuffix,
   millionsSuffix,
   shrinkLabel,
@@ -269,27 +373,37 @@ export default function LiveHeader01({
   cartLabel,
   watchingLabel,
   clockLabel,
+  holdTimerLabel,
   showLiveBadge = true,
+  showLiveDot = true,
   showViewerCount = true,
   showClock = true,
   showMute = true,
   showPip = true,
   showCart = true,
+  showHoldTimer = true,
+  holdTimerMinutes = DEFAULTS.holdTimerMinutes,
+  statusPlacement = "left",
   backIcon = DEFAULTS.backIcon,
   pipIcon,
   cartIcon = DEFAULTS.cartIcon,
   buttonColor = "colors.text",
   iconColor = "colors.background",
+  backTextTypography,
   liveColor = "colors.text",
   pillColor = "colors.text",
   pillTextColor = "colors.background",
   clockColor = "colors.background",
   clockTextColor = "colors.text",
   pillTypography,
+  pillRadius,
   cartColor = "colors.background",
   cartIconColor = "colors.text",
   badgeColor = "colors.primary",
   badgeTextColor = "colors.onPrimary",
+  holdTimerColor = "colors.text",
+  holdTimerTextColor = "colors.background",
+  holdTimerTypography,
   buttonSize,
   cartSize,
   spacing,
@@ -316,6 +430,14 @@ export default function LiveHeader01({
   const statusShown = liveBadge || clockShown || viewers !== null;
   const soundShown = showMute !== false && canMute;
   const pipShown = showPip !== false && canPip;
+  // At the right end only while every button there is switched off: by the switches, not by what shows
+  // now, so the pills don't move when the show can't be silenced or shrunk for a moment.
+  const statusOnTheRight = statusPlacement === "right" && showMute === false && showPip === false && showCart === false;
+  const liveWords = (isAuction === true && textOr(auctionLiveLabel, "")) || textOr(liveLabel, DEFAULTS.liveLabel);
+  const backWords = textOr(backText, "");
+  const pillCorners = { borderRadius: pillRadius == null ? ROUND : clamp(pillRadius, 0, 16, ROUND) };
+  // The hold timer hangs under the cart button, so it goes with it.
+  const holdTimerShown = showCart !== false && showHoldTimer !== false;
 
   // Who sits beside whom, for each button's reach. The pills take no touches, so the button after them
   // reaches over them; the cart, past the free space before it, keeps to half a gap on its left.
@@ -330,109 +452,127 @@ export default function LiveHeader01({
   const backRoom = buttonBesideBack ? Math.max(0, (backReach.right ?? 0) + (nextButtonReach ?? 0) - GAP) : 0;
 
   return (
-    <View style={[styles.row, spacingStyle(spacing, SPACING)]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={backShrinks ? textOr(shrinkLabel, DEFAULTS.shrinkLabel) : textOr(closeLabel, DEFAULTS.closeLabel)}
-        hitSlop={backReach}
-        onPress={onBack}
-        style={({ pressed }) => [styles.back, backRoom > 0 && { marginRight: backRoom }, pressed && styles.pressed]}
-      >
-        <Ionicons name={backIconName} size={BACK_SIZE} color={icon} />
-      </Pressable>
-
-      {/* The show's state. Left out with nothing in it: an ended show, or every pill switched off. */}
-      {statusShown ? (
-        <View style={styles.status}>
-          {liveBadge || clockShown ? (
-            // One pill: LIVE on its dark half, the clock on its light half.
-            <View style={[styles.statusPill, { backgroundColor: clockShown ? clockFill : liveFill }]}>
-              {liveBadge ? (
-                <View style={[styles.liveHalf, { backgroundColor: liveFill }]}>
-                  <View style={[styles.dot, { backgroundColor: pillInk }]} />
-                  <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.shrinks, { color: pillInk }, text("body", { size: 13, weight: "700" }, pillTypography)]}>
-                    {textOr(liveLabel, DEFAULTS.liveLabel)}
-                  </Text>
-                </View>
-              ) : null}
-              {clockShown ? (
-                <ShowClock
-                  startedAt={typeof startedAt === "number" ? startedAt : null}
-                  label={textOr(clockLabel, DEFAULTS.clockLabel)}
-                  fontScaling={fontScaling}
-                  style={[styles.clock, { color: clockInk }, text("body", { size: 13, weight: "500" }, pillTypography)]}
-                />
-              ) : null}
-            </View>
+    <View style={spacingStyle(spacing, SPACING)}>
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={backShrinks ? textOr(shrinkLabel, DEFAULTS.shrinkLabel) : textOr(closeLabel, DEFAULTS.closeLabel)}
+          hitSlop={backReach}
+          onPress={onBack}
+          style={({ pressed }) => [styles.back, backWords !== "" && styles.backWithWords, backRoom > 0 && { marginRight: backRoom }, pressed && styles.pressed]}
+        >
+          <Ionicons name={backIconName} size={BACK_SIZE} color={icon} />
+          {backWords ? (
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: icon }, text("body", { size: 14, lineHeight: 21 }, backTextTypography)]}>
+              {backWords}
+            </Text>
           ) : null}
-          {viewers !== null ? (
-            <View
-              accessible
-              accessibilityLabel={textOr(watchingLabel, DEFAULTS.watchingLabel).split("{count}").join(String(viewers))}
-              style={[styles.viewers, { backgroundColor: getThemeValue(colorOr(pillColor, "colors.text")) }]}
-            >
-              <Ionicons name="people" size={15} color={pillInk} />
-              <Text allowFontScaling={fontScaling} style={[{ color: pillInk }, text("body", { size: 13, weight: "500" }, pillTypography)]}>
-                {shortCount(viewers, textOr(thousandsSuffix, DEFAULTS.thousandsSuffix), textOr(millionsSuffix, DEFAULTS.millionsSuffix))}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      {soundShown ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={muted ? textOr(unmuteLabel, DEFAULTS.unmuteLabel) : textOr(muteLabel, DEFAULTS.muteLabel)}
-          hitSlop={soundReach}
-          onPress={onToggleMute}
-          style={({ pressed }) => [styles.centred, chip, pressed && styles.pressed]}
-        >
-          <Ionicons name={muted ? "volume-mute" : "volume-high"} size={Math.round((size * 16) / 30)} color={icon} />
         </Pressable>
-      ) : null}
 
-      {pipShown ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={textOr(pipLabel, DEFAULTS.pipLabel)}
-          hitSlop={pipReach}
-          onPress={onPip}
-          style={({ pressed }) => [styles.centred, chip, pressed && styles.pressed]}
-        >
-          {pipIconName ? (
-            <Ionicons name={pipIconName} size={Math.round((size * 16) / 30)} color={icon} />
-          ) : (
-            <MaterialIcons name={PIP_MARK} size={Math.round((size * 16) / 30)} color={icon} />
-          )}
-        </Pressable>
-      ) : null}
-
-      {showCart !== false ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={count > 0 ? `${cartButtonLabel}, ${count}` : cartButtonLabel}
-          hitSlop={cartReach}
-          onPress={onCart}
-          style={({ pressed }) => [
-            styles.centred,
-            styles.cart,
-            { width: cartDiameter, height: cartDiameter, borderRadius: cartDiameter / 2, backgroundColor: getThemeValue(colorOr(cartColor, "colors.background")) },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Ionicons name={cartIconName} size={Math.round((cartDiameter * 19) / 36)} color={getThemeValue(colorOr(cartIconColor, "colors.text"))} />
-          {count > 0 ? (
-            <View style={[styles.badge, { backgroundColor: getThemeValue(colorOr(badgeColor, "colors.primary")) }]}>
-              <Text
-                allowFontScaling={fontScaling}
-                style={[{ color: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")) }, text("body", { size: 10, weight: "700" })]}
+        {/* The show's state. Left out with nothing in it: an ended show, or every pill switched off. */}
+        {statusShown ? (
+          <View style={[styles.status, statusOnTheRight && styles.statusOnTheRight]}>
+            {liveBadge || clockShown ? (
+              // One pill: LIVE on its dark half, the clock on its light half.
+              <View style={[styles.statusPill, pillCorners, { backgroundColor: clockShown ? clockFill : liveFill }]}>
+                {liveBadge ? (
+                  <View style={[styles.liveHalf, pillCorners, { backgroundColor: liveFill }]}>
+                    {showLiveDot !== false ? <View style={[styles.dot, { backgroundColor: pillInk }]} /> : null}
+                    <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.shrinks, { color: pillInk }, text("body", { size: 13, weight: "700" }, pillTypography)]}>
+                      {liveWords}
+                    </Text>
+                  </View>
+                ) : null}
+                {clockShown ? (
+                  <ShowClock
+                    startedAt={typeof startedAt === "number" ? startedAt : null}
+                    label={textOr(clockLabel, DEFAULTS.clockLabel)}
+                    fontScaling={fontScaling}
+                    style={[styles.clock, { color: clockInk }, text("body", { size: 13, weight: "500" }, pillTypography)]}
+                  />
+                ) : null}
+              </View>
+            ) : null}
+            {viewers !== null ? (
+              <View
+                accessible
+                accessibilityLabel={textOr(watchingLabel, DEFAULTS.watchingLabel).split("{count}").join(String(viewers))}
+                style={[styles.viewers, pillCorners, { backgroundColor: getThemeValue(colorOr(pillColor, "colors.text")) }]}
               >
-                {count > 99 ? "99+" : String(count)}
-              </Text>
-            </View>
-          ) : null}
-        </Pressable>
+                <Ionicons name="people" size={15} color={pillInk} />
+                <Text allowFontScaling={fontScaling} style={[{ color: pillInk }, text("body", { size: 13, weight: "500" }, pillTypography)]}>
+                  {shortCount(viewers, textOr(thousandsSuffix, DEFAULTS.thousandsSuffix), textOr(millionsSuffix, DEFAULTS.millionsSuffix))}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {soundShown ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={muted ? textOr(unmuteLabel, DEFAULTS.unmuteLabel) : textOr(muteLabel, DEFAULTS.muteLabel)}
+            hitSlop={soundReach}
+            onPress={onToggleMute}
+            style={({ pressed }) => [styles.centred, chip, pressed && styles.pressed]}
+          >
+            <Ionicons name={muted ? "volume-mute" : "volume-high"} size={Math.round((size * 16) / 30)} color={icon} />
+          </Pressable>
+        ) : null}
+
+        {pipShown ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={textOr(pipLabel, DEFAULTS.pipLabel)}
+            hitSlop={pipReach}
+            onPress={onPip}
+            style={({ pressed }) => [styles.centred, chip, pressed && styles.pressed]}
+          >
+            {pipIconName ? (
+              <Ionicons name={pipIconName} size={Math.round((size * 16) / 30)} color={icon} />
+            ) : (
+              <MaterialIcons name={PIP_MARK} size={Math.round((size * 16) / 30)} color={icon} />
+            )}
+          </Pressable>
+        ) : null}
+
+        {showCart !== false ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={count > 0 ? `${cartButtonLabel}, ${count}` : cartButtonLabel}
+            hitSlop={cartReach}
+            onPress={onCart}
+            style={({ pressed }) => [
+              styles.centred,
+              styles.cart,
+              { width: cartDiameter, height: cartDiameter, borderRadius: cartDiameter / 2, backgroundColor: getThemeValue(colorOr(cartColor, "colors.background")) },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name={cartIconName} size={Math.round((cartDiameter * 19) / 36)} color={getThemeValue(colorOr(cartIconColor, "colors.text"))} />
+            {count > 0 ? (
+              <View style={[styles.badge, { backgroundColor: getThemeValue(colorOr(badgeColor, "colors.primary")) }]}>
+                <Text
+                  allowFontScaling={fontScaling}
+                  style={[{ color: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")) }, text("body", { size: 10, weight: "700" })]}
+                >
+                  {count > 99 ? "99+" : String(count)}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        ) : null}
+      </View>
+
+      {holdTimerShown ? (
+        <HoldTimer
+          holdEndTimes={holdEndTimes}
+          showWithinMs={clamp(holdTimerMinutes, 1, 60, DEFAULTS.holdTimerMinutes) * 60_000}
+          label={textOr(holdTimerLabel, DEFAULTS.holdTimerLabel)}
+          fontScaling={fontScaling}
+          pillStyle={[styles.holdTimer, pillCorners, { minWidth: cartDiameter, backgroundColor: getThemeValue(colorOr(holdTimerColor, "colors.text")) }]}
+          textStyle={[styles.holdTimerTime, { color: getThemeValue(colorOr(holdTimerTextColor, "colors.background")) }, text("body", { size: 12, weight: "600" }, holdTimerTypography)]}
+        />
       ) : null}
     </View>
   );
@@ -442,21 +582,26 @@ const styles = StyleSheet.create({
   // 44 tall, so every button's reach is inside it (a reach past the parent's edge takes no touches).
   row: { flexDirection: "row", alignItems: "center", gap: GAP, minHeight: FINGER },
   back: { width: BACK_SIZE, height: BACK_SIZE, alignItems: "center", justifyContent: "center" },
+  // With words beside the arrow: as wide as both.
+  backWithWords: { width: "auto", flexDirection: "row", gap: 2 },
   centred: { alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.7 },
   // The pills. The one part of the row that gives way: when the row is too narrow the viewer count
   // moves under the LIVE pill, whole (a wrapping row breaks by each pill's own width before it shrinks
   // anything).
   status: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: GAP, rowGap: 4, flexShrink: 1 },
+  // At the row's right end, mirrored: LIVE outermost, the viewer count before it.
+  statusOnTheRight: { marginLeft: "auto", flexDirection: "row-reverse" },
   // LIVE shortens only when the pill alone is wider than the room left for it.
-  statusPill: { flexDirection: "row", alignItems: "center", borderRadius: 9999, flexShrink: 1, maxWidth: "100%" },
-  liveHalf: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingVertical: 4, paddingLeft: 8, paddingRight: 12, flexShrink: 1 },
+  // The pills' corners are `pillRadius` (fully round by default).
+  statusPill: { flexDirection: "row", alignItems: "center", flexShrink: 1, maxWidth: "100%" },
+  liveHalf: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 4, paddingLeft: 8, paddingRight: 12, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   shrinks: { flexShrink: 1 },
   // The clock never shrinks, and every digit is the same width where the font has them, so the pill
   // doesn't twitch each second.
   clock: { paddingHorizontal: 8, flexShrink: 0, fontVariant: ["tabular-nums"] },
-  viewers: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 0 },
+  viewers: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 0 },
   // Pushed to the right edge by its own margin, so the row needs no filler before it.
   cart: { marginLeft: "auto" },
   badge: {
@@ -470,4 +615,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  // Under the cart, its right edge on the cart's (old Amore's), and at least as wide as the cart (the
+  // tile sets `minWidth`), so a short time sits centred under it. 2 under the row: 6 under the cart at its
+  // default size. The pill's corners are `pillRadius`, as the header's other pills.
+  holdTimer: { alignSelf: "flex-end", alignItems: "center", marginTop: 2, paddingHorizontal: 6, paddingVertical: 2 },
+  // Every digit the same width where the font has them, so the pill doesn't twitch each second.
+  holdTimerTime: { fontVariant: ["tabular-nums"] },
 });

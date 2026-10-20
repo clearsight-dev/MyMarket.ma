@@ -1,11 +1,14 @@
 {
   "name": "EmptyState01",
-  "description": "What a list or page shows when it has nothing: an icon, a title, a message and an optional button.",
+  "description": "What a list or page shows when it has nothing, or while it loads: an icon, a picture or a spinner, a title, a message and an optional button.",
   "categories": [
     "others"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "message": {
@@ -25,7 +28,8 @@
         },
         {
           "prop": "actionLabel",
-          "label": "Button (empty hides it)",
+          "label": "Button",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
         }
@@ -33,13 +37,14 @@
       "settings": [
         {
           "prop": "fill",
-          "label": "Fill the Screen (centred)",
+          "label": "Fill the Screen",
+          "help": "Centred.",
           "type": "boolean"
         },
         {
           "prop": "titleStyle",
           "label": "Title Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "bold",
@@ -60,8 +65,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "messageColor",
@@ -70,23 +76,32 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
-          "type": "typography"
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
     "icon": {
-      "label": "Icon",
+      "label": "Icon or Picture",
       "style": [
         {
           "prop": "icon",
           "label": "Icon",
           "type": "icon"
+        },
+        {
+          "prop": "image",
+          "label": "Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle."
         },
         {
           "prop": "iconColor",
@@ -104,7 +119,8 @@
           "type": "slider",
           "min": 80,
           "max": 200,
-          "help": "80–200"
+          "help": "80–200",
+          "advanced": true
         },
         {
           "prop": "iconSize",
@@ -112,7 +128,79 @@
           "type": "slider",
           "min": 24,
           "max": 96,
-          "help": "24–96"
+          "help": "24–96",
+          "advanced": true
+        },
+        {
+          "prop": "imageWidth",
+          "label": "Picture Width",
+          "type": "slider",
+          "min": 40,
+          "max": 320,
+          "help": "40–320",
+          "advanced": true
+        },
+        {
+          "prop": "imageHeight",
+          "label": "Picture Height",
+          "type": "slider",
+          "min": 40,
+          "max": 400,
+          "help": "40–400",
+          "advanced": true
+        }
+      ]
+    },
+    "spinner": {
+      "label": "Loading Spinner",
+      "settings": [
+        {
+          "prop": "showSpinner",
+          "label": "Show Spinner",
+          "type": "boolean",
+          "help": "For a state shown while something loads.",
+          "default": false
+        },
+        {
+          "prop": "spinnerPlacement",
+          "label": "Spinner Place",
+          "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "replacesIcon",
+              "label": "Instead of Icon"
+            },
+            {
+              "value": "aboveIcon",
+              "label": "Above Icon"
+            }
+          ],
+          "default": "replacesIcon",
+          "showWhen": {
+            "showSpinner": true
+          }
+        },
+        {
+          "prop": "loadingLabel",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "showWhen": {
+            "showSpinner": true
+          },
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color",
+          "showWhen": {
+            "showSpinner": true
+          }
         }
       ]
     },
@@ -131,11 +219,12 @@
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     }

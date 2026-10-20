@@ -21,7 +21,7 @@ describe("LiveSoldChips01", () => {
     await renderTile(<LiveSoldChips01 {...fixtures.sales} />);
     expect(screen.getByText("2 SOLD").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, maxWidth: "75%", paddingHorizontal: 12, paddingVertical: 6 });
     expect(screen.getByText("2 SOLD")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, fontWeight: "700" });
-    expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: "#FFFFFFbf", fontSize: 13, fontWeight: "600" });
+    expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: `${THEME.colors.background.light}bf`, fontSize: 13, fontWeight: "600" });
     expect(screen.getByText("Sold 104")).toHaveStyle({ color: THEME.colors.background.light, fontWeight: "700" });
     expect(stack()).toHaveStyle({ gap: 6, paddingLeft: 12, paddingRight: 12 });
   });

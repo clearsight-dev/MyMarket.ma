@@ -6,7 +6,11 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@shopify/flash-list": "2.0.2"
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/sdk-shopify": "^0.19.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
     "lines": {
@@ -32,19 +36,19 @@
         },
         {
           "prop": "addedByStoreLabel",
-          "label": "Credit Added by the Store",
+          "label": "Added by Store",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "removedByStoreLabel",
-          "label": "Credit Taken Off by the Store",
+          "label": "Taken by Store",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "spentLabel",
-          "label": "Credit Used on an Order",
+          "label": "Used on Order",
           "type": "text",
           "maxLength": 40
         },
@@ -69,14 +73,15 @@
         },
         {
           "prop": "removedLabel",
-          "label": "Other Credit Taken Off",
+          "label": "Other Taken Off",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "orderLabel",
-          "label": "Order After the Date ({name} = the order's number)",
+          "label": "Order Words",
+          "help": "After the date. {name} is the order's number.",
           "type": "text",
           "maxLength": 30
         }
@@ -106,8 +111,9 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Line Text Font & Size",
-          "type": "typography"
+          "label": "Line Text Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "detailsColor",
@@ -126,8 +132,9 @@
         },
         {
           "prop": "amountTypography",
-          "label": "Amount Font & Size",
-          "type": "typography"
+          "label": "Amount Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -141,13 +148,14 @@
         },
         {
           "prop": "monthColor",
-          "label": "Month Heading Color",
+          "label": "Month Color",
           "type": "color"
         },
         {
           "prop": "monthTypography",
-          "label": "Month Heading Font & Size",
-          "type": "typography"
+          "label": "Month Heading Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "dividerColor",
@@ -157,7 +165,8 @@
         {
           "prop": "spacing",
           "label": "Line Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -205,14 +214,16 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "loadingMoreLabel",
-          "label": "Loading More Spinner (screen reader)",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -221,7 +232,13 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Text Color",
           "type": "color"
         }
       ]

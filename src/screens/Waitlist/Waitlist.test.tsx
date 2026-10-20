@@ -34,10 +34,16 @@ jest.mock("@tiledev/sdk-shopify", () => ({
     return { start: mockCheckoutStart, follow: jest.fn(), preparing: false };
   },
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "waitlist.tile4": {"title": "There's nothing in your waitlist.", "message": "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.", "actionLabel": "Explore Products"},
+  "waitlist.tile2": {"preorderLabel": "Preauthorize Now"},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),

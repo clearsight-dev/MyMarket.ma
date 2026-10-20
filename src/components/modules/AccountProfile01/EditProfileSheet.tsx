@@ -35,14 +35,26 @@ export interface EditProfileSheetProps {
   lastNameLabel: string;
   emailLabel: string;
   marketingLabel: string;
+  /** The email-marketing switch. Off, the sheet never changes the consent. */
+  showMarketingConsent: boolean;
   saveLabel: string;
   saveErrorText: string;
   closeLabel: string;
   savingLabel: string;
   backgroundColor: TColor;
+  /** The title, the heading over the fields, and the typed names. */
+  textColor: TColor;
+  /** The fields' labels, and the locked email. */
+  labelColor: TColor;
+  /** The name fields' placeholder. */
+  placeholderColor: TColor;
   /** The field icons, the consent switch when on, and Update Profile when there's something to save. */
   accentColor: TColor;
+  /** Update Profile's words and its saving spinner, on the accent's fill. */
+  buttonTextColor: TColor;
   fieldBorderColor: TColor;
+  /** The message when the store didn't take the changes. */
+  errorColor: TColor;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
 }
@@ -77,7 +89,8 @@ function changedValues(
  * Update Profile, pinned at the bottom. Production's Edit Profile page, drawn as a sheet that is part
  * of AccountProfile01, the tile whose button opens it (docs/ARCHITECTURE.md §6.2 rule 13; decided
  * 2026-10-04, Head of Engineering). Update Profile saves the names and the consent together; production
- * saved the consent the moment it was flipped.
+ * saved the consent the moment it was flipped. A PM can take the consent switch out
+ * (`showMarketingConsent`): the sheet then never changes it.
  */
 export function EditProfileSheet({
   visible,
@@ -90,13 +103,19 @@ export function EditProfileSheet({
   lastNameLabel,
   emailLabel,
   marketingLabel,
+  showMarketingConsent,
   saveLabel,
   saveErrorText,
   closeLabel,
   savingLabel,
   backgroundColor,
+  textColor,
+  labelColor,
+  placeholderColor,
   accentColor,
+  buttonTextColor,
   fieldBorderColor,
+  errorColor,
   cornerRadius,
 }: EditProfileSheetProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -140,12 +159,13 @@ export function EditProfileSheet({
 
   const colors = {
     accent: getThemeValue(accentColor),
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
+    label: getThemeValue(labelColor),
     secondaryText: getThemeValue("colors.muted"),
     lightBackground: getThemeValue("colors.surface"),
     fieldBorder: getThemeValue(fieldBorderColor),
   };
-  const onAccent = getThemeValue("colors.onPrimary");
+  const onAccent = getThemeValue(buttonTextColor);
   const radius = clamp(cornerRadius, 0, 24, 16);
 
   /** A labelled box with an icon in the gutter beside it, as production's ProfileField01. */
@@ -154,7 +174,7 @@ export function EditProfileSheet({
     icon?: IconName;
     value: string;
     onChangeText?: (value: string) => void;
-    /** Read-only: drawn locked (a `surface` fill and muted text), so it doesn't look like an empty field. */
+    /** Read-only: drawn locked (a `surface` fill, in the labels' colour), so it doesn't look like an empty field. */
     locked?: boolean;
     inputProps?: Partial<ComponentProps<typeof TextInput>>;
     inputRef?: RefObject<TextInput | null>;
@@ -171,7 +191,7 @@ export function EditProfileSheet({
             options.locked && { backgroundColor: colors.lightBackground },
           ]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.secondaryText }, text("body", { size: 10.5 })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: colors.label }, text("body", { size: 10.5 })]}>
             {options.label}
           </Text>
           <TextInput
@@ -182,8 +202,8 @@ export function EditProfileSheet({
             editable={editable}
             accessibilityLabel={options.label}
             accessibilityState={{ disabled: !editable }}
-            placeholderTextColor={getThemeValue("colors.control")}
-            style={[styles.fieldInput, { color: options.locked ? colors.secondaryText : colors.text }, text("body", { size: 14 })]}
+            placeholderTextColor={getThemeValue(placeholderColor)}
+            style={[styles.fieldInput, { color: options.locked ? colors.label : colors.text }, text("body", { size: 14 })]}
             {...options.inputProps}
           />
         </View>
@@ -198,11 +218,12 @@ export function EditProfileSheet({
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <View style={styles.root}>
           {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
-              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. */}
+              inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. It
+              is no button to a screen reader: the sheet's ✕ is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={closeLabel}
-            accessibilityState={{ disabled: saving }}
+            testID="edit-profile-sheet-backdrop"
+            accessible={false}
+            importantForAccessibility="no"
             disabled={saving}
             onPress={close}
             style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
@@ -269,19 +290,22 @@ export function EditProfileSheet({
                 {field({ label: emailLabel, icon: "mail-outline", value: wordsOf(profileAtOpening?.email), locked: true })}
               </View>
 
-              <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
-                <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: colors.text }, text("body", { size: 14, lineHeight: 22 })]}>
-                  {marketingLabel}
-                </Text>
-                <Switch
-                  value={acceptsMarketing}
-                  onValueChange={setAcceptsMarketing}
-                  disabled={saving}
-                  accessibilityLabel={marketingLabel}
-                  accessibilityState={{ checked: acceptsMarketing, disabled: saving }}
-                  trackColor={{ true: colors.accent, false: getThemeValue("colors.control") }}
-                />
-              </View>
+              {showMarketingConsent ? (
+                <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
+                  {/* On the consent card's own fill (the theme's surface), so the theme's ink, not the sheet's words colour. */}
+                  <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: getThemeValue("colors.text") }, text("body", { size: 14, lineHeight: 22 })]}>
+                    {marketingLabel}
+                  </Text>
+                  <Switch
+                    value={acceptsMarketing}
+                    onValueChange={setAcceptsMarketing}
+                    disabled={saving}
+                    accessibilityLabel={marketingLabel}
+                    accessibilityState={{ checked: acceptsMarketing, disabled: saving }}
+                    trackColor={{ true: colors.accent, false: getThemeValue("colors.control") }}
+                  />
+                </View>
+              ) : null}
 
               {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
               {saveFailed ? (
@@ -289,7 +313,7 @@ export function EditProfileSheet({
                   allowFontScaling={fontScaling}
                   accessibilityRole="alert"
                   accessibilityLiveRegion="polite"
-                  style={[styles.error, { color: getThemeValue("colors.destructive") }, text("body", { size: 12.25 })]}
+                  style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 12.25 })]}
                 >
                   {saveErrorText}
                 </Text>

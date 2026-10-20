@@ -1,10 +1,12 @@
 {
   "name": "AnnouncementBar01",
-  "description": "A full-width strip of announcement text, optionally tappable.",
+  "description": "A full-width strip of announcement text, optionally tappable, with a countdown after it when the screen gives it a time.",
   "categories": [
     "image-banner"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "bar": {
       "label": "Announcement",
@@ -14,6 +16,13 @@
           "label": "Message",
           "type": "textarea",
           "maxLength": 140
+        },
+        {
+          "prop": "timerSeparator",
+          "label": "Time Separator",
+          "type": "text",
+          "maxLength": 3,
+          "help": "Between hours, minutes and seconds. A countdown shows only where the screen gives the bar a time, such as the next auction's start"
         }
       ],
       "settings": [
@@ -25,7 +34,7 @@
         {
           "prop": "numberOfLines",
           "label": "Max Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0",
@@ -48,23 +57,22 @@
         {
           "prop": "textAlign",
           "label": "Text Align",
-          "type": "enum",
+          "type": "alignment",
           "options": [
             {
-              "value": "center",
-              "label": "Center"
+              "value": "left"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "center"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -74,13 +82,21 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
-          "type": "typography"
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "timerColor",
+          "label": "Countdown Color",
+          "type": "color",
+          "help": "Empty: the text color"
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

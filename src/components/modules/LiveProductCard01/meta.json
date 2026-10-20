@@ -1,11 +1,14 @@
 {
   "name": "LiveProductCard01",
-  "description": "The featured product on a live show in one row, opened by a tap: photo with Buy, title, price, star, lot number, share; on an auction, its bid, state, leader.",
+  "description": "The featured lot on a live show in one row, opened by a tap: photo with Buy or Open, title, price, star, lot number, share; on an auction, bid, state, leader.",
   "categories": [
     "lively"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "card": {
@@ -18,62 +21,76 @@
           "maxLength": 12
         },
         {
+          "prop": "openLabel",
+          "label": "Open Bar",
+          "help": "A link the host featured.",
+          "type": "text",
+          "maxLength": 12
+        },
+        {
           "prop": "lotLabel",
-          "label": "Lot Chip, under the star and share ({lotNumber} = the lot's number)",
+          "label": "Lot Chip",
+          "help": "{lotNumber} is the lot's number.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "startingBidLabel",
-          "label": "Auction Line, under the title ({price} = the opening bid)",
+          "label": "Starting Bid",
+          "help": "{price} is the opening bid.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "betweenLotsLabel",
-          "label": "Between Lots (an auction with nothing featured)",
+          "label": "Between Lots",
+          "help": "An auction with nothing featured.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "highestBidLabel",
-          "label": "Auction Line Once Someone Has Bid ({price} = the highest bid, in green)",
+          "label": "Highest Bid",
+          "help": "{price} is the highest bid, in green.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "biddingLiveLabel",
-          "label": "Auction Lot's State: Bidding Open",
+          "label": "Bidding Open",
           "type": "text",
           "maxLength": 24
         },
         {
           "prop": "biddingClosedLabel",
-          "label": "Auction Lot's State: Won",
+          "label": "Bidding Closed",
           "type": "text",
           "maxLength": 24
         },
         {
           "prop": "upcomingLabel",
-          "label": "Auction Lot's State: Not Open Yet",
+          "label": "Not Open Yet",
           "type": "text",
           "maxLength": 24
         },
         {
           "prop": "leaderSuffix",
-          "label": "Under the Card, After the Leader's Name",
+          "label": "After Leader",
+          "help": "Under the card, after the leader's name.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "youName",
-          "label": "Under the Card, the Leader When It's the Shopper",
+          "label": "You as Leader",
+          "help": "Under the card, when the shopper leads.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "youSuffix",
-          "label": "Under the Card, After \"You\"",
+          "label": "After You",
+          "help": "Under the card, after \"You\".",
           "type": "text",
           "maxLength": 30
         }
@@ -86,27 +103,28 @@
         },
         {
           "prop": "showLotNumber",
-          "label": "Show the Lot Number",
+          "label": "Show Lot Number",
           "type": "boolean"
         },
         {
           "prop": "showFavorite",
-          "label": "Show the Favourite Star",
+          "label": "Show Favorite",
           "type": "boolean"
         },
         {
           "prop": "showShare",
-          "label": "Show the Share Button",
+          "label": "Show Share",
           "type": "boolean"
         },
         {
           "prop": "showRoundState",
-          "label": "Show the Auction Lot's State",
+          "label": "Show Lot State",
           "type": "boolean"
         },
         {
           "prop": "showLeader",
-          "label": "Show Who Is Winning (under the card)",
+          "label": "Show Leader",
+          "help": "Who is winning. Under the card.",
           "type": "boolean"
         }
       ],
@@ -118,7 +136,7 @@
         },
         {
           "prop": "textColor",
-          "label": "Title, Price & Auction Line Color",
+          "label": "Text Color",
           "type": "color"
         },
         {
@@ -133,37 +151,41 @@
         },
         {
           "prop": "lotColor",
-          "label": "Lot Chip Background",
+          "label": "Lot Chip Color",
           "type": "color"
         },
         {
           "prop": "lotTextColor",
-          "label": "Lot Chip Text Color",
+          "label": "Lot Chip Text",
           "type": "color"
         },
         {
           "prop": "actionColor",
-          "label": "Favourite & Share Button Background",
+          "label": "Button Color",
+          "help": "The favorite and share buttons.",
           "type": "color"
         },
         {
           "prop": "actionIconColor",
-          "label": "Favourite & Share Icon Color",
+          "label": "Button Icon Color",
           "type": "color"
         },
         {
           "prop": "favoriteColor",
-          "label": "Favourite Star Color (saved)",
+          "label": "Star Color",
+          "help": "Saved.",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favourite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favourite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         },
         {
@@ -173,50 +195,56 @@
         },
         {
           "prop": "bidColor",
-          "label": "Bidding Green (the highest bid, the leader's name)",
+          "label": "Bidding Green",
+          "help": "The highest bid, the leader's name.",
           "type": "color"
         },
         {
           "prop": "leaderChipColor",
-          "label": "Who Is Winning: Chip Background",
+          "label": "Leader Chip",
           "type": "color"
         },
         {
           "prop": "leaderTextColor",
-          "label": "Who Is Winning: Text Color",
+          "label": "Leader Text",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Product Name Font & Size",
-          "type": "typography"
+          "label": "Product Name Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
-          "type": "typography"
+          "label": "Price Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "cardRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "help": "Fill: the square (crops the edges.",
+          "type": "radio",
           "options": [
             {
               "value": "cover",
-              "label": "Fill the square (crops the edges)"
+              "label": "Fill"
             },
             {
               "value": "contain",
@@ -231,35 +259,40 @@
       "settings": [
         {
           "prop": "buyAccessibilityLabel",
-          "label": "The Card ({buyLabel}, {title}, {price})",
+          "label": "The Card",
+          "help": "{buyLabel}, {title}, {price}.",
           "type": "text",
           "maxLength": 80,
           "advanced": true
         },
         {
           "prop": "buyWithLotAccessibilityLabel",
-          "label": "The Card With a Lot ({buyLabel}, {title}, {price}, {lotNumber})",
+          "label": "Card With a Lot",
+          "help": "{buyLabel}, {title}, {price}, {lotNumber}.",
           "type": "text",
           "maxLength": 80,
           "advanced": true
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Star (not saved)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Star (saved)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "shareAccessibilityLabel",
-          "label": "Share Button ({title})",
+          "label": "Share Button",
+          "help": "{title}.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

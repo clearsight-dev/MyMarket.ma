@@ -5,7 +5,11 @@
     "internal"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "lines": {
@@ -13,13 +17,15 @@
       "basic": [
         {
           "prop": "unitPriceLabel",
-          "label": "Price of One ({price} = the price)",
+          "label": "Price of One",
+          "help": "{price} is the price.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "quantityLabel",
-          "label": "Quantity (screen reader, {count} = how many)",
+          "label": "Quantity",
+          "help": "Screen reader, {count} is how many.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -45,12 +51,14 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "detailsColor",
-          "label": "Variant & Price of One Color",
+          "label": "Details Color",
+          "help": "The variant and the price of one.",
           "type": "color"
         },
         {
@@ -64,24 +72,26 @@
           "type": "slider",
           "min": 48,
           "max": 96,
-          "help": "48–96"
+          "help": "48–96",
+          "advanced": true
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 48,
-          "help": "0–48"
+          "help": "0–48",
+          "advanced": true
         },
         {
           "prop": "badgeColor",
-          "label": "Quantity Badge Color",
+          "label": "Quantity Badge",
           "type": "color"
         },
         {
           "prop": "badgeTextColor",
-          "label": "Quantity Badge Text Color",
+          "label": "Quantity Text",
           "type": "color"
         }
       ]
@@ -96,20 +106,22 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "roundedCorners",
-          "label": "Which Corners Are Round",
-          "type": "enum",
+          "label": "Rounded Corners",
+          "help": "Top: the totals follow below.",
+          "type": "radio",
           "options": [
             {
               "value": "top",
-              "label": "Top (the totals follow below)"
+              "label": "Top"
             },
             {
               "value": "all",
@@ -128,7 +140,8 @@
         {
           "prop": "spacing",
           "label": "Card Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

@@ -16,6 +16,9 @@ const sarah: Customer = {
 /** Signed in by email only: the store has no names for her. */
 const sarahByEmail: Customer = { ...sarah, firstName: null, lastName: null };
 
+/** The card layout's banner picture. */
+export const BANNER = "https://cdn.example.com/account-banner.png";
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // Signed out (the default).
@@ -87,6 +90,106 @@ export const fixtures = {
     closeLabel: "",
     savingLabel: "",
   },
+  // The sheet's words in the PM's own colours (§6.2 rule 17); its save error in the tile's error colour.
+  editProfileOwnTextColors: {
+    status: "signedIn",
+    customer: sarah,
+    editProfileSheetTextColor: "#101010",
+    editProfileSheetLabelColor: "#202020",
+    editProfileSheetPlaceholderColor: "#303030",
+    editProfileSheetButtonTextColor: "#404040",
+    errorColor: "#505050",
+  },
+
+  // The card layout: a banner, the card pulled up over its foot, the whole card the button.
+  cardSignedIn: { layout: "card", bannerImage: BANNER, status: "signedIn", customer: sarah },
+  cardSignedOut: { layout: "card", bannerImage: BANNER, status: "signedOut" },
+  cardSigningIn: { layout: "card", bannerImage: BANNER, status: "signedOut", busy: true },
+  cardReadingStoredSession: { layout: "card", bannerImage: BANNER, status: "restoring" },
+  // Without a banner the card isn't pulled up.
+  cardWithoutBanner: { layout: "card", status: "signedIn", customer: sarah },
+  cardSignInFailed: { layout: "card", status: "signedOut", error: true },
+  cardEmailHidden: { layout: "card", status: "signedIn", customer: sarah, showEmail: false },
+  // Known only by email: the email is the name, shown once.
+  cardByEmail: { layout: "card", status: "signedIn", customer: sarahByEmail },
+  cardInPmLook: {
+    layout: "card",
+    bannerImage: BANNER,
+    bannerAspectRatio: 2.5,
+    status: "signedIn",
+    customer: sarah,
+    cardColor: "#F2F2F2",
+    avatarColor: "#000000",
+    avatarIconColor: "#F9F9F9",
+    avatarRingColor: "#C7C7C7",
+    emailColor: "#555555",
+    emailTypography: { fontSize: 15, lineHeight: 21 },
+    titleTypography: { fontSize: 20, lineHeight: 28, fontWeight: "700" },
+  },
+  // The card's fields set while the layout is centred: none of them is drawn.
+  cardFieldsWithoutLayout: { status: "signedIn", customer: sarah, bannerImage: BANNER, showEmail: true },
+  // What a bad publish could send to the card: an unknown layout, a banner that isn't https, and a word
+  // and a number out of 1–3 for the banner's shape.
+  badLayout: { layout: "grid" as unknown as "card", status: "signedIn", customer: sarah },
+  badBanner: { layout: "card", bannerImage: "http://cdn.example.com/account-banner.png", status: "signedIn", customer: sarah },
+  badBannerShape: { layout: "card", bannerImage: BANNER, bannerAspectRatio: "wide" as unknown as number, status: "signedOut" },
+  badBannerShapeTooWide: { layout: "card", bannerImage: BANNER, bannerAspectRatio: 9, status: "signedOut" },
+
+  // The card rounded, its words in spaced capitals (the old Profile Banner 01).
+  cardRounded: {
+    layout: "card",
+    bannerImage: BANNER,
+    status: "signedOut",
+    signedOutTitle: "Hello Guest!",
+    signInLabel: "Log in",
+    cardColor: "colors.background",
+    cardRadius: 12,
+    titleTypography: { textTransform: "uppercase", letterSpacing: 1.5 },
+  },
+  // The same card with its soft shadow (the old Profile Banner 01 exactly, 2026-10-19).
+  cardRoundedWithShadow: {
+    layout: "card",
+    bannerImage: BANNER,
+    status: "signedOut",
+    signedOutTitle: "Hello Guest!",
+    signInLabel: "Log in",
+    cardColor: "colors.background",
+    cardRadius: 12,
+    showCardShadow: true,
+    titleTypography: { textTransform: "uppercase", letterSpacing: 1.5 },
+  },
+  cardWithShadowSignedIn: { layout: "card", bannerImage: BANNER, status: "signedIn", customer: sarah, showCardShadow: true },
+  // A bad publish keeps the card flat; the banner layout has no card, so no shadow.
+  badCardShadow: { layout: "card", status: "signedOut", showCardShadow: "yes" as unknown as boolean },
+  bannerWithCardShadow: { layout: "banner", bannerImage: BANNER, status: "signedOut", showCardShadow: true },
+  // What a bad publish could send to the card's corners: a word, and a number past 24.
+  badCardRadius: { layout: "card", status: "signedIn", customer: sarah, cardRadius: "round" as unknown as number },
+  badCardRadiusTooLarge: { layout: "card", status: "signedIn", customer: sarah, cardRadius: 99 },
+
+  // The banner layout (2026-10-18): the avatar, the name and the line over the picture's foot, no card;
+  // the whole banner is the button (the old Profile Banner - Menu).
+  bannerSignedOut: {
+    layout: "banner",
+    bannerImage: BANNER,
+    bannerAspectRatio: 1.4,
+    status: "signedOut",
+    signedOutTitle: "Hello Guest",
+    signInLabel: "Login",
+    avatarColor: "transparent",
+    avatarIconColor: "colors.text",
+    avatarRingColor: "colors.text",
+  },
+  bannerSignedIn: { layout: "banner", bannerImage: BANNER, status: "signedIn", customer: sarah },
+  bannerSigningIn: { layout: "banner", bannerImage: BANNER, status: "signedOut", busy: true },
+  bannerReadingStoredSession: { layout: "banner", bannerImage: BANNER, status: "restoring" },
+  bannerSignInFailed: { layout: "banner", bannerImage: BANNER, status: "signedOut", error: true },
+  // Without a picture the words stand alone; with no way to edit, nothing to tap.
+  bannerWithoutPicture: { layout: "banner", status: "signedIn", customer: sarah },
+  // The card's own fields don't reach the banner: no card colour or corners.
+  bannerWithCardFields: { layout: "banner", bannerImage: BANNER, status: "signedOut", cardColor: "#F2F2F2", cardRadius: 12 },
+
+  // The Edit Profile sheet without the email-marketing switch.
+  withProfileNoConsent: { status: "signedIn", customer: sarah, showMarketingConsent: false },
 
   // What a bad publish could send: a word, and numbers outside 0–24, for the corner radius.
   badButtonRadius: {

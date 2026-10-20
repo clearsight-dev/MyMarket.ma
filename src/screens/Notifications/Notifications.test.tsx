@@ -23,10 +23,18 @@ jest.mock("../../../node_modules/@tiledev/sdk-tile-notification/dist/provider.na
     return mockOneSignal;
   },
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "notifications.tile1": {"title": "Notifications", "showCart": false, "showDivider": false},
+  "notifications.tile2": {"title": "Notification Preference", "titleTypography": {"fontSize": 21}, "spacing": {"paddingTop": 16, "paddingRight": 16, "paddingBottom": 16, "paddingLeft": 16}},
+  "notifications.tile3": {"label": "General", "description": "Push notifications about your orders,\ndeliveries, and account on your device.", "confirmTurnOff": true},
+  "notifications.tile4": {"icon": "notifications-off-outline", "title": "Notifications are off for this app", "message": "You turned them off in your device settings, so we can't switch them back on from here.", "actionLabel": "Open Settings"},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   showToast: (...args: unknown[]) => mockShowToast(...args),
-  useLLGroup: (_path: unknown, defaults: unknown) => defaults,
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),

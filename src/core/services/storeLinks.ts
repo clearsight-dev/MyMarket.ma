@@ -10,12 +10,19 @@ import { useLL } from "@/core/providers";
  * the link tags they carry.
  *
  * - **A store link opens its screen** (src/navigation's paths: `/`, `/products/…`,
- *   `/collections/…/products/…`, `/collections/…`, `/search?q=`, `/cart`, `/account`). **A page the
- *   app has no screen for** (`/pages/about`, a blog post, `/policies/…`) opens in the in-app browser
- *   (decided the same day: "That page in the in-app browser"); `openStorePage`.
+ *   `/collections/…/products/…`, `/collections/…`, `/search?q=`, `/cart`, `/account`, a blog article,
+ *   `/blogs/…/…`, since 2026-10-18, and a blog, `/blogs/…`, and every blog, `/blogs`, since 2026-10-19: a
+ *   page the app has a screen for opens in the app). **A page the app has no screen for** (`/pages/about`,
+ *   a blog's tag page `/blogs/…/tagged/…`, `/policies/…`) opens in the in-app browser (decided the same
+ *   day: "That page in the in-app browser"); `openStorePage`.
  * - **The app's own store pages stay pages** (`openWebPage`): once the app owns the domain (app links,
  *   set up per app; none for Amore), Android hands a store link opened with `Linking.openURL` straight
  *   back to the app, so Account's App Policy, Contact Us, Shipping and Returns open in the in-app browser.
+ * - **Or in the app's own frame** (2026-10-19): an app may open a page, link by link, in the `WebPage`
+ *   route instead (`openWebPageInApp`, src/navigation/webPage.ts; the `WebPage01` tile). In the base only
+ *   a link on the Live and Replay screens does (2026-10-19, `screenForLink`,
+ *   src/navigation/screenForLink.ts: the store's product or collection on its screen, any other site's page
+ *   there). Its link (`page?url=`) opens only the store's own pages (`storePageOnly`).
  * - **The store's website** is app.json's `extra.shopify.webDomains` (`STORE_WEB_HOSTS`), separate from
  *   the app-link domains (`APP_LINK_HOSTS`): everything here works without app links.
  * - **A push's store link** is turned into the app's own link (`asAppLink`), so it reaches the same
@@ -56,7 +63,20 @@ export function shopifyPathForApp(path: string): string {
   return /^\/?search(\?|$)/.test(path) ? path.replace(/([?&])q=/, "$1query=") : path;
 }
 
-/** A page on the store's site, shown in the app: the in-app browser. Any other site opens in the phone's browser. */
+/**
+ * A link's page for the app's own frame (the `WebPage` route's `url` when it opens from a link): kept only
+ * when it is on the store's website, so a link from outside the app can't show another site under the
+ * app's own header. Code that opens the route (`openWebPageInApp`) isn't limited by this.
+ */
+export function storePageOnly(url: string): string {
+  return isStoreWebLink(url) ? url.trim() : "";
+}
+
+/**
+ * A page on the store's site, shown in the app: the in-app browser. Any other site opens in the phone's
+ * browser. An app that wants a page in its own frame instead calls `openWebPageInApp`
+ * (src/navigation/webPage.ts), link by link; the base's links all come here.
+ */
 export function openWebPage(url: string): void {
   if (isStoreWebLink(url)) {
     WebBrowser.openBrowserAsync(url).catch(() => undefined);

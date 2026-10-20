@@ -122,7 +122,13 @@ export interface LiveSalesRail01Props {
   /** Default: "colors.text". */
   actionColor?: TColor;
   cardTitleTypography?: TTypography;
+  /** The date or time under a card (`cardStyle` "below"). Default: "colors.muted". */
+  timeColor?: TColor;
+  /** The play button on a card's photo (`cardStyle` "below"), 36–64. Default: 56. */
+  playButtonSize?: TNumber;
   liveColor?: TColor;
+  /** The Live badge's icon and words, on `liveColor`. Default: "#FFFFFF". */
+  liveTextColor?: TColor;
   replayPillColor?: TColor;
   replayPillTextColor?: TColor;
   onPressLive?: () => void;
@@ -361,12 +367,28 @@ interface BelowCardProps {
   pill?: { label: string; icon: keyof typeof Ionicons.glyphMap; fill: string; ink: string };
   placeholder: string;
   titleTypography?: TTypography;
+  timeColor: string;
+  playButtonSize: number;
   accessibilityLabel: string;
   onPress?: () => void;
 }
 
 /** A card with its words under the photo: a play button on the photo, then the title and the time. */
-function BelowCard({ width, radius, title, time, thumbnailUrl, playsLiveShow = false, pill, placeholder, titleTypography, accessibilityLabel, onPress }: BelowCardProps) {
+function BelowCard({
+  width,
+  radius,
+  title,
+  time,
+  thumbnailUrl,
+  playsLiveShow = false,
+  pill,
+  placeholder,
+  titleTypography,
+  timeColor,
+  playButtonSize,
+  accessibilityLabel,
+  onPress,
+}: BelowCardProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const ink = getThemeValue("colors.text");
   const page = getThemeValue("colors.background");
@@ -396,8 +418,14 @@ function BelowCard({ width, radius, title, time, thumbnailUrl, playsLiveShow = f
         {/* Ink washed over the photo and ringed in the page colour, so it reads on light and dark frames.
             Not over the live show playing: a play button on a moving picture would say it is paused. */}
         {playsLiveShow ? null : (
-          <View style={[styles.playDisc, { backgroundColor: withAlpha(ink, 0.35), borderColor: withAlpha(page, 0.9) }]}>
-            <Ionicons name="play" size={26} color={page} style={styles.playGlyph} />
+          <View
+            style={[
+              styles.playDisc,
+              { width: playButtonSize, height: playButtonSize, borderRadius: playButtonSize / 2 },
+              { backgroundColor: withAlpha(ink, 0.35), borderColor: withAlpha(page, 0.9) },
+            ]}
+          >
+            <Ionicons name="play" size={Math.round((playButtonSize * 26) / 56)} color={page} style={styles.playGlyph} />
           </View>
         )}
       </View>
@@ -409,7 +437,7 @@ function BelowCard({ width, radius, title, time, thumbnailUrl, playsLiveShow = f
         {title}
       </Text>
       {time ? (
-        <Text allowFontScaling={fontScaling} style={[styles.belowTime, { color: getThemeValue("colors.muted") }, text("caption", { size: 12 })]}>
+        <Text allowFontScaling={fontScaling} style={[styles.belowTime, { color: timeColor }, text("caption", { size: 12 })]}>
           {time}
         </Text>
       ) : null}
@@ -474,7 +502,10 @@ export default function LiveSalesRail01({
   subtitleColor = "colors.muted",
   actionColor = "colors.text",
   cardTitleTypography,
+  timeColor = "colors.muted",
+  playButtonSize = 56,
   liveColor = "#f0323c",
+  liveTextColor = "#FFFFFF",
   replayPillColor = "#ffffff",
   replayPillTextColor = "#000000",
   onPressLive,
@@ -557,7 +588,9 @@ export default function LiveSalesRail01({
     ...(onAir ? [{ kind: "live" } as const] : []),
     ...visibleReplays.map((replay) => ({ kind: "replay", replay }) as const),
   ];
-  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: "#fff" };
+  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: getThemeValue(liveTextColor) };
+  // The words-under cards' time colour and play button.
+  const belowCardLook = { timeColor: getThemeValue(timeColor), playButtonSize: Math.round(clamp(playButtonSize, 36, 64, 56)) };
 
   const renderCard = (item: RailItem): ReactNode => {
     if (item.kind === "live" && onAir) {
@@ -575,6 +608,7 @@ export default function LiveSalesRail01({
             pill={livePill}
             placeholder={placeholder}
             titleTypography={cardTitleTypography}
+            {...belowCardLook}
             accessibilityLabel={cardLabel(words.liveLabel, liveTitle, time, "")}
             onPress={onPressLive}
           />
@@ -613,6 +647,7 @@ export default function LiveSalesRail01({
             thumbnailUrl={posterOf(replay.thumbnailUrl)}
             placeholder={placeholder}
             titleTypography={cardTitleTypography}
+            {...belowCardLook}
             accessibilityLabel={cardLabel(words.replayLabel, replayTitle, time, "")}
             onPress={() => onPressReplay?.(replay)}
           />
@@ -781,7 +816,8 @@ const styles = StyleSheet.create({
   caption: { position: "absolute", left: 8, right: 8, bottom: 8 },
   subtitle: { marginTop: 2 },
   poster: { overflow: "hidden", justifyContent: "center", alignItems: "center" },
-  playDisc: { width: 56, height: 56, borderRadius: 28, borderWidth: 1.5, justifyContent: "center", alignItems: "center" },
+  // Its size is the tile's `playButtonSize`.
+  playDisc: { borderWidth: 1.5, justifyContent: "center", alignItems: "center" },
   // The triangle's glyph box leans left; nudged so it reads centred.
   playGlyph: { marginLeft: 3 },
   belowTitle: { marginTop: 8 },

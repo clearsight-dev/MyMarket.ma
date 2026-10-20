@@ -22,9 +22,15 @@ jest.mock("@tiledev/sdk-tile-notification", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
   useNotificationHistoryPage: () => mockPage,
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "notificationHistory.tile1": {"title": "Notifications", "showCart": false, "showDivider": false},
+  "notificationHistory.tile2": {"icon": "notifications-outline", "title": "No notifications yet", "message": "Offers, live sale reminders and product drops will show up here."},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
-  useLLGroup: (_path: unknown, defaults: object) => defaults,
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 const push = (id: string, title: string, link: string | null) =>

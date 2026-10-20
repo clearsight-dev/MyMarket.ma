@@ -1,3 +1,4 @@
+import type { StoreCreditOptions } from "@tiledev/sdk-shopify";
 import { TileUpdater } from "@tiledev/tile-updater";
 import { Platform } from "react-native";
 import app from "../../app.json";
@@ -61,7 +62,20 @@ export const CART_SOURCE_NAME = "apptile-mobile-app-builder";
 
 export const CUSTOMER_ACCOUNT = extra.customerAccount;
 
-export const LIVE_SELLING = extra.liveSelling;
+/**
+ * Where the shopper's store credit comes from (sdk-shopify `StoreCreditOptions`, `ShopifyProvider`'s
+ * `storeCredit`): app.json's `extra.storeCredit`. Amore's is Tile Credit, as old Amore (amore-ui-kit
+ * `TILE_CREDIT`; decided 2026-10-05, Head of Engineering): any signed-in shopper has a balance, whichever
+ * way they signed in. Read as optional: an app without it has no store credit (`useStoreCredit` shows none).
+ */
+export const STORE_CREDIT = (extra as { storeCredit?: StoreCreditOptions }).storeCredit;
+
+/**
+ * The live-selling SDK's config. `silentAuctions` (sdk-apptile-live-selling 0.12): the store's id on
+ * Apptile's auction service is its Apptile UUID (`extra.apptile.appId`, as Cart Hold's), so a store with
+ * silent auctions has them with no setting of its own; a store with none gets empty lists.
+ */
+export const LIVE_SELLING = { ...extra.liveSelling, silentAuctions: { appId: extra.apptile.appId } };
 
 /**
  * Cart Hold (`@tiledev/sdk-apptile-cart-hold`): reserves the stock behind a cart line for the
@@ -88,6 +102,32 @@ export const CART_SYNC = {
 } as const;
 
 export const BRAND = extra.brand;
+
+/** The `expo-splash-screen` plugin's options in app.json: what the launch splash looks like. */
+interface SplashOptions {
+  backgroundColor?: string;
+  resizeMode?: string;
+}
+const splashOptions: SplashOptions =
+  (app.expo.plugins as unknown[]).find(
+    (plugin): plugin is [string, SplashOptions] => Array.isArray(plugin) && plugin[0] === "expo-splash-screen",
+  )?.[1] ?? {};
+
+/** A colour the update screen can work its ink out from: `#rgb` or `#rrggbb`. */
+const HEX_COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/**
+ * The launch splash, for the update screen (`AppUpdateScreen`), which shows `assets/splash.png` the way
+ * the splash does. The colour is the plugin's top-level `backgroundColor`, the one that goes with
+ * `splash.png`, on both platforms (Android's own `android.backgroundColor` goes with its own picture):
+ * the bands above and below the picture must match its edges. No splash, or a colour that isn't a hex:
+ * white, a neutral splash. The picture fits as the splash's `resizeMode` says (`cover` or `contain`).
+ */
+export const SPLASH = {
+  backgroundColor:
+    splashOptions.backgroundColor && HEX_COLOUR.test(splashOptions.backgroundColor) ? splashOptions.backgroundColor : "#FFFFFF",
+  resizeMode: splashOptions.resizeMode === "cover" ? "cover" : "contain",
+} as const;
 
 /**
  * Where Favorites is kept: the key Apptile's engine used (`<apptile app id>_WishlistProducts`, entries
@@ -161,11 +201,14 @@ export const PUSH = {
   oneSignalAppId: extra.push.oneSignalAppId,
 } as const;
 
+/** app.json's `extra.sentry.appTag`, read as optional: an app with no tag of its own sends none, rather than another app's. */
+const sentryAppTag = (extra.sentry as { appTag?: string }).appTag;
+
 /**
  * Crash reporting. Apptile's shared `tile-mobile-apps` project, as k-marie. The environment says
  * which app and channel (`amorefashion-production` / `amorefashion-dev`) and every event is tagged
- * `app: amorefashion`, but Sentry groups by stack trace, so two apps that crash in the same SDK frame
- * share one issue. Only this app's own project would separate them.
+ * `app: <extra.sentry.appTag>` (`amorefashion` here), but Sentry groups by stack trace, so two apps that
+ * crash in the same SDK frame share one issue. Only this app's own project would separate them.
  * Native release builds only: dev builds and the web preview show the error on screen already.
  */
 export const SENTRY = {
@@ -176,7 +219,7 @@ export const SENTRY = {
   // Off: on, it attaches IP addresses and request headers to every event.
   sendDefaultPii: extra.sentry.sendDefaultPii,
   // The project is shared with other Apptile apps; the tag is what a dashboard groups by.
-  tags: { app: "amorefashion" },
+  tags: sentryAppTag ? { app: sentryAppTag } : undefined,
 } as const;
 
 /**

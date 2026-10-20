@@ -12,6 +12,7 @@
     {
       "from": "@/core/providers",
       "names": [
+        "APP_INFO",
         "useLLGroup"
       ]
     },
@@ -23,10 +24,11 @@
     }
   ],
   "rootLevel": [
+    "const CONTACT_PAGE: MenuLink01Props = { url: APP_INFO.brand.contactUrl };",
     "const openLink = openWebPage;"
   ],
   "classLevel": [
-    "const $group = useLLGroup<MenuLink01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<MenuLink01Props>([\"$screen\", \"$tile\"], undefined, CONTACT_PAGE);"
   ],
   "node": "<MenuLink01 llPath=\"$screen.$tile\" {...$group} onPress={openLink} />"
 }

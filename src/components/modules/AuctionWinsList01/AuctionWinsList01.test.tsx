@@ -167,6 +167,13 @@ describe("AuctionWinsList01", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toHaveTextContent("Retry");
   });
 
+  test("Retry's words take the PM's colour; unset, the words that read on the brand colour (§6.2 rule 17)", async () => {
+    await renderTile(<AuctionWinsList01 {...fixtures.error} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: "#101010" });
+    await renderTile(<AuctionWinsList01 {...fixtures.error} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
   test("a failed refresh keeps the items already shown, without an error", async () => {
     const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     await renderTile(<AuctionWinsList01 {...fixtures.errorWithItems} />);

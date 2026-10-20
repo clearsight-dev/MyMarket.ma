@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { THEME, withAlpha } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
-import { fixtures, products } from "./fixtures";
+import { drawnByTile, insideAnotherControl, renderTile, spinners, waitForFrame, type HostElement } from "@/test/renderTile";
+import { fixtures, links, products } from "./fixtures";
 import LiveShopButton01 from "./index";
 
 const shopButton = (name = "Shop products from this stream") => screen.getByRole("button", { name });
@@ -162,8 +162,18 @@ describe("LiveShopButton01", () => {
     await user.press(screen.getByRole("button", { name: "Close" }));
     expect(sheetModal()).toBeUndefined();
     user = await openSheet();
-    await user.press(backdrop("Close"));
+    await user.press(screen.getByTestId("shop-sheet-backdrop", { includeHiddenElements: true }));
     expect(sheetModal()).toBeUndefined();
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = screen.getByTestId("shop-sheet-backdrop", { includeHiddenElements: true });
+    expect(backdrop).toHaveProp("accessible", false);
+    expect(backdrop).toHaveProp("importantForAccessibility", "no");
+    expect(backdrop.props.accessibilityLabel).toBeUndefined();
   });
 
   test("no control sits inside another", async () => {
@@ -213,6 +223,21 @@ describe("LiveShopButton01", () => {
     await renderTile(<LiveShopButton01 {...fixtures.nothingYet} />);
     await openSheet();
     expect(screen.getByText("The host hasn't added any products yet.")).toBeOnTheScreen();
+  });
+
+  test("the empty sheet's message takes the PM's colour, products or lots; by default muted (§6.2 rule 17)", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.nothingYet} {...fixtures.ownTextColors} />);
+    let user = await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: "#101010" });
+    await renderTile(<LiveShopButton01 {...fixtures.auctionNoLots} {...fixtures.ownTextColors} />);
+    await user.press(shopButton());
+    expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: "#101010" });
+    await renderTile(<LiveShopButton01 {...fixtures.nothingYet} />);
+    user = await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: THEME.colors.muted.light });
+    await renderTile(<LiveShopButton01 {...fixtures.auctionNoLots} />);
+    await user.press(shopButton());
+    expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: THEME.colors.muted.light });
   });
 
   test("hidden by the screen: no button", async () => {
@@ -431,5 +456,140 @@ describe("LiveShopButton01's product photos", () => {
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} imageAspectRatio="2:3" />);
     await openSheet();
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
+  });
+});
+
+describe("LiveShopButton01, the button as a thumbnail", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    jest.useFakeTimers({ advanceTimers: true });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  /** The photos on screen with the sheet closed: only the thumbnail's. */
+  const photosOnTheBar = () => allOfType("Image").map((image) => (image.props.source as { uri: string }).uri);
+
+  test("off by default: the pill with its icon and word, no photo", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(shopButton()).toHaveStyle({ height: 44, borderRadius: 9999 });
+    expect(photosOnTheBar()).toEqual([]);
+  });
+
+  test("a 40 round photo of another product in a faint ring, the word under it at 9 in white; it opens the sheet", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnail} />);
+    expect(screen.queryByTestId("icon:bag-handle-outline")).not.toBeOnTheScreen();
+    // The featured tee is first: the first other product, never the one on screen.
+    expect(photosOnTheBar()).toEqual(["https://cdn.shopify.com/s/files/1/product-8059433648443.jpg"]);
+    const circle = allOfType("Image")[0].parent as HostElement;
+    expect(circle).toHaveStyle({ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "#ffffff66", overflow: "hidden" });
+    const word = screen.getByText("Shop All");
+    expect(word).toHaveStyle({ color: "#FFFFFF", fontSize: 9, fontWeight: "600", marginTop: 2 });
+    expect(word.parent).toBe(circle.parent);
+    expect(circle.parent?.children.indexOf(circle)).toBe(0);
+    await openSheet();
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("on an auction show it pictures the lot before the featured one, in the host's order", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnailAuction} />);
+    expect(photosOnTheBar()).toEqual(["https://cdn.shopify.com/s/files/1/product-8059452752187.jpg"]);
+    expect(screen.getByText("Shop")).toBeOnTheScreen();
+  });
+
+  test("with no other product the circle is drawn empty, and still opens the sheet", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnailNoOtherLot} />);
+    expect(photosOnTheBar()).toEqual([]);
+    expect(shopButton()).toBeOnTheScreen();
+    await openSheet();
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("a bad publish still renders: a style it doesn't know is the pill", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.badButtonStyle} />);
+    expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
+    expect(photosOnTheBar()).toEqual([]);
+  });
+});
+
+// 2026-10-19: links the host added were left out of the sheet (a show of links said "The host hasn't added
+// any products yet."). They are cards among the products now, opened by the screen.
+describe("LiveShopButton01: links the host added", () => {
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("a link is a card among the products in the screen's order: its photo, title, price, lot number and LIVE when featured; no star, no Add to Cart", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.withLinks} />);
+    await openSheet();
+    const card = screen.getByRole("button", { name: "Gold Hoops, $45.00, lot 109, LIVE" });
+    expect(within(card).getByText("Gold Hoops")).toBeOnTheScreen();
+    expect(within(card).getByText("$45.00")).toBeOnTheScreen();
+    expect(within(card).getByText("109")).toBeOnTheScreen();
+    expect(within(card).getByText("LIVE")).toBeOnTheScreen();
+    // The products keep their stars and Add to Cart; the link has neither.
+    expect(screen.getAllByRole("button", { name: /^Add to Cart, / }).map((button) => button.props.accessibilityLabel)).toEqual([
+      "Add to Cart, Everyday Crew Tee",
+      "Add to Cart, Brushed Knit Cardigan",
+    ]);
+    expect(screen.getAllByRole("button", { name: /favorites$/ })).toHaveLength(2);
+  });
+
+  test("picking a link closes the sheet, and hands it to the screen once the sheet has gone", async () => {
+    const onOpenLink = jest.fn();
+    const onPressProduct = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.withLinks} onOpenLink={onOpenLink} onPressProduct={onPressProduct} />);
+    const user = await openSheet();
+    const sheet = sheetModal();
+    await user.press(screen.getByRole("button", { name: "Gold Hoops, $45.00, lot 109, LIVE" }));
+    expect(sheetModal()).toBeUndefined();
+    expect(onOpenLink).not.toHaveBeenCalled();
+    await sheetGone(sheet);
+    expect(onOpenLink).toHaveBeenCalledWith(links.hoops);
+    expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("a link the app can't open is shown as words, not a button", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.withLinks} onOpenLink={onOpenLink} />);
+    const user = await openSheet();
+    expect(screen.queryByRole("button", { name: /Old Page/ })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Old Page, $12.00")).toBeOnTheScreen();
+    await user.press(screen.getByText("Old Page"));
+    expect(onOpenLink).not.toHaveBeenCalled();
+    expect(sheetModal()).toHaveProp("visible", true);
+  });
+
+  test("a show of links only lists them: the sheet doesn't say the host added nothing", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.linksOnly} />);
+    await openSheet();
+    expect(screen.getByRole("button", { name: "Gold Hoops, $45.00" })).toBeOnTheScreen();
+    expect(screen.queryByText("The host hasn't added any products yet.")).not.toBeOnTheScreen();
+  });
+
+  test("on an auction show a link is a row among the lots: its price, no star and no state; a pick opens it", async () => {
+    const onOpenLink = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.auctionWithLink} onOpenLink={onOpenLink} />);
+    const user = await openSheet();
+    const row = screen.getByRole("button", { name: "Gold Hoops, $45.00" });
+    expect(within(row).getByText("$45.00")).toBeOnTheScreen();
+    // The two lots keep their stars; the link has none.
+    expect(screen.getAllByRole("button", { name: /favorites$/ })).toHaveLength(2);
+    const sheet = sheetModal();
+    await user.press(row);
+    await sheetGone(sheet);
+    expect(onOpenLink).toHaveBeenCalledWith(links.hoops);
+  });
+
+  test("the thumbnail button pictures a link with its photo", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.thumbnailLink} />);
+    const pictures = allOfType("Image");
+    expect(pictures[0]).toHaveProp("source", { uri: "https://cdn.example.com/hoops.jpg" });
   });
 });

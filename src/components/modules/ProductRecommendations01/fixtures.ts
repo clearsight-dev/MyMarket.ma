@@ -4,8 +4,11 @@ import type { ProductRecommendations01Props } from "./index";
 
 const dollars = (amount: string) => ({ amount, currencyCode: "USD" });
 
-/** A product as the store sends it; only what a card reads has a value. */
-function product(id: number, title: string, overrides: Partial<Product> = {}): Product {
+/**
+ * A product as the store sends it; only what a card reads has a value. It has no star rating: `rating`
+ * (sdk-shopify 0.20.0) is null, typed so the fixture builds on an sdk-shopify without it too.
+ */
+function product(id: number, title: string, overrides: Partial<Product> = {}): Product & { rating: null } {
   return {
     id: `gid://shopify/Product/${id}`,
     handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -30,8 +33,8 @@ function product(id: number, title: string, overrides: Partial<Product> = {}): P
     metafields: {},
     updatedAt: "2026-10-01T00:00:00Z",
     createdAt: "2026-09-01T00:00:00Z",
-    rating: null,
     ...overrides,
+    rating: null,
   };
 }
 
@@ -48,6 +51,12 @@ export const products = {
   }),
   noPhoto: product(14, "Mystery Gift Box", { featuredImage: null }),
   soldOut: product(15, "Velvet Hair Bow", { availableForSale: false }),
+  // On sale and sold out: the sold-out badge wins.
+  soldOutOnSale: product(16, "Silk Square Scarf", {
+    availableForSale: false,
+    priceRange: { min: dollars("20.00"), max: dollars("20.00") },
+    compareAtPriceRange: { min: dollars("30.00"), max: dollars("30.00") },
+  }),
 };
 
 const recommended = [products.wrapTop, products.onSale, products.firstImageOnly, products.noPhoto];
@@ -59,6 +68,8 @@ export const fixtures = {
   recommendations: { products: recommended },
   headingHidden: { products: recommended, showTitle: false },
   compareAtHidden: { products: recommended, showCompareAtPrice: false },
+  // The struck-through price in the PM's own colour (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { compareAtPriceColor: "#101010" },
   ownHeading: { products: recommended, title: "Complete the Look" },
   // The PM's other card settings, each inside its range.
   ownCardShape: {
@@ -117,4 +128,102 @@ export const fixtures = {
   textGapTooWide: { products: recommended, textGap: 99 },
   // ...and numbers past each slider's end.
   badNumbersTooBig: { products: recommended, cardWidthFraction: 2, cardRadius: 99, titleLines: "7" as "1" },
+  // A row of centred cards with the favourite icon, both badges, and View All beside the heading.
+  listingLook: {
+    products: [products.wrapTop, products.onSale, products.soldOut],
+    favoriteIds: [products.onSale.id],
+    showFavorites: true,
+    showSoldOutBadge: true,
+    showSaleBadge: true,
+    textAlign: "center",
+    showViewAll: true,
+    onPressViewAll: () => undefined,
+  },
+  // The PM's own View All: words, colours, a thicker border and round corners.
+  ownViewAll: {
+    products: recommended,
+    showViewAll: true,
+    onPressViewAll: () => undefined,
+    viewAllLabel: "Shop All",
+    viewAllAccessibilityLabel: "See every product in {title}",
+    viewAllColor: "#2B4C7E",
+    viewAllBorderColor: "#9AB3D5",
+    viewAllBorderWidth: 2,
+    viewAllCornerRadius: 12,
+    viewAllTypography: { fontSize: 14 },
+  },
+  // View All with the heading hidden: the button alone, at the right.
+  viewAllWithoutHeading: { products: recommended, showTitle: false, showViewAll: true, onPressViewAll: () => undefined },
+  // Turned on, but the screen gives it nowhere to go.
+  viewAllWithNoAction: { products: recommended, showViewAll: true },
+  // The PM's own favourite icons, screen-reader words and colours.
+  ownFavorites: {
+    products: quickAddCards,
+    favoriteIds: [products.onSale.id],
+    showFavorites: true,
+    favoriteSavedIcon: "heart",
+    favoriteNotSavedIcon: "heart-outline",
+    addFavoriteLabel: "Save to wishlist",
+    removeFavoriteLabel: "Take off wishlist",
+    favoriteColor: "#C2185B",
+    favoriteBackgroundColor: "#FCE4EC",
+  },
+  // The PM's own badge words, colours and size.
+  ownBadges: {
+    products: [products.onSale, products.soldOut],
+    showSoldOutBadge: true,
+    showSaleBadge: true,
+    saleBadgeLabel: "{amount} off",
+    saleBadgeColor: "#2E7D32",
+    saleBadgeTextColor: "#F1F8E9",
+    soldOutBadgeColor: "#424242",
+    soldOutBadgeTextColor: "#FAFAFA",
+    badgeTypography: { fontSize: 14 },
+  },
+  // A product both sold out and on sale: one badge, sold out.
+  soldOutBeatsSaving: { products: [products.soldOutOnSale], showSoldOutBadge: true, showSaleBadge: true },
+  // The filled Add to Cart, with one product being added.
+  filledQuickAdd: { products: quickAddCards, showQuickAdd: true, quickAddButton: "filled", addingProductIds: [products.onSale.id] },
+  // The PM's own Add to Cart colours, outlined.
+  ownQuickAddColors: {
+    products: quickAddCards,
+    showQuickAdd: true,
+    quickAddColor: "#3E2723",
+    quickAddTextColor: "#5D4037",
+    soldOutButtonColor: "#BDBDBD",
+    soldOutButtonTextColor: "#9E9E9E",
+  },
+  // The PM's own gap, card border and room inside the card (the badge and the favourite icon move with the photo).
+  ownCardLook: {
+    products: [products.wrapTop, products.onSale],
+    gap: 20,
+    cardBorderColor: "#D7CCC8",
+    cardSpacing: { paddingTop: 6, paddingRight: 4, paddingLeft: 4 },
+    showFavorites: true,
+    showSaleBadge: true,
+  },
+  fewerCards: { products: recommended, maxProducts: 2 },
+  // What a bad publish could send to the new options.
+  badNewOptions: {
+    products: [products.wrapTop, products.onSale, products.soldOut],
+    showQuickAdd: true,
+    textAlign: "right" as unknown as "left",
+    quickAddButton: "ghost" as unknown as "outlined",
+    showSoldOutBadge: "yes" as unknown as boolean,
+    showSaleBadge: true,
+    saleBadgeLabel: "",
+    showFavorites: "yes" as unknown as boolean,
+    showViewAll: true,
+    onPressViewAll: () => undefined,
+    viewAllLabel: "",
+    viewAllAccessibilityLabel: 42 as unknown as string,
+    viewAllBorderWidth: "thick" as unknown as TNumber,
+    viewAllCornerRadius: "round" as unknown as TNumber,
+    gap: "wide" as unknown as TNumber,
+    maxProducts: "all" as unknown as TNumber,
+  },
+  // ...and the new numbers past each slider's end, and under it.
+  newNumbersTooBig: { products: recommended, showViewAll: true, onPressViewAll: () => undefined, gap: 99, maxProducts: 99, viewAllBorderWidth: 9, viewAllCornerRadius: 99 },
+  newNumbersTooSmall: { products: recommended, gap: 0, showViewAll: true, onPressViewAll: () => undefined, viewAllBorderWidth: -1, viewAllCornerRadius: -4 },
+  noCardsAsked: { products: recommended, maxProducts: 0 },
 } satisfies Record<string, ProductRecommendations01Props>;

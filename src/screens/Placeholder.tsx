@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
@@ -7,7 +7,9 @@ import { useTheme } from "@/core/providers";
 export default function Placeholder() {
   const { theme, font, fontScaling } = useTheme();
   const route = useRoute();
-  const navigation = useNavigation();
+  // Typed loosely, as every screen: the app's own route types come from the navigator that places this
+  // screen, so reading them here made them circular (TS2312 on `RootParamList`).
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
   return (
     <SafeAreaView testID={`placeholder-${route.name}`} style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <Text allowFontScaling={fontScaling} style={[styles.name, { color: theme.colors.muted }, font("body")]}>{route.name}</Text>

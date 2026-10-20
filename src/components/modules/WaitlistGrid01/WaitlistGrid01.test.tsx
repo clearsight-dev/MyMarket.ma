@@ -3,7 +3,7 @@ import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { showToast, THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures, items } from "./fixtures";
 import WaitlistGrid01 from "./index";
 
@@ -96,12 +96,12 @@ describe("WaitlistGrid01", () => {
     });
   });
 
-  test("Preauthorize Now pre-orders a size enrolled in pre-order", async () => {
+  test("Pre-order Now pre-orders a size enrolled in pre-order", async () => {
     const onPreorder = jest.fn();
     const onAddToCart = jest.fn();
     const user = userEvent.setup();
     await renderTile(<WaitlistGrid01 {...fixtures.cards} onPreorder={onPreorder} onAddToCart={onAddToCart} />);
-    await user.press(screen.getByRole("button", { name: "Preauthorize Now" }));
+    await user.press(screen.getByRole("button", { name: "Pre-order Now" }));
     expect(onPreorder).toHaveBeenCalledWith(items.preorder);
     expect(onAddToCart).not.toHaveBeenCalled();
   });
@@ -119,7 +119,7 @@ describe("WaitlistGrid01", () => {
   test("a flag on each photo says where the size stands; only a size to pre-order or add has a button", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
     for (const flag of ["Pre-order", "Back in stock", "Waiting for restock"]) expect(screen.getByText(flag)).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: /^(Preauthorize Now|Add to Cart)$/ })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^(Pre-order Now|Add to Cart)$/ })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Waiting for restock" })).not.toBeOnTheScreen();
   });
 
@@ -181,7 +181,7 @@ describe("WaitlistGrid01", () => {
     await renderTile(<WaitlistGrid01 {...fixtures.auctioned} onPreorder={onPreorder} onAddToCart={onAddToCart} onPressItem={onPressItem} />);
     expect(screen.getByText("Being auctioned")).toBeOnTheScreen();
     expect(screen.getByText("Waiting for restock")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /Being auctioned|Preauthorize Now|Add to Cart/ })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Being auctioned|Pre-order Now|Add to Cart/ })).not.toBeOnTheScreen();
     await user.press(photoLinkOf("Flutter Sleeve Blouse"));
     expect(onPressItem).toHaveBeenCalledWith(items.auctioned, { playVideo: true });
     expect(onPreorder).not.toHaveBeenCalled();
@@ -204,7 +204,7 @@ describe("WaitlistGrid01", () => {
     const user = userEvent.setup();
     await renderTile(<WaitlistGrid01 {...fixtures.busy} onPreorder={onPreorder} onAddToCart={onAddToCart} />);
     expect(spinners()).toHaveLength(2);
-    for (const name of ["Preauthorize Now", "Add to Cart"]) {
+    for (const name of ["Pre-order Now", "Add to Cart"]) {
       expect(screen.getByRole("button", { name })).toBeBusy();
       expect(screen.getByRole("button", { name })).toBeDisabled();
       await user.press(screen.getByRole("button", { name }));
@@ -289,7 +289,7 @@ describe("WaitlistGrid01", () => {
     expect(screen.queryByRole("button", { name: /from waitlist$/ })).not.toBeOnTheScreen();
     expect(screen.queryByText("Burgundy / M")).not.toBeOnTheScreen();
     expect(screen.queryByText(/^Added on/)).not.toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toBeOnTheScreen();
   });
 
   test("the PM's words replace every label, screen-reader ones included", async () => {
@@ -408,12 +408,12 @@ describe("WaitlistGrid01, the banded card", () => {
     for (const icon of screen.getAllByTestId("icon:trash-outline")) expect(icon).toHaveProp("color", colors.destructive.light);
   });
 
-  test("a 50-point band across every card's foot: Preauthorize Now and Add to Cart to tap, the rest in words", async () => {
+  test("a 50-point band across every card's foot: Pre-order Now and Add to Cart to tap, the rest in words", async () => {
     const onPreorder = jest.fn();
     const onAddToCart = jest.fn();
     const user = userEvent.setup();
     await renderTile(<WaitlistGrid01 {...fixtures.banded} onPreorder={onPreorder} onAddToCart={onAddToCart} />);
-    const preorder = screen.getByRole("button", { name: "Preauthorize Now" });
+    const preorder = screen.getByRole("button", { name: "Pre-order Now" });
     expect(preorder).toHaveStyle({ height: 50, backgroundColor: colors.primary.light });
     expect(preorder).not.toHaveStyle({ borderRadius: 18 });
     await user.press(preorder);
@@ -463,7 +463,7 @@ describe("WaitlistGrid01, the banded card", () => {
     const user = userEvent.setup();
     await renderTile(<WaitlistGrid01 {...fixtures.bandedBusy} onPreorder={onPreorder} />);
     expect(spinners()).toHaveLength(1);
-    const band = screen.getByRole("button", { name: "Preauthorize Now" });
+    const band = screen.getByRole("button", { name: "Pre-order Now" });
     expect(band).toBeBusy();
     expect(band).toHaveStyle({ height: 50 });
     await user.press(band);
@@ -473,7 +473,7 @@ describe("WaitlistGrid01, the banded card", () => {
   test("a layout the grid doesn't know is the compact card, and a fill that isn't a colour is none", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.badLayoutAndFill} />);
     expect(screen.getByText("$68.00 · Burgundy / M")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Preauthorize Now" })).toHaveStyle({ height: 36, borderRadius: 18 });
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toHaveStyle({ height: 36, borderRadius: 18 });
     // The compact card's flag, not a band.
     expect(screen.getByText("Waiting for restock").parent).not.toHaveStyle({ height: 50 });
     expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
@@ -546,16 +546,23 @@ describe("WaitlistGrid01, the Success! sheet", () => {
     await renderTile(<WaitlistGrid01 {...fixtures.successSheet} onCloseSheet={onCloseSheet} />);
     await user.press(screen.getByRole("header", { name: "Success!" }));
     expect(onCloseSheet).not.toHaveBeenCalled();
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("success-sheet-backdrop"));
     expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
-  test("screen readers reach each of the sheet's buttons on its own; the backdrop is a Close button beside the sheet", async () => {
-    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} />);
+  test("screen readers reach each of the sheet's buttons on its own, Close the only Close: the backdrop is no button to them, and a tap on it still closes the sheet", async () => {
+    const onCloseSheet = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} onCloseSheet={onCloseSheet} />);
     for (const name of ["Close", "Proceed to Checkout", "Continue Shopping"]) {
       expect(insideAnotherControl(screen.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("success-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("Android's back button closes the sheet", async () => {
@@ -594,7 +601,8 @@ describe("WaitlistGrid01, the Success! sheet", () => {
     expect(screen.getByRole("header", { name: "Added to Your Bag" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Check Out Now" })).toHaveTextContent("Check Out Now");
     expect(screen.getByRole("button", { name: "Keep Browsing" })).toHaveTextContent("Keep Browsing");
-    expect(backdrop("Dismiss")).toBeEmptyElement();
+    // The PM's word for Close is the close button's alone: the backdrop has no name.
+    expect(screen.getAllByRole("button", { name: "Dismiss", includeHiddenElements: true })).toHaveLength(1);
   });
 
   test("still draws when a bad publish sends words and out-of-range corner radii", async () => {
@@ -663,5 +671,42 @@ describe("WaitlistGrid01, photos to the image cache", () => {
     await screen.rerender(<WaitlistGrid01 {...fixtures.prefetching} items={[items.backInStock]} />);
     expect(mockPrefetchImages.mock.lastCall?.[0]).not.toBe(first);
     expect(mockPrefetchImages.mock.lastCall?.[0]).toEqual(["https://cdn.shopify.com/s/files/1/cable-knit-cardigan_660x.jpg?v=3"]);
+  });
+});
+
+describe("WaitlistGrid01, every fill's words have a field of their own (§6.2 rule 17)", () => {
+  test("the card's size and date in the PM's colour, compact and banded; unset, muted as before", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} {...fixtures.ownTextColors} />);
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
+    // The price keeps its own.
+    expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ color: colors.text.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Burgundy / M")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
+    await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} />);
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: colors.muted.light });
+  });
+
+  test("the Success! sheet: its heading, the line's title and price, and Proceed to Checkout's words and spinner", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} {...fixtures.ownTextColors} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: "#303030" });
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheetCheckingOut} {...fixtures.ownTextColors} />);
+    expect(spinners()).toHaveLength(1);
+    expect(spinners()[0]).toHaveProp("color", "#303030");
+  });
+
+  test("unset, the sheet keeps today's: ink for its words, the words on the accent for Proceed to Checkout", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheet} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<WaitlistGrid01 {...fixtures.successSheetCheckingOut} />);
+    expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
   });
 });

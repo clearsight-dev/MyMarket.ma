@@ -95,7 +95,8 @@ describe("LiveGiveawayDraw01", () => {
     expect(brand).toBe(processColor(THEME.colors.primary.light));
     expect(light2).toBe(light);
     expect(dark2).toBe(dark);
-    expect(new Set([light, brand, dark]).size).toBe(3);
+    // The sheen's light end differs from its dark one; with a black brand colour the dark end is the brand itself.
+    expect(light).not.toBe(dark);
     expect(gradient.parent).toHaveStyle({ minWidth: 280, maxWidth: 320, borderRadius: 20 });
   });
 

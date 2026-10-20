@@ -25,7 +25,8 @@
  *   rehearsals happen where it reads the room and the record, which a test's session skips.
  * - The bid and giveaway flows (SDK move 8, 2026-10-06), the package's own from its `dist`: the plain
  *   rules `lotStateFor`, `quickBids`, `winChance` and `BID_ON_ITS_WAY_MS` (`dist/auctionRules`) and
- *   `classifyComment` (`dist/auctionComments`); and the hooks `useGiveawayEntry` and `useGiveawayPrize`
+ *   `classifyComment` (`dist/auctionComments`), and since 2026-10-19 `classifyCommentLink`,
+ *   `toCommentSegments` and `displayHost` (`dist/commentLinks`); and the hooks `useGiveawayEntry` and `useGiveawayPrize`
  *   (`dist/react/…`), which read no session (the giveaway entry takes the session the test sets as a
  *   value) and only the configured commerce adapter (none here: the prize is never read unless a test
  *   configures one with the package's `setConfig`). `useAuctionBidGate` isn't here: it reads the
@@ -107,9 +108,9 @@ export const { liveShowFor, canPlayInCard } = jest.requireActual<Pick<LiveSellin
 export const { featuredFirst } = jest.requireActual<Pick<LiveSellingPackage, "featuredFirst">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showLots",
 );
-export const { publicName, firstNameOf, viewerNameFor } = jest.requireActual<Pick<LiveSellingPackage, "publicName" | "firstNameOf" | "viewerNameFor">>(
-  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames",
-);
+export const { publicName, firstNameOf, viewerNameFor, isBlockedViewerName, DEFAULT_BLOCKED_VIEWER_NAMES } = jest.requireActual<
+  Pick<LiveSellingPackage, "publicName" | "firstNameOf" | "viewerNameFor" | "isBlockedViewerName" | "DEFAULT_BLOCKED_VIEWER_NAMES">
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames");
 export const { isHiddenShow, isHiddenFrom, withoutHiddenShows, REHEARSALS } = jest.requireActual<
   Pick<LiveSellingPackage, "isHiddenShow" | "isHiddenFrom" | "withoutHiddenShows" | "REHEARSALS">
 >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/hiddenShows");
@@ -184,6 +185,12 @@ export const { lotStateFor, quickBids, winChance, BID_ON_ITS_WAY_MS } = jest.req
 >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/auctionRules");
 export const { classifyComment } = jest.requireActual<Pick<LiveSellingPackage, "classifyComment">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/auctionComments",
+);
+/** The package's own links in a comment, and what a link points at (2026-10-19, the links on a live show): plain functions. */
+export const { classifyCommentLink, toCommentSegments, displayHost } = jest.requireActual<
+  Pick<LiveSellingPackage, "classifyCommentLink" | "toCommentSegments" | "displayHost">
+>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/commentLinks",
 );
 
 /** The package's own taps on the phone (0.9.1): its web build, which does nothing; tests spy on it. */

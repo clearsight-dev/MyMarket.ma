@@ -149,6 +149,28 @@ describe("NotificationList01", () => {
     }
   });
 
+  test("the PM can hide the times: none drawn or read out, in one list or under the day headings", async () => {
+    const onOpen = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<NotificationList01 {...fixtures.timesHidden} onOpen={onOpen} />);
+    expect(screen.queryByText(/ ago$/)).not.toBeOnTheScreen();
+    const liveShow = screen.getByRole("button", { name: "Thursday Live Show, Live Show for Thursday at 6pm CT" });
+    expect(allOfType("Text", liveShow)).toHaveLength(2);
+    expect(row("Don't forget: 20% off, Code: FALL")).toBeOnTheScreen();
+    await user.press(liveShow);
+    expect(onOpen).toHaveBeenCalledWith(notifications.liveShow);
+
+    await renderTile(<NotificationList01 {...fixtures.timesHiddenByDay} />);
+    expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["Today", "Yesterday", "Past"]);
+    expect(screen.queryByText(/ ago$|just now/)).not.toBeOnTheScreen();
+  });
+
+  test("the times show by default, and when a bad publish sends words for the switch", async () => {
+    await renderTile(<NotificationList01 {...fixtures.timesSwitchNotABoolean} />);
+    for (const time of ["18 hours ago", "11 days ago", "14 days ago"]) expect(screen.getByText(time)).toBeOnTheScreen();
+    expect(row(LIVE_SHOW)).toBeOnTheScreen();
+  });
+
   test("draws a row with only a title or only text, skips one with neither, and leaves out a date it can't read", async () => {
     const onOpen = jest.fn();
     const user = userEvent.setup();
@@ -206,6 +228,13 @@ describe("NotificationList01", () => {
     await renderTile(<NotificationList01 {...fixtures.errorWordsCleared} />);
     expect(screen.getByRole("alert", { name: "Couldn't load your notifications" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Retry" })).toHaveTextContent("Retry");
+  });
+
+  test("Retry's words take the PM's colour; unset, the words that read on the brand colour (§6.2 rule 17)", async () => {
+    await renderTile(<NotificationList01 {...fixtures.error} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: "#101010" });
+    await renderTile(<NotificationList01 {...fixtures.error} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
   test("a failed refresh keeps the rows already shown, without an error", async () => {

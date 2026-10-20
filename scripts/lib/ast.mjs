@@ -45,6 +45,30 @@ export const tagName = (node) =>
 export const attributesOf = (node) =>
   (ts.isJsxElement(node) ? node.openingElement.attributes : node.attributes).properties;
 
+/** A tile's name: words, then two digits (`ProductGrid01`). */
+const TILE_NAME = /^[A-Z][A-Za-z]*\d{2}$/;
+
+/**
+ * Every tile the screens place, by its literal `llPath` (the first prop, §6.4): llPath → { tile, screen }.
+ * Read from each `src/screens/<Name>/index.tsx`.
+ */
+export function tilePlacements() {
+  const placed = new Map();
+  for (const folder of fs.readdirSync(path.join(ROOT, "src/screens"))) {
+    if (!fs.existsSync(path.join(ROOT, "src/screens", folder, "index.tsx"))) continue;
+    const sourceFile = parse(`src/screens/${folder}/index.tsx`);
+    walk(sourceFile, (node) => {
+      const name = tagName(node);
+      if (!name || !TILE_NAME.test(name)) return;
+      const first = attributesOf(node)[0];
+      if (!first || !ts.isJsxAttribute(first) || first.name.getText(sourceFile) !== "llPath") return;
+      const value = ts.isStringLiteral(first.initializer) ? first.initializer.text : undefined;
+      if (value) placed.set(value, { tile: name, screen: folder });
+    });
+  }
+  return placed;
+}
+
 /** `StyleSheet.create({ name: { … } })` objects in the file, by sheet variable and style name. */
 function styleSheets(sourceFile) {
   const sheets = new Map();

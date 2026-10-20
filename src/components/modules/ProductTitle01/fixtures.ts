@@ -9,6 +9,8 @@ export const fixtures = {
   auctioned: { title: "Vintage Cameo Brooch", auctioned: true },
   lowStock: { title: "Sage Linen Wrap Top", lowStock: true },
   auctionedAndLowStock: { title: "Vintage Cameo Brooch", auctioned: true, lowStock: true },
+  // The PM turned the auction badge off: none, even on a product being auctioned.
+  auctionBadgeHidden: { title: "Vintage Cameo Brooch", auctioned: true, showAuctionBadge: false },
   lowStockHidden: { title: "Sage Linen Wrap Top", lowStock: true, showLowStock: false },
   shareHidden: { title: "Ivory Lace Midi Dress", showShare: false },
   // The PM's own wording for the badge, the low-stock line and the share button's screen-reader label.
@@ -75,4 +77,6 @@ export const fixtures = {
   badShareSizes: { title: "Ivory Lace Midi Dress", shareButtonSize: "big" as unknown as number, shareIconSize: "small" as unknown as number },
   shareSizesTooBig: { title: "Ivory Lace Midi Dress", shareButtonSize: 99, shareIconSize: 99 },
   shareSizesTooSmall: { title: "Ivory Lace Midi Dress", shareButtonSize: 4, shareIconSize: 4 },
+  // What a bad publish could send to the badge's switch: words, which keep the badge.
+  badAuctionBadgeSwitch: { title: "Vintage Cameo Brooch", auctioned: true, showAuctionBadge: "no" as unknown as boolean },
 } satisfies Record<string, ProductTitle01Props>;

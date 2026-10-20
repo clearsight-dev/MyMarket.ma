@@ -5,7 +5,13 @@
     "PDP"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
     "buttons": {
@@ -13,7 +19,7 @@
       "settings": [
         {
           "prop": "showFavorite",
-          "label": "Show Favorite Button",
+          "label": "Show Favorite",
           "type": "boolean"
         },
         {
@@ -35,7 +41,7 @@
         },
         {
           "prop": "favoriteColor",
-          "label": "Favorited Star Color",
+          "label": "Star Color",
           "type": "color"
         },
         {
@@ -49,7 +55,8 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "backIcon",
@@ -63,12 +70,14 @@
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favorite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favorite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         }
       ]
@@ -85,21 +94,22 @@
         },
         {
           "prop": "cartLabel",
-          "label": "Cart Button With Items ({count} = how many)",
+          "label": "Cart With Items",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "cartLabelOne",
-          "label": "Cart Button With One Item",
+          "label": "Cart With One Item",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "emptyCartLabel",
-          "label": "Cart Button When Empty",
+          "label": "Empty Cart",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -113,7 +123,7 @@
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Remove from Favorites",
+          "label": "Remove Favorite",
           "type": "text",
           "maxLength": 40,
           "advanced": true

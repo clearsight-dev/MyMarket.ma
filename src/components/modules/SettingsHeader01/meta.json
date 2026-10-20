@@ -6,6 +6,8 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
@@ -23,22 +25,21 @@
         {
           "prop": "titleAlign",
           "label": "Title Alignment",
-          "type": "enum",
+          "type": "alignment",
           "options": [
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "left"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "center"
         },
         {
           "prop": "backIcon",
           "label": "Back Button Icon",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "chevron-back",
@@ -57,19 +58,24 @@
         },
         {
           "prop": "showFavorites",
-          "label": "Show Favorites Button",
+          "label": "Show Favorites",
+          "type": "boolean"
+        },
+        {
+          "prop": "showSearch",
+          "label": "Show Search Button",
           "type": "boolean"
         },
         {
           "prop": "showDivider",
-          "label": "Show Bottom Divider",
+          "label": "Show Divider",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -79,8 +85,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "cartIcon",
@@ -93,13 +100,18 @@
           "type": "icon"
         },
         {
+          "prop": "searchIcon",
+          "label": "Search Icon",
+          "type": "icon"
+        },
+        {
           "prop": "iconColor",
           "label": "Cart Icon Color",
           "type": "color"
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Cart Button Outline Color",
+          "label": "Cart Outline",
           "type": "color"
         },
         {
@@ -137,7 +149,8 @@
       "settings": [
         {
           "prop": "showSecureBadge",
-          "label": "Show Secure Badge (when the cart button is hidden)",
+          "label": "Show Secure Badge",
+          "help": "When the cart button is hidden.",
           "type": "boolean"
         }
       ],
@@ -174,6 +187,13 @@
         {
           "prop": "favoritesLabel",
           "label": "Favorites Button",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "searchLabel",
+          "label": "Search Button",
           "type": "text",
           "maxLength": 40,
           "advanced": true

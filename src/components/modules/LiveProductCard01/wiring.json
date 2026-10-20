@@ -28,7 +28,7 @@
   "rootLevel": [],
   "classLevel": [
     "const page = useLivePage();",
-    "const shop = useLiveShop();",
+    "const shop = useLiveShop({ openLink: page.openLink });",
     "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
     "const app = useAppSettings();",
     "const $group = useLLGroup<LiveProductCard01Props>([\"$screen\", \"$tile\"], undefined, {\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageFit: app.productPhotos.fit,\n  });"

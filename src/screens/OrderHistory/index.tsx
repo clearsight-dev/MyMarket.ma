@@ -12,22 +12,19 @@ import {
 } from "@/components/modules";
 import { useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`orderHistory.tile<N>`), in production's words.
-const HEADER: SettingsHeader01Props = { title: "Order History", showCart: false };
-// Amore's signed-out icon: a sign-in arrow (2026-10-05).
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const HEADER: SettingsHeader01Props = { title: "Order History" };
 const SIGNED_OUT: EmptyState01Props = {
-  icon: "log-in-outline",
   title: "Sign in to view your orders",
   message: "Your order history will appear here once you sign in.",
   actionLabel: "Sign In",
 };
 const NO_ORDERS: EmptyState01Props = {
-  icon: "cube-outline",
   title: "No orders yet",
   message: "When you place an order, it will show up here.",
   actionLabel: "Start Shopping",
 };
-const LIST: Partial<OrderList01Props> = {};
 
 /**
  * Account's Order History row: the signed-in customer's orders, newest first. The list is the
@@ -48,7 +45,7 @@ export default function OrderHistory() {
   const header = useLLGroup(["orderHistory", "tile1"], HEADER);
   const signedOut = useLLGroup(["orderHistory", "tile2"], SIGNED_OUT);
   const noOrders = useLLGroup(["orderHistory", "tile3"], NO_ORDERS);
-  const list = useLLGroup(["orderHistory", "tile4"], LIST);
+  const list = useLLGroup<Partial<OrderList01Props>>(["orderHistory", "tile4"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>

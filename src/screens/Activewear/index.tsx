@@ -11,29 +11,13 @@ import {
 } from "@/components/modules";
 import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`activewear.tile<N>`).
-const GRID: ProductGrid01Props = { collectionHandle: "active-tops" };
-// The grid is only a grid: its heading and filter button are this tile, the grid's child.
-// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
-// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
-const HEADER: CollectionHeader01Props = { title: "Activewear", showTitle: false };
-// Amore's shelves above the tab's products, each card the collection's photo in Shopify (2026-10-05).
-const SHELVES: CollectionsGrid01Props = {
-  title: "Activewear",
-  items: [
-    { title: "Tops", collectionHandle: "active-tops", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/f81dced40bda4ab4b792bfee4428f2aa-Max.jpg?v=1736408138" },
-    { title: "Bottoms", collectionHandle: "active-bottoms", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/products/741db4fa53b844839df0e916ca65bfda-Max.jpg?v=1671024488" },
-    { title: "Sets", collectionHandle: "active-sets", imageUrl: "https://cdn.shopify.com/s/files/1/0689/7818/0411/collections/9bdffc40d8c5405ebbc459cd60d61df6-Max.jpg?v=1736408171" },
-  ],
-};
-
 /** Home tab: Activewear: its shelves (each opens that collection), then its products. */
 export default function Activewear() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
-  const grid = useLLGroup(["activewear", "tile1"], GRID, {
+  const grid = useLLGroup<ProductGrid01Props>(["activewear", "tile1"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,
@@ -44,8 +28,8 @@ export default function Activewear() {
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
   });
-  const header = useLLGroup(["activewear", "tile2"], HEADER);
-  const shelves = useLLGroup(["activewear", "tile3"], SHELVES);
+  const header = useLLGroup<CollectionHeader01Props>(["activewear", "tile2"]);
+  const shelves = useLLGroup<CollectionsGrid01Props>(["activewear", "tile3"]);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
   // filters; the shopper's products per row (every grid with the switch together); favourites; Quick Add.
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });

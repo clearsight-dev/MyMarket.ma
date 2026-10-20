@@ -5,7 +5,10 @@
     "cart"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.2.5",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "button": {
@@ -43,7 +46,8 @@
       "settings": [
         {
           "prop": "cartLabel",
-          "label": "With Items ({count} = how many)",
+          "label": "With Items",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

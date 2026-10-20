@@ -4,14 +4,18 @@
   "categories": [
     "storeCredit"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "balance": {
       "label": "Balance",
       "basic": [
         {
           "prop": "label",
-          "label": "Label Over the Balance",
+          "label": "Balance Label",
           "type": "text",
           "maxLength": 40
         }
@@ -29,11 +33,12 @@
         },
         {
           "prop": "borderRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "labelColor",
@@ -42,8 +47,9 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Label Font & Size",
-          "type": "typography"
+          "label": "Label Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "balanceColor",
@@ -52,13 +58,20 @@
         },
         {
           "prop": "balanceTypography",
-          "label": "Balance Font & Size",
-          "type": "typography"
+          "label": "Balance Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color"
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -67,7 +80,7 @@
       "basic": [
         {
           "prop": "errorText",
-          "label": "Message When the Balance Can't Load",
+          "label": "Balance Error",
           "type": "text",
           "maxLength": 80,
           "advanced": true

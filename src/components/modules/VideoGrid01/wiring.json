@@ -1,0 +1,31 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "VideoGrid01"
+      ],
+      "types": [
+        "VideoGrid01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useIsFocused"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const screenOnShow = useIsFocused();",
+    "const $group = useLLGroup<VideoGrid01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<VideoGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n/>"
+}

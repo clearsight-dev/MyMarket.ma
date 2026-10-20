@@ -264,12 +264,21 @@ function wiringOf(screen, { tile, element }) {
   return { wiring: { imports, rootLevel, classLevel, node }, selfConfigured };
 }
 
+/**
+ * Tiles whose only places in this app's screens are bound to that screen's data, so their Store wiring
+ * stays hand-written, the generic one a drop anywhere needs. TextBlock01's one place is the Article page's
+ * byline (the article's title and date, from `useArticle`); dropped, it is a heading and words with the
+ * brand logo (2026-10-21).
+ */
+const HAND_WRITTEN = new Set(["TextBlock01"]);
+
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {
   const file = `src/screens/${folder}/index.tsx`;
   if (!fs.existsSync(path.join(ROOT, file))) continue;
   const screen = screenOf(file);
   for (const place of placesIn(screen)) {
+    if (HAND_WRITTEN.has(place.tile)) continue;
     const sliced = wiringOf(screen, place);
     if (!sliced) continue;
     const { wiring, selfConfigured } = sliced;

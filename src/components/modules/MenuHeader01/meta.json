@@ -4,14 +4,17 @@
   "categories": [
     "menu"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "heading": {
       "label": "Heading",
       "basic": [
         {
           "prop": "title",
-          "label": "Heading (empty hides it)",
+          "label": "Heading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
         }
@@ -20,17 +23,16 @@
         {
           "prop": "align",
           "label": "Alignment",
-          "type": "enum",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         }
       ],
       "style": [
@@ -41,13 +43,15 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Font & Size",
-          "type": "typography"
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

@@ -4,7 +4,11 @@
   "categories": [
     "others"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "heading": {
       "label": "List Heading",
@@ -17,13 +21,15 @@
         },
         {
           "prop": "countLabel",
-          "label": "Count ({count} is the number of items)",
+          "label": "Count",
+          "help": "{count} is the number of items.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Title (empty: none)",
+          "label": "Subtitle",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 120
         }
@@ -43,8 +49,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "countColor",
@@ -53,8 +60,9 @@
         },
         {
           "prop": "countTypography",
-          "label": "Count Font & Size",
-          "type": "typography"
+          "label": "Count Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "subtitleColor",
@@ -63,21 +71,24 @@
         },
         {
           "prop": "subtitleTypography",
-          "label": "Line Font & Size",
-          "type": "typography"
+          "label": "Line Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "subtitleGap",
-          "label": "Space Above the Line",
+          "label": "Line Gap",
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

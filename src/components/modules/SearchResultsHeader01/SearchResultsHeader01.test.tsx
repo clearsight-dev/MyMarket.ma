@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { backdrop, drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import SearchResultsHeader01 from "./index";
+
+const { colors } = THEME;
 
 /**
  * The shop's currency as the SDK reports it: null until the shop's settings load. (Jest only lets a
@@ -127,9 +130,14 @@ describe("SearchResultsHeader01, the sort sheet", () => {
     const onSelectSort = jest.fn();
     const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} onSelectSort={onSelectSort} />);
+    await openSortSheet(user);
+    // The sheet's ✕ is the only Close sort a screen reader finds: the backdrop is no button to it.
+    expect(screen.getAllByRole("button", { name: "Close sort", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("sort-sheet-backdrop"))).toBe(true);
+    await user.press(screen.getByRole("button", { name: "Close sort" }));
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close sort" })),
-      () => user.press(backdrop("Close sort")),
+      () => user.press(sheetBackdrop("sort-sheet-backdrop")),
       () => fireEvent(sheetWindow("Sort"), "requestClose"),
     ];
     for (const close of closers) {
@@ -173,9 +181,14 @@ describe("SearchResultsHeader01, the filter sheet", () => {
     const onApplyFilters = jest.fn();
     const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} onApplyFilters={onApplyFilters} />);
+    await openFilterSheet(user);
+    // The sheet's ✕ is the only Close filters a screen reader finds: the backdrop is no button to it.
+    expect(screen.getAllByRole("button", { name: "Close filters", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("filter-sheet-backdrop"))).toBe(true);
+    await user.press(screen.getByRole("button", { name: "Close filters" }));
     const closers = [
       () => user.press(screen.getByRole("button", { name: "Close filters" })),
-      () => user.press(backdrop("Close filters")),
+      () => user.press(sheetBackdrop("filter-sheet-backdrop")),
       () => fireEvent(sheetWindow("Filter"), "requestClose"),
     ];
     for (const close of closers) {
@@ -260,5 +273,69 @@ describe("SearchResultsHeader01, the second layouts", () => {
     expect(screen.getByRole("button", { name: "Apply Filters" })).toHaveStyle({ borderRadius: 24 });
     await user.press(screen.getByRole("button", { name: "Apply Filters" }));
     expect(onApplyFilters).toHaveBeenCalledWith([inputs.tops]);
+  });
+});
+
+describe("SearchResultsHeader01, without the title", () => {
+  /** The tile's own block: the title and count (when either shows), then the buttons. */
+  const tileBlock = () => drawnByTile()[0] as HostElement;
+
+  test("on by default, the count 4 under it", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.results} />);
+    expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toBeOnTheScreen();
+    expect(screen.getByText("found 24 items")).toHaveStyle({ paddingTop: 4 });
+    expect(tileBlock().children).toHaveLength(2);
+  });
+
+  test("off: no heading at all, the count alone with nothing above it, the buttons as they were", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.titleHidden} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/Showing Results/)).not.toBeOnTheScreen();
+    expect(screen.getByText("found 24 items")).not.toHaveStyle({ paddingTop: 4 });
+    expect(screen.getByRole("button", { name: "Sort" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Filter" })).toBeOnTheScreen();
+  });
+
+  test("off with the count off too: nothing over the buttons, so no gap above them", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.titleAndCountHidden} />);
+    expect(screen.queryByRole("header")).not.toBeOnTheScreen();
+    expect(screen.queryByText("found 24 items")).not.toBeOnTheScreen();
+    expect(tileBlock().children).toHaveLength(1);
+    expect(tileBlock()).toContainElement(screen.getByRole("button", { name: "Sort" }));
+  });
+
+  test("a word from a bad publish keeps the title", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.showTitleAsWord} />);
+    expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toBeOnTheScreen();
+  });
+});
+
+// The sheets' files are CollectionHeader01's, whose tests cover every word and icon; here, that the tile passes the fields on.
+describe("SearchResultsHeader01, the words on the sheets have fields of their own (§6.2 rule 17)", () => {
+  test("the filter sheet's words, its counts and Apply's words; the sort sheet's words and Apply's", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} {...fixtures.ownTextColors} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: "#303030" });
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} {...fixtures.ownTextColors} />);
+    await openSortSheet(user);
+    expect(screen.getByRole("header", { name: "Sort" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: "#101010" });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: "#303030" });
+  });
+
+  test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await openFilterSheet(user);
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} />);
+    await openSortSheet(user);
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

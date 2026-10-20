@@ -1,14 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text } from "react-native";
-import { useTheme } from "@/core/providers";
+import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
 
 export interface CollectionLink01Props {
   llPath?: string;
   /** The row's text. Empty hides the row. */
   title?: TText;
   /** The collection the row opens, by its Shopify handle. Empty hides the row. */
-  collectionHandle?: TText;
+  collectionHandle?: TShopifyCollectionHandle;
   /** Default: off (production's rows had no arrow). */
   showChevron?: TBoolean;
   /** Default: on. */
@@ -83,7 +83,8 @@ export default function CollectionLink01({
 }: CollectionLink01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const handle = typeof collectionHandle === "string" ? collectionHandle.trim() : "";
-  if (typeof title !== "string" || !title.trim() || !handle) return null;
+  // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
+  if (typeof title !== "string" || !title.trim() || !handle) return <EmptyTilePlaceholder tileName="CollectionLink01" height={52} message="Add its words and collection in the dashboard" />;
 
   const colors = {
     text: getThemeValue(textColor),

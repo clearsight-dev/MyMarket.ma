@@ -5,6 +5,10 @@
     "lively"
   ],
   "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0",
     "expo-video": "~3.0.16"
   },
   "liveLayer": {
@@ -13,7 +17,8 @@
       "settings": [
         {
           "prop": "swipeEnabled",
-          "label": "Swipe Up and Down Between Shows",
+          "label": "Swipe to Next Show",
+          "help": "Swipe up and down between shows.",
           "type": "boolean"
         }
       ],
@@ -26,6 +31,17 @@
         {
           "prop": "spinnerColor",
           "label": "Loading Spinner",
+          "type": "color"
+        },
+        {
+          "prop": "playBadgeColor",
+          "label": "Paused Mark",
+          "help": "The play mark while paused.",
+          "type": "color"
+        },
+        {
+          "prop": "playBadgeIconColor",
+          "label": "Mark Icon Color",
           "type": "color"
         }
       ]
@@ -49,7 +65,7 @@
         },
         {
           "prop": "previousShowLabel",
-          "label": "Previous Show Action",
+          "label": "Previous Show",
           "type": "text",
           "maxLength": 30,
           "advanced": true

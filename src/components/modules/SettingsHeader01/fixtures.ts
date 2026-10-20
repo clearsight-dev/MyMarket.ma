@@ -85,4 +85,14 @@ export const fixtures = {
   favoritesWithoutCart: { title: "Tops", showCart: false, showFavorites: true, favoritesCount: 120 },
   favoritesRestyled: { title: "Tops", showFavorites: true, favoritesCount: 1, favoritesIcon: "heart-outline", favoritesLabel: "Saved items" },
   favoritesBadValues: { title: "Tops", showFavorites: true, favoritesCount: "lots" as unknown as number, favoritesIcon: "not-an-icon", favoritesLabel: "" },
+
+  // A listing's header: back, the title, and only a search button on the right.
+  searchOnly: { title: "Tops", showCart: false, showSearch: true },
+  // Every button on the right, in its order: search, favourites, the cart.
+  searchFavoritesCart: { title: "Tops", cartCount: 2, showSearch: true, showFavorites: true, favoritesCount: 5 },
+  searchTitleOnLeft: { title: "Tops", titleAlign: "left", cartCount: 2, showSearch: true },
+  searchRestyled: { title: "Tops", showCart: false, showSearch: true, searchIcon: "search", searchLabel: "Find products" },
+  // What a bad publish could send: a word for the switch; and, turned on, an icon Ionicons doesn't have and a cleared label.
+  searchSwitchAsWord: { title: "Tops", showSearch: "yes" as unknown as boolean },
+  searchBadValues: { title: "Tops", showCart: false, showSearch: true, searchIcon: "magnifier", searchLabel: "" },
 } satisfies Record<string, SettingsHeader01Props>;

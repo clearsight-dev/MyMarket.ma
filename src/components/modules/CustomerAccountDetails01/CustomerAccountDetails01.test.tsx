@@ -1,8 +1,15 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
-import { drawnByTile, renderTile } from "@/test/renderTile";
+import { StyleSheet } from "react-native";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import CustomerAccountDetails01 from "./index";
+
+const { colors } = THEME;
+
+/** A row's own style, every layer flattened into one. */
+const styleOf = (row: HostElement) => StyleSheet.flatten(row.props.style);
 
 describe("CustomerAccountDetails01", () => {
   test("shows Order History, and Store Credit with its balance, each with its icon and arrow", async () => {
@@ -93,6 +100,44 @@ describe("CustomerAccountDetails01", () => {
     await renderTile(<CustomerAccountDetails01 {...fixtures.noDividersOrArrows} />);
     expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderBottomWidth: 0 });
     expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
+  });
+
+  test("by default the rows are divided: a line under each only, no fill, square corners, each with its icon", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.withStoreCredit} />);
+    for (const name of ["Order History", "Store Credit, $19.75"]) {
+      const row = screen.getByRole("button", { name });
+      expect(row).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: colors.border.light, borderRadius: 0 });
+      expect(styleOf(row).borderWidth).toBeUndefined();
+      expect(styleOf(row).backgroundColor).toBeUndefined();
+    }
+    expect(screen.getByTestId("icon:cube-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:wallet-outline")).toBeOnTheScreen();
+  });
+
+  test("outlined: a 1pt border round each row in the divider colour, the PM's fill and corners, and no icons; the arrows stay", async () => {
+    const onPressRow = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<CustomerAccountDetails01 {...fixtures.outlinedRows} onPressRow={onPressRow} />);
+    for (const name of ["Order History", "Store Credit, $19.75"]) {
+      const row = screen.getByRole("button", { name });
+      expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, backgroundColor: colors.surface.light, borderRadius: 8 });
+      expect(styleOf(row).borderBottomWidth).toBeUndefined();
+    }
+    expect(screen.queryByTestId("icon:cube-outline")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:wallet-outline")).not.toBeOnTheScreen();
+    expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(2);
+    await user.press(screen.getByRole("button", { name: "Order History" }));
+    expect(onPressRow).toHaveBeenCalledWith("orderHistory");
+
+    await renderTile(<CustomerAccountDetails01 {...fixtures.outlinedRowsWithoutLines} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderWidth: 0 });
+  });
+
+  test("a bad publish of the rows' look: an unknown style is divided, a word keeps square corners, and corners past 16 are held to 16", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.badRowLook} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderBottomWidth: 1, borderRadius: 0 });
+    await renderTile(<CustomerAccountDetails01 {...fixtures.badRowCornersTooLarge} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderWidth: 1, borderRadius: 16 });
   });
 
   test("shows the PM's own labels and icons", async () => {

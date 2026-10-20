@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { formatMoney, type Money, type OrderProgress, type OrderSummary } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TList, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -58,7 +58,17 @@ export interface OrderList01Props {
   /** For screen readers: the spinner under the last row while the next page loads. */
   loadingMoreLabel?: TText;
 
-  /** The line under each row. */
+  /**
+   * `rows` (the default): divided rows, the name, date and status stacked, then the total and a chevron.
+   * `cards`: a bordered card per order, the status in a pill at the top left and the chevron at the top
+   * right, then the name and date on the left and the total on the right.
+   */
+  rowStyle?: TEnum<"rows" | "cards">;
+  /** Words before the order's number ("Order ID:"). Default: none. */
+  orderLabel?: TText;
+  /** Words before the total ("Total:"). Default: none. */
+  totalLabel?: TText;
+  /** The line under each row (`rows`). */
   showDividers?: TBoolean;
   showChevron?: TBoolean;
   dividerColor?: TColor;
@@ -71,7 +81,22 @@ export interface OrderList01Props {
   chevronColor?: TColor;
   /** The spinners and the Retry button. */
   accentColor?: TColor;
-  /** Padding and margin of each row. Default: 18 above and below, 16 at the sides. */
+  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
+  /** Default: "colors.elevated". */
+  cardColor?: TColor;
+  /** The card's 1pt border. Default: "colors.border". */
+  cardBorderColor?: TColor;
+  /** The card's corner radius, 0–24 (default 12). */
+  cardRadius?: TNumber;
+  /** The pill behind the status on a card. Default: "colors.surface". */
+  statusPillColor?: TColor;
+  /** The status's words in the pill. Default: "colors.text". */
+  statusPillTextColor?: TColor;
+  /**
+   * Padding and margin of each row. Default: 18 above and below, 16 at the sides. Cards: 12 inside,
+   * 8 above and below, 16 from the sides.
+   */
   spacing?: TSpacing;
 }
 
@@ -91,6 +116,10 @@ const SPACE_UNDER_LIST = 24;
 /** No phone's safe area is taller: a bigger inset is a mistake, and leaves this much. */
 const MAX_BOTTOM_INSET = 200;
 const SPACING: TSpacing = { paddingTop: 18, paddingRight: 16, paddingBottom: 18, paddingLeft: 16 };
+const CARD_SPACING: TSpacing = {
+  paddingTop: 12, paddingRight: 12, paddingBottom: 12, paddingLeft: 12,
+  marginTop: 8, marginRight: 16, marginBottom: 8, marginLeft: 16,
+};
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -118,6 +147,9 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
+
+/** A value with the PM's words before it ("Total: $79.90"); the value alone without them. */
+const withWordsBefore = (words: string, value: string) => (words && value ? `${words} ${value}` : value);
 
 /** Production's short date, "Jul 27, 2026", in the phone's time zone. */
 const SHORT_DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -150,12 +182,18 @@ function rowOf(order: OrderSummary): OrderRow | null {
 type StatusWords = Record<OrderProgress, string>;
 
 interface RowLook {
+  /** A card per order, rather than divided rows. */
+  cards: boolean;
   spacing: TSpacing;
   showDividers: boolean;
   showChevron: boolean;
+  cardRadius: number;
+  /** The PM's words before the number and the total: empty for none. */
+  orderWords: string;
+  totalWords: string;
   nameTypography?: TTypography;
   totalTypography?: TTypography;
-  colors: Record<"name" | "details" | "total" | "chevron" | "divider", string>;
+  colors: Record<"name" | "details" | "total" | "chevron" | "divider" | "card" | "cardBorder" | "pill" | "pillText", string>;
 }
 
 interface RowProps {
@@ -167,12 +205,66 @@ interface RowProps {
 }
 
 /**
- * Production's order row: the name, date and status stacked on the left, the total, and a chevron.
- * A screen reader reads the row as one button: "#1001, Jul 27, 2026, Fulfilled, $79.90".
+ * Production's order row: the name, date and status stacked on the left, the total, and a chevron. Or,
+ * as a card: the status in a pill and the chevron on top, the name and date beside the total. A screen
+ * reader reads either as one button: "#1001, Jul 27, 2026, Fulfilled, $79.90".
  */
 const Row = memo(function Row({ item, status, look, onPress }: RowProps) {
   const { text, fontScaling } = useTheme();
-  const spoken = [item.name, item.date, status, item.total].filter(Boolean).join(", ");
+  const name = withWordsBefore(look.orderWords, item.name);
+  const total = withWordsBefore(look.totalWords, item.total);
+  const spoken = [name, item.date, status, total].filter(Boolean).join(", ");
+  const nameText = (
+    <Text allowFontScaling={fontScaling} style={[{ color: look.colors.name }, text("body", { size: 14, weight: "600" }, look.nameTypography)]}>
+      {name}
+    </Text>
+  );
+  const dateText = item.date ? (
+    <Text allowFontScaling={fontScaling} style={[{ color: look.colors.details }, text("body", { size: 12.25 })]}>{item.date}</Text>
+  ) : null;
+  const totalText = item.total ? (
+    <Text allowFontScaling={fontScaling} style={[{ color: look.colors.total }, text("body", { size: 14, weight: "600" }, look.totalTypography)]}>
+      {total}
+    </Text>
+  ) : null;
+
+  if (look.cards) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={spoken}
+        onPress={() => onPress(item.id)}
+        style={({ pressed }) => [
+          styles.card,
+          look.spacing,
+          { backgroundColor: look.colors.card, borderColor: look.colors.cardBorder, borderRadius: look.cardRadius },
+          pressed && styles.pressed,
+        ]}
+      >
+        {status || look.showChevron ? (
+          <View style={styles.cardTop}>
+            {status ? (
+              <View style={[styles.pill, { backgroundColor: look.colors.pill }]}>
+                <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.upperCase, { color: look.colors.pillText }, text("body", { size: 12 })]}>
+                  {status}
+                </Text>
+              </View>
+            ) : null}
+            {/* At the right even without a status. */}
+            {look.showChevron ? <Ionicons name="chevron-forward" size={20} color={look.colors.chevron} style={styles.atTheEnd} /> : null}
+          </View>
+        ) : null}
+        <View style={styles.cardMiddle}>
+          <View style={styles.words}>
+            {nameText}
+            {dateText}
+          </View>
+          {totalText}
+        </View>
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -186,19 +278,11 @@ const Row = memo(function Row({ item, status, look, onPress }: RowProps) {
       ]}
     >
       <View style={styles.words}>
-        <Text allowFontScaling={fontScaling} style={[{ color: look.colors.name }, text("body", { size: 14, weight: "600" }, look.nameTypography)]}>
-          {item.name}
-        </Text>
-        {item.date ? (
-          <Text allowFontScaling={fontScaling} style={[{ color: look.colors.details }, text("body", { size: 12.25 })]}>{item.date}</Text>
-        ) : null}
+        {nameText}
+        {dateText}
         {status ? <Text allowFontScaling={fontScaling} style={[{ color: look.colors.details }, text("body", { size: 10.5 })]}>{status}</Text> : null}
       </View>
-      {item.total ? (
-        <Text allowFontScaling={fontScaling} style={[{ color: look.colors.total }, text("body", { size: 14, weight: "600" }, look.totalTypography)]}>
-          {item.total}
-        </Text>
-      ) : null}
+      {totalText}
       {look.showChevron ? <Ionicons name="chevron-forward" size={20} color={look.colors.chevron} /> : null}
     </Pressable>
   );
@@ -231,6 +315,9 @@ export default function OrderList01({
   retryLabel,
   loadingLabel,
   loadingMoreLabel,
+  rowStyle = "rows",
+  orderLabel,
+  totalLabel,
   showDividers = true,
   showChevron = true,
   dividerColor = "colors.border",
@@ -241,6 +328,12 @@ export default function OrderList01({
   totalTypography,
   chevronColor = "colors.text",
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
+  cardColor = "colors.elevated",
+  cardBorderColor = "colors.border",
+  cardRadius,
+  statusPillColor = "colors.surface",
+  statusPillTextColor = "colors.text",
   spacing,
 }: OrderList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -269,11 +362,17 @@ export default function OrderList01({
   );
 
   // What every row looks like, worked out once: rows draw again only when it changes.
-  const look = useMemo<RowLook>(
-    () => ({
-      spacing: spacingStyle(spacing, SPACING),
+  const look = useMemo<RowLook>(() => {
+    // An unknown style is `rows`.
+    const cards = rowStyle === "cards";
+    return {
+      cards,
+      spacing: spacingStyle(spacing, cards ? CARD_SPACING : SPACING),
       showDividers: showDividers !== false,
       showChevron: showChevron !== false,
+      cardRadius: clamp(cardRadius, 0, 24, 12),
+      orderWords: typeof orderLabel === "string" ? orderLabel.trim() : "",
+      totalWords: typeof totalLabel === "string" ? totalLabel.trim() : "",
       nameTypography,
       totalTypography,
       colors: {
@@ -282,10 +381,14 @@ export default function OrderList01({
         total: getThemeValue(totalColor),
         chevron: getThemeValue(chevronColor),
         divider: getThemeValue(dividerColor),
+        card: getThemeValue(cardColor),
+        cardBorder: getThemeValue(cardBorderColor),
+        pill: getThemeValue(statusPillColor),
+        pillText: getThemeValue(statusPillTextColor),
       },
-    }),
-    [spacing, showDividers, showChevron, nameTypography, totalTypography, getThemeValue, nameColor, detailsColor, totalColor, chevronColor, dividerColor],
-  );
+    };
+  }, [rowStyle, spacing, showDividers, showChevron, cardRadius, orderLabel, totalLabel, nameTypography, totalTypography, getThemeValue, nameColor,
+    detailsColor, totalColor, chevronColor, dividerColor, cardColor, cardBorderColor, statusPillColor, statusPillTextColor]);
 
   // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
   const latestOnPressOrder = useRef(onPressOrder);
@@ -329,7 +432,7 @@ export default function OrderList01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
         </Pressable>
       </View>
     );
@@ -366,6 +469,12 @@ export default function OrderList01({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 16 },
   words: { flex: 1, gap: 2 },
+  card: { borderWidth: 1, gap: 8 },
+  cardTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  pill: { borderRadius: 4, paddingHorizontal: 6, paddingVertical: 4, maxWidth: 200 },
+  upperCase: { textTransform: "uppercase" },
+  atTheEnd: { marginLeft: "auto" },
+  cardMiddle: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
   pressed: { opacity: 0.6 },
   pressedButton: { opacity: 0.8 },
   centred: { flex: 1, alignItems: "center", justifyContent: "center" },

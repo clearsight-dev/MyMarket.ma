@@ -1,0 +1,30 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "SocialLinks01"
+      ],
+      "types": [
+        "SocialLinks01Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "openWebPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const $group = useLLGroup<SocialLinks01Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<SocialLinks01 llPath=\"$screen.$tile\" {...$group} onPressUrl={openWebPage} />"
+}

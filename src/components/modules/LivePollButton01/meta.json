@@ -6,6 +6,9 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
@@ -20,13 +23,15 @@
         },
         {
           "prop": "voteCountLabel",
-          "label": "Vote Count ({count} is the number)",
+          "label": "Vote Count",
+          "help": "{count} is the number.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "oneVoteLabel",
-          "label": "One Vote ({count} is 1)",
+          "label": "One Vote",
+          "help": "{count} is 1.",
           "type": "text",
           "maxLength": 30
         }
@@ -45,7 +50,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -66,7 +72,8 @@
         },
         {
           "prop": "footerVoteCountLabel",
-          "label": "Vote Count Under the Choices ({count} is the number)",
+          "label": "Vote Count",
+          "help": "{count} is the number.",
           "type": "text",
           "maxLength": 30
         }
@@ -74,11 +81,12 @@
       "settings": [
         {
           "prop": "sheetHeightPercent",
-          "label": "Tallest Sheet (% of the screen)",
+          "label": "Tallest Sheet",
           "type": "slider",
           "min": 40,
           "max": 90,
-          "help": "40–90"
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         }
       ],
       "style": [
@@ -99,17 +107,17 @@
         },
         {
           "prop": "barColor",
-          "label": "Other Choices' Bar Color",
+          "label": "Other Bars",
           "type": "color"
         },
         {
           "prop": "pickedBarColor",
-          "label": "Your Choice's Bar Color",
+          "label": "Your Bar",
           "type": "color"
         },
         {
           "prop": "pickedTextColor",
-          "label": "Your Choice's Text Color",
+          "label": "Your Text",
           "type": "color"
         }
       ]
@@ -119,21 +127,24 @@
       "settings": [
         {
           "prop": "chipAccessibilityLabel",
-          "label": "Chip ({label} and {count} become its words and votes)",
+          "label": "Chip",
+          "help": "{label} and {count} become its words and votes.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "voteForLabel",
-          "label": "A Choice Before Voting ({option} becomes its words)",
+          "label": "Before Voting",
+          "help": "{option} becomes its words.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "resultLabel",
-          "label": "A Choice After Voting ({option} and {percent})",
+          "label": "After Voting",
+          "help": "{option} and {percent}.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

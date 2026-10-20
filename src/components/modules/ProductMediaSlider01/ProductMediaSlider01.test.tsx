@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
-import { cardImageUrl, fixtures, media, pageGalleryBox, thumbnailUrl, zoomUrl } from "./fixtures";
+import { cardImageUrl, fixtures, media, pageGalleryBox, portraitGalleryBox, thumbnailUrl, zoomUrl } from "./fixtures";
 import ProductMediaSlider01 from "./index";
 
 // The gallery's gesture root (its Modal is a window of its own on Android) installs Gesture Handler's
@@ -13,17 +14,17 @@ jest.mock("react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule", ()
   jest.requireActual("react-native-gesture-handler/lib/commonjs/mocks/mocks"),
 );
 
-/** The tile's outermost view: the gallery's square and its rule. */
+/** The tile's outermost view: the gallery's frame and its rule. */
 function tileRoot() {
   const [root] = drawnByTile();
   if (!root || typeof root === "string") throw new Error("The tile drew nothing");
   return root;
 }
 
-/** The square the photos fill, inside the tile's root. */
-function square() {
+/** The frame the photos fill (square unless the PM picks a portrait shape), inside the tile's root. */
+function frame() {
   const [box] = tileRoot().children;
-  if (!box || typeof box === "string") throw new Error("The tile drew no square");
+  if (!box || typeof box === "string") throw new Error("The tile drew no frame");
   return box;
 }
 
@@ -99,14 +100,14 @@ describe("ProductMediaSlider01, photos", () => {
 
   test("before the product's media arrives, draws the tapped card's image", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.cardImageBeforeMedia} />);
-    expect(square().children[0]).toHaveProp("source", { uri: cardImageUrl });
+    expect(frame().children[0]).toHaveProp("source", { uri: cardImageUrl });
     expect(dots()).toHaveLength(0);
   });
 
   test("with no media and no card image, draws an empty square", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.nothingYet} />);
-    expect(square()).toHaveStyle({ aspectRatio: 1 });
-    expect(square().children).toHaveLength(0);
+    expect(frame()).toHaveStyle({ aspectRatio: 1 });
+    expect(frame().children).toHaveLength(0);
     expect(tileRoot()).toHaveStyle({ borderBottomWidth: 2 });
   });
 
@@ -152,6 +153,8 @@ describe("ProductMediaSlider01, videos", () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.videoOpeningOnVideo} />);
     expect(player().source).toBe(media.stylingVideo.videoUrl);
     expect(player()).toMatchObject({ playing: true, muted: true, loop: true });
+    // The app's own video area, by a test id that reads the same on iOS and Android.
+    expect(screen.getByTestId("product-video")).toContainElement(video());
     expect(screen.getByText("Featured live")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Unmute" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Pause" })).toBeOnTheScreen();
@@ -579,6 +582,28 @@ describe("ProductMediaSlider01, the full-screen photo gallery", () => {
     await waitFor(() => expect(gallery()).toBeNull());
   });
 
+  test("on a portrait page, the photo grows out of the portrait frame and lands back in it, not in a square", async () => {
+    const user = userEvent.setup();
+    const { x, y, width, height } = portraitGalleryBox;
+    jest.spyOn(View.prototype, "measureInWindow").mockImplementation((callback) => callback(x, y, width, height));
+    await renderTile(<ProductMediaSlider01 {...fixtures.portraitPhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Linen Shirt Dress, front, tap to zoom" }));
+    // The flying copy's clip starts as the frame's box (and a close shrinks it back to it): the whole
+    // window scaled to 390 × 520, centred where the frame is.
+    const [flyingCopy] = gallery()?.queryAll((element) => element.type === "Image" && uriOf(element) === media.frontPhoto.posterUrl) ?? [];
+    const window = Dimensions.get("window");
+    const flight = StyleSheet.flatten(flyingCopy.parent?.parent?.props.style as StyleProp<ViewStyle>);
+    expect(flight.transform).toEqual([
+      { translateX: x + width / 2 - window.width / 2 },
+      { translateY: y + height / 2 - window.height / 2 },
+      { scaleX: width / window.width },
+      { scaleY: height / window.height },
+    ]);
+    await photoLands(media.frontPhoto.posterUrl);
+    await user.press(closeButton());
+    await waitFor(() => expect(gallery()).toBeNull());
+  });
+
   test("holds numbers past a slider's end at its limit", async () => {
     const user = userEvent.setup();
     await renderTile(<ProductMediaSlider01 {...fixtures.zoomBadNumbersOutOfRange} />);
@@ -662,17 +687,17 @@ describe("ProductMediaSlider01, its spacing", () => {
   test("by default the rule sits right under the photos", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.photos} />);
     expect(StyleSheet.flatten(tileRoot().props.style).paddingBottom).toBeUndefined();
-    expect(square()).toHaveStyle({ height: Dimensions.get("window").width });
+    expect(frame()).toHaveStyle({ height: Dimensions.get("window").width });
   });
 
   test("the PM's room between the photos and the rule, while the photos load too, so nothing moves when they arrive", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.roomUnderPhotos} />);
     expect(tileRoot()).toHaveStyle({ paddingBottom: 30, borderBottomWidth: 2 });
-    expect(square()).toHaveStyle({ height: Dimensions.get("window").width });
-    expect(screen.getByRole("button", { name: "Zoom photo" }).parent?.parent).toBe(square());
+    expect(frame()).toHaveStyle({ height: Dimensions.get("window").width });
+    expect(screen.getByRole("button", { name: "Zoom photo" }).parent?.parent).toBe(frame());
     await renderTile(<ProductMediaSlider01 {...fixtures.roomUnderLoadingPhotos} />);
     expect(tileRoot()).toHaveStyle({ paddingBottom: 30, borderBottomWidth: 2 });
-    expect(square()).toHaveStyle({ aspectRatio: 1 });
+    expect(frame()).toHaveStyle({ aspectRatio: 1 });
   });
 
   test("below the video, the caption's line takes the PM's spacing", async () => {
@@ -688,5 +713,188 @@ describe("ProductMediaSlider01, its spacing", () => {
     expect(tileRoot()).not.toHaveStyle({ marginTop: -4 });
     expect(screen.getByText("Featured live")).toHaveStyle({ paddingTop: 4, paddingLeft: 16 });
     expect(player().playing).toBe(true);
+  });
+});
+
+/** A style value of a view, its styles flattened. */
+const styleOf = (element: HostElement | null | undefined) => StyleSheet.flatten(element?.props.style as StyleProp<ViewStyle>) ?? {};
+
+/** What the dots sit on: the pill, or the plain row (both clip the dots to seven across). */
+function dotsBar(): HostElement {
+  for (let parent = dots()[0]?.parent; parent; parent = parent.parent) if (styleOf(parent).overflow === "hidden") return parent;
+  throw new Error("no dots");
+}
+
+describe("ProductMediaSlider01, the photos' shape", () => {
+  const side = () => Dimensions.get("window").width;
+
+  test("portrait 3:4: the frame and each photo are a third taller than wide", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.portraitPhotos} />);
+    expect(frame()).toHaveStyle({ height: (side() * 4) / 3 });
+    expect(screen.getByLabelText("Linen Shirt Dress, front")).toHaveStyle({ width: side(), height: (side() * 4) / 3 });
+    // The controls keep their corners in the taller frame.
+    expect(screen.getByRole("button", { name: "Zoom photo" }).parent).toHaveStyle({ bottom: 12, right: 12 });
+  });
+
+  test("while the product's media loads, and with none, the box takes the shape too, so nothing moves", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.portraitWhileLoading} />);
+    expect(frame()).toHaveStyle({ aspectRatio: 4 / 5 });
+    expect(styleOf(frame().children[0] as HostElement).height).toBeCloseTo((side() * 5) / 4);
+    await renderTile(<ProductMediaSlider01 {...fixtures.portraitWithNothingYet} />);
+    expect(frame()).toHaveStyle({ aspectRatio: 3 / 4 });
+  });
+
+  test("square by default", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.photos} />);
+    expect(frame()).toHaveStyle({ height: side() });
+    expect(screen.getByLabelText("Linen Shirt Dress, front")).toHaveStyle({ width: side(), height: side() });
+  });
+});
+
+describe("ProductMediaSlider01, plain dots", () => {
+  test("no pill behind them, lower, 7 across and 8 for the one on screen, in the PM's colours", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.plainDots} />);
+    const [first, second] = dots();
+    expect(first).toHaveStyle({ width: 8, height: 8, backgroundColor: THEME.colors.text.light });
+    expect(second).toHaveStyle({ width: 7, height: 7, backgroundColor: "#00000066" });
+    expect(styleOf(dotsBar()).backgroundColor).toBeUndefined();
+    expect(styleOf(dotsBar()).height).toBeUndefined();
+    expect(dotsBar().parent).toHaveStyle({ bottom: 16 });
+  });
+
+  test("by default they sit on the pill, as before", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.photos} />);
+    const [first, second] = dots();
+    expect(first).toHaveStyle({ width: 10, backgroundColor: THEME.colors.primary.light });
+    expect(second).toHaveStyle({ width: 8, backgroundColor: THEME.colors.dotInactive.light });
+    expect(dotsBar()).toHaveStyle({ height: 32, backgroundColor: THEME.colors.elevated.light });
+    expect(dotsBar().parent).toHaveStyle({ bottom: 12 });
+  });
+});
+
+describe("ProductMediaSlider01, share and favourite buttons", () => {
+  const share = () => screen.getByRole("button", { name: "Share" });
+  const addFavorite = () => screen.getByRole("button", { name: "Add to favorites" });
+
+  test("off by default, even with what they do passed", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.photos} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+  });
+
+  test("share over favourite at the top right, 20 in and 12 apart, each calling what it does", async () => {
+    const onShare = jest.fn();
+    const onToggleFavorite = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={onShare} onToggleFavorite={onToggleFavorite} />);
+    const column = share().parent;
+    expect(column).toBe(addFavorite().parent);
+    expect(column).toHaveStyle({ position: "absolute", top: 20, right: 20, gap: 12 });
+    expect(column?.children.indexOf(share())).toBeLessThan(column?.children.indexOf(addFavorite()) ?? 0);
+    // In the frame, so they scroll with the page.
+    expect(column?.parent).toBe(frame());
+    await user.press(share());
+    expect(onShare).toHaveBeenCalledTimes(1);
+    await user.press(addFavorite());
+    expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+  });
+
+  test("a 44 circle in white at 80%, the icons in the text colour; the star and its words follow the favourite", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    expect(share()).toHaveStyle({ width: 44, height: 44, backgroundColor: "rgba(255,255,255,0.8)" });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.text.light);
+    expect(addFavorite()).not.toBeSelected();
+    expect(addFavorite()).toContainElement(screen.getByTestId("icon:star-outline"));
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} isFavorite onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    const remove = screen.getByRole("button", { name: "Remove from favorites" });
+    expect(remove).toBeSelected();
+    expect(remove).toContainElement(screen.getByTestId("icon:star"));
+  });
+
+  test("each only while the screen passes what it does", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={jest.fn()} />);
+    expect(share()).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onToggleFavorite={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+    expect(addFavorite().parent).toHaveStyle({ top: 20, right: 20 });
+  });
+
+  test("the PM's own circle, icon colour, size, hearts and words", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavoriteOwnLook} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    const ownShare = screen.getByRole("button", { name: "Share this product" });
+    expect(ownShare).toHaveStyle({ width: 40, height: 40, backgroundColor: "#F9F9F9" });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.accent.light);
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toContainElement(screen.getByTestId("icon:heart-outline"));
+    await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavoriteOwnLook} isFavorite onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toContainElement(screen.getByTestId("icon:heart"));
+  });
+
+  test("shown while the product's media loads too, so they don't jump in", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badgeAndButtonsWhileLoading} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    expect(share().parent?.parent).toBe(frame());
+    expect(addFavorite()).toBeOnTheScreen();
+  });
+});
+
+describe("ProductMediaSlider01, a badge", () => {
+  test("off by default, even on a product the page marks", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.photos} badgeVisible />);
+    expect(screen.queryByTestId("icon:star-outline")).not.toBeOnTheScreen();
+  });
+
+  test("a pill at the top left, 18 down and 160 wide, with a star and the words, in the theme's colours", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badge} />);
+    const words = screen.getByText("Early Access");
+    expect(words).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    const badge = words.parent;
+    expect(badge).toHaveStyle({ position: "absolute", top: 18, left: 0, width: 160, backgroundColor: THEME.colors.primary.light });
+    expect(badge).toContainElement(screen.getByTestId("icon:star-outline"));
+    expect(badge?.parent).toBe(frame());
+  });
+
+  test("on the PM's picture instead of the pill, with their icon and text colour", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badgeOnPicture} />);
+    const badge = screen.getByText("Early Access").parent;
+    expect(styleOf(badge).backgroundColor).toBeUndefined();
+    const picture = badge?.children[0] as HostElement;
+    expect(picture).toHaveProp("source", { uri: fixtures.badgeOnPicture.badgeImage });
+    expect(picture).toHaveProp("resizeMode", "contain");
+    expect(screen.getByTestId("icon:lock-closed-outline")).toHaveProp("color", "#F9F9F9");
+    expect(screen.getByText("Early Access")).toHaveStyle({ color: "#F9F9F9" });
+  });
+
+  test("only on a product the page marks", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badgeNotForThisProduct} />);
+    expect(screen.queryByText("Early Access")).not.toBeOnTheScreen();
+  });
+
+  test("shown while the product's media loads too", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badgeAndButtonsWhileLoading} />);
+    expect(screen.getByText("Early Access").parent?.parent).toBe(frame());
+  });
+});
+
+describe("ProductMediaSlider01, a bad publish to the new options", () => {
+  test("an unknown shape is square and unknown dots are the pill; the buttons, the badge and their words fall back", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badLookOptions} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    expect(frame()).toHaveStyle({ height: Dimensions.get("window").width });
+    expect(dotsBar()).toHaveStyle({ height: 32 });
+    // "yes" isn't on: no share button.
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
+    // A word for the size is 44, an emptied label and an icon Ionicons doesn't have are the defaults.
+    const favorite = screen.getByRole("button", { name: "Add to favorites" });
+    expect(favorite).toHaveStyle({ width: 44 });
+    expect(within(favorite).getByTestId("icon:star-outline")).toBeOnTheScreen();
+    // The badge: not a picture it can draw, so the pill; its default star; words that aren't words, none.
+    const badgeStar = screen.getAllByTestId("icon:star-outline").find((icon) => icon.parent !== favorite);
+    expect(badgeStar?.parent).toHaveStyle({ top: 18, backgroundColor: THEME.colors.primary.light });
+    expect(screen.queryByText("42")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:sparkle-badge")).not.toBeOnTheScreen();
+  });
+
+  test("a button size past the slider's end is held at 56", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.actionButtonTooBig} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Add to favorites" })).toHaveStyle({ width: 56, height: 56 });
   });
 });

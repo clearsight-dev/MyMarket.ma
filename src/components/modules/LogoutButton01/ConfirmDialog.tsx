@@ -26,8 +26,12 @@ export interface ConfirmDialogProps {
   /** Tints the circle and Confirm with the theme's destructive colour. */
   destructive: boolean;
   backgroundColor?: TColor;
+  titleColor?: TColor;
+  messageColor?: TColor;
   backdropColor?: TColor;
   accentColor?: TColor;
+  /** Confirm's words and spinner. */
+  confirmTextColor?: TColor;
   titleTypography?: TTypography;
   /** Panel corner radius, 0–24. */
   borderRadius?: TNumber;
@@ -58,8 +62,11 @@ export function ConfirmDialog({
   showIcon,
   destructive,
   backgroundColor,
+  titleColor,
+  messageColor,
   backdropColor,
   accentColor,
+  confirmTextColor,
   titleTypography,
   borderRadius,
   buttonRadius,
@@ -71,7 +78,7 @@ export function ConfirmDialog({
     secondaryText: getThemeValue("colors.muted"),
   };
   const circle = getThemeValue(destructive ? "colors.surface" : "colors.brandSoft");
-  const onAccent = getThemeValue("colors.onPrimary");
+  const onAccent = getThemeValue(confirmTextColor ?? "colors.onPrimary");
   const buttonCorner = clamp(buttonRadius, 0, 24, 8);
   const action = text("body", { size: 14, weight: "600" });
   const cancel = busy ? undefined : onCancel;
@@ -80,11 +87,12 @@ export function ConfirmDialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => cancel?.()} statusBarTranslucent>
       <View style={styles.root}>
         {/* A tap on the dimmed backdrop cancels. The panel is a plain view drawn over it, not inside it,
-            so a tap on the panel doesn't, and a screen reader reaches each of its buttons. */}
+            so a tap on the panel doesn't, and a screen reader reaches each of its buttons. It is no button
+            to a screen reader: the dialog's Cancel is its one Cancel (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={cancelLabel}
-          accessibilityState={{ disabled: busy }}
+          testID="confirm-dialog-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           disabled={busy}
           onPress={cancel}
           style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}
@@ -99,12 +107,12 @@ export function ConfirmDialog({
             </View>
           ) : null}
           {title ? (
-            <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue("colors.text") }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)]}>
+            <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor ?? "colors.text") }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)]}>
               {title}
             </Text>
           ) : null}
           {message ? (
-            <Text allowFontScaling={fontScaling} style={[styles.message, { color: colors.secondaryText }, text("body", { size: 14, lineHeight: 21 })]}>{message}</Text>
+            <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor ?? "colors.muted") }, text("body", { size: 14, lineHeight: 21 })]}>{message}</Text>
           ) : null}
           <View style={styles.actions}>
             <Pressable

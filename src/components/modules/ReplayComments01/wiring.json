@@ -12,6 +12,7 @@
     {
       "from": "@/core/providers",
       "names": [
+        "APP_INFO",
         "useLLGroup"
       ]
     },
@@ -22,10 +23,12 @@
       ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "const STORE_AS_HOST: ReplayComments01Props = { hostName: APP_INFO.name };"
+  ],
   "classLevel": [
     "const page = useReplayPage();",
-    "const $group = useLLGroup<ReplayComments01Props>([\"$screen\", \"$tile\"]);"
+    "const $group = useLLGroup<ReplayComments01Props>([\"$screen\", \"$tile\"], undefined, STORE_AS_HOST);"
   ],
   "node": "<ReplayComments01 llPath=\"$screen.$tile\" {...$group} {...page.comments} />"
 }

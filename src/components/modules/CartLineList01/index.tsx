@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney, type CartPageLine } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -27,6 +27,10 @@ interface CartLineView {
    * store reprices a prize, usually to nothing (`costsNothing`).
    */
   price: string;
+  /** What the line's units cost together, already formatted ("$58.00"); null when the cart didn't say. */
+  lineTotal?: string | null;
+  /** The size can't be bought any more (Shopify's `availableForSale` is false). */
+  soldOut?: boolean;
   quantity: number;
   /** Another unit can be added (false once the cart holds every unit in stock): `+` is off otherwise. */
   canIncrease: boolean;
@@ -131,15 +135,44 @@ export interface CartLineList01Props {
   prizeLabel?: TText;
   /** For screen readers: a prize's struck-through price. `{price}` becomes it. */
   fullPriceLabel?: TText;
+  /** Under the price of a line that can't be bought any more, when `showSoldOut` is on. */
+  soldOutLabel?: TText;
 
   /** The bin on each line (a giveaway never has one). */
   showRemoveButton?: TBoolean;
   /** The line under each row. */
   showDividers?: TBoolean;
-  /** The photo's width and height, 64–120. */
+  /**
+   * How the lines are set apart: `divided` (the default), rows on the page with a line under each
+   * (`showDividers`); or `cards`, each line on a card of its own, `cardGap` apart, with no lines.
+   */
+  lineStyle?: TEnum<"divided" | "cards">;
+  /** Where the size sits: `below` the title (the default), or `besideTitle`, at the title's right on one line. */
+  sizePlacement?: TEnum<"below" | "besideTitle">;
+  /** The price a line shows: one `unit`'s (the default), or the `lineTotal`, what its units cost together. */
+  priceShows?: TEnum<"unit" | "lineTotal">;
+  /** `circles` (the default): round `−` and `+` buttons. `box`: `−` n `+` in one outlined box. */
+  stepperStyle?: TEnum<"circles" | "box">;
+  /** `soldOutLabel` under the price of a line that can't be bought any more. Default: off. */
+  showSoldOut?: TBoolean;
+  /** The photo's width, 64–120; its height follows its shape (`imageAspectRatio`). */
   imageSize?: TNumber;
   /** The photo's corner radius, 0–48. */
   imageRadius?: TNumber;
+  /** The photo's shape, its width to its height: `1:1` (the default, square), `3:4` or `5:7`. */
+  imageAspectRatio?: TEnum<"1:1" | "3:4" | "5:7">;
+  /** `cover` (the default) fills the shape, cropping the edges; `contain` shows the whole photo. */
+  imageFit?: TEnum<"cover" | "contain">;
+  /** Behind the photo, seen round one shown whole and while it loads. Default: "colors.surface". */
+  imageBackgroundColor?: TColor;
+  /** Cards only. Default: "colors.elevated". */
+  cardColor?: TColor;
+  /** Cards only: the corner radius, 0–16 (default 4). */
+  cardRadius?: TNumber;
+  /** Cards only: the padding inside each card. Default: 16 all round. */
+  cardSpacing?: TSpacing;
+  /** Cards only: the space between two cards, 0–24 (default 12). */
+  cardGap?: TNumber;
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** The size line, the pre-order note and an ended reservation. */
@@ -164,20 +197,27 @@ export interface CartLineList01Props {
   stepperIconColor?: TColor;
   removeIconColor?: TColor;
   dividerColor?: TColor;
+  /** The sold-out words. Default: "colors.destructive". */
+  soldOutColor?: TColor;
   /** The spinners. */
   accentColor?: TColor;
-  /** Padding and margin of each row. Default: 16 inside, all round; the divider runs along the row's foot. */
+  /**
+   * Padding and margin of each row. Default: 16 inside, all round; the divider runs along the row's foot.
+   * With cards, round the stack of cards: its sides beside every card, its top above the first card and
+   * its bottom under the last.
+   */
   spacing?: TSpacing;
 }
 
 /**
  * Production's words (CartLineRow01), except the pre-order's pill and note (what checkout takes now
  * and what is charged when it ships) and the giveaway prize's card (both decided 2026-10-05, Head of
- * Engineering).
+ * Engineering). The pill's words are neutral, any store's (2026-10-19, ENG-928): a store with its own
+ * pre-order plan publishes its own (old Amore's "Pre-Authorized at {amount}").
  */
 const DEFAULTS = {
   sizeLabel: "Size {size}",
-  preOrderLabel: "Pre-Authorized at {amount}",
+  preOrderLabel: "Pre-order · {amount} today",
   preOrderNote: "Pay {amount} when it ships",
   preOrderLabelWithoutAmount: "Pre-order",
   reservedLabel: "Reserved till {time}",
@@ -192,6 +232,7 @@ const DEFAULTS = {
   loadingLabel: "Loading your cart",
   prizeLabel: "Giveaway win",
   fullPriceLabel: "was {price}",
+  soldOutLabel: "Sold out",
 };
 
 type Words = Record<keyof typeof DEFAULTS, string>;
@@ -203,6 +244,9 @@ const MAX_BOTTOM_INSET = 200;
 /** The longest a timer can wait: a later date would overflow to "now" and end a live reservation. */
 const LONGEST_TIMER_MS = 2 ** 31 - 1;
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
+const CARD_SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
+/** Each photo shape's width over its height. */
+const ASPECT: Record<string, number> = { "1:1": 1, "3:4": 3 / 4, "5:7": 5 / 7 };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -228,6 +272,23 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/**
+ * The space round one card in the stack: the spacing box's sides beside every card, its top above the
+ * first and its bottom under the last, and `gap` between two cards.
+ */
+function cardSlotStyle(rowSpacing: TSpacing, gap: number, isFirst: boolean, isLast: boolean): TSpacing {
+  return {
+    paddingLeft: rowSpacing.paddingLeft,
+    paddingRight: rowSpacing.paddingRight,
+    marginLeft: rowSpacing.marginLeft,
+    marginRight: rowSpacing.marginRight,
+    paddingTop: isFirst ? rowSpacing.paddingTop : gap,
+    marginTop: isFirst ? rowSpacing.marginTop : 0,
+    paddingBottom: isLast ? rowSpacing.paddingBottom : 0,
+    marginBottom: isLast ? rowSpacing.marginBottom : 0,
+  };
+}
+
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
 
@@ -244,7 +305,7 @@ function withAmount(template: string, amount: string | null | undefined): string
 }
 
 /**
- * A pre-order's pill and note: "Pre-Authorized at $0.00", "Pay $58.00 when it ships". Without the
+ * A pre-order's pill and note: "Pre-order · $0.00 today", "Pay $58.00 when it ships". Without the
  * amounts (a cart read before the app asked for them), the pill has its words without one and the note
  * is left out.
  */
@@ -277,6 +338,8 @@ function viewOf(cartLine: CartPageLine): CartLineView {
     variantTitle: line.merchandise.title,
     imageUrl: line.merchandise.image?.url ?? null,
     price: formatMoney(cartLine.unitPrice),
+    lineTotal: line.cost?.totalAmount ? formatMoney(line.cost.totalAmount) : null,
+    soldOut: line.merchandise.availableForSale === false,
     quantity: cartLine.quantity,
     canIncrease: cartLine.canIncrease,
     preOrder: !!preOrder,
@@ -318,21 +381,35 @@ function clockTime(endMs: number): string {
 
 interface RowLook {
   imageSize: number;
+  /** The photo's height: its width over its shape. */
+  imageHeight: number;
   imageRadius: number;
+  imageFit: "cover" | "contain";
   showDividers: boolean;
   showRemoveButton: boolean;
+  lineStyle: "divided" | "cards";
+  cardRadius: number;
+  cardSpacing: TSpacing;
+  cardGap: number;
+  sizePlacement: "below" | "besideTitle";
+  priceShows: "unit" | "lineTotal";
+  stepperStyle: "circles" | "box";
+  showSoldOut: boolean;
   rowSpacing: TSpacing;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
   colors: Record<
     | "title" | "size" | "price" | "reservation" | "preOrder" | "preOrderBackground" | "prizeCard" | "prizeCardBorder" | "prizeIcon" | "prizeFullPrice"
-    | "stepperBorder" | "stepperIcon" | "removeIcon" | "divider" | "imageBackground" | "spinner",
+    | "stepperBorder" | "stepperIcon" | "removeIcon" | "divider" | "imageBackground" | "spinner" | "card" | "soldOut",
     string
   >;
 }
 
 interface RowProps {
   item: CartLineView;
+  /** Where the line sits in the list: a card's space above and below depends on it. */
+  isFirst: boolean;
+  isLast: boolean;
   /** When the line's reservation ends; null when it has none. */
   reservationEndsAt: number | null;
   /** Its reservation has ended. */
@@ -347,14 +424,18 @@ interface RowProps {
 
 interface StepperButtonProps {
   icon: IconName;
+  /** What the box stepper draws in its place: "−" or "+". */
+  glyph: string;
   label: string;
   disabled: boolean;
   onPress: () => void;
   look: RowLook;
 }
 
-/** Production's round `−` / `+`. */
-function StepperButton({ icon, label, disabled, onPress, look }: StepperButtonProps) {
+/** Production's round `−` / `+`; in the box stepper, its glyph alone, as the box is the ring. */
+function StepperButton({ icon, glyph, label, disabled, onPress, look }: StepperButtonProps) {
+  const { text, fontScaling } = useTheme();
+  const boxed = look.stepperStyle === "box";
   return (
     <Pressable
       accessibilityRole="button"
@@ -364,14 +445,45 @@ function StepperButton({ icon, label, disabled, onPress, look }: StepperButtonPr
       hitSlop={6}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.stepper,
-        { borderColor: look.colors.stepperBorder },
+        boxed ? styles.boxButton : [styles.stepper, { borderColor: look.colors.stepperBorder }],
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
-      <Ionicons name={icon} size={16} color={look.colors.stepperIcon} />
+      {boxed ? (
+        <Text allowFontScaling={fontScaling} style={[{ color: look.colors.stepperIcon }, text("body", { size: 18, lineHeight: 24 })]}>
+          {glyph}
+        </Text>
+      ) : (
+        <Ionicons name={icon} size={16} color={look.colors.stepperIcon} />
+      )}
     </Pressable>
+  );
+}
+
+interface LineFrameProps {
+  look: RowLook;
+  isFirst: boolean;
+  isLast: boolean;
+  children: ReactNode;
+}
+
+/**
+ * A line's frame: divided, the row itself with its spacing and the line along its foot; as cards, a card
+ * (its colour, corners and padding) in its place in the stack.
+ */
+function LineFrame({ look, isFirst, isLast, children }: LineFrameProps) {
+  if (look.lineStyle === "cards") {
+    return (
+      <View style={cardSlotStyle(look.rowSpacing, look.cardGap, isFirst, isLast)}>
+        <View style={[styles.row, look.cardSpacing, { backgroundColor: look.colors.card, borderRadius: look.cardRadius }]}>{children}</View>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.row, look.rowSpacing, { borderBottomWidth: look.showDividers ? 1 : 0, borderBottomColor: look.colors.divider }]}>
+      {children}
+    </View>
   );
 }
 
@@ -385,27 +497,83 @@ const sizeWords = (item: CartLineView, words: Words) =>
  * reader reads the words as one element (the photo is the same link, so it skips it), and reaches
  * each control on its own beside it, never inside it. A giveaway prize is a `PrizeRow` instead.
  */
-const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look, words, onIncrease, onDecrease, onRemove, onPress }: RowProps) {
+const Row = memo(function Row({
+  item,
+  isFirst,
+  isLast,
+  reservationEndsAt,
+  reservationEnded,
+  look,
+  words,
+  onIncrease,
+  onDecrease,
+  onRemove,
+  onPress,
+}: RowProps) {
   const { text, fontScaling } = useTheme();
   const busy = item.busy === true;
   const size = sizeWords(item, words);
-  const price = item.price;
+  const sizeBesideTitle = look.sizePlacement === "besideTitle" && size !== "";
+  const price = look.priceShows === "lineTotal" && item.lineTotal ? item.lineTotal : item.price;
+  const soldOut = look.showSoldOut && item.soldOut === true ? words.soldOutLabel : "";
   const reservation =
     reservationEndsAt === null ? "" : reservationEnded ? words.reservationExpiredLabel : fill(words.reservedLabel, "time", clockTime(reservationEndsAt));
   const quantity = fill(words.quantityLabel, "count", String(item.quantity));
   const preOrder = preOrderLines(item, words);
-  const spoken = [item.title, size, price, quantity, preOrder?.pill, preOrder?.note, reservation].filter(Boolean).join(", ");
+  const spoken = [item.title, size, price, soldOut, quantity, preOrder?.pill, preOrder?.note, reservation].filter(Boolean).join(", ");
   const forTitle = (template: string) => fill(template, "title", item.title);
-  const photo = { width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
+  const photo = { width: look.imageSize, height: look.imageHeight, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
+  const boxed = look.stepperStyle === "box";
+  const title = (
+    <Text
+      allowFontScaling={fontScaling}
+      numberOfLines={2}
+      style={[sizeBesideTitle && styles.titleBesideSize, { color: look.colors.title }, text("body", { size: 12.25, lineHeight: 17.5 }, look.titleTypography)]}
+    >
+      {item.title}
+    </Text>
+  );
+  const decreaseButton = (
+    <StepperButton icon="remove" glyph="−" label={forTitle(words.decreaseLabel)} disabled={busy} onPress={() => onDecrease(item.id)} look={look} />
+  );
+  const increaseButton = (
+    <StepperButton
+      icon="add"
+      glyph="+"
+      label={forTitle(words.increaseLabel)}
+      disabled={busy || item.canIncrease !== true}
+      onPress={() => onIncrease(item.id)}
+      look={look}
+    />
+  );
+  const count = (
+    <View style={[styles.quantity, boxed && styles.boxQuantity]}>
+      {busy ? (
+        <ActivityIndicator
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={forTitle(words.updatingLabel)}
+          size="small"
+          color={look.colors.spinner}
+        />
+      ) : (
+        <Text
+          allowFontScaling={fontScaling}
+          accessibilityLabel={quantity}
+          style={[
+            styles.centred,
+            { color: look.colors.stepperIcon },
+            boxed ? text("body", { size: 12, lineHeight: 24, weight: "600" }) : text("body", { size: 14 }),
+          ]}
+        >
+          {item.quantity}
+        </Text>
+      )}
+    </View>
+  );
 
   return (
-    <View
-      style={[
-        styles.row,
-        look.rowSpacing,
-        { borderBottomWidth: look.showDividers ? 1 : 0, borderBottomColor: look.colors.divider },
-      ]}
-    >
+    <LineFrame look={look} isFirst={isFirst} isLast={isLast}>
       {/* The same link as the words beside it, so screen readers skip it rather than read it twice. */}
       <Pressable
         accessible={false}
@@ -416,7 +584,7 @@ const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look,
       >
         <View style={[styles.photo, photo]}>
           {item.imageUrl ? (
-            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode="cover" transition={0} />
+            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode={look.imageFit} transition={0} />
           ) : null}
         </View>
       </Pressable>
@@ -430,19 +598,29 @@ const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look,
           onPress={() => onPress(item.id)}
           style={({ pressed }) => [styles.details, pressed && styles.pressed]}
         >
-          <Text
-            allowFontScaling={fontScaling}
-            numberOfLines={2}
-            style={[{ color: look.colors.title }, text("body", { size: 12.25, lineHeight: 17.5 }, look.titleTypography)]}
-          >
-            {item.title}
-          </Text>
-          {size ? (
-            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>{size}</Text>
-          ) : null}
+          {sizeBesideTitle ? (
+            <View style={styles.titleRow}>
+              {title}
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.sizeBesideTitle, { color: look.colors.size }, text("body", { size: 10.5 })]}>
+                {size}
+              </Text>
+            </View>
+          ) : (
+            <>
+              {title}
+              {size ? (
+                <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>{size}</Text>
+              ) : null}
+            </>
+          )}
           <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
             {price}
           </Text>
+          {soldOut ? (
+            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.soldOut }, text("body", { size: 10.5, weight: "600" })]}>
+              {soldOut}
+            </Text>
+          ) : null}
           {preOrder ? (
             <View style={styles.preOrder}>
               {/* Hugs its words: a full-width fill would read as a banner about the cart, not a label on this line. */}
@@ -474,33 +652,20 @@ const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look,
 
         {item.service === true ? null : (
         <View style={styles.controls}>
-          <StepperButton icon="remove" label={forTitle(words.decreaseLabel)} disabled={busy} onPress={() => onDecrease(item.id)} look={look} />
-          <View style={styles.quantity}>
-            {busy ? (
-              <ActivityIndicator
-                accessible
-                accessibilityRole="progressbar"
-                accessibilityLabel={forTitle(words.updatingLabel)}
-                size="small"
-                color={look.colors.spinner}
-              />
-            ) : (
-              <Text
-                allowFontScaling={fontScaling}
-                accessibilityLabel={quantity}
-                style={[styles.centred, { color: look.colors.stepperIcon }, text("body", { size: 14 })]}
-              >
-                {item.quantity}
-              </Text>
-            )}
-          </View>
-          <StepperButton
-            icon="add"
-            label={forTitle(words.increaseLabel)}
-            disabled={busy || item.canIncrease !== true}
-            onPress={() => onIncrease(item.id)}
-            look={look}
-          />
+          {boxed ? (
+            // One outlined box round `−`, the quantity and `+`.
+            <View style={[styles.box, { borderColor: look.colors.stepperBorder }]}>
+              {decreaseButton}
+              {count}
+              {increaseButton}
+            </View>
+          ) : (
+            <>
+              {decreaseButton}
+              {count}
+              {increaseButton}
+            </>
+          )}
           {look.showRemoveButton ? (
             <Pressable
               accessibilityRole="button"
@@ -517,12 +682,14 @@ const Row = memo(function Row({ item, reservationEndsAt, reservationEnded, look,
         </View>
         )}
       </View>
-    </View>
+    </LineFrame>
   );
 });
 
 interface PrizeRowProps {
   item: CartLineView;
+  isFirst: boolean;
+  isLast: boolean;
   look: RowLook;
   words: Words;
   onPress: (id: string) => void;
@@ -537,7 +704,7 @@ interface PrizeRowProps {
  * (AuctionWinsList01) draws its prizes the same ("giveaway design should be same for items you won and
  * normal cart", Head of Engineering, 2026-10-05).
  */
-const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: PrizeRowProps) {
+const PrizeRow = memo(function PrizeRow({ item, isFirst, isLast, look, words, onPress }: PrizeRowProps) {
   const { text, fontScaling } = useTheme();
   // The variant as it is ("Pink / One Size"), as in the design and as Items You Won's prize card.
   const size = item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? item.variantTitle : "";
@@ -547,10 +714,11 @@ const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: PrizeRow
   const spoken = [item.title, size, words.prizeLabel, price, fullPrice ? fill(words.fullPriceLabel, "price", fullPrice) : "", quantity]
     .filter(Boolean)
     .join(", ");
-  const photo = { width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
+  const photo = { width: look.imageSize, height: look.imageHeight, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
 
   return (
-    <View style={[styles.row, look.rowSpacing]}>
+    // Its own card in either style: as cards, it takes a card's place in the stack.
+    <View style={[styles.row, look.lineStyle === "cards" ? cardSlotStyle(look.rowSpacing, look.cardGap, isFirst, isLast) : look.rowSpacing]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={spoken}
@@ -563,7 +731,7 @@ const PrizeRow = memo(function PrizeRow({ item, look, words, onPress }: PrizeRow
       >
         <View style={[styles.photo, photo]}>
           {item.imageUrl ? (
-            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode="cover" transition={0} />
+            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode={look.imageFit} transition={0} />
           ) : null}
         </View>
         <View style={styles.prizeBody}>
@@ -638,10 +806,23 @@ export default function CartLineList01({
   loadingLabel,
   prizeLabel,
   fullPriceLabel,
+  soldOutLabel,
   showRemoveButton = true,
   showDividers = true,
+  lineStyle = "divided",
+  sizePlacement = "below",
+  priceShows = "unit",
+  stepperStyle = "circles",
+  showSoldOut = false,
   imageSize,
   imageRadius,
+  imageAspectRatio = "1:1",
+  imageFit = "cover",
+  imageBackgroundColor = "colors.surface",
+  cardColor = "colors.elevated",
+  cardRadius,
+  cardSpacing,
+  cardGap,
   titleColor = "colors.text",
   titleTypography,
   sizeColor = "colors.muted",
@@ -659,6 +840,7 @@ export default function CartLineList01({
   stepperIconColor = "colors.text",
   removeIconColor = "colors.muted",
   dividerColor = "colors.border",
+  soldOutColor = "colors.destructive",
   accentColor = "colors.primary",
   spacing,
 }: CartLineList01Props) {
@@ -682,12 +864,26 @@ export default function CartLineList01({
   }, [hidden, nextEndMs, clockTick]);
 
   // What every row looks like, worked out once: rows draw again only when it changes.
-  const look = useMemo<RowLook>(
-    () => ({
-      imageSize: Math.round(clamp(imageSize, 64, 120, 96)),
+  const look = useMemo<RowLook>(() => {
+    const photoWidth = Math.round(clamp(imageSize, 64, 120, 96));
+    // An unknown shape (a bad publish) is square.
+    const shape = ASPECT[String(imageAspectRatio)];
+    return {
+      imageSize: photoWidth,
+      imageHeight: Math.round(photoWidth / (typeof shape === "number" ? shape : 1)),
       imageRadius: clamp(imageRadius, 0, 48, 8),
+      // Anything but the other choice (a bad publish included) is the default.
+      imageFit: imageFit === "contain" ? "contain" : "cover",
       showDividers: showDividers !== false,
       showRemoveButton: showRemoveButton !== false,
+      lineStyle: lineStyle === "cards" ? "cards" : "divided",
+      cardRadius: clamp(cardRadius, 0, 16, 4),
+      cardSpacing: spacingStyle(cardSpacing, CARD_SPACING),
+      cardGap: clamp(cardGap, 0, 24, 12),
+      sizePlacement: sizePlacement === "besideTitle" ? "besideTitle" : "below",
+      priceShows: priceShows === "lineTotal" ? "lineTotal" : "unit",
+      stepperStyle: stepperStyle === "box" ? "box" : "circles",
+      showSoldOut: showSoldOut === true,
       rowSpacing: spacingStyle(spacing, SPACING),
       titleTypography,
       priceTypography,
@@ -706,13 +902,16 @@ export default function CartLineList01({
         stepperIcon: getThemeValue(stepperIconColor),
         removeIcon: getThemeValue(removeIconColor),
         divider: getThemeValue(dividerColor),
-        imageBackground: getThemeValue("colors.surface"),
+        imageBackground: getThemeValue(imageBackgroundColor),
         spinner: getThemeValue(accentColor),
+        card: getThemeValue(cardColor),
+        soldOut: getThemeValue(soldOutColor),
       },
-    }),
-    [imageSize, imageRadius, showDividers, showRemoveButton, spacing, titleTypography, priceTypography, getThemeValue, titleColor, sizeColor,
-      priceColor, reservationColor, preOrderColor, preOrderBackgroundColor, prizeCardColor, prizeCardBorderColor, prizeIconColor, prizeFullPriceColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor],
-  );
+    };
+  }, [imageSize, imageRadius, showDividers, showRemoveButton, spacing, titleTypography, priceTypography, getThemeValue, titleColor, sizeColor,
+    priceColor, reservationColor, preOrderColor, preOrderBackgroundColor, prizeCardColor, prizeCardBorderColor, prizeIconColor, prizeFullPriceColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor,
+    imageAspectRatio, imageFit, imageBackgroundColor, lineStyle, cardColor, cardRadius, cardSpacing, cardGap, sizePlacement, priceShows, stepperStyle,
+    showSoldOut, soldOutColor]);
 
   // A word the PM cleared falls back to its default: no blank price, and every control has a name.
   const words = useMemo<Words>(
@@ -733,9 +932,10 @@ export default function CartLineList01({
       loadingLabel: textOr(loadingLabel, DEFAULTS.loadingLabel),
       prizeLabel: textOr(prizeLabel, DEFAULTS.prizeLabel),
       fullPriceLabel: textOr(fullPriceLabel, DEFAULTS.fullPriceLabel),
+      soldOutLabel: textOr(soldOutLabel, DEFAULTS.soldOutLabel),
     }),
     [sizeLabel, preOrderLabel, preOrderNote, preOrderLabelWithoutAmount, reservedLabel, reservationExpiredLabel, freeLabel, prizePriceLabel,
-      increaseLabel, decreaseLabel, removeLabel, quantityLabel, updatingLabel, loadingLabel, prizeLabel, fullPriceLabel],
+      increaseLabel, decreaseLabel, removeLabel, quantityLabel, updatingLabel, loadingLabel, prizeLabel, fullPriceLabel, soldOutLabel],
   );
 
   // Rows get callbacks with one identity for the list's life, reading the screen's latest ones.
@@ -782,12 +982,16 @@ export default function CartLineList01({
     );
   }
 
-  const renderItem: ListRenderItem<CartLineView> = ({ item }) => {
-    if (item.giveaway === true) return <PrizeRow item={item} look={look} words={words} onPress={pressItem} />;
+  const renderItem: ListRenderItem<CartLineView> = ({ item, index }) => {
+    const isFirst = index === 0;
+    const isLast = index === items.length - 1;
+    if (item.giveaway === true) return <PrizeRow item={item} isFirst={isFirst} isLast={isLast} look={look} words={words} onPress={pressItem} />;
     const endMs = reservationEnd(item);
     return (
       <Row
         item={item}
+        isFirst={isFirst}
+        isLast={isLast}
         reservationEndsAt={endMs}
         reservationEnded={endMs !== null && endMs <= nowMs}
         look={look}
@@ -813,8 +1017,9 @@ export default function CartLineList01({
       // rather than spending it on closing the keyboard.
       keyboardShouldPersistTaps="handled"
       // iOS doesn't lift a field inside a list above the keyboard on its own, and the note sits at the
-      // foot of the list. On Android the screen makes the room (the Cart's KeyboardAvoidingView): drawn
-      // edge to edge, its window no longer shrinks for the keyboard (2026-10-16).
+      // foot of the list. On Android the screen makes the room (the Cart's padding by the keyboard's
+      // height, `useKeyboardHeight`): drawn edge to edge, its window no longer shrinks for the keyboard
+      // (2026-10-16).
       automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
     />
   );
@@ -826,6 +1031,10 @@ const styles = StyleSheet.create({
   fill: { width: "100%", height: "100%" },
   body: { flex: 1, gap: 6 },
   details: { gap: 6 },
+  // The size at the title's right end: one line, never more than 45% of the row, so the title keeps its room.
+  titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  titleBesideSize: { flex: 1 },
+  sizeBesideTitle: { flexShrink: 0, maxWidth: "45%", textAlign: "right" },
   preOrder: { gap: 4 },
   // The pre-order's label on this line: it hugs its words, as a full-width fill would read as a banner
   // about the cart.
@@ -846,6 +1055,10 @@ const styles = StyleSheet.create({
   controls: { marginTop: 4, flexDirection: "row", alignItems: "center", gap: 12 },
   stepper: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 16, borderWidth: 1 },
   quantity: { minWidth: 20, alignItems: "center" },
+  // The box stepper: `−` n `+` inside one 1pt outline.
+  box: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: 8 },
+  boxButton: { paddingHorizontal: 14, paddingVertical: 6 },
+  boxQuantity: { minWidth: 34 },
   centred: { textAlign: "center" },
   // Pushed to the row's right edge.
   remove: { marginLeft: "auto" },

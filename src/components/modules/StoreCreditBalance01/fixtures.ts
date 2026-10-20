@@ -32,6 +32,8 @@ export const fixtures = {
     errorText: "We couldn't check your credit just now.",
   },
   pmLoadingLabel: { loading: true, loadingLabel: "Checking your credit" },
+  // What's drawn on the card in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { spinnerColor: "#101010" },
   // Words a PM cleared in the Live Layer: each falls back to its default.
   wordsCleared: { balance: usd("12.50"), error: true, label: "", errorText: "", loadingLabel: "" },
   loadingLabelCleared: { loading: true, loadingLabel: "" },

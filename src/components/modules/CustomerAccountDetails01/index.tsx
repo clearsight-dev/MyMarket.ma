@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Money } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -27,12 +27,21 @@ export interface CustomerAccountDetails01Props {
   showStoreCredit?: TBoolean;
   /** The balance pill on the Store Credit row. */
   showStoreCreditBalance?: TBoolean;
+  /** Each row's line: under it (`divided`), or all round it (`outlined`). */
   showDividers?: TBoolean;
   showChevrons?: TBoolean;
+  /** The icon at the start of each row. */
+  showIcons?: TBoolean;
+  /** `divided` (the default): a line under each row. `outlined`: a 1pt border on all four sides. Both in `dividerColor`. */
+  rowStyle?: TEnum<"divided" | "outlined">;
 
   textColor?: TColor;
   iconColor?: TColor;
   dividerColor?: TColor;
+  /** Each row's fill. Default: none. */
+  rowColor?: TColor;
+  /** Each row's corner radius, 0–16 (default 0, square). */
+  rowCornerRadius?: TNumber;
   pillColor?: TColor;
   labelTypography?: TTypography;
   /** Padding and margin of each row. Default: 18 above and below, 16 at the sides. */
@@ -69,6 +78,11 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
+
 /** Money as the shop writes it ("$19.75"); empty for none, or for a value that isn't money. */
 function moneyWords(money: Money | null | undefined): string {
   if (!money || typeof money !== "object" || typeof money.amount !== "string" || money.amount.trim() === "") return "";
@@ -94,9 +108,13 @@ export default function CustomerAccountDetails01({
   showStoreCreditBalance = true,
   showDividers = true,
   showChevrons = true,
+  showIcons = true,
+  rowStyle = "divided",
   textColor = "colors.text",
   iconColor = "colors.text",
   dividerColor = "colors.border",
+  rowColor,
+  rowCornerRadius,
   pillColor = "colors.primary",
   labelTypography,
   rowSpacing,
@@ -112,10 +130,16 @@ export default function CustomerAccountDetails01({
     icon: getThemeValue(iconColor),
     pillBackground: getThemeValue(pillColor),
   };
-  const rowStyle = {
+  const lineWidth = showDividers ? 1 : 0;
+  const lineColor = getThemeValue(dividerColor);
+  const rowLook = {
     ...spacingStyle(rowSpacing, ROW_SPACING),
-    borderBottomWidth: showDividers ? 1 : 0,
-    borderBottomColor: getThemeValue(dividerColor),
+    // An unknown style is `divided`.
+    ...(rowStyle === "outlined"
+      ? { borderWidth: lineWidth, borderColor: lineColor }
+      : { borderBottomWidth: lineWidth, borderBottomColor: lineColor }),
+    backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+    borderRadius: clamp(rowCornerRadius, 0, 16, 0),
   };
 
   const row = (id: CustomerAccountRow, iconName: IconName, label: string, value?: string | null) => (
@@ -123,9 +147,9 @@ export default function CustomerAccountDetails01({
       accessibilityRole="button"
       accessibilityLabel={value ? `${label}, ${value}` : label}
       onPress={() => onPressRow?.(id)}
-      style={({ pressed }) => [styles.row, rowStyle, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, rowLook, pressed && styles.pressed]}
     >
-      <Ionicons name={iconName} size={22} color={colors.icon} />
+      {showIcons ? <Ionicons name={iconName} size={22} color={colors.icon} /> : null}
       <Text allowFontScaling={fontScaling} style={[styles.label, { color: colors.text }, text("body", { size: 14 }, labelTypography)]}>{label}</Text>
       {value ? (
         <View style={[styles.pill, { borderColor: colors.pillBackground }]}>

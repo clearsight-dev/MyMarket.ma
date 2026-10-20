@@ -4,14 +4,19 @@
   "categories": [
     "collections"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/types": "^0.2.0"
+  },
   "liveLayer": {
     "heading": {
       "label": "Heading",
       "basic": [
         {
           "prop": "title",
-          "label": "Heading Text (empty hides it)",
+          "label": "Heading Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 40
         }
@@ -31,8 +36,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
-          "type": "typography"
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
         }
       ]
     },
@@ -42,27 +48,9 @@
         {
           "prop": "items",
           "label": "Circles",
-          "type": "list",
-          "maxItems": 15,
-          "help": "Up to 15. A circle needs its text and a collection; a tap opens the collection.",
-          "itemFields": [
-            {
-              "prop": "title",
-              "label": "Circle Text",
-              "type": "text",
-              "maxLength": 30
-            },
-            {
-              "prop": "collectionHandle",
-              "label": "Collection",
-              "type": "shopifyCollectionHandle"
-            },
-            {
-              "prop": "imageUrl",
-              "label": "Photo (link)",
-              "type": "url"
-            }
-          ]
+          "type": "shopifyCollectionList",
+          "max": 15,
+          "help": "Up to 15. A circle shows its collection's name and photo and opens it; click a circle to change its words or photo."
         }
       ],
       "settings": [],
@@ -73,7 +61,8 @@
           "type": "slider",
           "min": 80,
           "max": 160,
-          "help": "80–160"
+          "help": "80–160",
+          "advanced": true
         },
         {
           "prop": "labelColor",
@@ -82,8 +71,9 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Name Font & Size",
-          "type": "typography"
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "pillColor",
@@ -93,7 +83,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

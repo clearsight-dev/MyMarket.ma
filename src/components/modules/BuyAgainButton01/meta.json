@@ -4,7 +4,12 @@
   "categories": [
     "internal"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
   "liveLayer": {
     "button": {
       "label": "Buy Again",
@@ -17,7 +22,8 @@
         },
         {
           "prop": "busyLabel",
-          "label": "While Adding (screen reader)",
+          "label": "While Adding",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -31,22 +37,21 @@
         },
         {
           "prop": "align",
-          "label": "Alignment (when not full width)",
-          "type": "enum",
+          "label": "Alignment",
+          "help": "When not full width.",
+          "type": "alignment",
           "options": [
             {
-              "value": "right",
-              "label": "Right"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             },
             {
-              "value": "left",
-              "label": "Left"
+              "value": "right"
             }
-          ]
+          ],
+          "default": "right"
         }
       ],
       "style": [
@@ -72,21 +77,24 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Font & Size",
-          "type": "typography"
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "buttonRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 40,
-          "help": "0–40; unset, fully round"
+          "help": "0–40; unset, fully round",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Bar Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

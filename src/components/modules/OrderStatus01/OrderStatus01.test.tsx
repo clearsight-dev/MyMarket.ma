@@ -296,6 +296,15 @@ describe("OrderStatus01, while the order loads or fails", () => {
     expect(screen.getByRole("button", { name: "Retry" })).toHaveTextContent("Retry");
   });
 
+  test("the error message and Retry's words take the PM's colours; unset, muted and the words that read on the brand colour (§6.2 rule 17)", async () => {
+    await renderTile(<OrderStatus01 {...fixtures.error} {...fixtures.ownTextColors} />);
+    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: "#202020" });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: "#101010" });
+    await renderTile(<OrderStatus01 {...fixtures.error} />);
+    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("a retry that's loading shows the spinner, not the error", async () => {
     const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     await renderTile(<OrderStatus01 {...fixtures.error} loading />);
@@ -368,6 +377,26 @@ describe("OrderStatus01, View on Shopify", () => {
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
     expect(webView()).toHaveProp("source", { uri: statusPageUrl });
     expect(webView()).not.toBe(firstWebView);
+  });
+
+  test("the page's heading, its error and Retry's words take the PM's colours (§6.2 rule 17)", async () => {
+    const user = userEvent.setup();
+    await renderTile(<OrderStatus01 {...fixtures.fulfilled} {...fixtures.ownTextColors} />);
+    const page = await openShopifyPage(user);
+    expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: "#303030" });
+    await act(async () => (webView().props.onError as (event: unknown) => void)({ nativeEvent: {} }));
+    expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: "#202020" });
+    expect(page.getByText("Retry")).toHaveStyle({ color: "#101010" });
+  });
+
+  test("by default the page's heading is ink, its error muted, and Retry's words those that read on the brand colour", async () => {
+    const user = userEvent.setup();
+    await renderTile(<OrderStatus01 {...fixtures.fulfilled} />);
+    const page = await openShopifyPage(user);
+    expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: THEME.colors.text.light });
+    await act(async () => (webView().props.onError as (event: unknown) => void)({ nativeEvent: {} }));
+    expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(page.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
   test("a page that failed opens fresh the next time", async () => {

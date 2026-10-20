@@ -1,0 +1,384 @@
+{
+  "name": "MenuAccordion01",
+  "description": "A heading row that opens and closes a group under it: rows of links or a sideways row of cards, each opening a collection or a page.",
+  "categories": [
+    "menu",
+    "collections"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.2.0"
+  },
+  "layouts": [
+    {
+      "id": "links",
+      "label": "Links",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/fd444e9a-0efc-4f57-80cf-31b3de756c1e/original.jpg",
+      "values": {
+        "rowStyle": "divided",
+        "rowCornerRadius": 0,
+        "spacing": {},
+        "rowColor": "transparent",
+        "showChevron": true
+      }
+    },
+    {
+      "id": "cards",
+      "label": "Cards",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/f37fcb59-673e-4e74-b716-2fce0e623bc2/original.jpg",
+      "values": {
+        "rowStyle": "outlined",
+        "rowCornerRadius": 12,
+        "spacing": {
+          "marginLeft": 16,
+          "marginRight": 16,
+          "marginTop": 8,
+          "marginBottom": 8
+        },
+        "rowColor": "transparent",
+        "showChevron": true
+      }
+    },
+    {
+      "id": "linksOutlined",
+      "label": "Outlined Links",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4dfdbe75-cee2-4b4e-bf70-85cbdc01b691/original.jpg",
+      "values": {
+        "rowStyle": "outlined",
+        "rowCornerRadius": 8,
+        "spacing": {
+          "marginTop": 8,
+          "marginRight": 16,
+          "marginBottom": 8,
+          "marginLeft": 16
+        },
+        "rowColor": "transparent",
+        "showChevron": true
+      }
+    },
+    {
+      "id": "linksFilled",
+      "label": "Filled Links",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/62e93347-36c2-4181-941a-d6c32f4a273e/original.jpg",
+      "values": {
+        "rowStyle": "divided",
+        "rowCornerRadius": 0,
+        "spacing": {
+          "marginTop": 8,
+          "marginRight": 16,
+          "marginBottom": 8,
+          "marginLeft": 16
+        },
+        "rowColor": "colors.surface",
+        "showChevron": false
+      }
+    }
+  ],
+  "liveLayer": {
+    "group": {
+      "label": "Menu Group",
+      "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "links"
+        },
+        {
+          "prop": "title",
+          "label": "Heading",
+          "help": "Empty hides the group.",
+          "type": "text",
+          "maxLength": 60
+        },
+        {
+          "prop": "items",
+          "label": "Group",
+          "type": "list",
+          "maxItems": 15,
+          "help": "Up to 15. Each needs words and a collection or a page (a page wins); the picture is for the cards layout.",
+          "itemFields": [
+            {
+              "prop": "title",
+              "label": "Text",
+              "type": "text",
+              "maxLength": 60
+            },
+            {
+              "prop": "collectionHandle",
+              "label": "Opens (Collection)",
+              "type": "shopifyCollectionHandle"
+            },
+            {
+              "prop": "linkUrl",
+              "label": "Opens (Page)",
+              "type": "url",
+              "maxLength": 500
+            },
+            {
+              "prop": "imageUrl",
+              "label": "Picture (cards only, link)",
+              "type": "url",
+              "maxLength": 500
+            }
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "prop": "accordionStartsOpen",
+          "label": "Starts Open",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "showIcon",
+          "label": "Show Heading Icon",
+          "type": "boolean",
+          "default": false,
+          "help": "On the plain heading row: with no picture, or a picture above it."
+        },
+        {
+          "prop": "showChevron",
+          "label": "Show Arrows",
+          "type": "boolean",
+          "default": true,
+          "showWhen": {
+            "layout": [
+              "links",
+              "linksOutlined",
+              "linksFilled"
+            ]
+          }
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Lines",
+          "type": "boolean",
+          "default": true,
+          "help": "Off: no line under the heading, and none under or round the group."
+        },
+        {
+          "prop": "rowStyle",
+          "label": "Look",
+          "help": "Divided: a line under the group. Outlined: a border round the group.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "divided",
+              "label": "Divided"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined"
+            }
+          ],
+          "default": "divided"
+        }
+      ],
+      "style": [
+        {
+          "prop": "icon",
+          "label": "Icon",
+          "type": "icon",
+          "showWhen": {
+            "showIcon": true
+          }
+        },
+        {
+          "prop": "titleColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "titleTypography",
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "textColor",
+          "label": "Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "labelTypography",
+          "label": "Row and Card Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "iconColor",
+          "label": "Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Line Color",
+          "type": "color",
+          "help": "The outline's color too, when the group is outlined.",
+          "showWhen": {
+            "showDivider": true
+          }
+        },
+        {
+          "prop": "rowColor",
+          "label": "Fill Color",
+          "type": "color"
+        },
+        {
+          "prop": "rowCornerRadius",
+          "label": "Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "headingSpacing",
+          "label": "Heading Spacing",
+          "type": "spacing",
+          "help": "The plain heading row's: with no picture, or a picture above it.",
+          "advanced": true
+        },
+        {
+          "prop": "rowSpacing",
+          "label": "Row Spacing",
+          "type": "spacing",
+          "showWhen": {
+            "layout": [
+              "links",
+              "linksOutlined",
+              "linksFilled"
+            ]
+          },
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "picture": {
+      "label": "Picture Heading",
+      "basic": [
+        {
+          "prop": "imageUrl",
+          "label": "Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "Link. Empty: a plain heading row. In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
+        }
+      ],
+      "settings": [
+        {
+          "prop": "picturePlacement",
+          "label": "Picture Place",
+          "help": "Replaces Heading: Instead of the heading row (the words on a pill over it). Above Heading: Above the heading row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "replacesHeading",
+              "label": "Replaces Heading"
+            },
+            {
+              "value": "aboveHeading",
+              "label": "Above Heading"
+            }
+          ],
+          "default": "replacesHeading",
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            }
+          }
+        },
+        {
+          "prop": "wordsAlign",
+          "label": "Heading Place",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left",
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            },
+            "picturePlacement": "replacesHeading"
+          }
+        }
+      ],
+      "style": [
+        {
+          "prop": "aspectRatio",
+          "label": "Picture Shape",
+          "type": "slider",
+          "min": 0.25,
+          "max": 4,
+          "help": "Width divided by height. 0.25–4: 1 is a square, 2 a wide strip",
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            }
+          },
+          "advanced": true
+        },
+        {
+          "prop": "titlePillColor",
+          "label": "Heading Pill Color",
+          "type": "color",
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            },
+            "picturePlacement": "replacesHeading"
+          }
+        }
+      ]
+    },
+    "cards": {
+      "label": "Cards",
+      "showWhen": {
+        "layout": "cards"
+      },
+      "style": [
+        {
+          "prop": "cardWidthFraction",
+          "label": "Card Width",
+          "type": "slider",
+          "min": 0.15,
+          "max": 0.6,
+          "help": "A share of the screen's width. 0.15–0.6; 0.2 is about four across",
+          "advanced": true
+        },
+        {
+          "prop": "cardRadius",
+          "label": "Picture Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Picture Background",
+          "type": "color"
+        }
+      ]
+    }
+  }
+}

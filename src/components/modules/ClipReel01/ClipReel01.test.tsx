@@ -162,6 +162,20 @@ describe("ClipReel01, playing", () => {
     expect(playerOf(clips.wholeVideo).currentTime).toBe(0);
   });
 
+  test("opened on a clip tapped in a rail: the reel starts there and plays it; swipes then decide", async () => {
+    await showReel(fixtures.openedOnSecond);
+    expect(playerOf(clips.wholeVideo).playing).toBe(true);
+    expect(playerOf(clips.cutFromShow).playing).toBe(false);
+    await swipeToPage(0);
+    expect(playerOf(clips.cutFromShow).playing).toBe(true);
+    expect(playerOf(clips.wholeVideo).playing).toBe(false);
+  });
+
+  test("a clip it doesn't have: the reel opens on the first", async () => {
+    await showReel(fixtures.openedOnUnknown);
+    expect(playerOf(clips.cutFromShow).playing).toBe(true);
+  });
+
   test("a scroll past the last clip keeps the last clip playing", async () => {
     await showReel(fixtures.reel);
     await swipeToPage(4);

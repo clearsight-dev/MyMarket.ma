@@ -106,9 +106,9 @@ export interface LiveBidBar01Props {
   customAccessibilityLabel?: TText;
   /** For screen readers: the slide, which a double tap bids. `{amount}` becomes the next bid. */
   slideAccessibilityLabel?: TText;
-  /** For screen readers: the sheets' close buttons and backdrops. */
+  /** For screen readers: the sheets' close buttons. */
   closeLabel?: TText;
-  /** For screen readers: the terms' backdrop, which closes them without agreeing. */
+  /** For screen readers: the rules' ✕, which closes them without agreeing. */
   termsCloseLabel?: TText;
   /** The highest bid before the first, the slide's own amount: off says `yetToBidLabel` instead. */
   showStartingBidFirst?: TBoolean;
@@ -119,6 +119,11 @@ export interface LiveBidBar01Props {
   accentColor?: TColor;
   /** The Custom button and the slide's track. */
   trackColor?: TColor;
+  /**
+   * The 1pt border round the Custom button and the track. Default: "transparent", none (until
+   * 2026-10-19 `trackColor`, the fill's field: a ring never takes a fill's, §6.2 rule 17).
+   */
+  outlineColor?: TColor;
   /** The words on the track and the Custom button. */
   trackTextColor?: TColor;
   /** The words on the green slide. */
@@ -127,6 +132,8 @@ export interface LiveBidBar01Props {
   clockColor?: TColor;
   /** The clock's chip in a bidding war. */
   biddingWarColor?: TColor;
+  /** The clock's digits, on both its chips. Default: "#FFFFFF". */
+  clockTextColor?: TColor;
   /** The sheets' buttons and the chosen quick pick. */
   sheetButtonColor?: TColor;
   sheetButtonTextColor?: TColor;
@@ -336,10 +343,12 @@ export default function LiveBidBar01({
   showQuickBids = true,
   accentColor = BID_GREEN,
   trackColor = "colors.text",
+  outlineColor = "transparent",
   trackTextColor = "colors.background",
   slideTextColor = "colors.onPrimary",
   clockColor = "colors.text",
   biddingWarColor = WAR_RED,
+  clockTextColor = ON_VIDEO,
   sheetButtonColor = "colors.primary",
   sheetButtonTextColor = "colors.onPrimary",
   spacing,
@@ -518,11 +527,14 @@ export default function LiveBidBar01({
   const onTrack = getThemeValue(colorOr(trackTextColor, "colors.background"));
   const onSlide = getThemeValue(colorOr(slideTextColor, "colors.onPrimary"));
   const chipFill = extended ? getThemeValue(colorOr(biddingWarColor, WAR_RED)) : getThemeValue(colorOr(clockColor, "colors.text"));
+  const onChip = getThemeValue(colorOr(clockTextColor, ON_VIDEO));
   const amountShown = highest > 0 ? money(highest) : showStartingBidFirst !== false && next > 0 ? money(next) : wordsOr(yetToBidLabel, DEFAULTS.yetToBidLabel);
   const nextShown = money(next);
   const clock = clockWords(msLeft);
   const added = Math.max(0, Math.round(numberOr(extendedSeconds, 30)));
-  const half = { backgroundColor: trackFill, borderColor: trackFill };
+  // The Custom button's and the track's fill and border: no border unless the PM outlines them (the fill
+  // shows under it, as it did when the border took the fill's colour).
+  const half = { backgroundColor: trackFill, borderColor: getThemeValue(colorOr(outlineColor, "transparent")) };
   const highestWords = wordsOr(highestBidLabel, DEFAULTS.highestBidLabel);
 
   return (
@@ -577,7 +589,7 @@ export default function LiveBidBar01({
             </Animated.View>
           ) : null}
           <View style={[styles.chip, { backgroundColor: chipFill }]}>
-            <Text allowFontScaling={fontScaling} style={[{ color: ON_VIDEO }, text("body", { size: 13, weight: "600" })]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: onChip }, text("body", { size: 13, weight: "600" })]}>
               {extended ? `+ ${clock}` : clock}
             </Text>
           </View>

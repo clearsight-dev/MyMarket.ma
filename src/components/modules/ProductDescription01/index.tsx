@@ -21,6 +21,8 @@ export interface ProductDescription01Props {
   /** The icon before the accordion's title. An Ionicons name; a name Ionicons doesn't have draws the default. */
   accordionIcon?: TText;
   showAccordionIcon?: TBoolean;
+  /** The accordion starts open, its description shown, when the page opens; a tap still closes it. Default: off. */
+  accordionStartsOpen?: TBoolean;
   textColor?: TColor;
   bodyTypography?: TTypography;
   /** The accordion's title. */
@@ -75,8 +77,8 @@ const iconOr = (name: unknown, fallback: IconName) =>
  * "Fit:" labels), as nested Text so a weight can change inside one paragraph.
  *
  * `layout: "accordion"` folds it under one row (icon, title, chevron, a hairline above and below),
- * closed when the page opens; a tap opens it and another closes it. The row is a button that tells a
- * screen reader whether it is open.
+ * closed when the page opens (or open, with `accordionStartsOpen`); a tap opens it and another closes
+ * it. The row is a button that tells a screen reader whether it is open.
  */
 export default function ProductDescription01({
   blocks = [],
@@ -84,6 +86,7 @@ export default function ProductDescription01({
   accordionTitle,
   accordionIcon,
   showAccordionIcon = true,
+  accordionStartsOpen = false,
   textColor,
   bodyTypography,
   accordionTitleTypography,
@@ -93,7 +96,8 @@ export default function ProductDescription01({
   spacing,
 }: ProductDescription01Props) {
   const { getThemeValue, text, font, fontScaling } = useTheme();
-  const [open, setOpen] = useState(false);
+  // How it starts; only a PM's "on" opens it (a bad publish keeps it closed, as before).
+  const [open, setOpen] = useState(accordionStartsOpen === true);
   if (!blocks.length) return null;
 
   const colors = {

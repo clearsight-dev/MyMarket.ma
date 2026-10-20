@@ -10,6 +10,9 @@ export const fixtures = {
   emailLink: { label: "Email Us", url: "mailto:hello@example.com", icon: "mail-outline" },
   phoneLink: { label: "Call the Shop", url: "tel:+1 (555) 010-0199", icon: "call-outline" },
   noDecoration: { label: "App Policy", url: POLICY_PAGE, showIcon: false, showChevron: false, showDivider: false },
+  // A box per link: outlined, filled and rounded.
+  outlinedRow: { label: "App Policy", url: POLICY_PAGE, rowStyle: "outlined", rowColor: "colors.surface", rowCornerRadius: 8 },
+  outlinedRowWithoutLines: { label: "App Policy", url: POLICY_PAGE, rowStyle: "outlined", showDivider: false },
 
   // Nothing to show: no label, or no link the app can safely open.
   noLabel: { label: "", url: POLICY_PAGE },
@@ -25,4 +28,7 @@ export const fixtures = {
     icon: "envelope",
     spacing: { paddingTop: "lots", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
+  // An unknown row style, and a word and a number out of 0–16 for the corners.
+  badRowLook: { label: "App Policy", url: POLICY_PAGE, rowStyle: "boxed" as unknown as "outlined", rowCornerRadius: "round" as unknown as number },
+  badRowCornersTooLarge: { label: "App Policy", url: POLICY_PAGE, rowStyle: "outlined", rowCornerRadius: 40 },
 } satisfies Record<string, MenuLink01Props>;

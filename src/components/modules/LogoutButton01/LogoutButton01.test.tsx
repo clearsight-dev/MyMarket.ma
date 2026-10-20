@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import LogoutButton01 from "./index";
 
@@ -97,7 +97,7 @@ describe("LogoutButton01", () => {
     expect(findConfirmation()).toBeUndefined();
 
     await openConfirmation(user);
-    await user.press(backdrop("Cancel"));
+    await user.press(sheetBackdrop("confirm-dialog-backdrop"));
     expect(findConfirmation()).toBeUndefined();
 
     await openConfirmation(user);
@@ -109,15 +109,20 @@ describe("LogoutButton01", () => {
     expect(dialog.getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
   });
 
-  test("screen readers reach Cancel and Confirm each on its own; the backdrop is a Cancel button beside the panel", async () => {
+  test("screen readers reach Cancel and Confirm each on its own, Cancel the only Cancel: the backdrop is no button to them, and a tap on it still cancels", async () => {
     const user = userEvent.setup();
     await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
     const dialog = await openConfirmation(user);
     for (const name of ["Cancel", "Logout"]) {
       expect(insideAnotherControl(dialog.getByRole("button", { name }))).toBe(false);
     }
-    expect(backdrop("Cancel")).toBeEmptyElement();
-    expect(backdrop("Cancel")).toBeEnabled();
+    expect(screen.getAllByRole("button", { name: "Cancel", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("confirm-dialog-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    expect(backdrop).toBeEnabled();
+    await user.press(backdrop);
+    expect(findConfirmation()).toBeUndefined();
   });
 
   test("while the screen signs out: a spinner on Confirm, and nothing takes a tap", async () => {
@@ -132,10 +137,10 @@ describe("LogoutButton01", () => {
     expect(dialog.getByRole("button", { name: "Logout" })).toBeBusy();
     expect(dialog.getByRole("button", { name: "Logout" })).toBeDisabled();
     expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
-    expect(backdrop("Cancel")).toBeDisabled();
+    expect(sheetBackdrop("confirm-dialog-backdrop")).toBeDisabled();
     await user.press(dialog.getByRole("button", { name: "Logout" }));
     await user.press(dialog.getByRole("button", { name: "Cancel" }));
-    await user.press(backdrop("Cancel"));
+    await user.press(sheetBackdrop("confirm-dialog-backdrop"));
     await fireEvent(confirmation(), "requestClose");
     expect(onConfirmLogout).toHaveBeenCalledTimes(1);
     expect(within(confirmation()).getByRole("header", { name: "Confirm Logout" })).toBeOnTheScreen();
@@ -172,7 +177,8 @@ describe("LogoutButton01", () => {
     expect(dialog.getByText("You'll need to sign in again to see your orders and waitlist.")).toBeOnTheScreen();
     expect(dialog.getByRole("button", { name: "Log Out" })).toHaveTextContent("Log Out");
     expect(dialog.getByRole("button", { name: "Stay Signed In" })).toHaveTextContent("Stay Signed In");
-    expect(backdrop("Stay Signed In")).toBeOnTheScreen();
+    // The PM's word is Cancel's alone: the backdrop has no name.
+    expect(screen.getAllByRole("button", { name: "Stay Signed In", includeHiddenElements: true })).toHaveLength(1);
   });
 
   test("a PM who empties the confirmation's words gets no heading or message, and buttons that keep their names", async () => {
@@ -183,7 +189,6 @@ describe("LogoutButton01", () => {
     expect(dialog.queryByText(MESSAGE)).not.toBeOnTheScreen();
     expect(dialog.getByRole("button", { name: "Logout" })).toHaveTextContent("Logout");
     expect(dialog.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
-    expect(backdrop("Cancel")).toBeOnTheScreen();
   });
 
   test("Confirm uses the theme's primary colour, and the destructive colour with Warning Colors", async () => {
@@ -193,6 +198,30 @@ describe("LogoutButton01", () => {
     expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     await rerender(<LogoutButton01 {...fixtures.confirmationWarningColors} />);
     expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.destructive.light });
+  });
+
+  test("the confirmation's title, message and Confirm's words and spinner take the PM's colours (§6.2 rule 17)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} {...fixtures.ownTextColors} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: "#101010" });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: "#202020" });
+    expect(dialog.getByText("Logout")).toHaveStyle({ color: "#303030" });
+    // Cancel's words keep their own colour.
+    expect(dialog.getByText("Cancel")).toHaveStyle({ color: THEME.colors.muted.light });
+    await rerender(<LogoutButton01 {...fixtures.loggingOut} {...fixtures.ownTextColors} />);
+    expect(spinners()[0]).toHaveProp("color", "#303030");
+  });
+
+  test("by default the title is ink, the message muted, and Confirm's words and spinner those that read on its fill", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.text.light });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(dialog.getByText("Logout")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    await rerender(<LogoutButton01 {...fixtures.loggingOut} />);
+    expect(spinners()[0]).toHaveProp("color", THEME.colors.onPrimary.light);
   });
 
   test("the PM can hide the confirmation's icon, and the button keeps its own", async () => {

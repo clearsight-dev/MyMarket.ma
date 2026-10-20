@@ -52,6 +52,8 @@ export interface NotificationList01Props {
   oneDayAgoLabel?: TText;
   /** `{count}` becomes how many days. */
   daysAgoLabel?: TText;
+  /** How long ago each was sent, under its text ("18 hours ago"). Default: on. */
+  showTime?: TBoolean;
   /** The day headings (with `groupByDay`). */
   todayLabel?: TText;
   yesterdayLabel?: TText;
@@ -89,6 +91,8 @@ export interface NotificationList01Props {
   separatorColor?: TColor;
   /** The loading and pull-to-refresh spinners, and the Retry button. */
   accentColor?: TColor;
+  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   /** Padding and margin of each row. Default: 12 above and below, 16 at the sides; the separator runs between the side paddings. */
   spacing?: TSpacing;
   /** Default: "colors.text". */
@@ -346,6 +350,7 @@ export default function NotificationList01({
   hoursAgoLabel,
   oneDayAgoLabel,
   daysAgoLabel,
+  showTime = true,
   todayLabel,
   yesterdayLabel,
   pastLabel,
@@ -365,6 +370,7 @@ export default function NotificationList01({
   imageRadius = 8,
   separatorColor = "colors.hairline",
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   spacing,
   dayHeadingColor = "colors.text",
   dayHeadingTypography,
@@ -470,7 +476,8 @@ export default function NotificationList01({
     return (
       <Row
         item={notification}
-        time={timeAgo(notification.sentAt, nowMs, timeLabels)}
+        // Only an explicit off hides the time: it's on by default.
+        time={showTime === false ? "" : timeAgo(notification.sentAt, nowMs, timeLabels)}
         // Only a notification the screen says opens is a button; without `canOpen`, none is.
         opens={typeof canOpen === "function" && canOpen(notification) === true}
         // Separators go between rows: none under the last row, or above a day's heading.
@@ -509,7 +516,7 @@ export default function NotificationList01({
               onPress={onRetry}
               style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
             </Pressable>
           </View>
         ) : null

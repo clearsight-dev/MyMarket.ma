@@ -7,12 +7,46 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-apptile-live-selling": "^0.7.0",
+    "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "card",
+      "label": "Card",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/769083c4-4143-451f-a822-c3282f59fb16/original.jpg",
+      "values": {
+        "fromColor": "#c8202b",
+        "textColor": "#ffffff",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "strip",
+      "label": "Strip",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/16458ba4-87e6-44fa-95ab-4bbf98868c92/original.jpg",
+      "values": {
+        "fromColor": "colors.primary",
+        "textColor": "colors.onPrimary",
+        "titleTypography": {
+          "fontSize": 15,
+          "fontWeight": "400"
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "banner": {
       "label": "Live Banner",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "card"
+        },
         {
           "prop": "title",
           "label": "Title",
@@ -33,13 +67,27 @@
           "type": "boolean"
         },
         {
+          "prop": "textAlign",
+          "label": "Text Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ]
+        },
+        {
           "prop": "dismissible",
-          "label": "Let Shoppers Dismiss It",
+          "label": "Can Be Closed",
           "type": "boolean"
         },
         {
           "prop": "dismissLabel",
-          "label": "Dismiss Button (screen reader)",
+          "label": "Dismiss Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -48,7 +96,7 @@
       "style": [
         {
           "prop": "fromColor",
-          "label": "Gradient Start Color",
+          "label": "Gradient Start",
           "type": "color"
         },
         {
@@ -63,7 +111,7 @@
         },
         {
           "prop": "dismissButtonColor",
-          "label": "Dismiss Button Color",
+          "label": "Close Button",
           "type": "color"
         },
         {
@@ -73,21 +121,30 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
-          "type": "typography"
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "radius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 20,
-          "help": "0–20"
+          "help": "0–20",
+          "advanced": true
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

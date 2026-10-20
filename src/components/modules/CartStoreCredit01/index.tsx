@@ -66,7 +66,7 @@ export interface CartStoreCredit01Props {
   sheetNote?: TText;
   /** Under the field when what is typed isn't an amount. */
   invalidAmountText?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: the spinner while the balance loads. */
   loadingLabel?: TText;
@@ -100,6 +100,10 @@ export interface CartStoreCredit01Props {
   /** Padding and margin. Default: 16 at the sides, 4 above and below; no margin. */
   spacing?: TSpacing;
   sheetBackgroundColor?: TColor;
+  /** The sheet's title, the currency sign and the typed amount. Default: "colors.text". */
+  sheetTextColor?: TColor;
+  /** The amount field's "0.00" while it is empty. Default: "colors.control". */
+  sheetPlaceholderColor?: TColor;
   sheetFieldBorderColor?: TColor;
   /** The sheet's top corner radius, 0–24. */
   sheetCornerRadius?: TNumber;
@@ -243,6 +247,8 @@ export default function CartStoreCredit01({
   errorColor = "colors.destructive",
   spacing,
   sheetBackgroundColor = "colors.background",
+  sheetTextColor = "colors.text",
+  sheetPlaceholderColor = "colors.control",
   sheetFieldBorderColor = "colors.border",
   sheetCornerRadius,
 }: CartStoreCredit01Props) {
@@ -441,6 +447,8 @@ export default function CartStoreCredit01({
           closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
           applyingLabel={textOr(applyingLabel, DEFAULTS.applyingLabel)}
           backgroundColor={sheetBackgroundColor}
+          textColor={sheetTextColor}
+          placeholderColor={sheetPlaceholderColor}
           accentColor={accentColor}
           accentTextColor={accentTextColor}
           fieldBorderColor={sheetFieldBorderColor}

@@ -1,6 +1,8 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
-import { drawnByTile, renderTile } from "@/test/renderTile";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import VariantSelector01 from "./index";
 
@@ -124,5 +126,149 @@ describe("VariantSelector01", () => {
     expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ height: 44, borderRadius: 0 });
     const [tileRoot] = drawnByTile();
     expect(tileRoot).toHaveStyle({ paddingTop: 16, paddingLeft: 16, marginBottom: 8 });
+  });
+});
+
+// ENG-607 (decided 2026-10-19, Head of Engineering): a sold-out size the bar offers Preauthorize Now for
+// says the pre-order word, is never crossed out, and a count shows only while units are left.
+describe("VariantSelector01, sizes that can be pre-ordered", () => {
+  test("a sold-out size that can be pre-ordered says Pre-order, under the chip and to a screen reader; one that can't still says Waitlist", async () => {
+    const onSelect = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<VariantSelector01 {...fixtures.preorder} onSelect={onSelect} />);
+    expect(screen.getByRole("button", { name: "Size L, Pre-order" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Size XL, Pre-order" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Size XXL, Waitlist" })).toBeEnabled();
+    expect(screen.getAllByText("Pre-order", includingHiddenFromScreenReaders)).toHaveLength(2);
+    // Under the sold-out Wine and XXL.
+    expect(screen.getAllByText("Waitlist", includingHiddenFromScreenReaders)).toHaveLength(2);
+    await user.press(screen.getByRole("button", { name: "Size L, Pre-order" }));
+    expect(onSelect).toHaveBeenCalledWith("Size", "L");
+  });
+
+  test("an oversold size shows no count below 0, and the others' counts stay", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.preorder} />);
+    expect(screen.queryByText(/-10/, includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+    expect(screen.getByText("4 Left", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toBeSelected();
+  });
+
+  test("on the Add to Bag sheet's look a size that can be pre-ordered is neither crossed out nor dimmed, and keeps its word", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.preorderBoxes} />);
+    for (const size of ["L", "XL"]) {
+      expect(screen.getByText(size)).not.toHaveStyle({ textDecorationLine: "line-through" });
+      expect(screen.getByText(size)).not.toHaveStyle({ opacity: 0.45 });
+    }
+    expect(screen.getAllByText("Pre-order", includingHiddenFromScreenReaders)).toHaveLength(2);
+    // Only the size that can't be pre-ordered is crossed out, with no word under it.
+    expect(screen.getByText("XXL")).toHaveStyle({ textDecorationLine: "line-through", opacity: 0.45 });
+    expect(screen.queryByText("Waitlist", includingHiddenFromScreenReaders)).toBeNull();
+    expect(screen.getByRole("button", { name: "Size XXL, Waitlist" })).toBeOnTheScreen();
+  });
+
+  test("the PM's own pre-order word", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.preorderOwnWording} />);
+    expect(screen.getAllByText("Pre-order now", includingHiddenFromScreenReaders)).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Size L, Pre-order now" })).toBeOnTheScreen();
+  });
+
+  test("with the stock counts hidden, a screen reader still hears the pre-order word", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.preorder} showStockCounts={false} />);
+    expect(screen.queryByText("Pre-order", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size L, Pre-order" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size S" })).toBeOnTheScreen();
+  });
+
+  test("from an SDK without `preorder`: sold-out sizes say Waitlist as before, and an oversold one shows no count", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.preorderFromOlderSdk} />);
+    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size XXL, Waitlist" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size XL" })).toBeOnTheScreen();
+    expect(screen.queryByText(/-10/, includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+    expect(screen.queryByText("Pre-order", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+  });
+});
+
+/** A view's styles, flattened. */
+const styleOf = (element: HostElement | null | undefined) => StyleSheet.flatten(element?.props.style as StyleProp<ViewStyle>) ?? {};
+
+/** The tile's outermost view. */
+function tileRoot(): HostElement {
+  const [root] = drawnByTile();
+  if (!root || typeof root === "string") throw new Error("The tile drew nothing");
+  return root;
+}
+
+describe("VariantSelector01, a bar at the foot of the page", () => {
+  test("white on black: the prompt at the start of the row, in the PM's words after a choice", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.footerBar} />);
+    expect(tileRoot()).toHaveStyle({ backgroundColor: "#030303" });
+    const prompt = screen.getByText("Size :");
+    expect(prompt).toHaveStyle({ color: "#FFFFFF" });
+    // Beside the chips, not above them.
+    const row = prompt.parent?.parent;
+    expect(row).toHaveStyle({ flexDirection: "row" });
+    expect(row).toContainElement(screen.getByRole("button", { name: "Size M" }));
+  });
+
+  test("chips sized by their padding, with no fixed height; the inline prompt as tall as one", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.footerBar} />);
+    const chip = screen.getByRole("button", { name: "Size S" });
+    expect(chip).toHaveStyle({ paddingVertical: 3, paddingHorizontal: 6, borderRadius: 8, borderWidth: 1 });
+    expect(styleOf(chip).height).toBeUndefined();
+    expect(styleOf(chip).minWidth).toBeUndefined();
+    // The chip's padding and its 1pt border.
+    expect(screen.getByText("Size :").parent).toHaveStyle({ paddingVertical: 4 });
+  });
+
+  test("the chosen value's words in the PM's colour on its filled chip", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.footerBar} />);
+    expect(screen.getByRole("button", { name: "Size M" })).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("M")).toHaveStyle({ color: "#030303" });
+    expect(screen.getByText("S")).toHaveStyle({ color: "#FFFFFF" });
+  });
+});
+
+describe("VariantSelector01, the new options one at a time", () => {
+  test("inline beside fixed-height chips: the prompt as tall as a chip; {option} and {value} in the words after a choice", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.inlinePrompt} />);
+    expect(screen.getByText("M chosen (Size)").parent).toHaveStyle({ height: 44, justifyContent: "center" });
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ height: 44, paddingHorizontal: 14 });
+  });
+
+  test("an outlined chosen chip sized by its padding is no taller: its thicker outline comes off the padding", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.paddedOutlined} />);
+    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toHaveStyle({ borderWidth: 2, paddingVertical: 3 });
+    expect(screen.getByRole("button", { name: "Size S, 4 Left" })).toHaveStyle({ borderWidth: 1, paddingVertical: 4 });
+  });
+
+  test("only the room at the sides keeps the fixed height", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.sidePaddingOnly} />);
+    expect(screen.getByRole("button", { name: "Size S, 4 Left" })).toHaveStyle({ height: 44, minWidth: 44, paddingHorizontal: 6 });
+  });
+
+  test("hidden by the screen: nothing drawn", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.hidden} />);
+    expect(drawnByTile()).toHaveLength(0);
+  });
+
+  test("off by default: the prompt above, 44-high chips with 14 at the sides, the chosen words in onPrimary, no background", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} />);
+    expect(styleOf(tileRoot()).backgroundColor).toBeUndefined();
+    const prompt = screen.getByText("Size: M");
+    expect(prompt.parent).not.toHaveStyle({ flexDirection: "row" });
+    expect(prompt.parent).toHaveStyle({ gap: 10 });
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ height: 44, minWidth: 44, paddingHorizontal: 14 });
+    expect(screen.getByText("M")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
+  test("a bad publish: an unknown placement is above, an emptied template the default, words for a padding the fixed height", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.badNewOptions} />);
+    expect(screen.getByText("Size: M").parent).not.toHaveStyle({ flexDirection: "row" });
+    expect(styleOf(tileRoot()).backgroundColor).toBeUndefined();
+    // A padding past the slider's end is held at 16.
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ height: 44, paddingHorizontal: 16 });
+    await renderTile(<VariantSelector01 {...fixtures.paddingBelowZero} />);
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ paddingVertical: 0 });
   });
 });

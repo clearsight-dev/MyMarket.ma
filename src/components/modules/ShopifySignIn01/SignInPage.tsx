@@ -15,6 +15,8 @@ export default function SignInPage({
   closeLabel,
   unavailableText = DEFAULTS.unavailableText,
   backgroundColor = "colors.background",
+  titleColor = "colors.text",
+  previewMessageColor = "colors.muted",
   titleTypography,
 }: Omit<ShopifySignIn01Props, "hidden">) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -23,7 +25,7 @@ export default function SignInPage({
   return (
     <View style={[styles.fill, { backgroundColor: getThemeValue(backgroundColor) }]}>
       <View style={[styles.header, { borderBottomColor: getThemeValue("colors.border") }]}>
-        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue("colors.text") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
           {title}
         </Text>
         <Pressable
@@ -36,7 +38,7 @@ export default function SignInPage({
           <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
         </Pressable>
       </View>
-      <Text allowFontScaling={fontScaling} style={[styles.note, { color: getThemeValue("colors.muted") }, text("body", { size: 14, lineHeight: 21 })]}>{unavailableText}</Text>
+      <Text allowFontScaling={fontScaling} style={[styles.note, { color: getThemeValue(previewMessageColor) }, text("body", { size: 14, lineHeight: 21 })]}>{unavailableText}</Text>
     </View>
   );
 }

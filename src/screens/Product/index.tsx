@@ -4,6 +4,7 @@ import {
   cardImageUrl,
   isAuctioned,
   PRODUCT_PAGE_IMAGE,
+  shopify,
   useCart,
   useCheckout,
   useCustomer,
@@ -33,25 +34,6 @@ import {
 import { DefaultEvents, productParams, waitlistSubscriptionEvent } from "@tiledev/sdk-analytics-core";
 import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
-const SLIDER: Partial<ProductMediaSlider01Props> = {};
-const TITLE: Partial<ProductTitle01Props> = {};
-// Amore's chosen option: an ink chip (2026-10-05).
-const VARIANTS: Partial<VariantSelector01Props> = { accentColor: "colors.text" };
-const DESCRIPTION: Partial<ProductDescription01Props> = {};
-// Amore's buttons over the photo: solid ink circles, white icons (2026-10-05).
-const CONTROLS: Partial<PdpOverlayControls01Props> = { scrimColor: "colors.text" };
-// The bottom bar and its "Success!" sheet, one tile (2026-10-03; tile6 and tile7 were the two halves,
-// and their numbers aren't reused).
-// Amore's filled button: the brand colour, white words (2026-10-05). The two-button bar (View Cart beside a
-// quantity stepper once the cart holds the size; Notify Me / Add to Waitlist beside the disabled state),
-// not production's one button (decided 2026-10-05, Head of Engineering).
-const BOTTOM_BAR: Partial<ProductPageBottomBar01Props> = {
-  layout: "twoButtons",
-  buttonColor: "colors.primary",
-  buttonTextColor: "colors.onPrimary",
-};
-const RECOMMENDATIONS: Partial<ProductRecommendations01Props> = {};
-
 const COPY = {
   errorLabel: "Couldn't load this product",
   backLabel: "Go back",
@@ -68,7 +50,7 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * what its buttons do, the stepper and the waitlist included).
  *
  * This screen keeps what is the app's own: the Live Layer per tile, the auction rule, navigation, the share
- * sheet, analytics and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
+ * sheet, analytics, recording the view for the recently viewed list, and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
  * signal the platform's push automation selects on, then opens the Waitlist tab; signed out, it signs in
  * first (the shopper then taps again). The video players, the description and the photo gallery start
  * after the push animation, not in the first frame; the bottom bar's "Success!" sheet mounts the first
@@ -94,9 +76,11 @@ export default function Product() {
   }, []);
 
   // Read before the product: the two-button bar shows an add itself, so "Success!" doesn't open.
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
-  const bottomBar = useLLGroup(["product", "tile12"], BOTTOM_BAR, {
+  // The bottom bar and its "Success!" sheet, one tile (2026-10-03; tile6 and tile7 were the two halves, and
+  // their numbers aren't reused).
+  const bottomBar = useLLGroup<Partial<ProductPageBottomBar01Props>>(["product", "tile12"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     waitlistLabel: app.buttons.addToWaitlistLabel,
     cartIcon: app.buttons.cartIcon,
@@ -112,10 +96,15 @@ export default function Product() {
     isBlocked: isAuctioned,
     // Below the fold: parsed after the push animation.
     parseDescription: pageFinishedOpening,
-    // Once per product, without a variant: the price the card showed.
-    onView: (product) => analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product)),
+    // Once per product, without a variant: the price the card showed. The view also goes on this phone's
+    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.
+    onView: (product) => {
+      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));
+      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });
+    },
     onAdded: () => {
-      if (bottomBar.layout !== "twoButtons") setSheetVisible(true);
+      // "Success!" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.
+      if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSheetVisible(true);
     },
     // "You May Also Like": below the fold, read after the push animation, in the grids' card size.
     recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },
@@ -131,21 +120,25 @@ export default function Product() {
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
 
-  const slider = useLLGroup(["product", "tile1"], SLIDER);
-  const title = useLLGroup(["product", "tile2"], TITLE);
-  const picker = useLLGroup(["product", "tile3"], VARIANTS);
-  const description = useLLGroup(["product", "tile4"], DESCRIPTION);
-  const controls = useLLGroup(["product", "tile5"], CONTROLS, {
+  const slider = useLLGroup<Partial<ProductMediaSlider01Props>>(["product", "tile1"]);
+  const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
+  const picker = useLLGroup<Partial<VariantSelector01Props>>(["product", "tile3"]);
+  const description = useLLGroup<Partial<ProductDescription01Props>>(["product", "tile4"]);
+  const controls = useLLGroup<Partial<PdpOverlayControls01Props>>(["product", "tile5"], undefined, {
     cartIcon: app.buttons.cartIcon,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
   });
-  const recommended = useLLGroup(["product", "tile9"], RECOMMENDATIONS, {
+  const recommended = useLLGroup<Partial<ProductRecommendations01Props>>(["product", "tile9"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
   });

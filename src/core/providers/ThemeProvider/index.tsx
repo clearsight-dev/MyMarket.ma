@@ -45,7 +45,8 @@ interface ThemeContextValue {
   /**
    * Whether text follows the phone's text size: the Accessibility screen's "Dynamic Font Size", off by
    * default as in production. Every `Text` and `TextInput` in a tile passes it as `allowFontScaling`
-   * (docs/ARCHITECTURE.md §6.2 rule 9; `check:tiles` refuses one that doesn't).
+   * (docs/ARCHITECTURE.md §6.2 rule 9; `check:tiles` refuses one that doesn't). Android's "Bold text"
+   * is always ignored, for the same reason, by plugins/withBaseFontWeight.js (native, not here).
    */
   fontScaling: boolean;
   /** Turns it on or off and saves it on the phone. Every text follows at once; no restart. */
@@ -152,7 +153,7 @@ export function useTheme(): ThemeContextValue {
   return themeContext;
 }
 
-export { useBrandLogo, type BrandLogo, type BrandPayload, type TypographySlot } from "./useBrandOverrides";
+export { useBrandLogo, type BrandPayload, type TypographySlot } from "./useBrandOverrides";
 export type { TextBase as ThemeTextBase, TextOverride as ThemeTextOverride };
 export { THEME, type Dual, type Mode, type ResolvedTheme, type ThemeTokens } from "./themeConstants";
 export { withAlpha, type ThemeOverrides } from "./themeTokens";

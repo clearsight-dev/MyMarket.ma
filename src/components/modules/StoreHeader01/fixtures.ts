@@ -80,4 +80,39 @@ export const fixtures = {
   // Counts that aren't whole: a badge shows whole items.
   badCountFractions: { title: storeName, unreadCount: 2.5, cartCount: 1.9 },
   badCountsBelowOne: { title: storeName, unreadCount: 0.4, cartCount: 0.9 },
+  // Menu first: menu and search left; notifications (a dot), Favorites and account right; no cart.
+  menuFirst: {
+    title: storeName,
+    buttonLayout: "menuLeft",
+    showMenu: true,
+    showWishlist: true,
+    showCart: false,
+    notificationBadge: "dot",
+    unreadCount: 4,
+    wishlistCount: 3,
+  },
+  // The base layout with Favorites before the cart (the PM's own icon), and a menu first on the left.
+  wishlistAndMenu: { title: storeName, showMenu: true, showWishlist: true, wishlistCount: 2, wishlistIcon: "bookmark-outline", menuLabel: "Open menu" },
+  // What a bad publish could send: an unknown layout, words for the switches, an icon Ionicons doesn't have.
+  badButtons: {
+    title: storeName,
+    buttonLayout: "sideways" as unknown as "menuLeft",
+    showMenu: "yes" as unknown as boolean,
+    showCart: "no" as unknown as boolean,
+    showWishlist: true,
+    wishlistIcon: "unicorn",
+    wishlistLabel: "",
+    notificationBadge: "glow" as unknown as "dot",
+    unreadCount: 2,
+  },
+
+  // The PM's badge limit: counts up to 999 in full, then "999+".
+  badgeLimit999: { title: storeName, maxBadgeCount: "999", unreadCount: 100, cartCount: 999, wishlistCount: 1000, showWishlist: true },
+  // A limit sent as a number, and one the tile doesn't know: 999, and 99.
+  badgeLimitAsNumber: { title: storeName, maxBadgeCount: 999 as unknown as "999", cartCount: 120 },
+  badgeLimitUnknown: { title: storeName, maxBadgeCount: "9999" as unknown as "999", cartCount: 120 },
+  // The PM hid the header: only the status bar's room, in the header's colour.
+  hidden: { title: storeName, logo, logoAspectRatio: 4, hide: true, cartCount: 2, backgroundColor: "#101010" },
+  // What a bad publish could send to the switch: words, which keep the header.
+  badHide: { title: storeName, hide: "yes" as unknown as boolean, cartCount: 2 },
 } satisfies Record<string, StoreHeader01Props>;

@@ -6,6 +6,7 @@ import { PUSH } from "@/config";
 import { DefaultEvents } from "@tiledev/sdk-analytics-core";
 import { useAnalytics } from "./AnalyticsProvider";
 import { asAppLink } from "@/core/services/storeLinks";
+import { waitForTrackingAnswer } from "@/core/services/trackingPermission";
 
 /**
  * Production's Notifications switch saved this on the phone but never stopped pushes (bug B1). A
@@ -36,9 +37,12 @@ function notificationParams(event: NotificationEvent) {
  * implementation detail of this provider.
  *
  * `init()` also asks for the permission (the SDK can't do one without the other), limited by
- * `reOptInPeriodDays`, so mounting this IS the ask. A notification's link opens through the
- * navigator's deep linking. The notification SDK also reports every notification opened or received
- * with the app open (`onNotification`), and shows the foreground ones itself.
+ * `reOptInPeriodDays`, so mounting this IS the ask. It waits for the App Tracking Transparency answer
+ * first (`waitForTrackingAnswer`: for as long as the question's rounds go, 2.5 min at most): iOS shows
+ * one system alert at a time, and the tracking question goes first (docs/ARCHITECTURE.md §8.2, "Launch permissions"). A notification's
+ * link opens through the navigator's deep linking. The notification SDK also reports every
+ * notification opened or received with the app open (`onNotification`), and shows the foreground
+ * ones itself.
  *
  * Inside `AnalyticsProvider` (k-marie mounts it outermost and uses a module singleton; this
  * app's analytics lives in context). Off on web (`PUSH.enabled`). Push must never be why the app fails
@@ -52,6 +56,8 @@ export function TileNotificationProvider({ children }: { children: ReactNode }) 
   useEffect(() => {
     if (!PUSH.enabled) return;
     (async () => {
+      // Never rejects; on Android it's already over.
+      await waitForTrackingAnswer();
       try {
         await onesignal.init({
           appId: PUSH.oneSignalAppId,

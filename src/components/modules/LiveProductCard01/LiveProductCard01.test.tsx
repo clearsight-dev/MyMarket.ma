@@ -480,3 +480,52 @@ describe("LiveProductCard01's product photos", () => {
     expect(new Set(photoFits())).toEqual(new Set(["cover"]));
   });
 });
+
+// 2026-10-19: a link the host featured (a lot that is a web address) drew nothing; now it has a link's look.
+describe("LiveProductCard01: a link the host featured", () => {
+  test("Open on the photo's bar, the title and the host's price, the lot chip and share, and no star; the card's button says Open", async () => {
+    const onOpenProduct = jest.fn();
+    const onShare = jest.fn();
+    await renderTile(<LiveProductCard01 {...fixtures.featuredLink} onOpenProduct={onOpenProduct} onShare={onShare} />);
+    expect(screen.getByText("Open")).toBeOnTheScreen();
+    expect(screen.queryByText("Buy")).not.toBeOnTheScreen();
+    expect(screen.getByText("$45.00")).toBeOnTheScreen();
+    expect(chipWords("107")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    await userEvent.press(screen.getByRole("button", { name: "Open Gold Hoops, $45.00, lot 107" }));
+    expect(onOpenProduct).toHaveBeenCalledTimes(1);
+    await userEvent.press(screen.getByRole("button", { name: "Share Gold Hoops" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  test("on an auction show it is still a link: Open, its price, no auction line, no state chip", async () => {
+    await renderTile(<LiveProductCard01 {...fixtures.featuredLinkOnAuction} />);
+    expect(screen.getByRole("button", { name: "Open Gold Hoops, $45.00" })).toBeOnTheScreen();
+    expect(screen.getByText("$45.00")).toBeOnTheScreen();
+    expect(screen.queryByText("Upcoming", { includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(screen.queryByText("Waiting for the next lot…")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Share/ })).not.toBeOnTheScreen();
+  });
+
+  test("a link the app can't open is words, not a button, with no bar", async () => {
+    const onOpenProduct = jest.fn();
+    await renderTile(<LiveProductCard01 {...fixtures.linkThatCantOpen} onOpenProduct={onOpenProduct} />);
+    expect(screen.queryByRole("button", { name: /Gold Hoops/ })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText("Gold Hoops, $45.00")).toBeOnTheScreen();
+    expect(screen.queryByText("Open")).not.toBeOnTheScreen();
+    await userEvent.press(screen.getByText("Gold Hoops"));
+    expect(onOpenProduct).not.toHaveBeenCalled();
+  });
+
+  test("the Live Layer's word for the bar, and its default when cleared", async () => {
+    await renderTile(<LiveProductCard01 {...fixtures.linkRelabelled} />);
+    expect(screen.getByText("Shop it")).toBeOnTheScreen();
+    await renderTile(<LiveProductCard01 {...fixtures.featuredLink} openLabel="" />);
+    expect(screen.getByText("Open")).toBeOnTheScreen();
+  });
+
+  test("a link with no price leaves no comma in its name", async () => {
+    await renderTile(<LiveProductCard01 product={{ id: "90", title: "Lookbook", price: "", isLink: true }} />);
+    expect(screen.getByRole("button", { name: "Open Lookbook" })).toBeOnTheScreen();
+  });
+});

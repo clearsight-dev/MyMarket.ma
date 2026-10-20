@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TSpacing, TText } from "@tiledev/types";
+import type { TColor, TEnum, TNumber, TSpacing, TText, TUrl } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -51,6 +51,15 @@ export interface LiveReactionButton01Props {
   reaction6Label?: TText;
   reaction6PictureUrl?: TText;
 
+  /**
+   * What a tap does: `tray` (the default) opens the tray of reactions; `single` sends the first reaction
+   * (reaction 1, or the next one when its emoji is cleared) at once, with no tray.
+   */
+  buttonStyle?: TEnum<"tray" | "single">;
+  /** A picture (https only) in place of the icon, open or not. None: the icon. */
+  buttonPictureUrl?: TUrl;
+  /** The picture's width and height, 20–40 (default 30). */
+  pictureSize?: TNumber;
   /** An Ionicons name: the button's icon. None, or one Ionicons doesn't have: the smiley. */
   icon?: TText;
   /** An Ionicons name: the button's icon while the tray is open. None, or one Ionicons doesn't have: the filled smiley. */
@@ -62,7 +71,11 @@ export interface LiveReactionButton01Props {
 
   /** The button's fill (none by default: the icon sits on the video). */
   buttonColor?: TColor;
-  /** The button's fill while the tray is open. None: the icon's colour at 22%. */
+  /**
+   * The button's fill while the tray is open. None: the page's colour ("colors.background") at 22%, a
+   * faint disc on the video. Until 2026-10-19 it was `iconColor`'s at 22%: a fill never takes the
+   * icon's field (§6.2 rule 17), so a PM who sets the icon's colour sets this beside it.
+   */
   openButtonColor?: TColor;
   iconColor?: TColor;
   /** The open tray's fill. None: the page's ink at 55%. */
@@ -133,6 +146,10 @@ const TRAY_PADDING = 6;
 const TRAY_GAP = 2;
 /** Between the button and the tray above it. */
 const ABOVE_BUTTON = 8;
+/** The icon's size. */
+const ICON_SIZE = 26;
+/** The picture's size in place of the icon, by default. */
+const PICTURE_SIZE = 30;
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -152,6 +169,11 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
+
+const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+  const asNumber = typeof value === "string" && value.trim() === "" ? Number.NaN : Number(value);
+  return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
+};
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
@@ -200,11 +222,17 @@ interface ButtonPlace {
  *
  * The look: the smiley in the page's light colour on the video, filled on a faint disc while
  * the tray is open; the tray a column in the page's ink at 55%.
+ *
+ * Off by default: a picture in place of the smiley, and a button that sends the first reaction at
+ * once, with no tray (`buttonStyle` "single").
  */
 export default function LiveReactionButton01(props: LiveReactionButton01Props) {
   const {
     visible = true,
     onReact,
+    buttonStyle = "tray",
+    buttonPictureUrl,
+    pictureSize,
     icon,
     openIcon,
     buttonLabel,
@@ -223,6 +251,10 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
 
   const reactions = reactionChoicesOf(props);
   if (!visible || reactions.length === 0) return null;
+  // Anything but "single" (a bad publish included) keeps the tray.
+  const opensTray = buttonStyle !== "single";
+  const picture = typeof buttonPictureUrl === "string" && /^https:\/\//i.test(buttonPictureUrl.trim()) ? buttonPictureUrl.trim() : "";
+  const pictureSide = clamp(pictureSize, 20, 40, PICTURE_SIZE);
 
   // Where the button is, read when it is laid out and again as the tray opens: the bar moves up with
   // the keyboard without the button being laid out again.
@@ -239,11 +271,13 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
     onReact?.(reactionUrl);
     close();
   };
+  // The tray's button opens the tray; a single button sends the first reaction.
+  const press = opensTray ? openTray : () => onReact?.(reactions[0].reactionUrl);
 
   const ink = getThemeValue(colorOr(iconColor, "colors.background"));
-  // The open button: the filled smiley on a faint disc of the icon's colour.
+  // The open button: the filled smiley on a faint disc of the page's colour (the icon's own default).
   const buttonFill = open
-    ? (typeof openButtonColor === "string" && openButtonColor.trim() ? getThemeValue(openButtonColor) : withAlpha(ink, 0.22))
+    ? (typeof openButtonColor === "string" && openButtonColor.trim() ? getThemeValue(openButtonColor) : withAlpha(getThemeValue("colors.background"), 0.22))
     : getThemeValue(colorOr(buttonColor, "transparent"));
   const trayFill = typeof trayColor === "string" && trayColor.trim() ? getThemeValue(trayColor) : withAlpha(getThemeValue("colors.text"), 0.55);
   const trayHeight = reactions.length * SIZE + (reactions.length - 1) * TRAY_GAP + TRAY_PADDING * 2;
@@ -258,36 +292,43 @@ export default function LiveReactionButton01(props: LiveReactionButton01Props) {
         ref={button}
         accessibilityRole="button"
         accessibilityLabel={textOr(buttonLabel, DEFAULTS.buttonLabel)}
-        accessibilityState={{ expanded: open }}
+        accessibilityState={opensTray ? { expanded: open } : undefined}
         hitSlop={8}
         onLayout={measure}
-        onPress={openTray}
+        onPress={press}
         style={({ pressed }) => [styles.button, { backgroundColor: buttonFill }, pressed && styles.pressed]}
       >
-        <Ionicons name={open ? iconOr(openIcon, DEFAULTS.openIcon as IconName) : iconOr(icon, DEFAULTS.icon as IconName)} size={26} color={ink} />
+        {picture ? (
+          <Image source={{ uri: picture }} resizeMode="contain" style={{ width: pictureSide, height: pictureSide }} />
+        ) : (
+          <Ionicons name={open ? iconOr(openIcon, DEFAULTS.openIcon as IconName) : iconOr(icon, DEFAULTS.icon as IconName)} size={ICON_SIZE} color={ink} />
+        )}
       </Pressable>
-      <Modal visible={open} transparent animationType={reduceMotion ? "none" : "fade"} statusBarTranslucent onRequestClose={close}>
-        {/* The space around the tray closes it; see-through, so the show stays in view. The tray is
-            drawn beside it, not inside it, so each reaction is a control of its own. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={textOr(closeLabel, DEFAULTS.closeLabel)} onPress={close} style={StyleSheet.absoluteFill} />
-        <View style={[styles.tray, trayPlace, { backgroundColor: trayFill }]}>
-          {reactions.map((choice) => (
-            <Pressable
-              key={choice.id}
-              accessibilityRole="button"
-              accessibilityLabel={textOr(choice.label, choice.emoji)}
-              hitSlop={4}
-              onPress={() => react(choice.reactionUrl)}
-              style={({ pressed }) => [styles.choice, pressed && styles.choicePressed]}
-            >
-              {/* Emoji draw in the system's face, not the brand's. */}
-              <Text allowFontScaling={fontScaling} style={styles.emoji}>
-                {choice.emoji}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </Modal>
+      {/* A single button sends at once: it has no tray. */}
+      {opensTray ? (
+        <Modal visible={open} transparent animationType={reduceMotion ? "none" : "fade"} statusBarTranslucent onRequestClose={close}>
+          {/* The space around the tray closes it; see-through, so the show stays in view. The tray is
+              drawn beside it, not inside it, so each reaction is a control of its own. */}
+          <Pressable accessibilityRole="button" accessibilityLabel={textOr(closeLabel, DEFAULTS.closeLabel)} onPress={close} style={StyleSheet.absoluteFill} />
+          <View style={[styles.tray, trayPlace, { backgroundColor: trayFill }]}>
+            {reactions.map((choice) => (
+              <Pressable
+                key={choice.id}
+                accessibilityRole="button"
+                accessibilityLabel={textOr(choice.label, choice.emoji)}
+                hitSlop={4}
+                onPress={() => react(choice.reactionUrl)}
+                style={({ pressed }) => [styles.choice, pressed && styles.choicePressed]}
+              >
+                {/* Emoji draw in the system's face, not the brand's. */}
+                <Text allowFontScaling={fontScaling} style={styles.emoji}>
+                  {choice.emoji}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </Modal>
+      ) : null}
     </View>
   );
 }

@@ -3,26 +3,29 @@
  * Shared tiles (tiles-public) expect exactly this path, so keep it stable.
  */
 export { AnalyticsProvider, useAnalytics } from "./AnalyticsProvider";
+export { APP_INFO } from "./appInfo";
 export { ErrorBoundaryProvider } from "./ErrorBoundaryProvider";
 export { showToast, ToastHost, type ToastKind } from "./ToastProvider";
 export { useShopifyAlerts } from "./useShopifyAlerts";
 export {
   LiveLayerProvider,
   useAppSettings,
+  useLiveLayerEnvironment,
   useLL,
   useLLCats,
   useLLGroup,
   useLLRefresh,
   type AppSettings,
   type Cats,
+  type LiveLayerEnvironment,
 } from "./LiveLayerProvider";
+export { EmptyTilePlaceholder } from "./EmptyTilePlaceholder";
 export {
   THEME,
   ThemeProvider,
   useBrandLogo,
   useTheme,
   withAlpha,
-  type BrandLogo,
   type BrandPayload,
   type Dual,
   type Mode,

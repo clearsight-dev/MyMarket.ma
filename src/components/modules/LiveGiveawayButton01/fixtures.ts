@@ -41,6 +41,9 @@ export const fixtures = {
   signedOut: { prize: blouse, entryCount: 12, sheetVisible: true, signInToEnter: true },
   waitingForName: { prize: blouse, entryCount: 12, sheetVisible: true, waitingForName: true },
   askForName: { prize: blouse, entryCount: 12, sheetVisible: true, askForName: true, nameMaxLength: 24 },
+  // Signed in with no first name on the account (ENG-686): its first and last name, starting from what it has.
+  askForAccountName: { prize: blouse, entryCount: 12, sheetVisible: true, askForName: true, accountName: { firstName: "", lastName: "Doe" }, nameMaxLength: 24 },
+  accountNameNotSaved: { prize: blouse, entryCount: 12, sheetVisible: true, askForName: true, accountName: { firstName: "", lastName: "" }, nameSaveFailed: true },
   entering: { prize: blouse, entryCount: 12, sheetVisible: true, entering: true },
   entered: { prize: blouse, entryCount: 13, sheetVisible: true, entered: true },
   failed: { prize: blouse, entryCount: 12, sheetVisible: true, entryFailed: true },
@@ -105,6 +108,8 @@ export const fixtures = {
     priceRowColor: "colors.brandSoft",
     spacing: { marginTop: 4, marginLeft: 8 } as TSpacing,
   },
+  // The words on the sheet in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { placeholderColor: "#101010", errorColor: "#202020" },
   // What a bad publish could send: numbers where words and colours go, a broken spacing.
   badLiveLayerValues: {
     prize: blouse,

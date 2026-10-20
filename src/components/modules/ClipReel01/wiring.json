@@ -10,15 +10,34 @@
       ]
     },
     {
+      "from": "@/core/hooks/useClipsPage",
+      "names": [
+        "useClipsPage"
+      ]
+    },
+    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
       ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useRoute"
+      ],
+      "types": [
+        "RouteProp"
+      ]
     }
   ],
-  "rootLevel": [],
+  "rootLevel": [
+    "type ClipsRoute = RouteProp<{ Clips: { clipId?: string } | undefined }, \"Clips\">;"
+  ],
   "classLevel": [
+    "const { params } = useRoute<ClipsRoute>();",
+    "const page = useClipsPage();",
     "const $group = useLLGroup<ClipReel01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<ClipReel01 llPath=\"$screen.$tile\" {...$group} />"
+  "node": "<ClipReel01 llPath=\"$screen.$tile\" {...$group} {...page.reel} firstClipId={params?.clipId} />"
 }

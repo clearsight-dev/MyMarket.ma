@@ -1,0 +1,292 @@
+{
+  "name": "ArticleGrid01",
+  "description": "A blog's articles, newest first, one wide card a line or two, loading more as the shopper scrolls; a card opens its article.",
+  "categories": [
+    "blogs"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.18.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "liveLayer": {
+    "grid": {
+      "label": "Articles",
+      "settings": [
+        {
+          "prop": "columns",
+          "label": "Cards per Row",
+          "help": "1 a Line: 1, one wide card a line.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1 a Line"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "1"
+        }
+      ],
+      "style": [
+        {
+          "prop": "spacing",
+          "label": "Card Spacing",
+          "help": "Edges, and above and below each row.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "gap",
+          "label": "Gap Between Cards",
+          "type": "slider",
+          "min": 4,
+          "max": 24,
+          "help": "4–24",
+          "showWhen": {
+            "columns": "2"
+          },
+          "advanced": true
+        }
+      ]
+    },
+    "card": {
+      "label": "Article Cards",
+      "style": [
+        {
+          "prop": "cardRadius",
+          "label": "Card Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "showCardBorder",
+          "label": "Show Card Border",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "cardColor",
+          "label": "Card Color",
+          "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
+        }
+      ]
+    },
+    "photo": {
+      "label": "Photos",
+      "settings": [
+        {
+          "prop": "imageAspectRatio",
+          "label": "Image Shape",
+          "type": "enum",
+          "options": [
+            {
+              "value": "4:5",
+              "label": "4:5 Portrait"
+            },
+            {
+              "value": "3:4",
+              "label": "3:4 Portrait"
+            },
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:3",
+              "label": "4:3 Landscape"
+            },
+            {
+              "value": "3:2",
+              "label": "3:2 Landscape"
+            },
+            {
+              "value": "16:9",
+              "label": "16:9 Wide"
+            }
+          ]
+        }
+      ],
+      "style": [
+        {
+          "prop": "photoCornerRadius",
+          "label": "Photo Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        }
+      ]
+    },
+    "words": {
+      "label": "Date, Title and First Words",
+      "settings": [
+        {
+          "prop": "showDate",
+          "label": "Show Date",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "titleLines",
+          "label": "Title Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "prop": "showExcerpt",
+          "label": "Show First Words",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "excerptLines",
+          "label": "First Words Lines",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ],
+          "showWhen": {
+            "showExcerpt": true
+          }
+        },
+        {
+          "prop": "textAlign",
+          "label": "Words Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "left"
+        }
+      ],
+      "style": [
+        {
+          "prop": "dateColor",
+          "label": "Date Color",
+          "type": "color",
+          "showWhen": {
+            "showDate": true
+          }
+        },
+        {
+          "prop": "dateTypography",
+          "label": "Date Font",
+          "type": "typography",
+          "showWhen": {
+            "showDate": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "articleTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "articleTitleTypography",
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "excerptColor",
+          "label": "First Words Color",
+          "type": "color",
+          "showWhen": {
+            "showExcerpt": true
+          }
+        },
+        {
+          "prop": "excerptTypography",
+          "label": "First Words Font",
+          "type": "typography",
+          "showWhen": {
+            "showExcerpt": true
+          },
+          "advanced": true
+        },
+        {
+          "prop": "textSpacing",
+          "label": "Words Spacing",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "textGap",
+          "label": "Words Gap",
+          "type": "slider",
+          "min": 0,
+          "max": 12,
+          "help": "0–12",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingMoreLabel",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

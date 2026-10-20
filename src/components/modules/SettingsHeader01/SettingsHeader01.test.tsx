@@ -278,3 +278,64 @@ describe("SettingsHeader01, the favourites button", () => {
     expect(screen.getByRole("button", { name: "Favorites" })).toBeOnTheScreen();
   });
 });
+
+describe("SettingsHeader01, the search button", () => {
+  test("is off unless the PM turns it on, and a word for the switch keeps it off", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.myAccount} />);
+    expect(screen.queryByRole("button", { name: "Search" })).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:search-outline")).not.toBeOnTheScreen();
+    await renderTile(<SettingsHeader01 {...fixtures.searchSwitchAsWord} />);
+    expect(screen.queryByRole("button", { name: "Search" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 60, right: 60 });
+  });
+
+  test("alone on the right it keeps the right edge, and a tap calls the screen", async () => {
+    const onPressSearch = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<SettingsHeader01 {...fixtures.searchOnly} onPressSearch={onPressSearch} />);
+    const search = screen.getByRole("button", { name: "Search" });
+    expect(search).toContainElement(screen.getByTestId("icon:search-outline"));
+    expect(screen.getByTestId("icon:search-outline")).toHaveProp("size", 24);
+    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", THEME.colors.icon.light);
+    expect(search).toHaveStyle({ marginLeft: "auto" });
+    expect(search).not.toHaveStyle({ marginRight: 4 });
+    expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 60, right: 60 });
+    await user.press(search);
+    expect(onPressSearch).toHaveBeenCalledTimes(1);
+  });
+
+  test("comes first on the right: search, favourites, then the cart, and the centred title keeps clear of all three", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.searchFavoritesCart} />);
+    const row = screen.getByRole("button", { name: "Go back" }).parent;
+    const buttons = row?.children.filter((child) => typeof child !== "string" && child.props.accessibilityRole === "button");
+    expect(buttons?.map((child) => typeof child !== "string" && child.props.accessibilityLabel)).toEqual([
+      "Go back",
+      "Search",
+      "Favorites, 5",
+      "Cart, 2",
+    ]);
+    expect(screen.getByRole("button", { name: "Search" })).toHaveStyle({ marginLeft: "auto", marginRight: 4 });
+    // Only the first button on the right is pushed there.
+    expect(screen.getByRole("button", { name: "Favorites, 5" })).not.toHaveStyle({ marginLeft: "auto" });
+    expect(screen.getByRole("button", { name: "Favorites, 5" })).toHaveStyle({ marginRight: 4 });
+    // 12 at the edge, three buttons of 40 with 4 between them, and 8 to the title.
+    expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 148, right: 148 });
+  });
+
+  test("a title on the left stops short of the search button", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.searchTitleOnLeft} />);
+    expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 52, right: 104 });
+  });
+
+  test("the PM can pick its icon and its screen-reader label", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.searchRestyled} />);
+    expect(screen.getByRole("button", { name: "Find products" })).toContainElement(screen.getByTestId("icon:search"));
+    expect(screen.queryByTestId("icon:search-outline")).not.toBeOnTheScreen();
+  });
+
+  test("a bad publish with it on: an unknown icon is the magnifier, a cleared label says Search", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.searchBadValues} />);
+    expect(screen.getByRole("button", { name: "Search" })).toContainElement(screen.getByTestId("icon:search-outline"));
+    expect(screen.queryByTestId("icon:magnifier")).not.toBeOnTheScreen();
+  });
+});

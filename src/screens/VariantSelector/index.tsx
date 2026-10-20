@@ -36,54 +36,18 @@ import {
 import { SheetPage } from "@/core/layout/SheetPage";
 import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`variantSelector.tile<N>`), laid out as the Add to Bag sheet
-// of the 2026-10-08 listing (decided by the Head of Engineering from a recording of another store's app,
-// with this page's description and "You May Also Like" kept): the product's photos first, tall, the next
-// one peeking in, with a dot per photo; the title; the options as square boxes, the chosen one outlined
-// and sold-out ones crossed out; the description; "You May Also Like"; and the dark bar pinned at the
-// foot. Until then: Freckled Poppy's product sheet (2026-10-05), the variant's photo beside the title.
-// No share button (no `onShare`): this page is for choosing and adding.
-const PHOTO_STRIP: ProductPhotoStrip01Props = {
-  imageAspectRatio: "2:3",
-  cardWidth: 180,
-  cardRadius: 0,
-  showDots: true,
-  spacing: { paddingTop: 8, paddingRight: 0, paddingLeft: 0 },
-};
-const TITLE: ProductTitle01Props = {
-  showImage: false,
-  spacing: { paddingTop: 14, paddingRight: 16, paddingLeft: 16 },
-  titleTypography: { fontSize: 16, fontWeight: "400" },
-};
-const VARIANTS: VariantSelector01Props = {
-  chipRadius: 0,
-  chipHeight: 44,
-  selectedStyle: "outlined",
-  soldOutStyle: "crossedOut",
-  accentColor: "colors.text",
-};
-const DESCRIPTION: ProductDescription01Props = {};
-const RECOMMENDATIONS: ProductRecommendations01Props = {};
-// The sheet's footer: the price, then the button right under it, with no line between; the button dark,
-// square-cornered and its words in capitals (ADD TO BAG), whatever words Common Buttons gives it.
-const BOTTOM_BAR: ProductPageBottomBar01Props = {
-  showPriceDivider: false,
-  buttonColor: "colors.text",
-  buttonTextColor: "colors.background",
-  buttonRadius: 2,
-  labelTypography: { textTransform: "uppercase", letterSpacing: 0.5 },
-};
-const LOAD_ERROR: EmptyState01Props = {
-  icon: "alert-circle-outline",
-  title: "Couldn't load this product",
-  message: "Check your connection and try again.",
-  actionLabel: "Close",
-};
-
 const COPY = { closeLabel: "Close" };
 
 /** The photo beside the title: up to 96pt wide at 3×. */
 const THUMB_PIXELS = 288;
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
+const LOAD_ERROR: EmptyState01Props = {
+  title: "Couldn't load this product",
+  message: "Check your connection and try again.",
+  actionLabel: "Close",
+};
 
 /**
  * `lineAttributes`, `addedFromShow` and `attributionSource` credit the adds to a show (the Replay and
@@ -137,10 +101,10 @@ export default function VariantSelector() {
   const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =
     useRoute<VariantSelectorRoute>().params;
   const close = () => nav.goBack();
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
   // Read before the page: with two buttons the bar shows an add itself, so "Success!" doesn't open.
-  const bottomBar = useLLGroup(["variantSelector", "tile4"], BOTTOM_BAR, {
+  const bottomBar = useLLGroup<ProductPageBottomBar01Props>(["variantSelector", "tile4"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     waitlistLabel: app.buttons.addToWaitlistLabel,
     cartIcon: app.buttons.cartIcon,
@@ -168,7 +132,7 @@ export default function VariantSelector() {
     // The SDK's landed add only (a refusal is `onRefused`).
     onAdded: (_result, { product, variant }) => {
       if (product) reportShowAdd({ addedFromShow, announceToLiveRoom }, analytics.track, product, variant);
-      if (bottomBar.layout !== "twoButtons") setSuccessSheetVisible(true);
+      if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);
     },
     onSignInNeeded: () => void signIn.start(),
     onJoinedWaitlist: (joined) => {
@@ -197,19 +161,23 @@ export default function VariantSelector() {
     },
   });
 
-  const title = useLLGroup(["variantSelector", "tile1"], TITLE, {
+  const title = useLLGroup<ProductTitle01Props>(["variantSelector", "tile1"], undefined, {
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
   });
-  const picker = useLLGroup(["variantSelector", "tile2"], VARIANTS);
-  const description = useLLGroup(["variantSelector", "tile3"], DESCRIPTION);
-  const photoStrip = useLLGroup(["variantSelector", "tile8"], PHOTO_STRIP);
-  const recommended = useLLGroup(["variantSelector", "tile9"], RECOMMENDATIONS, {
+  const picker = useLLGroup<VariantSelector01Props>(["variantSelector", "tile2"]);
+  const description = useLLGroup<ProductDescription01Props>(["variantSelector", "tile3"]);
+  const photoStrip = useLLGroup<ProductPhotoStrip01Props>(["variantSelector", "tile8"]);
+  const recommended = useLLGroup<ProductRecommendations01Props>(["variantSelector", "tile9"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
   });

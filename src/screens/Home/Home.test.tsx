@@ -44,10 +44,17 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useWishlist: () => ({ ids: [], toggle: jest.fn() }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
 }));
+// What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
+// the words and choices these tests read come from here, as from a store's Live Layer.
+const mockPublished: Record<string, object> = {
+  "home.tile2": {"collectionHandle": "new-arrivals"},
+  "home.tile1": {"title": "Past Streams", "cardStyle": "below", "timeFormat": "date", "cardWidthFraction": 0.36, "cardRadius": 10, "showAction": true},
+  "home.tile4": {"title": "Featured", "showTitle": false},
+};
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockPublished[path.join(".")] }),
 }));
 
 /** Every scroller drawn, as the host renders it. */
@@ -75,7 +82,7 @@ describe("Home, on sdk-apptile-live-selling's useLiveRail", () => {
 
   test("the grid is the tab's collection (the tile's `collectionHandle`)", async () => {
     await renderTile(<Home />);
-    expect(mockHandle).toBe("all");
+    expect(mockHandle).toBe("new-arrivals");
   });
 
   test("one pull reads the grid and the live rail", async () => {

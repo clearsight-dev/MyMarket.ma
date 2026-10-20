@@ -5,7 +5,9 @@
     "lively"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "chat": {
@@ -13,7 +15,7 @@
       "basic": [
         {
           "prop": "hostName",
-          "label": "Name on the Host's Comments",
+          "label": "Host Name",
           "type": "text",
           "maxLength": 40
         },
@@ -33,22 +35,34 @@
       "settings": [
         {
           "prop": "showToggle",
-          "label": "Show the Hide / Show Button",
+          "label": "Show Hide Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "hostOnRight",
+          "label": "Host on the Right",
           "type": "boolean"
         },
         {
           "prop": "maxHeightPercent",
-          "label": "Chat Height at Most (% of the screen)",
+          "label": "Chat Height at Most",
           "type": "slider",
           "min": 10,
           "max": 40,
-          "help": "10–40"
+          "help": "A share of the screen. 10–40",
+          "advanced": true
         }
       ],
       "style": [
         {
           "prop": "bubbleColor",
           "label": "Comment Background",
+          "type": "color"
+        },
+        {
+          "prop": "hostBubbleColor",
+          "label": "Host Comment Color",
+          "help": "Empty: as above.",
           "type": "color"
         },
         {
@@ -63,28 +77,31 @@
         },
         {
           "prop": "authorTypography",
-          "label": "Name Font & Size",
-          "type": "typography"
+          "label": "Name Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "textTypography",
-          "label": "Comment Font & Size",
-          "type": "typography"
+          "label": "Comment Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "toggleColor",
-          "label": "Hide / Show Button Background",
+          "label": "Hide Button Color",
           "type": "color"
         },
         {
           "prop": "toggleTextColor",
-          "label": "Hide / Show Button Text Color",
+          "label": "Hide Button Text",
           "type": "color"
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

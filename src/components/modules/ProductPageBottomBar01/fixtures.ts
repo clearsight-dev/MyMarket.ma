@@ -11,6 +11,12 @@ export const dressPhotoUrl = "https://cdn.shopify.com/s/files/1/dress_1080x.jpg"
 /** What every state shares: the chosen size and its price. */
 const chosen = { price: usd("58.00"), selectionLabel: "Ivory / L", signedIn: true };
 
+/**
+ * An outlined bar, its colours set: the page's colour inside an accent ring, the words in the accent.
+ * The tile's own buttons are filled (ENG-690, 2026-10-19), so an outlined bar names both.
+ */
+const outlined = { buttonColor: "colors.elevated", buttonTextColor: "colors.primary" };
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // One button (the default layout).
@@ -81,10 +87,10 @@ export const fixtures = {
   // A bad publish: words where the switch takes true or false.
   badPriceDivider: { ...chosen, mode: "buy", showPriceDivider: "no" as unknown as boolean },
 
-  // An outlined bar (the tile's own colours: page-coloured fill, accent border and words) with smaller
-  // icons and a compact price row: no line, less room above and below the price.
+  // An outlined bar with smaller icons and a compact price row: no line, less room above and below the price.
   outlinedCompact: {
     ...chosen,
+    ...outlined,
     mode: "buy",
     buttonIconSize: 18,
     showPriceDivider: false,
@@ -92,6 +98,7 @@ export const fixtures = {
   },
   outlinedCompactTwoButtons: {
     ...chosen,
+    ...outlined,
     layout: "twoButtons",
     mode: "buy",
     inCartCount: 2,
@@ -99,7 +106,7 @@ export const fixtures = {
     showPriceDivider: false,
     priceRowSpacing: { paddingTop: 14, paddingBottom: 12 },
   },
-  outlinedCompactOutOfStock: { ...chosen, layout: "twoButtons", mode: "soldOut", buttonIconSize: 18 },
+  outlinedCompactOutOfStock: { ...chosen, ...outlined, layout: "twoButtons", mode: "soldOut", buttonIconSize: 18 },
   // What a bad publish could send for them: words and a size past the slider's ends, text and negatives in the spacing.
   badIconSizeAndSpacing: {
     ...chosen,
@@ -113,20 +120,30 @@ export const fixtures = {
   // button when it holds every unit.
   filledViewCartTwoButtons: {
     ...chosen,
+    ...outlined,
     layout: "twoButtons",
     mode: "buy",
     inCartCount: 2,
     viewCartButtonColor: "#111111",
     viewCartTextColor: "#FFFFFF",
   },
-  filledViewCartAllInCart: { ...chosen, mode: "allInCart", inCartCount: 1, viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF", viewCartBorderColor: "#444444" },
+  filledViewCartAllInCart: { ...chosen, ...outlined, mode: "allInCart", inCartCount: 1, viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF", viewCartBorderColor: "#444444" },
   // ...and the waitlist button beside it keeps the bar's own look.
-  filledViewCartOutOfStock: { ...chosen, layout: "twoButtons", mode: "soldOut", viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF" },
+  filledViewCartOutOfStock: { ...chosen, ...outlined, layout: "twoButtons", mode: "soldOut", viewCartButtonColor: "#111111", viewCartTextColor: "#FFFFFF" },
   // The line along the bar's top, and the room under the buttons.
   hairlineTop: { ...chosen, mode: "buy", topBorderWidth: "hairline" },
   noTopLine: { ...chosen, mode: "buy", topBorderWidth: "0" },
+  // The room under the buttons goes on top of the phone's safe area (ENG-572): none, an iPhone's home
+  // indicator (34) and Android's three-button navigation bar (48).
+  noHomeBar: { ...chosen, mode: "buy", bottomInset: 0 },
+  homeIndicator: { ...chosen, mode: "buy", bottomInset: 34 },
+  androidButtons: { ...chosen, mode: "buy", bottomInset: 48 },
+  homeIndicatorTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, bottomInset: 34 },
+  homeIndicatorAuction: { ...chosen, mode: "blocked", bottomInset: 34 },
   compactBottom: { ...chosen, mode: "buy", spacing: { paddingBottom: 12, paddingTop: 4 }, bottomInset: 0 },
-  compactBottomOnAPhoneWithAHomeBar: { ...chosen, mode: "buy", spacing: { paddingBottom: 12 }, bottomInset: 34 },
+  compactBottomOnAPhoneWithAHomeBar: { ...chosen, mode: "buy", spacing: { paddingBottom: 8 }, bottomInset: 34 },
+  compactBottomOnAnAndroidWithButtons: { ...chosen, mode: "buy", spacing: { paddingBottom: 8 }, bottomInset: 48 },
+  flushOnPurpose: { ...chosen, mode: "buy", spacing: { paddingBottom: 0 }, bottomInset: 34 },
   // What a bad publish could send: a line width the tile doesn't have, text and negatives in the spacing.
   badTopLineAndSpacing: {
     ...chosen,
@@ -136,6 +153,86 @@ export const fixtures = {
     spacing: { paddingBottom: "abc", paddingTop: -3 } as unknown as TSpacing,
   },
   iconTooSmall: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, buttonIconSize: 2 },
+
+  // A bar without the price: the button at the bar's own top (12 here), on a phone without a home bar.
+  noPrice: { ...chosen, mode: "buy", showPrice: false, spacing: { paddingTop: 12, paddingBottom: 12 }, bottomInset: 0 },
+  noPriceTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, showPrice: false },
+  // Every unit in the cart: View Cart alone, with longer words and no note above it.
+  allInCartWithoutNote: {
+    ...chosen,
+    mode: "allInCart",
+    inCartCount: 1,
+    showPrice: false,
+    showInCartNote: false,
+    viewCartLabel: "That's all we have - go to your cart",
+  },
+  // Sold out: the waitlist button alone, without its heart; 16 under the bar's top, or at it without the price.
+  outOfStockButtonOnly: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showWaitlistIcon: false, waitlistLabel: "Notify Me" },
+  outOfStockButtonOnlyNoPrice: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showPrice: false, spacing: { paddingTop: 12 } },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownWordsColors: {
+    compareAtPriceColor: "#101010",
+    outOfStockTitleColor: "#202020",
+    outOfStockMessageColor: "#303030",
+    inCartNoteColor: "#404040",
+    noticeDetailsColor: "#505050",
+    sheetTextColor: "#606060",
+    sheetButtonTextColor: "#707070",
+    waitlistSheetTextColor: "#808080",
+    waitlistSheetButtonTextColor: "#909090",
+  },
+  // A combination the store doesn't sell, in the PM's own disabled colours.
+  noSuchCombinationOwnColors: { ...chosen, mode: "buy", soldOut: true, oneButtonDisabledColor: "#D8D8D8", oneButtonDisabledTextColor: "#9B9B9B" },
+  // In an auction: the message alone, centred, on a band of its own under a dark bar.
+  auctionMessageOnly: {
+    ...chosen,
+    mode: "blocked",
+    blockedLayout: "message",
+    backgroundColor: "#030303",
+    noticeBackgroundColor: "colors.surface",
+    noticeTextColor: "colors.accent",
+  },
+  auctionMessageEmptied: { ...chosen, mode: "blocked", blockedLayout: "message", auctionMessage: "" },
+  auctionOwnColors: { ...chosen, mode: "blocked", noticeBackgroundColor: "colors.surface", noticeTextColor: "colors.accent" },
+  // The screen has no bar to show (no size it can offer); a sheet already open stays.
+  hidden: { ...chosen, mode: "buy", hidden: true },
+  hiddenWithSheetOpen: { ...chosen, mode: "buy", hidden: true, sheetVisible: true, sheetTitle: "Linen Shirt Dress" },
+  // What a bad publish could send to the switches and layouts: words, and a layout the tile doesn't have.
+  badSoldOutOptions: {
+    ...chosen,
+    mode: "soldOut",
+    showPrice: "no" as unknown as boolean,
+    outOfStockLayout: "sideways" as "button",
+    showWaitlistIcon: "no" as unknown as boolean,
+  },
+  badBlockedLayout: { ...chosen, mode: "blocked", blockedLayout: 7 as unknown as "message" },
+
+  // The Notify Me sheet the screen opens after the waitlist button: signed out, with its sign-in button;
+  // signed in, the words alone.
+  waitlistSheetSignedOut: { ...chosen, mode: "soldOut", signedIn: false, waitlistSheetVisible: true },
+  waitlistSheetSignedIn: { ...chosen, mode: "soldOut", waitlistSheetVisible: true },
+  // The PM's words and colours; the sheet's own signed-in flag over the bar's.
+  waitlistSheetOwnLook: {
+    ...chosen,
+    mode: "soldOut",
+    waitlistSheetVisible: true,
+    waitlistSheetSignedIn: false,
+    waitlistSheetSignedOutTitle: "Log in to get notified",
+    waitlistSheetSignedOutMessage: "Sign in to hear when it's back.",
+    waitlistSheetLoginLabel: "Log in",
+    waitlistSheetCloseLabel: "Dismiss",
+    waitlistSheetBackgroundColor: "colors.surface",
+    waitlistSheetButtonColor: "colors.accent",
+  },
+  // A PM emptied the fields: each keeps its default.
+  waitlistSheetEmptiedWords: {
+    ...chosen,
+    mode: "soldOut",
+    waitlistSheetVisible: true,
+    waitlistSheetSignedInTitle: "",
+    waitlistSheetSignedInMessage: "",
+    waitlistSheetCloseLabel: "",
+  },
 
   // What a bad publish could send: words and out-of-range numbers in the numeric fields.
   badLiveLayerValues: {
@@ -148,4 +245,27 @@ export const fixtures = {
     sheetVisible: true,
     sheetTitle: "Linen Shirt Dress",
   },
+
+  // One button with More Details beside it: the variant page's way to the product's own page.
+  moreDetails: { ...chosen, mode: "buy", showMoreDetails: true },
+  moreDetailsInCart: { ...chosen, mode: "allInCart", inCartCount: 1, showMoreDetails: true },
+  moreDetailsOutOfStock: { ...chosen, mode: "soldOut", showMoreDetails: true },
+  moreDetailsOutOfStockButtonOnly: { ...chosen, mode: "soldOut", outOfStockLayout: "button", showMoreDetails: true },
+  // The PM's words and colours, and words a PM emptied.
+  moreDetailsRestyled: {
+    ...chosen,
+    mode: "buy",
+    showMoreDetails: true,
+    moreDetailsLabel: "View Product",
+    moreDetailsButtonColor: "#111111",
+    moreDetailsTextColor: "#FAFAFA",
+    moreDetailsBorderColor: "#333333",
+  },
+  moreDetailsEmptiedLabel: { ...chosen, mode: "buy", showMoreDetails: true, moreDetailsLabel: " " },
+  // Where it never shows: the two-button layout and an auction.
+  moreDetailsTwoButtons: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 0, showMoreDetails: true },
+  moreDetailsTwoButtonsInCart: { ...chosen, layout: "twoButtons", mode: "buy", inCartCount: 2, showMoreDetails: true },
+  moreDetailsAuction: { ...chosen, mode: "blocked", showMoreDetails: true },
+  // What a bad publish could send to the switch: words, which aren't on.
+  moreDetailsBadSwitch: { ...chosen, mode: "buy", showMoreDetails: "yes" as unknown as boolean },
 } satisfies Record<string, ProductPageBottomBar01Props>;

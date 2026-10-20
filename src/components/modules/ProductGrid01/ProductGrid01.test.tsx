@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
@@ -506,5 +506,215 @@ describe("ProductGrid01, photos to the image cache", () => {
     await screen.rerender(<ProductGrid01 {...fixtures.prefetching} products={[products.santa]} />);
     expect(mockPrefetchImages.mock.lastCall?.[0]).not.toBe(first);
     expect(mockPrefetchImages.mock.lastCall?.[0]).toEqual(["https://cdn.shopify.com/s/files/1/product-1.jpg?width=660"]);
+  });
+});
+
+/** The views styled with `backgroundColor` (a card's photo frame, a badge), outermost first. */
+function filledWith(color: string): HostElement[] {
+  const found: HostElement[] = [];
+  const visit = (element: HostElement) => {
+    const style = [element.props.style].flat(Infinity).filter(Boolean) as { backgroundColor?: string }[];
+    if (style.some((entry) => entry.backgroundColor === color)) found.push(element);
+    for (const child of element.children) if (typeof child !== "string") visit(child);
+  };
+  visit(screen.container);
+  return found;
+}
+
+/** Whether anything inside `root` is drawn in `color` (an icon's `color` prop, or its style's). */
+function drawsIn(root: HostElement, color: string): boolean {
+  const style = [root.props.style].flat(Infinity).filter(Boolean) as { color?: string }[];
+  if (root.props.color === color || style.some((entry) => entry.color === color)) return true;
+  return root.children.some((child) => typeof child !== "string" && drawsIn(child, color));
+}
+
+describe("ProductGrid01, a listing card's look", () => {
+  test("centres the name, the line under it and the price", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(screen.getByText("Gold Bangle")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("One Size")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByText("$12.99").parent).toHaveStyle({ justifyContent: "center" });
+  });
+
+  test("shows a product metafield under the name, trimmed, in the line's colour; a product without it has no line", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(screen.getByText("One Size")).toHaveStyle({ color: colors.accent.light });
+    // The name, the line and the price, in their order.
+    expect(screen.getByRole("button", { name: "Gold Bangle, One Size, $42.99" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Gilded Frame, $12.99" })).toBeOnTheScreen();
+  });
+
+  test("a Sold Out badge on a product that can't be bought, and a saving badge on one on sale", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: colors.text.light });
+    expect(soldOut.parent).toHaveStyle({ backgroundColor: colors.border.light, position: "absolute", left: 6, top: 6 });
+    const saving = screen.getByText("Save $7.00");
+    expect(saving).toHaveStyle({ color: colors.onPrimary.light });
+    expect(saving.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    await renderTile(<ProductGrid01 {...fixtures.saleBadgeRelabelled} />);
+    expect(screen.getByText("$7.00 off")).toBeOnTheScreen();
+  });
+
+  test("the auction badge, when shown, is the only badge", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.flagBeatsBadges} />);
+    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
+  });
+
+  test("no price on a product being auctioned, and its name says none", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(screen.getByRole("button", { name: "Auction Bowl" })).toBeOnTheScreen();
+    expect(screen.getAllByText("$42.99")).toHaveLength(2);
+    expect(screen.queryByText("Being Auctioned")).not.toBeOnTheScreen();
+  });
+
+  test("the colour behind the photo, and the favourite icon's own colour (the spinners keep the accent)", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    expect(filledWith(colors.elevated.light).length).toBeGreaterThanOrEqual(4);
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.accent.light)).toBe(true);
+  });
+
+  test("off by default: left-aligned, no line, no badges, the price shown, the star in the accent", async () => {
+    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0], fixtures.listingLook.products[2]]} />);
+    expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(filledWith(colors.surface.light).length).toBeGreaterThanOrEqual(2);
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.primary.light)).toBe(true);
+  });
+
+  test("the star doesn't follow the accent: it has its own field (§6.2 rule 17)", async () => {
+    // A colour of the test's own for the accent field: the base's theme draws its accent in its primary
+    // (2026-10-19), so the theme's two can't tell the star's colour apart.
+    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0]]} accentColor="#A94D62" />);
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.primary.light)).toBe(true);
+    expect(drawsIn(star, "#A94D62")).toBe(false);
+  });
+
+  test("a bad publish: an unknown alignment is left, a metafield key that isn't words is no line, cleared words fall back", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.badCardOptions} />);
+    expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
+    // "yes" isn't on: no sold-out badge.
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.getByText("Save $7.00")).toBeOnTheScreen();
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(drawsIn(star, colors.primary.light)).toBe(true);
+  });
+});
+
+describe("ProductGrid01, the stock badge", () => {
+  test("Out of Stock on a product that can't be bought, Unavailable on one the screen marks, at the photo's top left in the badge's colours", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.stockBadges} />);
+    const outOfStock = screen.getByText("Out of Stock");
+    expect(outOfStock).toHaveStyle({ color: "#0A0A0A" });
+    expect(outOfStock.parent).toHaveStyle({ backgroundColor: "#d9d9d9", position: "absolute", left: 6, top: 6 });
+    const unavailable = screen.getByText("Unavailable");
+    expect(unavailable).toHaveStyle({ color: "#0A0A0A" });
+    expect(unavailable.parent).toHaveStyle({ backgroundColor: "#d9d9d9" });
+    // It says what the sold-out badge says, so that one doesn't draw too; nor a saving on a product that's gone.
+    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
+    // The auction badge still wins on its own product.
+    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
+  });
+
+  test("a product the screen marks unavailable opens nothing and can't be added, but its star still works", async () => {
+    const onPressProduct = jest.fn();
+    const onQuickAdd = jest.fn();
+    const onToggleFavorite = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(
+      <ProductGrid01 {...fixtures.unavailableWithoutBadge} onPressProduct={onPressProduct} onQuickAdd={onQuickAdd} onToggleFavorite={onToggleFavorite} />,
+    );
+    const photo = screen.getByRole("imagebutton", { name: "Vintage Santa" });
+    const name = screen.getByRole("button", { name: "Vintage Santa, $42.99" });
+    const addToCart = screen.getByRole("button", { name: "Unavailable, Vintage Santa" });
+    expect(photo).toBeDisabled();
+    expect(name).toBeDisabled();
+    expect(addToCart).toBeDisabled();
+    await user.press(photo);
+    await user.press(name);
+    await user.press(addToCart);
+    expect(onPressProduct).not.toHaveBeenCalled();
+    expect(onQuickAdd).not.toHaveBeenCalled();
+    await user.press(screen.getAllByRole("button", { name: "Add to favorites" })[0]);
+    expect(onToggleFavorite).toHaveBeenCalledWith(products.santa);
+    // With the stock badge off, the words are the button's only: no badge.
+    expect(screen.getAllByText("Unavailable")).toHaveLength(1);
+    // The other card opens as before.
+    await user.press(screen.getByRole("button", { name: "Gilded Frame, $12.99" }));
+    expect(onPressProduct).toHaveBeenCalledWith(products.onSale, { playVideo: false });
+  });
+
+  test("the auction badge, when shown, beats the stock badge", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.flagBeatsStockBadge} />);
+    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
+    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
+  });
+
+  test("the PM's words on both badges", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.stockBadgesRelabelled} />);
+    expect(screen.getByText("Gone for now")).toBeOnTheScreen();
+    expect(screen.getByText("No longer sold")).toBeOnTheScreen();
+  });
+
+  test("off by default: no stock badge, and every product opens", async () => {
+    const onPressProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ProductGrid01 products={[products.soldOut, products.santa]} onPressProduct={onPressProduct} />);
+    expect(screen.queryByText("Out of Stock")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("imagebutton", { name: "Vintage Santa" }));
+    expect(onPressProduct).toHaveBeenCalledWith(products.santa, { playVideo: true });
+  });
+
+  test("a bad publish: \"yes\" isn't on, so the sold-out badge draws; cleared words fall back", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.badStockBadge} />);
+    expect(screen.queryByText("Out of Stock")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
+    expect(screen.getByText("Sold out")).toBeOnTheScreen();
+    await renderTile(<ProductGrid01 {...fixtures.stockBadgeLabelsCleared} />);
+    expect(screen.getByText("Out of Stock")).toBeOnTheScreen();
+    expect(screen.getByText("Unavailable")).toBeOnTheScreen();
+  });
+});
+
+describe("ProductGrid01, every fill's words have a field of their own (§6.2 rule 17)", () => {
+  test("Retry's words, the struck-through price, and the sold-out button's words and cart icon, in the PM's colours", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.error} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: "#101010" });
+    await renderTile(<ProductGrid01 {...fixtures.cards} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("$19.99")).toHaveStyle({ textDecorationLine: "line-through", color: "#202020" });
+    await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} {...fixtures.ownTextColors} />);
+    for (const [name, words] of [["Sold out, Brass Candlestick", "Sold out"], ["Being Auctioned, Auction Bowl", "Being Auctioned"]]) {
+      const button = screen.getByRole("button", { name });
+      expect(within(button).getByText(words)).toHaveStyle({ color: "#303030" });
+      expect(within(button).getByTestId("icon:cart-outline")).toHaveProp("color", "#303030");
+    }
+    // Add to Cart keeps the accent.
+    expect(within(screen.getByRole("button", { name: "Add to Cart, Vintage Santa" })).getByText("Add to Cart")).toHaveStyle({ color: colors.primary.light });
+  });
+
+  test("unset, they keep today's: Retry's words on the accent, the struck-through price and the sold-out button muted", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.error} />);
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    await renderTile(<ProductGrid01 {...fixtures.cards} />);
+    expect(screen.getByText("$19.99")).toHaveStyle({ color: colors.muted.light });
+    await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} />);
+    const soldOut = screen.getByRole("button", { name: "Sold out, Brass Candlestick" });
+    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", colors.muted.light);
+  });
+
+  test("the bar's sold-out words stay the bar's words, faded: the field is the button's", async () => {
+    await renderTile(<ProductGrid01 {...fixtures.quickAdd} {...fixtures.ownTextColors} />);
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.background.light, opacity: 0.6 });
   });
 });

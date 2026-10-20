@@ -47,6 +47,12 @@ export interface ClipReel01Props {
   error?: boolean;
   /** True pauses every clip: the screen is behind another tab or screen. */
   paused?: boolean;
+  /**
+   * The clip the reel opens on (the one a shopper tapped in a rail of clips): it starts there and plays
+   * it. Read once, when the clips arrive, so a refreshed list never moves the shopper. Unknown or unset:
+   * the first clip.
+   */
+  firstClipId?: string | null;
   /** One setting for the whole reel. */
   muted?: boolean;
   onToggleMute?: () => void;
@@ -355,6 +361,7 @@ export default function ClipReel01({
   loading = false,
   error = false,
   paused = false,
+  firstClipId,
   muted = true,
   onToggleMute,
   onShare,
@@ -388,7 +395,14 @@ export default function ClipReel01({
   const { getThemeValue, text, fontScaling } = useTheme();
   // The list's own height: a page fills it exactly, so paging lands on whole clips.
   const [pageHeight, setPageHeight] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
+  // The page the reel opened on, fixed when the clips first arrive; then the shopper's swipes decide.
+  const openedOn = useRef<number | null>(null);
+  if (openedOn.current === null && clips.length > 0) {
+    const tapped = firstClipId ? clips.findIndex((clip) => clip.id === firstClipId) : -1;
+    openedOn.current = Math.max(0, tapped);
+  }
+  const [swipedTo, setSwipedTo] = useState<number | null>(null);
+  const currentPage = swipedTo ?? openedOn.current ?? 0;
 
   const colors = useMemo<PageColors>(
     () => ({
@@ -439,7 +453,7 @@ export default function ClipReel01({
   // page and never names two clips at once mid-swipe.
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (pageHeight > 0) setCurrentPage(Math.round(event.nativeEvent.contentOffset.y / pageHeight));
+      if (pageHeight > 0) setSwipedTo(Math.round(event.nativeEvent.contentOffset.y / pageHeight));
     },
     [pageHeight],
   );
@@ -494,6 +508,7 @@ export default function ClipReel01({
           data={clips}
           keyExtractor={(clip) => clip.id}
           renderItem={renderItem}
+          initialScrollIndex={openedOn.current ?? 0}
           pagingEnabled
           snapToInterval={pageHeight}
           snapToAlignment="start"

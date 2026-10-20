@@ -13,17 +13,14 @@ import {
   type WaitlistGrid01Props,
   type WaitlistHeader01Props,
 } from "@/components/modules";
-import { APP_NAME } from "@/config";
-import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`waitlist.tile<N>`).
-// Amore's Waitlist header has the search button, as the other tabs' (2026-10-05).
-const HEADER: StoreHeader01Props = { title: APP_NAME };
-const GRID: WaitlistGrid01Props = {};
-// The grid is only a grid: the Filter button, the count and the filter sheet are this tile, the grid's
-// child (C6, 2026-10-08). It replaced the "Waitlist · 3 waiting" heading, waitlist.tile3, whose number
-// isn't reused: the tab already says Waitlist.
-const FILTERS: WaitlistHeader01Props = {};
+// From app.json, the store's own file: app-wide values, under anything the store publishes (a screen sets no
+// Live Layer values of its own, 2026-10-19, docs/ARCHITECTURE.md §7.4).
+const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
+
+// Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
 const EMPTY: EmptyState01Props = {
   title: "There's nothing in your waitlist.",
   message: "If a product is unavailable, you can add it to your waitlist and be notified when it's restocked.",
@@ -52,7 +49,8 @@ export default function Waitlist() {
   // The store header's counts, logo and routes, the same on every screen that shows it.
   const { itemCount } = useCart();
   const unreadCount = useUnreadNotificationCount();
-  const logo = useBrandLogo();
+  // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
+  const brandLogo = useBrandLogo();
   const waitlist = useWaitlistPage({ isBlocked: isAuctioned });
   useFocusEffect(waitlist.viewed);
   const wishlist = useWishlist();
@@ -68,11 +66,15 @@ export default function Waitlist() {
     },
   });
 
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
-  const header = useLLGroup(["waitlist", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
-  const grid = useLLGroup(["waitlist", "tile2"], GRID, {
+  const header = useLLGroup<StoreHeader01Props>(["waitlist", "tile1"], undefined, {
+    ...STORE_NAME,
+    cartIcon: app.buttons.cartIcon,
+    wishlistIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const grid = useLLGroup<WaitlistGrid01Props>(["waitlist", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
@@ -81,7 +83,8 @@ export default function Waitlist() {
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
   });
-  const filters = useLLGroup(["waitlist", "tile6"], FILTERS);
+  // It replaced the "Waitlist · 3 waiting" heading, waitlist.tile3, whose number isn't reused (C6, 2026-10-08).
+  const filters = useLLGroup<WaitlistHeader01Props>(["waitlist", "tile6"]);
   const empty = useLLGroup(["waitlist", "tile4"], EMPTY);
 
   return (
@@ -89,15 +92,16 @@ export default function Waitlist() {
       <StoreHeader01
         llPath="waitlist.tile1"
         {...header}
-        logo={logo.uri}
-        logoWidth={logo.size}
-        logoAspectRatio={logo.aspectRatio}
+        logo={brandLogo?.uri}
+        logoWidth={brandLogo?.size}
         unreadCount={unreadCount}
         cartCount={itemCount}
+        wishlistCount={wishlist.ids.length}
         onPressAccount={() => nav.navigate("Account")}
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
+        onPressWishlist={() => nav.navigate("Favorites")}
       />
       <EmptyState01
         llPath="waitlist.tile4"

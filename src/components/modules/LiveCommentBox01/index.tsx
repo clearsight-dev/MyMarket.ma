@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
-import { NameSheet } from "./NameSheet";
+import { NameSheet, type AccountName } from "./NameSheet";
 
 /** A name tapped in the chat, to reply to. A new `key` for every tap, so tapping the same name twice still puts it in. */
 export interface LiveCommentMention {
@@ -11,17 +11,37 @@ export interface LiveCommentMention {
   key: number;
 }
 
+/** A signed-in shopper's name on their account, as the screen passes it (`accountName`). */
+export interface NameOnAccount {
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
 export interface LiveCommentBox01Props {
   llPath?: string;
   /** The screen shows the comment box now (the show is on air and takes comments). Nothing renders otherwise. */
   visible?: boolean;
   /**
-   * The room has no name for this shopper yet (signed out, never asked): their first Send asks for one
-   * ("Commenting As:") and the comment goes out under it.
+   * The room has no name for this shopper yet (signed out and never asked, or signed in with no name on
+   * their account): their first Send asks for one ("Commenting As:") and the comment goes out under it.
    */
   askForName?: boolean;
+  /**
+   * Signed in: the name on the shopper's account. "Commenting As:" then asks for a first and a last
+   * name (the last optional), starting from these, and Save puts them on the account
+   * (`onSaveAccountName`). Null or unset: one name, which the room keeps on this phone (`onSaveName`).
+   */
+  accountName?: NameOnAccount | null;
   /** A signed-in shopper's name is still loading: Send waits for it, so nothing goes out as "Anonymous". */
   waitingForName?: boolean;
+  /** The shopper isn't signed in (and no stored sign-in is being read). Only "Sign in to comment" reads it. */
+  signedOut?: boolean;
+  /** An auction show: `signInToCommentOnAuctions` decides, not `signInToComment`. */
+  auction?: boolean;
+  /** A new number brings the keyboard up in the box: the shopper is back from signing in to comment. */
+  keyboardRequest?: number;
+  /** A tap on the box while "Sign in to comment" is on and the shopper is signed out: the screen signs them in. */
+  onSignInToComment?: () => void;
   /** A comment is on its way: the box and Send are locked until it has gone. */
   sending?: boolean;
   /** A name tapped in the chat: "@name" goes in front of what is typed, and the keyboard comes up. */
@@ -30,8 +50,18 @@ export interface LiveCommentBox01Props {
   nameMaxLength?: number;
   /** Send: the comment, trimmed and at most 200 characters. */
   onSend?: (text: string) => void | Promise<void>;
-  /** Save in "Commenting As:": true once the name is saved, and the waiting comment then goes out. */
+  /** Save in "Commenting As:", signed out: true once the name is saved, and the waiting comment then goes out. */
   onSaveName?: (name: string) => Promise<boolean>;
+  /**
+   * Save in "Commenting As:", signed in: true once the name is on the account, and the waiting comment
+   * then goes out. False: the sheet says it didn't go through and stays open.
+   */
+  onSaveAccountName?: (firstName: string, lastName: string) => Promise<boolean>;
+  /**
+   * False for a name nobody watching may use (the show's team's: Host, Moderator, or the app's list).
+   * "Commenting As:" says so as it is typed, and Save stays off. Unset: every name is allowed.
+   */
+  isNameAllowed?: (name: string) => boolean;
   /**
    * The box started or stopped taking typing (its keyboard came up or went). The screen lifts its bottom
    * group for this keyboard only: a keyboard from another page or sheet (Shopify's sign-in, the name
@@ -43,17 +73,31 @@ export interface LiveCommentBox01Props {
   /** "Commenting As:", the name sheet's title. */
   nameTitle?: TText;
   namePlaceholder?: TText;
+  /** Signed in, the account's name: its two fields. */
+  firstNamePlaceholder?: TText;
+  lastNamePlaceholder?: TText;
+  /** Under the name, when Save didn't go through. */
+  nameSaveFailedText?: TText;
+  /** Under the name, when it is one the show's team goes by. */
+  nameNotAllowedText?: TText;
   saveNameLabel?: TText;
   /** For screen readers: the comment box. */
   fieldLabel?: TText;
   /** For screen readers: the Send button. */
   sendLabel?: TText;
-  /** For screen readers: the name sheet's close button and its backdrop. */
+  /** For screen readers: the name sheet's close button. */
   closeLabel?: TText;
   /** For screen readers: Save while the name is being saved. */
   savingLabel?: TText;
   /** For screen readers: the count near the limit. `{count}` becomes how many characters are left. */
   charactersLeftLabel?: TText;
+  /** For screen readers: the box, when a tap on it signs the shopper in. */
+  signInToCommentLabel?: TText;
+
+  /** On a live show, a signed-out shopper's tap on the box signs them in, in place of "Commenting As:". Off by default. */
+  signInToComment?: TBoolean;
+  /** The same, on an auction show. Off by default. */
+  signInToCommentOnAuctions?: TBoolean;
 
   /** The comment box's fill. */
   fieldColor?: TColor;
@@ -64,6 +108,10 @@ export interface LiveCommentBox01Props {
   textTypography?: TTypography;
   /** The name sheet's background. */
   sheetColor?: TColor;
+  /** The name sheet's title ("Commenting As:") and the typed name. Default: "colors.text". */
+  sheetTextColor?: TColor;
+  /** The name field's placeholder. Default: "colors.muted". */
+  sheetPlaceholderColor?: TColor;
   saveButtonColor?: TColor;
   saveButtonTextColor?: TColor;
   /** Padding and margin. Default: none. */
@@ -75,12 +123,17 @@ const DEFAULTS = {
   placeholder: "Add a Comment ...",
   nameTitle: "Commenting As:",
   namePlaceholder: "Enter your name",
+  firstNamePlaceholder: "First name",
+  lastNamePlaceholder: "Last name",
+  nameSaveFailedText: "Couldn't save your name. Try again.",
+  nameNotAllowedText: "That name is kept for the show's team. Choose another.",
   saveNameLabel: "Save",
   fieldLabel: "Add a comment",
   sendLabel: "Send comment",
   closeLabel: "Close",
   savingLabel: "Saving your name",
   charactersLeftLabel: "{count} characters left",
+  signInToCommentLabel: "Sign in to comment",
 };
 
 /**
@@ -114,6 +167,13 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
+
+/** The account's name as the sheet starts from it: each part trimmed, words or nothing. */
+function accountNameOf(accountName: NameOnAccount | null | undefined): AccountName | null {
+  if (!accountName || typeof accountName !== "object") return null;
+  const part = (words: unknown) => (typeof words === "string" ? words.trim() : "");
+  return { firstName: part(accountName.firstName), lastName: part(accountName.lastName) };
+}
 
 /** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
 const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
@@ -155,8 +215,16 @@ function useReduceMotion() {
  *
  * - **Anyone can comment** (decided, Head of Engineering). A shopper the room has
  *   no name for is asked for one on their first Send; the comment waits behind the sheet and goes out
- *   under the name once it is saved. Closing the sheet sends nothing and leaves the words in the box.
- *   A signed-in shopper comments under their account's name, so Send only waits while it loads.
+ *   under the name once it is saved. Closing the sheet sends nothing and leaves the words in the box,
+ *   and the next Send asks again. A signed-in shopper comments under their account's name, so Send
+ *   waits while it loads; with no name on the account they are asked for a first and a last name,
+ *   which go on the account (ENG-686), so they are asked once. A Save that didn't go through says so in
+ *   the sheet and sends nothing. A name the show's team goes by (`isNameAllowed`) is refused as it is
+ *   typed, with the reason.
+ * - **"Sign in to comment"** (decided 2026-10-19, Head of Engineering): two switches, one for live
+ *   shows and one for auction shows, off by default. On, the box looks the same to a signed-out shopper,
+ *   but a tap on it signs them in (`onSignInToComment`) in place of the name sheet; back signed in, the
+ *   keyboard comes up in it (`keyboardRequest`).
  * - **200 characters at most:** the box stops typing there, the count of what is left
  *   shows over the last 20, and Send cuts anything longer (a reply's "@name" can push past).
  * - A name tapped in the chat goes in front of what is typed as "@name ", replacing an earlier one.
@@ -168,27 +236,43 @@ function useReduceMotion() {
 export default function LiveCommentBox01({
   visible = true,
   askForName = false,
+  accountName,
   waitingForName = false,
+  signedOut = false,
+  auction = false,
+  keyboardRequest,
+  onSignInToComment,
   sending = false,
   mention = null,
   nameMaxLength,
   onSend,
   onSaveName,
+  onSaveAccountName,
+  isNameAllowed,
   onTypingChange,
   placeholder,
   nameTitle,
   namePlaceholder,
+  firstNamePlaceholder,
+  lastNamePlaceholder,
+  nameSaveFailedText,
+  nameNotAllowedText,
   saveNameLabel,
   fieldLabel,
   sendLabel,
   closeLabel,
   savingLabel,
   charactersLeftLabel,
+  signInToCommentLabel,
+  signInToComment = false,
+  signInToCommentOnAuctions = false,
   fieldColor = "colors.text",
   textColor = "colors.background",
   placeholderColor,
   textTypography,
   sheetColor = "colors.elevated",
+  sheetTextColor = "colors.text",
+  sheetPlaceholderColor = "colors.muted",
   saveButtonColor = "colors.primary",
   saveButtonTextColor = "colors.onPrimary",
   spacing,
@@ -200,6 +284,7 @@ export default function LiveCommentBox01({
   /** The comment waiting behind "Commenting As:"; null while the sheet is closed. */
   const [waitingComment, setWaitingComment] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
+  const [nameSaveFailed, setNameSaveFailed] = useState(false);
 
   // A tapped name goes in front, as "@name ", in place of the last one put there.
   const lastMention = useRef("");
@@ -217,12 +302,20 @@ export default function LiveCommentBox01({
     // Only a new tap puts a name in, so the key alone starts it.
   }, [mentionKey]);
 
+  // Back from signing in to comment: the keyboard comes up in the box.
+  useEffect(() => {
+    if (keyboardRequest) input.current?.focus();
+  }, [keyboardRequest]);
+
   if (!visible) return null;
 
+  // Signed out, with this kind of show's switch on: a tap on the box signs the shopper in.
+  const signInFirst = signedOut === true && (auction ? signInToCommentOnAuctions === true : signInToComment === true);
   const comment = commentToSend(draft);
   const canSend = comment.length > 0 && !sending && !waitingForName && !savingName;
   const charactersLeft = MAX_COMMENT_LENGTH - draft.length;
   const ink = getThemeValue(colorOr(textColor, "colors.background"));
+  const placeholderInk = typeof placeholderColor === "string" && placeholderColor.trim() ? getThemeValue(placeholderColor) : withAlpha(ink, 0.65);
 
   const send = () => {
     if (!canSend) return;
@@ -235,12 +328,17 @@ export default function LiveCommentBox01({
     void onSend?.(comment);
   };
 
-  const saveName = async (name: string) => {
+  /** Saves the name (`save`), then sends the comment that was waiting for it; or says it didn't go through. */
+  const saveName = async (save: () => Promise<boolean> | undefined) => {
     const waiting = waitingComment;
     setSavingName(true);
+    setNameSaveFailed(false);
     try {
-      const saved = (await onSaveName?.(name)) ?? false;
-      if (!saved) return;
+      const saved = (await save()) ?? false;
+      if (!saved) {
+        setNameSaveFailed(true);
+        return;
+      }
       setWaitingComment(null);
       if (waiting) {
         lastMention.current = "";
@@ -255,25 +353,39 @@ export default function LiveCommentBox01({
   return (
     <View style={[styles.root, spacingStyle(spacing, {})]}>
       <View style={[styles.field, { backgroundColor: getThemeValue(colorOr(fieldColor, "colors.text")) }]}>
-        <TextInput
-          allowFontScaling={fontScaling}
-          ref={input}
-          value={draft}
-          onChangeText={setDraft}
-          onFocus={() => onTypingChange?.(true)}
-          onBlur={() => onTypingChange?.(false)}
-          // Send is the return key, which also puts the keyboard away (the video is the show).
-          onSubmitEditing={send}
-          placeholder={textOr(placeholder, DEFAULTS.placeholder)}
-          placeholderTextColor={typeof placeholderColor === "string" && placeholderColor.trim() ? getThemeValue(placeholderColor) : withAlpha(ink, 0.65)}
-          accessibilityLabel={textOr(fieldLabel, DEFAULTS.fieldLabel)}
-          returnKeyType="send"
-          maxLength={MAX_COMMENT_LENGTH}
-          editable={!sending}
-          style={[styles.input, { color: ink }, text("body", { size: 15 }, textTypography)]}
-        />
-        {/* Over the last 20 characters only, so an ordinary comment never sees a count. A toast would
-            be drawn behind the keyboard, which is up whenever the limit can be reached. */}
+        {signInFirst ? (
+          // The box as it looks empty, taking a tap to sign in rather than typing: nothing can be sent yet.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={textOr(signInToCommentLabel, DEFAULTS.signInToCommentLabel)}
+            onPress={() => onSignInToComment?.()}
+            style={styles.signInToComment}
+          >
+            <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: placeholderInk }, text("body", { size: 15 }, textTypography)]}>
+              {textOr(placeholder, DEFAULTS.placeholder)}
+            </Text>
+          </Pressable>
+        ) : (
+          <TextInput
+            allowFontScaling={fontScaling}
+            ref={input}
+            value={draft}
+            onChangeText={setDraft}
+            onFocus={() => onTypingChange?.(true)}
+            onBlur={() => onTypingChange?.(false)}
+            // Send is the return key, which also puts the keyboard away (the video is the show).
+            onSubmitEditing={send}
+            placeholder={textOr(placeholder, DEFAULTS.placeholder)}
+            placeholderTextColor={placeholderInk}
+            accessibilityLabel={textOr(fieldLabel, DEFAULTS.fieldLabel)}
+            returnKeyType="send"
+            maxLength={MAX_COMMENT_LENGTH}
+            editable={!sending}
+            style={[styles.input, { color: ink }, text("body", { size: 15 }, textTypography)]}
+          />
+        )}
+        {/* Over the last 20 characters only, so an ordinary comment never sees a count. In the box the
+            shopper is typing in, which the keyboard never covers (a toast was drawn behind it until 2026-10-19). */}
         {charactersLeft <= COUNT_FROM ? (
           <Text
             allowFontScaling={fontScaling}
@@ -297,16 +409,29 @@ export default function LiveCommentBox01({
       <NameSheet
         visible={waitingComment !== null}
         saving={savingName}
+        saveFailed={nameSaveFailed}
         maxLength={typeof nameMaxLength === "number" && nameMaxLength > 0 ? nameMaxLength : NAME_MAX_LENGTH}
         reduceMotion={reduceMotion}
-        onSave={(name) => void saveName(name)}
-        onClose={() => setWaitingComment(null)}
+        accountName={accountNameOf(accountName)}
+        onSave={(name) => void saveName(() => onSaveName?.(name))}
+        onSaveAccountName={(firstName, lastName) => void saveName(() => onSaveAccountName?.(firstName, lastName))}
+        isNameAllowed={(name) => (typeof isNameAllowed === "function" ? isNameAllowed(name) : true)}
+        onClose={() => {
+          setWaitingComment(null);
+          setNameSaveFailed(false);
+        }}
         title={textOr(nameTitle, DEFAULTS.nameTitle)}
         placeholder={textOr(namePlaceholder, DEFAULTS.namePlaceholder)}
+        firstNamePlaceholder={textOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
+        lastNamePlaceholder={textOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
+        saveFailedText={textOr(nameSaveFailedText, DEFAULTS.nameSaveFailedText)}
+        notAllowedText={textOr(nameNotAllowedText, DEFAULTS.nameNotAllowedText)}
         saveLabel={textOr(saveNameLabel, DEFAULTS.saveNameLabel)}
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
         backgroundColor={colorOr(sheetColor, "colors.elevated")}
+        textColor={colorOr(sheetTextColor, "colors.text")}
+        placeholderColor={colorOr(sheetPlaceholderColor, "colors.muted")}
         buttonColor={colorOr(saveButtonColor, "colors.primary")}
         buttonTextColor={colorOr(saveButtonTextColor, "colors.onPrimary")}
       />
@@ -321,6 +446,8 @@ const styles = StyleSheet.create({
   field: { height: 44, flexDirection: "row", alignItems: "center", borderRadius: 9999, paddingLeft: 16, paddingRight: 4 },
   // As tall as the box, so a tap anywhere on it brings the keyboard up.
   input: { flex: 1, height: "100%", paddingVertical: 0 },
+  // The same room as the field it stands in for, its words where the field's placeholder sits.
+  signInToComment: { flex: 1, height: "100%", justifyContent: "center" },
   count: { marginLeft: 8 },
   // 44 to a finger, all of it inside the box.
   send: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },

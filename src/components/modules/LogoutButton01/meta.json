@@ -5,7 +5,9 @@
     "menu"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@tiledev/sdk-shopify": "^0.2.5",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "logout": {
@@ -27,17 +29,16 @@
         {
           "prop": "align",
           "label": "Alignment",
-          "type": "enum",
+          "type": "alignment",
           "options": [
             {
-              "value": "left",
-              "label": "Left"
+              "value": "left"
             },
             {
-              "value": "center",
-              "label": "Centre"
+              "value": "center"
             }
-          ]
+          ],
+          "default": "left"
         }
       ],
       "style": [
@@ -53,13 +54,15 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Font & Size",
-          "type": "typography"
+          "label": "Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -111,7 +114,17 @@
       "style": [
         {
           "prop": "confirmBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "confirmTitleColor",
+          "label": "Title Color",
+          "type": "color"
+        },
+        {
+          "prop": "confirmMessageColor",
+          "label": "Message Color",
           "type": "color"
         },
         {
@@ -125,25 +138,33 @@
           "type": "color"
         },
         {
+          "prop": "confirmButtonTextColor",
+          "label": "Confirm Text Color",
+          "type": "color"
+        },
+        {
           "prop": "confirmTitleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "confirmRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "confirmButtonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     }

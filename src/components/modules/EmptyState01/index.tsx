@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "@tiledev/react-native-performant-image";
+import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -31,6 +32,29 @@ export interface EmptyState01Props {
   circleSize?: TNumber;
   /** Icon size, 24–96. */
   iconSize?: TNumber;
+  /**
+   * A picture in place of the icon and its circle: an https:// address, or a picture inside the app's
+   * code (a `data:image/…` address). Empty (the default), or any other address: the icon in its circle.
+   */
+  image?: TImage;
+  /** The picture's width, 40–320 (default 100). It is shown whole inside its width and height. */
+  imageWidth?: TNumber;
+  /** The picture's height, 40–400 (default 120). */
+  imageHeight?: TNumber;
+  /**
+   * A loading spinner, for a state the screen shows while something loads (the screen decides when, with
+   * `visible`). Default: off.
+   */
+  showSpinner?: TBoolean;
+  /**
+   * `replacesIcon` (the default): the spinner in place of the icon and its circle, or of the picture.
+   * `aboveIcon`: the spinner above them. Anything else: the default.
+   */
+  spinnerPlacement?: TEnum<"replacesIcon" | "aboveIcon">;
+  /** Default: "colors.primary". */
+  spinnerColor?: TColor;
+  /** The spinner's name for screen readers. Empty keeps the default, "Loading". */
+  loadingLabel?: TText;
   titleColor?: TColor;
   titleTypography?: TTypography;
   messageColor?: TColor;
@@ -43,7 +67,7 @@ export interface EmptyState01Props {
   spacing?: TSpacing;
 }
 
-const DEFAULTS = { icon: "cube-outline", title: "", message: "" };
+const DEFAULTS = { icon: "cube-outline", title: "", message: "", loadingLabel: "Loading" };
 
 const SPACING: TSpacing = { paddingRight: 24, paddingLeft: 24 };
 const SPACING_TOP: TSpacing = { paddingTop: 64, paddingRight: 24, paddingBottom: 24, paddingLeft: 24 };
@@ -72,9 +96,18 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
+function drawableAddress(image: unknown): string | null {
+  if (typeof image !== "string") return null;
+  const address = image.trim();
+  return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
+}
+
 /**
- * An icon in a tinted circle, a title, a message and an optional button: a list or page with nothing to
- * show. With no words at all it still draws its icon (decided 2026-10-04, Head of Engineering).
+ * An icon in a tinted circle (or a picture in its place), a title, a message and an optional button: a
+ * list or page with nothing to show. With no words at all it still draws its icon (decided 2026-10-04,
+ * Head of Engineering). For a state shown while something loads, a spinner above the icon or picture, or
+ * in its place (`showSpinner`).
  */
 export default function EmptyState01({
   visible = true,
@@ -89,6 +122,13 @@ export default function EmptyState01({
   iconColor = "colors.emptyIcon",
   circleSize,
   iconSize,
+  image,
+  imageWidth,
+  imageHeight,
+  showSpinner = false,
+  spinnerPlacement = "replacesIcon",
+  spinnerColor = "colors.primary",
+  loadingLabel = DEFAULTS.loadingLabel,
   titleColor = "colors.text",
   titleTypography,
   messageColor = "colors.muted",
@@ -101,17 +141,43 @@ export default function EmptyState01({
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible) return null;
   const circle = clamp(circleSize, 80, 200, 134);
+  const pictureAddress = drawableAddress(image);
   const iconName = (typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName;
   const titleBase =
     titleStyle === "display"
       ? text("display", { size: 30, weight: "400", lineHeight: 36 }, titleTypography)
       : text("heading", { size: 17.5, weight: "700" }, titleTypography);
 
+  // Only a PM's "on" draws the spinner (a bad publish keeps the state still), and only "above" keeps the
+  // icon or picture with it.
+  const spinnerShown = showSpinner === true;
+  const spinnerAbove = spinnerShown && spinnerPlacement === "aboveIcon";
+  const spinner = spinnerShown ? (
+    <ActivityIndicator
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={typeof loadingLabel === "string" && loadingLabel.trim() ? loadingLabel : DEFAULTS.loadingLabel}
+      size="large"
+      color={getThemeValue(spinnerColor)}
+      style={spinnerAbove ? styles.spinnerAbove : null}
+    />
+  ) : null;
+
   return (
     <View style={[fill ? styles.fill : null, styles.block, spacingStyle(spacing, fill ? SPACING : SPACING_TOP)]}>
-      <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor) }]}>
-        <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor)} />
-      </View>
+      {spinner}
+      {spinnerShown && !spinnerAbove ? null : pictureAddress ? (
+        // Decoration, as the icon is: the title and message say what the state is.
+        <Image
+          source={{ uri: pictureAddress }}
+          resizeMode="contain"
+          style={{ width: clamp(imageWidth, 40, 320, 100), height: clamp(imageHeight, 40, 400, 120) }}
+        />
+      ) : (
+        <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor) }]}>
+          <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor)} />
+        </View>
+      )}
       {title ? (
         <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: getThemeValue(titleColor) }, titleBase]}>
           {title}
@@ -144,6 +210,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: "center" },
   block: { alignItems: "center" },
   circle: { alignItems: "center", justifyContent: "center" },
+  spinnerAbove: { marginBottom: 16 },
   title: { marginTop: 24, textAlign: "center" },
   message: { marginTop: 10, textAlign: "center" },
   button: { marginTop: 28, width: "100%", maxWidth: 340, height: 46, alignItems: "center", justifyContent: "center" },

@@ -68,6 +68,16 @@ const EMPTY: Config = {};
 
 const LiveLayerContext = createContext<LiveLayerContextValue | null>(null);
 
+/**
+ * Which Live Layer the app reads: `dev` (the dashboard's preview, the web preview and dev-channel builds,
+ * where a PM sets things up) or `prod` (what shoppers' store builds read). Outside a provider (a tile's
+ * own tests): `prod`, so nothing meant only for a PM ever shows by mistake.
+ */
+export type LiveLayerEnvironment = "dev" | "prod";
+
+/** Exported for tests, which set the environment a tile draws in; the app sets it through `LiveLayerProvider`. */
+export const LiveLayerEnvironmentContext = createContext<LiveLayerEnvironment>("prod");
+
 /** Most specific first. The first layer the manifest actually has is the only one read. */
 function layerFor(manifest: Manifest, [cat1, cat2]: Cats): ManifestLayer | undefined {
   const chain = [cat1 && cat2 ? `${cat1}/${cat2}` : null, cat1 || null, ""];
@@ -293,7 +303,21 @@ export function LiveLayerProvider({
     [config, dirty, cats, setCats, refresh],
   );
 
-  return <LiveLayerContext.Provider value={value}>{children}</LiveLayerContext.Provider>;
+  // Any environment but prod is dev, as the channel rule says (docs/ARCHITECTURE.md §7.2).
+  return (
+    <LiveLayerEnvironmentContext.Provider value={env === "prod" ? "prod" : "dev"}>
+      <LiveLayerContext.Provider value={value}>{children}</LiveLayerContext.Provider>
+    </LiveLayerEnvironmentContext.Provider>
+  );
+}
+
+/**
+ * Which Live Layer the app reads, `dev` or `prod` (2026-10-19). Tiles may read it, through `@/core/providers`:
+ * the one thing it decides today is whether a tile with nothing to show draws `EmptyTilePlaceholder` (dev)
+ * or nothing (prod).
+ */
+export function useLiveLayerEnvironment(): LiveLayerEnvironment {
+  return useContext(LiveLayerEnvironmentContext);
 }
 
 /**

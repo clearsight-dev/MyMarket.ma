@@ -6,6 +6,11 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
@@ -17,24 +22,52 @@
           "label": "Placeholder",
           "type": "text",
           "maxLength": 40
+        },
+        {
+          "prop": "cancelLabel",
+          "label": "Cancel Word",
+          "type": "text",
+          "maxLength": 16
         }
       ],
       "settings": [
         {
           "prop": "autoFocus",
-          "label": "Open With the Keyboard Up",
+          "label": "Keyboard Up",
+          "help": "Opens with the keyboard up.",
           "type": "boolean"
         },
         {
           "prop": "showCart",
           "label": "Show Cart Button",
           "type": "boolean"
+        },
+        {
+          "prop": "closeButton",
+          "label": "Close Button",
+          "help": "Back Arrow: at the left. Cancel Word: at the right.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "backArrow",
+              "label": "Back Arrow"
+            },
+            {
+              "value": "cancelWord",
+              "label": "Cancel Word"
+            }
+          ]
+        },
+        {
+          "prop": "showFieldIcon",
+          "label": "Show Magnifier",
+          "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -53,9 +86,16 @@
           "type": "color"
         },
         {
+          "prop": "placeholderColor",
+          "label": "Hint Color",
+          "help": "The placeholder and the clear icon.",
+          "type": "color"
+        },
+        {
           "prop": "inputTypography",
-          "label": "Text Font & Size",
-          "type": "typography"
+          "label": "Text Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -68,12 +108,14 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -87,7 +129,7 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Outline Color",
+          "label": "Button Outline",
           "type": "color"
         },
         {

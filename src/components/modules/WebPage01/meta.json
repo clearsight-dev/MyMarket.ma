@@ -1,0 +1,149 @@
+{
+  "name": "WebPage01",
+  "description": "A page of the store's website inside the app, under a loading bar or cover, its own header and footer hidden, other sites opened on the phone.",
+  "categories": [
+    "others"
+  ],
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-webview": "13.15.0"
+  },
+  "liveLayer": {
+    "page": {
+      "label": "Web Page",
+      "basic": [
+        {
+          "prop": "errorText",
+          "label": "Error Message",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "offlineText",
+          "label": "Offline Message",
+          "type": "text",
+          "maxLength": 120
+        },
+        {
+          "prop": "retryLabel",
+          "label": "Retry Button",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "previewMessage",
+          "label": "Preview Message",
+          "help": "Shown in the web preview, which can't draw it.",
+          "type": "textarea",
+          "maxLength": 200,
+          "advanced": true
+        },
+        {
+          "prop": "openLabel",
+          "label": "Web Preview Button",
+          "help": "Opens a new tab.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        }
+      ],
+      "settings": [
+        {
+          "prop": "loadingStyle",
+          "label": "While a Page Loads",
+          "help": "Thin Bar: A thin bar across the top. Cover + Spinner: A cover with a spinner.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "bar",
+              "label": "Thin Bar"
+            },
+            {
+              "value": "cover",
+              "label": "Cover + Spinner"
+            }
+          ],
+          "default": "bar"
+        },
+        {
+          "prop": "hiddenSelectors",
+          "label": "Parts to Hide",
+          "type": "textarea",
+          "maxLength": 500,
+          "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
+        }
+      ],
+      "style": [
+        {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "barColor",
+          "label": "Loading Bar Color",
+          "type": "color",
+          "showWhen": {
+            "loadingStyle": "bar"
+          }
+        },
+        {
+          "prop": "barHeight",
+          "label": "Bar Thickness",
+          "type": "slider",
+          "min": 1,
+          "max": 6,
+          "help": "1–6",
+          "showWhen": {
+            "loadingStyle": "bar"
+          },
+          "advanced": true
+        },
+        {
+          "prop": "spinnerColor",
+          "label": "Spinner Color",
+          "type": "color",
+          "showWhen": {
+            "loadingStyle": "cover"
+          }
+        },
+        {
+          "prop": "messageColor",
+          "label": "Message Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing",
+          "advanced": true
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "loadingLabel",
+          "label": "While a Page Loads",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

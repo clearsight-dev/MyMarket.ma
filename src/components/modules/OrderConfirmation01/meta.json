@@ -1,11 +1,16 @@
 {
   "name": "OrderConfirmation01",
-  "description": "The thank-you page after an order: a tick, a thank-you, the order number, where the confirmation went, and Continue Shopping.",
+  "description": "The thank-you page after an order: a tick or a picture, a thank-you, the order number, where the confirmation went, View Orders and Continue Shopping.",
   "categories": [
     "internal"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0",
+    "react-native-safe-area-context": "~5.6.0"
   },
   "liveLayer": {
     "message": {
@@ -19,19 +24,21 @@
         },
         {
           "prop": "orderNumberPrefix",
-          "label": "Before the Order Number",
+          "label": "Before Number",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "messageWithEmail",
-          "label": "Message with the Email ({email} = where the confirmation went)",
+          "label": "With Email",
+          "help": "{email} is where the confirmation went.",
           "type": "textarea",
           "maxLength": 160
         },
         {
           "prop": "messageWithoutEmail",
-          "label": "Message without an Email (guests)",
+          "label": "Without Email",
+          "help": "Guests.",
           "type": "textarea",
           "maxLength": 160
         }
@@ -41,12 +48,17 @@
           "prop": "showOrderNumber",
           "label": "Show Order Number",
           "type": "boolean"
+        },
+        {
+          "prop": "showConfetti",
+          "label": "Show Confetti",
+          "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -56,8 +68,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "orderNumberColor",
@@ -71,19 +84,28 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
-          "type": "typography"
+          "label": "Message Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
     "icon": {
       "label": "Icon",
       "style": [
+        {
+          "prop": "illustration",
+          "label": "Picture Instead",
+          "type": "url",
+          "maxLength": 500,
+          "help": "A picture in place of the icon. An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon."
+        },
         {
           "prop": "icon",
           "label": "Icon",
@@ -100,7 +122,8 @@
           "type": "slider",
           "min": 32,
           "max": 120,
-          "help": "32–120"
+          "help": "32–120",
+          "advanced": true
         },
         {
           "prop": "circleColor",
@@ -110,13 +133,27 @@
       ]
     },
     "button": {
-      "label": "Continue Shopping Button",
+      "label": "Buttons",
       "basic": [
         {
           "prop": "continueLabel",
           "label": "Button Text",
           "type": "text",
           "maxLength": 30
+        },
+        {
+          "prop": "viewOrdersLabel",
+          "label": "View Orders Words",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "showViewOrders",
+          "label": "Show View Orders",
+          "help": "Signed-in shoppers.",
+          "type": "boolean"
         }
       ],
       "style": [
@@ -128,6 +165,36 @@
         {
           "prop": "buttonTextColor",
           "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonRadius",
+          "label": "Button Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24",
+          "advanced": true
+        },
+        {
+          "prop": "buttonWidth",
+          "label": "Button Width",
+          "help": "Most of the Width: 80% of the width.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full width"
+            },
+            {
+              "value": "80%",
+              "label": "Most of the Width"
+            }
+          ]
+        },
+        {
+          "prop": "viewOrdersColor",
+          "label": "View Orders Color",
           "type": "color"
         }
       ]

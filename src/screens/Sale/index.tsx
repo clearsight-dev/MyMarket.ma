@@ -9,20 +9,13 @@ import {
 } from "@/components/modules";
 import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
-// Live Layer defaults, one per tile instance (`sale.tile<N>`).
-const GRID: ProductGrid01Props = { collectionHandle: "sale" };
-// The grid is only a grid: its heading and filter button are this tile, the grid's child.
-// No heading: the Home tab already names the collection (decided 2026-10-08, Head of Engineering: the tabs
-// "repeat the collection name for no reason"). The PM can turn it on in the Live Layer.
-const HEADER: CollectionHeader01Props = { title: "Sale", showTitle: false };
-
 /** Home tab: Sale. */
 export default function Sale() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
-  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
-  const grid = useLLGroup(["sale", "tile1"], GRID, {
+  const grid = useLLGroup<ProductGrid01Props>(["sale", "tile1"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     showQuickAdd: app.buttons.allowQuickAdd,
@@ -33,7 +26,7 @@ export default function Sale() {
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
   });
-  const header = useLLGroup(["sale", "tile2"], HEADER);
+  const header = useLLGroup<CollectionHeader01Props>(["sale", "tile2"]);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
   // filters; the shopper's products per row (every grid with the switch together); favourites; Quick Add.
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });

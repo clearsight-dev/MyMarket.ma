@@ -10,12 +10,18 @@ export interface ExpiredDialogProps {
   title: string;
   /** An empty message draws nothing. */
   message: string;
-  /** The one button, and the backdrop's name for screen readers. */
+  /** The one button. */
   buttonLabel: string;
   /** The panel's colour, resolved. */
   backgroundColor: string;
+  /** The title's colour, resolved. */
+  titleColor: string;
+  /** The message's colour, resolved. */
+  messageColor: string;
   /** The icon and the button, resolved. */
   accentColor: string;
+  /** The button's words, resolved. */
+  buttonTextColor: string;
 }
 
 /**
@@ -24,16 +30,29 @@ export interface ExpiredDialogProps {
  * the shopper sorts the lines out themselves, so there is nothing to decline. Part of
  * CartSummaryBar01, whose Checkout leads to it (docs/ARCHITECTURE.md §6.2 rule 13).
  */
-export function ExpiredDialog({ visible, onClose, title, message, buttonLabel, backgroundColor, accentColor }: ExpiredDialogProps) {
+export function ExpiredDialog({
+  visible,
+  onClose,
+  title,
+  message,
+  buttonLabel,
+  backgroundColor,
+  titleColor,
+  messageColor,
+  accentColor,
+  buttonTextColor,
+}: ExpiredDialogProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => onClose?.()} statusBarTranslucent>
       <View style={styles.root}>
         {/* A tap on the dimmed backdrop closes it. The panel is a plain view drawn over it, not inside
-            it, so a tap on the panel doesn't, and a screen reader reaches its button. */}
+            it, so a tap on the panel doesn't, and a screen reader reaches its button, the one way out it
+            needs: the backdrop is no button to one (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={buttonLabel}
+          testID="expired-dialog-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
         />
@@ -45,7 +64,7 @@ export function ExpiredDialog({ visible, onClose, title, message, buttonLabel, b
             <Text
               allowFontScaling={fontScaling}
               accessibilityRole="header"
-              style={[styles.centred, { color: getThemeValue("colors.text") }, text("subheading", { size: 17.5, weight: "700" })]}
+              style={[styles.centred, { color: titleColor }, text("subheading", { size: 17.5, weight: "700" })]}
             >
               {title}
             </Text>
@@ -53,7 +72,7 @@ export function ExpiredDialog({ visible, onClose, title, message, buttonLabel, b
           {message ? (
             <Text
               allowFontScaling={fontScaling}
-              style={[styles.centred, { color: getThemeValue("colors.muted") }, text("body", { size: 14, lineHeight: 21 })]}
+              style={[styles.centred, { color: messageColor }, text("body", { size: 14, lineHeight: 21 })]}
             >
               {message}
             </Text>
@@ -64,7 +83,7 @@ export function ExpiredDialog({ visible, onClose, title, message, buttonLabel, b
             onPress={onClose}
             style={({ pressed }) => [styles.button, { backgroundColor: accentColor }, pressed && styles.pressed]}
           >
-            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: buttonTextColor }, text("body", { size: 14, weight: "600" })]}>
               {buttonLabel}
             </Text>
           </Pressable>

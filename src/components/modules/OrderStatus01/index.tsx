@@ -85,8 +85,14 @@ export interface OrderStatus01Props {
   linkIconColor?: TColor;
   /** The spinners and the Retry buttons. */
   accentColor?: TColor;
+  /** The Retry buttons' words, on their fill: the card's and Shopify's page's. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
+  /** The message when the order, or Shopify's page, can't load. Default: "colors.muted". */
+  errorTextColor?: TColor;
   /** Behind Shopify's page and its header. */
   pageBackgroundColor?: TColor;
+  /** The heading of Shopify's page. Default: "colors.text". */
+  pageTitleColor?: TColor;
   pageTitleTypography?: TTypography;
 }
 
@@ -185,7 +191,10 @@ export default function OrderStatus01({
   linkTextColor = "colors.text",
   linkIconColor = "colors.primary",
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
+  errorTextColor = "colors.muted",
   pageBackgroundColor = "colors.background",
+  pageTitleColor = "colors.text",
   pageTitleTypography,
 }: OrderStatus01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -243,7 +252,7 @@ export default function OrderStatus01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+          style={[styles.centreText, { color: getThemeValue(errorTextColor) }, text("body", { size: 14 })]}
         >
           {errorWords}
         </Text>
@@ -253,7 +262,7 @@ export default function OrderStatus01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>
             {retryWords}
           </Text>
         </Pressable>
@@ -361,7 +370,10 @@ export default function OrderStatus01({
           errorText={textOr(pageErrorText, DEFAULTS.pageErrorText)}
           retryLabel={textOr(retryLabel, DEFAULTS.retryLabel)}
           backgroundColor={pageBackgroundColor}
+          titleColor={pageTitleColor}
+          errorTextColor={errorTextColor}
           accentColor={accentColor}
+          retryTextColor={retryTextColor}
           titleTypography={pageTitleTypography}
         />
       ) : null}

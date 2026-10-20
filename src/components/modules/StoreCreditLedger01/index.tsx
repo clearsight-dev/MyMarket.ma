@@ -104,6 +104,8 @@ export interface StoreCreditLedger01Props {
   dividerColor?: TColor;
   /** The spinners, Retry and the empty state's button. */
   accentColor?: TColor;
+  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  retryTextColor?: TColor;
   /** Padding and margin of each line. Default: 14 above and below, 16 at the sides. */
   spacing?: TSpacing;
 }
@@ -331,6 +333,7 @@ export default function StoreCreditLedger01({
   monthTypography,
   dividerColor = "colors.border",
   accentColor = "colors.primary",
+  retryTextColor = "colors.onPrimary",
   spacing,
 }: StoreCreditLedger01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -449,7 +452,7 @@ export default function StoreCreditLedger01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
         </Pressable>
       </View>
     );

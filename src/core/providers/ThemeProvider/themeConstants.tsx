@@ -7,61 +7,60 @@ export interface Dual {
 }
 
 /**
- * Amore Fashion's design tokens, from the UI Kit Amore app (amore-ui-kit, `themeConstants.tsx`). Amore
- * has six colours: primary, accent, background and the three "on" colours. Every other slot here takes
- * the colour Amore draws that role in, or is Amore's ink (`text`) set over the page at the strength
- * Amore uses for it, flattened to a solid colour. Amore's type is the system font; its 0.85 text scale
- * is app-wide there and is not a token, so the sizes are Amore's sizes before that scale.
+ * The base's neutral look: monochrome ink (decided 2026-10-19, ENG-928, Head of Engineering). Every store's
+ * own colours are its Live Layer's, laid over these: primary and accent from the Theme panel
+ * (`brand.colors`), every other slot from the Settings panel's Theme Colours (`app.theme.colors`,
+ * docs/ARCHITECTURE.md §7.3). So a store with nothing published looks finished but unbranded, and no
+ * store's colours live in the code. Ink is #111111; the greys are ink over the page at the strength each
+ * role needs, flattened to a solid colour. The type is the system font.
  */
 export const THEME = {
   colors: {
-    primary: { light: "#6C5444", dark: "#A3866E" },
-    // Amore folded `secondary` into `accent` (its brand mapping sends `secondary` there).
-    secondary: { light: "#A94D62", dark: "#D98BA0" },
-    accent: { light: "#A94D62", dark: "#D98BA0" },
-    background: { light: "#FFFFFF", dark: "#141110" },
-    // Ink at 6%: Amore's soft panels, placeholders and empty-state circles.
-    surface: { light: "#F1F1F1", dark: "#221E1D" },
-    // Amore draws cards, sheets and the header on the page colour.
-    elevated: { light: "#FFFFFF", dark: "#141110" },
-    // Ink at 12%: Amore's rules and outlines.
-    border: { light: "#E4E3E3", dark: "#2F2C2A" },
-    text: { light: "#1C1714", dark: "#F5F0EC" },
-    // Ink at 60%: Amore's secondary text.
-    muted: { light: "#777472", dark: "#9B9794" },
-    onPrimary: { light: "#FFFFFF", dark: "#1C1714" },
-    // Amore sets savings and free gifts in ink.
-    success: { light: "#1C1714", dark: "#F5F0EC" },
-    // Amore fills a product card's flag with ink.
-    warning: { light: "#1C1714", dark: "#F5F0EC" },
-    // Amore's one failure colour (its update screen).
+    primary: { light: "#111111", dark: "#F5F5F5" },
+    secondary: { light: "#111111", dark: "#F5F5F5" },
+    accent: { light: "#111111", dark: "#F5F5F5" },
+    background: { light: "#FFFFFF", dark: "#121212" },
+    // Ink at 6%: soft panels, placeholders and empty-state circles.
+    surface: { light: "#F1F1F1", dark: "#1F1F1F" },
+    // Cards, sheets and the header on the page colour.
+    elevated: { light: "#FFFFFF", dark: "#121212" },
+    // Ink at 12%: rules and outlines.
+    border: { light: "#E2E2E2", dark: "#2E2E2E" },
+    text: { light: "#111111", dark: "#F5F5F5" },
+    // Ink at 60%: secondary text.
+    muted: { light: "#707070", dark: "#A3A3A3" },
+    onPrimary: { light: "#FFFFFF", dark: "#111111" },
+    // Savings and free gifts in ink.
+    success: { light: "#111111", dark: "#F5F5F5" },
+    // A product card's flag in ink.
+    warning: { light: "#111111", dark: "#F5F5F5" },
+    // The one colour that isn't ink: a failure must read as one.
     destructive: { light: "#B3261E", dark: "#E4736B" },
-    // Amore has no info colour: its primary.
-    info: { light: "#6C5444", dark: "#A3866E" },
-    // Primary at 12%: the circle in Amore's confirm dialog.
-    brandSoft: { light: "#EDEAE9", dark: "#251F1B" },
-    // Amore draws header, row and control icons in ink.
-    icon: { light: "#1C1714", dark: "#F5F0EC" },
-    // Ink at 18%: Amore's control outlines and switch tracks.
-    control: { light: "#D6D5D5", dark: "#3C3938" },
+    info: { light: "#111111", dark: "#F5F5F5" },
+    // Primary at 12%: the circle in the confirm dialog.
+    brandSoft: { light: "#E2E2E2", dark: "#2A2A2A" },
+    // Header, row and control icons in ink.
+    icon: { light: "#111111", dark: "#F5F5F5" },
+    // Ink at 18%: control outlines and switch tracks.
+    control: { light: "#D4D4D4", dark: "#3A3A3A" },
     // Ink at 8%: a lighter rule than `border`.
-    hairline: { light: "#EDECEC", dark: "#262322" },
-    // Amore's empty-state icon is ink, in a `surface` circle.
-    emptyIcon: { light: "#1C1714", dark: "#F5F0EC" },
-    // Ink at 30%: Amore's inactive slider dots.
-    dotInactive: { light: "#BBB9B8", dark: "#585452" },
-    // Ink at 70%: Amore's log-out row.
-    logout: { light: "#605D5A", dark: "#B2ADAA" },
-    // Ink at 45%: Amore's controls over video.
-    scrim: { light: "rgba(28,23,20,0.45)", dark: "rgba(28,23,20,0.45)" },
-    // Black at 20%: Amore's wash behind every modal and sheet.
+    hairline: { light: "#ECECEC", dark: "#262626" },
+    // The empty-state icon, in a `surface` circle.
+    emptyIcon: { light: "#111111", dark: "#F5F5F5" },
+    // Ink at 30%: inactive slider dots.
+    dotInactive: { light: "#B8B8B8", dark: "#5C5C5C" },
+    // Ink at 70%: the log-out row.
+    logout: { light: "#585858", dark: "#B3B3B3" },
+    // Ink at 45%: controls over video.
+    scrim: { light: "rgba(17,17,17,0.45)", dark: "rgba(17,17,17,0.45)" },
+    // Black at 20%: the wash behind every modal and sheet.
     backdrop: { light: "rgba(0,0,0,0.2)", dark: "rgba(0,0,0,0.2)" },
-    // Ink at 40%: Amore's heavier dialog wash.
-    backdropStrong: { light: "rgba(28,23,20,0.4)", dark: "rgba(28,23,20,0.4)" },
-    // Amore's video badge on a product card is solid ink.
-    overlay: { light: "#1C1714", dark: "#F5F0EC" },
-    // Amore draws the photo slider's control icons in ink.
-    videoIcon: { light: "#1C1714", dark: "#F5F0EC" },
+    // Ink at 40%: the heavier dialog wash.
+    backdropStrong: { light: "rgba(17,17,17,0.4)", dark: "rgba(17,17,17,0.4)" },
+    // A product card's video badge, solid ink.
+    overlay: { light: "#111111", dark: "#F5F5F5" },
+    // The photo slider's control icons in ink.
+    videoIcon: { light: "#111111", dark: "#F5F5F5" },
   },
   typography: {
     display: { fontFamily: "System", fontSize: 30, fontWeight: "600", lineHeight: 1.2 },

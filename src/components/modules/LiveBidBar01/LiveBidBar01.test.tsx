@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import { typedAmount } from "./BidSheets";
 import LiveBidBar01, { clockWords } from "./index";
@@ -148,7 +148,7 @@ describe("LiveBidBar01", () => {
     expect(screen.getByText("Oops! You can't bid more than $100.00")).toBeOnTheScreen();
   });
 
-  test("the bidding rules: the store's name in them, bold where marked, Agree goes on; the backdrop closes them without agreeing", async () => {
+  test("the bidding rules: the store's name in them, bold where marked, Agree goes on; the ✕ and the backdrop close them without agreeing", async () => {
     const onAcceptTerms = jest.fn();
     const onCloseStep = jest.fn();
     const user = userEvent.setup();
@@ -158,9 +158,54 @@ describe("LiveBidBar01", () => {
     expect(screen.getByText("final sale")).toHaveStyle({ fontWeight: "700" });
     await user.press(screen.getByRole("button", { name: "Agree and Continue" }));
     expect(onAcceptTerms).toHaveBeenCalledTimes(1);
-    await user.press(backdrop("Close without accepting"));
+    await user.press(screen.getByRole("button", { name: "Close without accepting" }));
     expect(onCloseStep).toHaveBeenCalledTimes(1);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(onCloseStep).toHaveBeenCalledTimes(2);
     expect(onAcceptTerms).toHaveBeenCalledTimes(1);
+  });
+
+  test("a sheet with a button that closes it has the only one: its backdrop is no button to a screen reader, and a tap on it still closes the sheet", async () => {
+    const onCloseStep = jest.fn();
+    const user = userEvent.setup();
+    // Unpaid wins: Continue watching.
+    await renderTile(<LiveBidBar01 {...fixtures.unpaidWins} onCloseStep={onCloseStep} />);
+    expect(screen.getAllByRole("button", { name: "Continue watching", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(onCloseStep).toHaveBeenCalledTimes(1);
+    // The variant to bid on: its ✕.
+    await renderTile(<LiveBidBar01 {...fixtures.variantToChoose} onCloseStep={onCloseStep} />);
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(onCloseStep).toHaveBeenCalledTimes(2);
+    // The custom bid: Skip.
+    await renderTile(<LiveBidBar01 {...fixtures.justOpened} />);
+    await user.press(custom("$20.00"));
+    expect(screen.queryAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(0);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(screen.queryByRole("header", { name: "Place a Custom Bid" })).not.toBeOnTheScreen();
+  });
+
+  // 2026-10-20 (Head of Engineering): the rules had only their backdrop to close them, which VoiceOver skips.
+  test("the rules' ✕ is the only close a screen reader finds, as the poll and giveaway sheets' is: the backdrop is no button to it, and both close them without agreeing", async () => {
+    const onAcceptTerms = jest.fn();
+    const onCloseStep = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<LiveBidBar01 {...fixtures.rulesToAccept} onAcceptTerms={onAcceptTerms} onCloseStep={onCloseStep} />);
+    expect(screen.getAllByRole("button", { name: /close/i, includeHiddenElements: true })).toHaveLength(1);
+    const close = screen.getByRole("button", { name: "Close without accepting" });
+    expect(insideAnotherControl(close)).toBe(false);
+    expect(close).toHaveStyle({ width: 32, height: 32, borderRadius: 16, backgroundColor: THEME.colors.surface.light });
+    expect(screen.getByTestId("icon:close")).toHaveProp("size", 18);
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", THEME.colors.muted.light);
+    expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
+    await user.press(close);
+    await user.press(sheetBackdrop("bid-sheet-backdrop"));
+    expect(onCloseStep).toHaveBeenCalledTimes(2);
+    expect(onAcceptTerms).not.toHaveBeenCalled();
   });
 
   test("unpaid wins from another show: Checkout now opens Items You Won, Continue watching closes it", async () => {
@@ -243,6 +288,8 @@ describe("LiveBidBar01", () => {
     expect(screen.getByRole("button", { name: "Offer more than $50.00" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Slide to offer $50.00" })).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Top bid \$45\.00, 00h : 00m : (10|09)s to go$/)).toBeOnTheScreen();
+    await renderTile(<LiveBidBar01 {...fixtures.relabelled} step="terms" />);
+    expect(screen.getByRole("button", { name: "Not now" })).toBeOnTheScreen();
   });
 
   test("every cleared word falls back to its default, so every control keeps a name", async () => {
@@ -254,9 +301,9 @@ describe("LiveBidBar01", () => {
     await user.press(custom());
     expect(screen.getByRole("header", { name: "Place a Custom Bid" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Skip" })).toBeOnTheScreen();
-    expect(backdrop("Close")).toBeOnTheScreen();
     await renderTile(<LiveBidBar01 {...fixtures.wordsCleared} step="terms" />);
     expect(screen.getByRole("button", { name: "Agree and Continue" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close without accepting" })).toBeOnTheScreen();
     expect(screen.getByText(/binding commitment/)).toBeOnTheScreen();
   });
 
@@ -269,11 +316,41 @@ describe("LiveBidBar01", () => {
     expect(drawnByTile()[0]).toHaveStyle({ paddingLeft: 4, paddingRight: 12, marginBottom: 6 });
   });
 
+  test("by default the Custom button and the track have no outline: a see-through border over their own fill (§6.2 rule 17)", async () => {
+    await renderTile(<LiveBidBar01 {...fixtures.bidding} closesAt={Date.now() + 60_000} />);
+    expect(custom()).toHaveStyle({ borderWidth: 1, borderColor: "transparent", backgroundColor: THEME.colors.text.light });
+    expect(slide().parent?.parent).toHaveStyle({ borderWidth: 1, borderColor: "transparent", backgroundColor: THEME.colors.text.light });
+  });
+
+  test("the PM's outline round a see-through Custom button and track; cleared, no outline over the background", async () => {
+    await renderTile(<LiveBidBar01 {...fixtures.outlined} />);
+    expect(custom()).toHaveStyle({ borderWidth: 1, borderColor: THEME.colors.accent.light, backgroundColor: "transparent" });
+    expect(slide().parent?.parent).toHaveStyle({ borderWidth: 1, borderColor: THEME.colors.accent.light, backgroundColor: "transparent" });
+    await renderTile(<LiveBidBar01 {...fixtures.outlineCleared} />);
+    expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: "#00000099" });
+    expect(slide().parent?.parent).toHaveStyle({ borderColor: "transparent", backgroundColor: "#00000099" });
+  });
+
+  test("the clock's digits take the PM's colour, on the clock's chip and in a bidding war (§6.2 rule 17)", async () => {
+    await renderTile(<LiveBidBar01 {...fixtures.justOpened} {...fixtures.ownTextColors} closesAt={Date.now() + 61_950} />);
+    expect(screen.getByText(/^00h : 01m : 0[12]s$/)).toHaveStyle({ color: "#101010" });
+    await renderTile(<LiveBidBar01 {...fixtures.biddingWar} {...fixtures.ownTextColors} closesAt={Date.now() + 29_950} />);
+    expect(screen.getByText(/^\+ 00h : 00m : (30|29)s$/)).toHaveStyle({ color: "#101010" });
+    // The clock's alone: the words over the video keep their white.
+    expect(screen.getByText("+30s")).toHaveStyle({ color: "#FFFFFF" });
+  });
+
+  test("by default the clock's digits keep today's white in a bidding war too", async () => {
+    await renderTile(<LiveBidBar01 {...fixtures.biddingWar} closesAt={Date.now() + 29_950} />);
+    expect(screen.getByText(/^\+ 00h : 00m : (30|29)s$/)).toHaveStyle({ color: "#FFFFFF" });
+  });
+
   test("a bad publish still draws the bar", async () => {
     await renderTile(<LiveBidBar01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getByText("Bid $50.00")).toBeOnTheScreen();
     expect(screen.getByText("Custom")).toBeOnTheScreen();
     expect(slide()).toHaveStyle({ backgroundColor: "#00FF26" });
+    expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: THEME.colors.text.light });
     expect(drawnByTile()[0]).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
 });

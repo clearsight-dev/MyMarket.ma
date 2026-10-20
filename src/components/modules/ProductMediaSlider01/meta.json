@@ -1,14 +1,21 @@
 {
   "name": "ProductMediaSlider01",
-  "description": "The product's photos and videos as a square, swipeable gallery with dots and video controls, and a full-screen photo gallery to zoom in.",
+  "description": "The product's photos and videos as a swipeable gallery, square or portrait, with dots, video controls and a full-screen photo gallery to zoom in.",
   "categories": [
     "PDP"
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.2.0",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
     "expo-video": "~3.0.16",
     "react-native-gesture-handler": "~2.28.0",
     "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
     "react-native-worklets": "0.5.1",
     "react-native-zoom-toolkit": "5.1.1"
   },
@@ -27,17 +34,57 @@
           "label": "Video Caption",
           "type": "text",
           "maxLength": 30
+        },
+        {
+          "prop": "badgeLabel",
+          "label": "Badge Words",
+          "type": "text",
+          "maxLength": 30
         }
       ],
       "settings": [
+        {
+          "prop": "aspectRatio",
+          "label": "Photo Shape",
+          "type": "radio",
+          "options": [
+            {
+              "value": "1:1",
+              "label": "Square"
+            },
+            {
+              "value": "4:5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3:4",
+              "label": "Portrait 3:4"
+            }
+          ]
+        },
         {
           "prop": "showDots",
           "label": "Show Dots",
           "type": "boolean"
         },
         {
+          "prop": "dotsStyle",
+          "label": "Dots Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "On a pill"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
+        },
+        {
           "prop": "showPlayVideosPill",
-          "label": "Show Play Videos Button",
+          "label": "Show Play Videos",
           "type": "boolean"
         },
         {
@@ -47,8 +94,8 @@
         },
         {
           "prop": "videoCaptionPlacement",
-          "label": "Video Caption Placement",
-          "type": "enum",
+          "label": "Caption Place",
+          "type": "radio",
           "options": [
             {
               "value": "overlay",
@@ -62,7 +109,7 @@
         },
         {
           "prop": "showVideoControls",
-          "label": "Show Video Controls",
+          "label": "Show Controls",
           "type": "boolean"
         },
         {
@@ -72,30 +119,51 @@
         },
         {
           "prop": "showDivider",
-          "label": "Show Line Under the Photos",
+          "label": "Show Line",
+          "help": "A line under the photos.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShareButton",
+          "label": "Show Share Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavoriteButton",
+          "label": "Show Favorite",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBadge",
+          "label": "Show a Badge",
+          "help": "On a product the page marks.",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "videoCaptionColor",
-          "label": "Video Caption Color",
+          "label": "Caption Color",
           "type": "color"
         },
         {
           "prop": "videoCaptionSpacing",
-          "label": "Video Caption Spacing (below the video)",
-          "type": "spacing"
+          "label": "Caption Spacing",
+          "help": "Below the video.",
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "dividerColor",
-          "label": "Line Under the Photos Color",
+          "label": "Line Color",
           "type": "color"
         },
         {
           "prop": "spacing",
-          "label": "Spacing (bottom: room above the line under the photos)",
-          "type": "spacing"
+          "label": "Spacing",
+          "help": "Bottom: room above the line under the photos.",
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
@@ -129,13 +197,69 @@
         },
         {
           "prop": "controlIconColor",
-          "label": "Button Icon Color",
+          "label": "Control Icon Color",
+          "help": "The photo slider's own buttons.",
           "type": "color"
         },
         {
           "prop": "accentColor",
           "label": "Accent Color",
           "type": "color"
+        },
+        {
+          "prop": "actionButtonColor",
+          "label": "Button Color",
+          "help": "The share and favorite buttons.",
+          "type": "color"
+        },
+        {
+          "prop": "actionIconColor",
+          "label": "Button Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionButtonSize",
+          "label": "Button Size",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56",
+          "advanced": true
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
+        },
+        {
+          "prop": "badgeImage",
+          "label": "Badge Picture",
+          "type": "url",
+          "maxLength": 500,
+          "help": "An https:// picture address behind the badge's words. Empty: a pill in the badge color."
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "help": "Without a picture.",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeIcon",
+          "label": "Badge Icon",
+          "type": "icon"
         }
       ]
     },
@@ -158,7 +282,8 @@
           "type": "slider",
           "min": 40,
           "max": 80,
-          "help": "40–80"
+          "help": "40–80",
+          "advanced": true
         },
         {
           "prop": "maxZoom",
@@ -166,18 +291,19 @@
           "type": "slider",
           "min": 2,
           "max": 6,
-          "help": "2–6"
+          "help": "2–6",
+          "advanced": true
         }
       ],
       "style": [
         {
           "prop": "zoomBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
           "prop": "zoomActiveThumbnailColor",
-          "label": "Selected Thumbnail Color",
+          "label": "Chosen Thumbnail",
           "type": "color"
         }
       ]
@@ -194,21 +320,24 @@
         },
         {
           "prop": "tapToZoomLabel",
-          "label": "Photo Without Alt Text, Tap to Zoom",
+          "label": "Tap to Zoom",
+          "help": "A photo without alt text.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "tapToZoomWithAltTextLabel",
-          "label": "Photo With Alt Text, Tap to Zoom ({altText} = the photo's alt text)",
+          "label": "Tap to Zoom, Named",
+          "help": "A photo with alt text. {altText} is the photo's alt text.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "goToMediaLabel",
-          "label": "Dot ({number} = which photo or video)",
+          "label": "Dot",
+          "help": "{number} is which photo or video.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -249,22 +378,45 @@
           "advanced": true
         },
         {
+          "prop": "shareLabel",
+          "label": "Share Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Add to Favorites",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Remove Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
           "prop": "zoomCloseLabel",
-          "label": "Photo Gallery Close Button",
+          "label": "Gallery Close",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "zoomPhotoLabel",
-          "label": "Photo Gallery Word for a Photo ({photo} below)",
+          "label": "Gallery Photo Word",
+          "help": "{photo} below.",
           "type": "text",
           "maxLength": 20,
           "advanced": true
         },
         {
           "prop": "zoomPhotoNumberLabel",
-          "label": "Photo Gallery Photo Without Alt Text ({photo}, {number} = which, {count} = how many)",
+          "label": "Gallery Photo",
+          "help": "{photo}, {number} is which, {count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

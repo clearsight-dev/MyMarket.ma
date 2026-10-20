@@ -5,6 +5,8 @@
     "lively"
   ],
   "dependencies": {
+    "@tiledev/sdk-apptile-live-selling": "^0.14.0",
+    "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
   "liveLayer": {
@@ -13,13 +15,15 @@
       "basic": [
         {
           "prop": "wonLabel",
-          "label": "After the Name, Before the Amount",
+          "label": "Words After Name",
+          "help": "Between the winner's name and the amount.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "youLabel",
-          "label": "The Name When the Shopper Won",
+          "label": "Name for You",
+          "help": "The name when the shopper won.",
           "type": "text",
           "maxLength": 16
         }
@@ -49,7 +53,7 @@
         },
         {
           "prop": "captionColor",
-          "label": "Name & Amount Color",
+          "label": "Caption Color",
           "type": "color"
         }
       ]
@@ -59,7 +63,8 @@
       "settings": [
         {
           "prop": "announcement",
-          "label": "Said as It Plays ({name}, {wonLabel}, {amount})",
+          "label": "Said as It Plays",
+          "help": "{name}, {wonLabel}, {amount}.",
           "type": "text",
           "maxLength": 120,
           "advanced": true

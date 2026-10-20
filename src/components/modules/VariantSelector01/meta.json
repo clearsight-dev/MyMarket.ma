@@ -4,31 +4,70 @@
   "categories": [
     "PDP"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0"
+  },
   "liveLayer": {
     "options": {
       "label": "Options",
       "basic": [
         {
           "prop": "promptTemplate",
-          "label": "Prompt Before a Choice ({option} = option name)",
+          "label": "Prompt, No Choice",
+          "help": "Before a choice. {option} is option name.",
+          "type": "text",
+          "maxLength": 40
+        },
+        {
+          "prop": "selectedPromptTemplate",
+          "label": "Prompt, Chosen",
+          "help": "After a choice. {option} is option name, {value} is the choice.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "waitlistLabel",
-          "label": "Under a Sold-Out Option",
+          "label": "Sold-Out Note",
+          "help": "Under a sold-out option.",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "preorderLabel",
+          "label": "Pre-Order Note",
+          "help": "Under a pre-order option.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "leftSuffix",
-          "label": "After the Stock Count",
+          "label": "Stock Count Words",
+          "help": "After the stock count.",
           "type": "text",
           "maxLength": 12
         }
       ],
       "settings": [
+        {
+          "prop": "promptPlacement",
+          "label": "Prompt Placement",
+          "help": "Row Start: At the start of the row.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "above",
+              "label": "Above the options"
+            },
+            {
+              "value": "inline",
+              "label": "Row Start"
+            }
+          ]
+        },
         {
           "prop": "showStockCounts",
           "label": "Show Stock Counts",
@@ -37,26 +76,28 @@
         {
           "prop": "selectedStyle",
           "label": "Chosen Value",
-          "type": "enum",
+          "help": "Filled: with the accent color. Outlined: in the accent color.",
+          "type": "radio",
           "options": [
             {
               "value": "filled",
-              "label": "Filled with the accent color"
+              "label": "Filled"
             },
             {
               "value": "outlined",
-              "label": "Outlined in the accent color"
+              "label": "Outlined"
             }
           ]
         },
         {
           "prop": "soldOutStyle",
           "label": "Sold-Out Value",
-          "type": "enum",
+          "help": "Waitlist Word: The waitlist word under it.",
+          "type": "radio",
           "options": [
             {
               "value": "note",
-              "label": "The waitlist word under it"
+              "label": "Waitlist Word"
             },
             {
               "value": "crossedOut",
@@ -73,7 +114,7 @@
         },
         {
           "prop": "chipBorderColor",
-          "label": "Option Outline Color",
+          "label": "Option Outline",
           "type": "color"
         },
         {
@@ -82,15 +123,35 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
+        },
+        {
+          "prop": "chipPaddingVertical",
+          "label": "Height Padding",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "Above and below the option's words. Instead of the height. 0–16",
+          "advanced": true
+        },
+        {
+          "prop": "chipPaddingHorizontal",
+          "label": "Side Padding",
+          "type": "slider",
+          "min": 0,
+          "max": 16,
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "chipRadius",
-          "label": "Option Rounded Corners",
+          "label": "Option Corners",
           "type": "slider",
           "min": 0,
           "max": 28,
-          "help": "0–28"
+          "help": "0–28",
+          "advanced": true
         },
         {
           "prop": "promptColor",
@@ -99,8 +160,9 @@
         },
         {
           "prop": "promptTypography",
-          "label": "Prompt Font & Size",
-          "type": "typography"
+          "label": "Prompt Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "valueColor",
@@ -108,9 +170,15 @@
           "type": "color"
         },
         {
+          "prop": "selectedValueColor",
+          "label": "Chosen Option Text",
+          "type": "color"
+        },
+        {
           "prop": "valueTypography",
-          "label": "Option Font & Size",
-          "type": "typography"
+          "label": "Option Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "countColor",
@@ -118,9 +186,15 @@
           "type": "color"
         },
         {
+          "prop": "backgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

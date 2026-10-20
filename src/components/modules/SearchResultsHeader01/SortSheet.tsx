@@ -30,8 +30,12 @@ export interface SortSheetProps {
   closeLabel: string;
   applyLabel: string;
   backgroundColor: TColor;
+  /** The title, ✕, the orders' words and their radio buttons. */
+  textColor: TColor;
   /** The chosen row's ✓ and the Apply button. */
   accentColor: TColor;
+  /** Apply's words, on the accent's fill. */
+  accentTextColor: TColor;
   titleTypography?: TTypography;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
@@ -64,7 +68,9 @@ export function SortSheet({
   closeLabel,
   applyLabel,
   backgroundColor,
+  textColor,
   accentColor,
+  accentTextColor,
   titleTypography,
   cornerRadius,
   buttonCornerRadius,
@@ -77,9 +83,9 @@ export function SortSheet({
   const buttonRadius = clamp(buttonCornerRadius, 0, 24, 4);
   const tickList = layout === "tickList";
   const colors = {
-    text: getThemeValue("colors.text"),
+    text: getThemeValue(textColor),
     ink: getThemeValue(accentColor),
-    onInk: getThemeValue("colors.onPrimary"),
+    onInk: getThemeValue(accentTextColor),
     line: getThemeValue("colors.border"),
     grabber: getThemeValue("colors.control"),
   };
@@ -96,10 +102,12 @@ export function SortSheet({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.root}>
         {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
-            inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its rows. */}
+            inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its rows. It is
+            no button to a screen reader: the sheet's ✕ is its one Close (docs/ARCHITECTURE.md §6.2 rule 9). */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={closeLabel}
+          testID="sort-sheet-backdrop"
+          accessible={false}
+          importantForAccessibility="no"
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
         />

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo, BackHandler } from "react-native";
-import { showToast } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners } from "@/test/renderTile";
+import { showToast, THEME } from "@/core/providers";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
-import PasswordSignIn01, { type PasswordSignUpInput, type SignInDetails } from "./index";
+import PasswordSignIn01, { type PasswordSignIn01Props, type PasswordSignUpInput, type SignInDetails } from "./index";
 
 const NETWORK_ERROR = "Couldn't reach the store. Check your connection and try again.";
 
@@ -78,7 +78,7 @@ describe("PasswordSignIn01, on the Sign In page", () => {
     await user.press(screen.getByRole("header", { name: "Sign In" }));
     expect(onClose).not.toHaveBeenCalled();
     await user.press(screen.getByRole("button", { name: "Close" }));
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("sign-in-backdrop"));
     expect(await back.press()).toBe(true);
     expect(onClose).toHaveBeenCalledTimes(3);
   });
@@ -212,8 +212,10 @@ describe("PasswordSignIn01, signing in", () => {
     expect(screen.getByRole("header", { name: "Sign In" })).toBeOnTheScreen();
   });
 
-  test("screen readers reach each control on the panel on its own; the backdrop is a Close button beside the panel", async () => {
-    await renderTile(<PasswordSignIn01 {...fixtures.signIn} />);
+  test("screen readers reach each control on the panel on its own, Close the only Close: the backdrop is no button to them, and a tap on it still closes the page", async () => {
+    const onClose = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<PasswordSignIn01 {...fixtures.signIn} onClose={onClose} />);
     for (const control of [
       screen.getByRole("button", { name: "Close" }),
       screen.getByLabelText("Email"),
@@ -223,7 +225,12 @@ describe("PasswordSignIn01, signing in", () => {
     ]) {
       expect(insideAnotherControl(control)).toBe(false);
     }
-    expect(backdrop("Close")).toBeEmptyElement();
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("sign-in-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    expect(backdrop).toBeEmptyElement();
+    await user.press(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   test("keeps clear of the home indicator", async () => {
@@ -330,14 +337,52 @@ describe("PasswordSignIn01, creating an account", () => {
   });
 });
 
+describe("PasswordSignIn01, the words on its fills have fields of their own (§6.2 rule 17)", () => {
+  /** Every word, hint, message and spinner on the panel and its button, through each of its modes, in these colours. */
+  async function expectWordsIn(colours: { text: string; hint: string; error: string; onButton: string }, props: Partial<PasswordSignIn01Props> = {}) {
+    const onSignIn = signInWith().mockRejectedValue(new Error("Network request failed"));
+    const user = userEvent.setup();
+    await renderTile(<PasswordSignIn01 {...fixtures.withCreateAccount} {...props} onSignIn={onSignIn} />);
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colours.text });
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveStyle({ color: colours.text });
+    expect(screen.getByLabelText("Email")).toHaveProp("placeholderTextColor", colours.hint);
+    expect(screen.getByLabelText("Password")).toHaveProp("placeholderTextColor", colours.hint);
+    await user.type(screen.getByLabelText("Email"), "shopper@example.com");
+    await user.type(screen.getByLabelText("Password"), "rosewater22");
+    expect(screen.getByLabelText("Email")).toHaveStyle({ color: colours.text });
+    expect(within(screen.getByRole("button", { name: "Sign In" })).getByText("Sign In")).toHaveStyle({ color: colours.onButton });
+    await user.press(screen.getByRole("button", { name: "Sign In" }));
+    expect(await screen.findByRole("alert", { name: NETWORK_ERROR })).toHaveStyle({ color: colours.error });
+
+    await user.press(screen.getByRole("link", { name: "Create an account" }));
+    expect(screen.getByLabelText("First name")).toHaveProp("placeholderTextColor", colours.hint);
+    expect(screen.getByLabelText("Last name")).toHaveProp("placeholderTextColor", colours.hint);
+    await user.press(screen.getByRole("link", { name: "Back to sign in" }));
+    await user.press(screen.getByRole("link", { name: "Forgot password?" }));
+    expect(screen.getByText("Enter your email and we'll send you a link to reset your password.")).toHaveStyle({ color: colours.hint });
+
+    await renderTile(<PasswordSignIn01 {...fixtures.busy} {...props} />);
+    expect(spinners()[0]).toHaveProp("color", colours.onButton);
+  }
+
+  test("the heading, what is typed and the links; the hint and placeholders; the error; the button's words and spinner", async () => {
+    await expectWordsIn({ text: "#101010", hint: "#202020", error: "#303030", onButton: "#404040" }, fixtures.ownTextColors);
+  });
+
+  test("by default they keep today's: ink, muted, the destructive red, and the words for the brand colour", async () => {
+    const { colors } = THEME;
+    await expectWordsIn({ text: colors.text.light, hint: colors.muted.light, error: colors.destructive.light, onButton: colors.onPrimary.light });
+  });
+});
+
 describe("PasswordSignIn01, the PM's words", () => {
   test("every title, label and link is the PM's, and screen readers read the same", async () => {
     const onSignIn = signInWith().mockRejectedValue(new Error("Network request failed"));
     const user = userEvent.setup();
     await renderTile(<PasswordSignIn01 {...fixtures.relabelled} onSignIn={onSignIn} />);
     expect(screen.getByRole("header", { name: "Welcome Back" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
-    expect(backdrop("Dismiss")).toBeOnTheScreen();
+    // The PM's word is the close button's alone: the backdrop has no name.
+    expect(screen.getAllByRole("button", { name: "Dismiss", includeHiddenElements: true })).toHaveLength(1);
     await user.type(screen.getByLabelText("Email address"), "shopper@example.com");
     await user.type(screen.getByLabelText("Your password"), "rosewater22");
     await user.press(screen.getByRole("button", { name: "Log In" }));
@@ -356,10 +401,9 @@ describe("PasswordSignIn01, the PM's words", () => {
     expect(screen.getByRole("button", { name: "Join Now" })).toBeOnTheScreen();
   });
 
-  test("an emptied close label falls back to Close, so the close button and the backdrop keep a name", async () => {
+  test("an emptied close label falls back to Close, so the close button keeps a name", async () => {
     await renderTile(<PasswordSignIn01 {...fixtures.emptiedCloseLabel} />);
     expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
-    expect(backdrop("Close")).toBeOnTheScreen();
   });
 });
 

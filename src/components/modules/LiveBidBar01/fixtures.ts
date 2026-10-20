@@ -18,8 +18,11 @@ function variant(size: string, available: boolean): ProductVariant {
   };
 }
 
-/** The lot under the hammer: a tote in two sizes, the large one sold out. */
-export const lotWithSizes: Product = {
+/**
+ * The lot under the hammer: a tote in two sizes, the large one sold out, with no star rating (`rating`,
+ * sdk-shopify 0.20.0, typed so the fixture builds on an sdk-shopify without it too).
+ */
+export const lotWithSizes: Product & { rating: null } = {
   id: "gid://shopify/Product/8059452752187",
   handle: "leather-tote",
   title: "Leather Tote",
@@ -41,9 +44,9 @@ export const lotWithSizes: Product = {
   hasVideo: false,
   media: [],
   metafields: {},
+  rating: null,
   updatedAt: "2026-10-01T00:00:00Z",
   createdAt: "2026-09-01T00:00:00Z",
-  rating: null,
 };
 
 /** A minute and a bit from now: the clock reads 01m : 02s. Tests that read the clock pass their own. */
@@ -82,6 +85,7 @@ export const fixtures = {
     customAccessibilityLabel: "Offer more than {amount}",
     slideAccessibilityLabel: "Slide to offer {amount}",
     infoAccessibilityLabel: "Top bid {amount}, {timeLeft} to go",
+    termsCloseLabel: "Not now",
   },
   // Every word field cleared: each falls back to its default.
   wordsCleared: {
@@ -107,6 +111,7 @@ export const fixtures = {
     customAccessibilityLabel: "",
     slideAccessibilityLabel: "",
     closeLabel: "",
+    termsCloseLabel: "",
   },
   restyled: {
     highestBid: 45,
@@ -118,6 +123,12 @@ export const fixtures = {
     clockColor: "colors.primary",
     spacing: { paddingLeft: 4, marginBottom: 6 } as TSpacing,
   },
+  // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
+  ownTextColors: { clockTextColor: "#101010" },
+  // A see-through Custom button and track, outlined.
+  outlined: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "transparent", outlineColor: "colors.accent" },
+  // The outline cleared: none.
+  outlineCleared: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "#00000099", outlineColor: "" },
   // What a bad publish could send: words where words go are numbers, colours aren't colours, spacing is broken.
   badLiveLayerValues: {
     highestBid: 45,
@@ -126,6 +137,7 @@ export const fixtures = {
     bidLabel: 7 as unknown as string,
     customLabel: false as unknown as string,
     accentColor: 5 as unknown as string,
+    outlineColor: 8 as unknown as string,
     termsText: 3 as unknown as string,
     notSentLabel: 42 as unknown as string,
     spacing: { paddingTop: "abc", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,

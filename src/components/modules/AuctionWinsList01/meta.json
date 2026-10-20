@@ -6,7 +6,14 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@shopify/flash-list": "2.0.2"
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.2.1",
+    "@tiledev/sdk-apptile-live-selling": "^0.11.0",
+    "@tiledev/sdk-shopify": "^0.2.5",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "banner": {
@@ -40,12 +47,13 @@
         },
         {
           "prop": "bannerTitleTypography",
-          "label": "Heading Font & Size",
-          "type": "typography"
+          "label": "Heading Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "bannerSubtitleColor",
-          "label": "Under the Heading Color",
+          "label": "Subheading Color",
           "type": "color"
         }
       ]
@@ -55,13 +63,14 @@
       "basic": [
         {
           "prop": "bidLabel",
-          "label": "Winning Bid ({bid} = the bid)",
+          "label": "Winning Bid",
+          "help": "{bid} is the bid.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "priceLabel",
-          "label": "Giveaway Price Label",
+          "label": "Prize Price Label",
           "type": "text",
           "maxLength": 20
         },
@@ -80,7 +89,8 @@
         },
         {
           "prop": "giveawayLabel",
-          "label": "Giveaway (screen reader)",
+          "label": "Giveaway",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -93,15 +103,17 @@
           "type": "slider",
           "min": 64,
           "max": 120,
-          "help": "64–120"
+          "help": "64–120",
+          "advanced": true
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 48,
-          "help": "0–48"
+          "help": "0–48",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -110,12 +122,13 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
-          "type": "typography"
+          "label": "Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "variantColor",
-          "label": "Variant & Usual Price Color",
+          "label": "Variant & Price",
           "type": "color"
         },
         {
@@ -125,27 +138,28 @@
         },
         {
           "prop": "priceTypography",
-          "label": "Bid & Price Font & Size",
-          "type": "typography"
+          "label": "Bid & Price Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "prizeCardColor",
-          "label": "Giveaway Prize Card Color",
+          "label": "Prize Card Color",
           "type": "color"
         },
         {
           "prop": "prizeCardBorderColor",
-          "label": "Giveaway Prize Card Border",
+          "label": "Prize Card Outline",
           "type": "color"
         },
         {
           "prop": "prizeIconColor",
-          "label": "Giveaway Prize Gift Color",
+          "label": "Prize Gift Color",
           "type": "color"
         },
         {
           "prop": "prizeFullPriceColor",
-          "label": "Giveaway Prize Struck Price Color",
+          "label": "Prize Old Price",
           "type": "color"
         },
         {
@@ -156,7 +170,8 @@
         {
           "prop": "spacing",
           "label": "Row Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -181,7 +196,8 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -190,7 +206,13 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Retry Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
+          "type": "color"
+        },
+        {
+          "prop": "retryTextColor",
+          "label": "Retry Text Color",
           "type": "color"
         }
       ]

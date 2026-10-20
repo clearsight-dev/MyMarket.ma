@@ -5,7 +5,10 @@
     "internal"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3"
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/sdk-shopify": "^0.15.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "rows": {
@@ -13,13 +16,14 @@
       "basic": [
         {
           "prop": "subtotalLabel",
-          "label": "Subtotal ({count} = how many items)",
+          "label": "Subtotal",
+          "help": "{count} is how many items.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "subtotalOneItemLabel",
-          "label": "Subtotal for One Item",
+          "label": "Subtotal, One Item",
           "type": "text",
           "maxLength": 40
         },
@@ -69,12 +73,13 @@
       "settings": [
         {
           "prop": "showSavings",
-          "label": "Show Savings Line (repeats the discount)",
+          "label": "Show Savings Line",
+          "help": "Repeats the discount.",
           "type": "boolean"
         },
         {
           "prop": "showDiscountCodes",
-          "label": "Show Discount Codes",
+          "label": "Show Codes",
           "type": "boolean"
         },
         {
@@ -91,13 +96,15 @@
         },
         {
           "prop": "detailsColor",
-          "label": "Codes & Currency Color",
+          "label": "Details Color",
+          "help": "The codes and the currency.",
           "type": "color"
         },
         {
           "prop": "totalTypography",
-          "label": "Total Font & Size",
-          "type": "typography"
+          "label": "Total Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "savingsColor",
@@ -121,20 +128,22 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "roundedCorners",
-          "label": "Which Corners Are Round",
-          "type": "enum",
+          "label": "Rounded Corners",
+          "help": "Bottom: the order's lines are above.",
+          "type": "radio",
           "options": [
             {
               "value": "bottom",
-              "label": "Bottom (the order's lines are above)"
+              "label": "Bottom"
             },
             {
               "value": "all",
@@ -153,7 +162,8 @@
         {
           "prop": "spacing",
           "label": "Card Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

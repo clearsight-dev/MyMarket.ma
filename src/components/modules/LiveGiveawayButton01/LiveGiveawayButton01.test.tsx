@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
-import { backdrop, drawnByTile, insideAnotherControl, renderTile, spinners, type HostElement } from "@/test/renderTile";
+import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { blouse, fixtures } from "./fixtures";
 import LiveGiveawayButton01, { type LiveGiveawayButton01Props } from "./index";
 
@@ -31,6 +31,7 @@ async function renderGiveaway(props: LiveGiveawayButton01Props) {
     onOpenSheet: jest.fn(),
     onCloseSheet: jest.fn(),
     onEnter: jest.fn<(name?: string) => void>(),
+    onEnterWithAccountName: jest.fn<(firstName: string, lastName: string) => void>(),
     onSignInToEnter: jest.fn(),
   };
   await renderTile(<LiveGiveawayButton01 {...callbacks} {...props} />);
@@ -204,6 +205,99 @@ describe("LiveGiveawayButton01", () => {
     expect(onEnter).toHaveBeenCalledTimes(2);
   });
 
+  // ENG-686, option A (decided 2026-10-19, Head of Engineering): the comment box's way, for giveaways too.
+  test("an account with no first name: \"Entering As:\" asks for a first and a last name, starting from the account, and Enter carries both", async () => {
+    const user = userEvent.setup();
+    const { onEnter, onEnterWithAccountName } = await renderGiveaway(fixtures.askForAccountName);
+    expect(screen.getByText("Entering As:")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Enter your name")).not.toBeOnTheScreen();
+    const first = screen.getByLabelText("First name");
+    const last = screen.getByLabelText("Last name");
+    expect(first).toHaveProp("value", "");
+    expect(last).toHaveProp("value", "Doe");
+    expect(first).toHaveProp("maxLength", 24);
+    expect(first).toHaveProp("returnKeyType", "next");
+    expect(last).toHaveProp("returnKeyType", "done");
+    // The first name is needed (spaces aren't one); the last isn't.
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(first, "   ");
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(first, " Jane ");
+    await user.press(enterButton());
+    expect(onEnterWithAccountName).toHaveBeenLastCalledWith("Jane", "Doe");
+    await fireEvent.changeText(last, "");
+    await fireEvent(last, "submitEditing");
+    expect(onEnterWithAccountName).toHaveBeenLastCalledWith("Jane", "");
+    expect(onEnter).not.toHaveBeenCalled();
+  });
+
+  test("a name that didn't go on the account says so, read out, and Enter can be tried again", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    await renderGiveaway(fixtures.accountNameNotSaved);
+    const message = screen.getByText("Couldn't save your name. Try again.");
+    expect(message).toHaveProp("accessibilityRole", "alert");
+    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(announce).toHaveBeenCalledWith("Couldn't save your name. Try again.");
+    await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
+    expect(enterButton()).toBeEnabled();
+  });
+
+  test("the account's fields and its failure take their words from the Live Layer, their defaults when cleared", async () => {
+    const words = { firstNamePlaceholder: "Given name", lastNamePlaceholder: "Family name", nameSaveFailedMessage: "Not saved" };
+    await renderGiveaway({ ...fixtures.accountNameNotSaved, ...words });
+    expect(screen.getByLabelText("Given name")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Family name")).toBeOnTheScreen();
+    expect(screen.getByText("Not saved")).toBeOnTheScreen();
+    await renderGiveaway({ ...fixtures.accountNameNotSaved, firstNamePlaceholder: "", lastNamePlaceholder: "", nameSaveFailedMessage: "" });
+    expect(screen.getAllByLabelText("First name").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Last name").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Couldn't save your name. Try again.").length).toBeGreaterThan(0);
+  });
+
+  // Decided 2026-10-19 (Head of Engineering): nobody watching goes by the show's team's names.
+  test("\"Entering As:\" refuses a name the show's team goes by as it is typed, with the reason read out", async () => {
+    const user = userEvent.setup();
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const isNameAllowed = (name: string) => name.toLowerCase() !== "moderator";
+    const { onEnter } = await renderGiveaway({ ...fixtures.askForName, isNameAllowed });
+    const field = screen.getByLabelText("Enter your name");
+    await fireEvent.changeText(field, "Moderator");
+    const message = screen.getByText("That name is kept for the show's team. Choose another.");
+    expect(message).toHaveProp("accessibilityRole", "alert");
+    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(announce).toHaveBeenCalledWith("That name is kept for the show's team. Choose another.");
+    expect(enterButton()).toBeDisabled();
+    await fireEvent(field, "submitEditing");
+    expect(onEnter).not.toHaveBeenCalled();
+    await fireEvent.changeText(field, "Mo");
+    expect(screen.queryByText("That name is kept for the show's team. Choose another.")).not.toBeOnTheScreen();
+    await user.press(enterButton());
+    expect(onEnter).toHaveBeenLastCalledWith("Mo");
+  });
+
+  test("with the account's two fields, the whole name is checked: a team name is refused, a real name with the word in it isn't", async () => {
+    const isNameAllowed = (name: string) => name !== "Host";
+    const { onEnterWithAccountName } = await renderGiveaway({ ...fixtures.askForAccountName, accountName: { firstName: "Host", lastName: "" }, isNameAllowed });
+    expect(screen.getByText("That name is kept for the show's team. Choose another.")).toBeOnTheScreen();
+    expect(enterButton()).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText("Last name"), "Smith");
+    expect(screen.queryByText("That name is kept for the show's team. Choose another.")).not.toBeOnTheScreen();
+    await fireEvent(screen.getByLabelText("Last name"), "submitEditing");
+    expect(onEnterWithAccountName).toHaveBeenLastCalledWith("Host", "Smith");
+  });
+
+  test("the team-name message takes its words from the Live Layer", async () => {
+    await renderGiveaway({ ...fixtures.askForName, isNameAllowed: () => false, nameNotAllowedMessage: "Not that one" });
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Host");
+    expect(screen.getByText("Not that one")).toBeOnTheScreen();
+  });
+
+  test("the team-name message falls back to its default when cleared", async () => {
+    await renderGiveaway({ ...fixtures.askForName, isNameAllowed: () => false, nameNotAllowedMessage: "" });
+    await fireEvent.changeText(screen.getByLabelText("Enter your name"), "Host");
+    expect(screen.getByText("That name is kept for the show's team. Choose another.")).toBeOnTheScreen();
+  });
+
   test("while the entry is on its way, a labelled spinner takes the button's place", async () => {
     await renderGiveaway(fixtures.entering);
     expect(spinners()).toHaveLength(1);
@@ -238,11 +332,21 @@ describe("LiveGiveawayButton01", () => {
     const user = userEvent.setup();
     const { onCloseSheet } = await renderGiveaway(fixtures.sheetOpen);
     await user.press(screen.getByRole("button", { name: "Close" }));
-    await user.press(backdrop("Close"));
+    await user.press(sheetBackdrop("giveaway-sheet-backdrop"));
     await act(async () => {
       sheetModal().props.onRequestClose?.();
     });
     expect(onCloseSheet).toHaveBeenCalledTimes(3);
+  });
+
+  test("the sheet's Close is the only Close a screen reader finds: the backdrop is no button to it, and a tap on it still closes the sheet", async () => {
+    const user = userEvent.setup();
+    const { onCloseSheet } = await renderGiveaway(fixtures.sheetOpen);
+    expect(screen.getAllByRole("button", { name: "Close", includeHiddenElements: true })).toHaveLength(1);
+    const backdrop = sheetBackdrop("giveaway-sheet-backdrop");
+    expect(hiddenFromScreenReaders(backdrop)).toBe(true);
+    await user.press(backdrop);
+    expect(onCloseSheet).toHaveBeenCalledTimes(1);
   });
 
   test("no control sits inside another", async () => {
@@ -305,6 +409,17 @@ describe("LiveGiveawayButton01", () => {
     expect(enterButton()).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
     expect(within(enterButton()).getByText("Enter Giveaway")).toHaveStyle({ color: "#FFF8E1" });
     expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: THEME.colors.brandSoft.light });
+  });
+
+  test("the name's placeholder and the entry-failed message take the PM's colours; by default muted and destructive (§6.2 rule 17)", async () => {
+    await renderGiveaway({ ...fixtures.askForName, ...fixtures.ownTextColors });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#101010");
+    await renderGiveaway({ ...fixtures.failed, ...fixtures.ownTextColors });
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: "#202020" });
+    await renderGiveaway(fixtures.askForName);
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
+    await renderGiveaway(fixtures.failed);
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: THEME.colors.destructive.light });
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {

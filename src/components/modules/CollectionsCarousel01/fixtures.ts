@@ -1,33 +1,37 @@
 import type { TSpacing, TTypography } from "@tiledev/types";
-import type { CollectionsCarousel01Props, CollectionsCarouselItem } from "./index";
+import type { CollectionsCarousel01Props } from "./index";
+
+/** A collection the PM picked, as the dashboard's collection list keeps it: its handle, the item's words and picture. */
+const pick = (handle: string, title: string, image: string | null = null) =>
+  ({ type: "collection", id: `gid://shopify/Collection/${handle}`, handle, title, image }) as const;
 
 const circles = {
-  featured: { title: "Featured", collectionHandle: "all", imageUrl: "https://cdn.example.com/collections/featured.jpg" },
-  popular: { title: "Most Popular", collectionHandle: "most-popular", imageUrl: "https://cdn.example.com/collections/popular.jpg" },
-  sets: { title: "Active Sets", collectionHandle: "active-sets", imageUrl: "https://cdn.example.com/collections/sets.jpg" },
-} satisfies Record<string, CollectionsCarouselItem>;
+  featured: pick("all", "Featured", "https://cdn.example.com/collections/featured.jpg"),
+  popular: pick("most-popular", "Most Popular", "https://cdn.example.com/collections/popular.jpg"),
+  sets: pick("active-sets", "Active Sets", "https://cdn.example.com/collections/sets.jpg"),
+};
 
 const threeCircles = [circles.featured, circles.popular, circles.sets];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // 20 circles, more than the 15 the tile draws (a PM's list is bounded, 2026-10-16).
-  tooMany: { items: Array.from({ length: 20 }, (_, index) => ({ title: `Collection ${index + 1}`, collectionHandle: `collection-${index + 1}`, imageUrl: null })) },
+  tooMany: { items: Array.from({ length: 20 }, (_, index) => pick(`collection-${index + 1}`, `Collection ${index + 1}`)) },
   byCollections: { title: "Shop by Collections", items: threeCircles },
   noHeading: { items: threeCircles },
   headingHidden: { title: "Shop by Collections", showTitle: false, items: threeCircles },
   // A circle with no photo still shows its name.
-  noPhoto: { items: [{ title: "New Arrivals", collectionHandle: "new-arrivals" }] },
+  noPhoto: { items: [pick("new-arrivals", "New Arrivals")] },
   // Circles that can't open anything, or have no words, are left out; spaces round a handle are trimmed.
   someUnusable: {
     items: [
-      { title: "Featured", collectionHandle: "  all  ", imageUrl: circles.featured.imageUrl },
-      { title: " ", collectionHandle: "most-popular" },
-      { title: "Active Sets", collectionHandle: "" },
+      pick("  all  ", "Featured", circles.featured.image),
+      pick("most-popular", " "),
+      pick("", "Active Sets"),
     ],
   },
   noCircles: { title: "Shop by Collections", items: [] },
-  itemsNotAList: { title: "Shop by Collections", items: 7 as unknown as CollectionsCarouselItem[] },
+  itemsNotAList: { title: "Shop by Collections", items: 7 as unknown as CollectionsCarousel01Props["items"] },
 
   // The PM's look.
   restyled: {

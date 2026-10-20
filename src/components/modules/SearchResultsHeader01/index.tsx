@@ -63,6 +63,8 @@ export interface SearchResultsHeader01Props {
 
   /** `{query}` becomes the term searched. */
   title?: TText;
+  /** The heading over the results. Default: on. Off, there is none; the count can still show. */
+  showTitle?: TBoolean;
   /** `{count}` becomes the number of matches. */
   countLabel?: TText;
   /** The count when exactly one matched. */
@@ -124,7 +126,7 @@ export interface SearchResultsHeader01Props {
    */
   sortSheetLayout?: TEnum<"radioButtons" | "tickList">;
   sortSheetTitle?: TText;
-  /** For screen readers: the sort sheet's close button and its backdrop. */
+  /** For screen readers: the sort sheet's close button. */
   sortCloseLabel?: TText;
   sortApplyLabel?: TText;
   // The orders' words, as the sort sheet lists them.
@@ -151,7 +153,7 @@ export interface SearchResultsHeader01Props {
   applyLabel?: TText;
   /** Shown when the results have no filters. Empty shows nothing there. */
   emptyLabel?: TText;
-  /** For screen readers: the sheet's close button and its backdrop. */
+  /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
   showInStock?: TBoolean;
   /** Show Shopify's list and boolean facets (vendor, type, colour, …), each a section of tick boxes. */
@@ -166,8 +168,14 @@ export interface SearchResultsHeader01Props {
   priceMaxAccessibilityLabel?: TText;
   /** The sheets' background. */
   filterSheetBackgroundColor?: TColor;
+  /** The sheets' words and icons: titles, ✕, facets, options, chevrons, tick boxes and radio buttons, price fields and amounts. Default: "colors.text". */
+  filterSheetTextColor?: TColor;
+  /** The filter sheet's counts, price labels and hints, and its note when there are no filters. Default: "colors.muted". */
+  filterSheetHintColor?: TColor;
   /** The sheets' ticks and buttons. Default: "colors.text". */
   filterSheetAccentColor?: TColor;
+  /** What is drawn on the accent's fill: Apply's words, a picked chip's words, a picked tick box's ✓. Default: "colors.onPrimary". */
+  filterSheetAccentTextColor?: TColor;
   filterSheetTitleTypography?: TTypography;
   /** The sheets' top corner radius, 0–24. */
   filterSheetCornerRadius?: TNumber;
@@ -253,6 +261,7 @@ export default function SearchResultsHeader01({
   columns = "2",
   onChangeColumns,
   title = DEFAULTS.title,
+  showTitle = true,
   countLabel = DEFAULTS.countLabel,
   countLabelOne = DEFAULTS.countLabelOne,
   showCount = true,
@@ -310,7 +319,10 @@ export default function SearchResultsHeader01({
   priceMinAccessibilityLabel = DEFAULTS.priceMinAccessibilityLabel,
   priceMaxAccessibilityLabel = DEFAULTS.priceMaxAccessibilityLabel,
   filterSheetBackgroundColor = "colors.elevated",
+  filterSheetTextColor = "colors.text",
+  filterSheetHintColor = "colors.muted",
   filterSheetAccentColor = "colors.text",
+  filterSheetAccentTextColor = "colors.onPrimary",
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
   filterSheetButtonCornerRadius = 4,
@@ -362,7 +374,9 @@ export default function SearchResultsHeader01({
       closeLabel={sortCloseLabel || DEFAULTS.sortCloseLabel}
       applyLabel={sortApplyLabel || DEFAULTS.sortApplyLabel}
       backgroundColor={filterSheetBackgroundColor}
+      textColor={filterSheetTextColor}
       accentColor={filterSheetAccentColor}
+      accentTextColor={filterSheetAccentTextColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       buttonCornerRadius={filterSheetButtonCornerRadius}
@@ -396,7 +410,10 @@ export default function SearchResultsHeader01({
       showPriceFilter={showPriceFilter}
       showCounts={showFilterCounts}
       backgroundColor={filterSheetBackgroundColor}
+      textColor={filterSheetTextColor}
+      hintColor={filterSheetHintColor}
       accentColor={filterSheetAccentColor}
+      accentTextColor={filterSheetAccentTextColor}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       buttonCornerRadius={filterSheetButtonCornerRadius}
@@ -426,16 +443,20 @@ export default function SearchResultsHeader01({
   const outlined = toolbarLayout === "outlined";
   // The sort button's words and name, with the order chosen in place of `{sort}`.
   const withSort = (template: string) => template.split("{sort}").join(sortWords[currentSort]);
-  const titleAndCount = (
-    <View>
-      <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 21, weight: "700" }, titleTypography)]}>
-        {heading}
-      </Text>
-      {found ? (
-        <Text allowFontScaling={fontScaling} style={[styles.count, { color: getThemeValue(countColor) }, text("body", { size: 14 }, countTypography)]}>{found}</Text>
-      ) : null}
-    </View>
-  );
+  // With neither the title nor the count, nothing: no empty heading, and no gap above the buttons.
+  const titleAndCount =
+    showTitle || found ? (
+      <View>
+        {showTitle ? (
+          <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 21, weight: "700" }, titleTypography)]}>
+            {heading}
+          </Text>
+        ) : null}
+        {found ? (
+          <Text allowFontScaling={fontScaling} style={[showTitle ? styles.count : null, { color: getThemeValue(countColor) }, text("body", { size: 14 }, countTypography)]}>{found}</Text>
+        ) : null}
+      </View>
+    ) : null;
 
   return (
     <>

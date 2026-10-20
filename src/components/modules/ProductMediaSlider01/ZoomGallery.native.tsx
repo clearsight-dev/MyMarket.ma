@@ -326,7 +326,7 @@ function Viewer({
   }));
 
   // The photo in flight. The outer box is the stage, mapped by transforms onto the visible box
-  // (the page's square at 0, the whole photo at 1) and clipping to it; the inner image is scaled
+  // (the page's frame at 0, the whole photo at 1) and clipping to it; the inner image is scaled
   // back to the photo's own shape, so it starts cropped like the page and ends whole. Transforms
   // only: no layout runs while it moves.
   const heroOuterStyle = useAnimatedStyle(() => {

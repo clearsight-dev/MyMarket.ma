@@ -1,4 +1,4 @@
-import type { OptionState } from "@tiledev/sdk-shopify";
+import type { OptionState, OptionValueState } from "@tiledev/sdk-shopify";
 import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -6,14 +6,19 @@ import { useTheme } from "@/core/providers";
 export interface VariantSelector01Props {
   llPath?: string;
   /**
-   * One group per selectable option, each value with its state (selected, available, units left).
-   * `useProductPage().selection.optionStates` / `useVariantSelection().optionStates` from sdk-shopify.
+   * One group per selectable option, each value with its state (selected, available, units left,
+   * pre-order). `useProductPage().selection.optionStates` / `useVariantSelection().optionStates` from
+   * sdk-shopify.
    */
   groups?: OptionState[];
   onSelect?: (optionName: string, value: string) => void;
+  /** Draws nothing while true: the screen decides, such as when a bar at the foot carries the chips instead. */
+  hidden?: boolean;
 
-  /** Shown under a sold-out value. */
+  /** Shown under a sold-out value that can't be pre-ordered. */
   waitlistLabel?: TText;
+  /** Shown under a sold-out value that can be pre-ordered (sdk-shopify's `preorder`), in place of the waitlist word. */
+  preorderLabel?: TText;
   /** After the remaining count, e.g. "20 Left". */
   leftSuffix?: TText;
   showStockCounts?: TBoolean;
@@ -25,30 +30,55 @@ export interface VariantSelector01Props {
   /**
    * How a sold-out value is drawn: `note`, the waitlist word under it (the default), or `crossedOut`,
    * its value struck through and dimmed (the 2026-10-08 Add to Bag sheet's). Either way it stays
-   * selectable, for the waitlist, and a screen reader hears the waitlist word.
+   * selectable, for the waitlist, and a screen reader hears the waitlist word. A value that can be
+   * pre-ordered is never crossed out: it has the pre-order word under it.
    */
   soldOutStyle?: TEnum<"note" | "crossedOut">;
   /** "Select a size" before a choice; `{option}` is the option name, lower case. */
   promptTemplate?: TText;
+  /** "Size: M" after a choice; `{option}` is the option name, `{value}` the choice. Default: "{option}: {value}". */
+  selectedPromptTemplate?: TText;
+  /** Where the prompt sits: `above` the chips (the default), or `inline`, at the start of their row. */
+  promptPlacement?: TEnum<"above" | "inline">;
 
   accentColor?: TColor;
   chipBorderColor?: TColor;
-  /** Chip height, 32–56. */
+  /** Chip height, 32–56. Not used once `chipPaddingVertical` is set. */
   chipHeight?: TNumber;
+  /** Room above and below a chip's value, 0–16: the chip is then its value's height plus this. Unset: `chipHeight`. */
+  chipPaddingVertical?: TNumber;
+  /** Room either side of a chip's value, 0–16. Default: 14. */
+  chipPaddingHorizontal?: TNumber;
   /** Chip corner radius, 0–28. */
   chipRadius?: TNumber;
   promptColor?: TColor;
   promptTypography?: TTypography;
   valueColor?: TColor;
+  /** The chosen value's words on its filled chip. Default: "colors.onPrimary". */
+  selectedValueColor?: TColor;
   valueTypography?: TTypography;
   countColor?: TColor;
+  /** Behind the whole tile. Default: none, the page shows through. */
+  backgroundColor?: TColor;
   /** Padding and margin. Default: 16 above and at the sides. */
   spacing?: TSpacing;
 }
 
-const DEFAULTS = { waitlistLabel: "Waitlist", leftSuffix: "Left", promptTemplate: "Select a {option}" };
+const DEFAULTS = {
+  waitlistLabel: "Waitlist",
+  preorderLabel: "Pre-order",
+  leftSuffix: "Left",
+  promptTemplate: "Select a {option}",
+  selectedPromptTemplate: "{option}: {value}",
+};
 
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
+
+/**
+ * One value's state as sdk-shopify gives it. `preorder` came with sdk-shopify 0.19.0; from an older
+ * SDK it is missing, and the value reads as before: Waitlist when sold out.
+ */
+type OptionValue = OptionValueState & { preorder?: boolean };
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -74,35 +104,58 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
+/** A chip padding the PM set, held to 0–16; null when unset or not a number, for the chip's own look. */
+function chipPadding(value: unknown): number | null {
+  const isSet = typeof value === "number" || (typeof value === "string" && value.trim() !== "");
+  return isSet && Number.isFinite(Number(value)) ? clamp(value, 0, 16, 0) : null;
+}
+
 /**
  * One chip row per product option, drawn from sdk-shopify's option states: no stock or variant
  * logic here. Stock is per combination, so a Size's count follows the selected colour and vice
- * versa. Sold-out values stay selectable: the screen then offers the waitlist instead of Add to Cart.
+ * versa. Sold-out values stay selectable: the screen then offers the waitlist instead of Add to Cart,
+ * or Preauthorize Now for a value that can be pre-ordered (ENG-607: it says the pre-order word, not
+ * Waitlist, and is never crossed out). A count shows only while there are units left: an oversold
+ * value (below 0) shows none.
  */
 export default function VariantSelector01({
   groups = [],
   onSelect,
+  hidden = false,
   waitlistLabel = DEFAULTS.waitlistLabel,
+  preorderLabel = DEFAULTS.preorderLabel,
   leftSuffix = DEFAULTS.leftSuffix,
   showStockCounts = true,
   selectedStyle = "filled",
   soldOutStyle = "note",
   promptTemplate = DEFAULTS.promptTemplate,
+  selectedPromptTemplate,
+  promptPlacement = "above",
   accentColor,
   chipBorderColor,
   chipHeight,
+  chipPaddingVertical,
+  chipPaddingHorizontal,
   chipRadius,
   promptColor,
   promptTypography,
   valueColor,
+  selectedValueColor,
   valueTypography,
   countColor,
+  backgroundColor,
   spacing,
 }: VariantSelector01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  if (groups.length === 0) return null;
+  if (hidden === true || groups.length === 0) return null;
 
   const height = clamp(chipHeight, 32, 56, 44);
+  // Set, the chip is as tall as its value and this room; unset (or not a number), today's fixed height.
+  const paddingVertical = chipPadding(chipPaddingVertical);
+  const paddingHorizontal = chipPadding(chipPaddingHorizontal) ?? 14;
+  // Anything but "inline" (a bad publish included) keeps the prompt above.
+  const inline = promptPlacement === "inline";
+  const chosenTemplate = (typeof selectedPromptTemplate === "string" && selectedPromptTemplate) || DEFAULTS.selectedPromptTemplate;
   // Anything but the second choice (a bad publish included) is the default.
   const outlined = selectedStyle === "outlined";
   const crossedOut = soldOutStyle === "crossedOut";
@@ -113,27 +166,51 @@ export default function VariantSelector01({
     prompt: getThemeValue(promptColor ?? "colors.text"),
     text: getThemeValue(valueColor ?? "colors.text"),
     secondaryText: getThemeValue(countColor ?? "colors.muted"),
-    textOnPrimary: getThemeValue("colors.onPrimary"),
+    textOnPrimary: getThemeValue(selectedValueColor ?? "colors.onPrimary"),
+    // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is none.
+    background: typeof backgroundColor === "string" && backgroundColor.trim() !== "" ? getThemeValue(backgroundColor) : undefined,
   };
+  // Inline, the prompt lines up with the chips: the chip's height, or its padding and 1pt border.
+  const inlinePromptBox = paddingVertical == null ? { height } : { paddingVertical: paddingVertical + 1 };
+  // "Size: M" once chosen, "Select a size" before.
+  const promptText = (group: OptionState) => (
+    <Text allowFontScaling={fontScaling} style={[{ color: colors.prompt }, text("body", { size: 14 }, promptTypography)]}>
+      {group.selectedValue
+        ? chosenTemplate.split("{option}").join(group.name).split("{value}").join(group.selectedValue)
+        : promptTemplate.replace("{option}", group.name.toLowerCase())}
+    </Text>
+  );
 
   return (
-    <View style={[styles.root, spacingStyle(spacing, SPACING)]}>
+    <View style={[styles.root, !!colors.background && { backgroundColor: colors.background }, spacingStyle(spacing, SPACING)]}>
       {groups.map((group) => (
-        <View key={group.name} style={styles.group}>
-          <Text allowFontScaling={fontScaling} style={[{ color: colors.prompt }, text("body", { size: 14 }, promptTypography)]}>
-            {group.selectedValue
-              ? `${group.name}: ${group.selectedValue}`
-              : promptTemplate.replace("{option}", group.name.toLowerCase())}
-          </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {group.values.map(({ value, selected, available, quantityAvailable }) => {
-              // Under the chip: Waitlist when sold out, else how many are left (nothing when the store doesn't track it).
-              const stockNote = !available ? waitlistLabel : quantityAvailable != null ? `${quantityAvailable} ${leftSuffix}` : "";
+        <View key={group.name} style={inline ? styles.groupInline : styles.group}>
+          {inline ? <View style={[styles.inlinePrompt, inlinePromptBox]}>{promptText(group)}</View> : promptText(group)}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={inline ? styles.inlineChips : undefined}
+            contentContainerStyle={styles.chips}
+          >
+            {group.values.map(({ value, selected, available, quantityAvailable, preorder }: OptionValue) => {
+              // Sold out, but sold on its pre-order plan: the bar offers Preauthorize Now for it, not the waitlist.
+              const canPreorder = preorder === true;
+              const soldOut = !available && !canPreorder;
+              // Under the chip: the pre-order word, Waitlist when sold out, else how many are left (nothing
+              // when the store doesn't track it or has none left: an oversold value is below 0).
+              const stockNote = canPreorder
+                ? preorderLabel
+                : soldOut
+                  ? waitlistLabel
+                  : quantityAvailable != null && quantityAvailable > 0
+                    ? `${quantityAvailable} ${leftSuffix}`
+                    : "";
               // A crossed-out value says it on the chip, so nothing under it.
-              const crossed = crossedOut && !available;
+              const crossed = crossedOut && soldOut;
               const filled = selected && !outlined;
-              // A screen reader hears the note with the chip ("Size M, 6 Left"), and Waitlist even with the counts hidden.
-              const spokenNote = showStockCounts || !available ? stockNote : "";
+              const borderWidth = selected && outlined ? 2 : 1;
+              // A screen reader hears the note with the chip ("Size M, 6 Left"), and Waitlist or the pre-order word even with the counts hidden.
+              const spokenNote = showStockCounts || soldOut || canPreorder ? stockNote : "";
               return (
                 <View key={value} style={styles.chipColumn}>
                   <Pressable
@@ -143,12 +220,13 @@ export default function VariantSelector01({
                     onPress={() => onSelect?.(group.name, value)}
                     style={({ pressed }) => [
                       styles.chip,
+                      // Sized by its padding, the thicker outline comes off the padding, so a chosen chip is no taller.
+                      paddingVertical == null ? { minWidth: height, height } : { paddingVertical: Math.max(0, paddingVertical - (borderWidth - 1)) },
                       {
-                        minWidth: height,
-                        height,
+                        paddingHorizontal,
                         borderRadius: radius,
                         borderColor: selected ? colors.primary : colors.outline,
-                        borderWidth: selected && outlined ? 2 : 1,
+                        borderWidth,
                         backgroundColor: filled ? colors.primary : "transparent",
                       },
                       pressed && styles.pressed,
@@ -189,9 +267,13 @@ export default function VariantSelector01({
 const styles = StyleSheet.create({
   root: { gap: 16 },
   group: { gap: 10 },
+  // Inline: the prompt, then the chips' row beside it; both from the top, the prompt as tall as a chip.
+  groupInline: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  inlinePrompt: { justifyContent: "center" },
+  inlineChips: { flex: 1 },
   chips: { gap: 10, paddingRight: 16 },
   chipColumn: { alignItems: "center", gap: 6 },
-  chip: { alignItems: "center", justifyContent: "center", borderWidth: 1, paddingHorizontal: 14 },
+  chip: { alignItems: "center", justifyContent: "center", borderWidth: 1 },
   crossedOut: { textDecorationLine: "line-through", opacity: 0.45 },
   pressed: { opacity: 0.7 },
 });

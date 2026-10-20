@@ -6,7 +6,11 @@
   ],
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
-    "@shopify/flash-list": "2.0.2"
+    "@react-navigation/native": "^7.4.1",
+    "@shopify/flash-list": "2.0.2",
+    "@tiledev/react-native-performant-image": "^0.1.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.11.0",
+    "@tiledev/types": "^0.1.0"
   },
   "liveLayer": {
     "shows": {
@@ -14,7 +18,8 @@
       "settings": [
         {
           "prop": "showViews",
-          "label": "Show Views on Each Poster",
+          "label": "Show Views",
+          "help": "On each poster.",
           "type": "boolean"
         },
         {
@@ -25,15 +30,16 @@
         {
           "prop": "timeFormat",
           "label": "Time Format",
-          "type": "enum",
+          "help": "Time Ago: How long ago (5 minutes ago). Date & Time: Date and time (23 Sep 2026, 03:44 pm).",
+          "type": "radio",
           "options": [
             {
               "value": "relative",
-              "label": "How long ago (5 minutes ago)"
+              "label": "Time Ago"
             },
             {
               "value": "date",
-              "label": "Date and time (23 Sep 2026, 03:44 pm)"
+              "label": "Date & Time"
             }
           ]
         }
@@ -41,11 +47,12 @@
       "style": [
         {
           "prop": "cardRadius",
-          "label": "Poster Rounded Corners",
+          "label": "Poster Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -54,8 +61,9 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Show Title Font & Size",
-          "type": "typography"
+          "label": "Show Title Font",
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "timeColor",
@@ -69,7 +77,7 @@
         },
         {
           "prop": "viewsTextColor",
-          "label": "Views Pill Text Color",
+          "label": "Views Text",
           "type": "color"
         },
         {
@@ -83,12 +91,15 @@
           "type": "slider",
           "min": 4,
           "max": 16,
-          "help": "4–16"
+          "help": "4–16",
+          "advanced": true
         },
         {
           "prop": "spacing",
-          "label": "Spacing (edges and rows)",
-          "type": "spacing"
+          "label": "Spacing",
+          "help": "Edges and rows.",
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -109,7 +120,8 @@
         },
         {
           "prop": "minutesAgoLabel",
-          "label": "Minutes Ago ({count} = how many)",
+          "label": "Minutes Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -121,7 +133,8 @@
         },
         {
           "prop": "hoursAgoLabel",
-          "label": "Hours Ago ({count} = how many)",
+          "label": "Hours Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -133,37 +146,43 @@
         },
         {
           "prop": "daysAgoLabel",
-          "label": "Days Ago ({count} = how many)",
+          "label": "Days Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "thousandsSuffix",
-          "label": "Thousands Ending (the k in 1.2k)",
+          "label": "Thousands Ending",
+          "help": "The k in 1.2k.",
           "type": "text",
           "maxLength": 4
         },
         {
           "prop": "millionsSuffix",
-          "label": "Millions Ending (the M in 1.5M)",
+          "label": "Millions Ending",
+          "help": "The M in 1.5M.",
           "type": "text",
           "maxLength": 4
         },
         {
           "prop": "monthNames",
-          "label": "Month Words (Jan … Dec, spaces between)",
+          "label": "Month Words",
+          "help": "Jan … Dec, spaces between.",
           "type": "text",
           "maxLength": 140
         },
         {
           "prop": "amLabel",
-          "label": "Morning Word (am)",
+          "label": "Morning Word",
+          "help": "Am.",
           "type": "text",
           "maxLength": 6
         },
         {
           "prop": "pmLabel",
-          "label": "Afternoon Word (pm)",
+          "label": "Afternoon Word",
+          "help": "Pm.",
           "type": "text",
           "maxLength": 6
         }
@@ -174,7 +193,8 @@
       "settings": [
         {
           "prop": "cardAccessibilityLabel",
-          "label": "Show Card ({title} = show title; its time and views follow)",
+          "label": "Show Card",
+          "help": "{title} is show title. Its time and views follow.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -188,7 +208,8 @@
         },
         {
           "prop": "viewsLabel",
-          "label": "Views ({count} = how many)",
+          "label": "Views",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -202,7 +223,8 @@
         },
         {
           "prop": "loadingMoreLabel",
-          "label": "Loading More Spinner",
+          "label": "Loading More",
+          "help": "Read while the next page loads.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

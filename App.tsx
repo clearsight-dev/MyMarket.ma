@@ -29,6 +29,7 @@ import {
   NOTIFICATION_HISTORY_URL,
   SENTRY,
   SHOPIFY,
+  STORE_CREDIT,
   TILE,
   WAITLIST,
   WISHLIST,
@@ -52,6 +53,7 @@ import {
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
+import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
 import { ShopifyCartSyncHost } from "@tiledev/sdk-apptile-cart-sync";
 import { cartSync, showCartSyncMessage } from "@/core/services/cartSync";
@@ -90,13 +92,19 @@ configureNotificationHistory({ historyUrl: NOTIFICATION_HISTORY_URL, storage: As
  * Provider order is load-bearing: each one may use everything above it.
  *
  *   ErrorBoundaryProvider catches everything below, styled from base tokens
+ *   LaunchPermissions   the App Tracking Transparency question (iOS), in rounds from the first frame;
+ *                       analytics and push wait for its answer, then send what they always did
+ *                       (decided 2026-10-20, Head of Engineering: "Ask first, data unchanged"; §8.2 of
+ *                       docs/ARCHITECTURE.md). Draws nothing; first, so it waits for nothing to load
  *   LiveLayerProvider   remote config; everything below may read it
  *   ThemeProvider       code tokens ⊕ Live Layer brand theme
  *   AnalyticsProvider   sdk-analytics-apptile's provider: the install id, the launch event, page views;
- *                       hooks for tiles/screens; the OneSignal automations leg
- *   TileNotificationProvider  registers for push (this is the permission ask); open/foreground events
+ *                       hooks for tiles/screens; the OneSignal automations leg. Sends nothing until the
+ *                       tracking question is answered (`sendAfterTrackingAnswer`)
+ *   TileNotificationProvider  registers for push (this is the permission ask, after the tracking
+ *                       question's answer); open/foreground events
  *   ShopifyProvider     products, cart, customer session, wishlist; alert copy, cart rules and the
- *                       sign-in method from LL
+ *                       sign-in method from LL; the toast when a cart hold runs out, on any screen
  *   LiveSelling         sdk-apptile-live-selling's providers, given the app's routes, analytics and
  *                       config (below): the gateway client (streams, replays, auction wins and their
  *                       checkout), and the app's one live session: joins the room of the show on air, if any, for
@@ -124,6 +132,7 @@ function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ErrorBoundaryProvider>
+          <LaunchPermissions />
           <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV} snapshot={LIVE_LAYER_SNAPSHOT}>
             <ThemeProvider>
               <AnalyticsProvider>
@@ -235,12 +244,6 @@ const CART_ATTRIBUTES = [{ key: "source_name", value: CART_SOURCE_NAME }];
 const ATTRIBUTION = { enabled: true };
 
 /**
- * Amore's store credit is Tile Credit, as old Amore (amore-ui-kit `TILE_CREDIT`; decided 2026-10-05,
- * Head of Engineering): any signed-in shopper has a balance, whichever way they signed in.
- */
-const STORE_CREDIT = { source: "tile", tileCreditBaseUrl: "https://tile-credit.apptile.io" } as const;
-
-/**
  * Saved products (Favorites) and waited-on sizes (Waitlist) are drawn as cards, so the provider loads
  * them at the grids' card size, which the product page also opens on. Without it they were originals.
  */
@@ -259,7 +262,7 @@ const GRID_COLUMNS_KEY = "prefs.productGridColumns";
  * the keychain (`auth.*`, production's keys).
  */
 function ShopifyWithAlerts({ children }: { children: ReactNode }) {
-  const { messages, cartPolicy, onEvent } = useShopifyAlerts();
+  const { messages, cartPolicy, onEvent, reservationExpiredAlert } = useShopifyAlerts();
   const auth = useShopifyAuth();
   const linkTags = useLinkTagOptions();
   // Every collection's page size (sdk-shopify's `useCollectionPage`); a value that isn't a number keeps the SDK's 12.
@@ -285,6 +288,9 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       // Cart Hold claims around every cart write (src/core/services/cartHold.ts).
       cartGuard={cartHoldGuard}
       cartExtensions={CART_EXTENSIONS}
+      // A toast the moment a reservation runs out, on any screen, and the cart read after it everywhere
+      // (sdk-shopify 0.19, ENG-695); the Settings panel's Cart Alerts switch turns the toast off.
+      reservationExpiredAlert={reservationExpiredAlert}
       // Every cart says it came from the app: production's stamp (CartSourceStamp), missing until 2026-10-04.
       cartAttributes={CART_ATTRIBUTES}
       attribution={ATTRIBUTION}
