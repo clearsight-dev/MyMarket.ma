@@ -84,7 +84,7 @@
     {
       "id": "rowPhotoBeside",
       "label": "Photo Beside",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/a27972e4-daca-46fe-a69e-dbddeb80b5d2/original.jpg",
       "values": {
         "photoPlacement": "beside",
         "besidePhotoWidth": 130,
@@ -106,7 +106,7 @@
     {
       "id": "listWordsOverPhoto",
       "label": "Words on Photo",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/0fd62d40-7561-4415-bb24-c881afec0c0b/original.jpg",
       "values": {
         "photoPlacement": "above",
         "besidePhotoWidth": 120,

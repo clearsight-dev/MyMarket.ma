@@ -48,7 +48,7 @@
     {
       "id": "captionBox",
       "label": "Caption Box",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/62858277-9669-41f6-9ef9-2cffeaf90fee/original.jpg",
       "values": {
         "aspectRatio": 1.5,
         "spacing": {},
@@ -62,7 +62,7 @@
     {
       "id": "headingAbove",
       "label": "Heading Above",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/8540d61c-64a5-4591-89cd-bcf01800ebd0/original.jpg",
       "values": {
         "aspectRatio": 0.7,
         "spacing": {},

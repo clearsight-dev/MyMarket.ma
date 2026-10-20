@@ -44,7 +44,7 @@
     {
       "id": "linksOutlined",
       "label": "Outlined Links",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4dfdbe75-cee2-4b4e-bf70-85cbdc01b691/original.jpg",
       "values": {
         "rowStyle": "outlined",
         "rowCornerRadius": 8,
@@ -61,7 +61,7 @@
     {
       "id": "linksFilled",
       "label": "Filled Links",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/62e93347-36c2-4181-941a-d6c32f4a273e/original.jpg",
       "values": {
         "rowStyle": "divided",
         "rowCornerRadius": 0,

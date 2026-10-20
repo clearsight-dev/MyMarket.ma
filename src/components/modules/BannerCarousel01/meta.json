@@ -50,7 +50,7 @@
     {
       "id": "peekingCards",
       "label": "Peeking Cards",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/88eba532-91b0-4e1c-a250-a37b5bdbbf9b/original.jpg",
       "values": {
         "aspectRatio": 0.7,
         "headingTypography": {
@@ -72,7 +72,7 @@
     {
       "id": "twoSideBySide",
       "label": "Two Side by Side",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/08010d49-969c-4442-ae89-cd429195cd0c/original.jpg",
       "values": {
         "aspectRatio": 0.85,
         "headingTypography": {

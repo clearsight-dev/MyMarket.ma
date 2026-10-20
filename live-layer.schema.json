@@ -17151,7 +17151,7 @@
           {
             "value": "outlinedRow",
             "label": "Outlined Pills",
-            "picture": "",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/91e64b1f-c7a4-4870-92dd-0e075d6f9cec/original.jpg",
             "values": {
               "columns": 2,
               "showIcon": true,
@@ -17173,7 +17173,7 @@
           {
             "value": "blockRow",
             "label": "Row on a Block",
-            "picture": "",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4813f6eb-a2b1-45f5-824f-75cf7849fbd5/original.jpg",
             "values": {
               "columns": 2,
               "showIcon": true,
@@ -17200,7 +17200,7 @@
           {
             "value": "blockColumns",
             "label": "Columns on a Block",
-            "picture": "",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ed315079-bf32-492e-aa95-c60948f0d13a/original.jpg",
             "values": {
               "columns": 2,
               "showIcon": true,

@@ -36,7 +36,7 @@
     {
       "id": "roundedCards",
       "label": "Rounded Cards",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9de8704a-028e-4780-be9b-b4a78ecbf1fe/original.jpg",
       "values": {
         "titleAlign": "center",
         "iconColor": "colors.primary",

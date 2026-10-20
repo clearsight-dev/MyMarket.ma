@@ -14,13 +14,13 @@
     {
       "id": "circles",
       "label": "Circles",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/c9bc8c51-ceb7-4702-a426-dd2e43296dca/original.jpg",
       "values": {}
     },
     {
       "id": "sideBySide",
       "label": "Side by Side",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ef09abb7-813e-4af7-8970-f946033c6437/original.jpg",
       "values": {}
     }
   ],

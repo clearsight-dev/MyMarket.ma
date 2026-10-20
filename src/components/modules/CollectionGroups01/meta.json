@@ -13,7 +13,7 @@
     {
       "id": "twoColumns",
       "label": "Two Columns",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/52a38c5a-f256-4803-bf45-d3d6e6753eeb/original.jpg",
       "values": {
         "photoWidth": 56,
         "cardRadius": 4,
@@ -24,7 +24,7 @@
     {
       "id": "oneColumn",
       "label": "One Column",
-      "picture": "",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/6ac08a9d-13ca-46b6-9c3d-49ac12db59d5/original.jpg",
       "values": {
         "photoWidth": 72,
         "cardRadius": 4,
