@@ -6,20 +6,26 @@ import { captureWarning } from "@/core/utils/log";
  * and websites?"), asked once at launch on iOS, and the wait that analytics and push hold on until it is
  * answered. Decided 2026-10-20 by the Head of Engineering, "Ask first, data unchanged", after App Review
  * rejected a store's build under Guideline 5.1.2: its App Store privacy answers say the app tracks (User
- * ID), and the app never asked (docs/ARCHITECTURE.md §8.2, "Launch permissions").
+ * ID), and the app never asked. The next build was rejected the same way (it asked, but only after the
+ * push prompt or not at all), and the same day the question moved to rounds after the first frame, as
+ * an earlier app asks it (docs/ARCHITECTURE.md §8.2, "Launch permissions").
  *
- * - **Asked when iOS will show it.** A request made while the app isn't active (the splash closing, an
- *   update reloading the bundle, the first render, another alert) is dropped with nothing shown, and
- *   answers `undetermined` at once, as if nobody had asked. So each try waits for the app to be active,
- *   then a moment more, and `undetermined` after a request means "try again": three tries at launch,
- *   then each time the app comes back to the front, until iOS shows it.
+ * - **Asked in rounds, after the first frame.** `LaunchPermissions` starts the rounds once the first
+ *   screen is drawn. A request iOS can't show (the app not active yet, another alert up) is dropped with
+ *   nothing shown and answers `undetermined` at once, as if nobody had asked. So every 2.5 s, for up to
+ *   2 minutes, it reads the answer and asks again while it is still `undetermined`.
+ * - **Nothing waits for an AppState event.** At launch React Native's `AppState.currentState` can say
+ *   "inactive" while the app is active, and correct itself with no "change" event: the earlier version
+ *   waited for that event and, on such a launch, asked only after the push prompt, or never. An
+ *   "active" event only cuts a wait between rounds short.
  * - **Only while undetermined.** iOS shows the question once per install; after that it answers from
  *   the stored choice. A phone with "Allow Apps to Request to Track" off is never asked.
  * - **Before push.** `onesignal.init()` raises the notification prompt and iOS shows one system alert
- *   at a time, so push waits for this answer (`TileNotificationProvider`).
+ *   at a time, so push waits for this answer (`TileNotificationProvider`), for as long as the rounds go.
  * - **What waits, and what doesn't change.** Analytics (Segment, Apptile's events, OneSignal's events,
- *   the app-user registration) and push start once it is answered, or after `LONGEST_WAIT_MS` at the
- *   latest so nothing waits forever, then send exactly what they sent before, whatever the answer.
+ *   the app-user registration) and push start once it is answered, or the rounds have given up, or after
+ *   `LONGEST_WAIT_MS` at the latest so nothing waits forever, then send exactly what they sent before,
+ *   whatever the answer.
  * - **iOS only.** Android and the web have no such question: the wait ends at once.
  * - **Never throws.** A failure, or a binary without the native module, is a warning, and the wait ends.
  */
@@ -27,117 +33,112 @@ import { captureWarning } from "@/core/utils/log";
 /** expo-tracking-transparency's functions, typed from the package (loaded in `loadTrackingModule`). */
 type TrackingModule = typeof import("expo-tracking-transparency");
 
-/** What one try came to: answered (now, on an earlier launch, or the phone doesn't let apps ask), dropped by iOS, or failed. */
-type TryResult = "answered" | "dropped" | "failed";
+/**
+ * How long the rounds go on while the question is still open. A person, not a timer, is what they wait
+ * for: whatever holds iOS's one alert at a time (another app's, the system's) stays up until somebody
+ * reads it and taps. The earlier app's first version stopped after 15 s, and on a phone the window
+ * closed before the shopper answered (2026-08-17); two minutes is what it has used since.
+ */
+const KEEP_ASKING_MS = 120_000;
+
+/** The wait between two rounds. Each round is one status read, and a request while the question is open. */
+const TIME_BETWEEN_TRIES_MS = 2_500;
 
 /**
- * The longest analytics and push wait, counted from the first ask (App.tsx, at launch). A backstop, not a
- * schedule: if the answer never comes (a shopper who leaves the question up, an app that never becomes
- * active), push still registers and analytics still start, late rather than never.
+ * The longest analytics and push wait, counted from the first call (the providers mounting, at launch).
+ * The rounds' 2 minutes, plus their start (the first frame and `LaunchPermissions`' pause), plus slack:
+ * longer than the rounds, so it never ends the wait while the question is still being asked, and push
+ * can't come first. A backstop, not a schedule: if the rounds never start, or a shown question is left
+ * up, push still registers and analytics still start, late rather than never.
  */
-const LONGEST_WAIT_MS = 10_000;
+const LONGEST_WAIT_MS = 150_000;
 
-/**
- * How long each try at launch waits once the app is active. Being active isn't enough at launch: the
- * splash closing, an update reloading the bundle and the first render each leave the app briefly
- * inactive, and App Review saw no prompt at all on iPadOS 26.6.1 from an app that asked straight away.
- * About 5 s in all, inside `LONGEST_WAIT_MS`, so push never starts over a question still to come.
- */
-const PAUSES_BEFORE_EACH_TRY_MS = [600, 1_500, 3_000] as const;
-
-/** The one wait of this launch, made by the first call. */
+/** The one wait of this launch, made by the first call, and what ends it. */
 let answerOrLongestWait: Promise<void> | null = null;
+let endTheWait: () => void = () => undefined;
 
-/** Starts the question, once per launch (App.tsx, at module scope, so the wait counts from launch). */
+/** Whether this launch's rounds have started: they run once, however often `askForTracking` is called. */
+let asking = false;
+
+/** The module, once loaded (null: it couldn't be). */
+let trackingModule: TrackingModule | null | undefined;
+
+/**
+ * Starts the rounds, once per launch (`LaunchPermissions`, after the first frame). Asks at once: the
+ * caller has already waited for the app to be on screen.
+ */
 export function askForTracking(): void {
+  if (asking) return;
+  asking = true;
   void waitForTrackingAnswer();
+  if (Platform.OS !== "ios") return;
+  void askInRounds()
+    .catch((error: unknown) => captureWarning(error, { at: "trackingPermission.ask" }))
+    .finally(() => endTheWait());
 }
 
 /**
  * Resolves once the shopper has answered the tracking question, or straight away when there is nothing
- * to ask (answered on an earlier launch, Android, the web), or after `LONGEST_WAIT_MS` at the latest.
- * Never rejects. The first call asks; every later one gets the same wait, and its callbacks run in the
- * order they were added (`sendAfterTrackingAnswer` relies on that to keep events in order).
+ * to ask (answered on an earlier launch, the phone doesn't let apps ask, Android, the web), or when the
+ * rounds give up, or after `LONGEST_WAIT_MS` at the latest. Never rejects. Only `askForTracking` asks;
+ * every call gets the same wait, and its callbacks run in the order they were added
+ * (`sendAfterTrackingAnswer` relies on that to keep events in order).
  */
 export function waitForTrackingAnswer(): Promise<void> {
   if (answerOrLongestWait) return answerOrLongestWait;
+  answerOrLongestWait = new Promise<void>((resolve) => {
+    endTheWait = resolve;
+  });
   if (Platform.OS !== "ios") {
-    answerOrLongestWait = Promise.resolve();
+    endTheWait();
     return answerOrLongestWait;
   }
-  const answer = askAtLaunch().catch((error: unknown) => captureWarning(error, { at: "trackingPermission" }));
-  const longestWait = new Promise<void>((resolve) => setTimeout(resolve, LONGEST_WAIT_MS));
-  answerOrLongestWait = Promise.race([answer, longestWait]);
+  setTimeout(() => endTheWait(), LONGEST_WAIT_MS);
+  // Answered on an earlier launch: analytics and push start now, not after the first frame. A status read
+  // shows nothing, so it's fine before the app is on screen. A failure is the rounds' to report.
+  void isAnswered()
+    .then((answered) => answered && endTheWait())
+    .catch(() => undefined);
   return answerOrLongestWait;
 }
 
-/** The three tries at launch; then, if iOS dropped all three, a try each time the app is next active. */
-async function askAtLaunch(): Promise<void> {
+/** Reads the answer, and asks while it's open, every `TIME_BETWEEN_TRIES_MS` for `KEEP_ASKING_MS`. */
+async function askInRounds(): Promise<void> {
   const tracking = loadTrackingModule();
   if (!tracking) return;
-  for (const pause of PAUSES_BEFORE_EACH_TRY_MS) {
-    await whenAppIsActive();
-    await new Promise((resolve) => setTimeout(resolve, pause));
-    // Left the front during the pause: the next try waits for it to come back.
-    if (AppState.currentState !== "active") continue;
-    if ((await tryToAsk(tracking)) !== "dropped") return;
+  const stopAt = Date.now() + KEEP_ASKING_MS;
+  while (Date.now() < stopAt) {
+    if (await isAnswered()) return;
+    // Shown: resolves when the shopper taps. Dropped: `undetermined` at once, and the next round asks again.
+    const answer = await tracking.requestTrackingPermissionsAsync();
+    if (answer.status !== "undetermined") return;
+    await pauseBetweenTries();
   }
-  captureWarning("The tracking question wasn't shown at launch: asking again when the app is next active", {
-    at: "trackingPermission",
-  });
-  askAgainWhenAppIsActive(tracking);
+  captureWarning("The tracking question wasn't shown in 2 minutes of tries at launch", { at: "trackingPermission" });
+}
+
+/** Whether there's nothing left to ask: answered (now or on an earlier launch), or the phone doesn't let apps ask. */
+async function isAnswered(): Promise<boolean> {
+  const tracking = loadTrackingModule();
+  if (!tracking) return true;
+  const current = await tracking.getTrackingPermissionsAsync();
+  return current.status !== "undetermined" || !current.canAskAgain;
 }
 
 /**
- * After the launch tries: ask again each time the app comes back to the front, until iOS shows the
- * question. Usually that's as the push prompt closes, which hands the app back to active. Analytics and
- * push don't wait for these tries.
+ * The wait between two rounds, cut short when the app becomes active: an alert has just closed, or the
+ * shopper is back from elsewhere, the moments iOS can show the question. Nothing depends on that event:
+ * without it, the wait is `TIME_BETWEEN_TRIES_MS`.
  */
-function askAgainWhenAppIsActive(tracking: TrackingModule): void {
-  let asking = false;
-  const subscription = AppState.addEventListener("change", (state) => {
-    if (state !== "active" || asking) return;
-    asking = true;
-    // The same pause as the first try: becoming active is when an alert window is still closing.
-    setTimeout(() => {
-      if (AppState.currentState !== "active") {
-        asking = false;
-        return;
-      }
-      void tryToAsk(tracking).then((result) => {
-        asking = false;
-        if (result !== "dropped") subscription.remove();
-      });
-    }, PAUSES_BEFORE_EACH_TRY_MS[0]);
-  });
-}
-
-/** Asks if the question is still open. A shown question resolves when the shopper answers it; a dropped one at once. */
-async function tryToAsk(tracking: TrackingModule): Promise<TryResult> {
-  try {
-    const current = await tracking.getTrackingPermissionsAsync();
-    // Answered on an earlier launch, or the phone doesn't let apps ask: nothing to show.
-    if (current.status !== "undetermined" || !current.canAskAgain) return "answered";
-    const answer = await tracking.requestTrackingPermissionsAsync();
-    return answer.status === "undetermined" ? "dropped" : "answered";
-  } catch (error) {
-    captureWarning(error, { at: "trackingPermission.ask" });
-    return "failed";
-  }
-}
-
-/** Resolves once the app is in the front and active (at once if it is). */
-function whenAppIsActive(): Promise<void> {
-  if (AppState.currentState === "active") return Promise.resolve();
+function pauseBetweenTries(): Promise<void> {
   return new Promise((resolve) => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") return;
-      subscription.remove();
-      resolve();
+      if (state === "active") done();
     });
-    // Read again after subscribing: a change between the first read and the subscription would be missed.
-    if (AppState.currentState === "active") {
+    const timer = setTimeout(done, TIME_BETWEEN_TRIES_MS);
+    function done() {
       subscription.remove();
+      clearTimeout(timer);
       resolve();
     }
   });
@@ -146,15 +147,17 @@ function whenAppIsActive(): Promise<void> {
 /**
  * expo-tracking-transparency, loaded when first needed, never imported at the top of a file: its
  * JavaScript reaches for its native module as it loads, and throws in a binary without it (one built
- * before the module, which an update must not crash). Null then, with a warning. iOS only: Android
+ * before the module, which an update must not crash). Null then, with one warning. iOS only: Android
  * doesn't link the module (package.json's `expo.autolinking.android.exclude`), so loading it there would
  * throw too.
  */
 function loadTrackingModule(): TrackingModule | null {
+  if (trackingModule !== undefined) return trackingModule;
   try {
-    return require("expo-tracking-transparency") as TrackingModule;
+    trackingModule = require("expo-tracking-transparency") as TrackingModule;
   } catch (error) {
     captureWarning(error, { at: "trackingPermission.load" });
-    return null;
+    trackingModule = null;
   }
+  return trackingModule;
 }

@@ -10,7 +10,6 @@ import { initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
 import { CART_SOURCE_NAME, ENV, LIVE_LAYER_SNAPSHOT, LOGROCKET, SENTRY, SHOPIFY, STORE_CREDIT, TILE, WAITLIST, WISHLIST } from "@/config";
 import { AnalyticsBridge } from "@/core/analytics/AnalyticsBridge";
 import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
-import { askForTracking } from "@/core/services/trackingPermission";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
 import { CARD_IMAGE } from "@/core/utils/images";
 import AppNavigator from "@/navigation";
@@ -26,6 +25,7 @@ import {
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
 import { TileNotificationProvider } from "@/core/providers/TileNotificationProvider";
+import { LaunchPermissions } from "@/core/providers/LaunchPermissions";
 import { AppLiveSellingProvider } from "@/core/providers/liveSelling";
 import { CART_EXTENSIONS } from "@/core/services/cartExtensions";
 import { AppLiveSessionProvider } from "@/core/providers/liveSession";
@@ -63,17 +63,13 @@ if (__DEV__) {
 initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
 
 /**
- * Then the App Tracking Transparency question (iOS; asked once the app is active, only if never
- * answered). Analytics and push wait for its answer, 10 s at most, and then send what they always
- * did (decided 2026-10-20, Head of Engineering: "Ask first, data unchanged"; docs/ARCHITECTURE.md §8.2,
- * "Launch permissions"). Called here so the wait counts from launch.
- */
-askForTracking();
-
-/**
  * Provider order is load-bearing: each one may use everything above it.
  *
  *   ErrorBoundaryProvider catches everything below, styled from base tokens
+ *   LaunchPermissions   the App Tracking Transparency question (iOS), in rounds from the first frame;
+ *                       analytics and push wait for its answer, then send what they always did
+ *                       (decided 2026-10-20, Head of Engineering: "Ask first, data unchanged"; §8.2 of
+ *                       docs/ARCHITECTURE.md). Draws nothing; first, so it waits for nothing to load
  *   LiveLayerProvider   remote config; everything below may read it
  *   ThemeProvider       code tokens ⊕ Live Layer brand theme
  *   AnalyticsProvider   sdk-analytics-apptile's provider: the install id, the launch event, page views;
@@ -110,6 +106,7 @@ function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ErrorBoundaryProvider>
+          <LaunchPermissions />
           <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV} snapshot={LIVE_LAYER_SNAPSHOT}>
             <ThemeProvider>
               <AnalyticsProvider>

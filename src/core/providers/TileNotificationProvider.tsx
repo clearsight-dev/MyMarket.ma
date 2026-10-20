@@ -38,8 +38,8 @@ function notificationParams(event: NotificationEvent) {
  *
  * `init()` also asks for the permission (the SDK can't do one without the other), limited by
  * `reOptInPeriodDays`, so mounting this IS the ask. It waits for the App Tracking Transparency answer
- * first (`waitForTrackingAnswer`, at most 10 s): iOS shows one system alert at a time, and the
- * tracking question goes first (docs/ARCHITECTURE.md §8.2, "Launch permissions"). A notification's
+ * first (`waitForTrackingAnswer`: for as long as the question's rounds go, 2.5 min at most): iOS shows
+ * one system alert at a time, and the tracking question goes first (docs/ARCHITECTURE.md §8.2, "Launch permissions"). A notification's
  * link opens through the navigator's deep linking. The notification SDK also reports every
  * notification opened or received with the app open (`onNotification`), and shows the foreground
  * ones itself.

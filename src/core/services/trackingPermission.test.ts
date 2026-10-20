@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globa
 /**
  * The App Tracking Transparency question at launch (`trackingPermission.ts`), on a pretend iPhone: the
  * app's state is set by each test (`moveAppTo`), iOS's answers too (`mockIos`), and each test is a
- * fresh launch (a new module registry, so the one-per-launch wait starts again).
+ * fresh launch (a new module registry, so the one-per-launch wait starts again). `askForTracking` is
+ * what `LaunchPermissions` calls after the first frame (its own test covers that part).
  */
 
 type Status = "undetermined" | "granted" | "denied";
@@ -99,28 +100,37 @@ afterEach(() => {
 });
 
 describe("the tracking question at launch", () => {
-  test("asked once the app is active, after a moment; not while it's still inactive", async () => {
+  test("the rejected launch: AppState says inactive and never sends a change, and the question is still asked", async () => {
+    // React Native reads the state as the app starts ("inactive") and corrects it later with no "change"
+    // event. The earlier version waited for that event, so on this launch it never asked (or only after
+    // the push prompt, the next real change): App Review's 5.1.2 rejection.
     appState = "inactive";
-    const { askForTracking } = launch();
+    const { askForTracking, waitForTrackingAnswer } = launch();
+    const wait = watch(waitForTrackingAnswer());
     askForTracking();
-    await after(5_000);
-    expect(mockRequest).not.toHaveBeenCalled();
-
-    moveAppTo("active");
-    await after(599);
-    expect(mockRequest).not.toHaveBeenCalled();
-    await after(1);
-    expect(mockRead).toHaveBeenCalledTimes(1);
+    await after(0);
     expect(mockRequest).toHaveBeenCalledTimes(1);
+    // The wait (and so push) is still on: the question is up.
+    await after(20_000);
+    expect(wait.over).toBe(false);
+
+    mockIos.answerShown?.("granted");
+    await after(0);
+    expect(wait.over).toBe(true);
   });
 
-  test("the wait lasts until the shopper answers, whatever the answer", async () => {
+  test("asked at once when the rounds start, with no AppState event; the wait lasts until the shopper answers", async () => {
     const { askForTracking, waitForTrackingAnswer } = launch();
-    askForTracking();
     const wait = watch(waitForTrackingAnswer());
-    await after(600);
+    await after(5_000);
+    // Nothing is asked until `LaunchPermissions` starts the rounds.
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(wait.over).toBe(false);
+
+    askForTracking();
+    await after(0);
     expect(mockRequest).toHaveBeenCalledTimes(1);
-    await after(3_000);
+    await after(60_000);
     expect(wait.over).toBe(false);
 
     mockIos.answerShown?.("denied");
@@ -129,124 +139,146 @@ describe("the tracking question at launch", () => {
     // Answered: nothing more is asked this launch.
     moveAppTo("background");
     moveAppTo("active");
+    await after(120_000);
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    expect(mockWarning).not.toHaveBeenCalled();
+  });
+
+  test("a request iOS dropped is asked again the next round, 2.5 s later, until it's shown", async () => {
+    mockIos.requests = ["dropped", "dropped", "shown"];
+    const { askForTracking, waitForTrackingAnswer } = launch();
+    const wait = watch(waitForTrackingAnswer());
+    askForTracking();
+    await after(0);
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    await after(2_499);
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    await after(1);
+    expect(mockRequest).toHaveBeenCalledTimes(2);
+    await after(2_500);
+    expect(mockRequest).toHaveBeenCalledTimes(3);
+    expect(wait.over).toBe(false);
+
+    mockIos.answerShown?.("granted");
+    await after(0);
+    expect(wait.over).toBe(true);
+    // Answered: the rounds stop.
     await after(10_000);
+    expect(mockRequest).toHaveBeenCalledTimes(3);
+    expect(mockWarning).not.toHaveBeenCalled();
+  });
+
+  test("answered between rounds (say, from Settings): the next round reads it and stops, asking nothing", async () => {
+    mockIos.requests = ["dropped"];
+    const { askForTracking, waitForTrackingAnswer } = launch();
+    const wait = watch(waitForTrackingAnswer());
+    askForTracking();
+    await after(0);
+    mockIos.status = "denied";
+    await after(2_500);
+    expect(wait.over).toBe(true);
     expect(mockRequest).toHaveBeenCalledTimes(1);
   });
 
-  test("answered on an earlier launch, or the phone doesn't let apps ask: no prompt, the wait ends", async () => {
+  test("the app becoming active cuts the wait between rounds short", async () => {
+    mockIos.requests = ["dropped", "shown"];
+    const { askForTracking } = launch();
+    askForTracking();
+    await after(1_000);
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    moveAppTo("inactive");
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+    moveAppTo("active");
+    await after(0);
+    expect(mockRequest).toHaveBeenCalledTimes(2);
+  });
+
+  test("dropped for 2 minutes: the wait holds push back the whole time, then the rounds give up with a warning", async () => {
+    mockIos.requests = Array<"dropped">(100).fill("dropped");
+    const { askForTracking, waitForTrackingAnswer } = launch();
+    const wait = watch(waitForTrackingAnswer());
+    askForTracking();
+    await after(10_000);
+    // Push waits on this: still holding, so its prompt can't take iOS's one alert while the rounds go on.
+    expect(wait.over).toBe(false);
+    await after(109_999);
+    expect(wait.over).toBe(false);
+    expect(mockWarning).not.toHaveBeenCalled();
+
+    await after(1);
+    expect(wait.over).toBe(true);
+    // One try at the start and one every 2.5 s, for 2 minutes.
+    expect(mockRequest).toHaveBeenCalledTimes(48);
+    expect(mockWarning).toHaveBeenCalledTimes(1);
+    expect(String(mockWarning.mock.calls[0][0])).toMatch(/wasn't shown in 2 minutes/);
+    await after(60_000);
+    expect(mockRequest).toHaveBeenCalledTimes(48);
+  });
+
+  test("answered on an earlier launch, or the phone doesn't let apps ask: no prompt, and the wait ends before any round", async () => {
     mockIos.status = "granted";
-    let { waitForTrackingAnswer } = launch();
+    let { askForTracking, waitForTrackingAnswer } = launch();
     let wait = watch(waitForTrackingAnswer());
-    await after(600);
+    await after(0);
     expect(wait.over).toBe(true);
 
     mockIos.status = "denied";
-    ({ waitForTrackingAnswer } = launch());
+    ({ askForTracking, waitForTrackingAnswer } = launch());
     wait = watch(waitForTrackingAnswer());
-    await after(600);
+    await after(0);
     expect(wait.over).toBe(true);
+    askForTracking();
+    await after(0);
 
     // "Allow Apps to Request to Track" off.
     mockIos.status = "undetermined";
     mockIos.canAskAgain = false;
-    ({ waitForTrackingAnswer } = launch());
+    ({ askForTracking, waitForTrackingAnswer } = launch());
     wait = watch(waitForTrackingAnswer());
-    await after(600);
+    await after(0);
     expect(wait.over).toBe(true);
+    askForTracking();
+    await after(0);
     expect(mockRequest).not.toHaveBeenCalled();
   });
 
-  test("a request iOS dropped is asked again: 1.5 s later, then 3 s", async () => {
-    mockIos.requests = ["dropped", "dropped", "shown"];
-    const { waitForTrackingAnswer } = launch();
-    const wait = watch(waitForTrackingAnswer());
-    await after(600);
-    expect(mockRequest).toHaveBeenCalledTimes(1);
-    await after(1_499);
-    expect(mockRequest).toHaveBeenCalledTimes(1);
+  test("the wait ends after 2.5 minutes at the latest: the rounds never started, or the question was left up", async () => {
+    let { askForTracking, waitForTrackingAnswer } = launch();
+    let wait = watch(waitForTrackingAnswer());
+    await after(149_999);
+    expect(wait.over).toBe(false);
     await after(1);
-    expect(mockRequest).toHaveBeenCalledTimes(2);
+    expect(wait.over).toBe(true);
+    expect(mockRequest).not.toHaveBeenCalled();
+
+    ({ askForTracking, waitForTrackingAnswer } = launch());
+    wait = watch(waitForTrackingAnswer());
     await after(3_000);
-    expect(mockRequest).toHaveBeenCalledTimes(3);
-    expect(wait.over).toBe(false);
-
-    mockIos.answerShown?.("granted");
-    await after(0);
-    expect(wait.over).toBe(true);
-    expect(mockWarning).not.toHaveBeenCalled();
-  });
-
-  test("dropped at every launch try: a warning, the wait ends, and it's asked again when the app is next active", async () => {
-    mockIos.requests = ["dropped", "dropped", "dropped", "dropped"];
-    const { waitForTrackingAnswer } = launch();
-    const wait = watch(waitForTrackingAnswer());
-    await after(600 + 1_500 + 3_000);
-    expect(mockRequest).toHaveBeenCalledTimes(3);
-    expect(wait.over).toBe(true);
-    expect(mockWarning).toHaveBeenCalledTimes(1);
-    expect(String(mockWarning.mock.calls[0][0])).toMatch(/wasn't shown at launch/);
-
-    // Back to the front (the push prompt closing): dropped again, then shown on the next return.
-    moveAppTo("inactive");
-    moveAppTo("active");
-    await after(600);
-    expect(mockRequest).toHaveBeenCalledTimes(4);
-    moveAppTo("inactive");
-    moveAppTo("active");
-    await after(600);
-    expect(mockRequest).toHaveBeenCalledTimes(5);
-    mockIos.answerShown?.("granted");
-    await after(0);
-
-    // Answered: no more tries.
-    moveAppTo("inactive");
-    moveAppTo("active");
-    await after(600);
-    expect(mockRequest).toHaveBeenCalledTimes(5);
-  });
-
-  test("the app leaves the front during the pause: that try waits for it to come back", async () => {
-    const { askForTracking } = launch();
     askForTracking();
-    await after(300);
-    moveAppTo("background");
-    await after(300);
-    expect(mockRequest).not.toHaveBeenCalled();
-    await after(10_000);
-    expect(mockRequest).not.toHaveBeenCalled();
-
-    moveAppTo("active");
-    await after(1_500);
-    expect(mockRequest).toHaveBeenCalledTimes(1);
-  });
-
-  test("the wait ends after 10 s at the latest, with the question still up", async () => {
-    const { askForTracking, waitForTrackingAnswer } = launch();
-    askForTracking();
-    await after(2_000);
-    // A later caller (push, mounting) gets the same wait, counted from the first ask.
-    const wait = watch(waitForTrackingAnswer());
-    await after(7_999);
-    expect(wait.over).toBe(false);
+    // A later caller (push, mounting) gets the same wait, counted from the first call.
+    const laterWait = watch(waitForTrackingAnswer());
+    await after(146_999);
+    expect(laterWait.over).toBe(false);
     await after(1);
     expect(wait.over).toBe(true);
+    expect(laterWait.over).toBe(true);
     expect(mockRequest).toHaveBeenCalledTimes(1);
   });
 
-  test("every caller gets the one wait of this launch, and the question is asked once", async () => {
+  test("every caller gets the one wait of this launch, and the rounds run once", async () => {
     const { askForTracking, waitForTrackingAnswer } = launch();
     askForTracking();
     askForTracking();
     expect(waitForTrackingAnswer()).toBe(waitForTrackingAnswer());
-    await after(600);
+    await after(0);
     expect(mockRequest).toHaveBeenCalledTimes(1);
   });
 
   test("Android and the web have no question: the wait is over at once", async () => {
     for (const platform of ["android", "web"] as const) {
       const { askForTracking, waitForTrackingAnswer } = launch(platform);
-      askForTracking();
       const wait = watch(waitForTrackingAnswer());
+      askForTracking();
       await after(0);
       expect(wait.over).toBe(true);
     }
@@ -257,10 +289,11 @@ describe("the tracking question at launch", () => {
   test("never throws: a failing module is a warning, and the wait ends", async () => {
     mockIos.failing = true;
     const { askForTracking, waitForTrackingAnswer } = launch();
-    expect(() => askForTracking()).not.toThrow();
     const wait = watch(waitForTrackingAnswer());
-    await after(600);
+    expect(() => askForTracking()).not.toThrow();
+    await after(0);
     expect(wait.over).toBe(true);
+    expect(mockWarning).toHaveBeenCalledTimes(1);
     expect(mockWarning).toHaveBeenCalledWith(expect.any(Error), { at: "trackingPermission.ask" });
   });
 
@@ -270,10 +303,11 @@ describe("the tracking question at launch", () => {
     jest.doMock("expo-tracking-transparency", () => {
       throw new Error("Cannot find native module 'ExpoTrackingTransparency'");
     });
-    expect(() => askForTracking()).not.toThrow();
     const wait = watch(waitForTrackingAnswer());
+    expect(() => askForTracking()).not.toThrow();
     await after(0);
     expect(wait.over).toBe(true);
+    expect(mockWarning).toHaveBeenCalledTimes(1);
     expect(mockWarning).toHaveBeenCalledWith(expect.any(Error), { at: "trackingPermission.load" });
     expect(mockRequest).not.toHaveBeenCalled();
     jest.doMock("expo-tracking-transparency", () => mockTrackingModule());
