@@ -39231,8 +39231,8 @@
         "label": "Picture Shape",
         "type": "slider",
         "min": 0.25,
-        "max": 4,
-        "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip",
+        "max": 10,
+        "help": "Width divided by height. 0.25–10: about 0.7 is a tall portrait, 1 a square, 2 a wide strip, 8 a thin strip",
         "advanced": true
       },
       {
@@ -39263,14 +39263,19 @@
         "type": "radio",
         "options": [
           {
-            "value": "bottom",
-            "label": "Bottom"
-          },
-          {
             "value": "top",
             "label": "Top"
+          },
+          {
+            "value": "middle",
+            "label": "Middle"
+          },
+          {
+            "value": "bottom",
+            "label": "Bottom"
           }
         ],
+        "default": "bottom",
         "showWhen": {
           "article.tile2.layout": "wordsOver"
         },
@@ -39285,7 +39290,11 @@
         "help": "How far the words sit from the picture's top or foot. 0–300",
         "advanced": true,
         "showWhen": {
-          "article.tile2.layout": "wordsOver"
+          "article.tile2.layout": "wordsOver",
+          "article.tile2.wordsPosition": [
+            "top",
+            "bottom"
+          ]
         }
       },
       {

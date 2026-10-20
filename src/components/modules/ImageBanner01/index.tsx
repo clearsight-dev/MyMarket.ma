@@ -24,7 +24,10 @@ export interface ImageBanner01Props {
    * one that must show with no network and in the web preview). Anything else draws nothing.
    */
   imageUrl?: TImage;
-  /** The picture's width over its height, 0.25–4 (default 480/697, a tall portrait). Anything else: the default. */
+  /**
+   * The picture's width over its height, 0.25–10 (default 480/697, a tall portrait; 8 a thin strip across
+   * the screen). Anything else: the default.
+   */
   aspectRatio?: TNumber;
   /** What screen readers say for the banner. Empty: its heading, else the default. */
   accessibilityLabel?: TText;
@@ -65,9 +68,12 @@ export interface ImageBanner01Props {
   heading?: TText;
   subheading?: TText;
   buttonLabel?: TText;
-  /** Where the words sit over the picture: its `bottom` (default) or `top`. */
-  wordsPosition?: TEnum<"top" | "bottom">;
-  /** How far the words sit from that edge, 0–300 (default 24). */
+  /**
+   * Where the words sit over the picture: its `bottom` (default), its `top`, or its `middle`, halfway
+   * down (a thin strip's words).
+   */
+  wordsPosition?: TEnum<"top" | "middle" | "bottom">;
+  /** How far the words sit from the top or bottom edge, 0–300 (default 24). Not in the middle. */
   wordsOffset?: TNumber;
   /** Default: centred over, above or under the picture; left beside it, or with the button beside the words. */
   wordsAlign?: TEnum<"left" | "center">;
@@ -277,7 +283,7 @@ export default function ImageBanner01({
 
   const mode =
     layout === "wordsOver" || layout === "wordsBeside" || layout === "wordsAbove" || layout === "wordsBelow" ? layout : "picture";
-  const shape = numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
+  const shape = numberInRange(aspectRatio, 0.25, 10, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const headingWords = mode === "picture" ? "" : wordsOf(heading);
   const lineWords = mode === "picture" ? "" : wordsOf(subheading);
@@ -553,7 +559,7 @@ export default function ImageBanner01({
             style={[
               styles.words,
               block,
-              wordsPosition === "top" ? { top: offset } : { bottom: offset },
+              wordsPosition === "middle" ? styles.wordsInMiddle : wordsPosition === "top" ? { top: offset } : { bottom: offset },
               { alignItems: centred ? "center" : "flex-start" },
             ]}
           >
@@ -570,6 +576,8 @@ export default function ImageBanner01({
 const styles = StyleSheet.create({
   picture: { width: "100%", overflow: "hidden" },
   words: { position: "absolute", left: 0, right: 0 },
+  // Halfway down the picture: the words' box as tall as the picture, its words centred in it.
+  wordsInMiddle: { top: 0, bottom: 0, justifyContent: "center" },
   centred: { textAlign: "center" },
   button: { paddingVertical: 12, paddingHorizontal: 20 },
   beside: { flexDirection: "row", alignItems: "center" },

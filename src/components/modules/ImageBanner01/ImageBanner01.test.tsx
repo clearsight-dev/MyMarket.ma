@@ -92,9 +92,9 @@ describe("ImageBanner01, a bad publish", () => {
     expect(frameStyle.marginLeft).toBeUndefined();
   });
 
-  test("a shape out of range is held to 4, and a shape sent as words still works", async () => {
+  test("a shape out of range is held to 10, and a shape sent as words still works", async () => {
     await renderTile(<ImageBanner01 {...fixtures.shapeOutOfRange} />);
-    expect(picture()).toHaveStyle({ aspectRatio: 4 });
+    expect(picture()).toHaveStyle({ aspectRatio: 10 });
     await renderTile(<ImageBanner01 {...fixtures.shapeInWords} />);
     expect(picture()).toHaveStyle({ aspectRatio: 2 });
   });
@@ -125,6 +125,26 @@ describe("ImageBanner01, words over the picture", () => {
     expect(picture()).toHaveStyle({ aspectRatio: 16 / 9 });
     await user.press(screen.getByRole("link", { name: "NEW ARRIVALS" }));
     expect(onPress).toHaveBeenCalledWith("new-arrivals");
+  });
+
+  test("a thin strip, 8:1, its heading in the middle top to bottom, centred; the whole strip one link", async () => {
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<ImageBanner01 {...fixtures.thinStrip} onPress={onPress} />);
+    expect(picture()).toHaveStyle({ aspectRatio: 8 });
+    const heading = screen.getByText("SALE 30% OFF!");
+    expect(heading).toHaveStyle({ color: colors.text.light, textAlign: "center" });
+    expect(heading.parent).toHaveStyle({ position: "absolute", top: 0, bottom: 0, justifyContent: "center", alignItems: "center" });
+    expect(shade()).toBeUndefined();
+    await user.press(screen.getByRole("link", { name: "SALE 30% OFF!" }));
+    expect(onPress).toHaveBeenCalledWith("sale");
+  });
+
+  test("in the middle, an offset from the top or bottom edge doesn't move the words", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.middleWithOffset} />);
+    const words = screen.getByText("Text").parent;
+    expect(words).toHaveStyle({ top: 0, bottom: 0, justifyContent: "center" });
+    expect(StyleSheet.flatten(words?.props.style).top).toBe(0);
   });
 
   test("a lower fade from where the PM says, to the PM's darkness", async () => {

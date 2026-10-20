@@ -74,6 +74,20 @@ export const fixtures = {
     buttonCornerRadius: 4,
     backgroundColor: "colors.surface",
   },
+  // A thin strip across the screen (8:1, the old Thin Image Banner): its heading centred in the middle of
+  // the picture, top to bottom, with no fade; the whole strip one link.
+  thinStrip: {
+    imageUrl,
+    aspectRatio: 8,
+    layout: "wordsOver",
+    heading: "SALE 30% OFF!",
+    collectionHandle: "sale",
+    wordsPosition: "middle",
+    wordsAlign: "center",
+    headingColor: "colors.text",
+  },
+  // In the middle the offset from an edge doesn't apply.
+  middleWithOffset: { imageUrl, aspectRatio: 7, layout: "wordsOver", heading: "Text", wordsPosition: "middle", wordsOffset: 60 },
   // Words set, but the layout is the picture: none drawn.
   wordsWithoutLayout: { imageUrl, heading: "Hidden", buttonLabel: "Nope" },
   // What a bad publish could send to the words: an unknown layout, spaces, numbers out of range, a page that isn't https.

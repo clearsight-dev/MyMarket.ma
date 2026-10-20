@@ -1279,6 +1279,12 @@ Six new tiles, and options on six others (each off by default: no app's look cha
 
 **A price on the size-picker page is `ProductPrice01`** (a tile of its own, product spec decision D4 and rule 12), not an option on `ProductTitle01`: an option was built and taken out on 2026-10-18 for that reason.
 
+### 6.8 The old catalog's last gaps (2026-10-20)
+
+**Every one of the old Apptile library's 97 tiles in the video, blog, image, product, collection and menu tags exists in the base, as a layout, an option or a new tile** (decided 2026-10-20, Head of Engineering). The check of all 97 against the base the same day found 84 covered, 10 partly and 3 missing; these close them, except Currency Switch Dropdown 01 (decided "Later": it needs Shopify Markets in sdk-shopify) and ProductSection01's badge, heart and rating options (that tile is being split into three). The old tile each one draws is named in the tile's `fixtures.ts`.
+
+- `ImageBanner01`: a thin strip across the screen (`aspectRatio` 0.25–10, was 0.25–4; about 8 is the old Thin Image Banner's 8:1) and words in the middle of the picture, top to bottom (`wordsPosition` `middle`; `wordsOffset` shows only at the top or foot). Fixture `thinStrip`.
+
 ## 7. Layer 3: Live Layer
 
 Built from the updated `themes/velvet-petal` LiveLayerProvider, with the platform rules applied. **One deliberate difference: velvet merges taxonomy tiers; this app never does.** It lives in `src/core/providers/LiveLayerProvider.tsx`, is app code, and all its settings are exposed as provider props.
