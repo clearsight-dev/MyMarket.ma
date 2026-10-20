@@ -28,11 +28,14 @@ export const fixtures = {
     headingTypography: { fontSize: 14, fontWeight: "400" },
     spacing: { paddingLeft: 16, paddingRight: 16 },
   },
-  // The picture, then its words and a button under it (a product's slideshow), the dots under them.
+  // The picture, then its words and a button under it, the dots under them: a product's slideshow, each
+  // slide opening its product (the old Product Slideshow 01).
   wordsBelow: {
     slides: [
-      { imageUrl: picture("essence"), heading: "Blackberry Cream Essence", buttonLabel: "View Now", collectionHandle: "essence" },
-      { imageUrl: picture("serum"), heading: "Tea Tree Serum", buttonLabel: "View Now", collectionHandle: "serum" },
+      { imageUrl: picture("essence"), heading: "Blackberry Cream Essence", buttonLabel: "View Now", productHandle: "blackberry-cream-essence" },
+      { imageUrl: picture("serum"), heading: "Tea Tree Serum", buttonLabel: "View Now", productHandle: "tea-tree-serum", collectionHandle: "serum" },
+      { imageUrl: picture("toner"), heading: "Rose Toner", buttonLabel: "View Now", productHandle: "rose-toner", linkUrl: "https://shop.example.com/pages/toner" },
+      { imageUrl: picture("mask"), heading: "Clay Mask", buttonLabel: "View Now", productHandle: "   ", collectionHandle: "masks" },
     ],
     layout: "wordsBelow",
     aspectRatio: 1,

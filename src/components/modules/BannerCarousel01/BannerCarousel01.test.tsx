@@ -79,9 +79,32 @@ describe("BannerCarousel01", () => {
     expect(dots()).toHaveLength(0);
   });
 
+  test("a slide with a product opens it: a page set as well wins, a product wins over a collection", async () => {
+    const onPress = jest.fn();
+    const onPressUrl = jest.fn();
+    const onOpenProduct = jest.fn();
+    const user = userEvent.setup();
+    await renderTile(<BannerCarousel01 {...fixtures.wordsBelow} onPress={onPress} onPressUrl={onPressUrl} onOpenProduct={onOpenProduct} />);
+    await user.press(screen.getByRole("link", { name: "Blackberry Cream Essence" }));
+    expect(onOpenProduct).toHaveBeenLastCalledWith("blackberry-cream-essence");
+    await user.press(screen.getByRole("link", { name: "Tea Tree Serum" }));
+    expect(onOpenProduct).toHaveBeenLastCalledWith("tea-tree-serum");
+    await user.press(screen.getByRole("link", { name: "Rose Toner" }));
+    expect(onPressUrl).toHaveBeenCalledWith("https://shop.example.com/pages/toner");
+    // A product of spaces only is none: the collection opens.
+    await user.press(screen.getByRole("link", { name: "Clay Mask" }));
+    expect(onPress).toHaveBeenCalledWith("masks");
+    expect(onOpenProduct).toHaveBeenCalledTimes(2);
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    // With no way to open a product, a slide with only a product is a picture.
+    await renderTile(<BannerCarousel01 {...fixtures.wordsBelow} onPress={onPress} />);
+    expect(screen.getByRole("image", { name: "Blackberry Cream Essence" })).toBeOnTheScreen();
+  });
+
   test("words under the picture sit below it in the text colour, not over it", async () => {
     await renderTile(<BannerCarousel01 {...fixtures.wordsBelow} />);
-    expect(screen.getAllByText("View Now")).toHaveLength(2);
+    expect(screen.getAllByText("View Now")).toHaveLength(4);
     expect(screen.getByText("Tea Tree Serum")).toHaveStyle({ color: colors.text.light });
   });
 

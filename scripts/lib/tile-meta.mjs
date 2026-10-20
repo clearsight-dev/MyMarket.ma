@@ -186,8 +186,12 @@ const LIST_FIELD_TYPES = new Set(["shopifyCollectionList", "shopifyProductList",
  * any collection, not only one with a picture (tile-web-v2-shopify 67259a6 for `shopifyResourceList`).
  */
 const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList", "shopifyResourceList"]);
-/** What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`). */
-const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle"]);
+/**
+ * What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`; its
+ * Shopify pickers are `SHOPIFY_FIELD_TYPES`, the product picker among them: a slide that opens a product,
+ * 2026-10-20).
+ */
+const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle", "shopifyProductHandle"]);
 /** The most choices a `radio` takes, and the fewest an `enum` (a dropdown) may: more buttons than fit a row are a dropdown's. */
 const MOST_RADIO_OPTIONS = 5;
 /** What an alignment chooses from, in its order. */
@@ -287,13 +291,16 @@ function propTypesOf(tile) {
   return Object.fromEntries([...body.matchAll(/^ {2}(\w+)\?:\s*([^;]+);/gm)].map((match) => [match[1], match[2].trim()]));
 }
 
-/** The keys of a list prop's item type (`items?: TList<CollectionsGridItem>` → title, collectionHandle, …). */
-function listItemKeysOf(tile, prop) {
+/**
+ * The keys of a list prop's item type with each one's type as written (`items?: TList<CollectionsGridItem>`
+ * → title: "TText", collectionHandle: "TShopifyCollectionHandle", …).
+ */
+function listItemTypesOf(tile, prop) {
   const itemType = propTypesOf(tile)[prop]?.match(/^TList<(\w+)>$/)?.[1];
   if (!itemType) return null;
   const source = fs.readFileSync(path.join(ROOT, MODULES, tile, "index.tsx"), "utf8");
   const body = source.match(new RegExp(`export interface ${itemType} \\{([\\s\\S]*?)\\n\\}`))?.[1];
-  return body ? new Set([...body.matchAll(/^ {2}(\w+)\??:/gm)].map((match) => match[1])) : null;
+  return body ? new Map([...body.matchAll(/^ {2}(\w+)\??:\s*([^;]+);/gm)].map((match) => [match[1], match[2].trim()])) : null;
 }
 
 /**
@@ -874,11 +881,16 @@ function showWhenProblems(tile, sections) {
 /** A list's columns: each a key of the item type, a control the list editor draws, labelled and bounded. */
 function listColumnProblems(tile, id, field) {
   const problems = [];
-  const keys = listItemKeysOf(tile, field.prop);
+  const keys = listItemTypesOf(tile, field.prop);
   if (!keys) return [`"${id}": a list is a TList<Item> prop, with Item an interface in the tile's own file`];
   for (const column of field.itemFields ?? []) {
     const columnId = `${id}.${column.prop}`;
     if (!keys.has(column.prop)) problems.push(`"${columnId}": not a key of the list's item type`);
+    // A Shopify picker's column is typed for what it keeps, as a field's prop is.
+    const propType = PROP_TYPE_OF_FIELD[column.type];
+    if (propType && keys.has(column.prop) && keys.get(column.prop) !== propType) {
+      problems.push(`"${columnId}": a ${column.type} column is typed ${propType} in the list's item, not ${keys.get(column.prop)}`);
+    }
     if (!LIST_CELL_TYPES.has(column.type)) problems.push(`"${columnId}": a list column is one of ${[...LIST_CELL_TYPES].join(", ")}`);
     if (typeof column.label !== "string" || !column.label) problems.push(`"${columnId}" needs a "label"`);
     else problems.push(...labelProblems(`"${columnId}"`, column, null));

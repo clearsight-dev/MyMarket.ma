@@ -1,6 +1,6 @@
 {
   "name": "BannerCarousel01",
-  "description": "Pictures that slide sideways with dots and arrows, alone or with a heading, a line and a button over or under them; each a link to a collection or page.",
+  "description": "Pictures that slide sideways with dots and arrows, alone or with a heading, a line and a button over or under them; each opens a collection, product or page.",
   "categories": [
     "image-banner"
   ],
@@ -49,7 +49,7 @@
           "label": "Slides",
           "type": "list",
           "maxItems": 10,
-          "help": "Up to 10. A slide needs a picture; its words and link are optional.",
+          "help": "Up to 10. A slide needs a picture; its words and link are optional. A page wins over a product, a product over a collection.",
           "itemFields": [
             {
               "prop": "imageUrl",
@@ -85,6 +85,11 @@
               "label": "Opens (Page)",
               "type": "url",
               "maxLength": 500
+            },
+            {
+              "prop": "productHandle",
+              "label": "Opens (Product)",
+              "type": "shopifyProductHandle"
             }
           ]
         },

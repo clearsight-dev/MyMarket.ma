@@ -133,6 +133,20 @@ describe("showWhen", () => {
   });
 });
 
+describe("a list's columns", () => {
+  test("a Shopify picker's column is typed for what it keeps in the list's item", () => {
+    const column = (field, prop) => field("slides").itemFields.find((candidate) => candidate.prop === prop);
+    assertRefused(
+      problemsAfter("BannerCarousel01", (_, field) => (column(field, "productHandle").type = "shopifyCollectionHandle")),
+      /a shopifyCollectionHandle column is typed TShopifyCollectionHandle in the list's item, not TShopifyProductHandle/,
+    );
+  });
+
+  test("a column the list editor can't draw", () => {
+    assertRefused(problemsAfter("BannerCarousel01", (_, field) => (field("slides").itemFields[0].type = "typography")), /a list column is one of/);
+  });
+});
+
 describe("Common Buttons", () => {
   test("a field they fill never hides", () => {
     assertRefused(

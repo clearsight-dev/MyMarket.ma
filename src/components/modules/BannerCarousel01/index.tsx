@@ -8,6 +8,7 @@ import type {
   TList,
   TNumber,
   TShopifyCollectionHandle,
+  TShopifyProductHandle,
   TSpacing,
   TText,
   TTypography,
@@ -39,6 +40,11 @@ export interface BannerSlide {
   collectionHandle?: TShopifyCollectionHandle;
   /** A page a tap opens instead of the collection (https only). */
   linkUrl?: TUrl;
+  /**
+   * A product a tap opens instead of the collection, by its Shopify handle (a product's slideshow). A page
+   * (`linkUrl`) set as well wins.
+   */
+  productHandle?: TShopifyProductHandle;
 }
 
 export interface BannerCarousel01Props {
@@ -133,6 +139,8 @@ export interface BannerCarousel01Props {
   onPress?: (collectionHandle: string) => void;
   /** A tap on a slide with `linkUrl`: the screen opens the page. */
   onPressUrl?: (url: string) => void;
+  /** A tap on a slide with `productHandle` (and no page): the screen opens the product. */
+  onOpenProduct?: (productHandle: string) => void;
 }
 
 const DEFAULTS = { accessibilityLabel: "Banners", aspectRatio: 16 / 9, maxSlides: 10, previousLabel: "Previous slide", nextLabel: "Next slide" };
@@ -186,6 +194,7 @@ interface DrawableSlide {
   subheading: string;
   buttonLabel: string;
   collectionHandle: string;
+  productHandle: string;
   page: string;
 }
 
@@ -196,7 +205,7 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
   for (const slide of slides) {
     if (out.length === DEFAULTS.maxSlides) break;
     if (!slide || typeof slide !== "object") continue;
-    const { imageUrl, heading, subheading, buttonLabel, collectionHandle, linkUrl } = slide as BannerSlide;
+    const { imageUrl, heading, subheading, buttonLabel, collectionHandle, linkUrl, productHandle } = slide as BannerSlide;
     const address = drawableAddress(imageUrl);
     if (!address) continue;
     const page = wordsOf(linkUrl);
@@ -207,6 +216,7 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
       subheading: wordsOf(subheading),
       buttonLabel: wordsOf(buttonLabel),
       collectionHandle: wordsOf(collectionHandle),
+      productHandle: wordsOf(productHandle),
       page: /^https:\/\//i.test(page) ? page : "",
     });
   }
@@ -217,9 +227,9 @@ function drawableSlides(slides: unknown): DrawableSlide[] {
  * Pictures that slide sideways, one at a time or with the next one peeking in, each alone or with a
  * heading, a line and a button over or under it, a dot per slide (under the slides, or over the pictures'
  * foot or top) and, if wanted, previous and next arrows over their sides. A tap reports the slide's page
- * (`linkUrl`), else its collection, and the screen opens it. With `autoplay` it moves on by itself every
- * few seconds, only while the screen is showing (`playing`), and waits while the shopper swipes.
- * Without a slide that has a picture it draws nothing.
+ * (`linkUrl`), else its product (`productHandle`), else its collection, and the screen opens it. With
+ * `autoplay` it moves on by itself every few seconds, only while the screen is showing (`playing`), and
+ * waits while the shopper swipes. Without a slide that has a picture it draws nothing.
  */
 export default function BannerCarousel01({
   slides,
@@ -264,6 +274,7 @@ export default function BannerCarousel01({
   playing = false,
   onPress,
   onPressUrl,
+  onOpenProduct,
 }: BannerCarousel01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
@@ -334,12 +345,15 @@ export default function BannerCarousel01({
   };
 
   const renderSlide = ({ item, index }: { item: DrawableSlide; index: number }) => {
+    // Where a tap goes: the page when there is one and a way to open it, else the product, else the collection.
     const tap =
       item.page && onPressUrl
         ? () => onPressUrl(item.page)
-        : item.collectionHandle && onPress
-          ? () => onPress(item.collectionHandle)
-          : null;
+        : item.productHandle && onOpenProduct
+          ? () => onOpenProduct(item.productHandle)
+          : item.collectionHandle && onPress
+            ? () => onPress(item.collectionHandle)
+            : null;
     const button = item.buttonLabel ? (
       <View
         style={[

@@ -27,6 +27,12 @@
       ]
     },
     {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
       "from": "@/core/services/storeLinks",
       "names": [
         "openWebPage"
@@ -39,5 +45,5 @@
     "const screenOnShow = useIsFocused();",
     "const $group = useLLGroup<BannerCarousel01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<BannerCarousel01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n/>"
+  "node": "<BannerCarousel01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  playing={screenOnShow}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => openProductPage(nav, productHandle)}\n/>"
 }
