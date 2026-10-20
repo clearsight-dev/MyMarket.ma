@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CommonActions, StackActions } from "@react-navigation/native";
 import { captureWarning, initMonitoring, withMonitoring } from "@tiledev/sdk-app-monitoring";
 import {
+  blockedNamesFrom,
   GIVEAWAY_PRIZE_KEY,
   REHEARSALS,
   ReplayPlayerProvider,
@@ -39,6 +40,7 @@ import { cartHold, cartHoldGuard } from "@/core/services/cartHold";
 import { SessionIdentity } from "@/core/analytics/SessionIdentity";
 import AppNavigator from "@/navigation";
 import { navigationRef } from "@/navigation/navigationRef";
+import { screenForLink } from "@/navigation/screenForLink";
 import {
   AnalyticsProvider,
   ErrorBoundaryProvider,
@@ -184,6 +186,12 @@ const LIVE_ROUTES: LiveSellingRoutes = {
   openCart: ({ itemsYouWon }, nav) => nav.navigate("Cart", itemsYouWon ? { screen: "ItemsYouWon" } : undefined),
   openVariantPage: (params, nav) => nav.navigate("VariantSelector", params),
   openSignIn: (method, nav) => nav.navigate("SignIn", { method }),
+  // A link the host or a moderator sent, or a show's link lot (0.15.0): a screen of the app when it is one
+  // of the store's pages, else the in-app web page. The SDK has put the show in the bubble first.
+  openLink: (url, title, nav) => {
+    const screen = screenForLink(url, title);
+    if (screen) nav.navigate(screen.route, screen.params);
+  },
   sheets: ["VariantSelector", "SignIn"],
 };
 
@@ -204,6 +212,9 @@ const LIVE_SELLING_CONFIG = { ...LIVE_SELLING, storage: AsyncStorage, haptics: H
  */
 function LiveSelling({ children }: { children: ReactNode }) {
   const analytics = useAnalytics();
+  // Names nobody watching a show can go by (Host, Moderator), a list the PM can change (Settings panel,
+  // `settings.live.blockedNames`); the SDK tidies it and keeps the default when it's empty.
+  const publishedBlockedNames = useLL<unknown>(BLOCKED_NAMES);
   return (
     <ShopifyLiveSellingProvider
       config={LIVE_SELLING_CONFIG}
@@ -214,6 +225,7 @@ function LiveSelling({ children }: { children: ReactNode }) {
       track={analytics.track}
       onWarning={captureWarning}
       shopName={APP_NAME}
+      blockedNames={blockedNamesFrom(publishedBlockedNames)}
     >
       <ShopifyLiveSessionProvider>{children}</ShopifyLiveSessionProvider>
     </ShopifyLiveSellingProvider>
@@ -231,6 +243,9 @@ function Bubbles() {
     </>
   );
 }
+
+/** The Settings panel's list of names nobody watching a show can go by. */
+const BLOCKED_NAMES = ["settings", "live", "blockedNames"] as const;
 
 /** Stamped on every cart, new and stored (sdk-shopify `cartAttributes`). */
 const CART_ATTRIBUTES = [{ key: "source_name", value: CART_SOURCE_NAME }];

@@ -265,12 +265,14 @@ function wiringOf(screen, { tile, element }) {
 }
 
 /**
- * Tiles whose only places in this app's screens are bound to that screen's data, so their Store wiring
- * stays hand-written, the generic one a drop anywhere needs. TextBlock01's one place is the Article page's
- * byline (the article's title and date, from `useArticle`); dropped, it is a heading and words with the
- * brand logo (2026-10-21).
+ * Tiles whose Store wiring stays hand-written, because the place this would pick isn't the tile's own kind
+ * of screen (2026-10-21):
+ * - TextBlock01: its one place is the Article page's byline (the article's title and date, from
+ *   `useArticle`); dropped, it is a heading and words with the brand logo.
+ * - ReplayHeader01: the Clips page borrows it (its own page model's header), but it is the Replay screen's
+ *   header, wired to `useReplayPage`.
  */
-const HAND_WRITTEN = new Set(["TextBlock01"]);
+const HAND_WRITTEN = new Set(["TextBlock01", "ReplayHeader01"]);
 
 const wirings = new Map();
 for (const folder of fs.readdirSync(path.join(ROOT, "src/screens")).sort()) {

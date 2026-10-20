@@ -19,10 +19,13 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, render } from "@testing-library/react-native";
 import type { LiveEvent, LiveSession } from "@tiledev/sdk-apptile-live-selling";
+import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
 import { useAuctionCountdown } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/clocks";
+import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
 import { useLiveSession } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession";
 import { ShopifyLiveSessionProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/shopifyProviders";
 import { useLiveAuction } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveAuction";
+import { blockedNamesFrom } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames";
 
 // Jest lets a mock factory read only names that start with "mock".
 /** The room this phone is in: the show's record the gateway answers with, and the session's ear. */
@@ -46,6 +49,8 @@ const mockAuctions = {
 // else in the session (the reducer, its timers, the memos) is the SDK's own.
 jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({
   liveSelling: {
+    // `LiveSellingProvider` configures it as it mounts (the blocked names' test).
+    configure: () => undefined,
     engine: {
       subscribe: (hear: (event: LiveEvent) => void) => {
         mockRoom.hear = hear;
@@ -172,18 +177,31 @@ function LiveScreen() {
   return <RoundClock closesAt={auction.bidBar.closesAt} />;
 }
 
-/** The app's session over the Live screen, joined to a show that is playing. */
-async function watchTheShow() {
+/**
+ * The app's session over the Live screen, joined to a show that is playing. With `blockedNames`, inside
+ * `LiveSellingProvider` given them, as App.tsx passes the Settings panel's list (0.15.0).
+ */
+async function watchTheShow(blockedNames?: readonly string[]) {
   mockRoom.record = SHOW;
-  await render(
+  const sessionOverTheScreen = (
     <ShopifyLiveSessionProvider>
       <LiveScreen />
-    </ShopifyLiveSessionProvider>,
+    </ShopifyLiveSessionProvider>
+  );
+  const rendered = await render(
+    blockedNames ? (
+      <LiveSellingProvider config={{ apiUrl: "https://live-selling.test", companyId: "test", storage: memoryStorage() }} blockedNames={blockedNames}>
+        {sessionOverTheScreen}
+      </LiveSellingProvider>
+    ) : (
+      sessionOverTheScreen
+    ),
   );
   await settle();
   await roomSays({ type: "roomState", connected: true });
   await roomSays({ type: "publisher", publishing: true });
   await settle();
+  return rendered;
 }
 
 beforeEach(() => {
@@ -248,5 +266,18 @@ describe("the app's live session never ticks (sdk-apptile-live-selling 0.9.0)", 
     await timePasses(700);
     expect(auction?.bidBar.visible).toBe(false);
     expect(auction?.bidBar.closesAt).toBeNull();
+  });
+
+  // 0.15.0: the names nobody watching may go by are a list the PM can change (Settings › Live Room), which
+  // App.tsx gives `LiveSellingProvider`; `ShopifyLiveSessionProvider` hands them to the session.
+  test("the provider's blocked names reach the session: an account named as one isn't named in the room, nor can the name be typed", async () => {
+    // Nothing published: Host and Moderator, and the bidder's own name stands.
+    const unpublished = await watchTheShow(blockedNamesFrom(undefined));
+    expect(session?.viewerName).toBe("Jess");
+    await unpublished.unmount();
+    // A list that names them.
+    await watchTheShow(blockedNamesFrom(["Host", { name: " Jess " }]));
+    expect(session?.viewerName).toBeNull();
+    await act(async () => expect(await session?.actions.chooseViewerName("Jess")).toBeNull());
   });
 });

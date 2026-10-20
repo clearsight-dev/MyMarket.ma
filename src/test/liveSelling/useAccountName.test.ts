@@ -1,6 +1,17 @@
+/**
+ * These test sdk-apptile-live-selling's page hooks inside the base app (here `useAccountName`, the Live
+ * screen's name on the shopper's account): ported from the app's own tests
+ * (src/core/hooks/useAccountName.test.ts, eng928) on 2026-10-21, when the code moved to the SDK (0.15.0),
+ * until the SDK has a React Native test setup. The blocked names are `LiveSellingProvider`'s, as App.tsx
+ * passes them (`blockedNamesFrom` the Settings panel's list, here unpublished: Host and Moderator).
+ */
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
-import { useAccountName } from "./useAccountName";
+import { createElement, type ReactNode } from "react";
+import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
+import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
+import { useAccountName } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAccountName";
+import { blockedNamesFrom } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames";
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockCustomer = {
@@ -13,8 +24,18 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
 }));
+// The gateway's client, which the provider configures as it mounts: nothing to reach here.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({ liveSelling: { configure: () => undefined } }));
 
-const accountName = async () => (await renderHook(() => useAccountName())).result.current;
+/** The app's `LiveSellingProvider`, with nothing published for its blocked names. */
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(LiveSellingProvider, {
+    config: { apiUrl: "https://live-selling.test", companyId: "test", storage: memoryStorage() },
+    blockedNames: blockedNamesFrom(undefined),
+    children,
+  });
+
+const accountName = async () => (await renderHook(() => useAccountName(), { wrapper })).result.current;
 
 describe("the signed-in shopper's name on their account (ENG-686)", () => {
   beforeEach(() => {

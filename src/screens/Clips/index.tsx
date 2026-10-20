@@ -1,8 +1,8 @@
 import { useRoute, type RouteProp } from "@react-navigation/native";
+import { useClipsPage } from "@tiledev/sdk-apptile-live-selling";
 import { StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClipReel01, ReplayHeader01, type ClipReel01Props, type ReplayHeader01Props } from "@/components/modules";
-import { useClipsPage } from "@/core/hooks/useClipsPage";
 import { useAppSettings, useLLGroup } from "@/core/providers";
 
 // Typed here, not from @/navigation: the navigator imports this screen (§9).

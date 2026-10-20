@@ -10,12 +10,6 @@
       ]
     },
     {
-      "from": "@/core/hooks/useClipsPage",
-      "names": [
-        "useClipsPage"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
@@ -28,6 +22,12 @@
       ],
       "types": [
         "RouteProp"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useClipsPage"
       ]
     }
   ],

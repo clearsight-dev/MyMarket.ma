@@ -21,7 +21,10 @@ jest.mock("@/core/hooks/useKeyboardHeight", () => ({
     return height;
   },
 }));
-jest.mock("@/core/hooks/useLivePage", () => ({
+// The page hooks are sdk-apptile-live-selling's (0.14.0; its stand-in, src/test/stand-ins/liveSelling.ts,
+// for the rest of the package).
+jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
+  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
   useLivePage: () => ({
     lightStatusBar: false,
     inSystemWindow: false,
@@ -29,15 +32,10 @@ jest.mock("@/core/hooks/useLivePage", () => ({
     header: { onCart: () => undefined },
     chat: { typing: mockTyping, keyboardUp: mockTyping, reactions: {}, comments: {}, commentBox: {}, reactionButton: {}, pinnedComment: {} },
   }),
-}));
-jest.mock("@/core/hooks/useLiveShop", () => ({ useLiveShop: () => ({ productCard: {}, shopButton: {}, soldChips: {}, cartChips: {} }) }));
-jest.mock("@/core/hooks/useLiveGiveawaysAndPolls", () => ({
+  useLiveShop: () => ({ productCard: {}, shopButton: {}, soldChips: {}, cartChips: {} }),
   useLiveGiveawaysAndPolls: () => ({ pollButton: {}, giveawayButton: {}, giveawayDraw: {} }),
-}));
-jest.mock("@/core/hooks/useLiveAuction", () => ({
   useLiveAuction: () => ({ productCard: {}, shopButton: {}, bidBar: {}, finalCountdown: {}, biddingWar: {}, win: {} }),
 }));
-jest.mock("@/core/hooks/useCommonButtons", () => ({ useCommonButtons: () => ({}) }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLLGroup: (_path: unknown, defaults: unknown) => defaults,
