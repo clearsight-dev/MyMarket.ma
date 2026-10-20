@@ -305,6 +305,7 @@
     "AttributionSource": "0.9.0",
     "AuthMethod": "0.10.0",
     "BLOG_ARTICLES_SHOWN": "0.17.0",
+    "BLOG_IMAGE": "0.21.1",
     "Blog.handle": "0.2.5",
     "Blog.id": "0.2.5",
     "Blog.title": "0.2.5",
