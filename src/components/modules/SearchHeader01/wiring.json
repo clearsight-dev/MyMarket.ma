@@ -11,22 +11,11 @@
       ]
     },
     {
-      "from": "@/core/hooks/useCommonButtons",
-      "names": [
-        "useCommonButtons"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
         "useAnalytics",
+        "useAppSettings",
         "useLLGroup"
-      ]
-    },
-    {
-      "from": "@/core/utils/images",
-      "names": [
-        "CARD_IMAGE"
       ]
     },
     {
@@ -51,6 +40,7 @@
     {
       "from": "@tiledev/sdk-shopify",
       "names": [
+        "CARD_IMAGE",
         "useCart",
         "useSearchPage"
       ]
@@ -64,9 +54,9 @@
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const analytics = useAnalytics();",
     "const routeQuery = useRoute<SearchRoute>().params?.query;",
-    "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<SearchHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);",
-    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, commonButtons.productRecommendations);",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<SearchHeader01Props>([\"$screen\", \"$tile\"], undefined, { cartIcon: app.buttons.cartIcon });",
+    "const recommended = useLLGroup([\"search\", \"tile8\"], RECOMMENDED, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
     "const search = useSearchPage({\n    query: routeQuery,\n    imageTransform: CARD_IMAGE,\n    recommendedCollection: recommended.collectionHandle,\n    onSearched: (searched) => analytics.track(DefaultEvents.SEARCH, searchParams(searched)),\n  });",
     "const { itemCount } = useCart();"
   ],

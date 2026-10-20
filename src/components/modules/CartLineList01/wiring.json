@@ -17,12 +17,6 @@
       ]
     },
     {
-      "from": "@/core/utils/log",
-      "names": [
-        "captureError"
-      ]
-    },
-    {
       "from": "@react-navigation/native",
       "names": [
         "useFocusEffect",
@@ -31,6 +25,12 @@
       "types": [
         "NavigationProp",
         "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-app-monitoring",
+      "names": [
+        "captureError"
       ]
     },
     {

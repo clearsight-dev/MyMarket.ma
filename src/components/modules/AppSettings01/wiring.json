@@ -12,12 +12,6 @@
       ]
     },
     {
-      "from": "@/core/hooks/notifications",
-      "names": [
-        "usePushNotifications"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
@@ -31,6 +25,12 @@
       "types": [
         "NavigationProp",
         "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "usePushNotifications"
       ]
     }
   ],

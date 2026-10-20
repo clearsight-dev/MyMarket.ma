@@ -10,29 +10,24 @@
       ]
     },
     {
-      "from": "@/core/hooks/useCommonButtons",
-      "names": [
-        "useCommonButtons"
-      ]
-    },
-    {
-      "from": "@/core/hooks/useReplayPage",
-      "names": [
-        "useReplayPage"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
+        "useAppSettings",
         "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useReplayPage"
       ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
     "const page = useReplayPage();",
-    "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<ReplayNowCard01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.showProductCards);"
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<ReplayNowCard01Props>([\"$screen\", \"$tile\"], undefined, {\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageFit: app.productPhotos.fit,\n  });"
   ],
   "node": "<ReplayNowCard01 llPath=\"$screen.$tile\" {...$group} {...page.nowCard} />"
 }

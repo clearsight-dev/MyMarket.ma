@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { render, waitFor } from "@testing-library/react-native";
-import { LiveLayerProvider, useLLGroup, type LiveLayerSnapshot } from "./LiveLayerProvider";
+import { LiveLayerProvider, useAppSettings, useLLGroup, type AppSettings, type LiveLayerSnapshot } from "./LiveLayerProvider";
 
 // The Live Layer as a shopper's app reads it: the manifest, then the one file for the taxonomy, answered
 // here by a stand-in for `fetch`.
@@ -139,5 +139,101 @@ describe("the bundled copy", () => {
     await phoneKept("2026-10-14T18:00:00Z", "Kept");
     await renderInLiveLayer(<ScreenWithoutDefaults />);
     await waitFor(() => expect(given).toEqual({ title: "Kept" }));
+  });
+});
+
+// The Settings panel's app-wide values (`app.buttons`, `app.productPhotos`), read by every wiring that
+// passes them to its tile (2026-10-21, replacing `useCommonButtons`'s per-tile bundles).
+describe("useAppSettings", () => {
+  let settings: AppSettings | undefined;
+  function ReadsSettings() {
+    settings = useAppSettings();
+    return null;
+  }
+
+  test("with nothing published, every value is unset, so each tile keeps its own", async () => {
+    await renderInLiveLayer(<ReadsSettings />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
+    expect(Object.values(settings!.buttons).every((value) => value === undefined)).toBe(true);
+    expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined });
+  });
+
+  test("reads what the Settings panel published", async () => {
+    published = {
+      app: {
+        buttons: {
+          addToCartLabel: "Add to Bag",
+          addToWaitlistLabel: "Notify Me When Back",
+          addToWishlistLabel: "Save for later",
+          removeFromWishlistLabel: "Remove from saved",
+          cartIcon: "bag-handle-outline",
+          wishlistSavedIcon: "heart",
+          wishlistNotSavedIcon: "heart-outline",
+          allowQuickAdd: false,
+        },
+        productPhotos: { aspectRatio: "2:3", fit: "contain" },
+      },
+    };
+    await renderInLiveLayer(<ReadsSettings />);
+    await waitFor(() => expect(settings!.buttons.addToCartLabel).toBe("Add to Bag"));
+    expect(settings!.buttons).toEqual({
+      addToCartLabel: "Add to Bag",
+      addToWaitlistLabel: "Notify Me When Back",
+      addToWishlistLabel: "Save for later",
+      removeFromWishlistLabel: "Remove from saved",
+      cartIcon: "bag-handle-outline",
+      wishlistSavedIcon: "heart",
+      wishlistNotSavedIcon: "heart-outline",
+      // Switched off on purpose: false, not unset.
+      allowQuickAdd: false,
+    });
+    expect(settings!.productPhotos).toEqual({ aspectRatio: "2:3", fit: "contain" });
+  });
+
+  test("ignores what a bad publish could send: empty words, unknown icons, a word for the switch, a shape no card offers", async () => {
+    published = {
+      app: {
+        buttons: { addToCartLabel: "   ", cartIcon: "shopping-trolley", wishlistSavedIcon: "constructor", allowQuickAdd: "yes" },
+        productPhotos: { aspectRatio: "16:9", fit: "stretch" },
+      },
+    };
+    await renderInLiveLayer(<ReadsSettings />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(settings!.buttons).toMatchObject({ addToCartLabel: undefined, cartIcon: undefined, wishlistSavedIcon: undefined, allowQuickAdd: undefined });
+    expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined });
+  });
+
+  test("an app setting under a tile's own prop name fills what the screen's defaults leave unset, and loses to them", async () => {
+    published = { app: { buttons: { cartIcon: "bag-handle-outline" } } };
+    let header: { cartIcon?: string; title?: string } = {};
+    function Header() {
+      const app = useAppSettings();
+      header = useLLGroup<{ cartIcon?: string; title?: string }>(["shop", "tile1"], { title: "Shop" }, { cartIcon: app.buttons.cartIcon, title: "From the app" });
+      return null;
+    }
+    await renderInLiveLayer(<Header />);
+    await waitFor(() => expect(header.cartIcon).toBe("bag-handle-outline"));
+    expect(header.title).toBe("Shop");
+  });
+
+  test("an inline settings object keeps the tile's props the same object between renders", async () => {
+    const seen: object[] = [];
+    function Rerenders({ tick }: { tick: number }) {
+      seen.push(useLLGroup<CardProps>(["shop", "tile38"], undefined, { columns: 3 }));
+      return tick >= 0 ? null : null;
+    }
+    const screen = await render(
+      <LiveLayerProvider endpoint={ENDPOINT} appId="app-1" env="prod" pollIntervalMs={0}>
+        <Rerenders tick={0} />
+      </LiveLayerProvider>,
+    );
+    await screen.rerender(
+      <LiveLayerProvider endpoint={ENDPOINT} appId="app-1" env="prod" pollIntervalMs={0}>
+        <Rerenders tick={1} />
+      </LiveLayerProvider>,
+    );
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.at(-1)).toBe(seen.at(-2));
   });
 });

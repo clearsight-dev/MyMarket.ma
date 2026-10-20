@@ -1,4 +1,6 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { useCart } from "@tiledev/sdk-shopify";
+import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { ScrollView, StyleSheet, View } from "react-native";
 import {
   CollectionsCarousel01,
@@ -9,9 +11,7 @@ import {
   type StoreHeader01Props,
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useStoreHeader } from "@/core/hooks/useStoreHeader";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`shop.tile<N>`). No bell here, as in production.
 const HEADER: StoreHeader01Props = { title: APP_NAME, showNotifications: false };
@@ -88,10 +88,13 @@ const BY_COLLECTIONS: CollectionsCarousel01Props = {
 export default function Shop() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
-  const storeHeader = useStoreHeader();
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
-  const header = useLLGroup(["shop", "tile1"], HEADER, commonButtons.headers);
+  // The store header's counts, logo and routes, the same on every screen that shows it.
+  const { itemCount } = useCart();
+  const unreadCount = useUnreadNotificationCount();
+  const logo = useBrandLogo();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
+  const header = useLLGroup(["shop", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
   const shopAll = useLLGroup(["shop", "tile38"], SHOP_ALL);
   const byCollections = useLLGroup(["shop", "tile39"], BY_COLLECTIONS);
 
@@ -99,7 +102,19 @@ export default function Shop() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <StoreHeader01 llPath="shop.tile1" {...header} {...storeHeader} />
+      <StoreHeader01
+        llPath="shop.tile1"
+        {...header}
+        logo={logo.uri}
+        logoWidth={logo.size}
+        logoAspectRatio={logo.aspectRatio}
+        unreadCount={unreadCount}
+        cartCount={itemCount}
+        onPressAccount={() => nav.navigate("Account")}
+        onPressNotifications={() => nav.navigate("NotificationHistory")}
+        onPressSearch={() => nav.navigate("Search")}
+        onPressCart={() => nav.navigate("Cart")}
+      />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CollectionsGrid01 llPath="shop.tile38" {...shopAll} onPress={openCollection} />
         <CollectionsCarousel01 llPath="shop.tile39" {...byCollections} onPress={openCollection} />

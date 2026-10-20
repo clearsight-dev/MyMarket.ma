@@ -64,7 +64,10 @@ jest.mock("@/core/providers", () => ({
   useLL: () => undefined,
   useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
 }));
-jest.mock("@/core/services/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
+// The live show's room, told of an add that landed (sdk-apptile-live-selling's own, 0.14.0).
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveRoom", () => ({
+  announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args),
+}));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 

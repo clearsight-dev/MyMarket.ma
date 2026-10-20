@@ -1,5 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { pushLinkTarget, useNotificationHistoryPage } from "@tiledev/sdk-tile-notification";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, View } from "react-native";
 import {
@@ -10,10 +10,7 @@ import {
   type NotificationList01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { NOTIFICATION_HISTORY_URL } from "@/config";
-import { useNotificationHistoryPage } from "@/core/hooks/notifications";
 import { useLLGroup, useTheme } from "@/core/providers";
-import { openPushLink, pushLinkDestination } from "@/navigation/pushLinks";
 
 // Live Layer defaults, one per tile instance (`notificationHistory.tile<N>`), in production's words.
 const HEADER: SettingsHeader01Props = { title: "Notifications", showCart: false, showDivider: false };
@@ -31,14 +28,21 @@ const LIST: Partial<NotificationList01Props> = {};
  * sdk-tile-notification's `useNotificationHistoryPage` (0.5, "Way 1"): pull to refresh; the bell's count
  * cleared while the list is on screen; a failed first load is the list's Retry (production showed the
  * empty state, as if nothing had been sent); a failed refresh keeps the list. A push whose link leads
- * somewhere in the app opens it (`pushLinks`). Back returns to where the shopper was, or Home from a
+ * somewhere in the app opens it: the SDK reads the link (`pushLinkTarget`), and this screen's routes open it. Back returns to where the shopper was, or Home from a
  * link (production fell back to Account, though the screen opens from the store header).
  */
 export default function NotificationHistory() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
-  const history = useNotificationHistoryPage({ historyUrl: NOTIFICATION_HISTORY_URL, storage: AsyncStorage });
+  const history = useNotificationHistoryPage();
+  // A push's link: what it points at comes from the SDK, the route from the app.
+  const openLink = (link: string | null) => {
+    const to = pushLinkTarget(link);
+    if (to?.kind === "product") nav.navigate("Product", { handle: to.id });
+    if (to?.kind === "collection") nav.navigate("Collection", { handle: to.id });
+    if (to?.kind === "live") nav.navigate("Live", { streamId: to.id });
+  };
   useFocusEffect(history.viewed);
   const header = useLLGroup(["notificationHistory", "tile1"], HEADER);
   const empty = useLLGroup(["notificationHistory", "tile2"], EMPTY);
@@ -62,8 +66,8 @@ export default function NotificationHistory() {
         onRetry={history.refresh}
         refreshing={history.refreshing}
         onRefresh={history.pullToRefresh}
-        canOpen={(notification) => pushLinkDestination(notification.link) !== null}
-        onOpen={(notification) => openPushLink(nav, notification.link)}
+        canOpen={(notification) => pushLinkTarget(notification.link) !== null}
+        onOpen={(notification) => openLink(notification.link)}
         bottomInset={insets.bottom}
       />
     </View>

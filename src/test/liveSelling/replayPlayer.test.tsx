@@ -1,15 +1,37 @@
+/**
+ * These test sdk-apptile-live-selling's replay player (`ReplayPlayerProvider`, `useReplayPlayer`) and the
+ * replay's bubble (`ReplayBubble`, its `/ui` entry) inside the base app: ported from the app's own tests
+ * (src/core/providers/replayPlayer.test.tsx) on 2026-10-21, when the code moved to the SDK (0.14.0),
+ * until the SDK has a React Native test setup. Where the app's bubble dispatched to the navigator, the
+ * SDK's takes `LiveSellingProvider`'s `routes.openReplay`.
+ */
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook, screen, userEvent } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import type { Replay } from "@tiledev/sdk-apptile-live-selling";
+import type { LiveSellingRoutes, Replay } from "@tiledev/sdk-apptile-live-selling";
 import { renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
-import { ReplayBubble } from "../overlays/replayBubble";
-import { ReplayPlayerProvider, useReplayPlayer, type ReplayPlayerState } from "./replayPlayer";
+import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
+import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
+import { ReplayPlayerProvider, useReplayPlayer, type ReplayPlayerState } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/replayPlayer";
+import { ReplayBubble } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/ui/ReplayBubble";
 
-// Jest lets a mock factory read only names that start with "mock".
-const mockDispatch = jest.fn();
-jest.mock("@/navigation/navigationRef", () => ({ navigationRef: { isReady: () => true, dispatch: (action: unknown) => mockDispatch(action) } }));
+// The gateway's client, which the provider configures as it mounts: nothing to reach here.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({ liveSelling: { configure: () => undefined } }));
+
+/** Where the SDK sends the shopper: the app's routes (App.tsx's `LIVE_ROUTES`), as mocks, with its sheets. */
+const routes = {
+  openLive: jest.fn(),
+  openReplay: jest.fn(),
+  replaceWithReplay: jest.fn(),
+  backToLiveTab: jest.fn(),
+  openHome: jest.fn(),
+  openCart: jest.fn(),
+  openVariantPage: jest.fn(),
+  openSignIn: jest.fn(),
+  sheets: ["VariantSelector", "SignIn"],
+} satisfies LiveSellingRoutes;
+const CONFIG = { apiUrl: "https://live-selling.test", companyId: "test", storage: memoryStorage() };
 
 const recording = (id: string): Replay => ({
   id,
@@ -149,12 +171,15 @@ describe("the replay's bubble", () => {
     player = useReplayPlayer();
     return null;
   }
+  /** The bubble as App.tsx mounts it: inside the app's `LiveSellingProvider` (its routes) and the replay player. */
   const renderBubble = () =>
     renderTile(
-      <ReplayPlayerProvider>
-        <Controls />
-        <ReplayBubble />
-      </ReplayPlayerProvider>,
+      <LiveSellingProvider config={CONFIG} routes={routes}>
+        <ReplayPlayerProvider>
+          <Controls />
+          <ReplayBubble />
+        </ReplayPlayerProvider>
+      </LiveSellingProvider>,
     );
   /**
    * Lays the overlay out on a phone's screen, as the device does after the first frame. Called on the
@@ -179,7 +204,7 @@ describe("the replay's bubble", () => {
 
   beforeEach(() => {
     player = null;
-    mockDispatch.mockClear();
+    routes.openReplay.mockClear();
   });
 
   test("is hidden, and lets touches through, until it has been laid out in its corner", async () => {
@@ -210,7 +235,8 @@ describe("the replay's bubble", () => {
   test("a tap goes back to the recording's Replay screen, the one in the stack if there is one", async () => {
     await bubbleUp();
     await userEvent.setup().press(screen.getByRole("button", { name: "Back to the replay" }));
-    expect(mockDispatch).toHaveBeenCalledWith({ type: "NAVIGATE", payload: { name: "Replay", params: { feedId: "a" }, merge: undefined, pop: true } });
+    // The app's route (App.tsx: navigate to Replay with `pop: true`, so the one in the stack is reused).
+    expect(routes.openReplay).toHaveBeenCalledWith("a");
   });
 
   test("✕ stops the video and closes the bubble", async () => {
@@ -218,6 +244,6 @@ describe("the replay's bubble", () => {
     await userEvent.setup().press(screen.getByRole("button", { name: "Close the replay" }));
     expect(screen.queryByRole("button", { name: "Back to the replay" })).not.toBeOnTheScreen();
     expect(player?.recording).toBeNull();
-    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(routes.openReplay).not.toHaveBeenCalled();
   });
 });

@@ -30,6 +30,7 @@ function product(id: number, title: string, overrides: Partial<Product> = {}): P
     metafields: {},
     updatedAt: "2026-10-01T00:00:00Z",
     createdAt: "2026-09-01T00:00:00Z",
+    rating: null,
     ...overrides,
   };
 }

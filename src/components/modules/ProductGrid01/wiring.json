@@ -10,33 +10,10 @@
       ]
     },
     {
-      "from": "@/core/hooks/useCommonButtons",
-      "names": [
-        "useCommonButtons"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
+        "useAppSettings",
         "useLLGroup"
-      ]
-    },
-    {
-      "from": "@/core/utils/images",
-      "names": [
-        "CARD_IMAGE"
-      ]
-    },
-    {
-      "from": "@/navigation/productPage",
-      "names": [
-        "openProductPage"
-      ]
-    },
-    {
-      "from": "@/navigation/variantPage",
-      "names": [
-        "quickAddRoutes"
       ]
     },
     {
@@ -52,6 +29,7 @@
     {
       "from": "@tiledev/sdk-shopify",
       "names": [
+        "CARD_IMAGE",
         "useCollectionPage",
         "useGridColumns",
         "useQuickAdd",
@@ -62,12 +40,12 @@
   "rootLevel": [],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
-    "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<ProductGrid01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<ProductGrid01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });",
     "const $products = useCollectionPage({ handle: $group.collectionHandle, imageTransform: CARD_IMAGE });",
     "const { columns: $columns, setColumns: $setColumns } = useGridColumns($group.columns);",
     "const wishlist = useWishlist();",
-    "const quickAdd = useQuickAdd(quickAddRoutes(nav));"
+    "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"
   ],
-  "node": "<ProductGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  columns={$columns}\n  favoriteIds={wishlist.ids}\n  loading={$products.loading}\n  loadingMore={$products.loadingMore}\n  error={$products.error}\n  onRetry={$products.retry}\n  onEndReached={$products.loadMore}\n  onRefresh={$products.refresh}\n  onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
+  "node": "<ProductGrid01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$products.products}\n  columns={$columns}\n  favoriteIds={wishlist.ids}\n  loading={$products.loading}\n  loadingMore={$products.loadingMore}\n  error={$products.error}\n  onRetry={$products.retry}\n  onEndReached={$products.loadMore}\n  onRefresh={$products.refresh}\n  onPressProduct={(product, { playVideo }) => nav.navigate(\"Product\", { handle: product.handle, ...(playVideo ? { playVideo: \"1\" } : {}) })}\n  onToggleFavorite={(product) => void wishlist.toggle(product)}\n  onQuickAdd={quickAdd.add}\n  addingProductIds={quickAdd.addingProductIds}\n/>"
 }

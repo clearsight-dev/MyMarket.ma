@@ -10,29 +10,44 @@
       ]
     },
     {
-      "from": "@/core/hooks/useCommonButtons",
-      "names": [
-        "useCommonButtons"
-      ]
-    },
-    {
-      "from": "@/core/hooks/useStoreHeader",
-      "names": [
-        "useStoreHeader"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
+        "useAppSettings",
+        "useBrandLogo",
         "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-shopify",
+      "names": [
+        "useCart"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "useUnreadNotificationCount"
       ]
     }
   ],
   "rootLevel": [],
   "classLevel": [
-    "const storeHeader = useStoreHeader();",
-    "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.headers);"
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const { itemCount } = useCart();",
+    "const unreadCount = useUnreadNotificationCount();",
+    "const logo = useBrandLogo();",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, { cartIcon: app.buttons.cartIcon });"
   ],
-  "node": "<StoreHeader01 llPath=\"$screen.$tile\" {...$group} {...storeHeader} />"
+  "node": "<StoreHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={logo.uri}\n  logoWidth={logo.size}\n  logoAspectRatio={logo.aspectRatio}\n  unreadCount={unreadCount}\n  cartCount={itemCount}\n  onPressAccount={() => nav.navigate(\"Account\")}\n  onPressNotifications={() => nav.navigate(\"NotificationHistory\")}\n  onPressSearch={() => nav.navigate(\"Search\")}\n  onPressCart={() => nav.navigate(\"Cart\")}\n/>"
 }

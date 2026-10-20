@@ -10,14 +10,9 @@
       ]
     },
     {
-      "from": "@/core/hooks/useCommonButtons",
-      "names": [
-        "useCommonButtons"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
+        "useAppSettings",
         "useLLGroup"
       ]
     },
@@ -41,8 +36,8 @@
   "rootLevel": [],
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
-    "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<FloatingCartButton01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.floatingCartButton);",
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<FloatingCartButton01Props>([\"$screen\", \"$tile\"], undefined, { icon: app.buttons.cartIcon });",
     "const { itemCount } = useCart();"
   ],
   "node": "<FloatingCartButton01 llPath=\"$screen.$tile\" {...$group} visible cartCount={itemCount} onPress={() => nav.navigate(\"Cart\")} />"

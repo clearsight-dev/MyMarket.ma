@@ -17,15 +17,15 @@
       ]
     },
     {
-      "from": "@/core/utils/log",
-      "names": [
-        "captureError"
-      ]
-    },
-    {
       "from": "@react-navigation/native",
       "names": [
         "useFocusEffect"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-app-monitoring",
+      "names": [
+        "captureError"
       ]
     },
     {

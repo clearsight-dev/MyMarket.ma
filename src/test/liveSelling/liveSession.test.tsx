@@ -1,22 +1,28 @@
 /**
- * The app's live session (`AppLiveSessionProvider`) is the SDK's own `LiveSessionProvider`, run for real
- * here on a stand-in room: the rule the Live screen is built on is that the session never ticks
- * (sdk-apptile-live-selling 0.9.0, "SDK move 2"). Before it, the SDK's session changed every 200 ms in
- * an auction round and every second while a show played, and every screen reading it was drawn with
- * it; amore-v2 kept a copy of the session without the countdown (`liveSessionWithoutCountdown.tsx`)
- * to stop that, and this test proved it against that copy. Now it proves it against the SDK's session.
+ * These test sdk-apptile-live-selling's session provider and page hooks inside the base app: ported from
+ * the app's own tests (src/core/providers/liveSession.test.tsx) on 2026-10-21, when the code moved to
+ * the SDK (0.14.0), until the SDK has a React Native test setup.
+ *
+ * The app's live session (`ShopifyLiveSessionProvider`, App.tsx; the app's `AppLiveSessionProvider`
+ * before 0.14.0) is the SDK's own `LiveSessionProvider`, run for real here on a stand-in room: the rule
+ * the Live screen is built on is that the session never ticks (sdk-apptile-live-selling 0.9.0, "SDK
+ * move 2"). Before it, the SDK's session changed every 200 ms in an auction round and every second while
+ * a show played, and every screen reading it was drawn with it; amore-v2 kept a copy of the session
+ * without the countdown (`liveSessionWithoutCountdown.tsx`) to stop that, and this test proved it
+ * against that copy. Now it proves it against the SDK's session and the SDK's `useLiveAuction`.
  *
  * Every other test reads the stand-in session (src/test/stand-ins/liveSelling.ts). This one takes the
- * SDK's real provider and hook from its `dist`, with only what touches the outside world stood in: the
+ * SDK's real provider and hooks from its `dist`, with only what touches the outside world stood in: the
  * room (Zego), the gateway and the phone's picture-in-picture module. The room's events are sent by
  * the test (`mockRoom.say`), as the host's would arrive.
  */
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, render } from "@testing-library/react-native";
 import type { LiveEvent, LiveSession } from "@tiledev/sdk-apptile-live-selling";
-import { useAuctionCountdown, useLiveSession } from "@tiledev/sdk-apptile-live-selling";
-import { useLiveAuction } from "@/core/hooks/useLiveAuction";
-import { AppLiveSessionProvider } from "./liveSession";
+import { useAuctionCountdown } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/clocks";
+import { useLiveSession } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession";
+import { ShopifyLiveSessionProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/shopifyProviders";
+import { useLiveAuction } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveAuction";
 
 // Jest lets a mock factory read only names that start with "mock".
 /** The room this phone is in: the show's record the gateway answers with, and the session's ear. */
@@ -71,25 +77,23 @@ jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSell
     },
   },
 }));
-// The gateway client is configured (`LiveSellingProvider`, App.tsx): the record can be read.
+// The gateway client is configured (`ShopifyLiveSellingProvider`, App.tsx): the record can be read.
 jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider", () => ({
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider"),
   useLiveSelling: () => ({ ready: true, error: null }),
+}));
+// What the SDK's page hooks and providers read the session from (`dist/react/platformSession`): its real
+// session, show and bid gate, without the video target, whose module loads Zego's native view (no
+// surface is drawn here).
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession", () => ({
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveSession"),
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveShow"),
+  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAuctionBidGate"),
 }));
 // No picture-in-picture module in the binary: nothing to arm.
 jest.mock("@tiledev/sdk-apptile-live-selling-native", () => ({
   isLivePipSupported: false,
   livePip: { configure: async () => undefined, setStream: async () => undefined, setArmed: async () => undefined, start: async () => undefined, stop: async () => undefined, addListener: () => undefined },
-}));
-// The package as the app imports it: the SDK's real session and bid gate over the tests' stand-in.
-jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
-  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
-  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAuctionBidGate"),
-  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveSession"),
-  liveSelling: {
-    get auctions() {
-      return mockAuctions;
-    },
-  },
 }));
 
 // The Live screen's route, focused, and a signed-in bidder.
@@ -172,9 +176,9 @@ function LiveScreen() {
 async function watchTheShow() {
   mockRoom.record = SHOW;
   await render(
-    <AppLiveSessionProvider>
+    <ShopifyLiveSessionProvider>
       <LiveScreen />
-    </AppLiveSessionProvider>,
+    </ShopifyLiveSessionProvider>,
   );
   await settle();
   await roomSays({ type: "roomState", connected: true });

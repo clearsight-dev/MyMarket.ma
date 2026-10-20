@@ -1,3 +1,4 @@
+import { useReplayPage } from "@tiledev/sdk-apptile-live-selling";
 import { StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -17,9 +18,7 @@ import {
   type ReplayShopBar01Props,
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useReplayPage } from "@/core/hooks/useReplayPage";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`replay.tile<N>`), in old Amore's words (its `replay.*` keys).
 const PLAYER: ReplayPlayer01Props = {};
@@ -51,15 +50,31 @@ export default function Replay() {
   const insets = useSafeAreaInsets();
   const page = useReplayPage();
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
 
   const player = useLLGroup(["replay", "tile1"], PLAYER);
-  const header = useLLGroup(["replay", "tile2"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["replay", "tile2"], HEADER, { cartIcon: app.buttons.cartIcon });
   const controls = useLLGroup(["replay", "tile3"], CONTROLS);
-  const nowCard = useLLGroup(["replay", "tile4"], NOW_CARD, commonButtons.showProductCards);
+  const nowCard = useLLGroup(["replay", "tile4"], NOW_CARD, {
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageFit: app.productPhotos.fit,
+  });
   const comments = useLLGroup(["replay", "tile5"], COMMENTS);
-  const shopBar = useLLGroup(["replay", "tile6"], SHOP_BAR, commonButtons.productCards);
+  const shopBar = useLLGroup(["replay", "tile6"], SHOP_BAR, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const missing = useLLGroup(["replay", "tile7"], MISSING);
 
   return (

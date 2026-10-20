@@ -1,5 +1,7 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useLiveHubPage } from "@tiledev/sdk-apptile-live-selling";
+import { useCart } from "@tiledev/sdk-shopify";
+import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { StyleSheet, View } from "react-native";
 import {
   EmptyState01,
@@ -14,9 +16,7 @@ import {
   type StoreHeader01Props,
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useStoreHeader } from "@/core/hooks/useStoreHeader";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`liveHub.tile<N>`), in old Amore's words (its `liveHub.*` keys).
 const HEADER: StoreHeader01Props = { title: APP_NAME };
@@ -57,15 +57,18 @@ const LOAD_FAILED: EmptyState01Props = {
 export default function LiveHub() {
   const { theme } = useTheme();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
-  const storeHeader = useStoreHeader();
+  // The store header's counts, logo and routes, the same on every screen that shows it.
+  const { itemCount } = useCart();
+  const unreadCount = useUnreadNotificationCount();
+  const logo = useBrandLogo();
   const shows = useLiveHubPage({ screenOnShow: useIsFocused() });
   useFocusEffect(shows.viewed);
   const onAir = shows.onAir;
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
 
-  const header = useLLGroup(["liveHub", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["liveHub", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
   const liveHeading = useLLGroup(["liveHub", "tile2"], LIVE_HEADING);
   const liveCard = useLLGroup(["liveHub", "tile3"], LIVE_CARD);
   const pastHeading = useLLGroup(["liveHub", "tile4"], PAST_HEADING);
@@ -75,7 +78,19 @@ export default function LiveHub() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <StoreHeader01 llPath="liveHub.tile1" {...header} {...storeHeader} />
+      <StoreHeader01
+        llPath="liveHub.tile1"
+        {...header}
+        logo={logo.uri}
+        logoWidth={logo.size}
+        logoAspectRatio={logo.aspectRatio}
+        unreadCount={unreadCount}
+        cartCount={itemCount}
+        onPressAccount={() => nav.navigate("Account")}
+        onPressNotifications={() => nav.navigate("NotificationHistory")}
+        onPressSearch={() => nav.navigate("Search")}
+        onPressCart={() => nav.navigate("Cart")}
+      />
       <EmptyState01
         llPath="liveHub.tile6"
         {...noShows}

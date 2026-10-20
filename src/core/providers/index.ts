@@ -8,10 +8,12 @@ export { showToast, ToastHost, type ToastKind } from "./ToastProvider";
 export { useShopifyAlerts } from "./useShopifyAlerts";
 export {
   LiveLayerProvider,
+  useAppSettings,
   useLL,
   useLLCats,
   useLLGroup,
   useLLRefresh,
+  type AppSettings,
   type Cats,
 } from "./LiveLayerProvider";
 export {
@@ -20,6 +22,7 @@ export {
   useBrandLogo,
   useTheme,
   withAlpha,
+  type BrandLogo,
   type BrandPayload,
   type Dual,
   type Mode,

@@ -1,5 +1,7 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useCart, useCustomer, useSignIn, useStoreCredit } from "@tiledev/sdk-shopify";
+import { openWebPage, useCart, useCustomer, useSignIn, useStoreCredit } from "@tiledev/sdk-shopify";
+import { usePushNotifications } from "@tiledev/sdk-tile-notification";
+import Constants from "expo-constants";
 import { useCallback } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,11 +25,8 @@ import {
   type MenuLink01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { APP_VERSION, BRAND, REF_NUMBER } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLLGroup, useTheme } from "@/core/providers";
-import { openWebPage } from "@/core/services/storeLinks";
-import { usePushNotifications } from "@/core/hooks/notifications";
+import { BRAND } from "@/config";
+import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 const ROUTES: Record<CustomerAccountRow | AppSettingsRow, string> = {
   orderHistory: "OrderHistory",
@@ -79,11 +78,11 @@ export default function Account() {
   const push = usePushNotifications();
   const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
 
-  const commonButtons = useCommonButtons();
+  const app = useAppSettings();
 
-  const header = useLLGroup(["account", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["account", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
   const profile = useLLGroup(["account", "tile2"], PROFILE);
   const accountHeading = useLLGroup(["account", "tile7"], ACCOUNT_HEADING);
   const accountDetails = useLLGroup(["account", "tile8"], ACCOUNT_DETAILS);
@@ -159,7 +158,7 @@ export default function Account() {
           signedIn={customer.loggedIn}
           onConfirmLogout={customer.logout}
         />
-        <AppVersion01 llPath="account.tile18" {...version} version={APP_VERSION} refNumber={REF_NUMBER} />
+        <AppVersion01 llPath="account.tile18" {...version} version={Constants.expoConfig?.version} refNumber={Constants.expoConfig?.extra?.refNumber} />
       </ScrollView>
 
     </View>

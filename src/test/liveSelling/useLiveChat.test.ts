@@ -1,16 +1,26 @@
+/**
+ * These test sdk-apptile-live-selling's page hooks inside the base app (here `useLiveChat`, the Live
+ * screen's chat): ported from the app's own tests (src/core/hooks/useLiveChat.test.ts) on 2026-10-21,
+ * when the code moved to the SDK (0.14.0), until the SDK has a React Native test setup.
+ */
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
 import { Keyboard } from "react-native";
 import type { LiveComment, LiveSession } from "@tiledev/sdk-apptile-live-selling";
 import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
-import { useLiveChat, type LiveChatShow } from "./useLiveChat";
+import { useLiveChat, type LiveChatShow } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveChat";
 
 // Jest lets a mock factory read only names that start with "mock".
-const mockCustomer = { loggedIn: false, restoring: false };
+const mockCustomer = { loggedIn: false, restoring: false, customer: null as { firstName: string } | null };
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCustomer: () => mockCustomer,
 }));
+// The SDK's session, as its page hooks read it (`dist/react/platformSession`): the one a test sets.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession", () => {
+  const { useLiveSession } = jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling");
+  return { useLiveSession };
+});
 
 const COMMENTS: LiveComment[] = [
   { id: "history-1", userName: "sahil", text: "Hello", source: "USER", isOwn: false },
@@ -40,6 +50,8 @@ describe("the Live screen's chat", () => {
   beforeEach(() => {
     mockCustomer.loggedIn = false;
     mockCustomer.restoring = false;
+    // The SDK's chat reads the account too (0.14.0, `chatNameAsk`): none read, as the app's tests had it.
+    mockCustomer.customer = null;
   });
 
   test("on air: the chat, the comment box, reactions and the pin, from the SDK's session", async () => {

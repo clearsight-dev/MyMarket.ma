@@ -1,6 +1,6 @@
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { collectionViewParams, DefaultEvents } from "@tiledev/sdk-analytics-core";
-import { useCart, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { CARD_IMAGE, useCart, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -11,11 +11,7 @@ import {
   type ProductGrid01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useAnalytics, useLLGroup, useTheme } from "@/core/providers";
-import { CARD_IMAGE } from "@/core/utils/images";
-import { openProductPage } from "@/navigation/productPage";
-import { quickAddRoutes } from "@/navigation/variantPage";
+import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`collection.tile<N>`). Production's bar had no line under it;
 // Amore's has the favourites star before the cart, and its heading a Sort button beside the filter (2026-10-05).
@@ -46,10 +42,20 @@ export default function Collection() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const analytics = useAnalytics();
   const { handle } = useRoute<CollectionRoute>().params ?? {};
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
-  const header = useLLGroup(["collection", "tile1"], HEADER, commonButtons.headers);
-  const grid = useLLGroup(["collection", "tile2"], GRID, { ...WHOLE_PHOTOS, ...commonButtons.productCards });
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
+  const header = useLLGroup(["collection", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
+  const grid = useLLGroup(["collection", "tile2"], GRID, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit ?? WHOLE_PHOTOS.imageFit,
+  });
   const heading = useLLGroup(["collection", "tile3"], HEADING);
   const products = useCollectionPage({
     handle,
@@ -59,7 +65,7 @@ export default function Collection() {
   const { columns, setColumns } = useGridColumns(grid.columns);
   const wishlist = useWishlist();
   const { itemCount } = useCart();
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   const title = products.title ?? "";
   const insets = useSafeAreaInsets();
 
@@ -90,7 +96,7 @@ export default function Collection() {
         onRetry={products.retry}
         onEndReached={products.loadMore}
         onRefresh={products.refresh}
-        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onPressProduct={(product, { playVideo }) => nav.navigate("Product", { handle: product.handle, ...(playVideo ? { playVideo: "1" } : {}) })}
         onToggleFavorite={(product) => void wishlist.toggle(product)}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}

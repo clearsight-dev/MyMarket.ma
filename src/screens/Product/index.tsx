@@ -1,5 +1,16 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { useCart, useCheckout, useCustomer, useProductPage, useQuickAdd, useSignIn } from "@tiledev/sdk-shopify";
+import {
+  CARD_IMAGE,
+  cardImageUrl,
+  isAuctioned,
+  PRODUCT_PAGE_IMAGE,
+  useCart,
+  useCheckout,
+  useCustomer,
+  useProductPage,
+  useQuickAdd,
+  useSignIn,
+} from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
 import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,12 +31,7 @@ import {
   type VariantSelector01Props,
 } from "@/components/modules";
 import { DefaultEvents, productParams, waitlistSubscriptionEvent } from "@tiledev/sdk-analytics-core";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useAnalytics, useLLGroup, useTheme } from "@/core/providers";
-import { isAuctioned } from "@/core/utils/auction";
-import { CARD_IMAGE, cardImageUrl, PRODUCT_PAGE_IMAGE } from "@/core/utils/images";
-import { checkoutRoutes } from "@/navigation/checkoutRoutes";
-import { quickAddRoutes } from "@/navigation/variantPage";
+import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 const SLIDER: Partial<ProductMediaSlider01Props> = {};
 const TITLE: Partial<ProductTitle01Props> = {};
@@ -88,9 +94,13 @@ export default function Product() {
   }, []);
 
   // Read before the product: the two-button bar shows an add itself, so "Success!" doesn't open.
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
-  const bottomBar = useLLGroup(["product", "tile12"], BOTTOM_BAR, commonButtons.productPageBottomBar);
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
+  const bottomBar = useLLGroup(["product", "tile12"], BOTTOM_BAR, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    waitlistLabel: app.buttons.addToWaitlistLabel,
+    cartIcon: app.buttons.cartIcon,
+  });
 
   const customer = useCustomer();
   // Signed out, Add to Waitlist signs in here, as production does; a sheet that can't reach the store says so.
@@ -125,14 +135,35 @@ export default function Product() {
   const title = useLLGroup(["product", "tile2"], TITLE);
   const picker = useLLGroup(["product", "tile3"], VARIANTS);
   const description = useLLGroup(["product", "tile4"], DESCRIPTION);
-  const controls = useLLGroup(["product", "tile5"], CONTROLS, commonButtons.productPageControls);
-  const recommended = useLLGroup(["product", "tile9"], RECOMMENDATIONS, commonButtons.productRecommendations);
+  const controls = useLLGroup(["product", "tile5"], CONTROLS, {
+    cartIcon: app.buttons.cartIcon,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+  });
+  const recommended = useLLGroup(["product", "tile9"], RECOMMENDATIONS, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
 
   const { itemCount } = useCart();
   // Quick Add to Cart on "You May Also Like", when Common Buttons turns it on.
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   // "Success!"'s Checkout: the sheet closes once the shopper is on their way.
-  const checkout = useCheckout(checkoutRoutes(nav, () => setSheetVisible(false)));
+  const checkout = useCheckout({
+    onReady: () => {
+      nav.navigate("Checkout");
+      setSheetVisible(false);
+    },
+    onLapsedHold: () => {
+      nav.navigate("Cart", { screen: "CartItems", params: { expired: true } });
+      setSheetVisible(false);
+    },
+  });
 
   const goBack = () => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }));
 

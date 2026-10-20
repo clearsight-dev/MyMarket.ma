@@ -46,6 +46,8 @@ beforeEach(() => {
     historyFailed: false,
     refreshing: false,
     pullToRefresh: jest.fn(),
+    retrying: false,
+    retry: jest.fn(),
     viewed: jest.fn(),
   };
 });

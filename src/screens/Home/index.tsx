@@ -1,6 +1,6 @@
 import { useFocusEffect, useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useLiveRail } from "@tiledev/sdk-apptile-live-selling";
-import { useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import {
   CollectionHeader01,
@@ -10,11 +10,7 @@ import {
   type LiveSalesRail01Props,
   type ProductGrid01Props,
 } from "@/components/modules";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLLGroup, useTheme } from "@/core/providers";
-import { CARD_IMAGE } from "@/core/utils/images";
-import { openProductPage } from "@/navigation/productPage";
-import { quickAddRoutes } from "@/navigation/variantPage";
+import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`home.tile<N>`).
 // Amore's "Past Streams" rail: words under the photo, the date, and See all to the Live tab.
@@ -48,18 +44,28 @@ export default function Home() {
   useFocusEffect(rail.viewed);
   const onAir = rail.onAir;
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
 
   const liveSales = useLLGroup(["home", "tile1"], LIVE_SALES);
-  const grid = useLLGroup(["home", "tile2"], GRID, commonButtons.productCards);
+  const grid = useLLGroup(["home", "tile2"], GRID, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const header = useLLGroup(["home", "tile4"], HEADER);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
   // filters; the shopper's products per row (every grid with the switch together); favourites; Quick Add.
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });
   const { columns, setColumns } = useGridColumns(grid.columns);
   const wishlist = useWishlist();
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -81,7 +87,7 @@ export default function Home() {
           products.refresh();
           void rail.refresh();
         }}
-        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onPressProduct={(product, { playVideo }) => nav.navigate("Product", { handle: product.handle, ...(playVideo ? { playVideo: "1" } : {}) })}
         onToggleFavorite={(product) => void wishlist.toggle(product)}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}

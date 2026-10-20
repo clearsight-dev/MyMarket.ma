@@ -1,9 +1,19 @@
+/**
+ * These test sdk-apptile-live-selling's page hooks inside the base app (here `useLiveAuction`, the Live
+ * screen's auction): ported from the app's own tests (src/core/hooks/useLiveAuction.test.tsx) on
+ * 2026-10-21, when the code moved to the SDK (0.14.0), until the SDK has a React Native test setup. The
+ * store's name in the bidding rules is `LiveSellingProvider`'s `shopName` (the app's was `APP_NAME`).
+ */
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import { BID_ON_ITS_WAY_MS, type AuctionState, type LastAuctionWin, type LiveProduct, type LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import type { Product } from "@tiledev/sdk-shopify";
+import { APP_NAME } from "@/config";
 import { setTestLiveSession, type TestLiveSession } from "@/test/stand-ins/liveSelling";
-import { useLiveAuction } from "./useLiveAuction";
+import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
+import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
+import { useLiveAuction } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveAuction";
 
 // Jest lets a mock factory read only names that start with "mock".
 /** The screen's way to Items You Won (the header's cart). */
@@ -47,23 +57,34 @@ const mockAuctions = {
   unpaidStreamIds: jest.fn(async () => mockUnpaid),
   isBiddingBlocked: (ids: string[], streamingId: string | null) => ids.length > 0 && (!streamingId || !ids.includes(streamingId)),
 };
-// Read when called, not when the module loads (the mocks load before this file's own constants).
+// Read when called, not when the module loads (the mocks load before this file's own constants). The
+// provider configures the client as it mounts: nothing to reach here.
 jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({
   liveSelling: {
+    configure: () => undefined,
     get auctions() {
       return mockAuctions;
     },
   },
 }));
-jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
-  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
-  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAuctionBidGate"),
-  liveSelling: {
-    get auctions() {
-      return mockAuctions;
-    },
-  },
-}));
+// The SDK's session, as its page hooks read it (`dist/react/platformSession`): the one a test sets, with
+// the SDK's own bid gate over the ledger above.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession", () => {
+  const { useLiveSession, useLiveShow } = jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling");
+  return {
+    useLiveSession,
+    useLiveShow,
+    ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useAuctionBidGate"),
+  };
+});
+
+/** The app's `LiveSellingProvider` around the screen, with its name on the bid bar (App.tsx passes `APP_NAME`). */
+const CONFIG = { apiUrl: "https://live-selling.test", companyId: "test", storage: memoryStorage() };
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <LiveSellingProvider config={CONFIG} shopName={APP_NAME}>
+    {children}
+  </LiveSellingProvider>
+);
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 
@@ -146,7 +167,7 @@ const settle = (ms = 0) => act(() => new Promise<void>((resolve) => setTimeout(r
 
 async function renderAuction(values: Partial<TestLiveSession> = {}) {
   const session = showSession(values);
-  const rendered = await renderHook(() => useLiveAuction({ openItemsYouWon }));
+  const rendered = await renderHook(() => useLiveAuction({ openItemsYouWon }), { wrapper });
   await settle();
   return { session, auction: () => rendered.result.current, rerender: () => rendered.rerender({}) };
 }

@@ -39,7 +39,10 @@ jest.mock("@/core/providers", () => ({
   useLL: () => undefined,
   useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
 }));
-jest.mock("@/core/hooks/notifications", () => ({ useUnreadNotificationCount: () => 0 }));
+jest.mock("@tiledev/sdk-tile-notification", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
+  useUnreadNotificationCount: () => 0,
+}));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 const BOOTS = {

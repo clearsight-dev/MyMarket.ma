@@ -1,4 +1,5 @@
 import { useFocusEffect, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { captureError } from "@tiledev/sdk-app-monitoring";
 import { useCartPage, useCartStoreCredit, useCheckout } from "@tiledev/sdk-shopify";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
@@ -16,8 +17,6 @@ import {
   type EmptyState01Props,
 } from "@/components/modules";
 import { useLL, useLLGroup, useTheme } from "@/core/providers";
-import { captureError } from "@/core/utils/log";
-import { checkoutRoutes } from "@/navigation/checkoutRoutes";
 
 // Live Layer defaults, one per tile instance (`cartItems.tile<N>`).
 // Amore's empty cart: the icon in its circle, a title and a line, a rounded button (2026-10-05).
@@ -69,7 +68,10 @@ export default function CartItems() {
   const credit = useCartStoreCredit();
   // The balance read again on every visit (old Amore's ENG-610).
   useFocusEffect(credit.viewed);
-  const checkout = useCheckout(checkoutRoutes(nav));
+  const checkout = useCheckout({
+    onReady: () => nav.navigate("Checkout"),
+    onLapsedHold: () => nav.navigate("Cart", { screen: "CartItems", params: { expired: true } }),
+  });
 
   const empty = useLLGroup(["cartItems", "tile1"], EMPTY);
   const lines = useLLGroup(["cartItems", "tile2"], LINES);

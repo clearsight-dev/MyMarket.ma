@@ -1,6 +1,7 @@
 import { describe, expect, test } from "@jest/globals";
 import {
   filterWaitlist,
+  isAuctioned,
   isWaitlistReady as isReady,
   readyFirst,
   waitlistActionFor,
@@ -10,7 +11,6 @@ import {
   type StandaloneVariant,
   type WaitlistAction,
 } from "@tiledev/sdk-shopify";
-import { isAuctioned } from "@/core/utils/auction";
 
 // Amore's Waitlist rules (moved from `useWaitlistPage.test.ts`, 2026-10-13): sdk-shopify's
 // `useWaitlistPage` (0.15) with this screen's auction rule, `isBlocked: isAuctioned`.

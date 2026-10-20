@@ -10,34 +10,9 @@
       ]
     },
     {
-      "from": "@/config",
-      "names": [
-        "NOTIFICATION_HISTORY_URL"
-      ]
-    },
-    {
-      "from": "@/core/hooks/notifications",
-      "names": [
-        "useNotificationHistoryPage"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
-      ]
-    },
-    {
-      "from": "@/navigation/pushLinks",
-      "names": [
-        "openPushLink",
-        "pushLinkDestination"
-      ]
-    },
-    {
-      "from": "@react-native-async-storage/async-storage",
-      "names": [
-        "default as AsyncStorage"
       ]
     },
     {
@@ -52,6 +27,13 @@
       ]
     },
     {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "pushLinkTarget",
+        "useNotificationHistoryPage"
+      ]
+    },
+    {
       "from": "react-native-safe-area-context",
       "names": [
         "useSafeAreaInsets"
@@ -62,9 +44,10 @@
   "classLevel": [
     "const insets = useSafeAreaInsets();",
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
-    "const history = useNotificationHistoryPage({ historyUrl: NOTIFICATION_HISTORY_URL, storage: AsyncStorage });",
+    "const history = useNotificationHistoryPage();",
+    "const openLink = (link: string | null) => {\n    const to = pushLinkTarget(link);\n    if (to?.kind === \"product\") nav.navigate(\"Product\", { handle: to.id });\n    if (to?.kind === \"collection\") nav.navigate(\"Collection\", { handle: to.id });\n    if (to?.kind === \"live\") nav.navigate(\"Live\", { streamId: to.id });\n  };",
     "useFocusEffect(history.viewed);",
     "const $group = useLLGroup<NotificationList01Props>([\"$screen\", \"$tile\"]);"
   ],
-  "node": "<NotificationList01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={history.status === \"empty\"}\n  notifications={history.notifications}\n  loading={history.status === \"loading\"}\n  error={history.status === \"failed\"}\n  onRetry={history.refresh}\n  refreshing={history.refreshing}\n  onRefresh={history.pullToRefresh}\n  canOpen={(notification) => pushLinkDestination(notification.link) !== null}\n  onOpen={(notification) => openPushLink(nav, notification.link)}\n  bottomInset={insets.bottom}\n/>"
+  "node": "<NotificationList01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  hidden={history.status === \"empty\"}\n  notifications={history.notifications}\n  loading={history.status === \"loading\"}\n  error={history.status === \"failed\"}\n  onRetry={history.refresh}\n  refreshing={history.refreshing}\n  onRefresh={history.pullToRefresh}\n  canOpen={(notification) => pushLinkTarget(notification.link) !== null}\n  onOpen={(notification) => openLink(notification.link)}\n  bottomInset={insets.bottom}\n/>"
 }

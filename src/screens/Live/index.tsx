@@ -1,3 +1,4 @@
+import { useLiveAuction, useLiveGiveawaysAndPolls, useLivePage, useLiveShop } from "@tiledev/sdk-apptile-live-selling";
 import { Keyboard, KeyboardAvoidingView, Pressable, StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -40,12 +41,7 @@ import {
   type LiveSoldChips01Props,
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLiveAuction } from "@/core/hooks/useLiveAuction";
-import { useLiveGiveawaysAndPolls } from "@/core/hooks/useLiveGiveawaysAndPolls";
-import { useLivePage } from "@/core/hooks/useLivePage";
-import { useLiveShop } from "@/core/hooks/useLiveShop";
-import { useLLGroup } from "@/core/providers";
+import { useAppSettings, useLLGroup } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`live.tile<N>`). The tiles' own defaults are Freckled
 // Poppy's and old Amore's words (their `live.*` keys and status covers).
@@ -100,17 +96,33 @@ export default function Live() {
   const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });
 
   // The Settings panel's Common Buttons: the header's cart icon, as on every header.
-  const commonButtons = useCommonButtons();
+  const app = useAppSettings();
 
   const player = useLLGroup(["live", "tile1"], PLAYER);
-  const header = useLLGroup(["live", "tile2"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["live", "tile2"], HEADER, { cartIcon: app.buttons.cartIcon });
   const comments = useLLGroup(["live", "tile3"], COMMENTS);
   const commentBox = useLLGroup(["live", "tile4"], COMMENT_BOX);
   const reactionButton = useLLGroup(["live", "tile5"], REACTION_BUTTON);
   const reactions = useLLGroup(["live", "tile6"], REACTIONS);
   const pinnedComment = useLLGroup(["live", "tile7"], PINNED_COMMENT);
-  const productCard = useLLGroup(["live", "tile10"], PRODUCT_CARD, commonButtons.showProductCards);
-  const shopButton = useLLGroup(["live", "tile11"], SHOP_BUTTON, commonButtons.productCards);
+  const productCard = useLLGroup(["live", "tile10"], PRODUCT_CARD, {
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageFit: app.productPhotos.fit,
+  });
+  const shopButton = useLLGroup(["live", "tile11"], SHOP_BUTTON, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const soldChips = useLLGroup(["live", "tile12"], SOLD_CHIPS);
   const cartChips = useLLGroup(["live", "tile13"], CART_CHIPS);
   const giveawayButton = useLLGroup(["live", "tile17"], GIVEAWAY_BUTTON);

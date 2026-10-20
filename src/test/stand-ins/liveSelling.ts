@@ -29,7 +29,7 @@
  *   (`dist/react/…`), which read no session (the giveaway entry takes the session the test sets as a
  *   value) and only the configured commerce adapter (none here: the prize is never read unless a test
  *   configures one with the package's `setConfig`). `useAuctionBidGate` isn't here: it reads the
- *   auction ledger, so a test that bids spreads it in over a mocked ledger (`useLiveAuction.test.tsx`).
+ *   auction ledger, so a test that bids spreads it in over a mocked ledger (src/test/liveSelling/useLiveAuction.test.tsx).
  * - `liveSelling.streams.destinationFor`: a `jest.fn` that answers "the live player" with no record,
  *   so a Live screen stays; a test sets another answer with `mockResolvedValue`.
  * - `refreshStreamRecords`: does nothing.
@@ -110,8 +110,8 @@ export const { featuredFirst } = jest.requireActual<Pick<LiveSellingPackage, "fe
 export const { publicName, firstNameOf, viewerNameFor } = jest.requireActual<Pick<LiveSellingPackage, "publicName" | "firstNameOf" | "viewerNameFor">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showNames",
 );
-export const { isHiddenShow, isHiddenFrom, withoutHiddenShows } = jest.requireActual<
-  Pick<LiveSellingPackage, "isHiddenShow" | "isHiddenFrom" | "withoutHiddenShows">
+export const { isHiddenShow, isHiddenFrom, withoutHiddenShows, REHEARSALS } = jest.requireActual<
+  Pick<LiveSellingPackage, "isHiddenShow" | "isHiddenFrom" | "withoutHiddenShows" | "REHEARSALS">
 >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/hiddenShows");
 export const { toProductGid } = jest.requireActual<Pick<LiveSellingPackage, "toProductGid">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client",
@@ -119,7 +119,7 @@ export const { toProductGid } = jest.requireActual<Pick<LiveSellingPackage, "toP
 
 /**
  * `useLiveShow`, the package's rule over the session the test reads: the package's `useLiveSession` as
- * the test mocked it (this stand-in's, or the SDK's real session in src/core/providers/liveSession.test.tsx).
+ * the test mocked it (this stand-in's, or the SDK's real session in src/test/liveSelling/liveSession.test.tsx).
  */
 export function useLiveShow(streamingId: string | null | undefined) {
   const { useLiveSession: readSession } = jest.requireMock<{ useLiveSession: () => LiveSession }>("@tiledev/sdk-apptile-live-selling");
@@ -147,13 +147,26 @@ export const { useAuctionCountdown, useShowClock } = jest.requireActual<{
 }>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/clocks");
 
 /** The package's own Shopify helpers and the cart's prize helpers: plain functions. No native code, no React. */
-export const { isGiveawayPrizeLine, prizeLinePrice, GIVEAWAY_PRIZE_KEYS, prizesCoveredByGiveawayCodes, isGiveawayCode, GIVEAWAY_CODE_PREFIX } =
-  jest.requireActual<
-    Pick<
-      LiveSellingPackage,
-      "isGiveawayPrizeLine" | "prizeLinePrice" | "GIVEAWAY_PRIZE_KEYS" | "prizesCoveredByGiveawayCodes" | "isGiveawayCode" | "GIVEAWAY_CODE_PREFIX"
-    >
-  >("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/giveawayPrizeLines");
+export const {
+  isGiveawayPrizeLine,
+  prizeLinePrice,
+  GIVEAWAY_PRIZE_KEY,
+  GIVEAWAY_PRIZE_KEYS,
+  prizesCoveredByGiveawayCodes,
+  isGiveawayCode,
+  GIVEAWAY_CODE_PREFIX,
+} = jest.requireActual<
+  Pick<
+    LiveSellingPackage,
+    | "isGiveawayPrizeLine"
+    | "prizeLinePrice"
+    | "GIVEAWAY_PRIZE_KEY"
+    | "GIVEAWAY_PRIZE_KEYS"
+    | "prizesCoveredByGiveawayCodes"
+    | "isGiveawayCode"
+    | "GIVEAWAY_CODE_PREFIX"
+  >
+>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/giveawayPrizeLines");
 /** The cart page's prize extension (0.10.0), the package's own: plain functions over the helpers above. */
 export const { giveawayPrizeExtension } = jest.requireActual<Pick<LiveSellingPackage, "giveawayPrizeExtension">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/cartExtension",
@@ -188,3 +201,21 @@ export const { useGiveawayEntry } = jest.requireActual<Pick<LiveSellingPackage, 
 export const { useGiveawayPrize } = jest.requireActual<Pick<LiveSellingPackage, "useGiveawayPrize">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useGiveawayPrize",
 );
+
+/**
+ * A show's credit on the variant page and quick adds (0.14.0, moved from the app's
+ * src/navigation/variantPage.ts): the package's own plain functions, read when first called. Its room
+ * announcement goes through the package's `dist/liveRoom`, which reaches the native engine, so a test
+ * that sees an add land mocks that module (as src/screens/VariantSelector/VariantSelector.test.tsx does).
+ */
+type ShowCredit = Pick<
+  LiveSellingPackage,
+  "variantPageParams" | "auctionLotPageParams" | "liveShowCredit" | "replayShowCredit" | "reportShowAdd" | "showQuickAddOptions"
+>;
+const showCredit = () => jest.requireActual<ShowCredit>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showCredit");
+export const variantPageParams: ShowCredit["variantPageParams"] = (...args) => showCredit().variantPageParams(...args);
+export const auctionLotPageParams: ShowCredit["auctionLotPageParams"] = (...args) => showCredit().auctionLotPageParams(...args);
+export const liveShowCredit: ShowCredit["liveShowCredit"] = (...args) => showCredit().liveShowCredit(...args);
+export const replayShowCredit: ShowCredit["replayShowCredit"] = (...args) => showCredit().replayShowCredit(...args);
+export const reportShowAdd: ShowCredit["reportShowAdd"] = (...args) => showCredit().reportShowAdd(...args);
+export const showQuickAddOptions: ShowCredit["showQuickAddOptions"] = (...args) => showCredit().showQuickAddOptions(...args);

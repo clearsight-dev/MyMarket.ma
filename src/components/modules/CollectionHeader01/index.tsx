@@ -15,10 +15,13 @@ import { SortSheet } from "./SortSheet";
 const SORT_CHOICES = [
   "featured", "created-descending", "best-selling", "price-ascending", "price-descending",
 ] as const satisfies readonly CollectionSortId[];
+/** The orders this tile has words for: sdk-shopify 0.16 knows more (by title, oldest first), not offered here yet. */
+type OfferedSort = (typeof SORT_CHOICES)[number];
+const isOfferedSort = (id: CollectionSortId): id is OfferedSort => (SORT_CHOICES as readonly CollectionSortId[]).includes(id);
 
 /** The orders a screen asked for that sdk-shopify has, each once, in its order; all five when none are left. */
-function sortChoicesOf(requested: readonly CollectionSortId[] | undefined): CollectionSortId[] {
-  const known = (requested ?? []).filter((id, index, all) => SORT_CHOICES.includes(id) && all.indexOf(id) === index);
+function sortChoicesOf(requested: readonly CollectionSortId[] | undefined): OfferedSort[] {
+  const known = (requested ?? []).filter((id, index, all): id is OfferedSort => isOfferedSort(id) && all.indexOf(id) === index);
   return known.length ? known : [...SORT_CHOICES];
 }
 
@@ -329,7 +332,7 @@ export default function CollectionHeader01({
   );
 
   // Each order's words; one a PM emptied falls back to the default.
-  const sortWords: Record<CollectionSortId, string> = {
+  const sortWords: Record<OfferedSort, string> = {
     featured: sortFeaturedLabel || DEFAULTS.sortFeaturedLabel,
     "created-descending": sortCreatedDescendingLabel || DEFAULTS.sortCreatedDescendingLabel,
     "best-selling": sortBestSellingLabel || DEFAULTS.sortBestSellingLabel,
@@ -337,7 +340,7 @@ export default function CollectionHeader01({
     "price-descending": sortPriceDescendingLabel || DEFAULTS.sortPriceDescendingLabel,
   };
   const offered = sortChoicesOf(sortChoices);
-  const currentSort: CollectionSortId = SORT_CHOICES.includes(sortId) ? sortId : "featured";
+  const currentSort: OfferedSort = isOfferedSort(sortId) ? sortId : "featured";
   const sortSheet = sortSheetMounted ? (
     <SortSheet
       layout={sortSheetLayout === "tickList" ? "tickList" : "radioButtons"}

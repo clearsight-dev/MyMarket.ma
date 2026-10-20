@@ -1,10 +1,22 @@
+/**
+ * These test sdk-apptile-live-selling's page hooks inside the base app (here `useLiveShop`, the Live
+ * screen's shopping, and the show credit it hands the variant page): ported from the app's own tests
+ * (src/core/hooks/useLiveShop.test.tsx) on 2026-10-21, when the code moved to the SDK (0.14.0), until
+ * the SDK has a React Native test setup. Where the app's hook opened the variant page by route name, the
+ * SDK's takes `LiveSellingProvider`'s `routes.openVariantPage`; a show's copy of an add goes to the
+ * provider's `track`.
+ */
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import { Platform, Share } from "react-native";
-import type { CartAnnouncement, LiveProduct, LiveStream, SoldCard } from "@tiledev/sdk-apptile-live-selling";
+import type { CartAnnouncement, LiveProduct, LiveSellingRoutes, LiveStream, SoldCard } from "@tiledev/sdk-apptile-live-selling";
 import type { Product } from "@tiledev/sdk-shopify";
 import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
-import { auctionLotPageParams, liveShowCredit, shareProduct, useLiveShop } from "./useLiveShop";
+import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
+import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
+import { shareProduct, useLiveShop } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveShop";
+import { auctionLotPageParams, liveShowCredit } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/showCredit";
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), goBack: jest.fn() };
@@ -13,12 +25,13 @@ jest.mock("@react-navigation/native", () => ({
   useNavigation: () => mockNav,
   useRoute: () => ({ key: "Live-1", name: "Live", params: { streamId: "s-1" } }),
 }));
-// The live SDK's stand-in (src/test/setup.ts), plus the package's own credit helpers: pure functions.
-jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
-  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
-  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/cartAttributes"),
-  ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/attribution"),
-}));
+// The SDK's session, as its page hooks read it (`dist/react/platformSession`): the one a test sets.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession", () => {
+  const { useLiveSession, useLiveShow } = jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling");
+  return { useLiveSession, useLiveShow };
+});
+// The gateway's client, which the provider configures as it mounts: nothing to reach here.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({ liveSelling: { configure: () => undefined } }));
 type AddLine = (input: Record<string, unknown>) => Promise<{ ok: boolean }>;
 const mockAddLine = jest.fn<AddLine>();
 const mockToggleFavorite = jest.fn();
@@ -34,10 +47,31 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useCustomer: () => ({ customer: mockCustomerEmail ? { email: mockCustomerEmail } : null }),
   useWishlist: () => ({ ids: ["gid://shopify/Product/2"], has: (id: string) => id === "gid://shopify/Product/2", toggle: mockToggleFavorite }),
 }));
-const mockTrack = jest.fn();
-jest.mock("@/core/providers", () => ({ useAnalytics: () => ({ track: mockTrack }) }));
+// The live show's room, told of an add that landed (the SDK's `announceAddToLiveRoom`).
 const mockAnnounce = jest.fn();
-jest.mock("@/core/services/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveRoom", () => ({ announceAddToLiveRoom: (...args: unknown[]) => mockAnnounce(...args) }));
+
+/** Where the SDK sends the shopper: the app's routes (App.tsx's `LIVE_ROUTES`), as mocks, with its sheets. */
+const routes = {
+  openLive: jest.fn(),
+  openReplay: jest.fn(),
+  replaceWithReplay: jest.fn(),
+  backToLiveTab: jest.fn(),
+  openHome: jest.fn(),
+  openCart: jest.fn(),
+  openVariantPage: jest.fn(),
+  openSignIn: jest.fn(),
+  sheets: ["VariantSelector", "SignIn"],
+} satisfies LiveSellingRoutes;
+/** The app's analytics `track`, as the provider takes it. */
+const mockTrack = jest.fn();
+const CONFIG = { apiUrl: "https://live-selling.test", companyId: "test", storage: memoryStorage() };
+/** The app's `LiveSellingProvider` around the screen, as App.tsx mounts it. */
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <LiveSellingProvider config={CONFIG} routes={routes} track={mockTrack}>
+    {children}
+  </LiveSellingProvider>
+);
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 
@@ -85,7 +119,7 @@ const SHOW = {
 /** The hook on a session in this show's room, with the tee featured, unless told otherwise. */
 async function renderShop(values: Parameters<typeof setTestLiveSession>[0] = {}) {
   setTestLiveSession({ status: "playing", stream: SHOW, products: LOTS, activeProduct: LOTS[1], sold: [], cartAnnouncements: [], ...values });
-  const rendered = await renderHook(() => useLiveShop());
+  const rendered = await renderHook(() => useLiveShop(), { wrapper });
   return () => rendered.result.current;
 }
 
@@ -132,7 +166,7 @@ describe("the Live screen's shop", () => {
       product: { id: tee.id, title: "Everyday Crew Tee", price: "$58.00", lotNumber: "104", startingBid: null, imageUrl: "https://cdn.shopify.com/2.jpg" },
     });
     shop().productCard.onOpenProduct();
-    expect(mockNav.navigate).toHaveBeenCalledWith("VariantSelector", TEE_PAGE);
+    expect(routes.openVariantPage).toHaveBeenCalledWith(TEE_PAGE, mockNav);
     shop().productCard.onToggleFavorite();
     expect(mockToggleFavorite).toHaveBeenCalledWith(tee);
     expect(typeof shop().productCard.onShare).toBe("function");
@@ -163,10 +197,10 @@ describe("the Live screen's shop", () => {
       favoriteIds: [tee.id],
     });
     shop().shopButton.onPressProduct(cardigan);
-    expect(mockNav.navigate).toHaveBeenCalledWith("VariantSelector", { ...TEE_PAGE, handle: "brushed-knit-cardigan", announceToLiveRoom: { lotNumber: "101" } });
+    expect(routes.openVariantPage).toHaveBeenCalledWith({ ...TEE_PAGE, handle: "brushed-knit-cardigan", announceToLiveRoom: { lotNumber: "101" } }, mockNav);
     // A product the gateway hasn't numbered yet: announced without one.
     shop().shopButton.onPressProduct(scarf);
-    expect(mockNav.navigate).toHaveBeenLastCalledWith("VariantSelector", { ...TEE_PAGE, handle: "silk-scarf", announceToLiveRoom: { lotNumber: null } });
+    expect(routes.openVariantPage).toHaveBeenLastCalledWith({ ...TEE_PAGE, handle: "silk-scarf", announceToLiveRoom: { lotNumber: null } }, mockNav);
   });
 
   test("quick add on a one-size product adds here with the live credit, and tells the room only once the line landed", async () => {
@@ -197,7 +231,7 @@ describe("the Live screen's shop", () => {
     const shop = await renderShop();
     await act(async () => shop().shopButton.onQuickAdd(cardigan));
     expect(mockAddLine).not.toHaveBeenCalled();
-    expect(mockNav.navigate).toHaveBeenCalledWith("VariantSelector", { ...TEE_PAGE, handle: "brushed-knit-cardigan", announceToLiveRoom: { lotNumber: "101" } });
+    expect(routes.openVariantPage).toHaveBeenCalledWith({ ...TEE_PAGE, handle: "brushed-knit-cardigan", announceToLiveRoom: { lotNumber: "101" } }, mockNav);
   });
 
   test("the room's chips: sales with their lot numbers, adds by first name, never an email", async () => {
@@ -230,10 +264,10 @@ describe("the Live screen's shop", () => {
   test("an auction show: a tap on the card or on a lot in the sheet opens the variant page in auction mode, with no live credit and no announcement", async () => {
     const shop = await renderShop({ stream: { ...SHOW, isAuction: true } });
     shop().productCard.onOpenProduct();
-    expect(mockNav.navigate).toHaveBeenLastCalledWith("VariantSelector", { handle: "everyday-crew-tee", beingAuctioned: true });
+    expect(routes.openVariantPage).toHaveBeenLastCalledWith({ handle: "everyday-crew-tee", beingAuctioned: true }, mockNav);
     shop().shopButton.onPressProduct(cardigan);
-    expect(mockNav.navigate).toHaveBeenLastCalledWith("VariantSelector", { handle: "brushed-knit-cardigan", beingAuctioned: true });
-    expect(mockNav.navigate).toHaveBeenCalledTimes(2);
+    expect(routes.openVariantPage).toHaveBeenLastCalledWith({ handle: "brushed-knit-cardigan", beingAuctioned: true }, mockNav);
+    expect(routes.openVariantPage).toHaveBeenCalledTimes(2);
     expect(auctionLotPageParams(tee)).toEqual({ handle: "everyday-crew-tee", beingAuctioned: true });
   });
 
@@ -255,6 +289,6 @@ describe("the Live screen's shop", () => {
   test("after the show's record says it ended, a tap on the card opens the variant page with no credit and no announcement", async () => {
     const shop = await renderShop({ stream: { ...SHOW, status: "ended" }, status: "ended" });
     shop().productCard.onOpenProduct();
-    expect(mockNav.navigate).toHaveBeenCalledWith("VariantSelector", { handle: "everyday-crew-tee" });
+    expect(routes.openVariantPage).toHaveBeenCalledWith({ handle: "everyday-crew-tee" }, mockNav);
   });
 });

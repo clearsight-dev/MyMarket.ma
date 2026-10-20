@@ -1,9 +1,19 @@
+/**
+ * These test sdk-apptile-live-selling's page hooks inside the base app (here `useLivePage`, the Live
+ * screen's): ported from the app's own tests (src/core/hooks/useLivePage.test.tsx) on 2026-10-21, when
+ * the code moved to the SDK (0.14.0), until the SDK has a React Native test setup. Where the app's hook
+ * navigated by route name, the SDK's takes `LiveSellingProvider`'s `routes`; its reports go to the
+ * provider's `onWarning`.
+ */
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import { BackHandler } from "react-native";
-import type { LiveStream } from "@tiledev/sdk-apptile-live-selling";
+import type { LiveSellingRoutes, LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import { liveSelling, setTestLiveSession, type TestLiveSession } from "@/test/stand-ins/liveSelling";
-import { useLivePage } from "./useLivePage";
+import { memoryStorage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client";
+import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/LiveSellingProvider";
+import { useLivePage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLivePage";
 
 // Jest lets a mock factory read only names that start with "mock".
 type RemoveListener = (event: { data: { action: { type: string } } }) => void;
@@ -41,14 +51,45 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useCart: () => ({ itemCount: 2 }),
   useCustomer: () => ({ customer: null }),
 }));
-const mockAnalytics = { track: jest.fn() };
-jest.mock("@/core/providers", () => ({ useAnalytics: () => mockAnalytics }));
+// The SDK's session, as its page hooks read it (`dist/react/platformSession`): the one a test sets.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession", () => {
+  const { useLiveSession, useLiveShow } = jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling");
+  return { useLiveSession, useLiveShow };
+});
+// The gateway's client: where a link lands is its `streams.destinationFor` (the stand-in answers "the
+// live player"); the provider configures it as it mounts.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/liveSelling", () => ({
+  liveSelling: {
+    configure: () => undefined,
+    streams: jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling").liveSelling.streams,
+  },
+}));
 const mockReplayPlayer = { bubbleShown: false, stop: jest.fn() };
-jest.mock("@/core/providers/replayPlayer", () => ({ useReplayPlayer: () => mockReplayPlayer }));
-// Where a link lands is the SDK's `streams.destinationFor` (the stand-in answers "the live player").
-const mockCaptureWarning = jest.fn();
-jest.mock("@/core/utils/log", () => ({ captureWarning: (...args: unknown[]) => mockCaptureWarning(...args) }));
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/replayPlayer", () => ({ useReplayPlayer: () => mockReplayPlayer }));
 jest.mock("expo-keep-awake", () => ({ activateKeepAwakeAsync: async () => undefined, deactivateKeepAwake: async () => undefined }));
+
+/** Where the SDK sends the shopper: the app's routes (App.tsx's `LIVE_ROUTES`), as mocks, with its sheets. */
+const routes = {
+  openLive: jest.fn(),
+  openReplay: jest.fn(),
+  replaceWithReplay: jest.fn(),
+  backToLiveTab: jest.fn(),
+  openHome: jest.fn(),
+  openCart: jest.fn(),
+  openVariantPage: jest.fn(),
+  openSignIn: jest.fn(),
+  sheets: ["VariantSelector", "SignIn"],
+} satisfies LiveSellingRoutes;
+/** The app's analytics `track` and error reports (`captureWarning`), as the provider takes them. */
+const track = jest.fn();
+const onWarning = jest.fn();
+const CONFIG = { apiUrl: "https://live-selling.test", companyId: "test", storage: memoryStorage() };
+/** The app's `LiveSellingProvider` around the screen, as App.tsx mounts it (no shopper signed in: no `viewerEmail`). */
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <LiveSellingProvider config={CONFIG} routes={routes} track={track} onWarning={onWarning}>
+    {children}
+  </LiveSellingProvider>
+);
 
 const SHOW = { streamingId: "s-1", title: "10/05 - Monday, Live Show", status: "live", isAuction: false, thumbnailUrl: null, startedAtMs: 1_759_680_000_000 } as LiveStream;
 
@@ -58,7 +99,7 @@ let pressHardwareBack: (() => boolean | null | undefined) | null = null;
 /** The Live screen's hook, on a show in the given state. */
 async function renderLivePage(status: TestLiveSession["status"]): Promise<{ session: TestLiveSession; unmount: () => void; header: () => ReturnType<typeof useLivePage>["header"] }> {
   const session = setTestLiveSession({ status, stream: SHOW, pipMode: "none", viewerCount: 5 });
-  const rendered = await renderHook(() => useLivePage());
+  const rendered = await renderHook(() => useLivePage(), { wrapper });
   await act(async () => undefined);
   return { session, unmount: rendered.unmount, header: () => rendered.result.current.header };
 }
@@ -125,7 +166,8 @@ describe("leaving the Live screen", () => {
     const { session } = await renderLivePage("playing");
     mockNav.canGoBack.mockReturnValue(false);
     expect(pressHardwareBack?.()).toBe(true);
-    expect(mockNav.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "POP_TO", payload: expect.objectContaining({ name: "Tabs", params: { screen: "LiveTab" } }) }));
+    // The app's route back to the Live tab (App.tsx: `popTo` the Tabs' LiveTab), from this screen.
+    expect(routes.backToLiveTab).toHaveBeenCalledWith(mockNav);
     await removedBy("POP_TO");
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
   });
@@ -171,7 +213,8 @@ describe("leaving the Live screen", () => {
     const { session, header } = await renderLivePage("playing");
     header().onCart();
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
-    expect(mockNav.navigate).toHaveBeenCalledWith("Cart", undefined);
+    // The app's Cart route, not its Items You Won tab (a show that isn't an auction), from this screen.
+    expect(routes.openCart).toHaveBeenCalledWith({ itemsYouWon: false }, mockNav);
     expect(mockNav.goBack).not.toHaveBeenCalled();
   });
 
@@ -179,7 +222,7 @@ describe("leaving the Live screen", () => {
     mockFocused = false;
     mockNavState = { index: 1, routes: [{ key: "Live-1", name: "Live" }, { key: "VariantSelector-1", name: "VariantSelector" }] };
     const session = setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "none", viewerCount: 5 });
-    const rendered = await renderHook(() => useLivePage());
+    const rendered = await renderHook(() => useLivePage(), { wrapper });
     await act(async () => undefined);
     expect(rendered.result.current.player.videoActive).toBe(true);
     expect(rendered.result.current.lightStatusBar).toBe(true);
@@ -212,7 +255,7 @@ describe("putting the app away (phase 6: the phone's own floating window)", () =
   /** What the player is told, on a show in this state with the picture where `pipMode` says. */
   async function playerFor(status: TestLiveSession["status"], pipMode: TestLiveSession["pipMode"] = "none") {
     setTestLiveSession({ status, stream: SHOW, pipMode, viewerCount: 5 });
-    const rendered = await renderHook(() => useLivePage());
+    const rendered = await renderHook(() => useLivePage(), { wrapper });
     await act(async () => undefined);
     return rendered.result.current.player;
   }
@@ -245,12 +288,12 @@ describe("putting the app away (phase 6: the phone's own floating window)", () =
     try {
       platform.OS = "android";
       setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "system", viewerCount: 5 });
-      expect((await renderHook(() => useLivePage())).result.current.inSystemWindow).toBe(true);
+      expect((await renderHook(() => useLivePage(), { wrapper })).result.current.inSystemWindow).toBe(true);
       setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "inapp", viewerCount: 5 });
-      expect((await renderHook(() => useLivePage())).result.current.inSystemWindow).toBe(false);
+      expect((await renderHook(() => useLivePage(), { wrapper })).result.current.inSystemWindow).toBe(false);
       platform.OS = "ios";
       setTestLiveSession({ status: "playing", stream: SHOW, pipMode: "system", viewerCount: 5 });
-      expect((await renderHook(() => useLivePage())).result.current.inSystemWindow).toBe(false);
+      expect((await renderHook(() => useLivePage(), { wrapper })).result.current.inSystemWindow).toBe(false);
     } finally {
       platform.OS = before;
     }
@@ -273,21 +316,23 @@ describe("where a link lands (the SDK's streams.destinationFor, one read on arri
 
   test("asks with the shopper's email; on air, the screen stays", async () => {
     await renderLivePage("playing");
+    // The shopper's email is the provider's `viewerEmail` (0.14.0; ShopifyLiveSellingProvider passes the customer's): none here.
     expect(liveSelling.streams.destinationFor).toHaveBeenCalledWith("s-1", { viewerEmail: null });
-    expect(mockNav.dispatch).not.toHaveBeenCalled();
+    expect(routes.replaceWithReplay).not.toHaveBeenCalled();
+    expect(routes.backToLiveTab).not.toHaveBeenCalled();
   });
 
   test("ended with a recording: replaced by its Replay", async () => {
     liveSelling.streams.destinationFor.mockResolvedValueOnce({ destination: { to: "replay", feedId: "feed-1" }, show: null, readError: null } as never);
     await renderLivePage("ended");
-    expect(mockNav.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "REPLACE", payload: expect.objectContaining({ name: "Replay", params: { feedId: "feed-1" } }) }));
+    expect(routes.replaceWithReplay).toHaveBeenCalledWith("feed-1", mockNav);
   });
 
   test("anything else (a rehearsal the shopper can't see included): back to the Live tab; an unreadable record is reported", async () => {
     const failure = new Error("offline");
     liveSelling.streams.destinationFor.mockResolvedValueOnce({ destination: { to: "showList" }, show: null, readError: failure } as never);
     await renderLivePage("ended");
-    expect(mockNav.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "POP_TO", payload: expect.objectContaining({ name: "Tabs", params: { screen: "LiveTab" } }) }));
-    expect(mockCaptureWarning).toHaveBeenCalledWith(failure, expect.objectContaining({ streamId: "s-1" }));
+    expect(routes.backToLiveTab).toHaveBeenCalledWith(mockNav);
+    expect(onWarning).toHaveBeenCalledWith(failure, expect.objectContaining({ streamId: "s-1" }));
   });
 });

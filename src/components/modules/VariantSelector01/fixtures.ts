@@ -23,7 +23,7 @@ function optionValue(optionName: string, value: string, { selected = false, left
     selectedOptions: [{ name: optionName, value }],
     image: null,
   };
-  return { value, selected, variant, available, quantityAvailable: left };
+  return { value, selected, variant, available, quantityAvailable: left, preorder: false };
 }
 
 function option(name: string, values: Record<string, ValueState>): OptionState {

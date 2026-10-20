@@ -18,7 +18,10 @@ jest.mock("@react-navigation/native", () => ({
   },
 }));
 let mockPage: NotificationHistoryPage;
-jest.mock("@/core/hooks/notifications", () => ({ useNotificationHistoryPage: () => mockPage }));
+jest.mock("@tiledev/sdk-tile-notification", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
+  useNotificationHistoryPage: () => mockPage,
+}));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLLGroup: (_path: unknown, defaults: object) => defaults,

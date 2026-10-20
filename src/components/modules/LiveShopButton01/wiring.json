@@ -10,33 +10,18 @@
       ]
     },
     {
-      "from": "@/core/hooks/useCommonButtons",
-      "names": [
-        "useCommonButtons"
-      ]
-    },
-    {
-      "from": "@/core/hooks/useLiveAuction",
-      "names": [
-        "useLiveAuction"
-      ]
-    },
-    {
-      "from": "@/core/hooks/useLivePage",
-      "names": [
-        "useLivePage"
-      ]
-    },
-    {
-      "from": "@/core/hooks/useLiveShop",
-      "names": [
-        "useLiveShop"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
+        "useAppSettings",
         "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useLiveAuction",
+        "useLivePage",
+        "useLiveShop"
       ]
     },
     {
@@ -52,8 +37,8 @@
     "const page = useLivePage();",
     "const shop = useLiveShop();",
     "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
-    "const commonButtons = useCommonButtons();",
-    "const $group = useLLGroup<LiveShopButton01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.productCards);"
+    "const app = useAppSettings();",
+    "const $group = useLLGroup<LiveShopButton01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });"
   ],
   "node": "<LiveShopButton01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...shop.shopButton}\n  {...auction.shopButton}\n  bottomInset={insets.bottom}\n/>"
 }

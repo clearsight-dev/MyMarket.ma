@@ -14,8 +14,7 @@ import {
   type StoreCreditBalance01Props,
   type StoreCreditLedger01Props,
 } from "@/components/modules";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`storeCredit.tile<N>`), in production's words.
 const HEADER: SettingsHeader01Props = { title: "Store Credit" };
@@ -54,9 +53,9 @@ export default function StoreCredit() {
   useFocusEffect(credit.viewed);
   const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }) });
   const { itemCount } = useCart();
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
-  const header = useLLGroup(["storeCredit", "tile1"], HEADER, commonButtons.headers);
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
+  const header = useLLGroup(["storeCredit", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
   const signedOut = useLLGroup(["storeCredit", "tile2"], SIGNED_OUT);
   const balance = useLLGroup(["storeCredit", "tile3"], BALANCE);
   const activityHeading = useLLGroup(["storeCredit", "tile4"], ACTIVITY_HEADING);

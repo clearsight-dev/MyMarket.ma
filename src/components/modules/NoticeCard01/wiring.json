@@ -10,16 +10,16 @@
       ]
     },
     {
-      "from": "@/core/hooks/notifications",
-      "names": [
-        "usePushNotifications"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
         "showToast",
         "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-tile-notification",
+      "names": [
+        "usePushNotifications"
       ]
     },
     {

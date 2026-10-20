@@ -2,8 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useTheme } from "@/core/providers";
+import { useAppSettings, useTheme } from "@/core/providers";
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
@@ -24,13 +23,13 @@ const TABS: Record<string, TabIcons> = {
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { theme, font, fontScaling } = useTheme();
   // The Favorites tab draws the app's wishlist icons (Common Buttons), as every star does.
-  const { favoritesTab } = useCommonButtons();
+  const { buttons } = useAppSettings();
   const tabs: typeof TABS = {
     ...TABS,
     Favorites: {
       label: TABS.Favorites.label,
-      idle: (favoritesTab.favoriteNotSavedIcon as Icon | undefined) ?? "star-outline",
-      active: (favoritesTab.favoriteSavedIcon as Icon | undefined) ?? "star",
+      idle: (buttons.wishlistNotSavedIcon as Icon | undefined) ?? "star-outline",
+      active: (buttons.wishlistSavedIcon as Icon | undefined) ?? "star",
     },
   };
   return (

@@ -10,21 +10,16 @@
       ]
     },
     {
-      "from": "@/core/hooks/useLiveAuction",
-      "names": [
-        "useLiveAuction"
-      ]
-    },
-    {
-      "from": "@/core/hooks/useLivePage",
-      "names": [
-        "useLivePage"
-      ]
-    },
-    {
       "from": "@/core/providers",
       "names": [
         "useLLGroup"
+      ]
+    },
+    {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "useLiveAuction",
+        "useLivePage"
       ]
     }
   ],

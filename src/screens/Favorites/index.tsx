@@ -1,5 +1,6 @@
 import { useFocusEffect, useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useFavoritesPage, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { useCart, useFavoritesPage, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { StyleSheet, View } from "react-native";
 import {
   EmptyState01,
@@ -12,11 +13,7 @@ import {
   type StoreHeader01Props,
 } from "@/components/modules";
 import { APP_NAME } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useStoreHeader } from "@/core/hooks/useStoreHeader";
-import { useLLGroup, useTheme } from "@/core/providers";
-import { openProductPage } from "@/navigation/productPage";
-import { quickAddRoutes } from "@/navigation/variantPage";
+import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`favorites.tile<N>`).
 const HEADER: StoreHeader01Props = { title: APP_NAME };
@@ -42,24 +39,49 @@ const EMPTY: EmptyState01Props = {
 export default function Favorites() {
   const { theme } = useTheme();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
-  const storeHeader = useStoreHeader();
+  // The store header's counts, logo and routes, the same on every screen that shows it.
+  const { itemCount } = useCart();
+  const unreadCount = useUnreadNotificationCount();
+  const logo = useBrandLogo();
   const favorites = useFavoritesPage();
   useFocusEffect(favorites.viewed);
   const wishlist = useWishlist();
   // Quick Add to Cart on the cards, when Common Buttons turns it on.
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
 
-  const header = useLLGroup(["favorites", "tile1"], HEADER, commonButtons.headers);
-  const grid = useLLGroup(["favorites", "tile2"], GRID, commonButtons.productCards);
+  const header = useLLGroup(["favorites", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
+  const grid = useLLGroup(["favorites", "tile2"], GRID, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const heading = useLLGroup(["favorites", "tile3"], HEADING);
   const empty = useLLGroup(["favorites", "tile4"], EMPTY);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <StoreHeader01 llPath="favorites.tile1" {...header} {...storeHeader} />
+      <StoreHeader01
+        llPath="favorites.tile1"
+        {...header}
+        logo={logo.uri}
+        logoWidth={logo.size}
+        logoAspectRatio={logo.aspectRatio}
+        unreadCount={unreadCount}
+        cartCount={itemCount}
+        onPressAccount={() => nav.navigate("Account")}
+        onPressNotifications={() => nav.navigate("NotificationHistory")}
+        onPressSearch={() => nav.navigate("Search")}
+        onPressCart={() => nav.navigate("Cart")}
+      />
       <EmptyState01
         llPath="favorites.tile4"
         {...empty}
@@ -77,7 +99,7 @@ export default function Favorites() {
         error={favorites.status === "failed"}
         onRetry={favorites.retry}
         prefetchPhotos
-        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onPressProduct={(product, { playVideo }) => nav.navigate("Product", { handle: product.handle, ...(playVideo ? { playVideo: "1" } : {}) })}
         onToggleFavorite={(product) => void wishlist.toggle(product)}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}

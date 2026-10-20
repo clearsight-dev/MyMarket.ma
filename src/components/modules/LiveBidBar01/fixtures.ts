@@ -43,6 +43,7 @@ export const lotWithSizes: Product = {
   metafields: {},
   updatedAt: "2026-10-01T00:00:00Z",
   createdAt: "2026-09-01T00:00:00Z",
+  rating: null,
 };
 
 /** A minute and a bit from now: the clock reads 01m : 02s. Tests that read the clock pass their own. */

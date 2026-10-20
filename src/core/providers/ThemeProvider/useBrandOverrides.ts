@@ -1,5 +1,6 @@
 import { useBrandFonts } from "@tiledev/tile-fonts";
 import { useCallback, useMemo } from "react";
+import { WORDMARK_ASPECT_RATIO, WORDMARK_URI } from "@/config/wordmark";
 import { useLL } from "../LiveLayerProvider";
 import type { Dual } from "./themeConstants";
 import type { ThemeOverrides } from "./themeTokens";
@@ -69,7 +70,24 @@ export function useBrand(): Brand {
   return { overrides, resolveFace };
 }
 
-/** The brand logo published in the Theme panel, if any. */
-export function useBrandLogo(): BrandPayload["logo"] | undefined {
-  return useLL<BrandPayload["logo"]>(["brand", "logo"]);
+/** A logo to draw: its image, and either its width (the Theme panel's) or its shape (the wordmark's). */
+export interface BrandLogo {
+  uri: string;
+  /** The Theme panel's width in px, for a logo published there. */
+  size?: number;
+  /** Width ÷ height, for the bundled wordmark, so it fits whatever height the tile draws it at. */
+  aspectRatio?: number;
+}
+
+/**
+ * The brand's logo: the one published in the Theme panel (`brand.logo`), else the app's own wordmark
+ * bundled in the build (src/config/wordmark.ts). One brand, one logo, wherever a tile draws it. A tile's
+ * wiring reads it here, never from an app file, so a tile dropped into another app shows that app's
+ * (2026-10-21, the SDK-only wiring).
+ */
+export function useBrandLogo(): BrandLogo {
+  const logo = useLL<BrandPayload["logo"]>(["brand", "logo"]);
+  const uri = logo?.uri;
+  const size = logo?.size;
+  return useMemo(() => (uri ? { uri, size } : { uri: WORDMARK_URI, aspectRatio: WORDMARK_ASPECT_RATIO }), [uri, size]);
 }

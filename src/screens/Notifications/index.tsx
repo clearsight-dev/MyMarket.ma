@@ -1,4 +1,5 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
+import { usePushNotifications } from "@tiledev/sdk-tile-notification";
 import { Alert, Linking, StyleSheet, View } from "react-native";
 import {
   MenuHeader01,
@@ -10,7 +11,6 @@ import {
   type SettingToggle01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { usePushNotifications } from "@/core/hooks/notifications";
 import { showToast, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`notifications.tile<N>`), in production's words and look:

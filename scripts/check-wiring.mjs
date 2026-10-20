@@ -5,6 +5,11 @@
  *
  * - Its shape: `imports` ([{ from, names?, types? }]), `rootLevel` and `classLevel` (statements), and
  *   `node` (the tile's JSX: `llPath="$screen.$tile"` first, then `{...$group}`).
+ * - Only packages and the app contract (2026-10-20): every `imports[].from` is a package, `@/core/providers`
+ *   or `@/components/modules`. A tile is dropped into any app from the Tile Store, and an app's own files
+ *   (`@/navigation/productPage`, `@/core/hooks/…`) are missing from the app it lands in, so the drop would
+ *   fail ("navigation/productPage.js not found"). Compiling against this app alone can't see that: here
+ *   those files exist.
  * - Nothing a tile shows is out of reach: each `T*` prop of `<Tile>Props` is a Live Layer field (its
  *   meta.json), set by its wiring's node, or set by a screen. A node that spreads a page model's props
  *   (`{...page.chat.comments}`) sets what that model gives.
@@ -24,6 +29,9 @@ import { MODULES, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
 const NO_DATA_SOURCE = {
   ClipReel01: "its clips came from the Clips page's feed, removed with Clips on 2026-10-05",
 };
+
+/** The app paths a wiring may import: the app contract and the tiles themselves. Everything else is a package. */
+const WIRING_APP_PATHS = new Set(["@/core/providers", "@/components/modules"]);
 
 const problems = [];
 const problem = (tile, message) => problems.push(`${tile}: ${message}`);
@@ -102,6 +110,11 @@ for (const tile of tileNames()) {
   if (!Array.isArray(imports) || !imports.every((entry) => typeof entry?.from === "string" && (entry.names === undefined || isStrings(entry.names)) && (entry.types === undefined || isStrings(entry.types)))) {
     problem(tile, "imports must be [{ from, names?, types? }]");
     continue;
+  }
+  for (const { from } of imports) {
+    if ((from.startsWith("@/") && !WIRING_APP_PATHS.has(from)) || from.startsWith(".")) {
+      problem(tile, `imports from "${from}", an app's own file: a wiring imports only packages, "@/core/providers" and "@/components/modules", so the tile drops into any app`);
+    }
   }
   if (!isStrings(rootLevel) || !isStrings(classLevel)) {
     problem(tile, "rootLevel and classLevel must be lists of statements");

@@ -16,12 +16,6 @@
       ]
     },
     {
-      "from": "@/core/utils/auction",
-      "names": [
-        "isAuctioned"
-      ]
-    },
-    {
       "from": "@react-navigation/native",
       "names": [
         "useFocusEffect"
@@ -30,6 +24,7 @@
     {
       "from": "@tiledev/sdk-shopify",
       "names": [
+        "isAuctioned",
         "useWaitlistPage"
       ]
     }

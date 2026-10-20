@@ -1,8 +1,7 @@
 import { cartHoldExtension } from "@tiledev/sdk-apptile-cart-hold";
-import { giveawayPrizeExtension } from "@tiledev/sdk-apptile-live-selling";
+import { GIVEAWAY_PRIZE_KEY, giveawayPrizeExtension } from "@tiledev/sdk-apptile-live-selling";
 import type { CartExtension } from "@tiledev/sdk-shopify";
 import { cartHold } from "@/core/services/cartHold";
-import { GIVEAWAY_PRIZE_KEY } from "@/core/providers/liveSelling";
 
 /**
  * What other SDKs add to the cart (sdk-shopify's `cartExtensions`, handed to `ShopifyProvider` in

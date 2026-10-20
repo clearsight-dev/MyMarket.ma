@@ -1,10 +1,15 @@
+/**
+ * These test sdk-apptile-live-selling's page hooks inside the base app (here `useLiveGiveawaysAndPolls`,
+ * the Live screen's giveaways and polls): ported from the app's own tests
+ * (src/core/hooks/useLiveGiveawaysAndPolls.test.tsx) on 2026-10-21, when the code moved to the SDK
+ * (0.14.0), until the SDK has a React Native test setup.
+ */
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
 import type { GiveawayState, LiveGiveaway, LivePollView, LiveSession, LiveStream } from "@tiledev/sdk-apptile-live-selling";
-import type { Product } from "@tiledev/sdk-shopify";
-import { CARD_IMAGE } from "@/core/utils/images";
+import { CARD_IMAGE, type Product } from "@tiledev/sdk-shopify";
 import { setTestLiveSession } from "@/test/stand-ins/liveSelling";
-import { useLiveGiveawaysAndPolls } from "./useLiveGiveawaysAndPolls";
+import { useLiveGiveawaysAndPolls } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useLiveGiveawaysAndPolls";
 
 // Jest lets a mock factory read only names that start with "mock".
 let mockFocused = true;
@@ -14,10 +19,11 @@ jest.mock("@react-navigation/native", () => ({
   useNavigation: () => ({ navigate: jest.fn() }),
   useIsFocused: () => mockFocused,
 }));
-jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
-  ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
-  MAX_VIEWER_NAME: 24,
-}));
+// The SDK's session, as its page hooks read it (`dist/react/platformSession`): the one a test sets.
+jest.mock("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/platformSession", () => {
+  const { useLiveSession, useLiveShow } = jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling");
+  return { useLiveSession, useLiveShow };
+});
 const mockCustomer: { loggedIn: boolean; restoring: boolean; customer: { email: string; firstName: string } | null } = {
   loggedIn: true,
   restoring: false,
@@ -31,11 +37,11 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useSignIn: () => mockSignIn,
 }));
 const mockSignIn = { start: jest.fn(async () => undefined), signingIn: false, failed: false };
-jest.mock("@/core/utils/log", () => ({ captureWarning: jest.fn(), captureError: jest.fn() }));
 
 /**
- * The SDK's client, configured as AppLiveSellingProvider configures it: the prize is read through the
- * SDK's Shopify adapter (`useGiveawayPrize`), here over a stand-in for sdk-shopify's `products.byIds`.
+ * The SDK's client, configured as ShopifyLiveSellingProvider configures it (App.tsx: the card photo
+ * size, sdk-shopify's `CARD_IMAGE`): the prize is read through the SDK's Shopify adapter
+ * (`useGiveawayPrize`), here over a stand-in for sdk-shopify's `products.byIds`.
  */
 type LiveSellingClient = typeof import("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client");
 type ShopifyAdapter = typeof import("../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/shopifyCommerce");

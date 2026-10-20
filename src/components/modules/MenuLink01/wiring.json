@@ -16,7 +16,7 @@
       ]
     },
     {
-      "from": "@/core/services/storeLinks",
+      "from": "@tiledev/sdk-shopify",
       "names": [
         "openWebPage"
       ]

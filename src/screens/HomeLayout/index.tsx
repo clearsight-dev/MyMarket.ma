@@ -1,5 +1,7 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
 import { useOngoingLive } from "@tiledev/sdk-apptile-live-selling";
+import { useCart } from "@tiledev/sdk-shopify";
+import { useUnreadNotificationCount } from "@tiledev/sdk-tile-notification";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import {
@@ -13,9 +15,7 @@ import {
   type StoreHeader01Props,
 } from "@/components/modules";
 import { APP_NAME, BRAND } from "@/config";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useStoreHeader } from "@/core/hooks/useStoreHeader";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useBrandLogo, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`homeLayout.tile<N>`).
 const HEADER: StoreHeader01Props = { title: APP_NAME };
@@ -31,14 +31,17 @@ const REWARDS: RewardsBubble01Props = { url: BRAND.rewardsUrl };
 export default function HomeLayout({ children }: { children: ReactNode }) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
-  const storeHeader = useStoreHeader();
+  // The store header's counts, logo and routes, the same on every screen that shows it.
+  const { itemCount } = useCart();
+  const unreadCount = useUnreadNotificationCount();
+  const logo = useBrandLogo();
   const { liveNow: live } = useOngoingLive();
   const [dismissedStream, setDismissedStream] = useState<string | null>(null);
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
 
-  const header = useLLGroup(["homeLayout", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["homeLayout", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
   const announcement = useLLGroup(["homeLayout", "tile2"], ANNOUNCEMENT);
   const liveBanner = useLLGroup(["homeLayout", "tile3"], LIVE_BANNER);
   const rewards = useLLGroup(["homeLayout", "tile4"], REWARDS);
@@ -48,7 +51,19 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <StoreHeader01 llPath="homeLayout.tile1" {...header} {...storeHeader} />
+      <StoreHeader01
+        llPath="homeLayout.tile1"
+        {...header}
+        logo={logo.uri}
+        logoWidth={logo.size}
+        logoAspectRatio={logo.aspectRatio}
+        unreadCount={unreadCount}
+        cartCount={itemCount}
+        onPressAccount={() => nav.navigate("Account")}
+        onPressNotifications={() => nav.navigate("NotificationHistory")}
+        onPressSearch={() => nav.navigate("Search")}
+        onPressCart={() => nav.navigate("Cart")}
+      />
       <AnnouncementBar01 llPath="homeLayout.tile2" {...announcement} />
       <View style={styles.tabs}>{children}</View>
 

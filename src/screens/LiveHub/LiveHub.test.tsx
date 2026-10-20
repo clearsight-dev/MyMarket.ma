@@ -31,7 +31,10 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useCart: () => ({ itemCount: 0 }),
 }));
-jest.mock("@/core/hooks/notifications", () => ({ useUnreadNotificationCount: () => 0 }));
+jest.mock("@tiledev/sdk-tile-notification", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-tile-notification"),
+  useUnreadNotificationCount: () => 0,
+}));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useLL: () => undefined,

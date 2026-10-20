@@ -1,6 +1,6 @@
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { DefaultEvents, searchParams } from "@tiledev/sdk-analytics-core";
-import { useCart, useGridColumns, useQuickAdd, useSearchPage, useWishlist } from "@tiledev/sdk-shopify";
+import { CARD_IMAGE, useCart, useGridColumns, useQuickAdd, useSearchPage, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -17,11 +17,7 @@ import {
   type SearchResultsHeader01Props,
   type SuggestionPills01Props,
 } from "@/components/modules";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useAnalytics, useLLGroup, useTheme } from "@/core/providers";
-import { CARD_IMAGE } from "@/core/utils/images";
-import { openProductPage } from "@/navigation/productPage";
-import { quickAddRoutes } from "@/navigation/variantPage";
+import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`search.tile<N>`).
 const HEADER: SearchHeader01Props = {};
@@ -83,16 +79,32 @@ export default function Search() {
   const analytics = useAnalytics();
   const routeQuery = useRoute<SearchRoute>().params?.query;
 
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
 
-  const header = useLLGroup(["search", "tile1"], HEADER, commonButtons.headers);
+  const header = useLLGroup(["search", "tile1"], HEADER, { cartIcon: app.buttons.cartIcon });
   const prompt = useLLGroup(["search", "tile2"], PROMPT);
-  const grid = useLLGroup(["search", "tile3"], GRID, commonButtons.productCards);
+  const grid = useLLGroup(["search", "tile3"], GRID, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const results = useLLGroup(["search", "tile4"], RESULTS);
   const noMatch = useLLGroup(["search", "tile5"], NO_MATCH);
   const categories = useLLGroup(["search", "tile7"], CATEGORIES);
-  const recommended = useLLGroup(["search", "tile8"], RECOMMENDED, commonButtons.productRecommendations);
+  const recommended = useLLGroup(["search", "tile8"], RECOMMENDED, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const search = useSearchPage({
     query: routeQuery,
     imageTransform: CARD_IMAGE,
@@ -103,7 +115,7 @@ export default function Search() {
   const wishlist = useWishlist();
   const { itemCount } = useCart();
   // Quick Add to Cart on the cards, when Common Buttons turns it on.
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   const insets = useSafeAreaInsets();
 
   return (
@@ -128,7 +140,7 @@ export default function Search() {
         llPath="search.tile8"
         {...recommended}
         products={search.recommended}
-        onPressProduct={(product) => openProductPage(nav, product.handle)}
+        onPressProduct={(product) => nav.navigate("Product", { handle: product.handle })}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}
         hide={search.searching || !!recommended.hide}
@@ -146,7 +158,7 @@ export default function Search() {
         error={search.results.error}
         onRetry={search.results.retry}
         onEndReached={search.loadMore}
-        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onPressProduct={(product, { playVideo }) => nav.navigate("Product", { handle: product.handle, ...(playVideo ? { playVideo: "1" } : {}) })}
         onToggleFavorite={(product) => void wishlist.toggle(product)}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}

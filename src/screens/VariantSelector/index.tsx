@@ -1,14 +1,18 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { waitlistSubscriptionEvent, type AddedFromShow } from "@tiledev/sdk-analytics-core";
+import { reportShowAdd, type LiveRoomAnnouncement } from "@tiledev/sdk-apptile-live-selling";
 import {
+  type AttributionSource,
+  CARD_IMAGE,
+  type CartLineAttribute,
+  isAuctioned,
+  PRODUCT_PAGE_IMAGE,
   sizedImageUrl,
   useCheckout,
   useCustomer,
   useProductPage,
   useQuickAdd,
   useSignIn,
-  type AttributionSource,
-  type CartLineAttribute,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
 import { InteractionManager, ScrollView, StyleSheet } from "react-native";
@@ -29,14 +33,8 @@ import {
   type ProductTitle01Props,
   type VariantSelector01Props,
 } from "@/components/modules";
-import type { LiveRoomAnnouncement } from "@/core/services/liveRoom";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
 import { SheetPage } from "@/core/layout/SheetPage";
-import { useAnalytics, useLLGroup } from "@/core/providers";
-import { isAuctioned } from "@/core/utils/auction";
-import { CARD_IMAGE, PRODUCT_PAGE_IMAGE } from "@/core/utils/images";
-import { checkoutRoutes } from "@/navigation/checkoutRoutes";
-import { quickAddRoutes, reportShowAdd } from "@/navigation/variantPage";
+import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`variantSelector.tile<N>`), laid out as the Add to Bag sheet
 // of the 2026-10-08 listing (decided by the Head of Engineering from a recording of another store's app,
@@ -139,10 +137,14 @@ export default function VariantSelector() {
   const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =
     useRoute<VariantSelectorRoute>().params;
   const close = () => nav.goBack();
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
   // Read before the page: with two buttons the bar shows an add itself, so "Success!" doesn't open.
-  const bottomBar = useLLGroup(["variantSelector", "tile4"], BOTTOM_BAR, commonButtons.productPageBottomBar);
+  const bottomBar = useLLGroup(["variantSelector", "tile4"], BOTTOM_BAR, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    waitlistLabel: app.buttons.addToWaitlistLabel,
+    cartIcon: app.buttons.cartIcon,
+  });
   const [successSheetVisible, setSuccessSheetVisible] = useState(false);
   // "You May Also Like" is read once the sheet has slid up, so it costs the opening nothing.
   const [sheetOpened, setSheetOpened] = useState(false);
@@ -180,21 +182,37 @@ export default function VariantSelector() {
   const { shown: displayedProduct, selection, status, purchase } = productPage;
   const photoUrl = selection.variant?.image?.url ?? productPage.media.firstImageUrl;
   // Add to Cart on "You May Also Like" (when Common Buttons turns it on): this sheet, for that product.
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   // "Success!"'s Checkout: the sheet closes; once Checkout opens the shopper is done here (sent to the
   // cart instead, the page stays under it).
-  const checkout = useCheckout(
-    checkoutRoutes(nav, (to) => {
+  const checkout = useCheckout({
+    onReady: () => {
+      nav.navigate("Checkout");
       setSuccessSheetVisible(false);
-      if (to === "checkout") close();
-    }),
-  );
+      close();
+    },
+    onLapsedHold: () => {
+      nav.navigate("Cart", { screen: "CartItems", params: { expired: true } });
+      setSuccessSheetVisible(false);
+    },
+  });
 
-  const title = useLLGroup(["variantSelector", "tile1"], TITLE, commonButtons.favoriteStars);
+  const title = useLLGroup(["variantSelector", "tile1"], TITLE, {
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+  });
   const picker = useLLGroup(["variantSelector", "tile2"], VARIANTS);
   const description = useLLGroup(["variantSelector", "tile3"], DESCRIPTION);
   const photoStrip = useLLGroup(["variantSelector", "tile8"], PHOTO_STRIP);
-  const recommended = useLLGroup(["variantSelector", "tile9"], RECOMMENDATIONS, commonButtons.productRecommendations);
+  const recommended = useLLGroup(["variantSelector", "tile9"], RECOMMENDATIONS, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const loadError = useLLGroup(["variantSelector", "tile7"], LOAD_ERROR);
 
   return (

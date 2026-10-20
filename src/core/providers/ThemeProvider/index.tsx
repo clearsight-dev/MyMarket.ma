@@ -152,7 +152,7 @@ export function useTheme(): ThemeContextValue {
   return themeContext;
 }
 
-export { useBrandLogo, type BrandPayload, type TypographySlot } from "./useBrandOverrides";
+export { useBrandLogo, type BrandLogo, type BrandPayload, type TypographySlot } from "./useBrandOverrides";
 export type { TextBase as ThemeTextBase, TextOverride as ThemeTextOverride };
 export { THEME, type Dual, type Mode, type ResolvedTheme, type ThemeTokens } from "./themeConstants";
 export { withAlpha, type ThemeOverrides } from "./themeTokens";

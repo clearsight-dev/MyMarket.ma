@@ -812,6 +812,15 @@
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
         "advanced": false
+      },
+      {
+        "id": "homeLayout.tile1.logoMaxHeight",
+        "label": "Logo Max Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; the tallest a logo sized in the Theme panel may draw",
+        "advanced": false
       }
     ]
   },
@@ -22713,6 +22722,15 @@
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
         "advanced": false
+      },
+      {
+        "id": "favorites.tile1.logoMaxHeight",
+        "label": "Logo Max Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; the tallest a logo sized in the Theme panel may draw",
+        "advanced": false
       }
     ]
   },
@@ -23750,6 +23768,15 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile1.logoMaxHeight",
+        "label": "Logo Max Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; the tallest a logo sized in the Theme panel may draw",
         "advanced": false
       }
     ]
@@ -25059,6 +25086,15 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "shop.tile1.logoMaxHeight",
+        "label": "Logo Max Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; the tallest a logo sized in the Theme panel may draw",
         "advanced": false
       }
     ]
@@ -26941,6 +26977,15 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile1.logoMaxHeight",
+        "label": "Logo Max Height",
+        "type": "slider",
+        "min": 24,
+        "max": 48,
+        "help": "24–48; the tallest a logo sized in the Theme panel may draw",
         "advanced": false
       }
     ]

@@ -1,5 +1,5 @@
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
-import { useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
+import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist } from "@tiledev/sdk-shopify";
 import { StyleSheet, View } from "react-native";
 import {
   CollectionHeader01,
@@ -9,11 +9,7 @@ import {
   type CollectionsGrid01Props,
   type ProductGrid01Props,
 } from "@/components/modules";
-import { useCommonButtons } from "@/core/hooks/useCommonButtons";
-import { useLLGroup, useTheme } from "@/core/providers";
-import { CARD_IMAGE } from "@/core/utils/images";
-import { openProductPage } from "@/navigation/productPage";
-import { quickAddRoutes } from "@/navigation/variantPage";
+import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 // Live Layer defaults, one per tile instance (`activewear.tile<N>`).
 const GRID: ProductGrid01Props = { collectionHandle: "active-tops" };
@@ -35,9 +31,19 @@ const SHELVES: CollectionsGrid01Props = {
 export default function Activewear() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { theme } = useTheme();
-  // The Settings panel's Common Buttons: each tile's default for these words and icons.
-  const commonButtons = useCommonButtons();
-  const grid = useLLGroup(["activewear", "tile1"], GRID, commonButtons.productCards);
+  // The Settings panel's app-wide values: each tile's default for these words, icons and photos.
+  const app = useAppSettings();
+  const grid = useLLGroup(["activewear", "tile1"], GRID, {
+    addToCartLabel: app.buttons.addToCartLabel,
+    cartIcon: app.buttons.cartIcon,
+    showQuickAdd: app.buttons.allowQuickAdd,
+    addFavoriteLabel: app.buttons.addToWishlistLabel,
+    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
+    favoriteSavedIcon: app.buttons.wishlistSavedIcon,
+    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
+    imageAspectRatio: app.productPhotos.aspectRatio,
+    imageFit: app.productPhotos.fit,
+  });
   const header = useLLGroup(["activewear", "tile2"], HEADER);
   const shelves = useLLGroup(["activewear", "tile3"], SHELVES);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and
@@ -45,7 +51,7 @@ export default function Activewear() {
   const products = useCollectionPage({ handle: grid.collectionHandle, imageTransform: CARD_IMAGE });
   const { columns, setColumns } = useGridColumns(grid.columns);
   const wishlist = useWishlist();
-  const quickAdd = useQuickAdd(quickAddRoutes(nav));
+  const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -63,7 +69,7 @@ export default function Activewear() {
         onRetry={products.retry}
         onEndReached={products.loadMore}
         onRefresh={products.refresh}
-        onPressProduct={(product, { playVideo }) => openProductPage(nav, product.handle, { playVideo })}
+        onPressProduct={(product, { playVideo }) => nav.navigate("Product", { handle: product.handle, ...(playVideo ? { playVideo: "1" } : {}) })}
         onToggleFavorite={(product) => void wishlist.toggle(product)}
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}
