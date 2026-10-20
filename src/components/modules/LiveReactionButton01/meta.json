@@ -32,7 +32,7 @@
         {
           "prop": "buttonStyle",
           "label": "What a Tap Does",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "tray",

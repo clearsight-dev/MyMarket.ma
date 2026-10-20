@@ -134,7 +134,7 @@
         {
           "prop": "captionLines",
           "label": "Caption Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0",
@@ -219,7 +219,7 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

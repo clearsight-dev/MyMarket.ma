@@ -78,7 +78,7 @@
         {
           "prop": "rightSide",
           "label": "Comments on the Right",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "own",

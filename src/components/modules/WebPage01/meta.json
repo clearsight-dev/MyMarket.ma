@@ -51,7 +51,7 @@
         {
           "prop": "loadingStyle",
           "label": "While a Page Loads",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "bar",

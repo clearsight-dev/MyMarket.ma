@@ -34,7 +34,7 @@
         {
           "prop": "numberOfLines",
           "label": "Max Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0",
@@ -57,7 +57,7 @@
         {
           "prop": "textAlign",
           "label": "Text Align",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "center",

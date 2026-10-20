@@ -273,6 +273,26 @@ describe("the Layout (rule 16)", () => {
   });
 });
 
+describe("a choice: buttons for up to 5, a dropdown for more", () => {
+  test("an enum of 5 or fewer is a radio", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("captionLines").type = "enum")), /4 choices are buttons: "radio", not a dropdown/);
+  });
+
+  test("a radio of more than 5 is an enum", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => {
+        field("captionLines").options.push({ value: "4", label: "4" }, { value: "5", label: "5" });
+      }),
+      /6 choices are a dropdown's: "enum" \(a radio has at most 5\)/,
+    );
+  });
+
+  test("a radio names its choices like an enum", () => {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("captionLines").options = [])), /radio needs options/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").showWhen = { captionLines: "9" })), /"captionLines" can't be "9" \(it takes one of "0", "1", "2", "3"\)/);
+  });
+});
+
 test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {
   assertRefused(
     problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyCollectionHandle")),

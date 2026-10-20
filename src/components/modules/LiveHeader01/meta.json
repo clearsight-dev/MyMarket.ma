@@ -106,7 +106,7 @@
         {
           "prop": "statusPlacement",
           "label": "Where the Live & Viewers Pills Sit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

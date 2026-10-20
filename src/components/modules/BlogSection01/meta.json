@@ -158,7 +158,7 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -297,7 +297,7 @@
         {
           "prop": "photoPlacement",
           "label": "Photo Position",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "above",
@@ -433,7 +433,7 @@
         {
           "prop": "titleLines",
           "label": "Title Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -452,7 +452,7 @@
         {
           "prop": "textAlign",
           "label": "Words Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

@@ -25,7 +25,7 @@
         {
           "prop": "titleAlign",
           "label": "Title Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "center",
@@ -40,7 +40,7 @@
         {
           "prop": "backIcon",
           "label": "Back Button Icon",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "chevron-back",

@@ -171,7 +171,7 @@
         {
           "prop": "buttonWidth",
           "label": "Button Width",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "full",

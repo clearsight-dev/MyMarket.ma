@@ -69,7 +69,7 @@
         {
           "prop": "textAlign",
           "label": "Text Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

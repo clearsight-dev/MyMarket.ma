@@ -27,7 +27,7 @@
         {
           "prop": "buttonStyle",
           "label": "Button Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "pill",
@@ -190,7 +190,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -213,7 +213,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",

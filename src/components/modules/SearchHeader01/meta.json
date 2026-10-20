@@ -44,7 +44,7 @@
         {
           "prop": "closeButton",
           "label": "Close Button",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "backArrow",

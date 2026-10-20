@@ -292,7 +292,7 @@
         {
           "prop": "picturePosition",
           "label": "Picture Side (words beside)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -310,7 +310,7 @@
         {
           "prop": "wordsPosition",
           "label": "Words Position (words over)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "bottom",
@@ -350,7 +350,7 @@
         {
           "prop": "headingLines",
           "label": "Heading Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0",
@@ -384,7 +384,7 @@
         {
           "prop": "buttonWidth",
           "label": "Button Width",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "fit",
@@ -410,7 +410,7 @@
         {
           "prop": "buttonPosition",
           "label": "Button Position",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "below",
@@ -435,7 +435,7 @@
         {
           "prop": "scrim",
           "label": "Dark Fade Over the Picture",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "none",
@@ -500,7 +500,7 @@
         {
           "prop": "wordsAlign",
           "label": "Words Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -714,7 +714,7 @@
         {
           "prop": "logoPosition",
           "label": "Logo Corner",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "topLeft",

@@ -29,7 +29,7 @@
         {
           "prop": "align",
           "label": "Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

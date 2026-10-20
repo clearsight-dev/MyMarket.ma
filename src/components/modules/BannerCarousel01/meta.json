@@ -121,7 +121,7 @@
         {
           "prop": "headingLines",
           "label": "Heading Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0",
@@ -144,7 +144,7 @@
         {
           "prop": "wordsPosition",
           "label": "Words Position (words over)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "bottom",
@@ -173,7 +173,7 @@
         {
           "prop": "scrim",
           "label": "Dark Fade Over the Picture",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "none",
@@ -269,7 +269,7 @@
         {
           "prop": "dotsPosition",
           "label": "Dots Position",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "below",
@@ -291,7 +291,7 @@
         {
           "prop": "dotsAlign",
           "label": "Dots Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "center",
@@ -355,7 +355,7 @@
         {
           "prop": "wordsAlign",
           "label": "Words Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

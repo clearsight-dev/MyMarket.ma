@@ -109,7 +109,7 @@
         {
           "prop": "picturePosition",
           "label": "Picture Side",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -203,7 +203,7 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -276,7 +276,7 @@
         {
           "prop": "wordsAlign",
           "label": "Words Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

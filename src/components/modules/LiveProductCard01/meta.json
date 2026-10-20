@@ -220,7 +220,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",

@@ -109,7 +109,7 @@
         {
           "prop": "roundedCorners",
           "label": "Which Corners Are Round",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "top",

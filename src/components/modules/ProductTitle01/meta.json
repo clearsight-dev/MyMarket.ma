@@ -54,7 +54,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",

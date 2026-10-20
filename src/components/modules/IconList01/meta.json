@@ -58,7 +58,7 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -127,7 +127,7 @@
         {
           "prop": "columns",
           "label": "Cards per Line",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "2",
@@ -150,7 +150,7 @@
         {
           "prop": "cardShape",
           "label": "Card Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "pill",

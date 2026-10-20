@@ -185,7 +185,7 @@
         {
           "prop": "photoShape",
           "label": "Photo Shape (grid)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "square",
@@ -208,7 +208,7 @@
         {
           "prop": "rowPhotoShape",
           "label": "Photo Shape (row)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "circle",
@@ -242,7 +242,7 @@
         {
           "prop": "namePlacement",
           "label": "Where the Name Sits",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "under",
@@ -274,7 +274,7 @@
         {
           "prop": "rowNamePlacement",
           "label": "Where the Name Sits (row)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "onPill",

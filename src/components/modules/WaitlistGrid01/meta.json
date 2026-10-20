@@ -20,7 +20,7 @@
         {
           "prop": "cardLayout",
           "label": "Card Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "compact",
@@ -35,7 +35,7 @@
         {
           "prop": "columns",
           "label": "Columns",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -82,7 +82,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -105,7 +105,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",

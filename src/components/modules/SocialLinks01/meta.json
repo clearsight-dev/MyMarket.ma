@@ -33,7 +33,7 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -181,7 +181,7 @@
         {
           "prop": "align",
           "label": "Icons Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "spread",

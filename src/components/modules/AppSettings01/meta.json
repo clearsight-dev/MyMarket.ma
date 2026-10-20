@@ -126,7 +126,7 @@
         {
           "prop": "rowStyle",
           "label": "Row Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "divided",

@@ -97,7 +97,7 @@
         {
           "prop": "layout",
           "label": "Layout",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "row",
@@ -121,7 +121,7 @@
         {
           "prop": "columns",
           "label": "Cards per Row (grid)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "2",
@@ -321,7 +321,7 @@
         {
           "prop": "titleLines",
           "label": "Product Title Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -340,7 +340,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Image Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -367,7 +367,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",
@@ -382,7 +382,7 @@
         {
           "prop": "photoShape",
           "label": "Photo Outline",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "rectangle",
@@ -401,7 +401,7 @@
         {
           "prop": "photoPlacement",
           "label": "Photo Place",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "above",
@@ -423,7 +423,7 @@
         {
           "prop": "favoritePlacement",
           "label": "Favorite Button Place",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "onPhoto",
@@ -441,7 +441,7 @@
         {
           "prop": "textAlign",
           "label": "Name and Price Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -618,7 +618,7 @@
         {
           "prop": "viewAllPlacement",
           "label": "View All Place",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "besideHeading",
@@ -775,7 +775,7 @@
         {
           "prop": "quickAddButton",
           "label": "Add to Cart Button",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "outlined",

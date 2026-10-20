@@ -78,7 +78,7 @@
         {
           "prop": "summaryLayout",
           "label": "Summary Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "rows",

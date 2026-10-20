@@ -71,7 +71,7 @@
         {
           "prop": "cardWidthFraction",
           "label": "Card Width",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0.5",
@@ -94,7 +94,7 @@
         {
           "prop": "posterAspectRatio",
           "label": "Poster Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "9:16",

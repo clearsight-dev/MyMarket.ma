@@ -164,7 +164,7 @@
         {
           "prop": "topBorderWidth",
           "label": "Line Above the Bar",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -235,7 +235,7 @@
         {
           "prop": "outOfStockLayout",
           "label": "Out of Stock Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "noteAndButton",
@@ -381,7 +381,7 @@
         {
           "prop": "blockedLayout",
           "label": "Auction Notice Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "titleAndDetails",

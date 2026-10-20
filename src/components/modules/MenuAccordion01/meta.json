@@ -120,7 +120,7 @@
         {
           "prop": "rowStyle",
           "label": "Look",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "divided",
@@ -226,7 +226,7 @@
         {
           "prop": "picturePlacement",
           "label": "Picture Place",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "replacesHeading",
@@ -247,7 +247,7 @@
         {
           "prop": "wordsAlign",
           "label": "Heading Place on the Picture",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

@@ -55,7 +55,7 @@
         {
           "prop": "lineStyle",
           "label": "Line Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "divided",
@@ -70,7 +70,7 @@
         {
           "prop": "sizePlacement",
           "label": "Size Position",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "below",
@@ -85,7 +85,7 @@
         {
           "prop": "priceShows",
           "label": "Price Shows",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "unit",
@@ -100,7 +100,7 @@
         {
           "prop": "stepperStyle",
           "label": "Quantity Buttons",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "circles",
@@ -138,7 +138,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -157,7 +157,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",

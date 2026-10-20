@@ -41,7 +41,7 @@
         {
           "prop": "titleStyle",
           "label": "Title Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "bold",
@@ -154,7 +154,7 @@
         {
           "prop": "spinnerPlacement",
           "label": "Spinner Place",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "replacesIcon",

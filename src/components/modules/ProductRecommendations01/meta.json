@@ -49,7 +49,7 @@
         {
           "prop": "titleLines",
           "label": "Product Title Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -68,7 +68,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Image Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -95,7 +95,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",
@@ -115,7 +115,7 @@
         {
           "prop": "textAlign",
           "label": "Name and Price Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -387,7 +387,7 @@
         {
           "prop": "quickAddButton",
           "label": "Add to Cart Button",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "outlined",

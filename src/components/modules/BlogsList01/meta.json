@@ -55,7 +55,7 @@
         {
           "prop": "titleAlign",
           "label": "Name Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -246,7 +246,7 @@
         {
           "prop": "titleLines",
           "label": "Title Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -265,7 +265,7 @@
         {
           "prop": "textAlign",
           "label": "Words Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

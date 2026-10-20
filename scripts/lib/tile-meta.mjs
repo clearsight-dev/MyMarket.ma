@@ -149,9 +149,11 @@ export const INTEGRATION_CODES = new Set([
  * `ShopifyResourcePicker` has had it since 2026-08, tile-web-v2-shopify 91d6ad0). `layout` is the tile's
  * Layout, a radio group of picture cards (decided 2026-10-20, Head of Engineering): each option one of the
  * designs in the record's `layouts`, which the generator writes into the field (rule 16, `layoutProblems`).
+ * `radio` is a choice of up to 5 drawn as a row of buttons, `enum` a longer one in a dropdown (decided
+ * 2026-10-20, Head of Engineering: "drop-down UI is not the best one"; same `options`).
  */
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url", "layout",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "icon", "url", "layout",
   "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
@@ -182,7 +184,9 @@ const LIST_FIELD_TYPES = new Set(["shopifyCollectionList", "shopifyProductList",
  */
 const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList", "shopifyResourceList"]);
 /** What a list's column can be: the dashboard's list editor draws these in a row (`ListEditorControl`). */
-const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "icon", "shopifyCollectionHandle"]);
+const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle"]);
+/** The most choices a `radio` takes, and the fewest an `enum` (a dropdown) may: more buttons than fit a row are a dropdown's. */
+const MOST_RADIO_OPTIONS = 5;
 /** The most rows a list field may declare: lists are drawn without recycling, so 15 by §6.4's list rule. */
 const LIST_MAX_ITEMS = 15;
 const FIELD_GROUPS = ["basic", "settings", "style"];
@@ -220,7 +224,7 @@ const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transp
  * meaning (tile-web-v2-shopify `component-schemas/shared/types.ts`). A value or a list names a choice,
  * an on/off or a number; `filled` names words, a link or a list.
  */
-const VALUE_FIELD_TYPES = new Set(["enum", "layout", "boolean", "slider", "number"]);
+const VALUE_FIELD_TYPES = new Set(["enum", "radio", "layout", "boolean", "slider", "number"]);
 const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
@@ -257,7 +261,13 @@ export function fieldBoundsProblems(id, field) {
   const problems = [];
   if ((field.type === "text" || field.type === "textarea") && !field.maxLength) problems.push(`${id}: text needs maxLength`);
   if ((field.type === "slider" || field.type === "number") && (field.min == null || field.max == null)) problems.push(`${id}: ${field.type} needs min and max`);
-  if (field.type === "enum" && !field.options?.length) problems.push(`${id}: enum needs options`);
+  if ((field.type === "enum" || field.type === "radio") && !field.options?.length) problems.push(`${id}: ${field.type} needs options`);
+  if (field.type === "radio" && field.options?.length > MOST_RADIO_OPTIONS) {
+    problems.push(`${id}: ${field.options.length} choices are a dropdown's: "enum" (a radio has at most ${MOST_RADIO_OPTIONS})`);
+  }
+  if (field.type === "enum" && field.options?.length && field.options.length <= MOST_RADIO_OPTIONS) {
+    problems.push(`${id}: ${field.options.length} choices are buttons: "radio", not a dropdown (decided 2026-10-20, Head of Engineering: "drop-down UI is not the best one")`);
+  }
   // The dashboard's collection and product lists read `max` (ShopifyResourceListPicker); a list's rows `maxItems`.
   if (SHOPIFY_LIST_TYPES.has(field.type) && (!Number.isInteger(field.max) || field.max < 1 || field.max > LIST_MAX_ITEMS)) {
     problems.push(`${id}: ${field.type} needs max, 1–${LIST_MAX_ITEMS} (the tile draws no more)`);
@@ -335,7 +345,7 @@ export function checkTileMeta(tile, meta) {
         problems.push(...fieldBoundsProblems(`"${id}"`, field));
         if (field.type === "list") problems.push(...listColumnProblems(tile, id, field));
         // A part's look (a sheet's, a toolbar's, a card's) is a plain choice called "… Style" (rule 16).
-        if (field.prop !== "layout" && field.type === "enum" && typeof field.label === "string" && /\blayout\b/i.test(field.label)) {
+        if (field.prop !== "layout" && (field.type === "enum" || field.type === "radio") && typeof field.label === "string" && /\blayout\b/i.test(field.label)) {
           problems.push(`"${id}": "${field.label}": only the tile's own Layout is called a layout; a part's look is "… Style" ("Sort Sheet Style"), a plain choice (rule 16)`);
         }
       }
@@ -381,6 +391,7 @@ function layoutCanSet(field, value) {
   const isObject = value !== null && typeof value === "object" && !Array.isArray(value);
   switch (field.type) {
     case "enum":
+    case "radio":
     case "boolean":
     case "slider":
     case "number":
@@ -545,6 +556,7 @@ const isWithin = (inner, outer) => [...conditionAllows(inner)].every((allowed) =
 function canTake(field, value) {
   switch (field.type) {
     case "enum":
+    case "radio":
     case "layout":
       return (field.options ?? []).some((option) => option.value === value);
     case "boolean":
@@ -678,7 +690,7 @@ function showWhenProblems(tile, sections) {
       }
       for (const value of values) {
         if (!canTake(named, value)) {
-          const takes = named.type === "enum" || named.type === "layout" ? `one of ${(named.options ?? []).map((option) => JSON.stringify(option.value)).join(", ")}` : named.type === "boolean" ? "true or false" : `a number, ${named.min}–${named.max}`;
+          const takes = ["enum", "radio", "layout"].includes(named.type) ? `one of ${(named.options ?? []).map((option) => JSON.stringify(option.value)).join(", ")}` : named.type === "boolean" ? "true or false" : `a number, ${named.min}–${named.max}`;
           problems.push(`"${where}.${key}": "${key}" can't be ${JSON.stringify(value)} (it takes ${takes})`);
         }
       }

@@ -50,7 +50,7 @@
         {
           "prop": "promptPlacement",
           "label": "Prompt Placement",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "above",
@@ -70,7 +70,7 @@
         {
           "prop": "selectedStyle",
           "label": "Chosen Value",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "filled",
@@ -85,7 +85,7 @@
         {
           "prop": "soldOutStyle",
           "label": "Sold-Out Value",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "note",

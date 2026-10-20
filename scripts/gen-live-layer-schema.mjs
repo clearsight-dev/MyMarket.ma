@@ -25,7 +25,7 @@
  * placements went unlisted with nothing failing).
  *
  * Rules: every field is read by the app and bounded — text has maxLength, numbers are sliders with
- * min/max, choices are enums, the Layout its designs. The tile clamps the same bounds, so a bad publish
+ * min/max, choices are radios (up to 5) or enums, the Layout its designs. The tile clamps the same bounds, so a bad publish
  * still can't break it.
  */
 import fs from "node:fs";
@@ -37,8 +37,9 @@ import { effectiveShowWhen, fieldBoundsProblems, readTileMeta, tileNames } from 
 const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
 const slider = (prop, label, min, max, extra = {}) =>
   field(prop, label, "slider", { min, max, help: `${min}–${max}`, ...extra });
+/** A choice: buttons (`radio`) for up to 5, a dropdown (`enum`) for more (2026-10-20). */
 const choice = (prop, label, options) =>
-  field(prop, label, "enum", { options: options.map(([value, optionLabel]) => ({ value, label: optionLabel })) });
+  field(prop, label, options.length <= 5 ? "radio" : "enum", { options: options.map(([value, optionLabel]) => ({ value, label: optionLabel })) });
 
 /** PM fields per tile, from each tile's meta.json: section → { label, basic, settings, style }. */
 const TILE_SECTIONS = Object.fromEntries(tileNames().map((tile) => [tile, readTileMeta(tile).liveLayer ?? {}]));
@@ -393,7 +394,7 @@ const APP_GROUPS = [
       {
         id: "app.productPhotos.aspectRatio",
         label: "Photo Shape",
-        type: "enum",
+        type: "radio",
         options: [
           { value: "1:1", label: "Square" },
           { value: "4:5", label: "Portrait 4:5" },
@@ -405,7 +406,7 @@ const APP_GROUPS = [
       {
         id: "app.productPhotos.fit",
         label: "Photo Fit",
-        type: "enum",
+        type: "radio",
         options: [
           { value: "cover", label: "Fill the shape (crops the edges)" },
           { value: "contain", label: "Whole photo" },

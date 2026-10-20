@@ -34,7 +34,7 @@
         {
           "prop": "titleAlign",
           "label": "Heading Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "center",
@@ -130,7 +130,7 @@
         {
           "prop": "titleLines",
           "label": "Product Title Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -149,7 +149,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Image Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -176,7 +176,7 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "cover",
@@ -191,7 +191,7 @@
         {
           "prop": "photoShape",
           "label": "Photo Outline",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "rectangle",
@@ -210,7 +210,7 @@
         {
           "prop": "textAlign",
           "label": "Name and Price Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",
@@ -327,7 +327,7 @@
         {
           "prop": "buyAgainButton",
           "label": "Button Look",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "filled",

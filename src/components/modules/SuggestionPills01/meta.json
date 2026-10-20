@@ -179,7 +179,7 @@
         {
           "prop": "pillBorderWidth",
           "label": "Pill Outline",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "0",

@@ -19,7 +19,7 @@
         {
           "prop": "columns",
           "label": "Cards per Row",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -147,7 +147,7 @@
         {
           "prop": "titleLines",
           "label": "Title Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -172,7 +172,7 @@
         {
           "prop": "excerptLines",
           "label": "First Words Lines",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1",
@@ -194,7 +194,7 @@
         {
           "prop": "textAlign",
           "label": "Words Alignment",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "left",

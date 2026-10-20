@@ -46,7 +46,7 @@
         {
           "prop": "aspectRatio",
           "label": "Photo Shape",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "1:1",
@@ -70,7 +70,7 @@
         {
           "prop": "dotsStyle",
           "label": "Dots Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "pill",
@@ -95,7 +95,7 @@
         {
           "prop": "videoCaptionPlacement",
           "label": "Video Caption Placement",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "overlay",

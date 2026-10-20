@@ -56,7 +56,7 @@
         {
           "prop": "buttonLayout",
           "label": "Button Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "accountLeft",
@@ -86,7 +86,7 @@
         {
           "prop": "notificationBadge",
           "label": "Unread Notifications Mark",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "count",
@@ -161,7 +161,7 @@
         {
           "prop": "maxBadgeCount",
           "label": "Badge Count Limit",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "99",

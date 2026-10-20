@@ -97,7 +97,7 @@
         {
           "prop": "toolbarLayout",
           "label": "Toolbar Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "pills",
@@ -299,7 +299,7 @@
         {
           "prop": "sortSheetLayout",
           "label": "Sort Sheet Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "radioButtons",
@@ -341,7 +341,7 @@
         {
           "prop": "filterSheetLayout",
           "label": "Filter Sheet Style",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "sections",

@@ -29,7 +29,7 @@
         {
           "prop": "timeFormat",
           "label": "Time Format",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "relative",

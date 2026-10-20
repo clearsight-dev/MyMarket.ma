@@ -37,7 +37,7 @@
         {
           "prop": "align",
           "label": "Alignment (when not full width)",
-          "type": "enum",
+          "type": "radio",
           "options": [
             {
               "value": "right",
