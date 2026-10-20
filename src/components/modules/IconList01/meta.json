@@ -89,7 +89,8 @@
           "type": "typography",
           "showWhen": {
             "showTitle": true
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -175,7 +176,8 @@
           "help": "0–24",
           "showWhen": {
             "cardShape": "rounded"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "cardColor",
@@ -189,7 +191,8 @@
           "type": "slider",
           "min": 16,
           "max": 48,
-          "help": "16–48"
+          "help": "16–48",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -204,7 +207,8 @@
         {
           "prop": "numberTypography",
           "label": "Number Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "textColor",
@@ -214,7 +218,8 @@
         {
           "prop": "labelTypography",
           "label": "Words Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -222,17 +227,20 @@
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         },
         {
           "prop": "cardSpacing",
           "label": "Card Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

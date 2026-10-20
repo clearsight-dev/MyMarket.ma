@@ -108,7 +108,8 @@
           "showWhen": {
             "showCart": true,
             "showHoldTimer": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "statusPlacement",
@@ -158,7 +159,8 @@
         {
           "prop": "backTextTypography",
           "label": "Back Words Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "buttonSize",
@@ -166,7 +168,8 @@
           "type": "slider",
           "min": 26,
           "max": 40,
-          "help": "26–40"
+          "help": "26–40",
+          "advanced": true
         },
         {
           "prop": "liveColor",
@@ -198,7 +201,8 @@
         {
           "prop": "pillTypography",
           "label": "Pill Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "pillRadius",
@@ -206,7 +210,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "Unset: fully round. 0–16"
+          "help": "Unset: fully round. 0–16",
+          "advanced": true
         },
         {
           "prop": "cartColor",
@@ -224,7 +229,8 @@
           "type": "slider",
           "min": 30,
           "max": 48,
-          "help": "30–48"
+          "help": "30–48",
+          "advanced": true
         },
         {
           "prop": "badgeColor",
@@ -261,12 +267,14 @@
           "showWhen": {
             "showCart": true,
             "showHoldTimer": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },

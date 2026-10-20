@@ -39,7 +39,8 @@
           "prop": "spacing",
           "label": "Card Spacing",
           "help": "Edges, and above and below each row.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -50,7 +51,8 @@
           "help": "4–24",
           "showWhen": {
             "columns": "2"
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -63,7 +65,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "showCardBorder",
@@ -128,7 +131,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
@@ -224,7 +228,8 @@
           "type": "typography",
           "showWhen": {
             "showDate": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "articleTitleColor",
@@ -234,7 +239,8 @@
         {
           "prop": "articleTitleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "excerptColor",
@@ -250,12 +256,14 @@
           "type": "typography",
           "showWhen": {
             "showExcerpt": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "textSpacing",
           "label": "Words Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textGap",
@@ -263,7 +271,8 @@
           "type": "slider",
           "min": 0,
           "max": 12,
-          "help": "0–12"
+          "help": "0–12",
+          "advanced": true
         }
       ]
     },

@@ -60,7 +60,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "countColor",
@@ -70,12 +71,14 @@
         {
           "prop": "countTypography",
           "label": "Count Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -167,7 +170,8 @@
           "type": "slider",
           "min": 28,
           "max": 52,
-          "help": "28–52"
+          "help": "28–52",
+          "advanced": true
         },
         {
           "prop": "toolbarButtonCornerRadius",
@@ -175,7 +179,8 @@
           "type": "slider",
           "min": 0,
           "max": 26,
-          "help": "0–26"
+          "help": "0–26",
+          "advanced": true
         }
       ]
     },
@@ -435,7 +440,8 @@
         {
           "prop": "filterSheetTitleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "filterSheetCornerRadius",
@@ -443,7 +449,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "filterSheetButtonCornerRadius",
@@ -451,7 +458,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     },

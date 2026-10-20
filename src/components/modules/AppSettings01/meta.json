@@ -155,7 +155,8 @@
         {
           "prop": "labelTypography",
           "label": "Row Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -179,12 +180,14 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "rowSpacing",
           "label": "Row Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

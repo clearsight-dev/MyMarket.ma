@@ -311,6 +311,13 @@ describe("labels fit the panel: at most 36 characters as it shows them", () => {
   });
 });
 
+test("a number, a spacing box and a typography are Advanced (rule 18)", () => {
+  for (const prop of ["gap", "spacing", "captionTypography"]) {
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => delete field(prop).advanced), /is fine-tuning, behind "Show advanced": "advanced": true/);
+  }
+  assert.deepEqual(problemsAfter("ProductSection01", (_, field) => delete field("gap").advanced), [], "ProductSection01 is left as it was until it is split");
+});
+
 test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {
   assertRefused(
     problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyCollectionHandle")),

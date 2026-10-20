@@ -239,10 +239,13 @@ const CONTENT_FIELD_TYPES = new Set([
   "text", "textarea", "url", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
 ]);
 /**
- * The tiles whose `layout` stays a plain choice, with no designs: ProductSection01, to be split into
- * three tiles (decided 2026-10-20, Head of Engineering: "way complicated"), so no layouts are made for it.
+ * The tiles left as they were: ProductSection01, to be split into three tiles (decided 2026-10-20, Head
+ * of Engineering: "way complicated"), so its `layout` stays a plain choice with no designs, and its
+ * numbers aren't moved under Advanced (rule 18).
  */
-const LAYOUT_STAYS_A_CHOICE = new Set(["ProductSection01"]);
+const TILES_TO_BE_SPLIT = new Set(["ProductSection01"]);
+/** What a PM fine-tunes, under Advanced (rule 18, decided 2026-10-20): a number, a spacing box, a typography. */
+const FINE_TUNING_TYPES = new Set(["slider", "number", "spacing", "typography"]);
 /** A layout's own keys: its id, the words over its picture, the picture's address and what it sets. */
 const LAYOUT_KEYS = new Set(["id", "label", "picture", "values"]);
 /** A spacing box's sides (`TSpacing`), and what a typography value may hold (`TTypography`). */
@@ -378,6 +381,9 @@ export function checkTileMeta(tile, meta) {
         }
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
         else problems.push(...labelProblems(`"${id}"`, field, section.label));
+        if (FINE_TUNING_TYPES.has(field.type) && field.advanced !== true && !TILES_TO_BE_SPLIT.has(tile)) {
+          problems.push(`"${id}": a ${field.type} is fine-tuning, behind "Show advanced": "advanced": true (rule 18: a PM sees the Layout, the content and a few switches first)`);
+        }
         problems.push(...fieldBoundsProblems(`"${id}"`, field));
         if (field.type === "list") problems.push(...listColumnProblems(tile, id, field));
         // A part's look (a sheet's, a toolbar's, a card's) is a plain choice called "… Style" (rule 16).
@@ -485,7 +491,7 @@ function layoutProblems(tile, meta, propTypes) {
   if (!field && layouts === undefined) return problems;
   if (!field) return [...problems, `"layouts": ${tile} has no "layout" field to pick them with (liveLayer, the first field of the first section's basic)`];
   if (field.field.type !== "layout") {
-    if (LAYOUT_STAYS_A_CHOICE.has(tile) && layouts === undefined) return problems;
+    if (TILES_TO_BE_SPLIT.has(tile) && layouts === undefined) return problems;
     return [...problems, `"${field.id}": a tile's layout is a set of designs: type "layout", its designs in the record's "layouts" (rule 16), not ${field.field.type}`];
   }
   if (!Array.isArray(layouts)) return [...problems, `"layouts" is missing: ${tile}'s designs, [{ id, label, picture, values }] (rule 16)`];

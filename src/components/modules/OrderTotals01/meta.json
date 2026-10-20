@@ -103,7 +103,8 @@
         {
           "prop": "totalTypography",
           "label": "Total Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "savingsColor",
@@ -131,7 +132,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "roundedCorners",
@@ -160,7 +162,8 @@
         {
           "prop": "spacing",
           "label": "Card Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

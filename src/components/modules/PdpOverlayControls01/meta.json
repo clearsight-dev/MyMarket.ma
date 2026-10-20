@@ -55,7 +55,8 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "backIcon",

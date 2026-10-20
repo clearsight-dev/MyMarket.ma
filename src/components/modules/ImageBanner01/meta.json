@@ -291,7 +291,8 @@
           "type": "slider",
           "min": 0.25,
           "max": 4,
-          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip"
+          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip",
+          "advanced": true
         },
         {
           "prop": "picturePosition",
@@ -340,7 +341,8 @@
           "help": "How far the words sit from the picture's top or foot. 0–300",
           "showWhen": {
             "layout": "wordsOver"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "wordsOverlap",
@@ -351,7 +353,8 @@
           "help": "How far the words' card reaches up over the picture's foot. 0–160: how far the words rise over the picture, as a card; 0: under it",
           "showWhen": {
             "layout": "wordsBelow"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "headingLines",
@@ -470,13 +473,15 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
           "type": "spacing",
-          "help": "With a card border, the padding is inside the card and the margin outside it."
+          "help": "With a card border, the padding is inside the card and the margin outside it.",
+          "advanced": true
         },
         {
           "prop": "cardBorderWidth",
@@ -484,7 +489,8 @@
           "type": "slider",
           "min": 0,
           "max": 4,
-          "help": "0–4; 0: no card"
+          "help": "0–4; 0: no card",
+          "advanced": true
         },
         {
           "prop": "cardBorderColor",
@@ -534,7 +540,8 @@
             "heading": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "subheadingColor",
@@ -554,12 +561,14 @@
             "subheading": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "wordsSpacing",
           "label": "Words Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "wordsGap",
@@ -575,7 +584,8 @@
             "subheading": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "buttonGap",
@@ -588,7 +598,8 @@
             "buttonLabel": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "buttonColor",
@@ -631,7 +642,8 @@
             "buttonLabel": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "buttonCornerRadius",
@@ -644,7 +656,8 @@
             "buttonLabel": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "buttonTypography",
@@ -654,7 +667,8 @@
             "buttonLabel": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "backgroundColor",
@@ -696,7 +710,8 @@
           "type": "slider",
           "min": 0,
           "max": 1,
-          "help": "How dark the fade is at the picture's foot. 0–1"
+          "help": "How dark the fade is at the picture's foot. 0–1",
+          "advanced": true
         },
         {
           "prop": "scrimStart",
@@ -707,7 +722,8 @@
           "help": "How far down the picture a lower fade starts. A share of the height. 0–0.9",
           "showWhen": {
             "scrim": "bottom"
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -750,7 +766,8 @@
           "type": "slider",
           "min": 40,
           "max": 200,
-          "help": "40–200: its height follows from its shape"
+          "help": "40–200: its height follows from its shape",
+          "advanced": true
         },
         {
           "prop": "logoBackgroundColor",

@@ -1113,7 +1113,7 @@
         "id": "homeLayout.tile1.titleTypography",
         "label": "Store Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile1.logoHeight",
@@ -1122,7 +1122,7 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile1.wishlistIcon",
@@ -1389,7 +1389,7 @@
         "id": "homeLayout.tile2.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile2.timerColor",
@@ -1402,7 +1402,7 @@
         "id": "homeLayout.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -1568,13 +1568,13 @@
         "id": "homeLayout.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile3.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile3.radius",
@@ -1583,13 +1583,13 @@
         "min": 0,
         "max": 20,
         "help": "0–20",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -1692,13 +1692,13 @@
         "min": 44,
         "max": 64,
         "help": "44–64",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "homeLayout.tile4.titleTypography",
         "label": "Page Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -1831,7 +1831,7 @@
         "id": "home.tile1.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.subtitleColor",
@@ -1849,7 +1849,7 @@
         "id": "home.tile1.headingSpacing",
         "label": "Heading Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -1925,7 +1925,7 @@
         "min": 3,
         "max": 20,
         "help": "One row. 3–20",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.showViewerCount",
@@ -2003,7 +2003,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.gap",
@@ -2012,20 +2012,20 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.cardRowSpacing",
         "label": "Card Row Spacing",
         "help": "One row. Left and right scroll with the cards.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.cardTitleTypography",
         "label": "Show Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.timeColor",
@@ -2041,7 +2041,7 @@
         "min": 36,
         "max": 64,
         "help": "Words under the photo. 36–64",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile1.liveColor",
@@ -2283,7 +2283,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.showPhotoDots",
@@ -2386,7 +2386,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.gap",
@@ -2395,7 +2395,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.favoriteSavedIcon",
@@ -2468,13 +2468,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.textGap",
@@ -2483,7 +2483,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.productTitleColor",
@@ -2495,7 +2495,7 @@
         "id": "home.tile2.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.priceColor",
@@ -2514,7 +2514,7 @@
         "id": "home.tile2.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile2.accentColor",
@@ -2588,7 +2588,7 @@
         "id": "home.tile2.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -2753,7 +2753,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -3054,13 +3054,13 @@
         "id": "home.tile4.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -3182,7 +3182,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile4.toolbarButtonCornerRadius",
@@ -3191,7 +3191,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -3574,7 +3574,7 @@
         "id": "home.tile4.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile4.filterSheetCornerRadius",
@@ -3583,7 +3583,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "home.tile4.filterSheetButtonCornerRadius",
@@ -3592,7 +3592,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -3741,7 +3741,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.showPhotoDots",
@@ -3844,7 +3844,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.gap",
@@ -3853,7 +3853,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.favoriteSavedIcon",
@@ -3926,13 +3926,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.textGap",
@@ -3941,7 +3941,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.productTitleColor",
@@ -3953,7 +3953,7 @@
         "id": "mostPopular.tile1.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.priceColor",
@@ -3972,7 +3972,7 @@
         "id": "mostPopular.tile1.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile1.accentColor",
@@ -4046,7 +4046,7 @@
         "id": "mostPopular.tile1.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -4211,7 +4211,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -4512,13 +4512,13 @@
         "id": "mostPopular.tile2.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -4640,7 +4640,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile2.toolbarButtonCornerRadius",
@@ -4649,7 +4649,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -5032,7 +5032,7 @@
         "id": "mostPopular.tile2.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile2.filterSheetCornerRadius",
@@ -5041,7 +5041,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "mostPopular.tile2.filterSheetButtonCornerRadius",
@@ -5050,7 +5050,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -5199,7 +5199,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.showPhotoDots",
@@ -5302,7 +5302,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.gap",
@@ -5311,7 +5311,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.favoriteSavedIcon",
@@ -5384,13 +5384,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.textGap",
@@ -5399,7 +5399,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.productTitleColor",
@@ -5411,7 +5411,7 @@
         "id": "sale.tile1.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.priceColor",
@@ -5430,7 +5430,7 @@
         "id": "sale.tile1.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile1.accentColor",
@@ -5504,7 +5504,7 @@
         "id": "sale.tile1.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -5669,7 +5669,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -5970,13 +5970,13 @@
         "id": "sale.tile2.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -6098,7 +6098,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile2.toolbarButtonCornerRadius",
@@ -6107,7 +6107,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -6490,7 +6490,7 @@
         "id": "sale.tile2.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile2.filterSheetCornerRadius",
@@ -6499,7 +6499,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "sale.tile2.filterSheetButtonCornerRadius",
@@ -6508,7 +6508,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -6657,7 +6657,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.showPhotoDots",
@@ -6760,7 +6760,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.gap",
@@ -6769,7 +6769,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.favoriteSavedIcon",
@@ -6842,13 +6842,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.textGap",
@@ -6857,7 +6857,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.productTitleColor",
@@ -6869,7 +6869,7 @@
         "id": "activewear.tile1.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.priceColor",
@@ -6888,7 +6888,7 @@
         "id": "activewear.tile1.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile1.accentColor",
@@ -6962,7 +6962,7 @@
         "id": "activewear.tile1.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -7127,7 +7127,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -7428,13 +7428,13 @@
         "id": "activewear.tile2.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -7556,7 +7556,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile2.toolbarButtonCornerRadius",
@@ -7565,7 +7565,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -7948,7 +7948,7 @@
         "id": "activewear.tile2.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile2.filterSheetCornerRadius",
@@ -7957,7 +7957,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile2.filterSheetButtonCornerRadius",
@@ -7966,7 +7966,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -8115,7 +8115,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.showPhotoDots",
@@ -8218,7 +8218,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.gap",
@@ -8227,7 +8227,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.favoriteSavedIcon",
@@ -8300,13 +8300,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.textGap",
@@ -8315,7 +8315,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.productTitleColor",
@@ -8327,7 +8327,7 @@
         "id": "tops.tile1.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.priceColor",
@@ -8346,7 +8346,7 @@
         "id": "tops.tile1.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile1.accentColor",
@@ -8420,7 +8420,7 @@
         "id": "tops.tile1.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -8585,7 +8585,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -8886,13 +8886,13 @@
         "id": "tops.tile2.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -9014,7 +9014,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile2.toolbarButtonCornerRadius",
@@ -9023,7 +9023,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -9406,7 +9406,7 @@
         "id": "tops.tile2.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile2.filterSheetCornerRadius",
@@ -9415,7 +9415,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile2.filterSheetButtonCornerRadius",
@@ -9424,7 +9424,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -9573,7 +9573,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.showPhotoDots",
@@ -9676,7 +9676,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.gap",
@@ -9685,7 +9685,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.favoriteSavedIcon",
@@ -9758,13 +9758,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.textGap",
@@ -9773,7 +9773,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.productTitleColor",
@@ -9785,7 +9785,7 @@
         "id": "shoesAndMore.tile1.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.priceColor",
@@ -9804,7 +9804,7 @@
         "id": "shoesAndMore.tile1.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile1.accentColor",
@@ -9878,7 +9878,7 @@
         "id": "shoesAndMore.tile1.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -10043,7 +10043,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -10344,13 +10344,13 @@
         "id": "shoesAndMore.tile2.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -10472,7 +10472,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile2.toolbarButtonCornerRadius",
@@ -10481,7 +10481,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -10864,7 +10864,7 @@
         "id": "shoesAndMore.tile2.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile2.filterSheetCornerRadius",
@@ -10873,7 +10873,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shoesAndMore.tile2.filterSheetButtonCornerRadius",
@@ -10882,7 +10882,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -11109,10 +11109,10 @@
         "id": "activewear.tile3.titleTypography",
         "label": "Heading Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.showTitle": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "activewear.tile3.titlePillColor",
@@ -11139,12 +11139,12 @@
         "id": "activewear.tile3.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.subtitle": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -11190,10 +11190,10 @@
         "min": 1,
         "max": 4,
         "help": "Grid. 1–4",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.layout": "grid"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "activewear.tile3.photoShape",
@@ -11369,10 +11369,10 @@
         "id": "activewear.tile3.labelTypography",
         "label": "Card Text Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.hideNames": false
-        },
-        "advanced": false
+        }
       },
       {
         "id": "activewear.tile3.borderColor",
@@ -11402,7 +11402,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24 (not on a circle)",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "activewear.tile3.nameBarColor",
@@ -11426,11 +11426,11 @@
         "min": 80,
         "max": 160,
         "help": "Row. 80–160",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.layout": "row",
           "activewear.tile3.rowPhotoShape": "circle"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "activewear.tile3.cardWidthFraction",
@@ -11439,6 +11439,7 @@
         "min": 0.25,
         "max": 0.9,
         "help": "Share of the screen, row. 0.25–0.9: past 0.5 the next card peeks in",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.layout": "row",
           "activewear.tile3.rowPhotoShape": [
@@ -11446,8 +11447,7 @@
             "portrait",
             "landscape"
           ]
-        },
-        "advanced": false
+        }
       },
       {
         "id": "activewear.tile3.pillColor",
@@ -11471,10 +11471,10 @@
         "min": 48,
         "max": 160,
         "help": "List. 48–160",
+        "advanced": true,
         "showWhen": {
           "activewear.tile3.layout": "list"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "activewear.tile3.arrowIcon",
@@ -11497,7 +11497,7 @@
         "id": "activewear.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -11640,10 +11640,10 @@
         "id": "tops.tile3.titleTypography",
         "label": "Heading Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.showTitle": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "tops.tile3.titlePillColor",
@@ -11670,12 +11670,12 @@
         "id": "tops.tile3.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.subtitle": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -11721,10 +11721,10 @@
         "min": 1,
         "max": 4,
         "help": "Grid. 1–4",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.layout": "grid"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "tops.tile3.photoShape",
@@ -11900,10 +11900,10 @@
         "id": "tops.tile3.labelTypography",
         "label": "Card Text Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.hideNames": false
-        },
-        "advanced": false
+        }
       },
       {
         "id": "tops.tile3.borderColor",
@@ -11933,7 +11933,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24 (not on a circle)",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "tops.tile3.nameBarColor",
@@ -11957,11 +11957,11 @@
         "min": 80,
         "max": 160,
         "help": "Row. 80–160",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.layout": "row",
           "tops.tile3.rowPhotoShape": "circle"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "tops.tile3.cardWidthFraction",
@@ -11970,6 +11970,7 @@
         "min": 0.25,
         "max": 0.9,
         "help": "Share of the screen, row. 0.25–0.9: past 0.5 the next card peeks in",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.layout": "row",
           "tops.tile3.rowPhotoShape": [
@@ -11977,8 +11978,7 @@
             "portrait",
             "landscape"
           ]
-        },
-        "advanced": false
+        }
       },
       {
         "id": "tops.tile3.pillColor",
@@ -12002,10 +12002,10 @@
         "min": 48,
         "max": 160,
         "help": "List. 48–160",
+        "advanced": true,
         "showWhen": {
           "tops.tile3.layout": "list"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "tops.tile3.arrowIcon",
@@ -12028,7 +12028,7 @@
         "id": "tops.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -12203,7 +12203,7 @@
         "label": "Caption Spacing",
         "help": "Below the video.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile1.dividerColor",
@@ -12216,7 +12216,7 @@
         "label": "Spacing",
         "help": "Bottom: room above the line under the photos.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile1.imageBackgroundColor",
@@ -12287,7 +12287,7 @@
         "min": 32,
         "max": 56,
         "help": "32–56",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile1.favoriteSavedIcon",
@@ -12360,7 +12360,7 @@
         "min": 40,
         "max": 80,
         "help": "40–80",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile1.maxZoom",
@@ -12369,7 +12369,7 @@
         "min": 2,
         "max": 6,
         "help": "2–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -12554,13 +12554,13 @@
         "id": "product.tile2.titleTypography",
         "label": "Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -12617,7 +12617,7 @@
         "min": 32,
         "max": 56,
         "help": "32–56",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile2.shareIconSize",
@@ -12626,7 +12626,7 @@
         "min": 14,
         "max": 28,
         "help": "14–28",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -12887,7 +12887,7 @@
         "min": 32,
         "max": 56,
         "help": "32–56",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile3.chipPaddingVertical",
@@ -12896,7 +12896,7 @@
         "min": 0,
         "max": 16,
         "help": "Above and below the option's words. Instead of the height. 0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile3.chipPaddingHorizontal",
@@ -12905,7 +12905,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile3.chipRadius",
@@ -12914,7 +12914,7 @@
         "min": 0,
         "max": 28,
         "help": "0–28",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile3.promptColor",
@@ -12926,7 +12926,7 @@
         "id": "product.tile3.promptTypography",
         "label": "Prompt Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile3.valueColor",
@@ -12944,7 +12944,7 @@
         "id": "product.tile3.valueTypography",
         "label": "Option Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile3.countColor",
@@ -12962,7 +12962,7 @@
         "id": "product.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -13017,7 +13017,7 @@
         "id": "product.tile4.bodyTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile4.blockGap",
@@ -13026,13 +13026,13 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile4.bulletGlyph",
@@ -13103,7 +13103,7 @@
         "id": "product.tile4.accordionTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile4.dividerColor",
@@ -13177,7 +13177,7 @@
         "min": 32,
         "max": 56,
         "help": "32–56",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile5.backIcon",
@@ -13401,7 +13401,7 @@
         "min": 1,
         "max": 10,
         "help": "1–10",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -13418,7 +13418,7 @@
         "id": "product.tile9.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.cardWidthFraction",
@@ -13427,7 +13427,7 @@
         "min": 0.3,
         "max": 0.6,
         "help": "A share of the screen's width. 0.3–0.6",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.gap",
@@ -13436,7 +13436,7 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.cardRadius",
@@ -13445,7 +13445,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.showCardBorder",
@@ -13470,13 +13470,13 @@
         "label": "Card Spacing",
         "help": "Round the photo and the words.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.textGap",
@@ -13485,7 +13485,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.titleColor",
@@ -13497,7 +13497,7 @@
         "id": "product.tile9.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.productTitleColor",
@@ -13509,7 +13509,7 @@
         "id": "product.tile9.productTitleTypography",
         "label": "Product Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.priceColor",
@@ -13528,7 +13528,7 @@
         "id": "product.tile9.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.favoriteSavedIcon",
@@ -13627,7 +13627,7 @@
         "min": 0,
         "max": 2,
         "help": "0–2",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.viewAllCornerRadius",
@@ -13636,13 +13636,13 @@
         "min": 0,
         "max": 20,
         "help": "0–20",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile9.viewAllTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -13725,7 +13725,7 @@
         "id": "product.tile9.badgeTypography",
         "label": "Badge Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -14026,7 +14026,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.buttonIconSize",
@@ -14035,13 +14035,13 @@
         "min": 14,
         "max": 28,
         "help": "14–28",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.priceRowSpacing",
         "label": "Price Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.priceColor",
@@ -14067,13 +14067,13 @@
         "id": "product.tile12.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.labelTypography",
         "label": "Button Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.backgroundColor",
@@ -14113,7 +14113,7 @@
         "label": "Bar Spacing",
         "help": "Bottom: room under the buttons, above the phone's home bar.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.cartIcon",
@@ -14683,7 +14683,7 @@
         "id": "product.tile12.sheetHeadingTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.sheetRadius",
@@ -14692,7 +14692,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "product.tile12.thumbRadius",
@@ -14701,7 +14701,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -14911,7 +14911,7 @@
         "id": "search.tile1.inputTypography",
         "label": "Text Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile1.iconColor",
@@ -14926,13 +14926,13 @@
         "min": 32,
         "max": 56,
         "help": "32–56",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile1.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -15096,7 +15096,7 @@
         "id": "search.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile2.messageColor",
@@ -15108,13 +15108,13 @@
         "id": "search.tile2.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -15160,7 +15160,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile2.iconSize",
@@ -15169,7 +15169,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile2.imageWidth",
@@ -15178,7 +15178,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile2.imageHeight",
@@ -15187,7 +15187,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -15290,7 +15290,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -15348,7 +15348,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.showPhotoDots",
@@ -15451,7 +15451,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.gap",
@@ -15460,7 +15460,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.favoriteSavedIcon",
@@ -15533,13 +15533,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.textGap",
@@ -15548,7 +15548,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.productTitleColor",
@@ -15560,7 +15560,7 @@
         "id": "search.tile3.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.priceColor",
@@ -15579,7 +15579,7 @@
         "id": "search.tile3.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile3.accentColor",
@@ -15653,7 +15653,7 @@
         "id": "search.tile3.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -15818,7 +15818,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -16141,7 +16141,7 @@
         "id": "search.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile4.countColor",
@@ -16153,13 +16153,13 @@
         "id": "search.tile4.countTypography",
         "label": "Count Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -16287,7 +16287,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile4.toolbarButtonCornerRadius",
@@ -16296,7 +16296,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -16664,7 +16664,7 @@
         "id": "search.tile4.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile4.filterSheetCornerRadius",
@@ -16673,7 +16673,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile4.filterSheetButtonCornerRadius",
@@ -16682,7 +16682,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -16856,7 +16856,7 @@
         "id": "search.tile5.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile5.messageColor",
@@ -16868,13 +16868,13 @@
         "id": "search.tile5.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile5.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -16920,7 +16920,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile5.iconSize",
@@ -16929,7 +16929,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile5.imageWidth",
@@ -16938,7 +16938,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile5.imageHeight",
@@ -16947,7 +16947,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -17050,7 +17050,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -17149,10 +17149,10 @@
         "id": "search.tile7.titleTypography",
         "label": "Heading Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "search.tile7.showTitle": true
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -17207,10 +17207,10 @@
         "min": 1,
         "max": 4,
         "help": "Columns. 1–4",
+        "advanced": true,
         "showWhen": {
           "search.tile7.layout": "columns"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "search.tile7.showIcon",
@@ -17240,7 +17240,7 @@
         "id": "search.tile7.labelTypography",
         "label": "Words Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile7.iconColor",
@@ -17255,7 +17255,7 @@
         "id": "search.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile7.backgroundColor",
@@ -17312,13 +17312,13 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile7.pillSpacing",
         "label": "Pill Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile7.pillGap",
@@ -17327,7 +17327,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16: between the pills, and between the lines in columns",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile7.selectedPillColor",
@@ -17490,7 +17490,7 @@
         "min": 1,
         "max": 10,
         "help": "1–10",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -17507,7 +17507,7 @@
         "id": "search.tile8.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.cardWidthFraction",
@@ -17516,7 +17516,7 @@
         "min": 0.3,
         "max": 0.6,
         "help": "A share of the screen's width. 0.3–0.6",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.gap",
@@ -17525,7 +17525,7 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.cardRadius",
@@ -17534,7 +17534,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.showCardBorder",
@@ -17559,13 +17559,13 @@
         "label": "Card Spacing",
         "help": "Round the photo and the words.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.textGap",
@@ -17574,7 +17574,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.titleColor",
@@ -17586,7 +17586,7 @@
         "id": "search.tile8.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.productTitleColor",
@@ -17598,7 +17598,7 @@
         "id": "search.tile8.productTitleTypography",
         "label": "Product Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.priceColor",
@@ -17617,7 +17617,7 @@
         "id": "search.tile8.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.favoriteSavedIcon",
@@ -17716,7 +17716,7 @@
         "min": 0,
         "max": 2,
         "help": "0–2",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.viewAllCornerRadius",
@@ -17725,13 +17725,13 @@
         "min": 0,
         "max": 20,
         "help": "0–20",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "search.tile8.viewAllTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -17814,7 +17814,7 @@
         "id": "search.tile8.badgeTypography",
         "label": "Badge Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -18082,7 +18082,7 @@
         "id": "account.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile1.cartIcon",
@@ -18389,13 +18389,13 @@
         "min": 1,
         "max": 3,
         "help": "Width divided by height. 1–3: 1 is a square, 1.8 a wide strip",
+        "advanced": true,
         "showWhen": {
           "account.tile2.layout": [
             "card",
             "banner"
           ]
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -18418,7 +18418,7 @@
         "id": "account.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile2.buttonColor",
@@ -18442,10 +18442,10 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": true,
         "showWhen": {
           "account.tile2.layout": "centred"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "account.tile2.emailColor",
@@ -18465,13 +18465,13 @@
         "label": "Email Font",
         "help": "Card and banner layouts.",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "account.tile2.layout": [
             "card",
             "banner"
           ]
-        },
-        "advanced": false
+        }
       },
       {
         "id": "account.tile2.cardColor",
@@ -18489,10 +18489,10 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": true,
         "showWhen": {
           "account.tile2.layout": "card"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "account.tile2.showCardShadow",
@@ -18703,7 +18703,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -18825,13 +18825,13 @@
         "id": "account.tile7.titleTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19018,7 +19018,7 @@
         "id": "account.tile8.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile8.iconColor",
@@ -19046,13 +19046,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile8.rowSpacing",
         "label": "Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19121,13 +19121,13 @@
         "id": "account.tile9.titleTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile9.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19381,7 +19381,7 @@
         "id": "account.tile10.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile10.iconColor",
@@ -19409,13 +19409,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile10.rowSpacing",
         "label": "Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19484,13 +19484,13 @@
         "id": "account.tile11.titleTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile11.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19593,7 +19593,7 @@
         "id": "account.tile12.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile12.iconColor",
@@ -19621,13 +19621,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile12.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19730,7 +19730,7 @@
         "id": "account.tile13.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile13.iconColor",
@@ -19758,13 +19758,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile13.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -19867,7 +19867,7 @@
         "id": "account.tile14.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile14.iconColor",
@@ -19895,13 +19895,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile14.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20004,7 +20004,7 @@
         "id": "account.tile15.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile15.iconColor",
@@ -20032,13 +20032,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile15.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20141,7 +20141,7 @@
         "id": "account.tile16.labelTypography",
         "label": "Row Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile16.iconColor",
@@ -20169,13 +20169,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile16.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20255,13 +20255,13 @@
         "id": "account.tile17.labelTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile17.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20382,7 +20382,7 @@
         "id": "account.tile17.confirmTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile17.confirmRadius",
@@ -20391,7 +20391,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile17.confirmButtonRadius",
@@ -20400,7 +20400,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20466,13 +20466,13 @@
         "id": "account.tile18.textTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "account.tile18.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20586,7 +20586,7 @@
         "id": "notifications.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile1.cartIcon",
@@ -20812,13 +20812,13 @@
         "id": "notifications.tile2.titleTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -20886,7 +20886,7 @@
         "id": "notifications.tile3.labelTypography",
         "label": "Label Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile3.descriptionColor",
@@ -20898,7 +20898,7 @@
         "id": "notifications.tile3.descriptionTypography",
         "label": "Description Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile3.switchOnColor",
@@ -20918,7 +20918,7 @@
         "id": "notifications.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21023,7 +21023,7 @@
         "id": "notifications.tile3.confirmMessageTypography",
         "label": "Question Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile3.confirmRadius",
@@ -21032,7 +21032,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile3.confirmButtonRadius",
@@ -21041,7 +21041,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21132,7 +21132,7 @@
         "id": "notifications.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile4.messageColor",
@@ -21144,7 +21144,7 @@
         "id": "notifications.tile4.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile4.actionColor",
@@ -21156,7 +21156,7 @@
         "id": "notifications.tile4.actionTypography",
         "label": "Link Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile4.cornerRadius",
@@ -21165,13 +21165,13 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notifications.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21285,7 +21285,7 @@
         "id": "accessibility.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "accessibility.tile1.cartIcon",
@@ -21511,13 +21511,13 @@
         "id": "accessibility.tile2.titleTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "accessibility.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21585,7 +21585,7 @@
         "id": "accessibility.tile3.labelTypography",
         "label": "Label Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "accessibility.tile3.descriptionColor",
@@ -21597,7 +21597,7 @@
         "id": "accessibility.tile3.descriptionTypography",
         "label": "Description Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "accessibility.tile3.switchOnColor",
@@ -21617,7 +21617,7 @@
         "id": "accessibility.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21707,7 +21707,7 @@
         "id": "cartItems.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile1.messageColor",
@@ -21719,13 +21719,13 @@
         "id": "cartItems.tile1.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile1.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21771,7 +21771,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile1.iconSize",
@@ -21780,7 +21780,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile1.imageWidth",
@@ -21789,7 +21789,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile1.imageHeight",
@@ -21798,7 +21798,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -21901,7 +21901,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -22056,7 +22056,7 @@
         "min": 64,
         "max": 120,
         "help": "64–120",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.imageRadius",
@@ -22065,7 +22065,7 @@
         "min": 0,
         "max": 48,
         "help": "0–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.imageAspectRatio",
@@ -22124,14 +22124,14 @@
         "min": 0,
         "max": 16,
         "help": "Cards. 0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.cardSpacing",
         "label": "Card Padding",
         "help": "Cards.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.cardGap",
@@ -22140,7 +22140,7 @@
         "min": 0,
         "max": 24,
         "help": "Cards. 0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.titleColor",
@@ -22152,7 +22152,7 @@
         "id": "cartItems.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.sizeColor",
@@ -22170,7 +22170,7 @@
         "id": "cartItems.tile2.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile2.stepperBorderColor",
@@ -22213,7 +22213,7 @@
         "label": "Row Spacing",
         "help": "With cards: round the cards.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -22493,7 +22493,7 @@
         "min": 50,
         "max": 500,
         "help": "Characters. 50–500",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile3.showCounter",
@@ -22538,7 +22538,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile3.titleColor",
@@ -22550,7 +22550,7 @@
         "id": "cartItems.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile3.detailsColor",
@@ -22575,7 +22575,7 @@
         "id": "cartItems.tile3.spacing",
         "label": "Card Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -22721,7 +22721,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile4.blockedBackgroundColor",
@@ -22739,7 +22739,7 @@
         "id": "cartItems.tile4.labelTypography",
         "label": "Label Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile4.balanceColor",
@@ -22751,7 +22751,7 @@
         "id": "cartItems.tile4.balanceTypography",
         "label": "Amounts Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile4.accentColor",
@@ -22776,7 +22776,7 @@
         "id": "cartItems.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -22874,7 +22874,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23105,7 +23105,7 @@
         "id": "cartItems.tile5.amountTypography",
         "label": "Amount to Pay Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile5.detailsColor",
@@ -23217,7 +23217,7 @@
         "id": "cartItems.tile5.buttonTypography",
         "label": "Button Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile5.buttonRadius",
@@ -23226,7 +23226,7 @@
         "min": 0,
         "max": 30,
         "help": "0–30",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile5.buttonHeight",
@@ -23235,7 +23235,7 @@
         "min": 44,
         "max": 60,
         "help": "44–60",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "cartItems.tile5.footnoteColor",
@@ -23422,7 +23422,7 @@
         "id": "itemsYouWon.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile1.messageColor",
@@ -23434,13 +23434,13 @@
         "id": "itemsYouWon.tile1.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile1.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23486,7 +23486,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile1.iconSize",
@@ -23495,7 +23495,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile1.imageWidth",
@@ -23504,7 +23504,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile1.imageHeight",
@@ -23513,7 +23513,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23616,7 +23616,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23706,7 +23706,7 @@
         "id": "itemsYouWon.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile2.messageColor",
@@ -23718,13 +23718,13 @@
         "id": "itemsYouWon.tile2.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23770,7 +23770,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile2.iconSize",
@@ -23779,7 +23779,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile2.imageWidth",
@@ -23788,7 +23788,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile2.imageHeight",
@@ -23797,7 +23797,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23900,7 +23900,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -23965,7 +23965,7 @@
         "id": "itemsYouWon.tile3.bannerTitleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile3.bannerSubtitleColor",
@@ -24049,7 +24049,7 @@
         "min": 64,
         "max": 120,
         "help": "64–120",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile3.imageRadius",
@@ -24058,7 +24058,7 @@
         "min": 0,
         "max": 48,
         "help": "0–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile3.titleColor",
@@ -24070,7 +24070,7 @@
         "id": "itemsYouWon.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile3.variantColor",
@@ -24088,7 +24088,7 @@
         "id": "itemsYouWon.tile3.priceTypography",
         "label": "Bid & Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile3.prizeCardColor",
@@ -24124,7 +24124,7 @@
         "id": "itemsYouWon.tile3.spacing",
         "label": "Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -24367,7 +24367,7 @@
         "id": "itemsYouWon.tile4.amountTypography",
         "label": "Amount to Pay Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile4.detailsColor",
@@ -24479,7 +24479,7 @@
         "id": "itemsYouWon.tile4.buttonTypography",
         "label": "Button Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile4.buttonRadius",
@@ -24488,7 +24488,7 @@
         "min": 0,
         "max": 30,
         "help": "0–30",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile4.buttonHeight",
@@ -24497,7 +24497,7 @@
         "min": 44,
         "max": 60,
         "help": "44–60",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "itemsYouWon.tile4.footnoteColor",
@@ -24708,7 +24708,7 @@
         "id": "checkout.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "checkout.tile1.cartIcon",
@@ -24960,7 +24960,7 @@
         "id": "checkout.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -25071,7 +25071,7 @@
         "id": "orderConfirmed.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderConfirmed.tile1.orderNumberColor",
@@ -25089,13 +25089,13 @@
         "id": "orderConfirmed.tile1.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderConfirmed.tile1.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -25135,7 +25135,7 @@
         "min": 32,
         "max": 120,
         "help": "32–120",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderConfirmed.tile1.circleColor",
@@ -25216,7 +25216,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderConfirmed.tile1.buttonWidth",
@@ -25353,7 +25353,7 @@
         "id": "orderHistory.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile1.cartIcon",
@@ -25600,7 +25600,7 @@
         "id": "orderHistory.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile2.messageColor",
@@ -25612,13 +25612,13 @@
         "id": "orderHistory.tile2.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -25664,7 +25664,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile2.iconSize",
@@ -25673,7 +25673,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile2.imageWidth",
@@ -25682,7 +25682,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile2.imageHeight",
@@ -25691,7 +25691,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -25794,7 +25794,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -25884,7 +25884,7 @@
         "id": "orderHistory.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile3.messageColor",
@@ -25896,13 +25896,13 @@
         "id": "orderHistory.tile3.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -25948,7 +25948,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile3.iconSize",
@@ -25957,7 +25957,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile3.imageWidth",
@@ -25966,7 +25966,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile3.imageHeight",
@@ -25975,7 +25975,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -26078,7 +26078,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -26169,7 +26169,7 @@
         "id": "orderHistory.tile4.nameTypography",
         "label": "Order Number Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile4.detailsColor",
@@ -26187,7 +26187,7 @@
         "id": "orderHistory.tile4.totalTypography",
         "label": "Total Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile4.chevronColor",
@@ -26205,7 +26205,7 @@
         "id": "orderHistory.tile4.spacing",
         "label": "Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile4.cardColor",
@@ -26226,7 +26226,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "orderHistory.tile4.statusPillColor",
@@ -26469,7 +26469,7 @@
         "id": "order.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile1.cartIcon",
@@ -26731,7 +26731,7 @@
         "id": "order.tile2.labelTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile2.buttonRadius",
@@ -26740,13 +26740,13 @@
         "min": 0,
         "max": 40,
         "help": "0–40; unset, fully round",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile2.spacing",
         "label": "Bar Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -26813,7 +26813,7 @@
         "id": "order.tile3.orderNameTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -26930,7 +26930,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile3.titleColor",
@@ -26942,7 +26942,7 @@
         "id": "order.tile3.titleTypography",
         "label": "Status Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile3.statusBadgeColor",
@@ -26984,7 +26984,7 @@
         "id": "order.tile3.spacing",
         "label": "Card Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -27096,7 +27096,7 @@
         "id": "order.tile3.pageTitleTypography",
         "label": "Page Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -27243,7 +27243,7 @@
         "id": "order.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile4.detailsColor",
@@ -27265,7 +27265,7 @@
         "min": 48,
         "max": 96,
         "help": "48–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile4.imageRadius",
@@ -27274,7 +27274,7 @@
         "min": 0,
         "max": 48,
         "help": "0–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile4.badgeColor",
@@ -27312,7 +27312,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile4.roundedCorners",
@@ -27343,7 +27343,7 @@
         "id": "order.tile4.spacing",
         "label": "Card Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -27478,7 +27478,7 @@
         "id": "order.tile5.totalTypography",
         "label": "Total Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile5.savingsColor",
@@ -27516,7 +27516,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "order.tile5.roundedCorners",
@@ -27547,7 +27547,7 @@
         "id": "order.tile5.spacing",
         "label": "Card Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -27661,7 +27661,7 @@
         "id": "storeCredit.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile1.cartIcon",
@@ -27908,7 +27908,7 @@
         "id": "storeCredit.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile2.messageColor",
@@ -27920,13 +27920,13 @@
         "id": "storeCredit.tile2.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -27972,7 +27972,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile2.iconSize",
@@ -27981,7 +27981,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile2.imageWidth",
@@ -27990,7 +27990,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile2.imageHeight",
@@ -27999,7 +27999,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -28102,7 +28102,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -28152,7 +28152,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile3.labelColor",
@@ -28164,7 +28164,7 @@
         "id": "storeCredit.tile3.labelTypography",
         "label": "Label Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile3.balanceColor",
@@ -28176,7 +28176,7 @@
         "id": "storeCredit.tile3.balanceTypography",
         "label": "Balance Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile3.spinnerColor",
@@ -28188,7 +28188,7 @@
         "id": "storeCredit.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -28290,7 +28290,7 @@
         "id": "storeCredit.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile4.subtitleColor",
@@ -28302,7 +28302,7 @@
         "id": "storeCredit.tile4.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile4.subtitleGap",
@@ -28311,13 +28311,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -28458,7 +28458,7 @@
         "id": "storeCredit.tile5.labelTypography",
         "label": "Line Text Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile5.detailsColor",
@@ -28482,7 +28482,7 @@
         "id": "storeCredit.tile5.amountTypography",
         "label": "Amount Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile5.iconColor",
@@ -28506,7 +28506,7 @@
         "id": "storeCredit.tile5.monthTypography",
         "label": "Month Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "storeCredit.tile5.dividerColor",
@@ -28518,7 +28518,7 @@
         "id": "storeCredit.tile5.spacing",
         "label": "Line Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -28740,7 +28740,7 @@
         "id": "notificationHistory.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile1.cartIcon",
@@ -28987,7 +28987,7 @@
         "id": "notificationHistory.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile2.messageColor",
@@ -28999,13 +28999,13 @@
         "id": "notificationHistory.tile2.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -29051,7 +29051,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile2.iconSize",
@@ -29060,7 +29060,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile2.imageWidth",
@@ -29069,7 +29069,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile2.imageHeight",
@@ -29078,7 +29078,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -29181,7 +29181,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -29237,7 +29237,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -29260,7 +29260,7 @@
         "id": "notificationHistory.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile3.bodyColor",
@@ -29272,7 +29272,7 @@
         "id": "notificationHistory.tile3.bodyTypography",
         "label": "Text Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile3.timeColor",
@@ -29287,7 +29287,7 @@
         "min": 40,
         "max": 96,
         "help": "40–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile3.imageRadius",
@@ -29296,7 +29296,7 @@
         "min": 0,
         "max": 48,
         "help": "0–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile3.placeholderIconColor",
@@ -29314,7 +29314,7 @@
         "id": "notificationHistory.tile3.spacing",
         "label": "Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -29388,13 +29388,13 @@
         "id": "notificationHistory.tile3.dayHeadingTypography",
         "label": "Day Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "notificationHistory.tile3.dayHeadingSpacing",
         "label": "Heading Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -29713,7 +29713,7 @@
         "id": "favorites.tile1.titleTypography",
         "label": "Store Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile1.logoHeight",
@@ -29722,7 +29722,7 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile1.wishlistIcon",
@@ -29905,7 +29905,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.showPhotoDots",
@@ -30008,7 +30008,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.gap",
@@ -30017,7 +30017,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.favoriteSavedIcon",
@@ -30090,13 +30090,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.textGap",
@@ -30105,7 +30105,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.productTitleColor",
@@ -30117,7 +30117,7 @@
         "id": "favorites.tile2.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.priceColor",
@@ -30136,7 +30136,7 @@
         "id": "favorites.tile2.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile2.accentColor",
@@ -30210,7 +30210,7 @@
         "id": "favorites.tile2.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -30375,7 +30375,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -30692,7 +30692,7 @@
         "id": "favorites.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile3.countColor",
@@ -30704,7 +30704,7 @@
         "id": "favorites.tile3.countTypography",
         "label": "Count Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile3.subtitleColor",
@@ -30716,7 +30716,7 @@
         "id": "favorites.tile3.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile3.subtitleGap",
@@ -30725,13 +30725,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -30821,7 +30821,7 @@
         "id": "favorites.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile4.messageColor",
@@ -30833,13 +30833,13 @@
         "id": "favorites.tile4.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -30885,7 +30885,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile4.iconSize",
@@ -30894,7 +30894,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile4.imageWidth",
@@ -30903,7 +30903,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "favorites.tile4.imageHeight",
@@ -30912,7 +30912,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -31015,7 +31015,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -31185,7 +31185,7 @@
         "id": "waitlist.tile1.titleTypography",
         "label": "Store Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile1.logoHeight",
@@ -31194,7 +31194,7 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile1.wishlistIcon",
@@ -31458,7 +31458,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile2.gap",
@@ -31467,7 +31467,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -31537,7 +31537,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile2.titleColor",
@@ -31549,7 +31549,7 @@
         "id": "waitlist.tile2.titleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile2.priceColor",
@@ -31567,7 +31567,7 @@
         "id": "waitlist.tile2.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile2.starColor",
@@ -31908,7 +31908,7 @@
         "id": "waitlist.tile2.sheetHeadingTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile2.sheetRadius",
@@ -31917,7 +31917,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile2.thumbRadius",
@@ -31926,7 +31926,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -32016,7 +32016,7 @@
         "id": "waitlist.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile4.messageColor",
@@ -32028,13 +32028,13 @@
         "id": "waitlist.tile4.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -32080,7 +32080,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile4.iconSize",
@@ -32089,7 +32089,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile4.imageWidth",
@@ -32098,7 +32098,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile4.imageHeight",
@@ -32107,7 +32107,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -32210,7 +32210,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -32317,7 +32317,7 @@
         "id": "waitlist.tile6.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -32568,7 +32568,7 @@
         "id": "waitlist.tile6.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "waitlist.tile6.filterSheetCornerRadius",
@@ -32577,7 +32577,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -32772,7 +32772,7 @@
         "id": "shop.tile1.titleTypography",
         "label": "Store Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shop.tile1.logoHeight",
@@ -32781,7 +32781,7 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shop.tile1.wishlistIcon",
@@ -33049,10 +33049,10 @@
         "id": "shop.tile38.titleTypography",
         "label": "Heading Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.showTitle": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "shop.tile38.titlePillColor",
@@ -33079,12 +33079,12 @@
         "id": "shop.tile38.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.subtitle": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -33130,10 +33130,10 @@
         "min": 1,
         "max": 4,
         "help": "Grid. 1–4",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.layout": "grid"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "shop.tile38.photoShape",
@@ -33309,10 +33309,10 @@
         "id": "shop.tile38.labelTypography",
         "label": "Card Text Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.hideNames": false
-        },
-        "advanced": false
+        }
       },
       {
         "id": "shop.tile38.borderColor",
@@ -33342,7 +33342,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24 (not on a circle)",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shop.tile38.nameBarColor",
@@ -33366,11 +33366,11 @@
         "min": 80,
         "max": 160,
         "help": "Row. 80–160",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.layout": "row",
           "shop.tile38.rowPhotoShape": "circle"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "shop.tile38.cardWidthFraction",
@@ -33379,6 +33379,7 @@
         "min": 0.25,
         "max": 0.9,
         "help": "Share of the screen, row. 0.25–0.9: past 0.5 the next card peeks in",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.layout": "row",
           "shop.tile38.rowPhotoShape": [
@@ -33386,8 +33387,7 @@
             "portrait",
             "landscape"
           ]
-        },
-        "advanced": false
+        }
       },
       {
         "id": "shop.tile38.pillColor",
@@ -33411,10 +33411,10 @@
         "min": 48,
         "max": 160,
         "help": "List. 48–160",
+        "advanced": true,
         "showWhen": {
           "shop.tile38.layout": "list"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "shop.tile38.arrowIcon",
@@ -33437,7 +33437,7 @@
         "id": "shop.tile38.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -33496,7 +33496,7 @@
         "id": "shop.tile39.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -33535,7 +33535,7 @@
         "min": 80,
         "max": 160,
         "help": "80–160",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shop.tile39.labelColor",
@@ -33547,7 +33547,7 @@
         "id": "shop.tile39.labelTypography",
         "label": "Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "shop.tile39.pillColor",
@@ -33559,7 +33559,7 @@
         "id": "shop.tile39.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -33655,7 +33655,7 @@
         "id": "collection.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile1.cartIcon",
@@ -33870,7 +33870,7 @@
         "min": 1,
         "max": 10,
         "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.showPhotoDots",
@@ -33973,7 +33973,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.gap",
@@ -33982,7 +33982,7 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.favoriteSavedIcon",
@@ -34055,13 +34055,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.textGap",
@@ -34070,7 +34070,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.productTitleColor",
@@ -34082,7 +34082,7 @@
         "id": "collection.tile2.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.priceColor",
@@ -34101,7 +34101,7 @@
         "id": "collection.tile2.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile2.accentColor",
@@ -34175,7 +34175,7 @@
         "id": "collection.tile2.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -34340,7 +34340,7 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -34623,13 +34623,13 @@
         "id": "collection.tile3.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -34751,7 +34751,7 @@
         "min": 28,
         "max": 52,
         "help": "28–52",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile3.toolbarButtonCornerRadius",
@@ -34760,7 +34760,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -35143,7 +35143,7 @@
         "id": "collection.tile3.filterSheetTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile3.filterSheetCornerRadius",
@@ -35152,7 +35152,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "collection.tile3.filterSheetButtonCornerRadius",
@@ -35161,7 +35161,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -35415,7 +35415,7 @@
         "id": "liveHub.tile1.titleTypography",
         "label": "Store Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile1.logoHeight",
@@ -35424,7 +35424,7 @@
         "min": 24,
         "max": 48,
         "help": "24–48; a logo size set in the Theme panel wins",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile1.wishlistIcon",
@@ -35598,7 +35598,7 @@
         "id": "liveHub.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile2.subtitleColor",
@@ -35610,7 +35610,7 @@
         "id": "liveHub.tile2.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile2.subtitleGap",
@@ -35619,13 +35619,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -35789,7 +35789,7 @@
         "min": 160,
         "max": 320,
         "help": "Banner. 160–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile3.showViewerCount",
@@ -35842,7 +35842,7 @@
         "min": 1,
         "max": 5,
         "help": "Then +N. 1–5",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -35875,7 +35875,7 @@
         "min": 0,
         "max": 16,
         "help": "Unset: fully round. 0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile3.watchPillColor",
@@ -35909,7 +35909,7 @@
         "id": "liveHub.tile3.titleTypography",
         "label": "Show Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile3.buttonColor",
@@ -35936,7 +35936,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile3.cardAspectRatio",
@@ -35945,13 +35945,13 @@
         "min": 0.6,
         "max": 1.6,
         "help": "Width divided by height. 0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36106,7 +36106,7 @@
         "id": "liveHub.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile4.subtitleColor",
@@ -36118,7 +36118,7 @@
         "id": "liveHub.tile4.subtitleTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile4.subtitleGap",
@@ -36127,13 +36127,13 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36194,7 +36194,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile5.titleColor",
@@ -36206,7 +36206,7 @@
         "id": "liveHub.tile5.titleTypography",
         "label": "Show Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile5.timeColor",
@@ -36239,14 +36239,14 @@
         "min": 4,
         "max": 16,
         "help": "4–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile5.spacing",
         "label": "Spacing",
         "help": "Edges and rows.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36488,7 +36488,7 @@
         "id": "liveHub.tile6.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile6.messageColor",
@@ -36500,13 +36500,13 @@
         "id": "liveHub.tile6.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile6.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36552,7 +36552,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile6.iconSize",
@@ -36561,7 +36561,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile6.imageWidth",
@@ -36570,7 +36570,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile6.imageHeight",
@@ -36579,7 +36579,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36682,7 +36682,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36772,7 +36772,7 @@
         "id": "liveHub.tile7.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile7.messageColor",
@@ -36784,13 +36784,13 @@
         "id": "liveHub.tile7.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36836,7 +36836,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile7.iconSize",
@@ -36845,7 +36845,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile7.imageWidth",
@@ -36854,7 +36854,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "liveHub.tile7.imageHeight",
@@ -36863,7 +36863,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -36966,7 +36966,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -37145,7 +37145,7 @@
         "min": 32,
         "max": 48,
         "help": "32–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile2.titleColor",
@@ -37157,7 +37157,7 @@
         "id": "replay.tile2.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile2.badgeColor",
@@ -37175,7 +37175,7 @@
         "id": "replay.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -37249,7 +37249,7 @@
         "min": 5,
         "max": 30,
         "help": "Seconds. 5–30",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile3.showTimes",
@@ -37305,13 +37305,13 @@
         "id": "replay.tile3.timeTypography",
         "label": "Time Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -37484,13 +37484,13 @@
         "id": "replay.tile4.titleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile4.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile4.cardRadius",
@@ -37499,13 +37499,13 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile4.imageFit",
@@ -37629,7 +37629,7 @@
         "min": 10,
         "max": 40,
         "help": "A share of the screen. 10–40",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -37671,13 +37671,13 @@
         "id": "replay.tile5.authorTypography",
         "label": "Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile5.textTypography",
         "label": "Comment Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile5.toggleColor",
@@ -37695,7 +37695,7 @@
         "id": "replay.tile5.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -37748,7 +37748,7 @@
         "id": "replay.tile6.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -37793,7 +37793,7 @@
         "min": 40,
         "max": 90,
         "help": "A share of the screen. 40–90",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile6.showFavorites",
@@ -37873,13 +37873,13 @@
         "id": "replay.tile6.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile6.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile6.imageAspectRatio",
@@ -38132,7 +38132,7 @@
         "id": "replay.tile7.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile7.messageColor",
@@ -38144,13 +38144,13 @@
         "id": "replay.tile7.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -38196,7 +38196,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile7.iconSize",
@@ -38205,7 +38205,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile7.imageWidth",
@@ -38214,7 +38214,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "replay.tile7.imageHeight",
@@ -38223,7 +38223,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -38326,7 +38326,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -38412,7 +38412,7 @@
         "min": 32,
         "max": 48,
         "help": "32–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "clips.tile9.titleColor",
@@ -38424,7 +38424,7 @@
         "id": "clips.tile9.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "clips.tile9.badgeColor",
@@ -38442,7 +38442,7 @@
         "id": "clips.tile9.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -38562,7 +38562,7 @@
         "min": 0,
         "max": 28,
         "help": "0–28",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -38623,7 +38623,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "clips.tile10.buyButtonColor",
@@ -38641,13 +38641,13 @@
         "id": "clips.tile10.titleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "clips.tile10.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -38836,7 +38836,7 @@
         "id": "article.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile1.cartIcon",
@@ -39265,7 +39265,7 @@
         "min": 0.25,
         "max": 4,
         "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile2.picturePosition",
@@ -39314,10 +39314,10 @@
         "min": 0,
         "max": 300,
         "help": "How far the words sit from the picture's top or foot. 0–300",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": "wordsOver"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.wordsOverlap",
@@ -39326,10 +39326,10 @@
         "min": 0,
         "max": 160,
         "help": "How far the words' card reaches up over the picture's foot. 0–160: how far the words rise over the picture, as a card; 0: under it",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": "wordsBelow"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.headingLines",
@@ -39462,14 +39462,14 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
         "help": "With a card border, the padding is inside the card and the margin outside it.",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile2.cardBorderWidth",
@@ -39478,7 +39478,7 @@
         "min": 0,
         "max": 4,
         "help": "0–4; 0: no card",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile2.cardBorderColor",
@@ -39550,6 +39550,7 @@
         "id": "article.tile2.headingTypography",
         "label": "Heading Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39560,8 +39561,7 @@
           "article.tile2.heading": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.subheadingColor",
@@ -39584,6 +39584,7 @@
         "id": "article.tile2.subheadingTypography",
         "label": "Line Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39594,13 +39595,13 @@
           "article.tile2.subheading": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.wordsSpacing",
         "label": "Words Spacing",
         "type": "spacing",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39608,8 +39609,7 @@
             "wordsAbove",
             "wordsBelow"
           ]
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.wordsGap",
@@ -39618,6 +39618,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39631,8 +39632,7 @@
           "article.tile2.subheading": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.buttonGap",
@@ -39641,6 +39641,7 @@
         "min": 0,
         "max": 40,
         "help": "0–40: above it, or at its left beside the words",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39651,8 +39652,7 @@
           "article.tile2.buttonLabel": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.buttonColor",
@@ -39712,6 +39712,7 @@
         "min": 0,
         "max": 2,
         "help": "The button's outline. 0–2",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39722,8 +39723,7 @@
           "article.tile2.buttonLabel": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.buttonCornerRadius",
@@ -39732,6 +39732,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39742,13 +39743,13 @@
           "article.tile2.buttonLabel": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.buttonTypography",
         "label": "Button Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": [
             "wordsOver",
@@ -39759,8 +39760,7 @@
           "article.tile2.buttonLabel": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.backgroundColor",
@@ -39804,14 +39804,14 @@
         "min": 0,
         "max": 1,
         "help": "How dark the fade is at the picture's foot. 0–1",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": "wordsOver",
           "article.tile2.scrim": [
             "bottom",
             "full"
           ]
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.scrimStart",
@@ -39820,11 +39820,11 @@
         "min": 0,
         "max": 0.9,
         "help": "How far down the picture a lower fade starts. A share of the height. 0–0.9",
+        "advanced": true,
         "showWhen": {
           "article.tile2.layout": "wordsOver",
           "article.tile2.scrim": "bottom"
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -39884,12 +39884,12 @@
         "min": 40,
         "max": 200,
         "help": "40–200: its height follows from its shape",
+        "advanced": true,
         "showWhen": {
           "article.tile2.logoUrl": {
             "filled": true
           }
-        },
-        "advanced": false
+        }
       },
       {
         "id": "article.tile2.logoBackgroundColor",
@@ -39971,19 +39971,19 @@
         "id": "article.tile3.headingTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile3.subheadingTypography",
         "label": "Line Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile3.bodyTypography",
         "label": "Paragraph Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile3.logoWidth",
@@ -39992,7 +39992,7 @@
         "min": 40,
         "max": 200,
         "help": "40–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile3.gap",
@@ -40001,13 +40001,13 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40062,7 +40062,7 @@
         "id": "article.tile4.bodyTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile4.blockGap",
@@ -40071,13 +40071,13 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile4.bulletGlyph",
@@ -40148,7 +40148,7 @@
         "id": "article.tile4.accordionTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile4.dividerColor",
@@ -40245,7 +40245,7 @@
         "id": "article.tile5.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile5.messageColor",
@@ -40257,13 +40257,13 @@
         "id": "article.tile5.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile5.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40295,7 +40295,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40385,7 +40385,7 @@
         "id": "article.tile6.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile6.messageColor",
@@ -40397,13 +40397,13 @@
         "id": "article.tile6.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile6.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40449,7 +40449,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile6.iconSize",
@@ -40458,7 +40458,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile6.imageWidth",
@@ -40467,7 +40467,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile6.imageHeight",
@@ -40476,7 +40476,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40579,7 +40579,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40669,7 +40669,7 @@
         "id": "article.tile7.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile7.messageColor",
@@ -40681,13 +40681,13 @@
         "id": "article.tile7.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40733,7 +40733,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile7.iconSize",
@@ -40742,7 +40742,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile7.imageWidth",
@@ -40751,7 +40751,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "article.tile7.imageHeight",
@@ -40760,7 +40760,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40863,7 +40863,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -40977,7 +40977,7 @@
         "id": "blogs.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile1.cartIcon",
@@ -41154,7 +41154,7 @@
         "min": 1,
         "max": 12,
         "help": "1–12",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41171,7 +41171,7 @@
         "id": "blogs.tile2.spacing",
         "label": "Blog Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile2.cardWidthFraction",
@@ -41180,7 +41180,7 @@
         "min": 0.5,
         "max": 0.9,
         "help": "A share of the screen's width. 0.5–0.9",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile2.gap",
@@ -41189,7 +41189,7 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41239,7 +41239,7 @@
         "id": "blogs.tile2.titleTypography",
         "label": "Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41316,10 +41316,10 @@
         "min": 0,
         "max": 2,
         "help": "0–2",
+        "advanced": true,
         "showWhen": {
           "blogs.tile2.showViewAll": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "blogs.tile2.viewAllCornerRadius",
@@ -41328,19 +41328,19 @@
         "min": 0,
         "max": 20,
         "help": "0–20",
+        "advanced": true,
         "showWhen": {
           "blogs.tile2.showViewAll": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "blogs.tile2.viewAllTypography",
         "label": "See All Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "blogs.tile2.showViewAll": true
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -41360,7 +41360,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile2.showCardBorder",
@@ -41445,7 +41445,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile2.imageBackgroundColor",
@@ -41531,10 +41531,10 @@
         "id": "blogs.tile2.dateTypography",
         "label": "Date Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "blogs.tile2.showDate": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "blogs.tile2.articleTitleColor",
@@ -41546,13 +41546,13 @@
         "id": "blogs.tile2.articleTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile2.textSpacing",
         "label": "Words Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile2.textGap",
@@ -41561,7 +41561,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41673,7 +41673,7 @@
         "id": "blogs.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile3.messageColor",
@@ -41685,13 +41685,13 @@
         "id": "blogs.tile3.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41723,7 +41723,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41813,7 +41813,7 @@
         "id": "blogs.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile4.messageColor",
@@ -41825,13 +41825,13 @@
         "id": "blogs.tile4.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -41877,7 +41877,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile4.iconSize",
@@ -41886,7 +41886,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile4.imageWidth",
@@ -41895,7 +41895,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile4.imageHeight",
@@ -41904,7 +41904,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -42007,7 +42007,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -42097,7 +42097,7 @@
         "id": "blogs.tile5.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile5.messageColor",
@@ -42109,13 +42109,13 @@
         "id": "blogs.tile5.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile5.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -42161,7 +42161,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile5.iconSize",
@@ -42170,7 +42170,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile5.imageWidth",
@@ -42179,7 +42179,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blogs.tile5.imageHeight",
@@ -42188,7 +42188,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -42291,7 +42291,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -42387,7 +42387,7 @@
         "id": "blog.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile1.cartIcon",
@@ -42591,7 +42591,7 @@
         "label": "Card Spacing",
         "help": "Edges, and above and below each row.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile2.gap",
@@ -42600,10 +42600,10 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
+        "advanced": true,
         "showWhen": {
           "blog.tile2.columns": "2"
-        },
-        "advanced": false
+        }
       }
     ]
   },
@@ -42623,7 +42623,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile2.showCardBorder",
@@ -42708,7 +42708,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile2.imageBackgroundColor",
@@ -42824,10 +42824,10 @@
         "id": "blog.tile2.dateTypography",
         "label": "Date Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "blog.tile2.showDate": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "blog.tile2.articleTitleColor",
@@ -42839,7 +42839,7 @@
         "id": "blog.tile2.articleTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile2.excerptColor",
@@ -42854,16 +42854,16 @@
         "id": "blog.tile2.excerptTypography",
         "label": "First Words Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "blog.tile2.showExcerpt": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "blog.tile2.textSpacing",
         "label": "Words Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile2.textGap",
@@ -42872,7 +42872,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -42981,7 +42981,7 @@
         "id": "blog.tile3.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile3.messageColor",
@@ -42993,13 +42993,13 @@
         "id": "blog.tile3.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43031,7 +43031,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43121,7 +43121,7 @@
         "id": "blog.tile4.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile4.messageColor",
@@ -43133,13 +43133,13 @@
         "id": "blog.tile4.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43185,7 +43185,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile4.iconSize",
@@ -43194,7 +43194,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile4.imageWidth",
@@ -43203,7 +43203,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile4.imageHeight",
@@ -43212,7 +43212,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43315,7 +43315,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43405,7 +43405,7 @@
         "id": "blog.tile5.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile5.messageColor",
@@ -43417,13 +43417,13 @@
         "id": "blog.tile5.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile5.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43469,7 +43469,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile5.iconSize",
@@ -43478,7 +43478,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile5.imageWidth",
@@ -43487,7 +43487,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile5.imageHeight",
@@ -43496,7 +43496,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43599,7 +43599,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43689,7 +43689,7 @@
         "id": "blog.tile6.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile6.messageColor",
@@ -43701,13 +43701,13 @@
         "id": "blog.tile6.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile6.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43753,7 +43753,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile6.iconSize",
@@ -43762,7 +43762,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile6.imageWidth",
@@ -43771,7 +43771,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "blog.tile6.imageHeight",
@@ -43780,7 +43780,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43883,7 +43883,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -43979,7 +43979,7 @@
         "id": "webPage.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "webPage.tile1.cartIcon",
@@ -44256,10 +44256,10 @@
         "min": 1,
         "max": 6,
         "help": "1–6",
+        "advanced": true,
         "showWhen": {
           "webPage.tile2.loadingStyle": "bar"
-        },
-        "advanced": false
+        }
       },
       {
         "id": "webPage.tile2.spinnerColor",
@@ -44292,7 +44292,7 @@
         "id": "webPage.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -44448,13 +44448,13 @@
         "id": "live.tile1.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile1.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -44599,11 +44599,11 @@
         "max": 60,
         "help": "Minutes left on the cart hold. 1–60",
         "default": 10,
+        "advanced": true,
         "showWhen": {
           "live.tile2.showCart": true,
           "live.tile2.showHoldTimer": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "live.tile2.statusPlacement",
@@ -44669,7 +44669,7 @@
         "id": "live.tile2.backTextTypography",
         "label": "Back Words Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile2.buttonSize",
@@ -44678,7 +44678,7 @@
         "min": 26,
         "max": 40,
         "help": "26–40",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile2.liveColor",
@@ -44716,7 +44716,7 @@
         "id": "live.tile2.pillTypography",
         "label": "Pill Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile2.pillRadius",
@@ -44725,7 +44725,7 @@
         "min": 0,
         "max": 16,
         "help": "Unset: fully round. 0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile2.cartColor",
@@ -44746,7 +44746,7 @@
         "min": 30,
         "max": 48,
         "help": "30–48",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile2.badgeColor",
@@ -44784,17 +44784,17 @@
         "id": "live.tile2.holdTimerTypography",
         "label": "Hold Timer Font",
         "type": "typography",
+        "advanced": true,
         "showWhen": {
           "live.tile2.showCart": true,
           "live.tile2.showHoldTimer": true
-        },
-        "advanced": false
+        }
       },
       {
         "id": "live.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -44972,7 +44972,7 @@
         "min": 10,
         "max": 40,
         "help": "A share of the screen. 10–40",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile3.rightSide",
@@ -45061,13 +45061,13 @@
         "id": "live.tile3.authorTypography",
         "label": "Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile3.textTypography",
         "label": "Comment Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile3.toggleColor",
@@ -45085,7 +45085,7 @@
         "id": "live.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -45174,13 +45174,13 @@
         "id": "live.tile4.textTypography",
         "label": "Text Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile4.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -45463,7 +45463,7 @@
         "min": 20,
         "max": 40,
         "help": "20–40",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile5.trayColor",
@@ -45476,7 +45476,7 @@
         "id": "live.tile5.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -45687,7 +45687,7 @@
         "min": 20,
         "max": 48,
         "help": "20–48",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -45739,13 +45739,13 @@
         "id": "live.tile7.textTypography",
         "label": "Text Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -46027,13 +46027,13 @@
         "id": "live.tile10.titleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile10.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile10.cardRadius",
@@ -46042,13 +46042,13 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile10.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile10.imageFit",
@@ -46197,7 +46197,7 @@
         "id": "live.tile11.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -46257,7 +46257,7 @@
         "min": 40,
         "max": 90,
         "help": "A share of the screen. 40–90",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile11.showLotNumbers",
@@ -46366,13 +46366,13 @@
         "id": "live.tile11.productTitleTypography",
         "label": "Product Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile11.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile11.imageAspectRatio",
@@ -46655,13 +46655,13 @@
         "id": "live.tile12.textTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile12.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -46738,13 +46738,13 @@
         "id": "live.tile13.textTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile13.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -46799,7 +46799,7 @@
         "id": "live.tile17.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -47091,7 +47091,7 @@
         "min": 0,
         "max": 40,
         "help": "0–40",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "live.tile18.withHaptics",
@@ -47190,7 +47190,7 @@
         "id": "live.tile19.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -47243,7 +47243,7 @@
         "min": 40,
         "max": 90,
         "help": "A share of the screen. 40–90",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -47498,7 +47498,7 @@
         "id": "live.tile23.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -47790,7 +47790,7 @@
         "min": 1,
         "max": 10,
         "help": "1–10",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -48030,13 +48030,13 @@
         "id": "variantSelector.tile1.titleTypography",
         "label": "Name Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile1.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -48094,7 +48094,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile1.imageBackgroundColor",
@@ -48425,7 +48425,7 @@
         "min": 32,
         "max": 56,
         "help": "32–56",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile2.chipPaddingVertical",
@@ -48434,7 +48434,7 @@
         "min": 0,
         "max": 16,
         "help": "Above and below the option's words. Instead of the height. 0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile2.chipPaddingHorizontal",
@@ -48443,7 +48443,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile2.chipRadius",
@@ -48452,7 +48452,7 @@
         "min": 0,
         "max": 28,
         "help": "0–28",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile2.promptColor",
@@ -48464,7 +48464,7 @@
         "id": "variantSelector.tile2.promptTypography",
         "label": "Prompt Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile2.valueColor",
@@ -48482,7 +48482,7 @@
         "id": "variantSelector.tile2.valueTypography",
         "label": "Option Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile2.countColor",
@@ -48500,7 +48500,7 @@
         "id": "variantSelector.tile2.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -48555,7 +48555,7 @@
         "id": "variantSelector.tile3.bodyTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile3.blockGap",
@@ -48564,13 +48564,13 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile3.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile3.bulletGlyph",
@@ -48641,7 +48641,7 @@
         "id": "variantSelector.tile3.accordionTitleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile3.dividerColor",
@@ -48795,7 +48795,7 @@
         "min": 0,
         "max": 26,
         "help": "0–26",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.buttonIconSize",
@@ -48804,13 +48804,13 @@
         "min": 14,
         "max": 28,
         "help": "14–28",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.priceRowSpacing",
         "label": "Price Row Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.priceColor",
@@ -48836,13 +48836,13 @@
         "id": "variantSelector.tile4.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.labelTypography",
         "label": "Button Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.backgroundColor",
@@ -48882,7 +48882,7 @@
         "label": "Bar Spacing",
         "help": "Bottom: room under the buttons, above the phone's home bar.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.cartIcon",
@@ -49452,7 +49452,7 @@
         "id": "variantSelector.tile4.sheetHeadingTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.sheetRadius",
@@ -49461,7 +49461,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile4.thumbRadius",
@@ -49470,7 +49470,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -49650,7 +49650,7 @@
         "id": "variantSelector.tile7.titleTypography",
         "label": "Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile7.messageColor",
@@ -49662,13 +49662,13 @@
         "id": "variantSelector.tile7.messageTypography",
         "label": "Message Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile7.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -49714,7 +49714,7 @@
         "min": 80,
         "max": 200,
         "help": "80–200",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile7.iconSize",
@@ -49723,7 +49723,7 @@
         "min": 24,
         "max": 96,
         "help": "24–96",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile7.imageWidth",
@@ -49732,7 +49732,7 @@
         "min": 40,
         "max": 320,
         "help": "40–320",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile7.imageHeight",
@@ -49741,7 +49741,7 @@
         "min": 40,
         "max": 400,
         "help": "40–400",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -49844,7 +49844,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -49906,7 +49906,7 @@
         "min": 96,
         "max": 240,
         "help": "96–240",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile8.align",
@@ -49932,7 +49932,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile8.imageBackgroundColor",
@@ -49944,7 +49944,7 @@
         "id": "variantSelector.tile8.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -49976,7 +49976,7 @@
         "min": 40,
         "max": 80,
         "help": "40–80",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile8.maxZoom",
@@ -49985,7 +49985,7 @@
         "min": 2,
         "max": 6,
         "help": "2–6",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -50209,7 +50209,7 @@
         "min": 1,
         "max": 10,
         "help": "1–10",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -50226,7 +50226,7 @@
         "id": "variantSelector.tile9.spacing",
         "label": "Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.cardWidthFraction",
@@ -50235,7 +50235,7 @@
         "min": 0.3,
         "max": 0.6,
         "help": "A share of the screen's width. 0.3–0.6",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.gap",
@@ -50244,7 +50244,7 @@
         "min": 4,
         "max": 24,
         "help": "4–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.cardRadius",
@@ -50253,7 +50253,7 @@
         "min": 0,
         "max": 16,
         "help": "0–16",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.showCardBorder",
@@ -50278,13 +50278,13 @@
         "label": "Card Spacing",
         "help": "Round the photo and the words.",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.textSpacing",
         "label": "Text Spacing",
         "type": "spacing",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.textGap",
@@ -50293,7 +50293,7 @@
         "min": 0,
         "max": 12,
         "help": "0–12",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.titleColor",
@@ -50305,7 +50305,7 @@
         "id": "variantSelector.tile9.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.productTitleColor",
@@ -50317,7 +50317,7 @@
         "id": "variantSelector.tile9.productTitleTypography",
         "label": "Product Title Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.priceColor",
@@ -50336,7 +50336,7 @@
         "id": "variantSelector.tile9.priceTypography",
         "label": "Price Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.favoriteSavedIcon",
@@ -50435,7 +50435,7 @@
         "min": 0,
         "max": 2,
         "help": "0–2",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.viewAllCornerRadius",
@@ -50444,13 +50444,13 @@
         "min": 0,
         "max": 20,
         "help": "0–20",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "variantSelector.tile9.viewAllTypography",
         "label": "Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -50533,7 +50533,7 @@
         "id": "variantSelector.tile9.badgeTypography",
         "label": "Badge Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -50857,7 +50857,7 @@
         "id": "signIn.tile1.headingTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "signIn.tile1.borderRadius",
@@ -50866,7 +50866,7 @@
         "min": 0,
         "max": 24,
         "help": "0–24",
-        "advanced": false
+        "advanced": true
       },
       {
         "id": "signIn.tile1.controlRadius",
@@ -50875,7 +50875,7 @@
         "min": 0,
         "max": 26,
         "help": "The fields' and the button's. 0–26",
-        "advanced": false
+        "advanced": true
       }
     ]
   },
@@ -51016,7 +51016,7 @@
         "id": "signIn.tile2.titleTypography",
         "label": "Heading Font",
         "type": "typography",
-        "advanced": false
+        "advanced": true
       }
     ]
   },

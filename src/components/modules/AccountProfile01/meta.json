@@ -142,7 +142,8 @@
               "card",
               "banner"
             ]
-          }
+          },
+          "advanced": true
         }
       ],
       "style": [
@@ -154,7 +155,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "buttonColor",
@@ -178,7 +180,8 @@
           "help": "0–24",
           "showWhen": {
             "layout": "centred"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "emailColor",
@@ -202,7 +205,8 @@
               "card",
               "banner"
             ]
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "cardColor",
@@ -221,7 +225,8 @@
           "help": "0–24",
           "showWhen": {
             "layout": "card"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "showCardShadow",
@@ -388,7 +393,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     },

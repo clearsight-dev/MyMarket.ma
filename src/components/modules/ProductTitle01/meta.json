@@ -33,12 +33,14 @@
         {
           "prop": "titleTypography",
           "label": "Name Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -78,7 +80,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
@@ -166,7 +169,8 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "shareIconSize",
@@ -174,7 +178,8 @@
           "type": "slider",
           "min": 14,
           "max": 28,
-          "help": "14–28"
+          "help": "14–28",
+          "advanced": true
         }
       ]
     },

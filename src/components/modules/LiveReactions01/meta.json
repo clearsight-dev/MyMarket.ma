@@ -19,7 +19,8 @@
           "type": "slider",
           "min": 20,
           "max": 48,
-          "help": "20–48"
+          "help": "20–48",
+          "advanced": true
         }
       ]
     }

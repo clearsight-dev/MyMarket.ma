@@ -124,12 +124,14 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "messageTypography",
           "label": "Message Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "radius",
@@ -137,12 +139,14 @@
           "type": "slider",
           "min": 0,
           "max": 20,
-          "help": "0–20"
+          "help": "0–20",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

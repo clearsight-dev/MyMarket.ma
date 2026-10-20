@@ -133,7 +133,8 @@
         {
           "prop": "headingTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "borderRadius",
@@ -141,7 +142,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "controlRadius",
@@ -149,7 +151,8 @@
           "type": "slider",
           "min": 0,
           "max": 26,
-          "help": "The fields' and the button's. 0–26"
+          "help": "The fields' and the button's. 0–26",
+          "advanced": true
         }
       ]
     },

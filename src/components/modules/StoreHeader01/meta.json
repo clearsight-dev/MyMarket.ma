@@ -134,7 +134,8 @@
         {
           "prop": "titleTypography",
           "label": "Store Name Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "logoHeight",
@@ -142,7 +143,8 @@
           "type": "slider",
           "min": 24,
           "max": 48,
-          "help": "24–48; a logo size set in the Theme panel wins"
+          "help": "24–48; a logo size set in the Theme panel wins",
+          "advanced": true
         },
         {
           "prop": "wishlistIcon",

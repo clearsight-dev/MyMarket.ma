@@ -150,7 +150,8 @@
           "prop": "videoCaptionSpacing",
           "label": "Caption Spacing",
           "help": "Below the video.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "dividerColor",
@@ -161,7 +162,8 @@
           "prop": "spacing",
           "label": "Spacing",
           "help": "Bottom: room above the line under the photos.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
@@ -221,7 +223,8 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "favoriteSavedIcon",
@@ -279,7 +282,8 @@
           "type": "slider",
           "min": 40,
           "max": 80,
-          "help": "40–80"
+          "help": "40–80",
+          "advanced": true
         },
         {
           "prop": "maxZoom",
@@ -287,7 +291,8 @@
           "type": "slider",
           "min": 2,
           "max": 6,
-          "help": "2–6"
+          "help": "2–6",
+          "advanced": true
         }
       ],
       "style": [

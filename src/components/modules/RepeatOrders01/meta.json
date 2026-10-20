@@ -65,7 +65,8 @@
           "type": "typography",
           "showWhen": {
             "showTitle": true
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -83,14 +84,16 @@
           "type": "slider",
           "min": 2,
           "max": 12,
-          "help": "2–12"
+          "help": "2–12",
+          "advanced": true
         }
       ],
       "style": [
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "cardWidthFraction",
@@ -98,7 +101,8 @@
           "type": "slider",
           "min": 0.3,
           "max": 0.6,
-          "help": "A share of the screen's width. 0.3–0.6"
+          "help": "A share of the screen's width. 0.3–0.6",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -106,7 +110,8 @@
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         }
       ]
     },
@@ -233,7 +238,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "showCardBorder",
@@ -258,12 +264,14 @@
           "prop": "cardSpacing",
           "label": "Card Spacing",
           "help": "Round the photo, the words and the button.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textSpacing",
           "label": "Text Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textGap",
@@ -274,7 +282,8 @@
           "help": "0–12",
           "showWhen": {
             "showPrice": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "productTitleColor",
@@ -284,7 +293,8 @@
         {
           "prop": "productTitleTypography",
           "label": "Product Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceColor",
@@ -309,7 +319,8 @@
           "type": "typography",
           "showWhen": {
             "showPrice": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
@@ -363,12 +374,14 @@
           "type": "slider",
           "min": 0,
           "max": 20,
-          "help": "0–20"
+          "help": "0–20",
+          "advanced": true
         },
         {
           "prop": "buyAgainTypography",
           "label": "Button Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },

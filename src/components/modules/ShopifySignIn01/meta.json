@@ -75,7 +75,8 @@
         {
           "prop": "titleTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },

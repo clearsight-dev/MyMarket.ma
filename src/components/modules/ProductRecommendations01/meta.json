@@ -136,14 +136,16 @@
           "type": "slider",
           "min": 1,
           "max": 10,
-          "help": "1–10"
+          "help": "1–10",
+          "advanced": true
         }
       ],
       "style": [
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "cardWidthFraction",
@@ -151,7 +153,8 @@
           "type": "slider",
           "min": 0.3,
           "max": 0.6,
-          "help": "A share of the screen's width. 0.3–0.6"
+          "help": "A share of the screen's width. 0.3–0.6",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -159,7 +162,8 @@
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         },
         {
           "prop": "cardRadius",
@@ -167,7 +171,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "showCardBorder",
@@ -188,12 +193,14 @@
           "prop": "cardSpacing",
           "label": "Card Spacing",
           "help": "Round the photo and the words.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textSpacing",
           "label": "Text Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textGap",
@@ -201,7 +208,8 @@
           "type": "slider",
           "min": 0,
           "max": 12,
-          "help": "0–12"
+          "help": "0–12",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -211,7 +219,8 @@
         {
           "prop": "titleTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "productTitleColor",
@@ -221,7 +230,8 @@
         {
           "prop": "productTitleTypography",
           "label": "Product Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceColor",
@@ -237,7 +247,8 @@
         {
           "prop": "priceTypography",
           "label": "Price Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "favoriteSavedIcon",
@@ -302,7 +313,8 @@
           "type": "slider",
           "min": 0,
           "max": 2,
-          "help": "0–2"
+          "help": "0–2",
+          "advanced": true
         },
         {
           "prop": "viewAllCornerRadius",
@@ -310,12 +322,14 @@
           "type": "slider",
           "min": 0,
           "max": 20,
-          "help": "0–20"
+          "help": "0–20",
+          "advanced": true
         },
         {
           "prop": "viewAllTypography",
           "label": "Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },
@@ -366,7 +380,8 @@
         {
           "prop": "badgeTypography",
           "label": "Badge Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },

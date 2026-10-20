@@ -95,7 +95,8 @@
           "type": "slider",
           "min": 3,
           "max": 15,
-          "help": "3–15"
+          "help": "3–15",
+          "advanced": true
         }
       ],
       "style": [
@@ -107,7 +108,8 @@
         {
           "prop": "titleTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "viewAllColor",
@@ -130,7 +132,8 @@
           "type": "slider",
           "min": 160,
           "max": 280,
-          "help": "160–280"
+          "help": "160–280",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -138,7 +141,8 @@
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         },
         {
           "prop": "cardRadius",
@@ -146,7 +150,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "cardColor",
@@ -166,7 +171,8 @@
         {
           "prop": "cardTitleTypography",
           "label": "Lot Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "timerStripColor",
@@ -209,12 +215,14 @@
         {
           "prop": "headingSpacing",
           "label": "Heading Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "cardRowSpacing",
           "label": "Card Row Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },

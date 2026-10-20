@@ -112,7 +112,8 @@
         {
           "prop": "labelTypography",
           "label": "Line Text Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "detailsColor",
@@ -132,7 +133,8 @@
         {
           "prop": "amountTypography",
           "label": "Amount Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -152,7 +154,8 @@
         {
           "prop": "monthTypography",
           "label": "Month Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "dividerColor",
@@ -162,7 +165,8 @@
         {
           "prop": "spacing",
           "label": "Line Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },

@@ -160,7 +160,8 @@
           "type": "slider",
           "min": 0.4,
           "max": 2,
-          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
+          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9",
+          "advanced": true
         }
       ],
       "style": [
@@ -170,7 +171,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24: the video's, with the picture beside it and the caption box"
+          "help": "0–24: the video's, with the picture beside it and the caption box",
+          "advanced": true
         },
         {
           "prop": "playButtonColor",
@@ -242,7 +244,8 @@
             "title": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -316,7 +319,8 @@
             "caption": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "subheadingColor",
@@ -336,7 +340,8 @@
             "subheading": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "captionBoxColor",
@@ -352,7 +357,8 @@
           "type": "slider",
           "min": 0,
           "max": 32,
-          "help": "0–32: between the heading, the video, the caption and the button"
+          "help": "0–32: between the heading, the video, the caption and the button",
+          "advanced": true
         },
         {
           "prop": "buttonColor",
@@ -396,7 +402,8 @@
             "buttonLabel": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "buttonTypography",
@@ -406,7 +413,8 @@
             "buttonLabel": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "backgroundColor",
@@ -417,7 +425,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

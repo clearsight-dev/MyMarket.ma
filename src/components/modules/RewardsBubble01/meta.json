@@ -65,12 +65,14 @@
           "type": "slider",
           "min": 44,
           "max": 64,
-          "help": "44–64"
+          "help": "44–64",
+          "advanced": true
         },
         {
           "prop": "titleTypography",
           "label": "Page Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },

@@ -87,7 +87,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "cartIcon",

@@ -65,7 +65,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "messageColor",
@@ -75,12 +76,14 @@
         {
           "prop": "messageTypography",
           "label": "Message Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -115,7 +118,8 @@
           "type": "slider",
           "min": 80,
           "max": 200,
-          "help": "80–200"
+          "help": "80–200",
+          "advanced": true
         },
         {
           "prop": "iconSize",
@@ -123,7 +127,8 @@
           "type": "slider",
           "min": 24,
           "max": 96,
-          "help": "24–96"
+          "help": "24–96",
+          "advanced": true
         },
         {
           "prop": "imageWidth",
@@ -131,7 +136,8 @@
           "type": "slider",
           "min": 40,
           "max": 320,
-          "help": "40–320"
+          "help": "40–320",
+          "advanced": true
         },
         {
           "prop": "imageHeight",
@@ -139,7 +145,8 @@
           "type": "slider",
           "min": 40,
           "max": 400,
-          "help": "40–400"
+          "help": "40–400",
+          "advanced": true
         }
       ]
     },
@@ -215,7 +222,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     }

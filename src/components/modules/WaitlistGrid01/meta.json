@@ -123,7 +123,8 @@
           "prop": "spacing",
           "label": "Card Spacing",
           "help": "Edges, and above and below each row.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -131,7 +132,8 @@
           "type": "slider",
           "min": 4,
           "max": 16,
-          "help": "4–16"
+          "help": "4–16",
+          "advanced": true
         }
       ]
     },
@@ -173,7 +175,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -183,7 +186,8 @@
         {
           "prop": "titleTypography",
           "label": "Product Name Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceColor",
@@ -198,7 +202,8 @@
         {
           "prop": "priceTypography",
           "label": "Price Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "starColor",
@@ -452,7 +457,8 @@
         {
           "prop": "sheetHeadingTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "sheetRadius",
@@ -460,7 +466,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "thumbRadius",
@@ -468,7 +475,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         }
       ]
     }

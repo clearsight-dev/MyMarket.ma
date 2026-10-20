@@ -144,7 +144,8 @@
           "type": "slider",
           "min": 160,
           "max": 320,
-          "help": "Banner. 160–320"
+          "help": "Banner. 160–320",
+          "advanced": true
         },
         {
           "prop": "showViewerCount",
@@ -189,7 +190,8 @@
           "type": "slider",
           "min": 1,
           "max": 5,
-          "help": "Then +N. 1–5"
+          "help": "Then +N. 1–5",
+          "advanced": true
         }
       ],
       "style": [
@@ -210,7 +212,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "Unset: fully round. 0–16"
+          "help": "Unset: fully round. 0–16",
+          "advanced": true
         },
         {
           "prop": "watchPillColor",
@@ -239,7 +242,8 @@
         {
           "prop": "titleTypography",
           "label": "Show Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "buttonColor",
@@ -262,7 +266,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "cardAspectRatio",
@@ -270,12 +275,14 @@
           "type": "slider",
           "min": 0.6,
           "max": 1.6,
-          "help": "Width divided by height. 0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide"
+          "help": "Width divided by height. 0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },

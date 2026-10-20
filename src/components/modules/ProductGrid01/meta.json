@@ -55,7 +55,8 @@
           "type": "slider",
           "min": 1,
           "max": 10,
-          "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping."
+          "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+          "advanced": true
         },
         {
           "prop": "showPhotoDots",
@@ -141,7 +142,8 @@
           "prop": "spacing",
           "label": "Card Spacing",
           "help": "Edges, and above and below each row.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -149,7 +151,8 @@
           "type": "slider",
           "min": 4,
           "max": 16,
-          "help": "4–16"
+          "help": "4–16",
+          "advanced": true
         },
         {
           "prop": "favoriteSavedIcon",
@@ -201,12 +204,14 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "textSpacing",
           "label": "Text Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textGap",
@@ -214,7 +219,8 @@
           "type": "slider",
           "min": 0,
           "max": 12,
-          "help": "0–12"
+          "help": "0–12",
+          "advanced": true
         },
         {
           "prop": "productTitleColor",
@@ -224,7 +230,8 @@
         {
           "prop": "productTitleTypography",
           "label": "Product Name Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceColor",
@@ -240,7 +247,8 @@
         {
           "prop": "priceTypography",
           "label": "Price Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "accentColor",
@@ -292,7 +300,8 @@
         {
           "prop": "subtitleTypography",
           "label": "Line Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },
@@ -403,7 +412,8 @@
           "type": "slider",
           "min": 1,
           "max": 6,
-          "help": "1–6"
+          "help": "1–6",
+          "advanced": true
         }
       ],
       "style": []

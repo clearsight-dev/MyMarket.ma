@@ -80,7 +80,8 @@
         {
           "prop": "labelTypography",
           "label": "Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "buttonRadius",
@@ -88,12 +89,14 @@
           "type": "slider",
           "min": 0,
           "max": 40,
-          "help": "0–40; unset, fully round"
+          "help": "0–40; unset, fully round",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Bar Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

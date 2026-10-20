@@ -90,14 +90,16 @@
           "type": "slider",
           "min": 1,
           "max": 12,
-          "help": "1–12"
+          "help": "1–12",
+          "advanced": true
         }
       ],
       "style": [
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "cardWidthFraction",
@@ -108,7 +110,8 @@
           "help": "A share of the screen's width. 0.5–0.9",
           "showWhen": {
             "layout": "row"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -122,7 +125,8 @@
               "row",
               "list"
             ]
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -189,7 +193,8 @@
           "type": "typography",
           "showWhen": {
             "showTitle": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "subtitleColor",
@@ -211,7 +216,8 @@
             "subtitle": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -262,7 +268,8 @@
           "help": "0–2",
           "showWhen": {
             "showViewAll": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "viewAllCornerRadius",
@@ -273,7 +280,8 @@
           "help": "0–20",
           "showWhen": {
             "showViewAll": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "viewAllTypography",
@@ -281,7 +289,8 @@
           "type": "typography",
           "showWhen": {
             "showViewAll": true
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -320,7 +329,8 @@
           "help": "60–200",
           "showWhen": {
             "photoPlacement": "beside"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "wordsOverlapPhoto",
@@ -340,7 +350,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "showCardBorder",
@@ -415,7 +426,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "imageBackgroundColor",
@@ -483,7 +495,8 @@
           "type": "typography",
           "showWhen": {
             "showDate": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "articleTitleColor",
@@ -493,12 +506,14 @@
         {
           "prop": "articleTitleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "textSpacing",
           "label": "Words Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "textGap",
@@ -506,7 +521,8 @@
           "type": "slider",
           "min": 0,
           "max": 12,
-          "help": "0–12"
+          "help": "0–12",
+          "advanced": true
         }
       ]
     },
@@ -558,7 +574,8 @@
           "help": "0–24",
           "showWhen": {
             "showButton": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "buttonTypography",
@@ -566,7 +583,8 @@
           "type": "typography",
           "showWhen": {
             "showButton": true
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -590,7 +608,8 @@
           "type": "slider",
           "min": 0,
           "max": 1,
-          "help": "How dark the fade at the photo's foot is. 0–1"
+          "help": "How dark the fade at the photo's foot is. 0–1",
+          "advanced": true
         },
         {
           "prop": "dotColor",

@@ -88,7 +88,8 @@
         {
           "prop": "titleTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "subtitleColor",
@@ -103,7 +104,8 @@
         {
           "prop": "headingSpacing",
           "label": "Heading Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -158,7 +160,8 @@
           "type": "slider",
           "min": 3,
           "max": 20,
-          "help": "One row. 3–20"
+          "help": "One row. 3–20",
+          "advanced": true
         },
         {
           "prop": "showViewerCount",
@@ -222,7 +225,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -230,18 +234,21 @@
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         },
         {
           "prop": "cardRowSpacing",
           "label": "Card Row Spacing",
           "help": "One row. Left and right scroll with the cards.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "cardTitleTypography",
           "label": "Show Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "timeColor",
@@ -255,7 +262,8 @@
           "type": "slider",
           "min": 36,
           "max": 64,
-          "help": "Words under the photo. 36–64"
+          "help": "Words under the photo. 36–64",
+          "advanced": true
         },
         {
           "prop": "liveColor",

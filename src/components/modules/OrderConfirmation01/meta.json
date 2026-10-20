@@ -69,7 +69,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "orderNumberColor",
@@ -84,12 +85,14 @@
         {
           "prop": "messageTypography",
           "label": "Message Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -119,7 +122,8 @@
           "type": "slider",
           "min": 32,
           "max": 120,
-          "help": "32–120"
+          "help": "32–120",
+          "advanced": true
         },
         {
           "prop": "circleColor",
@@ -169,7 +173,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "buttonWidth",

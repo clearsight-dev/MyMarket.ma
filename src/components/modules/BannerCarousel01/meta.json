@@ -109,7 +109,8 @@
           "type": "slider",
           "min": 0.25,
           "max": 4,
-          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip"
+          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip",
+          "advanced": true
         },
         {
           "prop": "slideWidthFraction",
@@ -117,7 +118,8 @@
           "type": "slider",
           "min": 0.3,
           "max": 1,
-          "help": "A share of the screen's width. 0.3–1; under 1 the next slide peeks in"
+          "help": "A share of the screen's width. 0.3–1; under 1 the next slide peeks in",
+          "advanced": true
         },
         {
           "prop": "headingLines",
@@ -170,7 +172,8 @@
           "help": "How far the words sit from the picture's top or foot. 0–300",
           "showWhen": {
             "layout": "wordsOver"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "scrim",
@@ -203,7 +206,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "cornerRadius",
@@ -211,12 +215,14 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -262,7 +268,8 @@
           "help": "2–10",
           "showWhen": {
             "autoplay": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "showDots",
@@ -383,7 +390,8 @@
         {
           "prop": "headingTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "subheadingColor",
@@ -393,12 +401,14 @@
         {
           "prop": "subheadingTypography",
           "label": "Line Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "wordsSpacing",
           "label": "Words Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "buttonColor",
@@ -421,7 +431,8 @@
           "type": "slider",
           "min": 0,
           "max": 2,
-          "help": "The button's outline. 0–2"
+          "help": "The button's outline. 0–2",
+          "advanced": true
         },
         {
           "prop": "buttonCornerRadius",
@@ -429,12 +440,14 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "buttonTypography",
           "label": "Button Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         }
       ]
     },
@@ -454,7 +467,8 @@
           "type": "slider",
           "min": 0,
           "max": 1,
-          "help": "How dark the fade is at the picture's foot. 0–1"
+          "help": "How dark the fade is at the picture's foot. 0–1",
+          "advanced": true
         },
         {
           "prop": "scrimStart",
@@ -465,7 +479,8 @@
           "help": "How far down the picture a lower fade starts. A share of the height. 0–0.9",
           "showWhen": {
             "scrim": "bottom"
-          }
+          },
+          "advanced": true
         }
       ]
     }

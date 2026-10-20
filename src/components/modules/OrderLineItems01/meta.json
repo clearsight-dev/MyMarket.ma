@@ -52,7 +52,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "detailsColor",
@@ -71,7 +72,8 @@
           "type": "slider",
           "min": 48,
           "max": 96,
-          "help": "48–96"
+          "help": "48–96",
+          "advanced": true
         },
         {
           "prop": "imageRadius",
@@ -79,7 +81,8 @@
           "type": "slider",
           "min": 0,
           "max": 48,
-          "help": "0–48"
+          "help": "0–48",
+          "advanced": true
         },
         {
           "prop": "badgeColor",
@@ -107,7 +110,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "roundedCorners",
@@ -136,7 +140,8 @@
         {
           "prop": "spacing",
           "label": "Card Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

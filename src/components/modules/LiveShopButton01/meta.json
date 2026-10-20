@@ -60,7 +60,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -100,7 +101,8 @@
           "type": "slider",
           "min": 40,
           "max": 90,
-          "help": "A share of the screen. 40–90"
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         },
         {
           "prop": "showLotNumbers",
@@ -184,12 +186,14 @@
         {
           "prop": "productTitleTypography",
           "label": "Product Name Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "priceTypography",
           "label": "Price Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "imageAspectRatio",

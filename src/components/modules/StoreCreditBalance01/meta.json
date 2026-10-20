@@ -37,7 +37,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "labelColor",
@@ -47,7 +48,8 @@
         {
           "prop": "labelTypography",
           "label": "Label Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "balanceColor",
@@ -57,7 +59,8 @@
         {
           "prop": "balanceTypography",
           "label": "Balance Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "spinnerColor",
@@ -67,7 +70,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },

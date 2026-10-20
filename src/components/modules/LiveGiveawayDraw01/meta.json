@@ -54,7 +54,8 @@
           "type": "slider",
           "min": 0,
           "max": 40,
-          "help": "0–40"
+          "help": "0–40",
+          "advanced": true
         },
         {
           "prop": "withHaptics",

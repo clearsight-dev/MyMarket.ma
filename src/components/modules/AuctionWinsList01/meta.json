@@ -48,7 +48,8 @@
         {
           "prop": "bannerTitleTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "bannerSubtitleColor",
@@ -102,7 +103,8 @@
           "type": "slider",
           "min": 64,
           "max": 120,
-          "help": "64–120"
+          "help": "64–120",
+          "advanced": true
         },
         {
           "prop": "imageRadius",
@@ -110,7 +112,8 @@
           "type": "slider",
           "min": 0,
           "max": 48,
-          "help": "0–48"
+          "help": "0–48",
+          "advanced": true
         },
         {
           "prop": "titleColor",
@@ -120,7 +123,8 @@
         {
           "prop": "titleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "variantColor",
@@ -135,7 +139,8 @@
         {
           "prop": "priceTypography",
           "label": "Bid & Price Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "prizeCardColor",
@@ -165,7 +170,8 @@
         {
           "prop": "spacing",
           "label": "Row Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },

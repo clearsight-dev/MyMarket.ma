@@ -123,7 +123,8 @@
           "type": "slider",
           "min": 32,
           "max": 56,
-          "help": "32–56"
+          "help": "32–56",
+          "advanced": true
         },
         {
           "prop": "chipPaddingVertical",
@@ -131,7 +132,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "Above and below the option's words. Instead of the height. 0–16"
+          "help": "Above and below the option's words. Instead of the height. 0–16",
+          "advanced": true
         },
         {
           "prop": "chipPaddingHorizontal",
@@ -139,7 +141,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         },
         {
           "prop": "chipRadius",
@@ -147,7 +150,8 @@
           "type": "slider",
           "min": 0,
           "max": 28,
-          "help": "0–28"
+          "help": "0–28",
+          "advanced": true
         },
         {
           "prop": "promptColor",
@@ -157,7 +161,8 @@
         {
           "prop": "promptTypography",
           "label": "Prompt Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "valueColor",
@@ -172,7 +177,8 @@
         {
           "prop": "valueTypography",
           "label": "Option Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "countColor",
@@ -187,7 +193,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

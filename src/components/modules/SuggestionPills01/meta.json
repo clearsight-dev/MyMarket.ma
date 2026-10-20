@@ -83,7 +83,8 @@
           "type": "typography",
           "showWhen": {
             "showTitle": true
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -122,7 +123,8 @@
           "help": "Columns. 1–4",
           "showWhen": {
             "layout": "columns"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "showIcon",
@@ -140,7 +142,8 @@
         {
           "prop": "labelTypography",
           "label": "Words Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "iconColor",
@@ -153,7 +156,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "backgroundColor",
@@ -205,12 +209,14 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "pillSpacing",
           "label": "Pill Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "pillGap",
@@ -218,7 +224,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16: between the pills, and between the lines in columns"
+          "help": "0–16: between the pills, and between the lines in columns",
+          "advanced": true
         },
         {
           "prop": "selectedPillColor",

@@ -79,17 +79,20 @@
         {
           "prop": "headingTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "subheadingTypography",
           "label": "Line Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "bodyTypography",
           "label": "Paragraph Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "logoWidth",
@@ -97,7 +100,8 @@
           "type": "slider",
           "min": 40,
           "max": 200,
-          "help": "40–200"
+          "help": "40–200",
+          "advanced": true
         },
         {
           "prop": "gap",
@@ -105,12 +109,14 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

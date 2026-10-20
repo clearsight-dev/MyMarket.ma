@@ -122,7 +122,8 @@
           "type": "typography",
           "showWhen": {
             "showTitle": true
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "titlePillColor",
@@ -151,7 +152,8 @@
             "subtitle": {
               "filled": true
             }
-          }
+          },
+          "advanced": true
         }
       ]
     },
@@ -182,7 +184,8 @@
           "help": "Grid. 1–4",
           "showWhen": {
             "layout": "grid"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "photoShape",
@@ -344,7 +347,8 @@
           "type": "typography",
           "showWhen": {
             "hideNames": false
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "borderColor",
@@ -371,7 +375,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24 (not on a circle)"
+          "help": "0–24 (not on a circle)",
+          "advanced": true
         },
         {
           "prop": "nameBarColor",
@@ -397,7 +402,8 @@
           "showWhen": {
             "layout": "row",
             "rowPhotoShape": "circle"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "cardWidthFraction",
@@ -413,7 +419,8 @@
               "portrait",
               "landscape"
             ]
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "pillColor",
@@ -438,7 +445,8 @@
           "help": "List. 48–160",
           "showWhen": {
             "layout": "list"
-          }
+          },
+          "advanced": true
         },
         {
           "prop": "arrowIcon",
@@ -458,7 +466,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     }

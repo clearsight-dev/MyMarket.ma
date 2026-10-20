@@ -115,7 +115,8 @@
           "type": "slider",
           "min": 0,
           "max": 26,
-          "help": "0–26"
+          "help": "0–26",
+          "advanced": true
         },
         {
           "prop": "buttonIconSize",
@@ -123,12 +124,14 @@
           "type": "slider",
           "min": 14,
           "max": 28,
-          "help": "14–28"
+          "help": "14–28",
+          "advanced": true
         },
         {
           "prop": "priceRowSpacing",
           "label": "Price Row Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "priceColor",
@@ -150,12 +153,14 @@
         {
           "prop": "priceTypography",
           "label": "Price Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "labelTypography",
           "label": "Button Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "backgroundColor",
@@ -191,7 +196,8 @@
           "prop": "spacing",
           "label": "Bar Spacing",
           "help": "Bottom: room under the buttons, above the phone's home bar.",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "cartIcon",
@@ -566,7 +572,8 @@
         {
           "prop": "sheetHeadingTypography",
           "label": "Heading Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "sheetRadius",
@@ -574,7 +581,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "thumbRadius",
@@ -582,7 +590,8 @@
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "0–16",
+          "advanced": true
         }
       ]
     },

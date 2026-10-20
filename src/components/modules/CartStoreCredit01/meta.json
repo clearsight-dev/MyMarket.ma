@@ -77,7 +77,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         },
         {
           "prop": "blockedBackgroundColor",
@@ -92,7 +93,8 @@
         {
           "prop": "labelTypography",
           "label": "Label Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "balanceColor",
@@ -102,7 +104,8 @@
         {
           "prop": "balanceTypography",
           "label": "Amounts Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "accentColor",
@@ -123,7 +126,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -196,7 +200,8 @@
           "type": "slider",
           "min": 0,
           "max": 24,
-          "help": "0–24"
+          "help": "0–24",
+          "advanced": true
         }
       ]
     },

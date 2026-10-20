@@ -50,7 +50,8 @@
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         }
       ]
     },
@@ -84,7 +85,8 @@
           "type": "slider",
           "min": 40,
           "max": 90,
-          "help": "A share of the screen. 40–90"
+          "help": "A share of the screen. 40–90",
+          "advanced": true
         }
       ],
       "style": [

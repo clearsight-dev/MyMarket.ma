@@ -49,7 +49,8 @@
         {
           "prop": "bodyTypography",
           "label": "Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "blockGap",
@@ -57,12 +58,14 @@
           "type": "slider",
           "min": 4,
           "max": 24,
-          "help": "4–24"
+          "help": "4–24",
+          "advanced": true
         },
         {
           "prop": "spacing",
           "label": "Spacing",
-          "type": "spacing"
+          "type": "spacing",
+          "advanced": true
         },
         {
           "prop": "bulletGlyph",
@@ -104,7 +107,8 @@
         {
           "prop": "accordionTitleTypography",
           "label": "Title Font",
-          "type": "typography"
+          "type": "typography",
+          "advanced": true
         },
         {
           "prop": "dividerColor",
