@@ -116,6 +116,13 @@ export const fixtures = {
   },
   // Each name on a coloured bar across its photo's foot.
   nameOnBar: { items: departments, nameOnBar: true, borderColor: "colors.border" },
+  // The names at the cards' left, under whole photos on a light grey ground with no corners (the old
+  // Collection/Product Grid as collections).
+  namesAtLeft: { items: fourCards, labelAlign: "left", cardColor: "#F5F5F5", borderColor: "colors.border" },
+  // Bento blocks, each name at the left over its photo's foot (the old Products & Collections Bento Boxes).
+  bentoNamesAtLeft: { title: "Shop by Category", items: sixCards, layout: "bento", namePlacement: "overPhoto", labelAlign: "left", borderColor: "colors.border" },
+  // What a bad publish could send: an alignment off the list is centred.
+  badLabelAlign: { items: fourCards, labelAlign: "right" as unknown as "left" },
   // A line under the heading: three to a row.
   subtitle: {
     title: "Beauty, Your Way",

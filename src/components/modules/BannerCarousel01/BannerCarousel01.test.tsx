@@ -244,6 +244,13 @@ describe("BannerCarousel01, dots over the top", () => {
     expect(screen.getByText("NEW IN")).toHaveStyle({ color: colors.text.light, letterSpacing: 2 });
   });
 
+  test("over the pictures' foot at the right", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.dotsAtRight} />);
+    expect(dotRow()).toHaveStyle({ position: "absolute", bottom: 10, justifyContent: "flex-end", paddingHorizontal: 12 });
+    // The words at the left, not centred.
+    expect(StyleSheet.flatten(screen.getByText("NEW SEASON").props.style).textAlign).toBeUndefined();
+  });
+
   test("a bad publish: an unknown place is under the slides, an unknown alignment centred", async () => {
     await renderTile(<BannerCarousel01 {...fixtures.badArrowsAndDots} />);
     expect(dotRow()).toHaveStyle({ justifyContent: "center", paddingTop: 10 });

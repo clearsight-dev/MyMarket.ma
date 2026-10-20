@@ -315,6 +315,9 @@
             },
             {
               "value": "center"
+            },
+            {
+              "value": "right"
             }
           ],
           "default": "center",

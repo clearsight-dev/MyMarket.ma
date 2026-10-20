@@ -80,8 +80,8 @@ export interface BannerCarousel01Props {
   showDots?: TBoolean;
   /** Where the dots sit: `below` the slides (default), `over` the foot of the pictures, or `overTop`, over their top. */
   dotsPosition?: TEnum<"below" | "over" | "overTop">;
-  /** The dots `center` (default), or at the `left`. */
-  dotsAlign?: TEnum<"center" | "left">;
+  /** The dots `center` (default), at the `left`, or at the `right`. */
+  dotsAlign?: TEnum<"left" | "center" | "right">;
   /** Default: "colors.border". */
   dotColor?: TColor;
   /** The current slide's dot. Default: "colors.text" below the slides, "colors.onPrimary" over them. */
@@ -459,7 +459,7 @@ export default function BannerCarousel01({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
-        style={[styles.dots, dotsOver && (dotsAtTop ? styles.dotsOverTop : styles.dotsOver), dotsAlign === "left" && styles.dotsLeft]}
+        style={[styles.dots, dotsOver && (dotsAtTop ? styles.dotsOverTop : styles.dotsOver), dotsAlign === "left" && styles.dotsLeft, dotsAlign === "right" && styles.dotsRight]}
       >
         {shown.map((slide, index) => (
           <View
@@ -536,6 +536,7 @@ const styles = StyleSheet.create({
   dotsOver: { position: "absolute", left: 0, right: 0, bottom: 10, paddingTop: 0 },
   dotsOverTop: { position: "absolute", left: 0, right: 0, top: 10, paddingTop: 0 },
   dotsLeft: { justifyContent: "flex-start", paddingHorizontal: 12 },
+  dotsRight: { justifyContent: "flex-end", paddingHorizontal: 12 },
   arrow: { position: "absolute", width: ARROW_SIZE, height: ARROW_SIZE, borderRadius: ARROW_SIZE / 2, alignItems: "center", justifyContent: "center" },
   dot: { width: 7, height: 7, borderRadius: 4 },
   pressed: { opacity: 0.85 },

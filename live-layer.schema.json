@@ -11326,6 +11326,34 @@
         }
       },
       {
+        "id": "activewear.tile3.labelAlign",
+        "label": "Name Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "center",
+        "showWhen": {
+          "activewear.tile3.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "activewear.tile3.namePlacement": [
+            "under",
+            "overPhoto",
+            "onBar"
+          ],
+          "activewear.tile3.hideNames": false
+        },
+        "advanced": false
+      },
+      {
         "id": "activewear.tile3.showArrow",
         "label": "Show Arrows",
         "help": "List.",
@@ -11855,6 +11883,34 @@
           "tops.tile3.namePlacement": "under",
           "tops.tile3.hideNames": false
         }
+      },
+      {
+        "id": "tops.tile3.labelAlign",
+        "label": "Name Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "center",
+        "showWhen": {
+          "tops.tile3.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "tops.tile3.namePlacement": [
+            "under",
+            "overPhoto",
+            "onBar"
+          ],
+          "tops.tile3.hideNames": false
+        },
+        "advanced": false
       },
       {
         "id": "tops.tile3.showArrow",
@@ -33244,6 +33300,34 @@
           "shop.tile38.namePlacement": "under",
           "shop.tile38.hideNames": false
         }
+      },
+      {
+        "id": "shop.tile38.labelAlign",
+        "label": "Name Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "center",
+        "showWhen": {
+          "shop.tile38.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "shop.tile38.namePlacement": [
+            "under",
+            "overPhoto",
+            "onBar"
+          ],
+          "shop.tile38.hideNames": false
+        },
+        "advanced": false
       },
       {
         "id": "shop.tile38.showArrow",

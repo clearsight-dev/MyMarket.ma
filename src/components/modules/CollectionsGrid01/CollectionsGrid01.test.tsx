@@ -312,6 +312,28 @@ describe("CollectionsGrid01's name on a bar", () => {
   });
 });
 
+describe("CollectionsGrid01's names at the left (2026-10-20)", () => {
+  test("under the photo: each name at its card's left, 10 in", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.namesAtLeft} />);
+    expect(screen.getByText("Tops")).toHaveStyle({ textAlign: "left", paddingHorizontal: 10, textTransform: "uppercase" });
+    expect(frameOf("Tops")).toHaveStyle({ backgroundColor: "#F5F5F5" });
+  });
+
+  test("across the photo's foot in the bento, on the light strip", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.bentoNamesAtLeft} />);
+    const name = screen.getByText("Layers");
+    expect(name).toHaveStyle({ textAlign: "left", paddingHorizontal: 10 });
+    expect(name.parent as HostElement).toHaveStyle({ position: "absolute", bottom: 0 });
+  });
+
+  test("centred by default, and for an alignment off the list", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.shopAll} />);
+    expect(screen.getByText("Tops")).toHaveStyle({ textAlign: "center", paddingHorizontal: 7 });
+    await renderTile(<CollectionsGrid01 {...fixtures.badLabelAlign} />);
+    expect(screen.getByText("Tops")).toHaveStyle({ textAlign: "center", paddingHorizontal: 7 });
+  });
+});
+
 describe("CollectionsGrid01's line under the heading", () => {
   test("centred under the heading in a muted colour, the heading's room below moved under it", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.subtitle} />);

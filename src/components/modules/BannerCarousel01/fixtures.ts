@@ -114,13 +114,23 @@ export const fixtures = {
     wordsSpacing: { paddingTop: 8 },
     spacing: { paddingLeft: 16, paddingRight: 16 },
   },
+  // A landscape slide at a time, its words at the left over its foot, the dots over the foot at the right
+  // (the old Landscape Image Slider).
+  dotsAtRight: {
+    slides: SLIDES,
+    aspectRatio: 1.35,
+    wordsAlign: "left",
+    dotsPosition: "over",
+    dotsAlign: "right",
+    buttonColor: "colors.text",
+  },
   // Arrows asked for with one slide: none.
   arrowsOneSlide: { slides: [SLIDES[0]], showArrows: true },
   // What a bad publish could send to the arrows and dots: unknown choices, words for the switch, a cleared colour.
   badArrowsAndDots: {
     slides: SLIDES,
     dotsPosition: "side" as unknown as "below",
-    dotsAlign: "right" as unknown as "center",
+    dotsAlign: "middle" as unknown as "center",
     showArrows: "yes" as unknown as boolean,
     arrowColor: "",
   },

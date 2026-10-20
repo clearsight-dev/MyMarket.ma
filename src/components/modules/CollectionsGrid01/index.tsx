@@ -94,6 +94,11 @@ export interface CollectionsGrid01Props {
   subtitleColor?: TColor;
   /** Over the default: body, size 13, centred (in the row: at the left). */
   subtitleTypography?: TTypography;
+  /**
+   * Where each name sits across its card in the grid, the staggered grid and the bento, under the photo or
+   * across its foot: `center` (the default) or `left`. Not on a pill, nor in the row or the list.
+   */
+  labelAlign?: TEnum<"left" | "center">;
   /** Default: "colors.text"; on a pill "colors.background", on a bar "colors.onPrimary". */
   labelColor?: TColor;
   /**
@@ -246,6 +251,7 @@ export default function CollectionsGrid01({
   titleTypography,
   subtitleColor = "colors.muted",
   subtitleTypography,
+  labelAlign = "center",
   labelColor,
   labelTypography,
   pillColor,
@@ -286,6 +292,8 @@ export default function CollectionsGrid01({
   // The photo's shape: the grid's choice (the staggered grid and the bento have their own), and the row's.
   const gridShape = inGrid ? oneOf(photoShape, GRID_SHAPES, "square") : "square";
   const rowShape = oneOf(rowPhotoShape, ROW_SHAPES, "circle");
+  // Only "left" moves the names off the middle; anything else (a bad publish included) is centred.
+  const namesAtLeft = labelAlign === "left";
   const headingShown = showTitle && typeof title === "string" && !!title.trim();
   // Only a PM's "on" puts the heading on a pill.
   const headingOnPill = titleOnPill === true;
@@ -385,7 +393,7 @@ export default function CollectionsGrid01({
       <Text
         allowFontScaling={fontScaling}
         numberOfLines={1}
-        style={[styles.label, styles.labelOnBar, { color: colors.label }, text("body", { size: 11.9 }, labelTypography)]}
+        style={[styles.label, styles.labelOnBar, namesAtLeft && styles.labelAtLeft, { color: colors.label }, text("body", { size: 11.9 }, labelTypography)]}
       >
         {card.words}
       </Text>
@@ -426,7 +434,7 @@ export default function CollectionsGrid01({
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={2}
-            style={[styles.label, { color: colors.label }, text("body", { size: 11.9 }, labelTypography)]}
+            style={[styles.label, namesAtLeft && styles.labelAtLeft, { color: colors.label }, text("body", { size: 11.9 }, labelTypography)]}
           >
             {card.words}
           </Text>
@@ -697,6 +705,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12.6,
     paddingHorizontal: 7,
   },
+  // A name at the card's left, a little further in than when centred.
+  labelAtLeft: { textAlign: "left", paddingHorizontal: 10 },
   // Across the photo's foot.
   nameBar: { position: "absolute", left: 0, right: 0, bottom: 0 },
   labelOnBar: { paddingVertical: 6 },

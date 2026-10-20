@@ -322,6 +322,33 @@
           "advanced": true
         },
         {
+          "prop": "labelAlign",
+          "label": "Name Alignment",
+          "type": "alignment",
+          "options": [
+            {
+              "value": "left"
+            },
+            {
+              "value": "center"
+            }
+          ],
+          "default": "center",
+          "showWhen": {
+            "layout": [
+              "grid",
+              "staggered",
+              "bento"
+            ],
+            "namePlacement": [
+              "under",
+              "overPhoto",
+              "onBar"
+            ],
+            "hideNames": false
+          }
+        },
+        {
           "prop": "showArrow",
           "label": "Show Arrows",
           "help": "List.",
