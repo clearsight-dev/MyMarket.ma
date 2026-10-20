@@ -427,6 +427,8 @@
     "PageInfo.hasNextPage": "0.2.5",
     "PageInfo.hasPreviousPage": "0.2.5",
     "PageInfo.startCursor": "0.2.5",
+    "PastOrderItem.variantId": "0.17.0",
+    "PastOrderProducts.items": "0.17.0",
     "PastOrderProducts.loading": "0.17.0",
     "PastOrderProducts.products": "0.17.0",
     "PriceRange.max": "0.7.0",

@@ -152,6 +152,13 @@
           ]
         },
         {
+          "prop": "showVariantTitle",
+          "label": "Show Variant",
+          "help": "The variant bought under the name: its size, such as 140ml. None for a product with one variant.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "prop": "imageAspectRatio",
           "label": "Image Shape",
           "type": "radio",
@@ -292,6 +299,23 @@
           "prop": "productTitleTypography",
           "label": "Product Title Font",
           "type": "typography",
+          "advanced": true
+        },
+        {
+          "prop": "variantTitleColor",
+          "label": "Variant Color",
+          "type": "color",
+          "showWhen": {
+            "showVariantTitle": true
+          }
+        },
+        {
+          "prop": "variantTitleTypography",
+          "label": "Variant Font",
+          "type": "typography",
+          "showWhen": {
+            "showVariantTitle": true
+          },
           "advanced": true
         },
         {

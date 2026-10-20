@@ -57,5 +57,5 @@
     "const $group = useLLGroup<RepeatOrders01Props>([\"$screen\", \"$tile\"], undefined, commonButtons.buyAgainCards);",
     "const $pastOrders = usePastOrderProducts({\n    limit: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });"
   ],
-  "node": "<RepeatOrders01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$pastOrders.products}\n  loading={$pastOrders.loading}\n  onOpenProduct={(product) => openProductPage(nav, product.handle)}\n/>"
+  "node": "<RepeatOrders01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  products={$pastOrders.products}\n  boughtVariantIds={$pastOrders.items.map((item) => item.variantId)}\n  loading={$pastOrders.loading}\n  onOpenProduct={(product) => openProductPage(nav, product.handle)}\n/>"
 }

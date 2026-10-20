@@ -12,6 +12,11 @@ export interface RepeatOrders01Props {
    * card-sized images. Signed out, or with no orders, there are none.
    */
   products?: TList<Product>;
+  /**
+   * The variant (size) bought of each product, in `products`' order: sdk-shopify `usePastOrderProducts`'
+   * `items`, each one's `variantId` (null when the product no longer has it). Read by `showVariantTitle`.
+   */
+  boughtVariantIds?: readonly (string | null)[];
   /** The products are being read and none are known yet: the heading and a spinner. */
   loading?: boolean;
   /**
@@ -74,6 +79,14 @@ export interface RepeatOrders01Props {
   photoShape?: TEnum<"rectangle" | "circle" | "oval">;
   /** Lines of product title, 1–3. Default: 2. */
   titleLines?: TEnum<"1" | "2" | "3">;
+  /**
+   * The variant bought under the name (its size, "140ml"; `boughtVariantIds`). Default: off. None for a
+   * product with one variant (Shopify calls it "Default Title") or whose variant is gone.
+   */
+  showVariantTitle?: TBoolean;
+  /** Default: "colors.text". */
+  variantTitleColor?: TColor;
+  variantTitleTypography?: TTypography;
   /** The price under the name. Default: on. */
   showPrice?: TBoolean;
   /** The compare-at price, struck through, beside the price of a product on sale. Default: on. */
@@ -163,6 +176,16 @@ function wordsOr(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value : fallback;
 }
 
+/** What Shopify calls the one variant of a product without options: no size to show. */
+const ONLY_VARIANT_TITLE = "Default Title";
+
+/** The title of the variant bought, when the product still has it and it is a size of its own; else empty. */
+function variantTitleOf(product: Product, variantId: unknown): string {
+  if (typeof variantId !== "string" || !variantId) return "";
+  const title = (Array.isArray(product.variants) ? product.variants : []).find((variant) => variant?.id === variantId)?.title;
+  return typeof title === "string" && title.trim() && title.trim() !== ONLY_VARIANT_TITLE ? title.trim() : "";
+}
+
 const hasDiscount = (product: Product) =>
   Number(product.compareAtPriceRange?.min.amount ?? 0) > Number(product.priceRange.min.amount);
 
@@ -185,6 +208,7 @@ interface CardStyle {
   textGap: number;
   textAlign: "left" | "center";
   lines: number;
+  showVariantTitle: boolean;
   showCompareAt: boolean;
   /** Buy Again as an outline rather than a plate. */
   buttonOutlined: boolean;
@@ -194,12 +218,14 @@ interface CardStyle {
     border: string;
     lightBackground: string;
     title: string;
+    variantTitle: string;
     price: string;
     compareAtPrice: string;
     button: string;
     buttonText: string;
   };
   productTitleTypography?: TTypography;
+  variantTitleTypography?: TTypography;
   priceTypography?: TTypography;
   buyAgainTypography?: TTypography;
 }
@@ -212,6 +238,8 @@ interface BuyAgainWords {
 
 interface CardProps {
   product: Product;
+  /** The variant bought's title, under the name; empty for none. */
+  variantTitle: string;
   cardStyle: CardStyle;
   buyAgain: BuyAgainWords;
   onOpenProduct?: (product: Product) => void;
@@ -221,7 +249,7 @@ interface CardProps {
  * A copy of ProductSection01's card (a tile never imports another), its photo always above the words,
  * with Buy Again at its foot in place of Add to Cart.
  */
-const Card = memo(function Card({ product, cardStyle, buyAgain, onOpenProduct }: CardProps) {
+const Card = memo(function Card({ product, variantTitle, cardStyle, buyAgain, onOpenProduct }: CardProps) {
   const { text, fontScaling } = useTheme();
   const { colors, inset } = cardStyle;
   const image = product.featuredImage?.url ?? product.images[0]?.url;
@@ -268,6 +296,15 @@ const Card = memo(function Card({ product, cardStyle, buyAgain, onOpenProduct }:
           >
             {product.title}
           </Text>
+          {cardStyle.showVariantTitle && variantTitle ? (
+            <Text
+              allowFontScaling={fontScaling}
+              numberOfLines={1}
+              style={[{ color: colors.variantTitle }, centred && styles.centred, text("body", { size: 13, weight: "400" }, cardStyle.variantTitleTypography)]}
+            >
+              {variantTitle}
+            </Text>
+          ) : null}
           {cardStyle.showPrice ? (
             <View style={[styles.priceRow, centred && styles.priceRowCentred]}>
               <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: 15, weight: "700" }, cardStyle.priceTypography)]}>{price}</Text>
@@ -323,6 +360,7 @@ const Card = memo(function Card({ product, cardStyle, buyAgain, onOpenProduct }:
  */
 export default function RepeatOrders01({
   products = [],
+  boughtVariantIds,
   loading = false,
   onOpenProduct,
   productCount,
@@ -348,6 +386,9 @@ export default function RepeatOrders01({
   imageFit = "cover",
   photoShape = "rectangle",
   titleLines = "2",
+  showVariantTitle = false,
+  variantTitleColor,
+  variantTitleTypography,
   showPrice = true,
   showCompareAtPrice = true,
   cardRadius,
@@ -396,6 +437,8 @@ export default function RepeatOrders01({
       // Anything but "center" (a bad publish included) is left.
       textAlign: textAlign === "center" ? "center" : "left",
       lines: Math.round(clamp(titleLines, 1, 3, 2)),
+      // Only a PM's "on" shows it.
+      showVariantTitle: showVariantTitle === true,
       // Only a PM's "off" hides the compare-at price.
       showCompareAt: showCompareAtPrice !== false,
       buttonOutlined,
@@ -405,6 +448,7 @@ export default function RepeatOrders01({
         border: getThemeValue(cardBorderColor ?? "colors.border"),
         lightBackground: getThemeValue(imageBackgroundColor),
         title: getThemeValue(productTitleColor ?? "colors.text"),
+        variantTitle: getThemeValue(variantTitleColor ?? "colors.text"),
         price: getThemeValue(priceColor ?? "colors.text"),
         compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
         button: getThemeValue(buyAgainColor ?? "colors.primary"),
@@ -412,6 +456,7 @@ export default function RepeatOrders01({
         buttonText: getThemeValue(buyAgainTextColor ?? (buttonOutlined ? "colors.primary" : "colors.onPrimary")),
       },
       productTitleTypography,
+      variantTitleTypography,
       priceTypography,
       buyAgainTypography,
     };
@@ -429,6 +474,7 @@ export default function RepeatOrders01({
     textGap,
     textAlign,
     titleLines,
+    showVariantTitle,
     showCompareAtPrice,
     buyAgainButton,
     buyAgainCornerRadius,
@@ -437,11 +483,13 @@ export default function RepeatOrders01({
     cardBorderColor,
     imageBackgroundColor,
     productTitleColor,
+    variantTitleColor,
     priceColor,
     compareAtPriceColor,
     buyAgainColor,
     buyAgainTextColor,
     productTitleTypography,
+    variantTitleTypography,
     priceTypography,
     buyAgainTypography,
   ]);
@@ -459,7 +507,7 @@ export default function RepeatOrders01({
   );
   const gapBetweenCards = clamp(gap, 4, 24, GAP);
   // What the row redraws its cards for: a card's own props say which of them changed.
-  const cardInputs = useMemo(() => ({ cardStyle, buyAgain, gapBetweenCards }), [cardStyle, buyAgain, gapBetweenCards]);
+  const cardInputs = useMemo(() => ({ cardStyle, buyAgain, gapBetweenCards, boughtVariantIds }), [cardStyle, buyAgain, gapBetweenCards, boughtVariantIds]);
 
   // The spinner shows only while no products are: a refresh keeps the cards on screen.
   const waiting = loading === true && shownProducts.length === 0;
@@ -495,7 +543,13 @@ export default function RepeatOrders01({
         // Each card carries the gap after it.
         renderItem={({ item, index }) => (
           <View style={index < shownProducts.length - 1 && { paddingRight: gapBetweenCards }}>
-            <Card product={item} cardStyle={cardStyle} buyAgain={buyAgain} onOpenProduct={onOpenProduct} />
+            <Card
+              product={item}
+              variantTitle={Array.isArray(boughtVariantIds) ? variantTitleOf(item, boughtVariantIds[index]) : ""}
+              cardStyle={cardStyle}
+              buyAgain={buyAgain}
+              onOpenProduct={onOpenProduct}
+            />
           </View>
         )}
       />

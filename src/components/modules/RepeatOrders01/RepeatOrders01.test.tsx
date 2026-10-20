@@ -246,6 +246,42 @@ describe("RepeatOrders01's cards", () => {
   });
 });
 
+describe("RepeatOrders01's size bought", () => {
+  test("the variant bought under the name, in the text colour; none for one with no size, or a size gone or unknown", async () => {
+    await renderTile(<RepeatOrders01 {...fixtures.variantBought} />);
+    const size = screen.getByText("140ml");
+    expect(size).toHaveStyle({ fontSize: 13, fontWeight: "400", color: colors.text.light });
+    expect(size).toHaveProp("numberOfLines", 1);
+    // Between the name and the price, in the words' column.
+    expect(size.parent).toBe(wordsOf("Vegan Blackberry Complex Cream Essence"));
+    expect(screen.getByText("145g")).toBeOnTheScreen();
+    expect(screen.queryByText("60ml")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Default Title")).not.toBeOnTheScreen();
+    expect(screen.queryByText("150ml")).not.toBeOnTheScreen();
+    // The card's link keeps its name and price.
+    expect(screen.getByRole("button", { name: ESSENCE })).toBeOnTheScreen();
+  });
+
+  test("off by default, even with the sizes passed", async () => {
+    await renderTile(<RepeatOrders01 {...fixtures.variantBoughtOff} />);
+    expect(screen.queryByText("140ml")).not.toBeOnTheScreen();
+  });
+
+  test("centred with the name, in the PM's colour and type", async () => {
+    await renderTile(<RepeatOrders01 {...fixtures.variantBoughtOwnLook} textAlign="center" />);
+    expect(screen.getByText("140ml")).toHaveStyle({ color: "#6D4C41", fontSize: 12, fontWeight: "600", textAlign: "center" });
+  });
+
+  test("no sizes passed, or not a list: no line, and the cards as before", async () => {
+    await renderTile(<RepeatOrders01 {...fixtures.variantBoughtWithoutIds} />);
+    expect(screen.queryByText("140ml")).not.toBeOnTheScreen();
+    expect(productCards()).toHaveLength(5);
+    await renderTile(<RepeatOrders01 {...fixtures.variantBoughtNotAList} />);
+    expect(screen.queryByText("140ml")).not.toBeOnTheScreen();
+    expect(productCards()).toHaveLength(5);
+  });
+});
+
 describe("RepeatOrders01's looks, from values only", () => {
   test("an outlined, fully round Buy Again on borderless grey cards, the heading at the left", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.outlinedButton} />);

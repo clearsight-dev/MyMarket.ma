@@ -39,11 +39,27 @@ const onSale = (price: string, compareAt: string): Partial<Product> => ({
   compareAtPriceRange: { min: dollars(compareAt), max: dollars(compareAt) },
 });
 
+/** A product's sizes, as the store sends them; only what a card reads has a value. */
+const sizes = (productId: number, ...titles: string[]): Partial<Product> => ({
+  variants: titles.map((title, index) => ({
+    id: `gid://shopify/ProductVariant/${productId}0${index + 1}`,
+    title,
+    sku: null,
+    availableForSale: true,
+    quantityAvailable: null,
+    price: dollars("0.00"),
+    compareAtPrice: null,
+    selectedOptions: [],
+    image: null,
+  })),
+});
+
 export const products = {
-  essence: product(31, "Vegan Blackberry Complex Cream Essence", "29.50", onSale("29.50", "35.40")),
-  cleanser: product(32, "Reviving Rose Infusion Cream Cleanser", "29.00", onSale("29.00", "34.80")),
-  serum: product(33, "Tea Tree Pore Purifying Serum", "29.00"),
-  toner: product(34, "Cica Houttuynia Calming Toner", "23.50"),
+  essence: product(31, "Vegan Blackberry Complex Cream Essence", "29.50", { ...onSale("29.50", "35.40"), ...sizes(31, "60ml", "140ml") }),
+  cleanser: product(32, "Reviving Rose Infusion Cream Cleanser", "29.00", { ...onSale("29.00", "34.80"), ...sizes(32, "145g") }),
+  // One variant without options: Shopify calls it "Default Title", which is no size to show.
+  serum: product(33, "Tea Tree Pore Purifying Serum", "29.00", sizes(33, "Default Title")),
+  toner: product(34, "Cica Houttuynia Calming Toner", "23.50", sizes(34, "150ml")),
   // Sold out: Buy Again still opens its page, where the shopper sees what's next.
   mist: product(35, "Green Tea Seed Hydrating Mist", "18.00", { availableForSale: false }),
   // No featured image: the card takes the product's first image.
@@ -69,6 +85,30 @@ export const fixtures = {
     buyAgainColor: "colors.text",
     buyAgainTextColor: "colors.onPrimary",
   },
+  // The size bought under each name (the old Repeat Orders tile's "140ml" line): the essence bought in
+  // 140ml, the cleanser in its one size; the serum's one variant has no size, the toner's bought size is
+  // gone from the store, and the mist's is unknown.
+  variantBought: {
+    products: ordered,
+    boughtVariantIds: ["gid://shopify/ProductVariant/3102", "gid://shopify/ProductVariant/3201", "gid://shopify/ProductVariant/3301", "gid://shopify/ProductVariant/3499", null],
+    showVariantTitle: true,
+    titleTypography: { textTransform: "uppercase" },
+    buyAgainColor: "colors.text",
+    buyAgainTextColor: "colors.onPrimary",
+  },
+  // The sizes passed, but the PM left the line off (the default).
+  variantBoughtOff: { products: ordered, boughtVariantIds: ["gid://shopify/ProductVariant/3102"] },
+  // The PM's colour and type for the size.
+  variantBoughtOwnLook: {
+    products: ordered,
+    boughtVariantIds: ["gid://shopify/ProductVariant/3102"],
+    showVariantTitle: true,
+    variantTitleColor: "#6D4C41",
+    variantTitleTypography: { fontSize: 12, fontWeight: "600" },
+  },
+  // What a bad publish or an older wiring could send: no list of sizes, or one that isn't a list.
+  variantBoughtWithoutIds: { products: ordered, showVariantTitle: true },
+  variantBoughtNotAList: { products: ordered, showVariantTitle: true, boughtVariantIds: "140ml" as unknown as string[] },
   // A look: smaller borderless cards on a grey ground, the heading at the left, a round outlined Buy Again.
   outlinedButton: {
     products: ordered,
