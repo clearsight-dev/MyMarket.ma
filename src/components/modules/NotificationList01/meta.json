@@ -32,7 +32,8 @@
         },
         {
           "prop": "showImagePlaceholder",
-          "label": "Placeholder When There's No Image",
+          "label": "Show Placeholder",
+          "help": "When a notification has no image.",
           "type": "boolean"
         },
         {
@@ -57,7 +58,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -67,7 +68,7 @@
         },
         {
           "prop": "bodyTypography",
-          "label": "Text Font & Size",
+          "label": "Text Font",
           "type": "typography"
         },
         {
@@ -85,7 +86,7 @@
         },
         {
           "prop": "imageRadius",
-          "label": "Image Rounded Corners",
+          "label": "Image Corners",
           "type": "slider",
           "min": 0,
           "max": 48,
@@ -93,7 +94,7 @@
         },
         {
           "prop": "placeholderIconColor",
-          "label": "Placeholder Icon Color",
+          "label": "Placeholder Color",
           "type": "color"
         },
         {
@@ -125,7 +126,8 @@
         },
         {
           "prop": "pastLabel",
-          "label": "Earlier (Past)",
+          "label": "Earlier",
+          "help": "Past.",
           "type": "text",
           "maxLength": 30
         }
@@ -133,7 +135,8 @@
       "settings": [
         {
           "prop": "groupByDay",
-          "label": "Group by Day (Today, Yesterday, Past)",
+          "label": "Group by Day",
+          "help": "Today, Yesterday, Past.",
           "type": "boolean"
         }
       ],
@@ -145,12 +148,12 @@
         },
         {
           "prop": "dayHeadingTypography",
-          "label": "Day Heading Font & Size",
+          "label": "Day Heading Font",
           "type": "typography"
         },
         {
           "prop": "dayHeadingSpacing",
-          "label": "Day Heading Spacing",
+          "label": "Heading Spacing",
           "type": "spacing"
         }
       ]
@@ -172,7 +175,8 @@
         },
         {
           "prop": "minutesAgoLabel",
-          "label": "Minutes Ago ({count} = how many)",
+          "label": "Minutes Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -184,7 +188,8 @@
         },
         {
           "prop": "hoursAgoLabel",
-          "label": "Hours Ago ({count} = how many)",
+          "label": "Hours Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -196,7 +201,8 @@
         },
         {
           "prop": "daysAgoLabel",
-          "label": "Days Ago ({count} = how many)",
+          "label": "Days Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         }
@@ -231,7 +237,8 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -240,12 +247,13 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Retry Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
           "type": "color"
         },
         {
           "prop": "retryTextColor",
-          "label": "Retry Button Text Color",
+          "label": "Retry Text Color",
           "type": "color"
         }
       ]

@@ -101,11 +101,11 @@
         },
         {
           "prop": "cardWidthFraction",
-          "label": "Card Width (share of screen)",
+          "label": "Card Width",
           "type": "slider",
           "min": 0.5,
           "max": 0.9,
-          "help": "0.5–0.9",
+          "help": "A share of the screen's width. 0.5–0.9",
           "showWhen": {
             "layout": "row"
           }
@@ -140,7 +140,7 @@
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Heading",
+          "label": "Subheading",
           "type": "text",
           "maxLength": 80,
           "showWhen": {
@@ -185,7 +185,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "showTitle": true
@@ -204,7 +204,7 @@
         },
         {
           "prop": "subtitleTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography",
           "showWhen": {
             "showTitle": true,
@@ -266,7 +266,7 @@
         },
         {
           "prop": "viewAllCornerRadius",
-          "label": "View All Rounded Corners",
+          "label": "View All Corners",
           "type": "slider",
           "min": 0,
           "max": 20,
@@ -277,7 +277,7 @@
         },
         {
           "prop": "viewAllTypography",
-          "label": "View All Font & Size",
+          "label": "View All Font",
           "type": "typography",
           "showWhen": {
             "showViewAll": true
@@ -297,6 +297,7 @@
         {
           "prop": "photoPlacement",
           "label": "Photo Position",
+          "help": "Beside: the words (at the left.",
           "type": "radio",
           "options": [
             {
@@ -305,14 +306,14 @@
             },
             {
               "value": "beside",
-              "label": "Beside the words (at the left)"
+              "label": "Beside"
             }
           ],
           "default": "above"
         },
         {
           "prop": "besidePhotoWidth",
-          "label": "Photo Width Beside the Words",
+          "label": "Photo Width",
           "type": "slider",
           "min": 60,
           "max": 200,
@@ -323,7 +324,8 @@
         },
         {
           "prop": "wordsOverlapPhoto",
-          "label": "Words on a Plate Over the Photo's Foot",
+          "label": "Words on a Plate",
+          "help": "The words on a plate over the photo's foot.",
           "type": "boolean",
           "default": false,
           "showWhen": {
@@ -334,7 +336,7 @@
       "style": [
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -361,7 +363,8 @@
         },
         {
           "prop": "wordsBackgroundColor",
-          "label": "Plate Color (words over the photo)",
+          "label": "Plate Color",
+          "help": "Words over the photo.",
           "type": "color",
           "showWhen": {
             "photoPlacement": "above",
@@ -408,7 +411,7 @@
       "style": [
         {
           "prop": "photoCornerRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -416,7 +419,7 @@
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Photo Background Color",
+          "label": "Photo Background",
           "type": "color"
         }
       ]
@@ -476,7 +479,7 @@
         },
         {
           "prop": "dateTypography",
-          "label": "Date Font & Size",
+          "label": "Date Font",
           "type": "typography",
           "showWhen": {
             "showDate": true
@@ -489,17 +492,17 @@
         },
         {
           "prop": "articleTitleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "textSpacing",
-          "label": "Spacing Round the Words",
+          "label": "Words Spacing",
           "type": "spacing"
         },
         {
           "prop": "textGap",
-          "label": "Gap Between the Date, Title and Button",
+          "label": "Words Gap",
           "type": "slider",
           "min": 0,
           "max": 12,
@@ -531,7 +534,8 @@
       "style": [
         {
           "prop": "buttonColor",
-          "label": "Button Color (transparent: a word link)",
+          "label": "Button Color",
+          "help": "Transparent: a word link.",
           "type": "color",
           "showWhen": {
             "showButton": true
@@ -547,7 +551,7 @@
         },
         {
           "prop": "buttonCornerRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -558,7 +562,7 @@
         },
         {
           "prop": "buttonTypography",
-          "label": "Button Font & Size",
+          "label": "Button Font",
           "type": "typography",
           "showWhen": {
             "showButton": true
@@ -582,11 +586,11 @@
       "style": [
         {
           "prop": "scrimOpacity",
-          "label": "Dark Fade at the Photo's Foot",
+          "label": "Dark Fade",
           "type": "slider",
           "min": 0,
           "max": 1,
-          "help": "0–1"
+          "help": "How dark the fade at the photo's foot is. 0–1"
         },
         {
           "prop": "dotColor",
@@ -625,14 +629,16 @@
         },
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "viewAllAccessibilityLabel",
-          "label": "View All ({viewAllLabel} = its words, {title} = the heading)",
+          "label": "View All",
+          "help": "{viewAllLabel} is its words, {title} is the heading.",
           "type": "text",
           "maxLength": 60,
           "advanced": true,

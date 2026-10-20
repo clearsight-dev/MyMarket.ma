@@ -52,7 +52,8 @@
         },
         {
           "prop": "liveAuctionLabel",
-          "label": "Live Pill Text on Auction Shows (empty: as above)",
+          "label": "Auction Live Pill",
+          "help": "Empty: as above.",
           "type": "text",
           "maxLength": 16
         },
@@ -64,49 +65,55 @@
         },
         {
           "prop": "titleFallback",
-          "label": "Show Title (when it has none)",
+          "label": "Show Title",
+          "help": "When it has none.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "titleTemplate",
-          "label": "Show Title as Drawn ({title} = the show's title)",
+          "label": "Title Template",
+          "help": "{title} is the show's title.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "oneProductLabel",
-          "label": "Products Pill, 1 Product",
+          "label": "One Product Pill",
           "type": "text",
           "maxLength": 24
         },
         {
           "prop": "productsLabel",
-          "label": "Products Pill ({count} = how many)",
+          "label": "Products Pill",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 24
         },
         {
           "prop": "summaryFromLabel",
-          "label": "Summary, Before the Lowest Price",
+          "label": "Summary: From",
+          "help": "Before the lowest price.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "summaryBidsFromLabel",
-          "label": "Summary, Before the Lowest Opening Bid (auction shows)",
+          "label": "Summary: Bids From",
+          "help": "Before the lowest opening bid. Auction shows.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "summaryNudge",
-          "label": "Summary, Last Words (empty: none)",
+          "label": "Summary: Ending",
+          "help": "The summary's last words. Leave empty for none.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "summarySeparator",
-          "label": "Summary, Between Its Parts",
+          "label": "Summary: Divider",
           "type": "text",
           "maxLength": 8
         },
@@ -118,7 +125,8 @@
         },
         {
           "prop": "watchLabel",
-          "label": "Watch Pill Text (banner, on the picture; empty: none)",
+          "label": "Watch Pill Text",
+          "help": "Banner, on the picture. Empty: none.",
           "type": "text",
           "maxLength": 24
         }
@@ -126,26 +134,27 @@
       "settings": [
         {
           "prop": "hide",
-          "label": "Hide Live Show Card",
+          "label": "Hide Card",
           "type": "boolean",
           "help": "Hidden even while a show is on air."
         },
         {
           "prop": "posterHeight",
-          "label": "Picture Height (banner)",
+          "label": "Picture Height",
           "type": "slider",
           "min": 160,
           "max": 320,
-          "help": "160–320"
+          "help": "Banner. 160–320"
         },
         {
           "prop": "showViewerCount",
-          "label": "Show Viewer Count (when known)",
+          "label": "Show Viewer Count",
+          "help": "When known.",
           "type": "boolean"
         },
         {
           "prop": "showTime",
-          "label": "Show When It Started",
+          "label": "Show Start Time",
           "type": "boolean"
         },
         {
@@ -155,12 +164,13 @@
         },
         {
           "prop": "showAuction",
-          "label": "Show Auction Pill (auction shows)",
+          "label": "Show Auction Pill",
+          "help": "Auction shows.",
           "type": "boolean"
         },
         {
           "prop": "showSummary",
-          "label": "Show a Summary Under the Title",
+          "label": "Show Summary",
           "type": "boolean"
         },
         {
@@ -170,22 +180,23 @@
         },
         {
           "prop": "showProductPhotos",
-          "label": "Show Product Photos",
+          "label": "Show Photos",
           "type": "boolean"
         },
         {
           "prop": "maxProductPhotos",
-          "label": "Product Photos (then +N)",
+          "label": "Product Photos",
           "type": "slider",
           "min": 1,
           "max": 5,
-          "help": "1–5"
+          "help": "Then +N. 1–5"
         }
       ],
       "style": [
         {
           "prop": "liveColor",
-          "label": "Live Pill Color (the banner's tag too)",
+          "label": "Live Pill Color",
+          "help": "The banner's tag too.",
           "type": "color"
         },
         {
@@ -195,35 +206,39 @@
         },
         {
           "prop": "pillRadius",
-          "label": "Pill Rounded Corners (unset: fully round)",
+          "label": "Pill Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "Unset: fully round. 0–16"
         },
         {
           "prop": "watchPillColor",
-          "label": "Watch Pill Color (banner)",
+          "label": "Watch Pill Color",
+          "help": "Banner.",
           "type": "color"
         },
         {
           "prop": "watchIcon",
-          "label": "Watch Pill Icon (banner)",
+          "label": "Watch Pill Icon",
+          "help": "Banner.",
           "type": "icon"
         },
         {
           "prop": "posterTextColor",
-          "label": "Words & Icons on the Poster",
+          "label": "Poster Text Color",
+          "help": "The words and icons on the poster.",
           "type": "color"
         },
         {
           "prop": "titleColor",
-          "label": "Show Title Color (banner, above the picture)",
+          "label": "Show Title Color",
+          "help": "Banner, above the picture.",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Show Title Font & Size",
+          "label": "Show Title Font",
           "type": "typography"
         },
         {
@@ -238,12 +253,12 @@
         },
         {
           "prop": "productPhotoRingColor",
-          "label": "Ring Round the Product Photos",
+          "label": "Photo Ring Color",
           "type": "color"
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -251,11 +266,11 @@
         },
         {
           "prop": "cardAspectRatio",
-          "label": "Card Shape (width over height)",
+          "label": "Card Shape",
           "type": "slider",
           "min": 0.6,
           "max": 1.6,
-          "help": "0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide"
+          "help": "Width divided by height. 0.6–1.6: 1.28 (the default) is wider than tall, 1 a square, under 1 taller than wide"
         },
         {
           "prop": "spacing",
@@ -281,7 +296,8 @@
         },
         {
           "prop": "minutesAgoLabel",
-          "label": "Minutes Ago ({count} = how many)",
+          "label": "Minutes Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -293,7 +309,8 @@
         },
         {
           "prop": "hoursAgoLabel",
-          "label": "Hours Ago ({count} = how many)",
+          "label": "Hours Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -305,19 +322,22 @@
         },
         {
           "prop": "daysAgoLabel",
-          "label": "Days Ago ({count} = how many)",
+          "label": "Days Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "thousandsSuffix",
-          "label": "Thousands Ending (the k in 1.2k)",
+          "label": "Thousands Ending",
+          "help": "The k in 1.2k.",
           "type": "text",
           "maxLength": 4
         },
         {
           "prop": "millionsSuffix",
-          "label": "Millions Ending (the M in 1.5M)",
+          "label": "Millions Ending",
+          "help": "The M in 1.5M.",
           "type": "text",
           "maxLength": 4
         }
@@ -328,14 +348,16 @@
       "settings": [
         {
           "prop": "cardAccessibilityLabel",
-          "label": "Card ({title} = show title; what else it shows follows)",
+          "label": "Card",
+          "help": "{title} is show title. What else it shows follows.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "watchingLabel",
-          "label": "Viewers ({count} = how many)",
+          "label": "Viewers",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

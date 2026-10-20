@@ -17,13 +17,15 @@
       "basic": [
         {
           "prop": "unitPriceLabel",
-          "label": "Price of One ({price} = the price)",
+          "label": "Price of One",
+          "help": "{price} is the price.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "quantityLabel",
-          "label": "Quantity (screen reader, {count} = how many)",
+          "label": "Quantity",
+          "help": "Screen reader, {count} is how many.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -49,12 +51,13 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "detailsColor",
-          "label": "Variant & Price of One Color",
+          "label": "Details Color",
+          "help": "The variant and the price of one.",
           "type": "color"
         },
         {
@@ -72,7 +75,7 @@
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 48,
@@ -80,12 +83,12 @@
         },
         {
           "prop": "badgeColor",
-          "label": "Quantity Badge Color",
+          "label": "Quantity Badge",
           "type": "color"
         },
         {
           "prop": "badgeTextColor",
-          "label": "Quantity Badge Text Color",
+          "label": "Quantity Text",
           "type": "color"
         }
       ]
@@ -100,7 +103,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -108,12 +111,13 @@
         },
         {
           "prop": "roundedCorners",
-          "label": "Which Corners Are Round",
+          "label": "Rounded Corners",
+          "help": "Top: the totals follow below.",
           "type": "radio",
           "options": [
             {
               "value": "top",
-              "label": "Top (the totals follow below)"
+              "label": "Top"
             },
             {
               "value": "all",

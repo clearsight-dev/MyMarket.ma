@@ -90,7 +90,8 @@
         },
         {
           "prop": "accessibilityLabel",
-          "label": "Carousel (screen reader)",
+          "label": "Carousel",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 120,
           "advanced": true
@@ -104,19 +105,19 @@
         },
         {
           "prop": "aspectRatio",
-          "label": "Picture Shape (width ÷ height)",
+          "label": "Picture Shape",
           "type": "slider",
           "min": 0.25,
           "max": 4,
-          "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip"
+          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip"
         },
         {
           "prop": "slideWidthFraction",
-          "label": "Slide Width (share of the screen)",
+          "label": "Slide Width",
           "type": "slider",
           "min": 0.3,
           "max": 1,
-          "help": "0.3–1; under 1 the next slide peeks in"
+          "help": "A share of the screen's width. 0.3–1; under 1 the next slide peeks in"
         },
         {
           "prop": "headingLines",
@@ -143,7 +144,8 @@
         },
         {
           "prop": "wordsPosition",
-          "label": "Words Position (words over)",
+          "label": "Words Position",
+          "help": "Words over.",
           "type": "radio",
           "options": [
             {
@@ -161,18 +163,18 @@
         },
         {
           "prop": "wordsOffset",
-          "label": "Words' Distance From That Edge",
+          "label": "Words From Edge",
           "type": "slider",
           "min": 0,
           "max": 300,
-          "help": "0–300",
+          "help": "How far the words sit from the picture's top or foot. 0–300",
           "showWhen": {
             "layout": "wordsOver"
           }
         },
         {
           "prop": "scrim",
-          "label": "Dark Fade Over the Picture",
+          "label": "Dark Fade",
           "type": "radio",
           "options": [
             {
@@ -205,7 +207,7 @@
         },
         {
           "prop": "cornerRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -223,7 +225,8 @@
       "basic": [
         {
           "prop": "previousLabel",
-          "label": "Previous Arrow (screen reader)",
+          "label": "Previous Arrow",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 60,
           "advanced": true,
@@ -233,7 +236,8 @@
         },
         {
           "prop": "nextLabel",
-          "label": "Next Arrow (screen reader)",
+          "label": "Next Arrow",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 60,
           "advanced": true,
@@ -269,6 +273,7 @@
         {
           "prop": "dotsPosition",
           "label": "Dots Position",
+          "help": "Over, at Foot: Over the pictures, at their foot. Over, at Top: Over the pictures, at their top.",
           "type": "radio",
           "options": [
             {
@@ -277,11 +282,11 @@
             },
             {
               "value": "over",
-              "label": "Over the pictures, at their foot"
+              "label": "Over, at Foot"
             },
             {
               "value": "overTop",
-              "label": "Over the pictures, at their top"
+              "label": "Over, at Top"
             }
           ],
           "showWhen": {
@@ -341,7 +346,8 @@
         },
         {
           "prop": "arrowBackgroundColor",
-          "label": "Arrow Disc Color (empty: none)",
+          "label": "Arrow Disc Color",
+          "help": "Leave empty for none.",
           "type": "color",
           "showWhen": {
             "showArrows": true
@@ -376,7 +382,7 @@
         },
         {
           "prop": "headingTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
@@ -386,7 +392,7 @@
         },
         {
           "prop": "subheadingTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography"
         },
         {
@@ -406,20 +412,20 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Border Color",
+          "label": "Button Outline",
           "type": "color"
         },
         {
           "prop": "buttonBorderWidth",
-          "label": "Button Border Width",
+          "label": "Outline Width",
           "type": "slider",
           "min": 0,
           "max": 2,
-          "help": "0–2"
+          "help": "The button's outline. 0–2"
         },
         {
           "prop": "buttonCornerRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -427,7 +433,7 @@
         },
         {
           "prop": "buttonTypography",
-          "label": "Button Font & Size",
+          "label": "Button Font",
           "type": "typography"
         }
       ]
@@ -444,19 +450,19 @@
       "style": [
         {
           "prop": "scrimOpacity",
-          "label": "Fade Darkness at the Foot",
+          "label": "Fade Strength",
           "type": "slider",
           "min": 0,
           "max": 1,
-          "help": "0–1"
+          "help": "How dark the fade is at the picture's foot. 0–1"
         },
         {
           "prop": "scrimStart",
-          "label": "Where a Lower Fade Starts (share of the height)",
+          "label": "Fade Starts At",
           "type": "slider",
           "min": 0,
           "max": 0.9,
-          "help": "0–0.9",
+          "help": "How far down the picture a lower fade starts. A share of the height. 0–0.9",
           "showWhen": {
             "scrim": "bottom"
           }

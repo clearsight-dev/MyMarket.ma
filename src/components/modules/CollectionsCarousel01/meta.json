@@ -15,7 +15,8 @@
       "basic": [
         {
           "prop": "title",
-          "label": "Heading Text (empty hides it)",
+          "label": "Heading Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 40
         }
@@ -35,7 +36,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         }
       ]
@@ -68,7 +69,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Name Font & Size",
+          "label": "Name Font",
           "type": "typography"
         },
         {

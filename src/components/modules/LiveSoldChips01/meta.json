@@ -13,13 +13,15 @@
       "basic": [
         {
           "prop": "soldWithLotLabel",
-          "label": "Sale With a Lot Number ({lotNumber})",
+          "label": "With Lot Number",
+          "help": "{lotNumber}.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "countLabel",
-          "label": "Sale Without a Lot Number ({quantity} = how many)",
+          "label": "Without Lot Number",
+          "help": "{quantity} is how many.",
           "type": "text",
           "maxLength": 20
         }
@@ -32,7 +34,8 @@
         },
         {
           "prop": "textColor",
-          "label": "Text Color (the product's name at 75%)",
+          "label": "Text Color",
+          "help": "The product's name at 75%.",
           "type": "color"
         },
         {
@@ -42,7 +45,7 @@
         },
         {
           "prop": "textTypography",
-          "label": "Font & Size",
+          "label": "Font",
           "type": "typography"
         },
         {

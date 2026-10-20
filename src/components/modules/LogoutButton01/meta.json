@@ -55,7 +55,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Font & Size",
+          "label": "Font",
           "type": "typography"
         },
         {
@@ -113,7 +113,7 @@
       "style": [
         {
           "prop": "confirmBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -138,17 +138,17 @@
         },
         {
           "prop": "confirmButtonTextColor",
-          "label": "Confirm Button Text Color",
+          "label": "Confirm Text Color",
           "type": "color"
         },
         {
           "prop": "confirmTitleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "confirmRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -156,7 +156,7 @@
         },
         {
           "prop": "confirmButtonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,

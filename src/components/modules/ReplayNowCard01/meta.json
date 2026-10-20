@@ -21,7 +21,8 @@
         },
         {
           "prop": "openLabel",
-          "label": "Open Strip (a link the host added)",
+          "label": "Open Strip",
+          "help": "A link the host added.",
           "type": "text",
           "maxLength": 12
         }
@@ -34,7 +35,7 @@
         },
         {
           "prop": "showFavorite",
-          "label": "Show the Favourite Star",
+          "label": "Show Favorite",
           "type": "boolean"
         },
         {
@@ -51,47 +52,50 @@
         },
         {
           "prop": "textColor",
-          "label": "Title, Price & Icon Color",
+          "label": "Text Color",
           "type": "color"
         },
         {
           "prop": "buyStripColor",
-          "label": "Buy Strip Background",
+          "label": "Buy Strip Color",
           "type": "color"
         },
         {
           "prop": "buyLabelColor",
-          "label": "Buy Strip Text Color",
+          "label": "Buy Strip Text",
           "type": "color"
         },
         {
           "prop": "favoriteColor",
-          "label": "Favourite Star Color (saved)",
+          "label": "Star Color",
+          "help": "Saved.",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favourite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favourite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         },
         {
           "prop": "titleTypography",
-          "label": "Product Name Font & Size",
+          "label": "Product Name Font",
           "type": "typography"
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
+          "label": "Price Font",
           "type": "typography"
         },
         {
           "prop": "cardRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -105,11 +109,12 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
+          "help": "Fill: the square (crops the edges.",
           "type": "radio",
           "options": [
             {
               "value": "cover",
-              "label": "Fill the square (crops the edges)"
+              "label": "Fill"
             },
             {
               "value": "contain",
@@ -124,28 +129,32 @@
       "settings": [
         {
           "prop": "openAccessibilityLabel",
-          "label": "The Card ({buyLabel}, {title}, {price})",
+          "label": "The Card",
+          "help": "{buyLabel}, {title}, {price}.",
           "type": "text",
           "maxLength": 80,
           "advanced": true
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Star (not saved)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Star (saved)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "shareLabel",
-          "label": "Share ({title} = the product)",
+          "label": "Share",
+          "help": "{title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

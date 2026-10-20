@@ -18,14 +18,14 @@
       "basic": [
         {
           "prop": "orderLabel",
-          "label": "Words Before the Order Number",
+          "label": "Before Number",
           "type": "text",
           "maxLength": 20,
           "help": "Like \"Order ID:\". Empty: none."
         },
         {
           "prop": "totalLabel",
-          "label": "Words Before the Total",
+          "label": "Before Total",
           "type": "text",
           "maxLength": 20,
           "help": "Like \"Total:\". Empty: none."
@@ -35,6 +35,7 @@
         {
           "prop": "rowStyle",
           "label": "Row Style",
+          "help": "Cards: the status in a pill.",
           "type": "radio",
           "options": [
             {
@@ -43,7 +44,7 @@
             },
             {
               "value": "cards",
-              "label": "Cards (the status in a pill)"
+              "label": "Cards"
             }
           ]
         },
@@ -67,12 +68,12 @@
         },
         {
           "prop": "nameTypography",
-          "label": "Order Number Font & Size",
+          "label": "Order Number Font",
           "type": "typography"
         },
         {
           "prop": "detailsColor",
-          "label": "Date & Status Color",
+          "label": "Details Color",
           "type": "color"
         },
         {
@@ -82,7 +83,7 @@
         },
         {
           "prop": "totalTypography",
-          "label": "Total Font & Size",
+          "label": "Total Font",
           "type": "typography"
         },
         {
@@ -112,7 +113,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -120,12 +121,14 @@
         },
         {
           "prop": "statusPillColor",
-          "label": "Status Pill Color (cards)",
+          "label": "Status Pill Color",
+          "help": "Cards.",
           "type": "color"
         },
         {
           "prop": "statusPillTextColor",
-          "label": "Status Pill Text Color (cards)",
+          "label": "Status Pill Text",
+          "help": "Cards.",
           "type": "color"
         }
       ]
@@ -141,7 +144,7 @@
         },
         {
           "prop": "partiallyFulfilledLabel",
-          "label": "Partially Fulfilled",
+          "label": "Partly Fulfilled",
           "type": "text",
           "maxLength": 30
         },
@@ -180,14 +183,16 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "loadingMoreLabel",
-          "label": "Loading More Spinner (screen reader)",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -196,12 +201,13 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Retry Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
           "type": "color"
         },
         {
           "prop": "retryTextColor",
-          "label": "Retry Button Text Color",
+          "label": "Retry Text Color",
           "type": "color"
         }
       ]

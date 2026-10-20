@@ -29,19 +29,22 @@
         },
         {
           "prop": "waitingLabel",
-          "label": "Waiting for the Host",
+          "label": "Waiting Message",
+          "help": "While waiting for the host.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "endedTitle",
-          "label": "Ended: Title (live show)",
+          "label": "Ended Title",
+          "help": "Live show.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "auctionEndedTitle",
-          "label": "Ended: Title (auction)",
+          "label": "Auction Ended",
+          "help": "Auction.",
           "type": "text",
           "maxLength": 60
         },
@@ -53,13 +56,13 @@
         },
         {
           "prop": "errorTitle",
-          "label": "Couldn't Join: Title",
+          "label": "Join Error Title",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "errorMessage",
-          "label": "Couldn't Join: Message",
+          "label": "Join Error Text",
           "type": "text",
           "maxLength": 120
         }
@@ -67,29 +70,33 @@
       "settings": [
         {
           "prop": "showScrims",
-          "label": "Darken the Top & Bottom of the Video",
+          "label": "Darken Edges",
+          "help": "Darkens the top and bottom of the video.",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background (no poster)",
+          "label": "Background",
+          "help": "No poster.",
           "type": "color"
         },
         {
           "prop": "coverColor",
-          "label": "Wash Over the Poster",
+          "label": "Poster Wash",
           "type": "color"
         },
         {
           "prop": "waitingPillColor",
-          "label": "Waiting for the Host Pill (empty: the page's ink at 55%)",
+          "label": "Waiting Pill",
+          "help": "Empty: the page's ink at 55%.",
           "type": "color"
         },
         {
           "prop": "scrimColor",
-          "label": "Top & Bottom Shade (empty: the page's ink at 55%)",
+          "label": "Top & Bottom Shade",
+          "help": "Empty: the page's ink at 55%.",
           "type": "color"
         },
         {
@@ -99,12 +106,12 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
+          "label": "Message Font",
           "type": "typography"
         }
       ]

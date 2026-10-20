@@ -18,7 +18,7 @@
       "settings": [
         {
           "prop": "articleCount",
-          "label": "Articles Shown per Blog",
+          "label": "Articles per Blog",
           "type": "slider",
           "min": 1,
           "max": 12,
@@ -28,16 +28,16 @@
       "style": [
         {
           "prop": "spacing",
-          "label": "Spacing Round Each Blog",
+          "label": "Blog Spacing",
           "type": "spacing"
         },
         {
           "prop": "cardWidthFraction",
-          "label": "Card Width (share of screen)",
+          "label": "Card Width",
           "type": "slider",
           "min": 0.5,
           "max": 0.9,
-          "help": "0.5–0.9"
+          "help": "A share of the screen's width. 0.5–0.9"
         },
         {
           "prop": "gap",
@@ -76,7 +76,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Name Font & Size",
+          "label": "Name Font",
           "type": "typography"
         }
       ]
@@ -132,7 +132,7 @@
         },
         {
           "prop": "viewAllCornerRadius",
-          "label": "See All Rounded Corners",
+          "label": "See All Corners",
           "type": "slider",
           "min": 0,
           "max": 20,
@@ -143,7 +143,7 @@
         },
         {
           "prop": "viewAllTypography",
-          "label": "See All Font & Size",
+          "label": "See All Font",
           "type": "typography",
           "showWhen": {
             "showViewAll": true
@@ -156,7 +156,7 @@
       "style": [
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -221,7 +221,7 @@
       "style": [
         {
           "prop": "photoCornerRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -229,7 +229,7 @@
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Photo Background Color",
+          "label": "Photo Background",
           "type": "color"
         }
       ]
@@ -289,7 +289,7 @@
         },
         {
           "prop": "dateTypography",
-          "label": "Date Font & Size",
+          "label": "Date Font",
           "type": "typography",
           "showWhen": {
             "showDate": true
@@ -302,17 +302,17 @@
         },
         {
           "prop": "articleTitleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "textSpacing",
-          "label": "Spacing Round the Words",
+          "label": "Words Spacing",
           "type": "spacing"
         },
         {
           "prop": "textGap",
-          "label": "Gap Between the Date and Title",
+          "label": "Words Gap",
           "type": "slider",
           "min": 0,
           "max": 12,
@@ -325,7 +325,8 @@
       "settings": [
         {
           "prop": "viewAllAccessibilityLabel",
-          "label": "See All ({viewAllLabel} = its words, {title} = the blog's name)",
+          "label": "See All",
+          "help": "{viewAllLabel} is its words, {title} is the blog's name.",
           "type": "text",
           "maxLength": 60,
           "advanced": true,

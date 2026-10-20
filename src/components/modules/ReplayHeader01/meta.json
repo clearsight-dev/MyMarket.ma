@@ -14,22 +14,23 @@
       "settings": [
         {
           "prop": "showTitle",
-          "label": "Show the Show's Title",
+          "label": "Show Title",
           "type": "boolean"
         },
         {
           "prop": "showMute",
-          "label": "Show the Sound Button",
+          "label": "Show Sound",
           "type": "boolean"
         },
         {
           "prop": "showPip",
-          "label": "Show the Picture-in-Picture Button",
+          "label": "Show Mini Player",
+          "help": "Picture-in-picture: the show in a small window.",
           "type": "boolean"
         },
         {
           "prop": "showCart",
-          "label": "Show the Cart Button",
+          "label": "Show Cart",
           "type": "boolean"
         }
       ],
@@ -41,7 +42,7 @@
         },
         {
           "prop": "pipIcon",
-          "label": "Picture-in-Picture Icon",
+          "label": "Mini Player Icon",
           "type": "icon"
         },
         {
@@ -74,7 +75,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -106,21 +107,23 @@
         },
         {
           "prop": "muteLabel",
-          "label": "Sound Button (sound on)",
+          "label": "Sound On",
+          "help": "Read while the sound is on.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "unmuteLabel",
-          "label": "Sound Button (sound off)",
+          "label": "Sound Off",
+          "help": "Read while the sound is off.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "pipLabel",
-          "label": "Picture-in-Picture Button",
+          "label": "Mini Player",
           "type": "text",
           "maxLength": 30,
           "advanced": true

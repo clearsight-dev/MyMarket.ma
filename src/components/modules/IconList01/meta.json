@@ -85,7 +85,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "showTitle": true
@@ -150,11 +150,12 @@
         {
           "prop": "cardShape",
           "label": "Card Shape",
+          "help": "Pill: round ends.",
           "type": "radio",
           "options": [
             {
               "value": "pill",
-              "label": "Pill (round ends)"
+              "label": "Pill"
             },
             {
               "value": "rounded",
@@ -167,7 +168,7 @@
       "style": [
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -202,7 +203,7 @@
         },
         {
           "prop": "numberTypography",
-          "label": "Number Font & Size",
+          "label": "Number Font",
           "type": "typography"
         },
         {
@@ -212,7 +213,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Words Font & Size",
+          "label": "Words Font",
           "type": "typography"
         },
         {
@@ -225,7 +226,7 @@
         },
         {
           "prop": "cardSpacing",
-          "label": "Spacing Inside Each Card",
+          "label": "Card Spacing",
           "type": "spacing"
         },
         {

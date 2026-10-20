@@ -48,12 +48,12 @@
         },
         {
           "prop": "bodyTypography",
-          "label": "Font & Size",
+          "label": "Font",
           "type": "typography"
         },
         {
           "prop": "blockGap",
-          "label": "Gap Between Paragraphs",
+          "label": "Paragraph Gap",
           "type": "slider",
           "min": 4,
           "max": 24,
@@ -86,7 +86,7 @@
       "settings": [
         {
           "prop": "showAccordionIcon",
-          "label": "Show the Icon Before the Title",
+          "label": "Show Icon",
           "type": "boolean"
         },
         {
@@ -103,12 +103,13 @@
         },
         {
           "prop": "accordionTitleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "dividerColor",
-          "label": "Line Color (above and below)",
+          "label": "Line Color",
+          "help": "Above and below.",
           "type": "color"
         }
       ]

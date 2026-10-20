@@ -192,6 +192,41 @@ const LIST_MAX_ITEMS = 15;
 const FIELD_GROUPS = ["basic", "settings", "style"];
 const DESCRIPTION_MAX = 160;
 /**
+ * The most characters a field's label, or a choice's, may show in the panel: two lines of its label
+ * column, which fits about 18 (decided 2026-10-20, Head of Engineering: "Labels getting cut off"; the
+ * dashboard's measure, tile-web-v2-shopify docs/live-layer-field-types.md). Aim for one line, 18; what
+ * explains the field goes in its `help`.
+ */
+export const MOST_LABEL_CHARACTERS = 36;
+const SEPARATORS = /^[\s:—–\-·|/]+/;
+/**
+ * A field's label as the panel shows it: its group's name trimmed off the front ("View All Border
+ * Color" under "View All" reads "Border Color"), as the dashboard's `labelWithinGroup` does.
+ */
+export function shownLabel(label, groupLabel) {
+  const clean = String(label ?? "").trim();
+  const group = String(groupLabel ?? "").trim();
+  if (!clean || !group || !clean.toLowerCase().startsWith(group.toLowerCase())) return clean;
+  const rest = clean.slice(group.length);
+  if (rest && !SEPARATORS.test(rest)) return clean;
+  const stripped = rest.replace(SEPARATORS, "");
+  return stripped ? stripped.charAt(0).toUpperCase() + stripped.slice(1) : clean;
+}
+/** A label too long for the panel, and the choices too long for their buttons, as messages. */
+export function labelProblems(id, field, groupLabel) {
+  const problems = [];
+  const shown = shownLabel(field.label, groupLabel);
+  if (shown.length > MOST_LABEL_CHARACTERS) {
+    problems.push(`${id}: "${shown}" is ${shown.length} characters; a label is at most ${MOST_LABEL_CHARACTERS} (two lines of the panel), 18 at best: plain words, and what explains it in "help"`);
+  }
+  for (const option of field.options ?? []) {
+    if (typeof option?.label === "string" && option.label.length > MOST_LABEL_CHARACTERS) {
+      problems.push(`${id}: the choice "${option.label}" is ${option.label.length} characters; at most ${MOST_LABEL_CHARACTERS}, 18 at best`);
+    }
+  }
+  return problems;
+}
+/**
  * The most layouts a tile has (decided 2026-10-18, Head of Engineering): more is refused, and a 6th
  * layout is a new tile. A card's style (its photo's place, its button) stays an option.
  */
@@ -342,6 +377,7 @@ export function checkTileMeta(tile, meta) {
           problems.push(`"${id}": type "${field.type}" is not a PM control (${[...FIELD_TYPES].join(", ")})${hint}`);
         }
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
+        else problems.push(...labelProblems(`"${id}"`, field, section.label));
         problems.push(...fieldBoundsProblems(`"${id}"`, field));
         if (field.type === "list") problems.push(...listColumnProblems(tile, id, field));
         // A part's look (a sheet's, a toolbar's, a card's) is a plain choice called "… Style" (rule 16).
@@ -484,6 +520,7 @@ function layoutProblems(tile, meta, propTypes) {
       if (drawn && !drawn.includes(layout.id)) problems.push(`${where}: "${layout.id}" isn't a layout ${tile} draws (its props' layout takes ${drawn.map((value) => `"${value}"`).join(", ")})`);
     }
     if (typeof layout.label !== "string" || !layout.label.trim()) problems.push(`${where} needs a "label", the words over its picture`);
+    else if (layout.label.length > MOST_LABEL_CHARACTERS) problems.push(`${where}: its label is ${layout.label.length} characters; at most ${MOST_LABEL_CHARACTERS}, 18 at best`);
     if (typeof layout.picture !== "string" || !/^https:\/\/\S+$/.test(layout.picture)) {
       problems.push(`${where}: "picture" is the https address of the layout's picture (node scripts/layout-pictures.mjs draws and uploads it)`);
     }
@@ -793,6 +830,7 @@ function listColumnProblems(tile, id, field) {
     if (!keys.has(column.prop)) problems.push(`"${columnId}": not a key of the list's item type`);
     if (!LIST_CELL_TYPES.has(column.type)) problems.push(`"${columnId}": a list column is one of ${[...LIST_CELL_TYPES].join(", ")}`);
     if (typeof column.label !== "string" || !column.label) problems.push(`"${columnId}" needs a "label"`);
+    else problems.push(...labelProblems(`"${columnId}"`, column, null));
     for (const key of ["showWhen", "default"]) {
       if (key in column) problems.push(`"${columnId}": a list's column has no ${key}: the row's cells show together (${key} is for a field or a section)`);
     }

@@ -51,7 +51,8 @@
         },
         {
           "prop": "title",
-          "label": "Heading Text (empty hides it)",
+          "label": "Heading Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 40,
           "showWhen": {
@@ -78,7 +79,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "showTitle": true
@@ -99,7 +100,7 @@
         },
         {
           "prop": "icon",
-          "label": "Icon Before the Words",
+          "label": "Pill Icon",
           "type": "icon",
           "showWhen": {
             "showIcon": true
@@ -114,11 +115,11 @@
         },
         {
           "prop": "columns",
-          "label": "Pills per Line (columns)",
+          "label": "Pills per Line",
           "type": "slider",
           "min": 1,
           "max": 4,
-          "help": "1–4",
+          "help": "Columns. 1–4",
           "showWhen": {
             "layout": "columns"
           }
@@ -138,7 +139,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Words Font & Size",
+          "label": "Words Font",
           "type": "typography"
         },
         {
@@ -156,13 +157,14 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Section Background Color",
+          "label": "Section Background",
           "type": "color",
           "help": "Behind the heading and the pills, inside the spacing's margins. Empty: none."
         },
         {
           "prop": "pillColor",
-          "label": "Pill Color (empty: none)",
+          "label": "Pill Color",
+          "help": "Leave empty for none.",
           "type": "color"
         },
         {
@@ -179,6 +181,7 @@
         {
           "prop": "pillBorderWidth",
           "label": "Pill Outline",
+          "help": "Hairline: one pixel.",
           "type": "radio",
           "options": [
             {
@@ -187,7 +190,7 @@
             },
             {
               "value": "hairline",
-              "label": "Hairline (one pixel)"
+              "label": "Hairline"
             },
             {
               "value": "1",
@@ -198,7 +201,7 @@
         },
         {
           "prop": "pillCornerRadius",
-          "label": "Pill Rounded Corners",
+          "label": "Pill Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -224,7 +227,7 @@
         },
         {
           "prop": "selectedLabelColor",
-          "label": "Chosen Pill Words Color",
+          "label": "Chosen Pill Text",
           "type": "color"
         }
       ]

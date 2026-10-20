@@ -24,19 +24,21 @@
         },
         {
           "prop": "orderNumberPrefix",
-          "label": "Before the Order Number",
+          "label": "Before Number",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "messageWithEmail",
-          "label": "Message with the Email ({email} = where the confirmation went)",
+          "label": "With Email",
+          "help": "{email} is where the confirmation went.",
           "type": "textarea",
           "maxLength": 160
         },
         {
           "prop": "messageWithoutEmail",
-          "label": "Message without an Email (guests)",
+          "label": "Without Email",
+          "help": "Guests.",
           "type": "textarea",
           "maxLength": 160
         }
@@ -56,7 +58,7 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -66,7 +68,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -81,7 +83,7 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
+          "label": "Message Font",
           "type": "typography"
         },
         {
@@ -96,10 +98,10 @@
       "style": [
         {
           "prop": "illustration",
-          "label": "Picture Instead of the Icon",
+          "label": "Picture Instead",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon."
+          "help": "A picture in place of the icon. An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon."
         },
         {
           "prop": "icon",
@@ -137,7 +139,7 @@
         },
         {
           "prop": "viewOrdersLabel",
-          "label": "View Orders Link Text",
+          "label": "View Orders Words",
           "type": "text",
           "maxLength": 30
         }
@@ -145,7 +147,8 @@
       "settings": [
         {
           "prop": "showViewOrders",
-          "label": "Show View Orders Link (signed-in shoppers)",
+          "label": "Show View Orders",
+          "help": "Signed-in shoppers.",
           "type": "boolean"
         }
       ],
@@ -162,7 +165,7 @@
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -171,6 +174,7 @@
         {
           "prop": "buttonWidth",
           "label": "Button Width",
+          "help": "Most of the Width: 80% of the width.",
           "type": "radio",
           "options": [
             {
@@ -179,13 +183,13 @@
             },
             {
               "value": "80%",
-              "label": "80% of the width"
+              "label": "Most of the Width"
             }
           ]
         },
         {
           "prop": "viewOrdersColor",
-          "label": "View Orders Link Color",
+          "label": "View Orders Color",
           "type": "color"
         }
       ]

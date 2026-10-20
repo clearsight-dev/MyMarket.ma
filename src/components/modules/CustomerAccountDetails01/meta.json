@@ -90,15 +90,16 @@
         {
           "prop": "rowStyle",
           "label": "Row Style",
+          "help": "Divided: a line under each row. Outlined: a border round each row.",
           "type": "radio",
           "options": [
             {
               "value": "divided",
-              "label": "Divided (a line under each row)"
+              "label": "Divided"
             },
             {
               "value": "outlined",
-              "label": "Outlined (a border round each row)"
+              "label": "Outlined"
             }
           ]
         },
@@ -116,7 +117,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Row Font & Size",
+          "label": "Row Font",
           "type": "typography"
         },
         {
@@ -137,7 +138,7 @@
         },
         {
           "prop": "rowCornerRadius",
-          "label": "Row Rounded Corners",
+          "label": "Row Corners",
           "type": "slider",
           "min": 0,
           "max": 16,

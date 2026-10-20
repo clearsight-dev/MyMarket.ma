@@ -17,31 +17,36 @@
       "basic": [
         {
           "prop": "promptTemplate",
-          "label": "Prompt Before a Choice ({option} = option name)",
+          "label": "Prompt, No Choice",
+          "help": "Before a choice. {option} is option name.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "selectedPromptTemplate",
-          "label": "Prompt After a Choice ({option} = option name, {value} = the choice)",
+          "label": "Prompt, Chosen",
+          "help": "After a choice. {option} is option name, {value} is the choice.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "waitlistLabel",
-          "label": "Under a Sold-Out Option",
+          "label": "Sold-Out Note",
+          "help": "Under a sold-out option.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "preorderLabel",
-          "label": "Under a Pre-Order Option",
+          "label": "Pre-Order Note",
+          "help": "Under a pre-order option.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "leftSuffix",
-          "label": "After the Stock Count",
+          "label": "Stock Count Words",
+          "help": "After the stock count.",
           "type": "text",
           "maxLength": 12
         }
@@ -50,6 +55,7 @@
         {
           "prop": "promptPlacement",
           "label": "Prompt Placement",
+          "help": "Row Start: At the start of the row.",
           "type": "radio",
           "options": [
             {
@@ -58,7 +64,7 @@
             },
             {
               "value": "inline",
-              "label": "At the start of the row"
+              "label": "Row Start"
             }
           ]
         },
@@ -70,26 +76,28 @@
         {
           "prop": "selectedStyle",
           "label": "Chosen Value",
+          "help": "Filled: with the accent color. Outlined: in the accent color.",
           "type": "radio",
           "options": [
             {
               "value": "filled",
-              "label": "Filled with the accent color"
+              "label": "Filled"
             },
             {
               "value": "outlined",
-              "label": "Outlined in the accent color"
+              "label": "Outlined"
             }
           ]
         },
         {
           "prop": "soldOutStyle",
           "label": "Sold-Out Value",
+          "help": "Waitlist Word: The waitlist word under it.",
           "type": "radio",
           "options": [
             {
               "value": "note",
-              "label": "The waitlist word under it"
+              "label": "Waitlist Word"
             },
             {
               "value": "crossedOut",
@@ -106,7 +114,7 @@
         },
         {
           "prop": "chipBorderColor",
-          "label": "Option Outline Color",
+          "label": "Option Outline",
           "type": "color"
         },
         {
@@ -119,15 +127,15 @@
         },
         {
           "prop": "chipPaddingVertical",
-          "label": "Option Padding Above & Below (instead of the height)",
+          "label": "Height Padding",
           "type": "slider",
           "min": 0,
           "max": 16,
-          "help": "0–16"
+          "help": "Above and below the option's words. Instead of the height. 0–16"
         },
         {
           "prop": "chipPaddingHorizontal",
-          "label": "Option Padding at the Sides",
+          "label": "Side Padding",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -135,7 +143,7 @@
         },
         {
           "prop": "chipRadius",
-          "label": "Option Rounded Corners",
+          "label": "Option Corners",
           "type": "slider",
           "min": 0,
           "max": 28,
@@ -148,7 +156,7 @@
         },
         {
           "prop": "promptTypography",
-          "label": "Prompt Font & Size",
+          "label": "Prompt Font",
           "type": "typography"
         },
         {
@@ -158,12 +166,12 @@
         },
         {
           "prop": "selectedValueColor",
-          "label": "Selected Option Text Color",
+          "label": "Chosen Option Text",
           "type": "color"
         },
         {
           "prop": "valueTypography",
-          "label": "Option Font & Size",
+          "label": "Option Font",
           "type": "typography"
         },
         {
@@ -173,7 +181,7 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {

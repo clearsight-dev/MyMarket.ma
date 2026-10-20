@@ -24,19 +24,21 @@
         },
         {
           "prop": "countLabel",
-          "label": "Count ({count} = how many)",
+          "label": "Count",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "countLabelOne",
-          "label": "Count When There Is One",
+          "label": "Count of One",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "filteredCountLabel",
-          "label": "Count While Filtered ({shown} of {count})",
+          "label": "Filtered Count",
+          "help": "{shown} of {count}.",
           "type": "text",
           "maxLength": 30
         }
@@ -54,7 +56,8 @@
         },
         {
           "prop": "filtersAppliedLabel",
-          "label": "Filters Applied ({count} = how many; screen reader)",
+          "label": "Filters Applied",
+          "help": "{count} is how many. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40
         }
@@ -87,19 +90,22 @@
       "basic": [
         {
           "prop": "priceChipBetweenLabel",
-          "label": "Price Range ({min}, {max} = the amounts)",
+          "label": "Price Range",
+          "help": "{min}, {max} is the amounts.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "priceChipFromLabel",
-          "label": "Price From ({min} = the amount)",
+          "label": "Price From",
+          "help": "{min} is the amount.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "priceChipUpToLabel",
-          "label": "Price Up To ({max} = the amount)",
+          "label": "Price Up To",
+          "help": "{max} is the amount.",
           "type": "text",
           "maxLength": 30
         }
@@ -107,12 +113,13 @@
       "settings": [
         {
           "prop": "showAppliedFilters",
-          "label": "Show a Chip per Filter Applied",
+          "label": "Show Filter Chips",
           "type": "boolean"
         },
         {
           "prop": "removeFilterLabel",
-          "label": "Chip ({filter} = its words; screen reader)",
+          "label": "Chip",
+          "help": "{filter} is its words. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40
         }
@@ -147,7 +154,7 @@
         },
         {
           "prop": "readyFilterLabel",
-          "label": "Ready for You Option",
+          "label": "Ready for You",
           "type": "text",
           "maxLength": 30
         },
@@ -177,7 +184,7 @@
         },
         {
           "prop": "emptyLabel",
-          "label": "Message When No Filters",
+          "label": "No Filters Message",
           "type": "text",
           "maxLength": 80
         }
@@ -195,26 +202,30 @@
         },
         {
           "prop": "showFilterCounts",
-          "label": "Show How Many Sizes Each Option Has",
+          "label": "Show Counts",
+          "help": "How many sizes each option has.",
           "type": "boolean"
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "priceMinAccessibilityLabel",
-          "label": "Min Price Field (screen reader)",
+          "label": "Min Price Field",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "priceMaxAccessibilityLabel",
-          "label": "Max Price Field (screen reader)",
+          "label": "Max Price Field",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -223,7 +234,7 @@
       "style": [
         {
           "prop": "filterSheetBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -233,7 +244,7 @@
         },
         {
           "prop": "filterSheetHintColor",
-          "label": "Counts & Hints Color",
+          "label": "Hints Color",
           "type": "color"
         },
         {
@@ -243,17 +254,17 @@
         },
         {
           "prop": "filterSheetAccentTextColor",
-          "label": "Text on Accent Color",
+          "label": "Text on Accent",
           "type": "color"
         },
         {
           "prop": "filterSheetTitleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "filterSheetCornerRadius",
-          "label": "Top Rounded Corners",
+          "label": "Top Corners",
           "type": "slider",
           "min": 0,
           "max": 24,

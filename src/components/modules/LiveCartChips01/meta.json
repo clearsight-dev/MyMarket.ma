@@ -14,19 +14,22 @@
       "basic": [
         {
           "prop": "addedWithLotLabel",
-          "label": "An Add With a Lot Number ({lotNumber})",
+          "label": "With Lot Number",
+          "help": "{lotNumber}.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "namedAddedLabel",
-          "label": "Before the Product ({name} = the shopper's first name)",
+          "label": "With a Name",
+          "help": "{name} is the shopper's first name.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "addedLabel",
-          "label": "Before the Product (shopper unknown)",
+          "label": "Without a Name",
+          "help": "When the shopper is unknown. Shopper unknown.",
           "type": "text",
           "maxLength": 30
         }
@@ -44,7 +47,8 @@
         },
         {
           "prop": "textColor",
-          "label": "Text & Icon Color (who added it at 75%)",
+          "label": "Text & Icon Color",
+          "help": "Who added it at 75%.",
           "type": "color"
         },
         {
@@ -54,7 +58,7 @@
         },
         {
           "prop": "textTypography",
-          "label": "Font & Size",
+          "label": "Font",
           "type": "typography"
         },
         {

@@ -25,7 +25,7 @@
         },
         {
           "prop": "networkErrorText",
-          "label": "Store Unreachable Message",
+          "label": "Store Unreachable",
           "type": "text",
           "maxLength": 120,
           "advanced": true
@@ -39,7 +39,8 @@
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -48,7 +49,7 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -58,7 +59,7 @@
         },
         {
           "prop": "errorColor",
-          "label": "Store Unreachable Message Color",
+          "label": "Error Color",
           "type": "color"
         },
         {
@@ -68,12 +69,12 @@
         },
         {
           "prop": "previewMessageColor",
-          "label": "Preview Message Color",
+          "label": "Preview Color",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         }
       ]
@@ -83,7 +84,7 @@
       "settings": [
         {
           "prop": "pageLoadingLabel",
-          "label": "While the Page Loads",
+          "label": "Page Loading",
           "type": "text",
           "maxLength": 40,
           "advanced": true

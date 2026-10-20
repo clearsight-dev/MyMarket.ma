@@ -22,7 +22,8 @@
         },
         {
           "prop": "entriesLabel",
-          "label": "After the Entry Count",
+          "label": "Entries Word",
+          "help": "After the entry count.",
           "type": "text",
           "maxLength": 20
         }
@@ -56,7 +57,7 @@
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Title",
+          "label": "Subtitle",
           "type": "text",
           "maxLength": 80
         },
@@ -80,7 +81,7 @@
         },
         {
           "prop": "descriptionTitle",
-          "label": "Description Heading",
+          "label": "Description Title",
           "type": "text",
           "maxLength": 40
         },
@@ -98,7 +99,8 @@
         },
         {
           "prop": "nameTitle",
-          "label": "Name Field Heading (when the shopper has no name)",
+          "label": "Name Field Heading",
+          "help": "When the shopper has no name.",
           "type": "text",
           "maxLength": 30
         },
@@ -110,33 +112,36 @@
         },
         {
           "prop": "firstNamePlaceholder",
-          "label": "First Name Placeholder (account with no name)",
+          "label": "First Name Hint",
+          "help": "Account with no name.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "lastNamePlaceholder",
-          "label": "Last Name Placeholder (account with no name)",
+          "label": "Last Name Hint",
+          "help": "Account with no name.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "nameSaveFailedMessage",
-          "label": "Name Didn't Go on the Account",
+          "label": "Name Not Saved",
           "type": "text",
           "maxLength": 100,
           "advanced": true
         },
         {
           "prop": "entryFailedMessage",
-          "label": "Entry Didn't Go Through",
+          "label": "Entry Failed",
           "type": "text",
           "maxLength": 100,
           "advanced": true
         },
         {
           "prop": "nameNotAllowedMessage",
-          "label": "Message for a Team Name (Host, Moderator)",
+          "label": "Team Name Taken",
+          "help": "When the name is the show's team's. Host, Moderator.",
           "type": "text",
           "maxLength": 80,
           "advanced": true
@@ -145,7 +150,7 @@
       "settings": [
         {
           "prop": "showDescription",
-          "label": "Show the Prize's Description",
+          "label": "Show Description",
           "type": "boolean"
         }
       ],
@@ -162,17 +167,18 @@
         },
         {
           "prop": "placeholderColor",
-          "label": "Name Placeholder Color",
+          "label": "Hint Color",
           "type": "color"
         },
         {
           "prop": "errorColor",
-          "label": "Error Message Color",
+          "label": "Error Color",
           "type": "color"
         },
         {
           "prop": "accentColor",
-          "label": "Accent (Gifts, Enter Button, Entered Message)",
+          "label": "Accent",
+          "help": "Gifts, Enter Button, Entered Message.",
           "type": "color"
         },
         {
@@ -192,7 +198,8 @@
       "settings": [
         {
           "prop": "nudgeAccessibilityLabel",
-          "label": "Pill ({label} and {count} become its words and entries)",
+          "label": "Pill",
+          "help": "{label} and {count} become its words and entries.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

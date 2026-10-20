@@ -201,20 +201,22 @@
         },
         {
           "prop": "collectionHandle",
-          "label": "Opens (Collection)",
+          "label": "Opens Collection",
           "type": "shopifyCollectionHandle",
-          "help": "Empty: the banner is a picture only."
+          "help": "Collection. Empty: the banner is a picture only."
         },
         {
           "prop": "accessibilityLabel",
-          "label": "Picture (screen reader)",
+          "label": "Screen Reader Text",
+          "help": "What screen readers say for the picture. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 120,
           "advanced": true
         },
         {
           "prop": "heading",
-          "label": "Heading (empty: none)",
+          "label": "Heading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 80,
           "showWhen": {
@@ -228,7 +230,8 @@
         },
         {
           "prop": "subheading",
-          "label": "Line Under the Heading (empty: none)",
+          "label": "Subheading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 160,
           "showWhen": {
@@ -242,7 +245,8 @@
         },
         {
           "prop": "buttonLabel",
-          "label": "Button (empty: none)",
+          "label": "Button",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30,
           "showWhen": {
@@ -256,23 +260,23 @@
         },
         {
           "prop": "linkUrl",
-          "label": "Opens (Page)",
+          "label": "Opens Page",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// page a tap opens instead of the collection."
+          "help": "Page. An https:// page a tap opens instead of the collection."
         },
         {
           "prop": "productHandle",
-          "label": "Opens (Product)",
+          "label": "Opens Product",
           "type": "shopifyProductHandle",
-          "help": "A product's handle: a tap opens the product instead of the collection. A page set above wins."
+          "help": "Product. A product's handle: a tap opens the product instead of the collection. A page set above wins."
         },
         {
           "prop": "logoUrl",
-          "label": "Logo on a Tag (empty: none)",
+          "label": "Logo on a Tag",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// picture of a logo, on a tag in a corner of the picture."
+          "help": "Leave empty for none. An https:// picture of a logo, on a tag in a corner of the picture."
         }
       ],
       "settings": [
@@ -283,15 +287,16 @@
         },
         {
           "prop": "aspectRatio",
-          "label": "Picture Shape (width ÷ height)",
+          "label": "Picture Shape",
           "type": "slider",
           "min": 0.25,
           "max": 4,
-          "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip"
+          "help": "Width divided by height. 0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip"
         },
         {
           "prop": "picturePosition",
-          "label": "Picture Side (words beside)",
+          "label": "Picture Side",
+          "help": "Words beside.",
           "type": "radio",
           "options": [
             {
@@ -309,7 +314,8 @@
         },
         {
           "prop": "wordsPosition",
-          "label": "Words Position (words over)",
+          "label": "Words Position",
+          "help": "Words over.",
           "type": "radio",
           "options": [
             {
@@ -327,22 +333,22 @@
         },
         {
           "prop": "wordsOffset",
-          "label": "Words' Distance From That Edge",
+          "label": "Words From Edge",
           "type": "slider",
           "min": 0,
           "max": 300,
-          "help": "0–300",
+          "help": "How far the words sit from the picture's top or foot. 0–300",
           "showWhen": {
             "layout": "wordsOver"
           }
         },
         {
           "prop": "wordsOverlap",
-          "label": "Words Card Over the Picture's Foot",
+          "label": "Words Overlap",
           "type": "slider",
           "min": 0,
           "max": 160,
-          "help": "0–160: how far the words rise over the picture, as a card; 0: under it",
+          "help": "How far the words' card reaches up over the picture's foot. 0–160: how far the words rise over the picture, as a card; 0: under it",
           "showWhen": {
             "layout": "wordsBelow"
           }
@@ -410,6 +416,7 @@
         {
           "prop": "buttonPosition",
           "label": "Button Position",
+          "help": "Beside: the words, at their right.",
           "type": "radio",
           "options": [
             {
@@ -418,7 +425,7 @@
             },
             {
               "value": "beside",
-              "label": "Beside the words, at their right"
+              "label": "Beside"
             }
           ],
           "showWhen": {
@@ -434,7 +441,7 @@
         },
         {
           "prop": "scrim",
-          "label": "Dark Fade Over the Picture",
+          "label": "Dark Fade",
           "type": "radio",
           "options": [
             {
@@ -459,7 +466,7 @@
       "style": [
         {
           "prop": "cornerRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -521,7 +528,7 @@
         },
         {
           "prop": "headingTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "heading": {
@@ -541,7 +548,7 @@
         },
         {
           "prop": "subheadingTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography",
           "showWhen": {
             "subheading": {
@@ -556,7 +563,7 @@
         },
         {
           "prop": "wordsGap",
-          "label": "Gap Under the Heading",
+          "label": "Heading Gap",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -572,7 +579,7 @@
         },
         {
           "prop": "buttonGap",
-          "label": "Gap Before the Button",
+          "label": "Button Gap",
           "type": "slider",
           "min": 0,
           "max": 40,
@@ -605,7 +612,7 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Border Color",
+          "label": "Button Outline",
           "type": "color",
           "showWhen": {
             "buttonLabel": {
@@ -615,11 +622,11 @@
         },
         {
           "prop": "buttonBorderWidth",
-          "label": "Button Border Width",
+          "label": "Outline Width",
           "type": "slider",
           "min": 0,
           "max": 2,
-          "help": "0–2",
+          "help": "The button's outline. 0–2",
           "showWhen": {
             "buttonLabel": {
               "filled": true
@@ -628,7 +635,7 @@
         },
         {
           "prop": "buttonCornerRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -641,7 +648,7 @@
         },
         {
           "prop": "buttonTypography",
-          "label": "Button Font & Size",
+          "label": "Button Font",
           "type": "typography",
           "showWhen": {
             "buttonLabel": {
@@ -651,7 +658,8 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Banner Color (words beside, above or under)",
+          "label": "Banner Color",
+          "help": "Words beside, above or under.",
           "type": "color",
           "showWhen": {
             "layout": [
@@ -663,9 +671,9 @@
         },
         {
           "prop": "wordsBackgroundColor",
-          "label": "Words' Color (words under)",
+          "label": "Words' Color",
           "type": "color",
-          "help": "Behind the words, joined to the picture's foot. Empty: none, or the page's for a card over the picture.",
+          "help": "Words under. Behind the words, joined to the picture's foot. Empty: none, or the page's for a card over the picture.",
           "showWhen": {
             "layout": "wordsBelow"
           }
@@ -684,19 +692,19 @@
       "style": [
         {
           "prop": "scrimOpacity",
-          "label": "Fade Darkness at the Foot",
+          "label": "Fade Strength",
           "type": "slider",
           "min": 0,
           "max": 1,
-          "help": "0–1"
+          "help": "How dark the fade is at the picture's foot. 0–1"
         },
         {
           "prop": "scrimStart",
-          "label": "Where a Lower Fade Starts (share of the height)",
+          "label": "Fade Starts At",
           "type": "slider",
           "min": 0,
           "max": 0.9,
-          "help": "0–0.9",
+          "help": "How far down the picture a lower fade starts. A share of the height. 0–0.9",
           "showWhen": {
             "scrim": "bottom"
           }

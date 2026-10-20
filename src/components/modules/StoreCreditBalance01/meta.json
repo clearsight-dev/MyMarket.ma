@@ -15,7 +15,7 @@
       "basic": [
         {
           "prop": "label",
-          "label": "Label Over the Balance",
+          "label": "Balance Label",
           "type": "text",
           "maxLength": 40
         }
@@ -33,7 +33,7 @@
         },
         {
           "prop": "borderRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -46,7 +46,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Label Font & Size",
+          "label": "Label Font",
           "type": "typography"
         },
         {
@@ -56,7 +56,7 @@
         },
         {
           "prop": "balanceTypography",
-          "label": "Balance Font & Size",
+          "label": "Balance Font",
           "type": "typography"
         },
         {
@@ -76,7 +76,7 @@
       "basic": [
         {
           "prop": "errorText",
-          "label": "Message When the Balance Can't Load",
+          "label": "Balance Error",
           "type": "text",
           "maxLength": 80,
           "advanced": true

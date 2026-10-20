@@ -22,7 +22,8 @@
         },
         {
           "prop": "busyLabel",
-          "label": "While Adding (screen reader)",
+          "label": "While Adding",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -36,7 +37,8 @@
         },
         {
           "prop": "align",
-          "label": "Alignment (when not full width)",
+          "label": "Alignment",
+          "help": "When not full width.",
           "type": "radio",
           "options": [
             {
@@ -77,12 +79,12 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Font & Size",
+          "label": "Font",
           "type": "typography"
         },
         {
           "prop": "buttonRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 40,

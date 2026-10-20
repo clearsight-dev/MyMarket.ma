@@ -20,19 +20,22 @@
       "basic": [
         {
           "prop": "subtotalLabel",
-          "label": "Subtotal ({count} = how many items)",
+          "label": "Subtotal",
+          "help": "{count} is how many items.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "discountLabel",
-          "label": "Discount (no code)",
+          "label": "Discount",
+          "help": "No code.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "discountWithCodesLabel",
-          "label": "Discount With Codes ({codes} = the codes)",
+          "label": "Discount + Codes",
+          "help": "{codes} is the codes.",
           "type": "text",
           "maxLength": 40
         },
@@ -50,14 +53,16 @@
         },
         {
           "prop": "discountAmountLabel",
-          "label": "Amount Taken Off ({amount} = the discount or credit)",
+          "label": "Amount Taken Off",
+          "help": "{amount} is the discount or credit.",
           "type": "text",
           "maxLength": 20,
           "advanced": true
         },
         {
           "prop": "detailsLabel",
-          "label": "View Details Link (total with details)",
+          "label": "View Details Link",
+          "help": "Total with details.",
           "type": "text",
           "maxLength": 30
         },
@@ -69,7 +74,7 @@
         },
         {
           "prop": "totalPayableLabel",
-          "label": "Bill Details Amount to Pay",
+          "label": "Amount to Pay",
           "type": "text",
           "maxLength": 30
         }
@@ -78,6 +83,7 @@
         {
           "prop": "summaryLayout",
           "label": "Summary Style",
+          "help": "Total + Details: Total with a View Details link.",
           "type": "radio",
           "options": [
             {
@@ -86,18 +92,20 @@
             },
             {
               "value": "totalWithDetails",
-              "label": "Total with a View Details link"
+              "label": "Total + Details"
             }
           ]
         },
         {
           "prop": "showStruckTotal",
-          "label": "Show the Price Before Discounts (total with details)",
+          "label": "Show Old Total",
+          "help": "The price before discounts, struck through. Total with details.",
           "type": "boolean"
         },
         {
           "prop": "detailsCloseLabel",
-          "label": "Bill Details Close Button (screen reader)",
+          "label": "Details Close",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -106,7 +114,7 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -136,12 +144,12 @@
         },
         {
           "prop": "amountTypography",
-          "label": "Amount to Pay Font & Size",
+          "label": "Amount to Pay Font",
           "type": "typography"
         },
         {
           "prop": "detailsColor",
-          "label": "View Details Link Color",
+          "label": "Details Link",
           "type": "color"
         }
       ]
@@ -163,7 +171,8 @@
         },
         {
           "prop": "blockedMessage",
-          "label": "Under the Button While Checkout Is Held Back",
+          "label": "Held Back Message",
+          "help": "Under the button while checkout is held back.",
           "type": "text",
           "maxLength": 80
         }
@@ -171,17 +180,18 @@
       "settings": [
         {
           "prop": "showAmountOnButton",
-          "label": "Show the Amount on the Button",
+          "label": "Amount on Button",
           "type": "boolean"
         },
         {
           "prop": "showFootnote",
-          "label": "Show the ⓘ and Its Note",
+          "label": "Show the ⓘ Note",
           "type": "boolean"
         },
         {
           "prop": "checkingOutLabel",
-          "label": "Opening Checkout Spinner (screen reader)",
+          "label": "Opening Checkout",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -200,22 +210,23 @@
         },
         {
           "prop": "disabledButtonColor",
-          "label": "Button Color While Off (empty: dimmed)",
+          "label": "Off Button Color",
+          "help": "Empty: dimmed.",
           "type": "color"
         },
         {
           "prop": "disabledButtonTextColor",
-          "label": "Button Text Color While Off",
+          "label": "Off Button Text",
           "type": "color"
         },
         {
           "prop": "buttonTypography",
-          "label": "Button Font & Size",
+          "label": "Button Font",
           "type": "typography"
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 30,
@@ -241,12 +252,12 @@
         },
         {
           "prop": "footnoteBubbleTextColor",
-          "label": "Note Bubble Text Color",
+          "label": "Note Text Color",
           "type": "color"
         },
         {
           "prop": "blockedMessageColor",
-          "label": "Held Back Message Color",
+          "label": "Held Back Color",
           "type": "color"
         }
       ]
@@ -276,7 +287,7 @@
       "style": [
         {
           "prop": "expiredBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -291,7 +302,7 @@
         },
         {
           "prop": "expiredAccentColor",
-          "label": "Icon & Button Color",
+          "label": "Accent Color",
           "type": "color"
         },
         {

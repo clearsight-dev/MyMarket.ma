@@ -14,20 +14,21 @@
       "settings": [
         {
           "prop": "showSkipButtons",
-          "label": "Show the Skip Buttons",
+          "label": "Show Skip Buttons",
           "type": "boolean"
         },
         {
           "prop": "skipSeconds",
-          "label": "Skip By (seconds)",
+          "label": "Skip By",
           "type": "slider",
           "min": 5,
           "max": 30,
-          "help": "5–30"
+          "help": "Seconds. 5–30"
         },
         {
           "prop": "showTimes",
-          "label": "Show the Time and Length",
+          "label": "Show Times",
+          "help": "The time and the length.",
           "type": "boolean"
         }
       ],
@@ -44,12 +45,14 @@
         },
         {
           "prop": "trackColor",
-          "label": "Bar (played) and Knob",
+          "label": "Bar and Knob",
+          "help": "Played.",
           "type": "color"
         },
         {
           "prop": "trackBackgroundColor",
-          "label": "Bar (still to play)",
+          "label": "Bar",
+          "help": "Still to play.",
           "type": "color"
         },
         {
@@ -59,7 +62,7 @@
         },
         {
           "prop": "timeTypography",
-          "label": "Time Font & Size",
+          "label": "Time Font",
           "type": "typography"
         },
         {
@@ -88,14 +91,16 @@
         },
         {
           "prop": "skipBackLabel",
-          "label": "Skip Back ({seconds} = the skip)",
+          "label": "Skip Back",
+          "help": "{seconds} is the skip.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "skipForwardLabel",
-          "label": "Skip Forward ({seconds} = the skip)",
+          "label": "Skip Forward",
+          "help": "{seconds} is the skip.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -109,7 +114,8 @@
         },
         {
           "prop": "seekBarValueLabel",
-          "label": "Where the Bar Is ({position}, {duration})",
+          "label": "Where the Bar Is",
+          "help": "{position}, {duration}.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

@@ -18,13 +18,15 @@
       "basic": [
         {
           "prop": "orderNameLabel",
-          "label": "Heading ({name} = the order's number)",
+          "label": "Heading",
+          "help": "{name} is the order's number.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "placedLabel",
-          "label": "Order Date ({date} = the day it was placed)",
+          "label": "Order Date",
+          "help": "{date} is the day it was placed.",
           "type": "text",
           "maxLength": 30
         }
@@ -44,7 +46,7 @@
         },
         {
           "prop": "orderNameTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         }
       ]
@@ -66,13 +68,13 @@
         },
         {
           "prop": "partiallyFulfilledLabel",
-          "label": "Partially Fulfilled",
+          "label": "Partly Fulfilled",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "partiallyFulfilledCaption",
-          "label": "Partially Fulfilled Message",
+          "label": "Partial Message",
           "type": "textarea",
           "maxLength": 120
         },
@@ -96,7 +98,8 @@
         },
         {
           "prop": "cancelledCaption",
-          "label": "Cancelled Message ({date} = the day it was cancelled)",
+          "label": "Cancelled Message",
+          "help": "{date} is the day it was cancelled.",
           "type": "textarea",
           "maxLength": 120
         }
@@ -121,7 +124,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -134,7 +137,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Status Font & Size",
+          "label": "Status Font",
           "type": "typography"
         },
         {
@@ -144,7 +147,7 @@
         },
         {
           "prop": "dividerColor",
-          "label": "Line Above the Message Color",
+          "label": "Line Color",
           "type": "color"
         },
         {
@@ -164,7 +167,7 @@
         },
         {
           "prop": "cancelledIconColor",
-          "label": "Cancelled Icon Color",
+          "label": "Cancelled Icon",
           "type": "color"
         },
         {
@@ -198,14 +201,16 @@
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "pageLoadingLabel",
-          "label": "Page Loading Spinner (screen reader)",
+          "label": "Page Loading",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -221,7 +226,7 @@
       "style": [
         {
           "prop": "linkBackgroundColor",
-          "label": "Link Background Color",
+          "label": "Link Background",
           "type": "color"
         },
         {
@@ -236,7 +241,7 @@
         },
         {
           "prop": "pageBackgroundColor",
-          "label": "Page Background Color",
+          "label": "Page Background",
           "type": "color"
         },
         {
@@ -246,7 +251,7 @@
         },
         {
           "prop": "pageTitleTypography",
-          "label": "Page Heading Font & Size",
+          "label": "Page Heading Font",
           "type": "typography"
         }
       ]
@@ -272,7 +277,8 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -281,17 +287,18 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Retry Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
           "type": "color"
         },
         {
           "prop": "retryTextColor",
-          "label": "Retry Button Text Color",
+          "label": "Retry Text Color",
           "type": "color"
         },
         {
           "prop": "errorTextColor",
-          "label": "Error Message Color",
+          "label": "Error Color",
           "type": "color"
         }
       ]

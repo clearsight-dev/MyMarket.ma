@@ -16,7 +16,7 @@
       "basic": [
         {
           "prop": "hostName",
-          "label": "Name on the Host's Comments",
+          "label": "Host Name",
           "type": "text",
           "maxLength": 40
         },
@@ -34,7 +34,7 @@
         },
         {
           "prop": "unnamedLabel",
-          "label": "Name for a Comment Without One",
+          "label": "No-Name Comments",
           "type": "text",
           "maxLength": 24
         },
@@ -54,30 +54,33 @@
       "settings": [
         {
           "prop": "showToggle",
-          "label": "Show the Hide / Show Button",
+          "label": "Show Hide Button",
           "type": "boolean"
         },
         {
           "prop": "showStaffTags",
-          "label": "Tag the Host & Moderators (gold, \"Host\"; off: drawn like everyone)",
+          "label": "Tag the Team",
+          "help": "The host and moderators. Gold, \"Host\". Off: drawn like everyone.",
           "type": "boolean"
         },
         {
           "prop": "showBidAccents",
-          "label": "An Auction's Bid Amounts & Winner Lines in Green",
+          "label": "Bids in Green",
+          "help": "An auction's bid amounts and winner lines.",
           "type": "boolean"
         },
         {
           "prop": "maxHeightPercent",
-          "label": "Chat Height at Most (% of the screen)",
+          "label": "Chat Height at Most",
           "type": "slider",
           "min": 10,
           "max": 40,
-          "help": "10–40"
+          "help": "A share of the screen. 10–40"
         },
         {
           "prop": "rightSide",
-          "label": "Comments on the Right",
+          "label": "Right Side",
+          "help": "Team's: The Host's & Moderators'. None: all on the left.",
           "type": "radio",
           "options": [
             {
@@ -86,11 +89,11 @@
             },
             {
               "value": "staff",
-              "label": "The Host's & Moderators'"
+              "label": "Team's"
             },
             {
               "value": "none",
-              "label": "None (all on the left)"
+              "label": "None"
             }
           ]
         }
@@ -103,12 +106,13 @@
         },
         {
           "prop": "ownBubbleColor",
-          "label": "The Shopper's Own Comment Background",
+          "label": "Own Comment Color",
           "type": "color"
         },
         {
           "prop": "staffBubbleColor",
-          "label": "Host & Moderator Comment Background (empty: the Comment Background)",
+          "label": "Team Comment Color",
+          "help": "The host's and moderators' comments. Empty: the Comment Background.",
           "type": "color"
         },
         {
@@ -123,37 +127,39 @@
         },
         {
           "prop": "staffColor",
-          "label": "Host & Moderator Name and Tag (when tagged)",
+          "label": "Team Name & Tag",
+          "help": "When tagged.",
           "type": "color"
         },
         {
           "prop": "staffTagTextColor",
-          "label": "Host & Moderator Tag Text Color",
+          "label": "Team Tag Text",
           "type": "color"
         },
         {
           "prop": "bidColor",
-          "label": "Bid Amounts & Winner Lines (an auction's)",
+          "label": "Bids Color",
+          "help": "Bid amounts and winner lines. An auction's.",
           "type": "color"
         },
         {
           "prop": "authorTypography",
-          "label": "Name Font & Size",
+          "label": "Name Font",
           "type": "typography"
         },
         {
           "prop": "textTypography",
-          "label": "Comment Font & Size",
+          "label": "Comment Font",
           "type": "typography"
         },
         {
           "prop": "toggleColor",
-          "label": "Hide / Show Button Background",
+          "label": "Hide Button Color",
           "type": "color"
         },
         {
           "prop": "toggleTextColor",
-          "label": "Hide / Show Button Text Color",
+          "label": "Hide Button Text",
           "type": "color"
         },
         {
@@ -168,21 +174,24 @@
       "settings": [
         {
           "prop": "ownLabel",
-          "label": "The Shopper's Own Comments, Read As",
+          "label": "Own Comments",
+          "help": "What the shopper's own comments are read as.",
           "type": "text",
           "maxLength": 24,
           "advanced": true
         },
         {
           "prop": "replyLabel",
-          "label": "Reply to a Comment ({name} is the name)",
+          "label": "Reply to a Comment",
+          "help": "{name} is the name.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "openLinkLabel",
-          "label": "Open a Host's Link ({link} is its site)",
+          "label": "Open a Host's Link",
+          "help": "{link} is its site.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

@@ -30,31 +30,35 @@
         },
         {
           "prop": "lotTitleFallback",
-          "label": "Lot Title (when the product has none)",
+          "label": "Lot Title",
+          "help": "When the product has none.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "startsInLabel",
-          "label": "Before the Countdown",
+          "label": "Starts In",
+          "help": "Before the countdown.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "startedLabel",
-          "label": "Once Bidding Has Opened",
+          "label": "Started",
+          "help": "Once bidding has opened.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "noStartTimeLabel",
-          "label": "A Lot With No Start Time",
+          "label": "No Start Time",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "timerSeparator",
-          "label": "Countdown Separator (between hours, minutes and seconds)",
+          "label": "Time Separator",
+          "help": "Between hours, minutes and seconds.",
           "type": "text",
           "maxLength": 3
         }
@@ -62,7 +66,7 @@
       "settings": [
         {
           "prop": "hide",
-          "label": "Hide Upcoming Auctions",
+          "label": "Hide Section",
           "type": "boolean"
         },
         {
@@ -102,22 +106,22 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "viewAllColor",
-          "label": "View All Text Color",
+          "label": "View All Text",
           "type": "color"
         },
         {
           "prop": "viewAllBorderColor",
-          "label": "View All Outline Color",
+          "label": "View All Outline",
           "type": "color"
         },
         {
           "prop": "viewAllBackgroundColor",
-          "label": "View All Background Color",
+          "label": "View All Color",
           "type": "color"
         },
         {
@@ -138,7 +142,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -161,17 +165,18 @@
         },
         {
           "prop": "cardTitleTypography",
-          "label": "Lot Title Font & Size",
+          "label": "Lot Title Font",
           "type": "typography"
         },
         {
           "prop": "timerStripColor",
-          "label": "Countdown Strip Color",
+          "label": "Strip Color",
           "type": "color"
         },
         {
           "prop": "timerTextColor",
-          "label": "Countdown Text & Bell Color",
+          "label": "Strip Text Color",
+          "help": "The countdown and the bell.",
           "type": "color"
         },
         {
@@ -186,17 +191,19 @@
         },
         {
           "prop": "favoriteBackgroundColor",
-          "label": "Star Background Color",
+          "label": "Star Background",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Star Icon, a Favorite",
+          "label": "Saved Icon",
+          "help": "On a lot that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Star Icon, Not a Favorite",
+          "label": "Not Saved Icon",
+          "help": "On a lot that isn't a favorite yet.",
           "type": "icon"
         },
         {
@@ -216,7 +223,8 @@
       "settings": [
         {
           "prop": "addFavoriteLabel",
-          "label": "Star, Not a Favorite",
+          "label": "Add Favorite",
+          "help": "Read on a lot that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -230,14 +238,15 @@
         },
         {
           "prop": "viewAllAccessibilityLabel",
-          "label": "View All ({action} = its text, {title} = the heading)",
+          "label": "View All",
+          "help": "{action} is its text, {title} is the heading.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "loadingLabel",
-          "label": "While the Lots Load",
+          "label": "Lots Loading",
           "type": "text",
           "maxLength": 60,
           "advanced": true

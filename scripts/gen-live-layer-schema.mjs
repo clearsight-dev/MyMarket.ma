@@ -32,7 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { ROOT, parse, tilePlacements, walk } from "./lib/ast.mjs";
-import { effectiveShowWhen, fieldBoundsProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
+import { effectiveShowWhen, fieldBoundsProblems, labelProblems, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
 
 const field = (prop, label, type, extra = {}) => ({ prop, label, type, ...extra });
 const slider = (prop, label, min, max, extra = {}) =>
@@ -294,7 +294,7 @@ const APP_GROUPS = [
     id: "settings.cart.storefront",
     label: "Store Settings",
     fields: [
-      { id: "app.storefront.productsPerPage", ...slider(null, "Products Loaded Per Page", 6, 24) },
+      { id: "app.storefront.productsPerPage", ...slider(null, "Products per Page", 6, 24, { help: "How many products a list loads at a time. 6–24" }) },
     ],
   },
   {
@@ -304,11 +304,11 @@ const APP_GROUPS = [
     fields: [
       {
         id: "settings.cart.maxLineItems",
-        label: "Max Different Products in Cart",
+        label: "Most Products",
         type: "number",
         min: 1,
         max: 100,
-        help: "1–100. Leave empty for no limit.",
+        help: "The most different products a cart holds, 1–100. Leave empty for no limit.",
       },
       {
         id: "settings.cart.appDiscountCode",
@@ -319,7 +319,7 @@ const APP_GROUPS = [
       },
       {
         id: "settings.cart.linkTrackingDays",
-        label: "Link Tracking (days)",
+        label: "Link Tracking Days",
         type: "number",
         min: 0,
         max: 90,
@@ -336,17 +336,18 @@ const APP_GROUPS = [
       {
         id: "settings.auth.method",
         ...choice(null, "Sign-in Method", [
-          ["shopify", "Shopify account (code by email)"],
-          ["password", "Email and password (App Store review)"],
+          ["shopify", "Shopify Account"],
+          ["password", "Email & Password"],
         ]),
-        help: "Email and password only while a build is in App Store review: the reviewer can't receive Shopify's email code. Shoppers signed in stay signed in when this changes.",
+        help: "Shopify Account: a code by email. Email & Password only while a build is in App Store review: the reviewer can't receive Shopify's email code. Shoppers signed in stay signed in when this changes.",
       },
       {
         id: "settings.auth.signInSurface",
-        ...choice(null, "Shopify Sign-in Opens In", [
-          ["sheet", "The system browser sheet"],
-          ["webview", "A page inside the app"],
+        ...choice(null, "Sign-in Opens In", [
+          ["sheet", "Browser Sheet"],
+          ["webview", "In the App"],
         ]),
+        help: "Browser Sheet: the system browser's sheet. In the App: a page inside the app.",
       },
     ],
   },
@@ -359,11 +360,11 @@ const APP_GROUPS = [
     fields: [
       {
         id: "settings.live.blockedNames",
-        label: "Names Viewers Can't Use",
+        label: "Blocked Names",
         type: "list",
         maxItems: 15,
         itemFields: [{ prop: "name", label: "Name", type: "text", maxLength: 24 }],
-        help: "Nobody watching can comment or enter a giveaway under these, signed in or not: they are the show's team's. Capitals, accents, spaces and punctuation don't count (\"H.o.s.t\" is Host). Leave empty for Host and Moderator.",
+        help: "Names viewers can't use. Nobody watching can comment or enter a giveaway under these, signed in or not: they are the show's team's. Capitals, accents, spaces and punctuation don't count (\"H.o.s.t\" is Host). Leave empty for Host and Moderator.",
       },
     ],
   },
@@ -375,13 +376,13 @@ const APP_GROUPS = [
     label: "Common Buttons",
     fields: [
       { id: "app.buttons.addToCartLabel", label: "Add to Cart Button", type: "text", maxLength: 30, help: "Every Add to Cart: the product page, the variant page, quick add, waitlist cards." },
-      { id: "app.buttons.addToWaitlistLabel", label: "Add to Waitlist Button (signed in)", type: "text", maxLength: 30 },
-      { id: "app.buttons.addToWishlistLabel", label: "Add to Favorites (star, screen reader)", type: "text", maxLength: 40 },
-      { id: "app.buttons.removeFromWishlistLabel", label: "Remove from Favorites (star, screen reader)", type: "text", maxLength: 40 },
+      { id: "app.buttons.addToWaitlistLabel", label: "Add to Waitlist", type: "text", maxLength: 30, help: "The waitlist button, signed in." },
+      { id: "app.buttons.addToWishlistLabel", label: "Add Favorite", type: "text", maxLength: 40, help: "The star, read aloud by screen readers." },
+      { id: "app.buttons.removeFromWishlistLabel", label: "Remove Favorite", type: "text", maxLength: 40, help: "The star, read aloud by screen readers." },
       { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
-      { id: "app.buttons.wishlistSavedIcon", label: "Wishlist Icon (saved)", type: "icon", help: "The star on cards and the product page, and the Favorites tab while it's open." },
-      { id: "app.buttons.wishlistNotSavedIcon", label: "Wishlist Icon (not saved)", type: "icon", help: "The star on a product not saved yet, the Favorites tab while it's closed, and the headers' Favorites buttons." },
-      { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add to Cart", type: "boolean", help: "Add to Cart on every product card: a bar across its photo, or a button under its price." },
+      { id: "app.buttons.wishlistSavedIcon", label: "Saved Icon", type: "icon", help: "A favorite's icon: the star on cards and the product page, and the Favorites tab while it's open." },
+      { id: "app.buttons.wishlistNotSavedIcon", label: "Not Saved Icon", type: "icon", help: "The star on a product not saved yet, the Favorites tab while it's closed, and the headers' Favorites buttons." },
+      { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add", type: "boolean", help: "Add to Cart on every product card: a bar across its photo, or a button under its price." },
     ],
   },
   {
@@ -408,10 +409,10 @@ const APP_GROUPS = [
         label: "Photo Fit",
         type: "radio",
         options: [
-          { value: "cover", label: "Fill the shape (crops the edges)" },
+          { value: "cover", label: "Fill" },
           { value: "contain", label: "Whole photo" },
         ],
-        help: "Every product card's photo, the shows' product cards included. Leave empty for each card's own.",
+        help: "Every product card's photo, the shows' product cards included. Fill: fill the shape, cropping the edges. Leave empty for each card's own.",
       },
     ],
   },
@@ -443,7 +444,7 @@ const APP_GROUPS = [
       ["dotInactive", "Inactive Dots", "The dots under a photo slider, except the one shown."],
       ["logout", "Log Out", "The Log Out row."],
       ["scrim", "Shade Over Videos", "Behind the controls over a video."],
-      ["backdrop", "Shade Behind Sheets", "Over the page while a sheet or menu is open."],
+      ["backdrop", "Sheet Shade", "Over the page while a sheet or menu is open."],
       ["backdropStrong", "Heavier Shade", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
       ["overlay", "Video Badge", "The badge on a product card that has a video."],
       ["videoIcon", "Photo Slider Icons", "The controls on the product page's photos."],
@@ -454,7 +455,7 @@ const APP_GROUPS = [
     id: "app.toast",
     label: "Toast Style",
     fields: [
-      { id: "app.toast.durationSeconds", label: "Show For (seconds)", type: "number", min: 1.5, max: 5, help: "1.5–5" },
+      { id: "app.toast.durationSeconds", label: "Show For", type: "number", min: 1.5, max: 5, help: "Seconds, 1.5–5." },
       { id: "app.toast.backgroundColor", label: "Toast Color", type: "color" },
       { id: "app.toast.errorColor", label: "Error Toast Color", type: "color" },
       { id: "app.toast.textColor", label: "Toast Text Color", type: "color" },
@@ -468,18 +469,18 @@ const APP_GROUPS = [
       alert("cart", "added", "Added to Cart"),
       alert("cart", "removed", "Removed from Cart"),
       alert("cart", "limitExceeded", "Cart Limit Reached", "textarea"),
-      alert("cart", "noMoreStock", "No More Stock (adding past what is left)"),
-      alert("cart", "updateFailed", "Cart Update Failed (the product page's −)"),
+      { ...alert("cart", "noMoreStock", "No More Stock"), help: "Adding past what is left." },
+      { ...alert("cart", "updateFailed", "Update Failed"), help: "The product page's −." },
       // sdk-shopify 0.19's toast when a hold runs out, on any screen (ENG-695, 2026-10-19). The switch is
       // the app's (src/core/providers/useShopifyAlerts.ts); the words are the SDK's, as every alert's.
       {
         id: "settings.alerts.cart.showReservationExpired",
-        label: "Say When a Reservation Runs Out",
+        label: "Say It Ran Out",
         type: "boolean",
         default: true,
-        help: "A toast the moment a reserved item's time runs out, on any screen. Off: no toast; the Cart still shows the line's \"Reservation expired\".",
+        help: "A reservation ran out: a toast the moment a reserved item's time runs out, on any screen. Off: no toast; the Cart still shows the line's \"Reservation expired\".",
       },
-      alert("cart", "reservationExpired", "Reservation Ran Out"),
+      alert("cart", "reservationExpired", "Ran Out"),
     ],
   },
   {
@@ -487,8 +488,8 @@ const APP_GROUPS = [
     id: "settings.alerts.wishlist",
     label: "Wishlist Alerts",
     fields: [
-      alert("wishlist", "added", "Added to Favorites"),
-      alert("wishlist", "removed", "Removed from Favorites"),
+      alert("wishlist", "added", "Added"),
+      alert("wishlist", "removed", "Removed"),
       alert("wishlist", "empty", "Favorites Empty"),
     ],
   },
@@ -506,9 +507,9 @@ const APP_GROUPS = [
       alert("auth", "loginSuccess", "Logged In"),
       alert("auth", "loginFailed", "Login Failed"),
       alert("auth", "loggedOut", "Logged Out"),
-      alert("auth", "resetLinkSent", "Password Reset Link Sent"),
+      alert("auth", "resetLinkSent", "Reset Link Sent"),
       alert("auth", "profileUpdated", "Profile Updated"),
-      alert("auth", "couldNotReachStore", "Sign-in Couldn't Reach the Store"),
+      alert("auth", "couldNotReachStore", "Store Unreachable"),
     ],
   },
   {
@@ -519,20 +520,20 @@ const APP_GROUPS = [
     id: "settings.alerts.storeCredit",
     label: "Store Credit Alerts",
     fields: [
-      { ...alert("storeCredit", "applied", "Store Credit Applied ({amount} = what it takes off)"), help: "A toast. Leave empty for none." },
-      { ...alert("storeCredit", "removed", "Store Credit Removed"), help: "A toast. Leave empty for none." },
-      alert("storeCredit", "preOrder", "Why Store Credit Is Off (pre-order items)"),
-      { ...alert("storeCredit", "unauthorized", "Error: Sign In Again"), advanced: true },
-      { ...alert("storeCredit", "forbidden", "Error: Not Available on This Account"), advanced: true },
-      { ...alert("storeCredit", "notFound", "Error: Balance Not Found"), advanced: true },
-      { ...alert("storeCredit", "validation", "Error: Amount Not Allowed"), advanced: true },
-      { ...alert("storeCredit", "insufficientBalance", "Error: More Than the Balance"), advanced: true },
-      { ...alert("storeCredit", "conflict", "Error: Already Being Applied"), advanced: true },
-      { ...alert("storeCredit", "rateLimited", "Error: Too Many Attempts"), advanced: true },
-      { ...alert("storeCredit", "shopifyUpstream", "Error: Store Not Responding"), advanced: true },
-      { ...alert("storeCredit", "network", "Error: No Connection"), advanced: true },
-      { ...alert("storeCredit", "internal", "Error: Something Went Wrong"), advanced: true },
-      { ...alert("storeCredit", "cartRefused", "Error: Not Added to the Cart"), advanced: true },
+      { ...alert("storeCredit", "applied", "Applied"), help: "A toast. {amount} is what it takes off. Leave empty for none." },
+      { ...alert("storeCredit", "removed", "Removed"), help: "A toast. Leave empty for none." },
+      { ...alert("storeCredit", "preOrder", "Off for Pre-orders"), help: "Why store credit is off: the cart has pre-order items." },
+      { ...alert("storeCredit", "unauthorized", "Sign In Again"), help: "An error.", advanced: true },
+      { ...alert("storeCredit", "forbidden", "Not Available"), help: "An error: not available on this account.", advanced: true },
+      { ...alert("storeCredit", "notFound", "No Balance Found"), help: "An error.", advanced: true },
+      { ...alert("storeCredit", "validation", "Amount Not Allowed"), help: "An error.", advanced: true },
+      { ...alert("storeCredit", "insufficientBalance", "Over the Balance"), help: "An error: more than the balance.", advanced: true },
+      { ...alert("storeCredit", "conflict", "Already Applying"), help: "An error: already being applied.", advanced: true },
+      { ...alert("storeCredit", "rateLimited", "Too Many Tries"), help: "An error.", advanced: true },
+      { ...alert("storeCredit", "shopifyUpstream", "Store Down"), help: "An error: the store isn't responding.", advanced: true },
+      { ...alert("storeCredit", "network", "No Connection"), help: "An error.", advanced: true },
+      { ...alert("storeCredit", "internal", "Other Error"), help: "An error: something went wrong.", advanced: true },
+      { ...alert("storeCredit", "cartRefused", "Not Added to Cart"), help: "An error.", advanced: true },
     ],
   },
   {
@@ -543,8 +544,8 @@ const APP_GROUPS = [
       alert("checkout", "orderPlaced", "Order Placed"),
       alert("checkout", "paymentFailed", "Payment Failed"),
       alert("checkout", "outOfStock", "Out of Stock"),
-      alert("checkout", "reservationExpired", "Reservation Expired (the cart emptied before or during checkout)"),
-      alert("checkout", "couldNotStart", "Checkout Couldn't Open"),
+      { ...alert("checkout", "reservationExpired", "Reservation Over"), help: "The reservation expired: the cart emptied before or during checkout." },
+      alert("checkout", "couldNotStart", "Couldn't Open"),
     ],
   },
   {
@@ -553,9 +554,9 @@ const APP_GROUPS = [
     id: "settings.alerts.orders",
     label: "Order Alerts",
     fields: [
-      alert("orders", "boughtAgain", "Buy Again: Everything Added"),
-      { ...alert("orders", "boughtAgainPartly", "Buy Again: Some Added"), help: "{added} and {skipped} are how many items went in and how many didn't." },
-      alert("orders", "nothingToBuyAgain", "Buy Again: Nothing Available"),
+      { ...alert("orders", "boughtAgain", "All Added"), help: "Buy Again added everything." },
+      { ...alert("orders", "boughtAgainPartly", "Some Added"), help: "Buy Again added some. {added} and {skipped} are how many items went in and how many didn't." },
+      { ...alert("orders", "nothingToBuyAgain", "Nothing Available"), help: "Buy Again found nothing to add." },
     ],
   },
   {
@@ -565,16 +566,16 @@ const APP_GROUPS = [
     id: "settings.alerts.appUpdate",
     label: "App Update Alerts",
     fields: [
-      { ...alert("appUpdate", "downloading", "While an Update Downloads (under the bar)"), help: "Leave empty for the bar alone." },
-      { ...alert("appUpdate", "offline", "Update Failed: Offline"), advanced: true },
-      { ...alert("appUpdate", "timeout", "Update Failed: Too Slow"), advanced: true },
-      { ...alert("appUpdate", "serverError", "Update Failed: Our Side"), advanced: true },
-      { ...alert("appUpdate", "downloadFailed", "Update Failed: Download Didn't Finish"), advanced: true },
-      { ...alert("appUpdate", "diskFull", "Update Failed: Phone Out of Storage"), advanced: true },
-      { ...alert("appUpdate", "damaged", "Update Failed: Arrived Damaged"), advanced: true },
-      { ...alert("appUpdate", "notSaved", "Update Failed: Couldn't Save"), advanced: true },
-      { ...alert("appUpdate", "heldBack", "Update Failed: Held Back"), advanced: true },
-      { ...alert("appUpdate", "unknownError", "Update Failed: Anything Else"), advanced: true },
+      { ...alert("appUpdate", "downloading", "Downloading"), help: "Under the bar while an update downloads. Leave empty for the bar alone." },
+      { ...alert("appUpdate", "offline", "Offline"), help: "The update failed.", advanced: true },
+      { ...alert("appUpdate", "timeout", "Too Slow"), help: "The update failed.", advanced: true },
+      { ...alert("appUpdate", "serverError", "Our Side"), help: "The update failed on our side.", advanced: true },
+      { ...alert("appUpdate", "downloadFailed", "Didn't Finish"), help: "The update's download didn't finish.", advanced: true },
+      { ...alert("appUpdate", "diskFull", "Phone Full"), help: "The update failed: the phone is out of storage.", advanced: true },
+      { ...alert("appUpdate", "damaged", "Arrived Damaged"), help: "The update failed.", advanced: true },
+      { ...alert("appUpdate", "notSaved", "Couldn't Save"), help: "The update failed.", advanced: true },
+      { ...alert("appUpdate", "heldBack", "Held Back"), help: "The update failed.", advanced: true },
+      { ...alert("appUpdate", "unknownError", "Anything Else"), help: "The update failed for another reason.", advanced: true },
     ],
   },
 ];
@@ -637,7 +638,7 @@ function valuesScreensSet() {
 // ─── Guards: a placement or app field that can't be built fails the build ───────────────────────────
 // Each tile's own fields (a real prop, bounded) are checked with its record, by check:tiles.
 const problems = [];
-for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field));
+for (const group of APP_GROUPS) for (const field of group.fields) problems.push(...fieldBoundsProblems(field.id, field), ...labelProblems(field.id, field, group.label));
 const screenValues = valuesScreensSet();
 for (const [id, tile, , { omit = [], omitFields = [] } = {}] of INSTANCES) {
   if (!TILE_SECTIONS[tile]) {

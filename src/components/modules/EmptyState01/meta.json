@@ -27,7 +27,8 @@
         },
         {
           "prop": "actionLabel",
-          "label": "Button (empty hides it)",
+          "label": "Button",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
         }
@@ -35,7 +36,8 @@
       "settings": [
         {
           "prop": "fill",
-          "label": "Fill the Screen (centred)",
+          "label": "Fill the Screen",
+          "help": "Centred.",
           "type": "boolean"
         },
         {
@@ -62,7 +64,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -72,7 +74,7 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
+          "label": "Message Font",
           "type": "typography"
         },
         {
@@ -92,10 +94,10 @@
         },
         {
           "prop": "image",
-          "label": "Picture (in place of the icon and circle)",
+          "label": "Picture",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// picture address. Empty: the icon in its circle."
+          "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle."
         },
         {
           "prop": "iconColor",
@@ -146,7 +148,7 @@
       "settings": [
         {
           "prop": "showSpinner",
-          "label": "Show Loading Spinner",
+          "label": "Show Spinner",
           "type": "boolean",
           "help": "For a state shown while something loads.",
           "default": false
@@ -154,15 +156,16 @@
         {
           "prop": "spinnerPlacement",
           "label": "Spinner Place",
+          "help": "Instead of Icon: In place of the icon or picture. Above Icon: Above the icon or picture.",
           "type": "radio",
           "options": [
             {
               "value": "replacesIcon",
-              "label": "In place of the icon or picture"
+              "label": "Instead of Icon"
             },
             {
               "value": "aboveIcon",
-              "label": "Above the icon or picture"
+              "label": "Above Icon"
             }
           ],
           "default": "replacesIcon",
@@ -172,7 +175,8 @@
         },
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "showWhen": {
@@ -184,7 +188,7 @@
       "style": [
         {
           "prop": "spinnerColor",
-          "label": "Loading Spinner Color",
+          "label": "Spinner Color",
           "type": "color",
           "showWhen": {
             "showSpinner": true
@@ -207,7 +211,7 @@
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,

@@ -13,7 +13,8 @@
       "basic": [
         {
           "prop": "label",
-          "label": "Label (empty hides the setting)",
+          "label": "Label",
+          "help": "Empty hides the setting.",
           "type": "text",
           "maxLength": 40
         },
@@ -27,7 +28,8 @@
       "settings": [
         {
           "prop": "accessibilityLabel",
-          "label": "Switch ({label} = the label, screen reader)",
+          "label": "Switch",
+          "help": "{label} is the label, screen reader.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -41,7 +43,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Label Font & Size",
+          "label": "Label Font",
           "type": "typography"
         },
         {
@@ -51,17 +53,19 @@
         },
         {
           "prop": "descriptionTypography",
-          "label": "Description Font & Size",
+          "label": "Description Font",
           "type": "typography"
         },
         {
           "prop": "switchOnColor",
-          "label": "Switch Color (on)",
+          "label": "Switch On Color",
+          "help": "On.",
           "type": "color"
         },
         {
           "prop": "switchOffColor",
-          "label": "Switch Color (off)",
+          "label": "Switch Off Color",
+          "help": "Off.",
           "type": "color"
         },
         {
@@ -96,12 +100,14 @@
       "settings": [
         {
           "prop": "confirmTurnOff",
-          "label": "Ask Before Turning Off",
+          "label": "Ask First",
+          "help": "Before turning it off.",
           "type": "boolean"
         },
         {
           "prop": "turningOffLabel",
-          "label": "Turning Off Spinner (screen reader)",
+          "label": "Turning Off",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -110,7 +116,7 @@
       "style": [
         {
           "prop": "confirmBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -125,22 +131,22 @@
         },
         {
           "prop": "confirmAccentColor",
-          "label": "Confirm Button Color",
+          "label": "Confirm Color",
           "type": "color"
         },
         {
           "prop": "confirmButtonTextColor",
-          "label": "Confirm Button Text Color",
+          "label": "Confirm Text",
           "type": "color"
         },
         {
           "prop": "confirmMessageTypography",
-          "label": "Question Font & Size",
+          "label": "Question Font",
           "type": "typography"
         },
         {
           "prop": "confirmRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -148,7 +154,7 @@
         },
         {
           "prop": "confirmButtonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,

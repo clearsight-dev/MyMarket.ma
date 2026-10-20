@@ -16,7 +16,8 @@
       "settings": [
         {
           "prop": "swipeEnabled",
-          "label": "Swipe Up and Down Between Shows",
+          "label": "Swipe to Next Show",
+          "help": "Swipe up and down between shows.",
           "type": "boolean"
         }
       ],
@@ -33,12 +34,13 @@
         },
         {
           "prop": "playBadgeColor",
-          "label": "Play Mark While Paused",
+          "label": "Paused Mark",
+          "help": "The play mark while paused.",
           "type": "color"
         },
         {
           "prop": "playBadgeIconColor",
-          "label": "Play Mark Icon Color",
+          "label": "Mark Icon Color",
           "type": "color"
         }
       ]
@@ -62,7 +64,7 @@
         },
         {
           "prop": "previousShowLabel",
-          "label": "Previous Show Action",
+          "label": "Previous Show",
           "type": "text",
           "maxLength": 30,
           "advanced": true

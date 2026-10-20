@@ -52,7 +52,8 @@
         },
         {
           "prop": "counterLabel",
-          "label": "Character Count ({count} = how many, {max} = the most)",
+          "label": "Character Count",
+          "help": "{count} is how many, {max} is the most.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -61,15 +62,16 @@
       "settings": [
         {
           "prop": "maxLength",
-          "label": "Longest Note (characters)",
+          "label": "Longest Note",
           "type": "slider",
           "min": 50,
           "max": 500,
-          "help": "50–500"
+          "help": "Characters. 50–500"
         },
         {
           "prop": "showCounter",
-          "label": "Show Character Count",
+          "label": "Show Count",
+          "help": "How many characters are left.",
           "type": "boolean"
         }
       ],
@@ -86,12 +88,12 @@
         },
         {
           "prop": "borderColor",
-          "label": "Card & Field Outline Color",
+          "label": "Outline Color",
           "type": "color"
         },
         {
           "prop": "borderRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -104,12 +106,13 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "detailsColor",
-          "label": "Preview, Saved & Count Color",
+          "label": "Details Color",
+          "help": "The preview, Saved and the count.",
           "type": "color"
         },
         {
@@ -134,7 +137,7 @@
       "basic": [
         {
           "prop": "saveErrorText",
-          "label": "Message When the Note Isn't Saved",
+          "label": "Note Not Saved",
           "type": "text",
           "maxLength": 80,
           "advanced": true

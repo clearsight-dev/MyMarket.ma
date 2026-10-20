@@ -14,7 +14,7 @@
       "basic": [
         {
           "prop": "hostName",
-          "label": "Name on the Host's Comments",
+          "label": "Host Name",
           "type": "text",
           "maxLength": 40
         },
@@ -34,21 +34,21 @@
       "settings": [
         {
           "prop": "showToggle",
-          "label": "Show the Hide / Show Button",
+          "label": "Show Hide Button",
           "type": "boolean"
         },
         {
           "prop": "hostOnRight",
-          "label": "The Host's Comments on the Right",
+          "label": "Host on the Right",
           "type": "boolean"
         },
         {
           "prop": "maxHeightPercent",
-          "label": "Chat Height at Most (% of the screen)",
+          "label": "Chat Height at Most",
           "type": "slider",
           "min": 10,
           "max": 40,
-          "help": "10–40"
+          "help": "A share of the screen. 10–40"
         }
       ],
       "style": [
@@ -59,7 +59,8 @@
         },
         {
           "prop": "hostBubbleColor",
-          "label": "The Host's Comment Background (empty: as above)",
+          "label": "Host Comment Color",
+          "help": "Empty: as above.",
           "type": "color"
         },
         {
@@ -74,22 +75,22 @@
         },
         {
           "prop": "authorTypography",
-          "label": "Name Font & Size",
+          "label": "Name Font",
           "type": "typography"
         },
         {
           "prop": "textTypography",
-          "label": "Comment Font & Size",
+          "label": "Comment Font",
           "type": "typography"
         },
         {
           "prop": "toggleColor",
-          "label": "Hide / Show Button Background",
+          "label": "Hide Button Color",
           "type": "color"
         },
         {
           "prop": "toggleTextColor",
-          "label": "Hide / Show Button Text Color",
+          "label": "Hide Button Text",
           "type": "color"
         },
         {

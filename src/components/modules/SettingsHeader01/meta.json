@@ -59,7 +59,7 @@
         },
         {
           "prop": "showFavorites",
-          "label": "Show Favorites Button",
+          "label": "Show Favorites",
           "type": "boolean"
         },
         {
@@ -69,14 +69,14 @@
         },
         {
           "prop": "showDivider",
-          "label": "Show Bottom Divider",
+          "label": "Show Divider",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -86,7 +86,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -111,7 +111,7 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Cart Button Outline Color",
+          "label": "Cart Outline",
           "type": "color"
         },
         {
@@ -149,7 +149,8 @@
       "settings": [
         {
           "prop": "showSecureBadge",
-          "label": "Show Secure Badge (when the cart button is hidden)",
+          "label": "Show Secure Badge",
+          "help": "When the cart button is hidden.",
           "type": "boolean"
         }
       ],

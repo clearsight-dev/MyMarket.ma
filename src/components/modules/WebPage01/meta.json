@@ -34,14 +34,16 @@
         },
         {
           "prop": "previewMessage",
-          "label": "Web Preview Message",
+          "label": "Preview Message",
+          "help": "Shown in the web preview, which can't draw it.",
           "type": "textarea",
           "maxLength": 200,
           "advanced": true
         },
         {
           "prop": "openLabel",
-          "label": "Web Preview Button (opens a new tab)",
+          "label": "Web Preview Button",
+          "help": "Opens a new tab.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -51,31 +53,32 @@
         {
           "prop": "loadingStyle",
           "label": "While a Page Loads",
+          "help": "Thin Bar: A thin bar across the top. Cover + Spinner: A cover with a spinner.",
           "type": "radio",
           "options": [
             {
               "value": "bar",
-              "label": "A thin bar across the top"
+              "label": "Thin Bar"
             },
             {
               "value": "cover",
-              "label": "A cover with a spinner"
+              "label": "Cover + Spinner"
             }
           ],
           "default": "bar"
         },
         {
           "prop": "hiddenSelectors",
-          "label": "Parts of the Website to Hide (CSS selectors)",
+          "label": "Parts to Hide",
           "type": "textarea",
           "maxLength": 500,
-          "help": "Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
+          "help": "CSS selectors. Separated by commas, such as: header, footer, .announcement-bar. Hidden before the page shows. Empty: nothing hidden."
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -88,7 +91,7 @@
         },
         {
           "prop": "barHeight",
-          "label": "Loading Bar Thickness",
+          "label": "Bar Thickness",
           "type": "slider",
           "min": 1,
           "max": 6,
@@ -99,7 +102,7 @@
         },
         {
           "prop": "spinnerColor",
-          "label": "Loading Spinner Color",
+          "label": "Spinner Color",
           "type": "color",
           "showWhen": {
             "loadingStyle": "cover"

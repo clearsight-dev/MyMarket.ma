@@ -55,7 +55,8 @@
         },
         {
           "prop": "align",
-          "label": "Alignment (too few photos to fill the strip)",
+          "label": "Alignment",
+          "help": "Too few photos to fill the strip.",
           "type": "radio",
           "options": [
             {
@@ -70,7 +71,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -78,7 +79,7 @@
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Background While Loading",
+          "label": "Loading Background",
           "type": "color"
         },
         {
@@ -90,7 +91,8 @@
       "settings": [
         {
           "prop": "showDots",
-          "label": "Show a Dot per Photo (a swipe stops on a photo)",
+          "label": "Show Photo Dots",
+          "help": "A swipe stops on a photo.",
           "type": "boolean"
         }
       ]
@@ -128,12 +130,12 @@
       "style": [
         {
           "prop": "zoomBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
           "prop": "zoomActiveThumbnailColor",
-          "label": "Selected Thumbnail Color",
+          "label": "Chosen Thumbnail",
           "type": "color"
         }
       ]
@@ -143,42 +145,46 @@
       "settings": [
         {
           "prop": "photoLabel",
-          "label": "A Photo Without Alt Text ({number} = which, {count} = how many)",
+          "label": "Unnamed Photo",
+          "help": "{number} is which, {count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "tapToZoomLabel",
-          "label": "A Photo, Tap to Zoom ({name} = its alt text, or the label above)",
+          "label": "Tap to Zoom",
+          "help": "{name} is its alt text, or the label above.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "loadingLabel",
-          "label": "While the Photos Load",
+          "label": "Photos Loading",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "zoomCloseLabel",
-          "label": "Photo Gallery Close Button",
+          "label": "Gallery Close",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "zoomPhotoLabel",
-          "label": "Photo Gallery Word for a Photo ({photo} below)",
+          "label": "Gallery Photo Word",
+          "help": "{photo} below.",
           "type": "text",
           "maxLength": 20,
           "advanced": true
         },
         {
           "prop": "zoomPhotoNumberLabel",
-          "label": "Photo Gallery Photo Without Alt Text ({photo}, {number} = which, {count} = how many)",
+          "label": "Gallery Photo",
+          "help": "{photo}, {number} is which, {count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

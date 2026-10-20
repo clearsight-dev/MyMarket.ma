@@ -27,7 +27,8 @@
         },
         {
           "prop": "actionLabel",
-          "label": "Link Text (empty hides it)",
+          "label": "Link Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
         },
@@ -40,7 +41,7 @@
       "settings": [
         {
           "prop": "showActionArrow",
-          "label": "Arrow After the Link",
+          "label": "Show Link Arrow",
           "type": "boolean"
         }
       ],
@@ -62,7 +63,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -72,7 +73,7 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
+          "label": "Message Font",
           "type": "typography"
         },
         {
@@ -82,7 +83,7 @@
         },
         {
           "prop": "actionTypography",
-          "label": "Link Font & Size",
+          "label": "Link Font",
           "type": "typography"
         },
         {

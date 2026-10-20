@@ -19,7 +19,7 @@
         },
         {
           "prop": "refNumberLabel",
-          "label": "Build Reference Label",
+          "label": "Build Label",
           "type": "text",
           "maxLength": 20
         }
@@ -27,7 +27,8 @@
       "settings": [
         {
           "prop": "showRefNumber",
-          "label": "Show Build Reference",
+          "label": "Show Build",
+          "help": "The build's reference.",
           "type": "boolean"
         }
       ],
@@ -39,7 +40,7 @@
         },
         {
           "prop": "textTypography",
-          "label": "Font & Size",
+          "label": "Font",
           "type": "typography"
         },
         {

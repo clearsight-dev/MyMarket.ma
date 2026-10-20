@@ -46,7 +46,8 @@
       "settings": [
         {
           "prop": "cartLabel",
-          "label": "With Items ({count} = how many)",
+          "label": "With Items",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

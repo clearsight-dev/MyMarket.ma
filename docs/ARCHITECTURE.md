@@ -1351,10 +1351,12 @@ useLLGroup(path, WORDS?, appSettings?)  =  the tile's own defaults (its DEFAULTS
 | | id | label | category |
 |---|---|---|---|
 | Tile group | `<llPath>.<section>.<category>`, e.g. `home.tile2.card.style` | The section: "Heading", "Products", "Product Card" | `basic` (copy, content), `settings` (show/hide, counts, layout choices) or `style` (colours, fonts, sizes). The panel turns these into the Basic / Settings / Style sub-tabs. |
-| Tile field | `<llPath>.<prop>`, e.g. `home.tile2.columns` | Full words: "Product Name Lines". The panel trims the group's name off the front. | — |
+| Tile field | `<llPath>.<prop>`, e.g. `home.tile2.columns` | Plain words, short: "Title Lines" (below). The panel trims the group's name off the front. | — |
 | App group | Its Live Layer path, e.g. `settings.alerts.cart` | "Cart Alerts" | Free text, rendered as the Settings-panel heading: "Store Settings", "Cart Settings", "Alerts & Toasts" |
 
 Selecting a tile on the canvas shows every group whose id starts with `<llPath>.`, so one tile gets several sections across three tabs. Nothing else has to link them.
+
+**Labels a marketer reads at a glance** (decided 2026-10-20, Head of Engineering: "Labels getting cut off"). A field's label, and each choice's, is plain words with no maths or units in it ("Picture Shape", not "Picture Shape (width ÷ height)"; "Card Width", not "… (share of the screen)"; "Title Template", not "… ({title} = the show's title)"): the range, what a `{word}` stands for and any other explanation go in `help`. It fits the panel's label column, which shows about 18 characters a line: **at most 36 as the panel shows it** (its group's name trimmed off the front, as the dashboard's `labelWithinGroup` does), which `check:tiles` and the generator refuse past (`labelProblems`, scripts/lib/tile-meta.mjs), and 18 or fewer as the aim. A choice's label the same. On 2026-10-20 every tile label and choice was rewritten to 18 or fewer as shown (1,432 labels and 113 choices; the brackets' words moved to `help`), and the app settings' too, so none takes a second line.
 
 **Powerful but can't break the app.** Every field must meet two rules. `check:tiles` refuses a tile field, and the generator an app field, that breaks either one.
 1. **It is read.** Every tile field names a prop that exists in that tile's `Props` interface; a typo fails `check:tiles`. Every app field has a reader in `src/` (§7.7).

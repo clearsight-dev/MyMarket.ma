@@ -293,6 +293,24 @@ describe("a choice: buttons for up to 5, a dropdown for more", () => {
   });
 });
 
+describe("labels fit the panel: at most 36 characters as it shows them", () => {
+  test("a label too long, its group's name trimmed off first", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => (field("gap").label = "Gap Between the Cards, Above and Below Each Row")),
+      /"Gap Between the Cards, Above and Below Each Row" is 47 characters; a label is at most 36/,
+    );
+    // Under "Videos", "Videos Gap Between the Cards in the Row" shows as "Gap Between the Cards in the Row" (32).
+    assert.deepEqual(problemsAfter("VideoGrid01", (_, field) => (field("gap").label = "Videos Gap Between the Cards in the Row")), []);
+  });
+
+  test("a choice too long", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => (field("titleAlign").options[0].label = "At the left, under the heading's own line")),
+      /the choice "At the left, under the heading's own line" is 41 characters/,
+    );
+  });
+});
+
 test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {
   assertRefused(
     problemsAfter("BlogSection01", (_, field) => (field("blogHandle").type = "shopifyCollectionHandle")),

@@ -19,31 +19,36 @@
       "basic": [
         {
           "prop": "liveTagLabel",
-          "label": "Tag Text While Bidding Is Open",
+          "label": "Open Tag",
+          "help": "While bidding is open.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "upcomingTagLabel",
-          "label": "Tag Text Before It Starts",
+          "label": "Upcoming Tag",
+          "help": "Before it starts.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "bidNowLabel",
-          "label": "Button Text While Bidding Is Open",
+          "label": "Open Button",
+          "help": "While bidding is open.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "preShopLabel",
-          "label": "Button Text Before It Starts",
+          "label": "Upcoming Button",
+          "help": "Before it starts.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "titleFallback",
-          "label": "Title (when the round has none)",
+          "label": "Title",
+          "help": "When the round has none.",
           "type": "text",
           "maxLength": 40
         },
@@ -55,25 +60,28 @@
         },
         {
           "prop": "lotsLabel",
-          "label": "Summary, Lots ({count} = how many)",
+          "label": "Summary, Lots",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 20
         },
         {
           "prop": "bidsFromLabel",
-          "label": "Summary, Lowest Opening Bid ({price} = the bid)",
+          "label": "Summary: Bids From",
+          "help": "Before the lowest opening bid. {price} is the bid.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "biddingOpenNudge",
-          "label": "Summary, Last Words While Bidding Is Open (empty: none)",
+          "label": "Summary: Ending",
+          "help": "The summary's last words while bidding is open. Leave empty for none.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "summarySeparator",
-          "label": "Summary, Between Its Parts",
+          "label": "Summary: Divider",
           "type": "text",
           "maxLength": 8
         }
@@ -81,12 +89,12 @@
       "settings": [
         {
           "prop": "hide",
-          "label": "Hide Silent Auction Card",
+          "label": "Hide Card",
           "type": "boolean"
         },
         {
           "prop": "showSummary",
-          "label": "Show a Summary Under the Title",
+          "label": "Show Summary",
           "type": "boolean"
         },
         {
@@ -101,47 +109,47 @@
         },
         {
           "prop": "maxLotPhotos",
-          "label": "Lot Photos (then +N)",
+          "label": "Lot Photos",
           "type": "slider",
           "min": 1,
           "max": 5,
-          "help": "1–5"
+          "help": "Then +N. 1–5"
         }
       ],
       "style": [
         {
           "prop": "liveTagColor",
-          "label": "Tag Color While Bidding Is Open",
+          "label": "Open Tag Color",
           "type": "color"
         },
         {
           "prop": "upcomingTagColor",
-          "label": "Tag Color Before It Starts",
+          "label": "Upcoming Tag Color",
           "type": "color"
         },
         {
           "prop": "tagTextColor",
-          "label": "Tag Text & Icon Color",
+          "label": "Tag Text Color",
           "type": "color"
         },
         {
           "prop": "liveTagIcon",
-          "label": "Tag Icon While Bidding Is Open",
+          "label": "Open Tag Icon",
           "type": "icon"
         },
         {
           "prop": "upcomingTagIcon",
-          "label": "Tag Icon Before It Starts",
+          "label": "Upcoming Tag Icon",
           "type": "icon"
         },
         {
           "prop": "posterTextColor",
-          "label": "Title & Summary Color",
+          "label": "Poster Text Color",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -156,7 +164,7 @@
         },
         {
           "prop": "lotPhotoRingColor",
-          "label": "Ring Round the Lot Photos",
+          "label": "Photo Ring Color",
           "type": "color"
         },
         {
@@ -166,7 +174,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -174,11 +182,11 @@
         },
         {
           "prop": "cardAspectRatio",
-          "label": "Card Shape (width over height)",
+          "label": "Card Shape",
           "type": "slider",
           "min": 0.6,
           "max": 1.6,
-          "help": "0.6–1.6: 0.9 (the default) is a little taller than wide, 1 a square, over 1 wider than tall"
+          "help": "Width divided by height. 0.6–1.6: 0.9 (the default) is a little taller than wide, 1 a square, over 1 wider than tall"
         },
         {
           "prop": "spacing",
@@ -192,43 +200,50 @@
       "basic": [
         {
           "prop": "startsTodayLabel",
-          "label": "Starts Today ({time} = the time)",
+          "label": "Starts Today",
+          "help": "{time} is the time.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "startsTomorrowLabel",
-          "label": "Starts Tomorrow ({time} = the time)",
+          "label": "Starts Tomorrow",
+          "help": "{time} is the time.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "startsLaterLabel",
-          "label": "Starts Later ({weekday}, {month}, {day}, {time})",
+          "label": "Starts Later",
+          "help": "{weekday}, {month}, {day}, {time}.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "dayNames",
-          "label": "Day Names (Sunday to Saturday, separated by spaces)",
+          "label": "Day Names",
+          "help": "Sunday to Saturday, separated by spaces.",
           "type": "text",
           "maxLength": 120
         },
         {
           "prop": "monthNames",
-          "label": "Month Names (January to December, separated by spaces)",
+          "label": "Month Names",
+          "help": "January to December, separated by spaces.",
           "type": "text",
           "maxLength": 160
         },
         {
           "prop": "amLabel",
-          "label": "Before Noon (the AM in 9:00 AM)",
+          "label": "Before Noon",
+          "help": "The AM in 9:00 AM.",
           "type": "text",
           "maxLength": 6
         },
         {
           "prop": "pmLabel",
-          "label": "From Noon (the PM in 7:00 PM)",
+          "label": "From Noon",
+          "help": "The PM in 7:00 PM.",
           "type": "text",
           "maxLength": 6
         }
@@ -239,7 +254,8 @@
       "settings": [
         {
           "prop": "cardAccessibilityLabel",
-          "label": "Card ({title} = the round's title; what else it shows follows)",
+          "label": "Card",
+          "help": "{title} is the round's title. What else it shows follows.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

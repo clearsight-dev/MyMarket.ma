@@ -72,26 +72,26 @@
         },
         {
           "prop": "playAccessibilityLabel",
-          "label": "Play (screen reader)",
+          "label": "Play",
           "type": "text",
           "maxLength": 120,
-          "help": "{title} becomes the video's caption.",
+          "help": "Read aloud by screen readers. {title} becomes the video's caption.",
           "advanced": true
         },
         {
           "prop": "stopAccessibilityLabel",
-          "label": "Stop (screen reader)",
+          "label": "Stop",
           "type": "text",
           "maxLength": 120,
-          "help": "{title} becomes the video's caption.",
+          "help": "Read aloud by screen readers. {title} becomes the video's caption.",
           "advanced": true
         },
         {
           "prop": "untitledVideoLabel",
-          "label": "A Video Without a Caption (screen reader)",
+          "label": "Untitled Video",
           "type": "text",
           "maxLength": 60,
-          "help": "{number} becomes its place.",
+          "help": "Read aloud by screen readers. {number} becomes its place.",
           "advanced": true
         }
       ],
@@ -103,22 +103,22 @@
         },
         {
           "prop": "cardWidthFraction",
-          "label": "Card Width (share of the screen)",
+          "label": "Card Width",
           "type": "slider",
           "min": 0.3,
           "max": 0.9,
-          "help": "0.3–0.9",
+          "help": "A share of the screen's width. 0.3–0.9",
           "showWhen": {
             "layout": "row"
           }
         },
         {
           "prop": "aspectRatio",
-          "label": "Card Shape (width ÷ height)",
+          "label": "Card Shape",
           "type": "slider",
           "min": 0.4,
           "max": 2,
-          "help": "0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
+          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
         },
         {
           "prop": "muted",
@@ -166,7 +166,7 @@
         },
         {
           "prop": "cornerRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -179,7 +179,7 @@
         },
         {
           "prop": "captionTypography",
-          "label": "Caption Font & Size",
+          "label": "Caption Font",
           "type": "typography"
         },
         {
@@ -189,7 +189,7 @@
         },
         {
           "prop": "playIconColor",
-          "label": "Play Triangle Color",
+          "label": "Play Icon Color",
           "type": "color"
         },
         {
@@ -210,7 +210,8 @@
       "basic": [
         {
           "prop": "title",
-          "label": "Heading (empty: none)",
+          "label": "Heading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
         }
@@ -250,7 +251,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "title": {

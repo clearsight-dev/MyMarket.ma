@@ -57,7 +57,7 @@
         },
         {
           "prop": "selectionPrefix",
-          "label": "Before the Selection",
+          "label": "Selection Prefix",
           "type": "text",
           "maxLength": 30
         }
@@ -65,24 +65,26 @@
       "settings": [
         {
           "prop": "showCartIcon",
-          "label": "Show Cart Icon on Button",
+          "label": "Show Cart Icon",
           "type": "boolean"
         },
         {
           "prop": "showPriceDivider",
-          "label": "Show the Line Between Price and Button",
+          "label": "Show Price Line",
+          "help": "A line between the price and the button.",
           "type": "boolean"
         },
         {
           "prop": "showPrice",
-          "label": "Show the Price and Selection",
+          "label": "Show Price",
+          "help": "The price and the selection.",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "accentColor",
-          "label": "Button Outline Color",
+          "label": "Button Outline",
           "type": "color"
         },
         {
@@ -97,17 +99,19 @@
         },
         {
           "prop": "oneButtonDisabledColor",
-          "label": "Sold Out Button Color (one button)",
+          "label": "Sold Out Color",
+          "help": "One button.",
           "type": "color"
         },
         {
           "prop": "oneButtonDisabledTextColor",
-          "label": "Sold Out Button Text Color (one button)",
+          "label": "Sold Out Text",
+          "help": "One button.",
           "type": "color"
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 26,
@@ -133,27 +137,29 @@
         },
         {
           "prop": "selectionColor",
-          "label": "Selection Words Color (beside the price)",
+          "label": "Selection Color",
+          "help": "Beside the price.",
           "type": "color"
         },
         {
           "prop": "compareAtPriceColor",
-          "label": "Compare-at Price Color (struck through)",
+          "label": "Old Price Color",
+          "help": "The compare-at price, struck through.",
           "type": "color"
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
+          "label": "Price Font",
           "type": "typography"
         },
         {
           "prop": "labelTypography",
-          "label": "Button Font & Size",
+          "label": "Button Font",
           "type": "typography"
         },
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -164,6 +170,7 @@
         {
           "prop": "topBorderWidth",
           "label": "Line Above the Bar",
+          "help": "Hairline: one pixel.",
           "type": "radio",
           "options": [
             {
@@ -172,7 +179,7 @@
             },
             {
               "value": "hairline",
-              "label": "Hairline (one pixel)"
+              "label": "Hairline"
             },
             {
               "value": "0",
@@ -182,7 +189,8 @@
         },
         {
           "prop": "spacing",
-          "label": "Bar Spacing (bottom: room under the buttons, above the phone's home bar)",
+          "label": "Bar Spacing",
+          "help": "Bottom: room under the buttons, above the phone's home bar.",
           "type": "spacing"
         },
         {
@@ -226,7 +234,7 @@
         },
         {
           "prop": "loginToWaitlistLabel",
-          "label": "Waitlist Button When Signed Out",
+          "label": "Signed-out Button",
           "type": "text",
           "maxLength": 30
         }
@@ -235,11 +243,12 @@
         {
           "prop": "outOfStockLayout",
           "label": "Out of Stock Style",
+          "help": "Full: Title, message and button.",
           "type": "radio",
           "options": [
             {
               "value": "noteAndButton",
-              "label": "Title, message and button"
+              "label": "Full"
             },
             {
               "value": "button",
@@ -249,7 +258,8 @@
         },
         {
           "prop": "showWaitlistIcon",
-          "label": "Show the Heart on the Waitlist Button",
+          "label": "Show Heart",
+          "help": "On the waitlist button.",
           "type": "boolean"
         }
       ],
@@ -277,13 +287,15 @@
         },
         {
           "prop": "inCartNote",
-          "label": "Note When They Have the Last One",
+          "label": "Last One Note",
+          "help": "When the cart has the last one.",
           "type": "text",
           "maxLength": 80
         },
         {
           "prop": "inCartNoteMany",
-          "label": "Note When They Have the Last Few ({count} is how many)",
+          "label": "Last Few Note",
+          "help": "When the cart has the last few. {count} is how many.",
           "type": "text",
           "maxLength": 80
         }
@@ -291,29 +303,31 @@
       "settings": [
         {
           "prop": "showInCartNote",
-          "label": "Show the Note Above View Cart",
+          "label": "Show Note",
+          "help": "Above View Cart.",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "viewCartButtonColor",
-          "label": "View Cart Button Color",
+          "label": "View Cart Color",
           "type": "color"
         },
         {
           "prop": "viewCartTextColor",
-          "label": "View Cart Text Color",
+          "label": "View Cart Text",
           "type": "color"
         },
         {
           "prop": "viewCartBorderColor",
-          "label": "View Cart Border Color",
+          "label": "View Cart Outline",
           "type": "color"
         },
         {
           "prop": "inCartNoteColor",
-          "label": "Note Color (above View Cart)",
+          "label": "Note Color",
+          "help": "Above View Cart.",
           "type": "color"
         }
       ]
@@ -331,25 +345,25 @@
       "settings": [
         {
           "prop": "showMoreDetails",
-          "label": "Show More Details Beside the Button",
+          "label": "Show More Details",
           "type": "boolean",
-          "help": "Opens the product's own page, where the screen offers it (the variant page). Not in the two-button layout."
+          "help": "Beside the button. Opens the product's own page, where the screen offers it (the variant page). Not in the two-button layout."
         }
       ],
       "style": [
         {
           "prop": "moreDetailsButtonColor",
-          "label": "More Details Button Color",
+          "label": "Button Color",
           "type": "color"
         },
         {
           "prop": "moreDetailsTextColor",
-          "label": "More Details Text Color",
+          "label": "Text Color",
           "type": "color"
         },
         {
           "prop": "moreDetailsBorderColor",
-          "label": "More Details Outline Color",
+          "label": "Outline Color",
           "type": "color"
         }
       ]
@@ -365,13 +379,15 @@
         },
         {
           "prop": "auctionMessage",
-          "label": "Details (under the ?, or alone)",
+          "label": "Details",
+          "help": "Under the ?, or alone.",
           "type": "text",
           "maxLength": 120
         },
         {
           "prop": "auctionDetailsLabel",
-          "label": "? Button (screen reader)",
+          "label": "? Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -380,16 +396,17 @@
       "settings": [
         {
           "prop": "blockedLayout",
-          "label": "Auction Notice Style",
+          "label": "Notice Style",
+          "help": "Title + ?: Title, with the details under a ?. Details Only: centred.",
           "type": "radio",
           "options": [
             {
               "value": "titleAndDetails",
-              "label": "Title, with the details under a ?"
+              "label": "Title + ?"
             },
             {
               "value": "message",
-              "label": "Details only, centred"
+              "label": "Details Only"
             }
           ]
         }
@@ -397,7 +414,7 @@
       "style": [
         {
           "prop": "noticeBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -407,7 +424,8 @@
         },
         {
           "prop": "noticeDetailsColor",
-          "label": "Details Color (and the ?)",
+          "label": "Details Color",
+          "help": "And the ?",
           "type": "color"
         }
       ]
@@ -417,25 +435,26 @@
       "basic": [
         {
           "prop": "notifyMeLabel",
-          "label": "Notify Me Button (out of stock, pre-order)",
+          "label": "Notify Me Button",
+          "help": "Out of stock, pre-order.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "loginToNotifyLabel",
-          "label": "Notify Me Button When Signed Out",
+          "label": "Signed-out Notify",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "outOfStockLabel",
-          "label": "Out of Stock Button",
+          "label": "Out of Stock",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "fullyReservedLabel",
-          "label": "Fully Reserved Button",
+          "label": "Fully Reserved",
           "type": "text",
           "maxLength": 30
         }
@@ -443,21 +462,24 @@
       "settings": [
         {
           "prop": "increaseLabel",
-          "label": "+ Button (screen reader)",
+          "label": "+ Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "decreaseLabel",
-          "label": "− Button (screen reader)",
+          "label": "− Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "quantityLabel",
-          "label": "Quantity (screen reader, {count} = how many)",
+          "label": "Quantity",
+          "help": "Screen reader, {count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -466,12 +488,12 @@
       "style": [
         {
           "prop": "disabledButtonColor",
-          "label": "Disabled Button Color",
+          "label": "Disabled Color",
           "type": "color"
         },
         {
           "prop": "disabledTextColor",
-          "label": "Disabled Button Text Color",
+          "label": "Disabled Text",
           "type": "color"
         }
       ]
@@ -493,13 +515,14 @@
         },
         {
           "prop": "continueLabel",
-          "label": "Continue Shopping Button",
+          "label": "Continue Shopping",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -508,14 +531,15 @@
       "settings": [
         {
           "prop": "successSheet",
-          "label": "Open the Sheet After an Add",
+          "label": "Show the Sheet",
+          "help": "After an add to the cart.",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "sheetBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -530,22 +554,23 @@
         },
         {
           "prop": "sheetAccentColor",
-          "label": "Accent Color (Checkout fill, Continue outline and words)",
+          "label": "Accent Color",
+          "help": "Checkout fill, Continue outline and words.",
           "type": "color"
         },
         {
           "prop": "sheetButtonTextColor",
-          "label": "Proceed to Checkout Text Color",
+          "label": "Checkout Text",
           "type": "color"
         },
         {
           "prop": "sheetHeadingTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "sheetRadius",
-          "label": "Top Rounded Corners",
+          "label": "Top Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -553,7 +578,7 @@
         },
         {
           "prop": "thumbRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -566,37 +591,39 @@
       "basic": [
         {
           "prop": "waitlistSheetSignedOutTitle",
-          "label": "Heading When Signed Out",
+          "label": "Signed-out Heading",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "waitlistSheetSignedOutMessage",
-          "label": "Message When Signed Out",
+          "label": "Signed-out Message",
           "type": "text",
           "maxLength": 120
         },
         {
           "prop": "waitlistSheetSignedInTitle",
-          "label": "Heading When Signed In",
+          "label": "Signed-in Heading",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "waitlistSheetSignedInMessage",
-          "label": "Message When Signed In",
+          "label": "Signed-in Message",
           "type": "text",
           "maxLength": 120
         },
         {
           "prop": "waitlistSheetLoginLabel",
-          "label": "Sign In Button (signed out)",
+          "label": "Sign In Button",
+          "help": "Signed out.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "waitlistSheetCloseLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -605,7 +632,7 @@
       "style": [
         {
           "prop": "waitlistSheetBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -615,12 +642,12 @@
         },
         {
           "prop": "waitlistSheetButtonColor",
-          "label": "Sign In Button Color",
+          "label": "Sign In Button",
           "type": "color"
         },
         {
           "prop": "waitlistSheetButtonTextColor",
-          "label": "Sign In Button Text Color",
+          "label": "Sign In Text",
           "type": "color"
         }
       ]

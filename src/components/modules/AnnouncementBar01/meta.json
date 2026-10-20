@@ -19,10 +19,10 @@
         },
         {
           "prop": "timerSeparator",
-          "label": "Countdown Separator (between hours, minutes and seconds)",
+          "label": "Time Separator",
           "type": "text",
           "maxLength": 3,
-          "help": "A countdown shows only where the screen gives the bar a time, such as the next auction's start"
+          "help": "Between hours, minutes and seconds. A countdown shows only where the screen gives the bar a time, such as the next auction's start"
         }
       ],
       "settings": [
@@ -73,7 +73,7 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -83,7 +83,7 @@
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
+          "label": "Message Font",
           "type": "typography"
         },
         {

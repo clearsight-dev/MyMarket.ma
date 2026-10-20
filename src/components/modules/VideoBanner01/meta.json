@@ -62,7 +62,7 @@
         },
         {
           "prop": "imageUrl",
-          "label": "Picture Beside the Video",
+          "label": "Side Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// picture, half the banner, at the video's shape.",
@@ -72,17 +72,18 @@
         },
         {
           "prop": "accessibilityLabel",
-          "label": "Video (screen reader)",
+          "label": "Screen Reader Text",
+          "help": "What screen readers say for the video. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 120,
           "advanced": true
         },
         {
           "prop": "playAccessibilityLabel",
-          "label": "Play Button (screen reader)",
+          "label": "Play Button",
           "type": "text",
           "maxLength": 120,
-          "help": "{title} becomes the video's name.",
+          "help": "Read aloud by screen readers. {title} becomes the video's name.",
           "advanced": true,
           "showWhen": {
             "showPlayButton": true
@@ -90,10 +91,10 @@
         },
         {
           "prop": "pauseAccessibilityLabel",
-          "label": "Pause (screen reader)",
+          "label": "Pause",
           "type": "text",
           "maxLength": 120,
-          "help": "{title} becomes the video's name.",
+          "help": "Read aloud by screen readers. {title} becomes the video's name.",
           "advanced": true,
           "showWhen": {
             "showPlayButton": true
@@ -149,23 +150,23 @@
         },
         {
           "prop": "showControls",
-          "label": "Show the Phone's Video Controls",
+          "label": "Show Controls",
           "type": "boolean",
-          "help": "With the play button, once the video has started."
+          "help": "The phone's video controls. With the play button, once the video has started."
         },
         {
           "prop": "aspectRatio",
-          "label": "Video Shape (width ÷ height)",
+          "label": "Video Shape",
           "type": "slider",
           "min": 0.4,
           "max": 2,
-          "help": "0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
+          "help": "Width divided by height. 0.4–2: about 0.6 is a tall portrait, 1 a square, 1.78 a wide 16:9"
         }
       ],
       "style": [
         {
           "prop": "cornerRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -181,7 +182,7 @@
         },
         {
           "prop": "playIconColor",
-          "label": "Play Triangle Color",
+          "label": "Play Icon Color",
           "type": "color",
           "showWhen": {
             "showPlayButton": true
@@ -194,7 +195,8 @@
       "basic": [
         {
           "prop": "title",
-          "label": "Heading Above the Video (empty: none)",
+          "label": "Heading Above the Video",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
         }
@@ -234,7 +236,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "title": {
@@ -249,27 +251,30 @@
       "basic": [
         {
           "prop": "caption",
-          "label": "Caption (empty: none)",
+          "label": "Caption",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 120
         },
         {
           "prop": "subheading",
-          "label": "Line Under the Caption (empty: none)",
+          "label": "Second Line",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 160
         },
         {
           "prop": "buttonLabel",
-          "label": "Button (empty: none)",
+          "label": "Button",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "collectionHandle",
-          "label": "Button Opens (Collection)",
+          "label": "Button Opens",
           "type": "shopifyCollectionHandle",
-          "help": "Empty: no button."
+          "help": "Collection. Empty: no button."
         }
       ],
       "settings": [
@@ -291,7 +296,8 @@
         },
         {
           "prop": "captionBox",
-          "label": "Caption in a Box Under the Video",
+          "label": "Caption Box",
+          "help": "The caption in a box under the video.",
           "type": "boolean",
           "default": false
         }
@@ -304,7 +310,7 @@
         },
         {
           "prop": "captionTypography",
-          "label": "Caption Font & Size",
+          "label": "Caption Font",
           "type": "typography",
           "showWhen": {
             "caption": {
@@ -324,7 +330,7 @@
         },
         {
           "prop": "subheadingTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography",
           "showWhen": {
             "subheading": {
@@ -342,7 +348,7 @@
         },
         {
           "prop": "captionGap",
-          "label": "Gap Around the Caption",
+          "label": "Caption Gap",
           "type": "slider",
           "min": 0,
           "max": 32,
@@ -370,7 +376,8 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Border Color (empty: none)",
+          "label": "Button Outline",
+          "help": "Leave empty for none.",
           "type": "color",
           "showWhen": {
             "buttonLabel": {
@@ -380,7 +387,7 @@
         },
         {
           "prop": "buttonCornerRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -393,7 +400,7 @@
         },
         {
           "prop": "buttonTypography",
-          "label": "Button Font & Size",
+          "label": "Button Font",
           "type": "typography",
           "showWhen": {
             "buttonLabel": {

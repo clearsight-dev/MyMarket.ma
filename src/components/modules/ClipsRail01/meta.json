@@ -40,7 +40,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
@@ -71,23 +71,24 @@
         {
           "prop": "cardWidthFraction",
           "label": "Card Width",
+          "help": "Narrow: 50% of the screen. Medium: 56% of the screen. Standard: 64% of the screen. Wide: 72% of the screen.",
           "type": "radio",
           "options": [
             {
               "value": "0.5",
-              "label": "Narrow (50% of the screen)"
+              "label": "Narrow"
             },
             {
               "value": "0.56",
-              "label": "Medium (56% of the screen)"
+              "label": "Medium"
             },
             {
               "value": "0.64",
-              "label": "Standard (64% of the screen)"
+              "label": "Standard"
             },
             {
               "value": "0.72",
-              "label": "Wide (72% of the screen)"
+              "label": "Wide"
             }
           ]
         },
@@ -116,7 +117,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Poster Rounded Corners",
+          "label": "Poster Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -132,7 +133,8 @@
         },
         {
           "prop": "cardRowSpacing",
-          "label": "Card Row Spacing (left and right scroll with the cards)",
+          "label": "Card Row Spacing",
+          "help": "Left and right scroll with the cards.",
           "type": "spacing"
         }
       ]
@@ -148,7 +150,8 @@
         },
         {
           "prop": "openLinkLabel",
-          "label": "Web Link Button (an arrow follows)",
+          "label": "Web Link Button",
+          "help": "An arrow follows.",
           "type": "text",
           "maxLength": 24
         },
@@ -192,7 +195,7 @@
         },
         {
           "prop": "productCardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -200,12 +203,12 @@
         },
         {
           "prop": "productTitleTypography",
-          "label": "Product Name Font & Size",
+          "label": "Product Name Font",
           "type": "typography"
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
+          "label": "Price Font",
           "type": "typography"
         },
         {
@@ -220,7 +223,7 @@
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 20,
@@ -233,21 +236,24 @@
       "settings": [
         {
           "prop": "posterAccessibilityLabel",
-          "label": "Poster ({title} = the clip's title, or its product's name)",
+          "label": "Poster",
+          "help": "{title} is the clip's title, or its product's name.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "untitledClipLabel",
-          "label": "Clip With No Title ({number} = its place in the row)",
+          "label": "Clip With No Title",
+          "help": "{number} is its place in the row.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "buttonAccessibilityLabel",
-          "label": "Product Button ({button} = its words, {title} = the product)",
+          "label": "Product Button",
+          "help": "{button} is its words, {title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -261,7 +267,8 @@
         },
         {
           "prop": "addingLabel",
-          "label": "Adding to Cart Spinner",
+          "label": "Adding to Cart",
+          "help": "Read while an add goes through.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

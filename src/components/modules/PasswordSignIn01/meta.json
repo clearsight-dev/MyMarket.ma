@@ -29,7 +29,7 @@
         },
         {
           "prop": "forgotLabel",
-          "label": "Forgot Password Link",
+          "label": "Forgot Password",
           "type": "text",
           "maxLength": 40
         },
@@ -53,25 +53,25 @@
         },
         {
           "prop": "backToSignInLabel",
-          "label": "Back to Sign In Link",
+          "label": "Back to Sign In",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "createAccountLabel",
-          "label": "Create Account Link",
+          "label": "Create Account",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "signUpTitle",
-          "label": "Create Account Heading",
+          "label": "Sign-up Heading",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "signUpLabel",
-          "label": "Create Account Button",
+          "label": "Sign-up Button",
           "type": "text",
           "maxLength": 30
         }
@@ -79,12 +79,12 @@
       "settings": [
         {
           "prop": "showForgotPassword",
-          "label": "Show Forgot Password",
+          "label": "Show Forgot Link",
           "type": "boolean"
         },
         {
           "prop": "showCreateAccount",
-          "label": "Show Create Account",
+          "label": "Show Sign-up",
           "type": "boolean",
           "help": "Off by default. An app that creates accounts must also let shoppers delete them (App Store 5.1.1(v))."
         }
@@ -92,7 +92,7 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -102,12 +102,12 @@
         },
         {
           "prop": "hintColor",
-          "label": "Hint & Placeholder Color",
+          "label": "Hint Color",
           "type": "color"
         },
         {
           "prop": "errorColor",
-          "label": "Error Message Color",
+          "label": "Error Color",
           "type": "color"
         },
         {
@@ -132,12 +132,12 @@
         },
         {
           "prop": "headingTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "borderRadius",
-          "label": "Top Rounded Corners",
+          "label": "Top Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -145,11 +145,11 @@
         },
         {
           "prop": "controlRadius",
-          "label": "Field & Button Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 26,
-          "help": "0–26"
+          "help": "The fields' and the button's. 0–26"
         }
       ]
     },
@@ -182,14 +182,15 @@
         },
         {
           "prop": "networkErrorText",
-          "label": "Store Unreachable Message",
+          "label": "Store Unreachable",
           "type": "text",
           "maxLength": 120,
           "advanced": true
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true

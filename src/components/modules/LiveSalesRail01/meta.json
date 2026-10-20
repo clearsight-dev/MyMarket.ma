@@ -50,13 +50,14 @@
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Heading",
+          "label": "Subheading",
           "type": "text",
           "maxLength": 120
         },
         {
           "prop": "actionLabel",
-          "label": "Link Text (e.g. See all)",
+          "label": "Link Text",
+          "help": "E.g. See all.",
           "type": "text",
           "maxLength": 20
         }
@@ -69,12 +70,12 @@
         },
         {
           "prop": "showSubtitle",
-          "label": "Show Line Under the Heading",
+          "label": "Show Subheading",
           "type": "boolean"
         },
         {
           "prop": "showAction",
-          "label": "Show Link Beside the Heading",
+          "label": "Show Link",
           "type": "boolean"
         }
       ],
@@ -86,7 +87,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
@@ -123,7 +124,8 @@
         },
         {
           "prop": "liveTitleFallback",
-          "label": "Live Show Title (when it has none)",
+          "label": "Live Show Title",
+          "help": "When it has none.",
           "type": "text",
           "maxLength": 40
         }
@@ -137,6 +139,7 @@
         {
           "prop": "cardStyle",
           "label": "Card Style",
+          "help": "Words Under: Play button on the photo, words under it.",
           "type": "radio",
           "options": [
             {
@@ -145,17 +148,17 @@
             },
             {
               "value": "below",
-              "label": "Play button on the photo, words under it"
+              "label": "Words Under"
             }
           ]
         },
         {
           "prop": "maxReplays",
-          "label": "Recorded Shows to Show (one row)",
+          "label": "Recorded Shows",
           "type": "slider",
           "min": 3,
           "max": 20,
-          "help": "3–20"
+          "help": "One row. 3–20"
         },
         {
           "prop": "showViewerCount",
@@ -170,15 +173,16 @@
         {
           "prop": "timeFormat",
           "label": "Time Format",
+          "help": "Time Ago: How long ago (5 minutes ago). Date & Time: Date and time (23 Sep 2026, 03:44 pm).",
           "type": "radio",
           "options": [
             {
               "value": "relative",
-              "label": "How long ago (5 minutes ago)"
+              "label": "Time Ago"
             },
             {
               "value": "date",
-              "label": "Date and time (23 Sep 2026, 03:44 pm)"
+              "label": "Date & Time"
             }
           ]
         }
@@ -187,33 +191,34 @@
         {
           "prop": "cardWidthFraction",
           "label": "Card Width",
+          "help": "Narrowest: Narrow (35% of the screen). Narrow: 36% of the screen. Standard: 42% of the screen. Wide: 50% of the screen. Extra Wide: 60% of the screen.",
           "type": "radio",
           "options": [
             {
               "value": "0.35",
-              "label": "Narrow (35% of the screen)"
+              "label": "Narrowest"
             },
             {
               "value": "0.36",
-              "label": "Narrow (36% of the screen)"
+              "label": "Narrow"
             },
             {
               "value": "0.42",
-              "label": "Standard (42% of the screen)"
+              "label": "Standard"
             },
             {
               "value": "0.5",
-              "label": "Wide (50% of the screen)"
+              "label": "Wide"
             },
             {
               "value": "0.6",
-              "label": "Extra wide (60% of the screen)"
+              "label": "Extra Wide"
             }
           ]
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -229,26 +234,28 @@
         },
         {
           "prop": "cardRowSpacing",
-          "label": "Card Row Spacing (one row; left and right scroll with the cards)",
+          "label": "Card Row Spacing",
+          "help": "One row. Left and right scroll with the cards.",
           "type": "spacing"
         },
         {
           "prop": "cardTitleTypography",
-          "label": "Show Title Font & Size",
+          "label": "Show Title Font",
           "type": "typography"
         },
         {
           "prop": "timeColor",
-          "label": "Date & Time Color (words under the photo)",
+          "label": "Date & Time Color",
+          "help": "Words under the photo.",
           "type": "color"
         },
         {
           "prop": "playButtonSize",
-          "label": "Play Button Size (words under the photo)",
+          "label": "Play Button Size",
           "type": "slider",
           "min": 36,
           "max": 64,
-          "help": "36–64"
+          "help": "Words under the photo. 36–64"
         },
         {
           "prop": "liveColor",
@@ -257,7 +264,7 @@
         },
         {
           "prop": "liveTextColor",
-          "label": "Live Badge Text Color",
+          "label": "Live Badge Text",
           "type": "color"
         },
         {
@@ -267,7 +274,7 @@
         },
         {
           "prop": "replayPillTextColor",
-          "label": "Replay Badge Text Color",
+          "label": "Replay Badge Text",
           "type": "color"
         }
       ]
@@ -289,7 +296,8 @@
         },
         {
           "prop": "minutesAgoLabel",
-          "label": "Minutes Ago ({count} = how many)",
+          "label": "Minutes Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -301,7 +309,8 @@
         },
         {
           "prop": "hoursAgoLabel",
-          "label": "Hours Ago ({count} = how many)",
+          "label": "Hours Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
@@ -313,37 +322,43 @@
         },
         {
           "prop": "daysAgoLabel",
-          "label": "Days Ago ({count} = how many)",
+          "label": "Days Ago",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "thousandsSuffix",
-          "label": "Thousands Ending (the k in 1.2k)",
+          "label": "Thousands Ending",
+          "help": "The k in 1.2k.",
           "type": "text",
           "maxLength": 4
         },
         {
           "prop": "millionsSuffix",
-          "label": "Millions Ending (the M in 1.5M)",
+          "label": "Millions Ending",
+          "help": "The M in 1.5M.",
           "type": "text",
           "maxLength": 4
         },
         {
           "prop": "monthNames",
-          "label": "Month Words (Jan … Dec, spaces between)",
+          "label": "Month Words",
+          "help": "Jan … Dec, spaces between.",
           "type": "text",
           "maxLength": 140
         },
         {
           "prop": "amLabel",
-          "label": "Morning Word (am)",
+          "label": "Morning Word",
+          "help": "Am.",
           "type": "text",
           "maxLength": 6
         },
         {
           "prop": "pmLabel",
-          "label": "Afternoon Word (pm)",
+          "label": "Afternoon Word",
+          "help": "Pm.",
           "type": "text",
           "maxLength": 6
         }
@@ -354,35 +369,39 @@
       "settings": [
         {
           "prop": "cardAccessibilityLabel",
-          "label": "Show Card ({badge} = badge text, {title} = show title; its time and viewers follow)",
+          "label": "Show Card",
+          "help": "{badge} is badge text, {title} is show title. Its time and viewers follow.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "watchingNowLabel",
-          "label": "Live Show Viewers ({count} = how many)",
+          "label": "Live Show Viewers",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "oneViewLabel",
-          "label": "Recorded Show, 1 View",
+          "label": "One View",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "viewsLabel",
-          "label": "Recorded Show Views ({count} = how many)",
+          "label": "Views",
+          "help": "{count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "actionAccessibilityLabel",
-          "label": "Heading Link ({action} = link text, {title} = heading)",
+          "label": "Heading Link",
+          "help": "{action} is link text, {title} is heading.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

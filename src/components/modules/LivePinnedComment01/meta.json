@@ -37,7 +37,7 @@
         },
         {
           "prop": "textTypography",
-          "label": "Text Font & Size",
+          "label": "Text Font",
           "type": "typography"
         },
         {
@@ -52,7 +52,8 @@
       "settings": [
         {
           "prop": "pinnedLabel",
-          "label": "Read Before the Pinned Words",
+          "label": "Pinned Prefix",
+          "help": "Read before the pinned words.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

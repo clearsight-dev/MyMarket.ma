@@ -33,7 +33,8 @@
       "settings": [
         {
           "prop": "autoFocus",
-          "label": "Open With the Keyboard Up",
+          "label": "Keyboard Up",
+          "help": "Opens with the keyboard up.",
           "type": "boolean"
         },
         {
@@ -44,28 +45,29 @@
         {
           "prop": "closeButton",
           "label": "Close Button",
+          "help": "Back Arrow: at the left. Cancel Word: at the right.",
           "type": "radio",
           "options": [
             {
               "value": "backArrow",
-              "label": "Back arrow at the left"
+              "label": "Back Arrow"
             },
             {
               "value": "cancelWord",
-              "label": "Cancel word at the right"
+              "label": "Cancel Word"
             }
           ]
         },
         {
           "prop": "showFieldIcon",
-          "label": "Show Magnifier in the Field",
+          "label": "Show Magnifier",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -85,12 +87,13 @@
         },
         {
           "prop": "placeholderColor",
-          "label": "Placeholder & Clear Icon Color",
+          "label": "Hint Color",
+          "help": "The placeholder and the clear icon.",
           "type": "color"
         },
         {
           "prop": "inputTypography",
-          "label": "Text Font & Size",
+          "label": "Text Font",
           "type": "typography"
         },
         {
@@ -123,7 +126,7 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Outline Color",
+          "label": "Button Outline",
           "type": "color"
         },
         {

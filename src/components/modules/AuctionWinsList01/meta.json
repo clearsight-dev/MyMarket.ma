@@ -47,12 +47,12 @@
         },
         {
           "prop": "bannerTitleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "bannerSubtitleColor",
-          "label": "Under the Heading Color",
+          "label": "Subheading Color",
           "type": "color"
         }
       ]
@@ -62,13 +62,14 @@
       "basic": [
         {
           "prop": "bidLabel",
-          "label": "Winning Bid ({bid} = the bid)",
+          "label": "Winning Bid",
+          "help": "{bid} is the bid.",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "priceLabel",
-          "label": "Giveaway Price Label",
+          "label": "Prize Price Label",
           "type": "text",
           "maxLength": 20
         },
@@ -87,7 +88,8 @@
         },
         {
           "prop": "giveawayLabel",
-          "label": "Giveaway (screen reader)",
+          "label": "Giveaway",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -104,7 +106,7 @@
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 48,
@@ -117,12 +119,12 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "variantColor",
-          "label": "Variant & Usual Price Color",
+          "label": "Variant & Price",
           "type": "color"
         },
         {
@@ -132,27 +134,27 @@
         },
         {
           "prop": "priceTypography",
-          "label": "Bid & Price Font & Size",
+          "label": "Bid & Price Font",
           "type": "typography"
         },
         {
           "prop": "prizeCardColor",
-          "label": "Giveaway Prize Card Color",
+          "label": "Prize Card Color",
           "type": "color"
         },
         {
           "prop": "prizeCardBorderColor",
-          "label": "Giveaway Prize Card Border",
+          "label": "Prize Card Outline",
           "type": "color"
         },
         {
           "prop": "prizeIconColor",
-          "label": "Giveaway Prize Gift Color",
+          "label": "Prize Gift Color",
           "type": "color"
         },
         {
           "prop": "prizeFullPriceColor",
-          "label": "Giveaway Prize Struck Price Color",
+          "label": "Prize Old Price",
           "type": "color"
         },
         {
@@ -188,7 +190,8 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -197,12 +200,13 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Retry Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
           "type": "color"
         },
         {
           "prop": "retryTextColor",
-          "label": "Retry Button Text Color",
+          "label": "Retry Text Color",
           "type": "color"
         }
       ]

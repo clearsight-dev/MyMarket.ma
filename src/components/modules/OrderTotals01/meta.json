@@ -16,13 +16,14 @@
       "basic": [
         {
           "prop": "subtotalLabel",
-          "label": "Subtotal ({count} = how many items)",
+          "label": "Subtotal",
+          "help": "{count} is how many items.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "subtotalOneItemLabel",
-          "label": "Subtotal for One Item",
+          "label": "Subtotal, One Item",
           "type": "text",
           "maxLength": 40
         },
@@ -72,12 +73,13 @@
       "settings": [
         {
           "prop": "showSavings",
-          "label": "Show Savings Line (repeats the discount)",
+          "label": "Show Savings Line",
+          "help": "Repeats the discount.",
           "type": "boolean"
         },
         {
           "prop": "showDiscountCodes",
-          "label": "Show Discount Codes",
+          "label": "Show Codes",
           "type": "boolean"
         },
         {
@@ -94,12 +96,13 @@
         },
         {
           "prop": "detailsColor",
-          "label": "Codes & Currency Color",
+          "label": "Details Color",
+          "help": "The codes and the currency.",
           "type": "color"
         },
         {
           "prop": "totalTypography",
-          "label": "Total Font & Size",
+          "label": "Total Font",
           "type": "typography"
         },
         {
@@ -124,7 +127,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -132,12 +135,13 @@
         },
         {
           "prop": "roundedCorners",
-          "label": "Which Corners Are Round",
+          "label": "Rounded Corners",
+          "help": "Bottom: the order's lines are above.",
           "type": "radio",
           "options": [
             {
               "value": "bottom",
-              "label": "Bottom (the order's lines are above)"
+              "label": "Bottom"
             },
             {
               "value": "all",

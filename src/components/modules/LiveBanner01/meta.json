@@ -83,12 +83,13 @@
         },
         {
           "prop": "dismissible",
-          "label": "Let Shoppers Dismiss It",
+          "label": "Can Be Closed",
           "type": "boolean"
         },
         {
           "prop": "dismissLabel",
-          "label": "Dismiss Button (screen reader)",
+          "label": "Dismiss Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -97,7 +98,7 @@
       "style": [
         {
           "prop": "fromColor",
-          "label": "Gradient Start Color",
+          "label": "Gradient Start",
           "type": "color"
         },
         {
@@ -112,7 +113,7 @@
         },
         {
           "prop": "dismissButtonColor",
-          "label": "Dismiss Button Color",
+          "label": "Close Button",
           "type": "color"
         },
         {
@@ -122,17 +123,17 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
           "prop": "messageTypography",
-          "label": "Message Font & Size",
+          "label": "Message Font",
           "type": "typography"
         },
         {
           "prop": "radius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 20,

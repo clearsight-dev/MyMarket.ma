@@ -73,7 +73,8 @@
         },
         {
           "prop": "title",
-          "label": "Heading Text (empty hides it)",
+          "label": "Heading Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 40,
           "showWhen": {
@@ -82,7 +83,8 @@
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Heading (empty hides it)",
+          "label": "Subheading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 120
         }
@@ -116,7 +118,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "showTitle": true
@@ -143,7 +145,7 @@
         },
         {
           "prop": "subtitleTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography",
           "showWhen": {
             "subtitle": {
@@ -173,23 +175,24 @@
         },
         {
           "prop": "columns",
-          "label": "Cards per Row (grid)",
+          "label": "Cards per Row",
           "type": "slider",
           "min": 1,
           "max": 4,
-          "help": "1–4",
+          "help": "Grid. 1–4",
           "showWhen": {
             "layout": "grid"
           }
         },
         {
           "prop": "photoShape",
-          "label": "Photo Shape (grid)",
+          "label": "Photo Shape",
+          "help": "Grid. Square: A square (the whole photo). Arch: An arch (the card's top round).",
           "type": "radio",
           "options": [
             {
               "value": "square",
-              "label": "A square (the whole photo)"
+              "label": "Square"
             },
             {
               "value": "circle",
@@ -197,7 +200,7 @@
             },
             {
               "value": "arch",
-              "label": "An arch (the card's top round)"
+              "label": "Arch"
             }
           ],
           "default": "square",
@@ -207,7 +210,8 @@
         },
         {
           "prop": "rowPhotoShape",
-          "label": "Photo Shape (row)",
+          "label": "Row Photo Shape",
+          "help": "The photos' shape in a row. Portrait: 2:3. Landscape: 3:2.",
           "type": "radio",
           "options": [
             {
@@ -220,11 +224,11 @@
             },
             {
               "value": "portrait",
-              "label": "Portrait (2:3)"
+              "label": "Portrait"
             },
             {
               "value": "landscape",
-              "label": "Landscape (3:2)"
+              "label": "Landscape"
             }
           ],
           "default": "circle",
@@ -241,7 +245,8 @@
         },
         {
           "prop": "namePlacement",
-          "label": "Where the Name Sits",
+          "label": "Name Place",
+          "help": "Over Photo: Over the photo's foot, on a light strip. On a Pill: over the photo. On a Bar: On a coloured bar across the photo's foot.",
           "type": "radio",
           "options": [
             {
@@ -250,15 +255,15 @@
             },
             {
               "value": "overPhoto",
-              "label": "Over the photo's foot, on a light strip"
+              "label": "Over Photo"
             },
             {
               "value": "onPill",
-              "label": "On a pill over the photo"
+              "label": "On a Pill"
             },
             {
               "value": "onBar",
-              "label": "On a coloured bar across the photo's foot"
+              "label": "On a Bar"
             }
           ],
           "default": "under",
@@ -273,12 +278,13 @@
         },
         {
           "prop": "rowNamePlacement",
-          "label": "Where the Name Sits (row)",
+          "label": "Row Name Place",
+          "help": "Where the name sits in a row. On a Pill: over the photo. Over Photo: Over the photo's foot, on a light strip.",
           "type": "radio",
           "options": [
             {
               "value": "onPill",
-              "label": "On a pill over the photo"
+              "label": "On a Pill"
             },
             {
               "value": "under",
@@ -286,7 +292,7 @@
             },
             {
               "value": "overPhoto",
-              "label": "Over the photo's foot, on a light strip"
+              "label": "Over Photo"
             }
           ],
           "default": "onPill",
@@ -297,9 +303,9 @@
         },
         {
           "prop": "nameOnBar",
-          "label": "Name on a Bar (the older switch)",
+          "label": "Name on a Bar",
           "type": "boolean",
-          "help": "Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+          "help": "The older switch. Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
           "default": false,
           "showWhen": {
             "layout": [
@@ -314,7 +320,8 @@
         },
         {
           "prop": "showArrow",
-          "label": "Show an Arrow at Each Line's End (list)",
+          "label": "Show Arrows",
+          "help": "List.",
           "type": "boolean",
           "default": true,
           "showWhen": {
@@ -333,7 +340,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Card Text Font & Size",
+          "label": "Card Text Font",
           "type": "typography",
           "showWhen": {
             "hideNames": false
@@ -354,12 +361,13 @@
         },
         {
           "prop": "cardColor",
-          "label": "Card Color (behind the name)",
+          "label": "Card Color",
+          "help": "Behind the name.",
           "type": "color"
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -381,11 +389,11 @@
         },
         {
           "prop": "circleSize",
-          "label": "Circle Size (row)",
+          "label": "Circle Size",
           "type": "slider",
           "min": 80,
           "max": 160,
-          "help": "80–160",
+          "help": "Row. 80–160",
           "showWhen": {
             "layout": "row",
             "rowPhotoShape": "circle"
@@ -393,11 +401,11 @@
         },
         {
           "prop": "cardWidthFraction",
-          "label": "Card Width (share of the screen, row)",
+          "label": "Card Width",
           "type": "slider",
           "min": 0.25,
           "max": 0.9,
-          "help": "0.25–0.9: past 0.5 the next card peeks in",
+          "help": "Share of the screen, row. 0.25–0.9: past 0.5 the next card peeks in",
           "showWhen": {
             "layout": "row",
             "rowPhotoShape": [
@@ -423,18 +431,19 @@
         },
         {
           "prop": "besidePhotoWidth",
-          "label": "Photo Width (list)",
+          "label": "Photo Width",
           "type": "slider",
           "min": 48,
           "max": 160,
-          "help": "48–160",
+          "help": "List. 48–160",
           "showWhen": {
             "layout": "list"
           }
         },
         {
           "prop": "arrowIcon",
-          "label": "Arrow Icon (list)",
+          "label": "Arrow Icon",
+          "help": "List.",
           "type": "icon",
           "showWhen": {
             "layout": "list",
@@ -443,7 +452,7 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Section Background Color",
+          "label": "Section Background",
           "type": "color"
         },
         {

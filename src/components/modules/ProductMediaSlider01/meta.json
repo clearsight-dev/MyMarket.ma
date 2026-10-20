@@ -84,7 +84,7 @@
         },
         {
           "prop": "showPlayVideosPill",
-          "label": "Show Play Videos Button",
+          "label": "Show Play Videos",
           "type": "boolean"
         },
         {
@@ -94,7 +94,7 @@
         },
         {
           "prop": "videoCaptionPlacement",
-          "label": "Video Caption Placement",
+          "label": "Caption Place",
           "type": "radio",
           "options": [
             {
@@ -109,7 +109,7 @@
         },
         {
           "prop": "showVideoControls",
-          "label": "Show Video Controls",
+          "label": "Show Controls",
           "type": "boolean"
         },
         {
@@ -119,7 +119,8 @@
         },
         {
           "prop": "showDivider",
-          "label": "Show Line Under the Photos",
+          "label": "Show Line",
+          "help": "A line under the photos.",
           "type": "boolean"
         },
         {
@@ -129,34 +130,37 @@
         },
         {
           "prop": "showFavoriteButton",
-          "label": "Show Favorite Button",
+          "label": "Show Favorite",
           "type": "boolean"
         },
         {
           "prop": "showBadge",
-          "label": "Show a Badge (on a product the page marks)",
+          "label": "Show a Badge",
+          "help": "On a product the page marks.",
           "type": "boolean"
         }
       ],
       "style": [
         {
           "prop": "videoCaptionColor",
-          "label": "Video Caption Color",
+          "label": "Caption Color",
           "type": "color"
         },
         {
           "prop": "videoCaptionSpacing",
-          "label": "Video Caption Spacing (below the video)",
+          "label": "Caption Spacing",
+          "help": "Below the video.",
           "type": "spacing"
         },
         {
           "prop": "dividerColor",
-          "label": "Line Under the Photos Color",
+          "label": "Line Color",
           "type": "color"
         },
         {
           "prop": "spacing",
-          "label": "Spacing (bottom: room above the line under the photos)",
+          "label": "Spacing",
+          "help": "Bottom: room above the line under the photos.",
           "type": "spacing"
         },
         {
@@ -191,7 +195,8 @@
         },
         {
           "prop": "controlIconColor",
-          "label": "Button Icon Color",
+          "label": "Control Icon Color",
+          "help": "The photo slider's own buttons.",
           "type": "color"
         },
         {
@@ -201,17 +206,18 @@
         },
         {
           "prop": "actionButtonColor",
-          "label": "Share & Favorite Button Background",
+          "label": "Button Color",
+          "help": "The share and favorite buttons.",
           "type": "color"
         },
         {
           "prop": "actionIconColor",
-          "label": "Share & Favorite Icon Color",
+          "label": "Button Icon Color",
           "type": "color"
         },
         {
           "prop": "actionButtonSize",
-          "label": "Share & Favorite Button Size",
+          "label": "Button Size",
           "type": "slider",
           "min": 32,
           "max": 56,
@@ -219,12 +225,14 @@
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favorite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favorite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         },
         {
@@ -236,7 +244,8 @@
         },
         {
           "prop": "badgeColor",
-          "label": "Badge Color (without a picture)",
+          "label": "Badge Color",
+          "help": "Without a picture.",
           "type": "color"
         },
         {
@@ -284,12 +293,12 @@
       "style": [
         {
           "prop": "zoomBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
           "prop": "zoomActiveThumbnailColor",
-          "label": "Selected Thumbnail Color",
+          "label": "Chosen Thumbnail",
           "type": "color"
         }
       ]
@@ -306,21 +315,24 @@
         },
         {
           "prop": "tapToZoomLabel",
-          "label": "Photo Without Alt Text, Tap to Zoom",
+          "label": "Tap to Zoom",
+          "help": "A photo without alt text.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "tapToZoomWithAltTextLabel",
-          "label": "Photo With Alt Text, Tap to Zoom ({altText} = the photo's alt text)",
+          "label": "Tap to Zoom, Named",
+          "help": "A photo with alt text. {altText} is the photo's alt text.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "goToMediaLabel",
-          "label": "Dot ({number} = which photo or video)",
+          "label": "Dot",
+          "help": "{number} is which photo or video.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -376,28 +388,30 @@
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Remove from Favorites",
+          "label": "Remove Favorite",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "zoomCloseLabel",
-          "label": "Photo Gallery Close Button",
+          "label": "Gallery Close",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "zoomPhotoLabel",
-          "label": "Photo Gallery Word for a Photo ({photo} below)",
+          "label": "Gallery Photo Word",
+          "help": "{photo} below.",
           "type": "text",
           "maxLength": 20,
           "advanced": true
         },
         {
           "prop": "zoomPhotoNumberLabel",
-          "label": "Photo Gallery Photo Without Alt Text ({photo}, {number} = which, {count} = how many)",
+          "label": "Gallery Photo",
+          "help": "{photo}, {number} is which, {count} is how many.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

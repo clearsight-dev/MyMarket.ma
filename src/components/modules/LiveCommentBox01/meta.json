@@ -28,17 +28,18 @@
         },
         {
           "prop": "textColor",
-          "label": "Text & Send Icon Color",
+          "label": "Text & Send Icon",
           "type": "color"
         },
         {
           "prop": "placeholderColor",
-          "label": "Placeholder Color (empty: the text color at 65%)",
+          "label": "Placeholder Color",
+          "help": "Empty: the text color at 65%.",
           "type": "color"
         },
         {
           "prop": "textTypography",
-          "label": "Text Font & Size",
+          "label": "Text Font",
           "type": "typography"
         },
         {
@@ -59,19 +60,22 @@
         },
         {
           "prop": "namePlaceholder",
-          "label": "Name Placeholder (signed out)",
+          "label": "Name Placeholder",
+          "help": "Signed out.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "firstNamePlaceholder",
-          "label": "First Name Placeholder (signed in)",
+          "label": "First Name Hint",
+          "help": "Signed in.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "lastNamePlaceholder",
-          "label": "Last Name Placeholder (signed in)",
+          "label": "Last Name Hint",
+          "help": "Signed in.",
           "type": "text",
           "maxLength": 40
         },
@@ -83,14 +87,15 @@
         },
         {
           "prop": "nameSaveFailedText",
-          "label": "Message When the Name Isn't Saved",
+          "label": "Name Not Saved",
           "type": "text",
           "maxLength": 80,
           "advanced": true
         },
         {
           "prop": "nameNotAllowedText",
-          "label": "Message for a Team Name (Host, Moderator)",
+          "label": "Team Name Taken",
+          "help": "When the name is the show's team's. Host, Moderator.",
           "type": "text",
           "maxLength": 80,
           "advanced": true
@@ -109,17 +114,17 @@
         },
         {
           "prop": "sheetPlaceholderColor",
-          "label": "Sheet Placeholder Color",
+          "label": "Hint Color",
           "type": "color"
         },
         {
           "prop": "saveButtonColor",
-          "label": "Save Button Background",
+          "label": "Save Button",
           "type": "color"
         },
         {
           "prop": "saveButtonTextColor",
-          "label": "Save Button Text Color",
+          "label": "Save Button Text",
           "type": "color"
         }
       ]
@@ -129,13 +134,13 @@
       "settings": [
         {
           "prop": "signInToComment",
-          "label": "Live Shows: Sign In to Comment",
+          "label": "On Live Shows",
           "type": "boolean",
           "help": "On: a signed-out shopper's tap on the comment box opens the sign-in, and the box is ready to type in once they are back. Off: they comment under a name they type."
         },
         {
           "prop": "signInToCommentOnAuctions",
-          "label": "Auction Shows: Sign In to Comment",
+          "label": "On Auction Shows",
           "type": "boolean",
           "help": "The same, on an auction show."
         }
@@ -160,14 +165,16 @@
         },
         {
           "prop": "charactersLeftLabel",
-          "label": "Characters Left ({count} is the number)",
+          "label": "Characters Left",
+          "help": "{count} is the number.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "signInToCommentLabel",
-          "label": "Comment Box When It Opens the Sign-in",
+          "label": "Box Opens Sign-in",
+          "help": "Read when the comment box opens the sign-in.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

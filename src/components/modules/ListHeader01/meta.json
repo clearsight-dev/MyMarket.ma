@@ -21,13 +21,15 @@
         },
         {
           "prop": "countLabel",
-          "label": "Count ({count} is the number of items)",
+          "label": "Count",
+          "help": "{count} is the number of items.",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "subtitle",
-          "label": "Line Under the Title (empty: none)",
+          "label": "Subtitle",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 120
         }
@@ -47,7 +49,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -57,7 +59,7 @@
         },
         {
           "prop": "countTypography",
-          "label": "Count Font & Size",
+          "label": "Count Font",
           "type": "typography"
         },
         {
@@ -67,12 +69,12 @@
         },
         {
           "prop": "subtitleTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography"
         },
         {
           "prop": "subtitleGap",
-          "label": "Space Above the Line",
+          "label": "Line Gap",
           "type": "slider",
           "min": 0,
           "max": 16,

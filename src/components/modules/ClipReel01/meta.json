@@ -39,7 +39,7 @@
       "style": [
         {
           "prop": "controlColor",
-          "label": "Button & Product Bar Background",
+          "label": "Buttons & Bar",
           "type": "color"
         },
         {
@@ -49,7 +49,7 @@
         },
         {
           "prop": "buttonRadius",
-          "label": "Button Rounded Corners",
+          "label": "Button Corners",
           "type": "slider",
           "min": 0,
           "max": 28,
@@ -82,7 +82,7 @@
         },
         {
           "prop": "productBarRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -95,17 +95,17 @@
         },
         {
           "prop": "buyLabelColor",
-          "label": "Buy Button Text Color",
+          "label": "Buy Text Color",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Product Name Font & Size",
+          "label": "Product Name Font",
           "type": "typography"
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
+          "label": "Price Font",
           "type": "typography"
         }
       ]
@@ -140,7 +140,8 @@
       "settings": [
         {
           "prop": "buyAccessibilityLabel",
-          "label": "Buy Button ({buyLabel} = its word, {title} = the product)",
+          "label": "Buy Button",
+          "help": "{buyLabel} is its word, {title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

@@ -23,14 +23,15 @@
         },
         {
           "prop": "url",
-          "label": "Rewards Page Link (https only)",
+          "label": "Rewards Page Link",
+          "help": "Https only.",
           "type": "url"
         }
       ],
       "settings": [
         {
           "prop": "hide",
-          "label": "Hide Rewards Button",
+          "label": "Hide Button",
           "type": "boolean"
         },
         {
@@ -40,7 +41,8 @@
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -67,7 +69,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Page Title Font & Size",
+          "label": "Page Title Font",
           "type": "typography"
         }
       ]

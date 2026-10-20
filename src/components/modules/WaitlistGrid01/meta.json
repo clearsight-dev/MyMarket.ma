@@ -20,15 +20,16 @@
         {
           "prop": "cardLayout",
           "label": "Card Style",
+          "help": "Compact: a button only when there's something to do. Band: a band across the foot always says what to do or where it stands.",
           "type": "radio",
           "options": [
             {
               "value": "compact",
-              "label": "Compact (a button only when there's something to do)"
+              "label": "Compact"
             },
             {
               "value": "band",
-              "label": "Band (a band across the foot always says what to do or where it stands)"
+              "label": "Band"
             }
           ]
         },
@@ -59,7 +60,7 @@
         },
         {
           "prop": "showStatusFlag",
-          "label": "Show Status Flag on the Photo",
+          "label": "Show Status Flag",
           "type": "boolean"
         },
         {
@@ -105,11 +106,12 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
           "type": "radio",
           "options": [
             {
               "value": "cover",
-              "label": "Fill the shape (crops the edges)"
+              "label": "Fill"
             },
             {
               "value": "contain",
@@ -119,7 +121,8 @@
         },
         {
           "prop": "spacing",
-          "label": "Card Spacing (edges, and above and below each row)",
+          "label": "Card Spacing",
+          "help": "Edges, and above and below each row.",
           "type": "spacing"
         },
         {
@@ -137,7 +140,8 @@
       "basic": [
         {
           "prop": "addedOnLabel",
-          "label": "Date Added ({date} is the date)",
+          "label": "Date Added",
+          "help": "{date} is the date.",
           "type": "text",
           "maxLength": 40
         }
@@ -150,7 +154,8 @@
         },
         {
           "prop": "removeLabel",
-          "label": "Remove Button ({title} is the product, screen reader)",
+          "label": "Remove Button",
+          "help": "{title} is the product, screen reader.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -164,7 +169,7 @@
         },
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -177,7 +182,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Product Name Font & Size",
+          "label": "Product Name Font",
           "type": "typography"
         },
         {
@@ -192,32 +197,35 @@
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
+          "label": "Price Font",
           "type": "typography"
         },
         {
           "prop": "starColor",
-          "label": "Favorite Star Color",
+          "label": "Star Color",
           "type": "color"
         },
         {
           "prop": "favoriteFillColor",
-          "label": "Favorite Icon Fill (inside the outline; empty for none)",
+          "label": "Favorite Icon Fill",
+          "help": "Inside the outline. Empty for none.",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favorite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favorite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         },
         {
           "prop": "removeColor",
-          "label": "Remove Button Color",
+          "label": "Remove Color",
           "type": "color"
         }
       ]
@@ -245,7 +253,7 @@
         },
         {
           "prop": "auctionedLabel",
-          "label": "Being Auctioned Flag",
+          "label": "Auctioned Flag",
           "type": "text",
           "maxLength": 40
         }
@@ -253,22 +261,24 @@
       "style": [
         {
           "prop": "readyFlagColor",
-          "label": "Ready Flag Color (Pre-order, Back in Stock)",
+          "label": "Ready Flag Color",
+          "help": "Pre-order, Back in Stock.",
           "type": "color"
         },
         {
           "prop": "readyFlagTextColor",
-          "label": "Ready Flag Text Color",
+          "label": "Ready Flag Text",
           "type": "color"
         },
         {
           "prop": "plainFlagColor",
-          "label": "Plain Flag Color (Waiting, In Your Cart)",
+          "label": "Plain Flag Color",
+          "help": "Waiting, In Your Cart.",
           "type": "color"
         },
         {
           "prop": "plainFlagTextColor",
-          "label": "Plain Flag Text Color",
+          "label": "Plain Flag Text",
           "type": "color"
         }
       ]
@@ -284,13 +294,14 @@
         },
         {
           "prop": "addToCartLabel",
-          "label": "Back-in-Stock Button",
+          "label": "Back in Stock",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "inCartLabel",
-          "label": "Already in Cart (the flag and the greyed button)",
+          "label": "Already in Cart",
+          "help": "The flag and the greyed button.",
           "type": "text",
           "maxLength": 40
         }
@@ -308,12 +319,14 @@
         },
         {
           "prop": "inCartButtonColor",
-          "label": "Greyed Button Color (already in cart; a band's words)",
+          "label": "Greyed Color",
+          "help": "Already in cart. A band's words.",
           "type": "color"
         },
         {
           "prop": "inCartButtonTextColor",
-          "label": "Greyed Button Text Color (and a band's words)",
+          "label": "Greyed Text",
+          "help": "And a band's words.",
           "type": "color"
         }
       ]
@@ -337,7 +350,8 @@
         },
         {
           "prop": "noMatchLabel",
-          "label": "No Match Message (filters leave nothing)",
+          "label": "No Match Message",
+          "help": "Filters leave nothing.",
           "type": "text",
           "maxLength": 80
         }
@@ -348,21 +362,24 @@
       "settings": [
         {
           "prop": "playVideoLabel",
-          "label": "Photo of a Product With a Video ({title} = the product)",
+          "label": "Photo With Video",
+          "help": "{title} is the product.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Favorite Button (not a favorite yet)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Favorite Button (already a favorite)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -393,13 +410,14 @@
         },
         {
           "prop": "continueLabel",
-          "label": "Continue Shopping Button",
+          "label": "Continue Shopping",
           "type": "text",
           "maxLength": 30
         },
         {
           "prop": "closeLabel",
-          "label": "Close Button (screen reader)",
+          "label": "Close Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -408,7 +426,7 @@
       "style": [
         {
           "prop": "sheetBackgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -428,17 +446,17 @@
         },
         {
           "prop": "sheetButtonTextColor",
-          "label": "Proceed to Checkout Text Color",
+          "label": "Checkout Text",
           "type": "color"
         },
         {
           "prop": "sheetHeadingTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "sheetRadius",
-          "label": "Top Rounded Corners",
+          "label": "Top Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -446,7 +464,7 @@
         },
         {
           "prop": "thumbRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 16,

@@ -19,12 +19,14 @@
         },
         {
           "prop": "openIcon",
-          "label": "Icon While the Tray Is Open",
+          "label": "Open Icon",
+          "help": "While the tray is open.",
           "type": "icon"
         },
         {
           "prop": "buttonPictureUrl",
-          "label": "Picture in Place of the Icon (https only; empty: the icon)",
+          "label": "Picture Instead",
+          "help": "A picture in place of the icon. Https only. Empty: the icon.",
           "type": "url"
         }
       ],
@@ -32,15 +34,16 @@
         {
           "prop": "buttonStyle",
           "label": "What a Tap Does",
+          "help": "Opens Tray: Opens the Tray of Reactions. Sends Reaction 1: at Once (no tray.",
           "type": "radio",
           "options": [
             {
               "value": "tray",
-              "label": "Opens the Tray of Reactions"
+              "label": "Opens Tray"
             },
             {
               "value": "single",
-              "label": "Sends Reaction 1 at Once (no tray)"
+              "label": "Sends Reaction 1"
             }
           ]
         }
@@ -53,7 +56,8 @@
         },
         {
           "prop": "openButtonColor",
-          "label": "Button Background While Open (empty: the page color at 22%)",
+          "label": "Open Color",
+          "help": "Empty: the page color at 22%.",
           "type": "color"
         },
         {
@@ -71,7 +75,8 @@
         },
         {
           "prop": "trayColor",
-          "label": "Tray Background (empty: the page's ink at 55%)",
+          "label": "Tray Background",
+          "help": "Empty: the page's ink at 55%.",
           "type": "color"
         },
         {
@@ -86,78 +91,84 @@
       "basic": [
         {
           "prop": "reaction1Emoji",
-          "label": "Reaction 1: Emoji (empty: no reaction 1)",
+          "label": "Reaction 1 Emoji",
+          "help": "Leave empty for no reaction 1.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "reaction1PictureUrl",
-          "label": "Reaction 1: Picture",
+          "label": "Reaction 1 Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction2Emoji",
-          "label": "Reaction 2: Emoji (empty: no reaction 2)",
+          "label": "Reaction 2 Emoji",
+          "help": "Leave empty for no reaction 2.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "reaction2PictureUrl",
-          "label": "Reaction 2: Picture",
+          "label": "Reaction 2 Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction3Emoji",
-          "label": "Reaction 3: Emoji (empty: no reaction 3)",
+          "label": "Reaction 3 Emoji",
+          "help": "Leave empty for no reaction 3.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "reaction3PictureUrl",
-          "label": "Reaction 3: Picture",
+          "label": "Reaction 3 Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction4Emoji",
-          "label": "Reaction 4: Emoji (empty: no reaction 4)",
+          "label": "Reaction 4 Emoji",
+          "help": "Leave empty for no reaction 4.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "reaction4PictureUrl",
-          "label": "Reaction 4: Picture",
+          "label": "Reaction 4 Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction5Emoji",
-          "label": "Reaction 5: Emoji (empty: no reaction 5)",
+          "label": "Reaction 5 Emoji",
+          "help": "Leave empty for no reaction 5.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "reaction5PictureUrl",
-          "label": "Reaction 5: Picture",
+          "label": "Reaction 5 Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction6Emoji",
-          "label": "Reaction 6: Emoji (empty: no reaction 6)",
+          "label": "Reaction 6 Emoji",
+          "help": "Leave empty for no reaction 6.",
           "type": "text",
           "maxLength": 16
         },
         {
           "prop": "reaction6PictureUrl",
-          "label": "Reaction 6: Picture",
+          "label": "Reaction 6 Picture",
           "type": "url",
           "maxLength": 500,
           "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
@@ -166,42 +177,48 @@
       "settings": [
         {
           "prop": "reaction1Label",
-          "label": "Reaction 1: Name for Screen Readers (empty: the emoji)",
+          "label": "Reaction 1 Name",
+          "help": "Empty: the emoji.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "reaction2Label",
-          "label": "Reaction 2: Name for Screen Readers (empty: the emoji)",
+          "label": "Reaction 2 Name",
+          "help": "Empty: the emoji.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "reaction3Label",
-          "label": "Reaction 3: Name for Screen Readers (empty: the emoji)",
+          "label": "Reaction 3 Name",
+          "help": "Empty: the emoji.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "reaction4Label",
-          "label": "Reaction 4: Name for Screen Readers (empty: the emoji)",
+          "label": "Reaction 4 Name",
+          "help": "Empty: the emoji.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "reaction5Label",
-          "label": "Reaction 5: Name for Screen Readers (empty: the emoji)",
+          "label": "Reaction 5 Name",
+          "help": "Empty: the emoji.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "reaction6Label",
-          "label": "Reaction 6: Name for Screen Readers (empty: the emoji)",
+          "label": "Reaction 6 Name",
+          "help": "Empty: the emoji.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

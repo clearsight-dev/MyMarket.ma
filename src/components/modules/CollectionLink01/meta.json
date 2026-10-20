@@ -16,13 +16,15 @@
       "basic": [
         {
           "prop": "title",
-          "label": "Text (empty hides the row)",
+          "label": "Text",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "collectionHandle",
-          "label": "Opens (Collection)",
+          "label": "Opens",
+          "help": "Collection.",
           "type": "shopifyCollectionHandle"
         }
       ],
@@ -56,12 +58,12 @@
         },
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
           "prop": "titleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {

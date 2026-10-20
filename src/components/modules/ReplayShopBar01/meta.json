@@ -36,7 +36,7 @@
         },
         {
           "prop": "barTextColor",
-          "label": "Bar Text & Icon Color",
+          "label": "Bar Text Color",
           "type": "color"
         },
         {
@@ -57,7 +57,7 @@
         },
         {
           "prop": "onScreenLabel",
-          "label": "Badge on the Product on Screen",
+          "label": "On Screen Badge",
           "type": "text",
           "maxLength": 16
         }
@@ -65,15 +65,15 @@
       "settings": [
         {
           "prop": "sheetHeightPercent",
-          "label": "Sheet Height (% of the screen)",
+          "label": "Sheet Height",
           "type": "slider",
           "min": 40,
           "max": 90,
-          "help": "40–90"
+          "help": "A share of the screen. 40–90"
         },
         {
           "prop": "showFavorites",
-          "label": "Show Favourite Stars",
+          "label": "Show Favorites",
           "type": "boolean"
         }
       ],
@@ -110,27 +110,30 @@
         },
         {
           "prop": "accentColor",
-          "label": "Stars & Add to Cart Color",
+          "label": "Accent Color",
+          "help": "The stars and Add to Cart.",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favourite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favourite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         },
         {
           "prop": "productTitleTypography",
-          "label": "Product Name Font & Size",
+          "label": "Product Name Font",
           "type": "typography"
         },
         {
           "prop": "priceTypography",
-          "label": "Price Font & Size",
+          "label": "Price Font",
           "type": "typography"
         },
         {
@@ -159,11 +162,12 @@
         {
           "prop": "imageFit",
           "label": "Photo Fit",
+          "help": "Fill: the shape (crops the edges.",
           "type": "radio",
           "options": [
             {
               "value": "cover",
-              "label": "Fill the shape (crops the edges)"
+              "label": "Fill"
             },
             {
               "value": "contain",
@@ -190,7 +194,8 @@
         },
         {
           "prop": "auctionLabel",
-          "label": "In an Auction Button",
+          "label": "Auction Button",
+          "help": "The button on a product in an auction.",
           "type": "text",
           "maxLength": 30
         }
@@ -198,7 +203,7 @@
       "settings": [
         {
           "prop": "showQuickAdd",
-          "label": "Show Add to Cart on Each Product",
+          "label": "Show Add to Cart",
           "type": "boolean"
         }
       ],
@@ -210,7 +215,7 @@
         },
         {
           "prop": "soldOutButtonTextColor",
-          "label": "Sold Out Button Text Color",
+          "label": "Sold Out Text",
           "type": "color"
         }
       ]
@@ -220,28 +225,31 @@
       "settings": [
         {
           "prop": "closeLabel",
-          "label": "Sheet's Close Button",
+          "label": "Close Button",
           "type": "text",
           "maxLength": 30,
           "advanced": true
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Star (not saved)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Star (saved)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "addToCartAccessibilityLabel",
-          "label": "Add to Cart ({addToCartLabel}, {title})",
+          "label": "Add to Cart",
+          "help": "{addToCartLabel}, {title}.",
           "type": "text",
           "maxLength": 60,
           "advanced": true

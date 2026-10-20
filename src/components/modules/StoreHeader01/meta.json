@@ -16,7 +16,8 @@
       "basic": [
         {
           "prop": "title",
-          "label": "Store Name (shown when there is no logo)",
+          "label": "Store Name",
+          "help": "Shown when there is no logo.",
           "type": "text",
           "maxLength": 30
         }
@@ -30,12 +31,12 @@
         },
         {
           "prop": "showAccount",
-          "label": "Show Account Button",
+          "label": "Show Account",
           "type": "boolean"
         },
         {
           "prop": "showNotifications",
-          "label": "Show Notifications Bell",
+          "label": "Show Bell",
           "type": "boolean"
         },
         {
@@ -45,12 +46,12 @@
         },
         {
           "prop": "showButtonRings",
-          "label": "Show Button Outlines",
+          "label": "Show Outlines",
           "type": "boolean"
         },
         {
           "prop": "showDivider",
-          "label": "Show Bottom Divider",
+          "label": "Show Divider",
           "type": "boolean"
         },
         {
@@ -75,7 +76,7 @@
         },
         {
           "prop": "showWishlist",
-          "label": "Show Favorites Button",
+          "label": "Show Favorites",
           "type": "boolean"
         },
         {
@@ -85,7 +86,7 @@
         },
         {
           "prop": "notificationBadge",
-          "label": "Unread Notifications Mark",
+          "label": "Unread Mark",
           "type": "radio",
           "options": [
             {
@@ -102,7 +103,7 @@
       "style": [
         {
           "prop": "backgroundColor",
-          "label": "Background Color",
+          "label": "Background",
           "type": "color"
         },
         {
@@ -117,7 +118,7 @@
         },
         {
           "prop": "buttonBorderColor",
-          "label": "Button Outline Color",
+          "label": "Button Outline",
           "type": "color"
         },
         {
@@ -132,7 +133,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Store Name Font & Size",
+          "label": "Store Name Font",
           "type": "typography"
         },
         {
@@ -199,7 +200,7 @@
         },
         {
           "prop": "notificationsLabel",
-          "label": "Notifications Button",
+          "label": "Bell Button",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -220,21 +221,24 @@
         },
         {
           "prop": "logoLabel",
-          "label": "Logo (when there is no store name)",
+          "label": "Logo",
+          "help": "When there is no store name.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "menuLabel",
-          "label": "Menu Button (screen reader)",
+          "label": "Menu Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "wishlistLabel",
-          "label": "Favorites Button (screen reader)",
+          "label": "Favorites Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

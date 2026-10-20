@@ -14,19 +14,22 @@
       "basic": [
         {
           "prop": "heading",
-          "label": "Heading (empty: none)",
+          "label": "Heading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "subheading",
-          "label": "Line Under the Heading (empty: none)",
+          "label": "Subheading",
+          "help": "Leave empty for none.",
           "type": "text",
           "maxLength": 60
         },
         {
           "prop": "body",
-          "label": "Paragraph (empty: none)",
+          "label": "Paragraph",
+          "help": "Leave empty for none.",
           "type": "textarea",
           "maxLength": 1000
         }
@@ -39,9 +42,9 @@
         },
         {
           "prop": "showLogo",
-          "label": "Brand Logo After the Heading",
+          "label": "Show Logo",
           "type": "boolean",
-          "help": "The logo set in the Theme panel."
+          "help": "The brand logo after the heading. The logo set in the Theme panel."
         },
         {
           "prop": "textAlign",
@@ -60,7 +63,8 @@
         },
         {
           "prop": "logoLabel",
-          "label": "Logo (screen reader)",
+          "label": "Logo",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 60,
           "advanced": true
@@ -74,17 +78,17 @@
         },
         {
           "prop": "headingTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "subheadingTypography",
-          "label": "Line Font & Size",
+          "label": "Line Font",
           "type": "typography"
         },
         {
           "prop": "bodyTypography",
-          "label": "Paragraph Font & Size",
+          "label": "Paragraph Font",
           "type": "typography"
         },
         {
@@ -97,7 +101,7 @@
         },
         {
           "prop": "gap",
-          "label": "Gap Between the Lines",
+          "label": "Line Gap",
           "type": "slider",
           "min": 0,
           "max": 24,

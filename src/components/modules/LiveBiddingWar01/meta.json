@@ -40,7 +40,7 @@
         },
         {
           "prop": "subtitleColor",
-          "label": "Line Under It Color",
+          "label": "Subtitle Color",
           "type": "color"
         }
       ]
@@ -50,7 +50,8 @@
       "settings": [
         {
           "prop": "announcement",
-          "label": "Said as It Plays ({title}, {subtitle})",
+          "label": "Said as It Plays",
+          "help": "{title}, {subtitle}.",
           "type": "text",
           "maxLength": 80,
           "advanced": true

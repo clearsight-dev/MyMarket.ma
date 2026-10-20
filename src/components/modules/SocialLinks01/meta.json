@@ -60,7 +60,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography",
           "showWhen": {
             "showTitle": true
@@ -73,119 +73,120 @@
       "basic": [
         {
           "prop": "facebookUrl",
-          "label": "Facebook Link (empty hides it)",
+          "label": "Facebook Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "xUrl",
-          "label": "X (Twitter) Link (empty hides it)",
+          "label": "X Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Twitter. Leave empty for none. An https:// address."
         },
         {
           "prop": "instagramUrl",
-          "label": "Instagram Link (empty hides it)",
+          "label": "Instagram Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "youtubeUrl",
-          "label": "YouTube Link (empty hides it)",
+          "label": "YouTube Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "tiktokUrl",
-          "label": "TikTok Link (empty hides it)",
+          "label": "TikTok Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "discordUrl",
-          "label": "Discord Link (empty hides it)",
+          "label": "Discord Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "pinterestUrl",
-          "label": "Pinterest Link (empty hides it)",
+          "label": "Pinterest Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "threadsUrl",
-          "label": "Threads Link (empty hides it)",
+          "label": "Threads Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "snapchatUrl",
-          "label": "Snapchat Link (empty hides it)",
+          "label": "Snapchat Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "whatsappUrl",
-          "label": "WhatsApp Link (empty hides it)",
+          "label": "WhatsApp Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "linkedinUrl",
-          "label": "LinkedIn Link (empty hides it)",
+          "label": "LinkedIn Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "redditUrl",
-          "label": "Reddit Link (empty hides it)",
+          "label": "Reddit Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "twitchUrl",
-          "label": "Twitch Link (empty hides it)",
+          "label": "Twitch Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "vimeoUrl",
-          "label": "Vimeo Link (empty hides it)",
+          "label": "Vimeo Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         },
         {
           "prop": "tumblrUrl",
-          "label": "Tumblr Link (empty hides it)",
+          "label": "Tumblr Link",
           "type": "url",
           "maxLength": 500,
-          "help": "An https:// address."
+          "help": "Leave empty for none. An https:// address."
         }
       ],
       "settings": [
         {
           "prop": "align",
           "label": "Icons Alignment",
+          "help": "Spread: evenly across.",
           "type": "radio",
           "options": [
             {
               "value": "spread",
-              "label": "Spread evenly across"
+              "label": "Spread"
             },
             {
               "value": "left",
@@ -245,7 +246,8 @@
       "settings": [
         {
           "prop": "linkAccessibilityLabel",
-          "label": "Each Icon ({network} = the network's name)",
+          "label": "Each Icon",
+          "help": "{network} is the network's name.",
           "type": "text",
           "maxLength": 80
         }

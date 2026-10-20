@@ -50,7 +50,8 @@
         },
         {
           "prop": "title",
-          "label": "Heading (empty hides the group)",
+          "label": "Heading",
+          "help": "Empty hides the group.",
           "type": "text",
           "maxLength": 60
         },
@@ -96,14 +97,14 @@
         },
         {
           "prop": "showIcon",
-          "label": "Show Icon Before the Heading",
+          "label": "Show Heading Icon",
           "type": "boolean",
           "default": false,
           "help": "On the plain heading row: with no picture, or a picture above it."
         },
         {
           "prop": "showChevron",
-          "label": "Show Arrows on the Rows",
+          "label": "Show Arrows",
           "type": "boolean",
           "default": true,
           "showWhen": {
@@ -120,15 +121,16 @@
         {
           "prop": "rowStyle",
           "label": "Look",
+          "help": "Divided: a line under the group. Outlined: a border round the group.",
           "type": "radio",
           "options": [
             {
               "value": "divided",
-              "label": "Divided (a line under the group)"
+              "label": "Divided"
             },
             {
               "value": "outlined",
-              "label": "Outlined (a border round the group)"
+              "label": "Outlined"
             }
           ],
           "default": "divided"
@@ -150,22 +152,22 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Heading Font & Size",
+          "label": "Heading Font",
           "type": "typography"
         },
         {
           "prop": "textColor",
-          "label": "Row and Card Text Color",
+          "label": "Text Color",
           "type": "color"
         },
         {
           "prop": "labelTypography",
-          "label": "Row and Card Font & Size",
+          "label": "Row and Card Font",
           "type": "typography"
         },
         {
           "prop": "iconColor",
-          "label": "Icon and Arrow Color",
+          "label": "Icon Color",
           "type": "color"
         },
         {
@@ -184,7 +186,7 @@
         },
         {
           "prop": "rowCornerRadius",
-          "label": "Rounded Corners",
+          "label": "Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -192,7 +194,7 @@
         },
         {
           "prop": "headingSpacing",
-          "label": "Heading Row Spacing",
+          "label": "Heading Spacing",
           "type": "spacing",
           "help": "The plain heading row's: with no picture, or a picture above it."
         },
@@ -216,25 +218,26 @@
       "basic": [
         {
           "prop": "imageUrl",
-          "label": "Picture (link; empty: a plain heading row)",
+          "label": "Picture",
           "type": "url",
           "maxLength": 500,
-          "help": "In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
+          "help": "Link. Empty: a plain heading row. In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
         }
       ],
       "settings": [
         {
           "prop": "picturePlacement",
           "label": "Picture Place",
+          "help": "Replaces Heading: Instead of the heading row (the words on a pill over it). Above Heading: Above the heading row.",
           "type": "radio",
           "options": [
             {
               "value": "replacesHeading",
-              "label": "Instead of the heading row (the words on a pill over it)"
+              "label": "Replaces Heading"
             },
             {
               "value": "aboveHeading",
-              "label": "Above the heading row"
+              "label": "Above Heading"
             }
           ],
           "default": "replacesHeading",
@@ -246,7 +249,7 @@
         },
         {
           "prop": "wordsAlign",
-          "label": "Heading Place on the Picture",
+          "label": "Heading Place",
           "type": "radio",
           "options": [
             {
@@ -269,11 +272,11 @@
       "style": [
         {
           "prop": "aspectRatio",
-          "label": "Picture Shape (width ÷ height)",
+          "label": "Picture Shape",
           "type": "slider",
           "min": 0.25,
           "max": 4,
-          "help": "0.25–4: 1 is a square, 2 a wide strip",
+          "help": "Width divided by height. 0.25–4: 1 is a square, 2 a wide strip",
           "showWhen": {
             "imageUrl": {
               "filled": true
@@ -301,15 +304,15 @@
       "style": [
         {
           "prop": "cardWidthFraction",
-          "label": "Card Width (share of the screen)",
+          "label": "Card Width",
           "type": "slider",
           "min": 0.15,
           "max": 0.6,
-          "help": "0.15–0.6; 0.2 is about four across"
+          "help": "A share of the screen's width. 0.15–0.6; 0.2 is about four across"
         },
         {
           "prop": "cardRadius",
-          "label": "Card Picture Rounded Corners",
+          "label": "Picture Corners",
           "type": "slider",
           "min": 0,
           "max": 16,
@@ -317,7 +320,7 @@
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Picture Background Color",
+          "label": "Picture Background",
           "type": "color"
         }
       ]

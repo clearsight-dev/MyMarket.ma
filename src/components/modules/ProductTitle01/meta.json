@@ -19,7 +19,8 @@
       "settings": [
         {
           "prop": "showSelectedVariant",
-          "label": "Show the Chosen Variant After the Name",
+          "label": "Show Variant",
+          "help": "The chosen variant after the name.",
           "type": "boolean"
         }
       ],
@@ -31,7 +32,7 @@
         },
         {
           "prop": "titleTypography",
-          "label": "Name Font & Size",
+          "label": "Name Font",
           "type": "typography"
         },
         {
@@ -46,7 +47,8 @@
       "settings": [
         {
           "prop": "showImage",
-          "label": "Show the Photo Beside the Name",
+          "label": "Show Photo",
+          "help": "Beside the name.",
           "type": "boolean"
         }
       ],
@@ -72,7 +74,7 @@
         },
         {
           "prop": "imageRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -80,7 +82,7 @@
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Photo Background While Loading",
+          "label": "Photo Background",
           "type": "color"
         }
       ]
@@ -90,19 +92,21 @@
       "settings": [
         {
           "prop": "showFavorite",
-          "label": "Show the Favourite Star",
+          "label": "Show Favorite",
           "type": "boolean"
         },
         {
           "prop": "addFavoriteLabel",
-          "label": "Star (not saved, screen reader)",
+          "label": "Add Favorite",
+          "help": "Read on a product that isn't a favorite yet.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "removeFavoriteLabel",
-          "label": "Star (saved, screen reader)",
+          "label": "Remove Favorite",
+          "help": "Read on a product that is a favorite.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -111,17 +115,19 @@
       "style": [
         {
           "prop": "favoriteColor",
-          "label": "Favourite Star Color",
+          "label": "Star Color",
           "type": "color"
         },
         {
           "prop": "favoriteSavedIcon",
-          "label": "Favourite Icon (saved)",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
           "type": "icon"
         },
         {
           "prop": "favoriteNotSavedIcon",
-          "label": "Favourite Icon (not saved)",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
           "type": "icon"
         }
       ]
@@ -136,7 +142,8 @@
         },
         {
           "prop": "shareLabel",
-          "label": "Share Button (screen reader)",
+          "label": "Share Button",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 30,
           "advanced": true
@@ -184,7 +191,7 @@
       "settings": [
         {
           "prop": "showLowStock",
-          "label": "Show Low Stock Message",
+          "label": "Show Low Stock",
           "type": "boolean"
         }
       ],

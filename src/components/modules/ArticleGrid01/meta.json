@@ -19,11 +19,12 @@
         {
           "prop": "columns",
           "label": "Cards per Row",
+          "help": "1 a Line: 1, one wide card a line.",
           "type": "radio",
           "options": [
             {
               "value": "1",
-              "label": "1, one wide card a line"
+              "label": "1 a Line"
             },
             {
               "value": "2",
@@ -36,7 +37,8 @@
       "style": [
         {
           "prop": "spacing",
-          "label": "Card Spacing (edges, and above and below each row)",
+          "label": "Card Spacing",
+          "help": "Edges, and above and below each row.",
           "type": "spacing"
         },
         {
@@ -57,7 +59,7 @@
       "style": [
         {
           "prop": "cardRadius",
-          "label": "Card Rounded Corners",
+          "label": "Card Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -122,7 +124,7 @@
       "style": [
         {
           "prop": "photoCornerRadius",
-          "label": "Photo Rounded Corners",
+          "label": "Photo Corners",
           "type": "slider",
           "min": 0,
           "max": 24,
@@ -130,7 +132,7 @@
         },
         {
           "prop": "imageBackgroundColor",
-          "label": "Photo Background Color",
+          "label": "Photo Background",
           "type": "color"
         }
       ]
@@ -218,7 +220,7 @@
         },
         {
           "prop": "dateTypography",
-          "label": "Date Font & Size",
+          "label": "Date Font",
           "type": "typography",
           "showWhen": {
             "showDate": true
@@ -231,7 +233,7 @@
         },
         {
           "prop": "articleTitleTypography",
-          "label": "Title Font & Size",
+          "label": "Title Font",
           "type": "typography"
         },
         {
@@ -244,7 +246,7 @@
         },
         {
           "prop": "excerptTypography",
-          "label": "First Words Font & Size",
+          "label": "First Words Font",
           "type": "typography",
           "showWhen": {
             "showExcerpt": true
@@ -252,12 +254,12 @@
         },
         {
           "prop": "textSpacing",
-          "label": "Spacing Round the Words",
+          "label": "Words Spacing",
           "type": "spacing"
         },
         {
           "prop": "textGap",
-          "label": "Gap Between the Words",
+          "label": "Words Gap",
           "type": "slider",
           "min": 0,
           "max": 12,
@@ -270,7 +272,8 @@
       "settings": [
         {
           "prop": "loadingMoreLabel",
-          "label": "Loading More Spinner (screen reader)",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

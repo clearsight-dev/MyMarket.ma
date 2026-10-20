@@ -36,19 +36,19 @@
         },
         {
           "prop": "addedByStoreLabel",
-          "label": "Credit Added by the Store",
+          "label": "Added by Store",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "removedByStoreLabel",
-          "label": "Credit Taken Off by the Store",
+          "label": "Taken by Store",
           "type": "text",
           "maxLength": 40
         },
         {
           "prop": "spentLabel",
-          "label": "Credit Used on an Order",
+          "label": "Used on Order",
           "type": "text",
           "maxLength": 40
         },
@@ -73,14 +73,15 @@
         },
         {
           "prop": "removedLabel",
-          "label": "Other Credit Taken Off",
+          "label": "Other Taken Off",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "orderLabel",
-          "label": "Order After the Date ({name} = the order's number)",
+          "label": "Order Words",
+          "help": "After the date. {name} is the order's number.",
           "type": "text",
           "maxLength": 30
         }
@@ -110,7 +111,7 @@
         },
         {
           "prop": "labelTypography",
-          "label": "Line Text Font & Size",
+          "label": "Line Text Font",
           "type": "typography"
         },
         {
@@ -130,7 +131,7 @@
         },
         {
           "prop": "amountTypography",
-          "label": "Amount Font & Size",
+          "label": "Amount Font",
           "type": "typography"
         },
         {
@@ -145,12 +146,12 @@
         },
         {
           "prop": "monthColor",
-          "label": "Month Heading Color",
+          "label": "Month Color",
           "type": "color"
         },
         {
           "prop": "monthTypography",
-          "label": "Month Heading Font & Size",
+          "label": "Month Heading Font",
           "type": "typography"
         },
         {
@@ -209,14 +210,16 @@
       "settings": [
         {
           "prop": "loadingLabel",
-          "label": "Loading Spinner (screen reader)",
+          "label": "Loading Spinner",
+          "help": "Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
         },
         {
           "prop": "loadingMoreLabel",
-          "label": "Loading More Spinner (screen reader)",
+          "label": "Loading More",
+          "help": "Read while the next page loads. Read aloud by screen readers.",
           "type": "text",
           "maxLength": 40,
           "advanced": true
@@ -225,12 +228,13 @@
       "style": [
         {
           "prop": "accentColor",
-          "label": "Spinner & Button Color",
+          "label": "Spinner & Retry",
+          "help": "The spinner and the Retry button.",
           "type": "color"
         },
         {
           "prop": "retryTextColor",
-          "label": "Retry Button Text Color",
+          "label": "Retry Text Color",
           "type": "color"
         }
       ]
