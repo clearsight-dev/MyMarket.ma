@@ -24,7 +24,14 @@
         "showDate": true,
         "textAlign": "left",
         "showButton": false,
-        "articleTitleTypography": {}
+        "articleTitleTypography": {},
+        "cardWidthFraction": 0.7,
+        "cardRadius": 0,
+        "showCardBorder": false,
+        "wordsOverlapPhoto": false,
+        "gap": 12,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary"
       }
     },
     {
@@ -39,7 +46,14 @@
         "showDate": true,
         "textAlign": "left",
         "showButton": false,
-        "articleTitleTypography": {}
+        "articleTitleTypography": {},
+        "cardWidthFraction": 0.7,
+        "cardRadius": 0,
+        "showCardBorder": false,
+        "wordsOverlapPhoto": false,
+        "gap": 12,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary"
       }
     },
     {
@@ -57,7 +71,58 @@
         "articleTitleTypography": {
           "textTransform": "uppercase",
           "fontWeight": "400"
-        }
+        },
+        "cardWidthFraction": 0.7,
+        "cardRadius": 0,
+        "showCardBorder": false,
+        "wordsOverlapPhoto": false,
+        "gap": 12,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary"
+      }
+    },
+    {
+      "id": "rowPhotoBeside",
+      "label": "Photo Beside",
+      "picture": "",
+      "values": {
+        "photoPlacement": "beside",
+        "besidePhotoWidth": 130,
+        "imageAspectRatio": "3:4",
+        "photoCornerRadius": 0,
+        "showDate": true,
+        "textAlign": "left",
+        "showButton": false,
+        "articleTitleTypography": {},
+        "cardWidthFraction": 0.8,
+        "cardRadius": 12,
+        "showCardBorder": true,
+        "wordsOverlapPhoto": false,
+        "gap": 12,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary"
+      }
+    },
+    {
+      "id": "listWordsOverPhoto",
+      "label": "Words on Photo",
+      "picture": "",
+      "values": {
+        "photoPlacement": "above",
+        "besidePhotoWidth": 120,
+        "imageAspectRatio": "4:3",
+        "photoCornerRadius": 0,
+        "showDate": false,
+        "textAlign": "center",
+        "showButton": true,
+        "articleTitleTypography": {},
+        "cardWidthFraction": 0.7,
+        "cardRadius": 0,
+        "showCardBorder": false,
+        "wordsOverlapPhoto": true,
+        "gap": 24,
+        "buttonColor": "transparent",
+        "buttonTextColor": "colors.text"
       }
     }
   ],
@@ -109,7 +174,10 @@
           "max": 0.9,
           "help": "A share of the screen's width. 0.5–0.9",
           "showWhen": {
-            "layout": "row"
+            "layout": [
+              "row",
+              "rowPhotoBeside"
+            ]
           },
           "advanced": true
         },
@@ -123,7 +191,9 @@
           "showWhen": {
             "layout": [
               "row",
-              "list"
+              "list",
+              "rowPhotoBeside",
+              "listWordsOverPhoto"
             ]
           },
           "advanced": true
@@ -298,7 +368,9 @@
       "showWhen": {
         "layout": [
           "row",
-          "list"
+          "list",
+          "rowPhotoBeside",
+          "listWordsOverPhoto"
         ]
       },
       "settings": [

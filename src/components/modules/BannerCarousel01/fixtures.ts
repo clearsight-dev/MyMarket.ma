@@ -13,8 +13,10 @@ const SLIDES: BannerSlide[] = [
 export const fixtures = {
   // A wide slide at a time, its words over its foot, the dots under the slides.
   wordsOver: { slides: SLIDES, scrim: "bottom" },
-  // Portrait cards with the next one peeking in, a name each at the foot, no dots.
+  // Portrait cards with the next one peeking in, a name each at the foot, no dots (the Peeking Cards
+  // layout; the old Portrait Banner Carousel).
   peekingCards: {
+    layout: "peekingCards",
     slides: [
       { imageUrl: picture("bags"), heading: "Bags", collectionHandle: "bags" },
       { imageUrl: picture("dresses"), heading: "Dresses", collectionHandle: "dresses" },
@@ -99,13 +101,13 @@ export const fixtures = {
     subheadingTypography: { fontSize: 13 },
   },
   // Two pictures side by side, about half the width each, a name under each: the slides all fit, so
-  // nothing slides and there are no dots.
+  // nothing slides and there are no dots (the Two Side by Side layout; the old Twin Image Banner).
   twoSideBySide: {
     slides: [
       { imageUrl: picture("heels"), heading: "Heels", collectionHandle: "heels" },
       { imageUrl: picture("slingbacks"), heading: "Slingbacks", collectionHandle: "slingbacks" },
     ],
-    layout: "wordsBelow",
+    layout: "twoSideBySide",
     aspectRatio: 0.85,
     slideWidthFraction: 0.44,
     gap: 8,

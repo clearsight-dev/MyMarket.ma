@@ -15,7 +15,10 @@
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ca0f8de8-f95c-4294-9a76-5bb4da2f455a/original.jpg",
       "values": {
         "titleAlign": "center",
-        "iconColor": "colors.primary"
+        "iconColor": "colors.primary",
+        "columns": "3",
+        "cardShape": "pill",
+        "cardRadius": 12
       }
     },
     {
@@ -24,7 +27,22 @@
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7d9d319e-5cb6-4b18-8731-53ce7836c050/original.jpg",
       "values": {
         "titleAlign": "left",
-        "iconColor": "colors.text"
+        "iconColor": "colors.text",
+        "columns": "3",
+        "cardShape": "pill",
+        "cardRadius": 12
+      }
+    },
+    {
+      "id": "roundedCards",
+      "label": "Rounded Cards",
+      "picture": "",
+      "values": {
+        "titleAlign": "center",
+        "iconColor": "colors.primary",
+        "columns": "2",
+        "cardShape": "rounded",
+        "cardRadius": 12
       }
     }
   ],
@@ -144,7 +162,10 @@
           ],
           "default": "3",
           "showWhen": {
-            "layout": "row"
+            "layout": [
+              "row",
+              "roundedCards"
+            ]
           }
         },
         {

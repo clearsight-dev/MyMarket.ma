@@ -49,6 +49,7 @@ export const fixtures = {
   // The old Blog Carousel 01: bordered cards with the photo at their left, the date and title beside it,
   // under an upper-case heading and an outlined, rounded View All.
   rowPhotoBeside: {
+    layout: "rowPhotoBeside",
     articles: newest,
     blogHandle: "journal",
     title: "Trending Reads",
@@ -72,7 +73,7 @@ export const fixtures = {
     subtitle: "Read what's happening",
     titleAlign: "center",
     titleTypography: { textTransform: "uppercase", fontWeight: "400", letterSpacing: 2 },
-    layout: "list",
+    layout: "listWordsOverPhoto",
     wordsOverlapPhoto: true,
     imageAspectRatio: "4:3",
     photoCornerRadius: 0,

@@ -92,8 +92,10 @@ export const fixtures = {
   // A handle no pill has: none is chosen.
   chosenNotInList: { items: pills, selectedHandle: "sale" },
   // What a bad publish could send to the pills' look.
-  // Product pills (2026-10-18): each opens its product. Outlined, rounded, no icon.
+  // Product pills (2026-10-18): each opens its product. Outlined, rounded, no icon (the Outlined Pills
+  // layout, the old Product Slider (Small) 01).
   productPills: {
+    layout: "outlinedRow",
     title: "YOU MIGHT BE INTERESTED IN",
     titleTypography: { fontSize: 14, fontWeight: "500", letterSpacing: 1.5 },
     items: [product("long-sleeve-hooded-cardigan", "Long Sleeve Hooded Cardigan"), product("turtleneck-dress", "Turtleneck Dress"), product("pleated-midi-skirt", "Pleated Midi Skirt")],
@@ -141,11 +143,12 @@ export const fixtures = {
     selectedHandle: "cardigans",
   },
   // A grey block behind the heading and the pills, inset from the screen's sides (2026-10-19): in two
-  // columns (the old Text Collection Grid "Trending Now") and in a row (the old Thin Collection Carousel).
+  // columns (the old Text Collection Grid "Trending Now") and in a row (the old Thin Collection Carousel);
+  // the layouts Columns on a Block and Row on a Block since 2026-10-20.
   trendingBlockInColumns: {
     title: "Trending Now",
     items: [pick("skin-care", "Skin Care"), pick("hair-care", "Hair Care"), pick("lip-care", "Lip Care"), pick("bath-care", "Bath Care")],
-    layout: "columns",
+    layout: "blockColumns",
     pillGap: 12,
     backgroundColor: "colors.surface",
     titleTypography: { fontSize: 15 },
@@ -155,6 +158,7 @@ export const fixtures = {
   trendingBlockInRow: {
     title: "Trending Now",
     items: [pick("skin-care", "Skin Care"), pick("hair-care", "Hair Care"), pick("lip-care", "Lip Care"), pick("bath-care", "Bath Care")],
+    layout: "blockRow",
     pillGap: 8,
     backgroundColor: "colors.surface",
     titleTypography: { fontSize: 15 },

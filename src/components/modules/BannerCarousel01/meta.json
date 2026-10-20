@@ -18,7 +18,14 @@
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/5367a3e6-b023-422e-8050-89dd35e8f430/original.jpg",
       "values": {
         "aspectRatio": 1.7777777777777777,
-        "headingTypography": {}
+        "headingTypography": {},
+        "slideWidthFraction": 1,
+        "gap": 0,
+        "cornerRadius": 0,
+        "showDots": true,
+        "wordsAlign": "center",
+        "wordsSpacing": {},
+        "spacing": {}
       }
     },
     {
@@ -30,6 +37,59 @@
         "headingTypography": {
           "fontSize": 16,
           "fontWeight": "400"
+        },
+        "slideWidthFraction": 1,
+        "gap": 0,
+        "cornerRadius": 0,
+        "showDots": true,
+        "wordsAlign": "center",
+        "wordsSpacing": {},
+        "spacing": {}
+      }
+    },
+    {
+      "id": "peekingCards",
+      "label": "Peeking Cards",
+      "picture": "",
+      "values": {
+        "aspectRatio": 0.7,
+        "headingTypography": {
+          "fontSize": 14,
+          "fontWeight": "400"
+        },
+        "slideWidthFraction": 0.45,
+        "gap": 12,
+        "cornerRadius": 8,
+        "showDots": false,
+        "wordsAlign": "left",
+        "wordsSpacing": {},
+        "spacing": {
+          "paddingRight": 16,
+          "paddingLeft": 16
+        }
+      }
+    },
+    {
+      "id": "twoSideBySide",
+      "label": "Two Side by Side",
+      "picture": "",
+      "values": {
+        "aspectRatio": 0.85,
+        "headingTypography": {
+          "fontSize": 13,
+          "fontWeight": "600"
+        },
+        "slideWidthFraction": 0.44,
+        "gap": 8,
+        "cornerRadius": 0,
+        "showDots": false,
+        "wordsAlign": "center",
+        "wordsSpacing": {
+          "paddingTop": 8
+        },
+        "spacing": {
+          "paddingRight": 16,
+          "paddingLeft": 16
         }
       }
     }
@@ -165,7 +225,10 @@
             }
           ],
           "showWhen": {
-            "layout": "wordsOver"
+            "layout": [
+              "wordsOver",
+              "peekingCards"
+            ]
           }
         },
         {
@@ -176,7 +239,10 @@
           "max": 300,
           "help": "How far the words sit from the picture's top or foot. 0–300",
           "showWhen": {
-            "layout": "wordsOver"
+            "layout": [
+              "wordsOver",
+              "peekingCards"
+            ]
           },
           "advanced": true
         },
@@ -200,7 +266,10 @@
           ],
           "default": "none",
           "showWhen": {
-            "layout": "wordsOver"
+            "layout": [
+              "wordsOver",
+              "peekingCards"
+            ]
           }
         }
       ],
@@ -460,7 +529,10 @@
     "scrim": {
       "label": "Dark Fade",
       "showWhen": {
-        "layout": "wordsOver",
+        "layout": [
+          "wordsOver",
+          "peekingCards"
+        ],
         "scrim": [
           "bottom",
           "full"

@@ -280,6 +280,16 @@ describe("SuggestionPills01 in columns", () => {
     expect(scrollers()[0]).toHaveProp("horizontal", true);
     expect(scrollers()[0]).toHaveProp("keyboardShouldPersistTaps", "handled");
   });
+
+  test("the layouts that draw as one of these (2026-10-20): Columns on a Block wraps; Row on a Block and Outlined Pills scroll", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.trendingBlockInColumns} />);
+    expect(scrollers()).toHaveLength(0);
+    expect(pill("Skin Care").parent as HostElement).toHaveStyle({ width: "50%" });
+    await renderTile(<SuggestionPills01 {...fixtures.trendingBlockInRow} />);
+    expect(scrollers()[0]).toHaveProp("horizontal", true);
+    await renderTile(<SuggestionPills01 {...fixtures.productPills} />);
+    expect(scrollers()[0]).toHaveProp("horizontal", true);
+  });
 });
 
 describe("SuggestionPills01's section colour (2026-10-19)", () => {
@@ -295,11 +305,13 @@ describe("SuggestionPills01's section colour (2026-10-19)", () => {
     expect(screen.getByRole("header", { name: "Trending Now" }).parent).toBe(drawnByTile()[0] as HostElement);
   });
 
-  test("none by default, and an emptied colour is none", async () => {
+  test("none by default, and an emptied colour or \"transparent\" (a layout's none) is none", async () => {
     const fillOf = (view: HostElement) => StyleSheet.flatten(view.props.style)?.backgroundColor;
     await renderTile(<SuggestionPills01 {...fixtures.byCategory} />);
     expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
     await renderTile(<SuggestionPills01 {...fixtures.sectionColourEmptied} />);
+    expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
+    await renderTile(<SuggestionPills01 {...fixtures.byCategory} backgroundColor="transparent" />);
     expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
   });
 });

@@ -45,19 +45,19 @@ import { MODULES, readTileMeta, tileNames } from "./lib/tile-meta.mjs";
  */
 const PICTURES = {
   AccountProfile01: { fixture: "cardSignedOut" },
-  BannerCarousel01: { fixture: "wordsOver" },
-  BlogSection01: { fixture: "default" },
+  BannerCarousel01: { fixture: "wordsOver", byLayout: { peekingCards: "peekingCards", twoSideBySide: "twoSideBySide" } },
+  BlogSection01: { fixture: "default", byLayout: { listWordsOverPhoto: "listWordsOverPhoto" } },
   CollectionsGrid01: { fixture: "bento" },
-  IconList01: { fixture: "promisePills" },
+  IconList01: { fixture: "promisePills", byLayout: { roundedCards: "roundedCards" } },
   ImageBanner01: { fixture: "wordsBelow" },
   LiveBanner01: { fixture: "storeWording" },
   LiveNowCard01: { fixture: "banner" },
   LiveSalesRail01: { fixture: "liveAndReplays" },
-  MenuAccordion01: { fixture: "cards", withProps: { accordionStartsOpen: true } },
+  MenuAccordion01: { fixture: "cards", byLayout: { linksOutlined: "linksOutlined", linksFilled: "linksFilled" }, withProps: { accordionStartsOpen: true } },
   ProductDescription01: { fixture: "paragraphsAndBullets" },
   ProductPageBottomBar01: { fixture: "buy", byLayout: { twoButtons: "twoButtonsSomeInCart" } },
-  SuggestionPills01: { fixture: "byCategory" },
-  VideoBanner01: { fixture: "banner", byLayout: { pictureBeside: "pictureBeside" }, callbacks: ["onPress"] },
+  SuggestionPills01: { fixture: "byCategory", byLayout: { blockRow: "trendingBlockInRow", blockColumns: "trendingBlockInColumns" } },
+  VideoBanner01: { fixture: "banner", byLayout: { pictureBeside: "pictureBeside", captionBox: "captionBox", headingAbove: "headingAbove" }, callbacks: ["onPress"] },
   VideoGrid01: { fixture: "row" },
 };
 /** The tiles drawn with the test store's collection photos (a banner's, a menu's); the others take its product photos. */

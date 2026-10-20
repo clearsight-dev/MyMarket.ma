@@ -109,6 +109,16 @@ describe("MenuAccordion01", () => {
     expect(screen.getByTestId("icon:chevron-down")).toBeOnTheScreen();
   });
 
+  test("no fill by default, and \"transparent\" (a layout's none) or an emptied colour is none", async () => {
+    const fillOf = () => StyleSheet.flatten(box().props.style).backgroundColor;
+    await renderTile(<MenuAccordion01 {...fixtures.closed} />);
+    expect(fillOf()).toBeUndefined();
+    await renderTile(<MenuAccordion01 {...fixtures.closed} rowColor="transparent" />);
+    expect(fillOf()).toBeUndefined();
+    await renderTile(<MenuAccordion01 {...fixtures.closed} rowColor="  " />);
+    expect(fillOf()).toBeUndefined();
+  });
+
   test("cards: a sideways row of square photos, each over its name, a fifth of the screen wide; a tap reports the collection", async () => {
     const onPress = jest.fn();
     const user = userEvent.setup();

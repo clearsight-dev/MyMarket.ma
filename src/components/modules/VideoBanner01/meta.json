@@ -18,7 +18,12 @@
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/62242934-a265-4df9-b65c-f5e6b7a3c3cb/original.jpg",
       "values": {
         "aspectRatio": 1.7777777777777777,
-        "spacing": {}
+        "spacing": {},
+        "captionBox": false,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "transparent",
+        "titleTypography": {}
       }
     },
     {
@@ -32,6 +37,42 @@
           "paddingRight": 0,
           "paddingBottom": 0,
           "paddingLeft": 0
+        },
+        "captionBox": false,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "transparent",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "captionBox",
+      "label": "Caption Box",
+      "picture": "",
+      "values": {
+        "aspectRatio": 1.5,
+        "spacing": {},
+        "captionBox": true,
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "transparent",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "headingAbove",
+      "label": "Heading Above",
+      "picture": "",
+      "values": {
+        "aspectRatio": 0.7,
+        "spacing": {},
+        "captionBox": false,
+        "buttonColor": "colors.background",
+        "buttonTextColor": "colors.text",
+        "buttonBorderColor": "colors.text",
+        "titleTypography": {
+          "fontSize": 20,
+          "letterSpacing": 1
         }
       }
     }

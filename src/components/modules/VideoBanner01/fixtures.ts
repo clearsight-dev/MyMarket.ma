@@ -91,8 +91,10 @@ export const fixtures = {
   // What a screen could send for its focus that isn't true: never plays.
   badPlaying: { videoUrl, playing: "yes" as unknown as boolean },
 
-  // A heading above a tall video that waits for a tap, a caption and an outlined button under it.
+  // A heading above a tall video that waits for a tap, a caption and an outlined button under it (the
+  // Heading Above layout; the old Video Banner 02).
   headingAbove: {
+    layout: "headingAbove",
     videoUrl,
     posterUrl,
     aspectRatio: 0.7,
@@ -110,8 +112,10 @@ export const fixtures = {
     collectionHandle: "collab",
     playing: true,
   },
-  // A tap-to-play video with its caption and a line in a box joined to its foot.
+  // A tap-to-play video with its caption and a line in a box joined to its foot (the Caption Box layout;
+  // the old Video Banner With Caption).
   captionBox: {
+    layout: "captionBox",
     videoUrl,
     posterUrl,
     aspectRatio: 1.5,

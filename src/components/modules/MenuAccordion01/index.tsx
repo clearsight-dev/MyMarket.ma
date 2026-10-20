@@ -51,8 +51,13 @@ export interface MenuAccordion01Props {
    * any other is left out. With none left the tile draws nothing.
    */
   items?: TList<MenuAccordionItem>;
-  /** `links` (the default): a row per item, its words and an arrow. `cards`: a sideways row of cards, each a picture over its name. */
-  layout?: TEnum<"links" | "cards">;
+  /**
+   * `links` (the default): a row per item, its words and an arrow. `cards`: a sideways row of cards, each a
+   * picture over its name. Two more designs draw as the links, their look the layout's values:
+   * `linksOutlined` (the group in a rounded outline, inset from the screen's sides) and `linksFilled` (the
+   * rows on a grey fill, without arrows).
+   */
+  layout?: TEnum<"links" | "cards" | "linksOutlined" | "linksFilled">;
   /** The group is open when the page opens; a tap still closes it. Default: off. */
   accordionStartsOpen?: TBoolean;
 
@@ -102,7 +107,7 @@ export interface MenuAccordion01Props {
   iconColor?: TColor;
   /** The lines, and the outline when outlined. Default: "colors.border". */
   dividerColor?: TColor;
-  /** The group's fill. Default: none. */
+  /** The group's fill. Default: none ("transparent", a layout's way of saying none, too). */
   rowColor?: TColor;
   /** The group's corner radius, 0–16 (default 0, square). */
   rowCornerRadius?: TNumber;
@@ -309,6 +314,7 @@ export default function MenuAccordion01({
   const pictureAbove = picture && picturePlacement === "aboveHeading" ? picture : null;
   const pictureHeading = pictureAbove ? null : picture;
   const pictureShape = { aspectRatio: numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio) };
+  // Every layout but the cards (the links' layouts, or one off the list) is the links.
   const cards = layout === "cards";
   const turn = opening.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "180deg"] });
   const arrow = (
@@ -397,7 +403,7 @@ export default function MenuAccordion01({
           styles.box,
           outlined ? { borderWidth: lineWidth, borderColor: colors.line } : { borderBottomWidth: lineWidth, borderBottomColor: colors.line },
           {
-            backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+            backgroundColor: typeof rowColor === "string" && rowColor.trim() && rowColor.trim() !== "transparent" ? getThemeValue(rowColor) : undefined,
             borderRadius: numberInRange(rowCornerRadius, 0, 16, 0),
           },
         ]}

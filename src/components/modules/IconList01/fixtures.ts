@@ -19,7 +19,7 @@ export const fixtures = {
   // Three numbered pills side by side under a centred heading, on the soft brand colour.
   promisePills: { title: "OUR PROMISE", items: PROMISES, titleTypography: { letterSpacing: 2 } },
   // Four rounded cards, two to a line, no numbers.
-  roundedCards: { title: "Why Shop With Us", items: REASONS, columns: "2", cardShape: "rounded", cardRadius: 12 },
+  roundedCards: { title: "Why Shop With Us", items: REASONS, layout: "roundedCards", columns: "2", cardShape: "rounded", cardRadius: 12 },
   // A point per line, the heading at the left, no cards (the old USP List).
   list: { title: "Why You'll Love It", titleAlign: "left", items: REASONS, layout: "list", iconColor: "colors.text" },
   // A point per line, each on a pill of its own.

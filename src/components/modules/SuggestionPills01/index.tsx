@@ -17,8 +17,11 @@ export interface SuggestionPills01Props {
   /**
    * `row` (the default): a sideways row that scrolls; `columns`: the pills wrap onto lines, `columns` to
    * a line, each in its share of the width (text links in two columns, as the old Text Collection Grid).
+   * Three more designs draw as one of those, their look the layout's values: `outlinedRow` (outlined
+   * round pills in the row), `blockRow` and `blockColumns` (the pills and their heading on a grey block,
+   * in the row or in columns: the old Thin Collection Carousel and Text Collection Grid).
    */
-  layout?: TEnum<"row" | "columns">;
+  layout?: TEnum<"row" | "columns" | "outlinedRow" | "blockRow" | "blockColumns">;
   /** Pills to a line in the columns layout, 1–4 (default 2). Anything else: the default. */
   columns?: TNumber;
   /**
@@ -46,7 +49,7 @@ export interface SuggestionPills01Props {
   iconColor?: TColor;
   /** Padding and margin of the section. Default: 16 above. */
   spacing?: TSpacing;
-  /** The whole section's fill, heading included, inside its spacing's margins. Default: none. */
+  /** The whole section's fill, heading included, inside its spacing's margins. Default: none ("transparent" is none too). */
   backgroundColor?: TColor;
   /** Each pill's fill. Default: none. */
   pillColor?: TColor;
@@ -174,15 +177,16 @@ export default function SuggestionPills01({
     icon: getThemeValue(iconColor),
     // An emptied fill is none.
     pill: typeof pillColor === "string" && pillColor.trim() ? getThemeValue(pillColor) : undefined,
-    section: typeof backgroundColor === "string" && backgroundColor.trim() ? getThemeValue(backgroundColor) : undefined,
+    // An emptied fill is none, and so is "transparent", a layout's way of saying none.
+    section: typeof backgroundColor === "string" && backgroundColor.trim() && backgroundColor.trim() !== "transparent" ? getThemeValue(backgroundColor) : undefined,
     pillBorder: getThemeValue(pillBorderColor),
     selectedPill: getThemeValue(selectedPillColor),
     selectedLabel: getThemeValue(selectedLabelColor),
   };
   const chosenHandle = typeof selectedHandle === "string" ? selectedHandle.trim() : "";
   const borderWidth = PILL_BORDER_WIDTHS[String(pillBorderWidth)] ?? 0;
-  // Anything but "columns" (a bad publish included) is the row.
-  const inColumns = layout === "columns";
+  // The columns' layouts wrap; anything else (the row's layouts, a bad publish included) is the row.
+  const inColumns = layout === "columns" || layout === "blockColumns";
   const gap = numberInRange(pillGap, 0, 16, 0);
   const pillLook = [
     styles.pill,

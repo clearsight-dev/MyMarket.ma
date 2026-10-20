@@ -44,9 +44,11 @@ export interface VideoBanner01Props {
 
   /**
    * `video` (the default): the video alone. `pictureBeside`: a picture beside the video, half and half,
-   * both at the video's shape.
+   * both at the video's shape. Two more designs draw as the video, their look the layout's values:
+   * `captionBox` (the caption and its line in a box joined to the video's foot) and `headingAbove` (a tall
+   * video under its heading, with an outlined button).
    */
-  layout?: TEnum<"video" | "pictureBeside">;
+  layout?: TEnum<"video" | "pictureBeside" | "captionBox" | "headingAbove">;
   /**
    * The picture beside the video (`pictureBeside`): an https:// address or a picture inside the app's
    * code. Anything else: the video alone.
@@ -319,6 +321,7 @@ export default function VideoBanner01({
   const shape = numberInRange(aspectRatio, 0.4, 2, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const poster = drawableAddress(posterUrl);
+  // Only the picture beside it adds to the video; every other layout (or one off the list) is the video.
   const sidePicture = layout === "pictureBeside" ? drawableAddress(imageUrl) : null;
   const titleWords = wordsOf(title);
   const captionWords = wordsOf(caption);

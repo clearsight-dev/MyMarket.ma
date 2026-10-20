@@ -19,7 +19,9 @@
       "values": {
         "rowStyle": "divided",
         "rowCornerRadius": 0,
-        "spacing": {}
+        "spacing": {},
+        "rowColor": "transparent",
+        "showChevron": true
       }
     },
     {
@@ -34,7 +36,43 @@
           "marginRight": 16,
           "marginTop": 8,
           "marginBottom": 8
-        }
+        },
+        "rowColor": "transparent",
+        "showChevron": true
+      }
+    },
+    {
+      "id": "linksOutlined",
+      "label": "Outlined Links",
+      "picture": "",
+      "values": {
+        "rowStyle": "outlined",
+        "rowCornerRadius": 8,
+        "spacing": {
+          "marginTop": 8,
+          "marginRight": 16,
+          "marginBottom": 8,
+          "marginLeft": 16
+        },
+        "rowColor": "transparent",
+        "showChevron": true
+      }
+    },
+    {
+      "id": "linksFilled",
+      "label": "Filled Links",
+      "picture": "",
+      "values": {
+        "rowStyle": "divided",
+        "rowCornerRadius": 0,
+        "spacing": {
+          "marginTop": 8,
+          "marginRight": 16,
+          "marginBottom": 8,
+          "marginLeft": 16
+        },
+        "rowColor": "colors.surface",
+        "showChevron": false
       }
     }
   ],
@@ -108,7 +146,11 @@
           "type": "boolean",
           "default": true,
           "showWhen": {
-            "layout": "links"
+            "layout": [
+              "links",
+              "linksOutlined",
+              "linksFilled"
+            ]
           }
         },
         {
@@ -207,7 +249,11 @@
           "label": "Row Spacing",
           "type": "spacing",
           "showWhen": {
-            "layout": "links"
+            "layout": [
+              "links",
+              "linksOutlined",
+              "linksFilled"
+            ]
           },
           "advanced": true
         },

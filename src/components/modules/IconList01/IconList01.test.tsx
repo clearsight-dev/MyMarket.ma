@@ -33,7 +33,7 @@ describe("IconList01", () => {
     expect(screen.getByTestId("icon-list-row")).toHaveStyle({ flexDirection: "row", flexWrap: "wrap", gap: 12 });
   });
 
-  test("rounded cards, two to a line, without numbers", async () => {
+  test("the Rounded Cards layout: the row's cards, rounded, two to a line, without numbers", async () => {
     await renderTile(<IconList01 {...fixtures.roundedCards} />);
     await fireEvent(screen.getByTestId("icon-list-row"), "layout", { nativeEvent: { layout: { width: 358, height: 400 } } });
     expect(points()).toHaveLength(4);

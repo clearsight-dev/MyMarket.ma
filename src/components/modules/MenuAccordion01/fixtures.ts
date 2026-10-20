@@ -20,8 +20,10 @@ const COLLECTIONS: MenuAccordionItem[] = [
 
 /** Props for each state the tile can be in: what its tests render, and the Store's preview pictures (each look open). */
 export const fixtures = {
-  // Pages in an outlined, rounded box, open, a line under the heading and an arrow on each row.
+  // Pages in an outlined, rounded box, open, a line under the heading and an arrow on each row (the
+  // Outlined Links layout; the old Accordion With Links 01).
   linksOutlined: {
+    layout: "linksOutlined",
     title: "Help & Policies",
     items: POLICY_PAGES,
     accordionStartsOpen: true,
@@ -29,8 +31,10 @@ export const fixtures = {
     rowCornerRadius: 8,
     spacing: { marginLeft: 16, marginRight: 16, marginTop: 8, marginBottom: 8 },
   },
-  // Collections on a grey fill, open, the rows without arrows.
+  // Collections on a grey fill, open, the rows without arrows (the Filled Links layout; the old Dropdown
+  // Collection List).
   linksFilled: {
+    layout: "linksFilled",
     title: "Shop by Category",
     items: COLLECTIONS.slice(0, 3),
     accordionStartsOpen: true,

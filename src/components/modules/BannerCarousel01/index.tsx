@@ -58,9 +58,11 @@ export interface BannerCarousel01Props {
 
   /**
    * `wordsOver` (the default): each slide's heading, line and button over its picture. `wordsBelow`: the
-   * picture, then its words under it.
+   * picture, then its words under it. Two more designs draw as one of those, their look the layout's
+   * values: `peekingCards` (words over; portrait cards with the next one peeking in) and `twoSideBySide`
+   * (words below; two pictures side by side, about half the width each).
    */
-  layout?: TEnum<"wordsOver" | "wordsBelow">;
+  layout?: TEnum<"wordsOver" | "wordsBelow" | "peekingCards" | "twoSideBySide">;
   /** Each picture's width over its height, 0.25–4 (default 16/9, a wide strip). Anything else: the default. */
   aspectRatio?: TNumber;
   /** A slide's width as a share of the carousel's, 0.3–1 (default 1, one slide at a time). Under 1 the next slide peeks in. */
@@ -311,7 +313,8 @@ export default function BannerCarousel01({
   // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
   if (shown.length === 0) return <EmptyTilePlaceholder tileName="BannerCarousel01" height={220} />;
 
-  const over = layout !== "wordsBelow";
+  // The words under the pictures in the words-below layouts; over them in the others (a bad publish included).
+  const over = layout !== "wordsBelow" && layout !== "twoSideBySide";
   const centred = wordsAlign !== "left";
   const shape = numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);

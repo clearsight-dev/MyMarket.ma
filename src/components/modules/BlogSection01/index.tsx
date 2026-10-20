@@ -50,9 +50,12 @@ export interface BlogSection01Props {
   articleCount?: TNumber;
   /**
    * `row` (the default): a sideways row of cards; `list`: one card per line, the section's full width;
-   * `slideshow`: one article at a time, its words over its photo, sliding sideways with a dot each.
+   * `slideshow`: one article at a time, its words over its photo, sliding sideways with a dot each. Two
+   * more designs draw as one of those, their look the layout's values: `rowPhotoBeside` (the row, each
+   * card's photo beside its words: the old Blog Carousel 01) and `listWordsOverPhoto` (the list, the words
+   * and a See More link on a plate over each photo's foot: the old Blog List 01).
    */
-  layout?: TEnum<"row" | "list" | "slideshow">;
+  layout?: TEnum<"row" | "list" | "slideshow" | "rowPhotoBeside" | "listWordsOverPhoto">;
   /** Where a card's photo sits (row and list): `above` (the default) the date and title, or `beside` them, at the card's left. */
   photoPlacement?: TEnum<"above" | "beside">;
   /** The photo's width when it sits beside the words, 60–200. Default: 120. */
@@ -451,8 +454,8 @@ export default function BlogSection01({
   const { width: screenWidth } = useWindowDimensions();
   const [sectionWidth, setSectionWidth] = useState(0);
   const [currentSlide, setCurrentSlide] = useState(0);
-  // Anything off the list (a bad publish included) is the row.
-  const inList = layout === "list";
+  // The list's layouts are the list; anything else but the slideshow (a bad publish included) is the row.
+  const inList = layout === "list" || layout === "listWordsOverPhoto";
   const inSlideshow = layout === "slideshow";
   const inRow = !inList && !inSlideshow;
   // Only "beside" puts the photo beside the words; only with the photo above can the words sit on it.

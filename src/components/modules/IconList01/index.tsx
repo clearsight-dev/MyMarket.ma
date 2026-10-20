@@ -28,9 +28,10 @@ export interface IconList01Props {
   items?: TList<IconListItem>;
   /**
    * `row` (the default): cards side by side, `columns` to a line, each its number, words and icon stacked
-   * and centred. `list`: a line per point, its icon, number and words side by side.
+   * and centred. `list`: a line per point, its icon, number and words side by side. `roundedCards`: the
+   * row's cards, drawn as the row (its look, rounded cards two to a line, is the layout's values).
    */
-  layout?: TEnum<"row" | "list">;
+  layout?: TEnum<"row" | "list" | "roundedCards">;
   /** Cards to a line in the row: "2", "3" (default) or "4". More points wrap onto the next line, centred. */
   columns?: TEnum<"2" | "3" | "4">;
   /** `pill` (the default): round ends. `rounded`: corners of `cardRadius`. */
@@ -171,6 +172,7 @@ export default function IconList01({
   // Nothing to show: a placeholder a PM can see and fill on the dev Live Layer, nothing on prod (2026-10-19).
   if (points.length === 0) return <EmptyTilePlaceholder tileName="IconList01" height={80} />;
 
+  // Every layout but the list (`row`, `roundedCards`, or one off the list) is the row.
   const list = layout === "list";
   const heading = showTitle !== false ? wordsOf(title) : "";
   const between = numberInRange(gap, 4, 24, DEFAULTS.gap);
