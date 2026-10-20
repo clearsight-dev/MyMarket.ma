@@ -11,10 +11,38 @@
     "@tiledev/types": "^0.1.0",
     "expo-video": "~3.0.16"
   },
+  "layouts": [
+    {
+      "id": "row",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/feac8672-6013-4277-ae1f-5bb081cf7268/original.jpg",
+      "values": {
+        "aspectRatio": 0.6666666666666666,
+        "cornerRadius": 12,
+        "captionLines": "2"
+      }
+    },
+    {
+      "id": "grid",
+      "label": "Grid",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/669c1863-b593-418f-a945-b607090cb82d/original.jpg",
+      "values": {
+        "aspectRatio": 0.8,
+        "cornerRadius": 8,
+        "captionLines": "1"
+      }
+    }
+  ],
   "liveLayer": {
     "videos": {
       "label": "Videos",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "row"
+        },
         {
           "prop": "videos",
           "label": "Videos",
@@ -72,22 +100,6 @@
           "prop": "hide",
           "label": "Hide Videos",
           "type": "boolean"
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "row",
-              "label": "A sideways row"
-            },
-            {
-              "value": "grid",
-              "label": "Two a line"
-            }
-          ],
-          "default": "row"
         },
         {
           "prop": "cardWidthFraction",

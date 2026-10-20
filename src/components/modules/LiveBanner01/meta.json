@@ -12,10 +12,41 @@
     "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "card",
+      "label": "Card",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/769083c4-4143-451f-a822-c3282f59fb16/original.jpg",
+      "values": {
+        "fromColor": "#c8202b",
+        "textColor": "#ffffff",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "strip",
+      "label": "Strip",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/16458ba4-87e6-44fa-95ab-4bbf98868c92/original.jpg",
+      "values": {
+        "fromColor": "colors.primary",
+        "textColor": "colors.onPrimary",
+        "titleTypography": {
+          "fontSize": 15,
+          "fontWeight": "400"
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "banner": {
       "label": "Live Banner",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "card"
+        },
         {
           "prop": "title",
           "label": "Title",
@@ -34,21 +65,6 @@
           "prop": "hide",
           "label": "Hide Live Banner",
           "type": "boolean"
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "card",
-              "label": "Card (camera, title, message, close button)"
-            },
-            {
-              "value": "strip",
-              "label": "Strip (full width, title only)"
-            }
-          ]
         },
         {
           "prop": "textAlign",

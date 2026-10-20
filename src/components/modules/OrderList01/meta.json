@@ -34,7 +34,7 @@
       "settings": [
         {
           "prop": "rowStyle",
-          "label": "Layout",
+          "label": "Row Style",
           "type": "enum",
           "options": [
             {

@@ -183,17 +183,94 @@ describe("default", () => {
   });
 
   test("a value the field can't take", () => {
-    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("layout").default = "carousel")), /"carousel" isn't a value this enum field takes/);
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("columns").default = "lots")), /"lots" isn't a value this slider field takes/);
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("layout").default = "carousel")), /"carousel" isn't a value this layout field takes/);
   });
 });
 
-test("at most 5 layouts: a 6th is a new tile", () => {
-  assertRefused(
-    problemsAfter("CollectionsGrid01", (_, field) =>
-      field("layout").options.push({ value: "masonry", label: "Masonry" }),
-    ),
-    /6 layouts; a tile has at most 5 \(decided 2026-10-18, Head of Engineering\)\. A 6th layout is a new tile \(CollectionsGrid02\)/,
-  );
+describe("the Layout (rule 16)", () => {
+  /** A sixth design, as the first: what the tests below add or break. */
+  const sixth = (meta, id = "masonry") => ({ ...structuredClone(meta.layouts[0]), id, label: "Masonry" });
+
+  test("at most 5 layouts: a 6th is a new tile", () => {
+    assertRefused(
+      problemsAfter("CollectionsGrid01", (meta) => meta.layouts.push(sixth(meta))),
+      /6 layouts; a tile has at most 5 \(decided 2026-10-18, Head of Engineering\)\. A 6th layout is a new tile \(CollectionsGrid02\)/,
+    );
+  });
+
+  test("one layout is no choice", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => meta.layouts.splice(1)), /1 layout is no choice/);
+  });
+
+  test("each is a design the tile draws, named once, with its picture", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].id = "masonry")), /"masonry" isn't a layout VideoGrid01 draws \(its props' layout takes "row", "grid"\)/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].id = "row")), /id "row" twice/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].picture = "http://cdn.example.com/grid.jpg")), /"picture" is the https address of the layout's picture/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].label = " ")), /needs a "label", the words over its picture/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].fixture = "grid")), /"fixture" isn't part of a layout/);
+  });
+
+  test("a tile whose layout stays a plain choice: ProductSection01, to be split", () => {
+    assert.deepEqual(problemsAfter("ProductSection01", () => undefined), []);
+    assertRefused(problemsAfter("VideoGrid01", (meta, field) => {
+      delete meta.layouts;
+      field("layout").type = "enum";
+      field("layout").options = [{ value: "row", label: "Row" }, { value: "grid", label: "Grid" }];
+    }), /a tile's layout is a set of designs: type "layout"/);
+  });
+
+  test("the field is the Layout, first in the first section's Basic, always shown", () => {
+    assertRefused(
+      problemsAfter("VideoGrid01", (meta) => {
+        const [layout, ...rest] = meta.liveLayer.videos.basic;
+        meta.liveLayer.videos.basic = [...rest, layout];
+      }),
+      /the Layout is the first field of the first section's basic \(liveLayer\.videos\.basic\[0\]\)/,
+    );
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("layout").type = "enum")), /a tile's layout is a set of designs: type "layout"/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("layout").showWhen = { hide: false })), /the Layout always shows/);
+    assertRefused(problemsAfter("VideoGrid01", (_, field) => (field("layout").default = "grid")), /the first layout's id, "row": a drop with nothing set looks like the first layout/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => delete meta.layouts), /"layouts" is missing/);
+  });
+
+  test("every layout sets the same fields, so picking one resets what another set", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => delete meta.layouts[1].values.cornerRadius), /every layout sets the same fields.* it leaves out cornerRadius/);
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[1].values.gap = 8)), /it sets gap, which layouts\[0\] doesn't/);
+  });
+
+  test("what a layout sets: a look field of its own tile, by its prop, to a value its control holds", () => {
+    const setting = (prop, value) => (meta) => {
+      for (const layout of meta.layouts) layout.values[prop] = value;
+    };
+    assertRefused(problemsAfter("VideoGrid01", setting("card.gap", 8)), /a prop's name, without dots/);
+    assertRefused(problemsAfter("VideoGrid01", setting("layout", "grid")), /never hold the layout itself/);
+    assertRefused(problemsAfter("VideoGrid01", setting("shadow", 2)), /not a field of VideoGrid01/);
+    assertRefused(problemsAfter("VideoGrid01", setting("title", "Our videos")), /a text field is content the PM gives; a layout sets only look/);
+    assertRefused(problemsAfter("ProductPageBottomBar01", setting("cartIcon", "bag-outline")), /the app's Common Buttons fill "cartIcon"/);
+    assertRefused(problemsAfter("SuggestionPills01", (meta) => {
+      for (const layout of meta.layouts) layout.values.items = [];
+    }), /a shopifyResourceList field is content the PM gives/);
+    assertRefused(problemsAfter("VideoGrid01", setting("cornerRadius", 40)), /40 isn't a value this slider field holds/);
+    assertRefused(problemsAfter("VideoGrid01", setting("captionColor", "pinkish")), /"pinkish" isn't a value this color field holds/);
+    assertRefused(problemsAfter("VideoGrid01", setting("spacing", { paddingTop: -4 })), /isn't a value this spacing field holds/);
+    assertRefused(problemsAfter("VideoGrid01", setting("captionTypography", { fontSize: "big" })), /isn't a value this typography field holds/);
+  });
+
+  test("the first layout is the tile's own defaults", () => {
+    assertRefused(problemsAfter("VideoGrid01", (meta) => (meta.layouts[0].values.captionLines = "1")), /"1", but VideoGrid01's code uses "2" when "captionLines" is unset: the first layout is the tile's own defaults/);
+    assertRefused(
+      problemsAfter("VideoGrid01", (meta) => {
+        for (const layout of meta.layouts) layout.values.spacing = { paddingTop: 8 };
+      }),
+      /a spacing the code gives no default is \{\}, which draws the tile's own/,
+    );
+  });
+
+  test("only the tile's own Layout is a layout: a part's look is \"… Style\"", () => {
+    assertRefused(problemsAfter("CollectionHeader01", (_, field) => (field("sortSheetLayout").label = "Sort Sheet Layout")), /only the tile's own Layout is called a layout; a part's look is "… Style"/);
+    assertRefused(problemsAfter("CollectionHeader01", (_, field) => (field("sortSheetLayout").type = "layout")), /only the "layout" prop is a Layout/);
+  });
 });
 
 test("a Shopify picker's prop is typed for what it keeps: a blog's handle is TShopifyBlogHandle", () => {

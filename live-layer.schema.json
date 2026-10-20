@@ -978,7 +978,7 @@
       },
       {
         "id": "homeLayout.tile1.buttonLayout",
-        "label": "Button Layout",
+        "label": "Button Style",
         "type": "enum",
         "options": [
           {
@@ -1387,6 +1387,38 @@
     ],
     "fields": [
       {
+        "id": "homeLayout.tile3.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "card",
+        "options": [
+          {
+            "value": "card",
+            "label": "Card",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/769083c4-4143-451f-a822-c3282f59fb16/original.jpg",
+            "values": {
+              "fromColor": "#c8202b",
+              "textColor": "#ffffff",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "strip",
+            "label": "Strip",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/16458ba4-87e6-44fa-95ab-4bbf98868c92/original.jpg",
+            "values": {
+              "fromColor": "colors.primary",
+              "textColor": "colors.onPrimary",
+              "titleTypography": {
+                "fontSize": 15,
+                "fontWeight": "400"
+              }
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "homeLayout.tile3.title",
         "label": "Title",
         "type": "text",
@@ -1420,22 +1452,6 @@
         "id": "homeLayout.tile3.hide",
         "label": "Hide Live Banner",
         "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "homeLayout.tile3.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "card",
-            "label": "Card (camera, title, message, close button)"
-          },
-          {
-            "value": "strip",
-            "label": "Strip (full width, title only)"
-          }
-        ],
         "advanced": false
       },
       {
@@ -1682,6 +1698,31 @@
     ],
     "fields": [
       {
+        "id": "home.tile1.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "horizontal",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "Row",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/d7ce517b-e577-4650-9354-c95f3f6f622c/original.jpg",
+            "values": {
+              "cardStyle": "overlay"
+            }
+          },
+          {
+            "value": "grid",
+            "label": "Grid",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3a1c5cf1-5088-40d3-a562-f3015eab3fc0/original.jpg",
+            "values": {
+              "cardStyle": "below"
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "home.tile1.title",
         "label": "Heading Text",
         "type": "text",
@@ -1819,22 +1860,6 @@
         "id": "home.tile1.hide",
         "label": "Hide Live Sales",
         "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "home.tile1.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "horizontal",
-            "label": "One row, scrolls sideways"
-          },
-          {
-            "value": "grid",
-            "label": "Two-column grid, scrolls the page"
-          }
-        ],
         "advanced": false
       },
       {
@@ -2994,7 +3019,7 @@
     "fields": [
       {
         "id": "home.tile4.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -3295,7 +3320,7 @@
     "fields": [
       {
         "id": "home.tile4.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -3354,7 +3379,7 @@
     "fields": [
       {
         "id": "home.tile4.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -4401,7 +4426,7 @@
     "fields": [
       {
         "id": "mostPopular.tile2.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -4702,7 +4727,7 @@
     "fields": [
       {
         "id": "mostPopular.tile2.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -4761,7 +4786,7 @@
     "fields": [
       {
         "id": "mostPopular.tile2.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -5808,7 +5833,7 @@
     "fields": [
       {
         "id": "sale.tile2.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -6109,7 +6134,7 @@
     "fields": [
       {
         "id": "sale.tile2.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -6168,7 +6193,7 @@
     "fields": [
       {
         "id": "sale.tile2.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -7215,7 +7240,7 @@
     "fields": [
       {
         "id": "activewear.tile2.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -7516,7 +7541,7 @@
     "fields": [
       {
         "id": "activewear.tile2.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -7575,7 +7600,7 @@
     "fields": [
       {
         "id": "activewear.tile2.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -8622,7 +8647,7 @@
     "fields": [
       {
         "id": "tops.tile2.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -8923,7 +8948,7 @@
     "fields": [
       {
         "id": "tops.tile2.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -8982,7 +9007,7 @@
     "fields": [
       {
         "id": "tops.tile2.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -10029,7 +10054,7 @@
     "fields": [
       {
         "id": "shoesAndMore.tile2.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -10330,7 +10355,7 @@
     "fields": [
       {
         "id": "shoesAndMore.tile2.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -10389,7 +10414,7 @@
     "fields": [
       {
         "id": "shoesAndMore.tile2.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -10593,6 +10618,64 @@
     ],
     "fields": [
       {
+        "id": "activewear.tile3.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "grid",
+        "options": [
+          {
+            "value": "grid",
+            "label": "Grid",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "row",
+            "label": "Row",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "staggered",
+            "label": "Staggered",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "bento",
+            "label": "Bento",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "list",
+            "label": "List",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {
+                "fontSize": 18,
+                "fontWeight": "700",
+                "letterSpacing": 2
+              }
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "activewear.tile3.title",
         "label": "Heading Text (empty hides it)",
         "type": "text",
@@ -10734,35 +10817,6 @@
         "label": "Hide Grid",
         "type": "boolean",
         "help": "Hides the heading and the cards.",
-        "advanced": false
-      },
-      {
-        "id": "activewear.tile3.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "grid",
-            "label": "A grid"
-          },
-          {
-            "value": "row",
-            "label": "A sideways row (circles, or cards of another shape)"
-          },
-          {
-            "value": "staggered",
-            "label": "A staggered grid (two columns, cards of different heights)"
-          },
-          {
-            "value": "bento",
-            "label": "Bento (a tall card beside two short ones)"
-          },
-          {
-            "value": "list",
-            "label": "A list (a line each: the photo, the name, an arrow)"
-          }
-        ],
-        "default": "grid",
         "advanced": false
       },
       {
@@ -11086,6 +11140,64 @@
     ],
     "fields": [
       {
+        "id": "tops.tile3.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "grid",
+        "options": [
+          {
+            "value": "grid",
+            "label": "Grid",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "row",
+            "label": "Row",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "staggered",
+            "label": "Staggered",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "bento",
+            "label": "Bento",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "list",
+            "label": "List",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {
+                "fontSize": 18,
+                "fontWeight": "700",
+                "letterSpacing": 2
+              }
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "tops.tile3.title",
         "label": "Heading Text (empty hides it)",
         "type": "text",
@@ -11227,35 +11339,6 @@
         "label": "Hide Grid",
         "type": "boolean",
         "help": "Hides the heading and the cards.",
-        "advanced": false
-      },
-      {
-        "id": "tops.tile3.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "grid",
-            "label": "A grid"
-          },
-          {
-            "value": "row",
-            "label": "A sideways row (circles, or cards of another shape)"
-          },
-          {
-            "value": "staggered",
-            "label": "A staggered grid (two columns, cards of different heights)"
-          },
-          {
-            "value": "bento",
-            "label": "Bento (a tall card beside two short ones)"
-          },
-          {
-            "value": "list",
-            "label": "A list (a line each: the photo, the name, an arrow)"
-          }
-        ],
-        "default": "grid",
         "advanced": false
       },
       {
@@ -12481,8 +12564,8 @@
   },
   {
     "type": "tile",
-    "category": "settings",
-    "id": "product.tile4.layout.settings",
+    "category": "basic",
+    "id": "product.tile4.layout.basic",
     "label": "Layout",
     "screens": [
       "Product"
@@ -12491,15 +12574,20 @@
       {
         "id": "product.tile4.layout",
         "label": "Layout",
-        "type": "enum",
+        "type": "layout",
+        "default": "open",
         "options": [
           {
             "value": "open",
-            "label": "Always open"
+            "label": "Open",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4f8c379d-12f8-403d-9e8e-4d3fcec19baa/original.jpg",
+            "values": {}
           },
           {
             "value": "accordion",
-            "label": "Accordion: a row that opens when tapped"
+            "label": "Accordion",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/2b57d3d3-f7c2-4a10-b629-e298708bac81/original.jpg",
+            "values": {}
           }
         ],
         "advanced": false
@@ -13373,8 +13461,8 @@
   },
   {
     "type": "tile",
-    "category": "settings",
-    "id": "product.tile12.layout.settings",
+    "category": "basic",
+    "id": "product.tile12.layout.basic",
     "label": "Layout",
     "screens": [
       "Product"
@@ -13383,15 +13471,20 @@
       {
         "id": "product.tile12.layout",
         "label": "Layout",
-        "type": "enum",
+        "type": "layout",
+        "default": "oneButton",
         "options": [
           {
             "value": "oneButton",
-            "label": "One button"
+            "label": "One Button",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/5e112137-fecf-448f-84e0-4335cf30a1bb/original.jpg",
+            "values": {}
           },
           {
             "value": "twoButtons",
-            "label": "Two buttons: View Cart and quantity"
+            "label": "Two Buttons",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9b5d8789-73ea-4df1-9a8b-5cceeab61d49/original.jpg",
+            "values": {}
           }
         ],
         "advanced": false
@@ -13666,7 +13759,7 @@
     "fields": [
       {
         "id": "product.tile12.outOfStockLayout",
-        "label": "Layout",
+        "label": "Out of Stock Style",
         "type": "enum",
         "options": [
           {
@@ -13903,7 +13996,7 @@
     "fields": [
       {
         "id": "product.tile12.blockedLayout",
-        "label": "Layout",
+        "label": "Auction Notice Style",
         "type": "enum",
         "options": [
           {
@@ -15622,7 +15715,7 @@
     "fields": [
       {
         "id": "search.tile4.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -15915,7 +16008,7 @@
     "fields": [
       {
         "id": "search.tile4.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -15974,7 +16067,7 @@
     "fields": [
       {
         "id": "search.tile4.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -16458,6 +16551,39 @@
     ],
     "fields": [
       {
+        "id": "search.tile7.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "row",
+        "options": [
+          {
+            "value": "row",
+            "label": "Row",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/43202f11-2cfd-4a6a-8887-b5651f7d2ebe/original.jpg",
+            "values": {
+              "columns": 2,
+              "showIcon": true,
+              "pillBorderWidth": "0",
+              "pillCornerRadius": 0,
+              "pillGap": 0
+            }
+          },
+          {
+            "value": "columns",
+            "label": "Columns",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/d49fe1d6-1fd4-44d8-939e-1efdcc35a023/original.jpg",
+            "values": {
+              "columns": 3,
+              "showIcon": false,
+              "pillBorderWidth": "1",
+              "pillCornerRadius": 16,
+              "pillGap": 8
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "search.tile7.title",
         "label": "Heading Text (empty hides it)",
         "type": "text",
@@ -16558,23 +16684,6 @@
         "id": "search.tile7.hide",
         "label": "Hide the Pills",
         "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "search.tile7.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "row",
-            "label": "A sideways row (it scrolls)"
-          },
-          {
-            "value": "columns",
-            "label": "Columns (the pills wrap onto lines)"
-          }
-        ],
-        "default": "row",
         "advanced": false
       },
       {
@@ -17610,6 +17719,63 @@
     ],
     "fields": [
       {
+        "id": "account.tile2.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "centred",
+        "options": [
+          {
+            "value": "centred",
+            "label": "Centred",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/aa0b53e6-f20b-43f8-ad94-dfae11cb6298/original.jpg",
+            "values": {
+              "cardColor": "colors.surface",
+              "cardRadius": 0,
+              "showCardShadow": false,
+              "titleTypography": {},
+              "bannerAspectRatio": 1.8,
+              "avatarColor": "colors.text",
+              "avatarIconColor": "colors.background",
+              "avatarRingColor": "colors.border"
+            }
+          },
+          {
+            "value": "card",
+            "label": "Card",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7f2204ee-ed85-4d7d-b618-2c8cc6cfec94/original.jpg",
+            "values": {
+              "cardColor": "colors.background",
+              "cardRadius": 12,
+              "showCardShadow": true,
+              "titleTypography": {
+                "textTransform": "uppercase",
+                "letterSpacing": 1.5
+              },
+              "bannerAspectRatio": 1.8,
+              "avatarColor": "colors.text",
+              "avatarIconColor": "colors.background",
+              "avatarRingColor": "colors.border"
+            }
+          },
+          {
+            "value": "banner",
+            "label": "Banner",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/a1a9cdfa-e9ef-4508-8f87-d8601b6db494/original.jpg",
+            "values": {
+              "cardColor": "colors.surface",
+              "cardRadius": 0,
+              "showCardShadow": false,
+              "titleTypography": {},
+              "bannerAspectRatio": 1.4,
+              "avatarColor": "transparent",
+              "avatarIconColor": "colors.text",
+              "avatarRingColor": "colors.text"
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "account.tile2.signedOutTitle",
         "label": "Signed-out Title",
         "type": "text",
@@ -17662,27 +17828,6 @@
       "Account"
     ],
     "fields": [
-      {
-        "id": "account.tile2.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "centred",
-            "label": "Centred, with a button"
-          },
-          {
-            "value": "card",
-            "label": "Card under a banner"
-          },
-          {
-            "value": "banner",
-            "label": "Over a banner picture"
-          }
-        ],
-        "default": "centred",
-        "advanced": false
-      },
       {
         "id": "account.tile2.showEditProfile",
         "label": "Show Edit Profile Button",
@@ -22271,7 +22416,7 @@
     "fields": [
       {
         "id": "cartItems.tile5.summaryLayout",
-        "label": "Layout",
+        "label": "Summary Style",
         "type": "enum",
         "options": [
           {
@@ -23510,7 +23655,7 @@
     "fields": [
       {
         "id": "itemsYouWon.tile4.summaryLayout",
-        "label": "Layout",
+        "label": "Summary Style",
         "type": "enum",
         "options": [
           {
@@ -25322,7 +25467,7 @@
     "fields": [
       {
         "id": "orderHistory.tile4.rowStyle",
-        "label": "Layout",
+        "label": "Row Style",
         "type": "enum",
         "options": [
           {
@@ -28768,7 +28913,7 @@
       },
       {
         "id": "favorites.tile1.buttonLayout",
-        "label": "Button Layout",
+        "label": "Button Style",
         "type": "enum",
         "options": [
           {
@@ -30206,7 +30351,7 @@
       },
       {
         "id": "waitlist.tile1.buttonLayout",
-        "label": "Button Layout",
+        "label": "Button Style",
         "type": "enum",
         "options": [
           {
@@ -30451,7 +30596,7 @@
     "fields": [
       {
         "id": "waitlist.tile2.cardLayout",
-        "label": "Card Layout",
+        "label": "Card Style",
         "type": "enum",
         "options": [
           {
@@ -31756,7 +31901,7 @@
       },
       {
         "id": "shop.tile1.buttonLayout",
-        "label": "Button Layout",
+        "label": "Button Style",
         "type": "enum",
         "options": [
           {
@@ -32000,6 +32145,64 @@
     ],
     "fields": [
       {
+        "id": "shop.tile38.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "grid",
+        "options": [
+          {
+            "value": "grid",
+            "label": "Grid",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "row",
+            "label": "Row",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "staggered",
+            "label": "Staggered",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "bento",
+            "label": "Bento",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "list",
+            "label": "List",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {
+                "fontSize": 18,
+                "fontWeight": "700",
+                "letterSpacing": 2
+              }
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "shop.tile38.title",
         "label": "Heading Text (empty hides it)",
         "type": "text",
@@ -32141,35 +32344,6 @@
         "label": "Hide Grid",
         "type": "boolean",
         "help": "Hides the heading and the cards.",
-        "advanced": false
-      },
-      {
-        "id": "shop.tile38.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "grid",
-            "label": "A grid"
-          },
-          {
-            "value": "row",
-            "label": "A sideways row (circles, or cards of another shape)"
-          },
-          {
-            "value": "staggered",
-            "label": "A staggered grid (two columns, cards of different heights)"
-          },
-          {
-            "value": "bento",
-            "label": "Bento (a tall card beside two short ones)"
-          },
-          {
-            "value": "list",
-            "label": "A list (a line each: the photo, the name, an arrow)"
-          }
-        ],
-        "default": "grid",
         "advanced": false
       },
       {
@@ -33685,7 +33859,7 @@
     "fields": [
       {
         "id": "collection.tile3.toolbarLayout",
-        "label": "Layout",
+        "label": "Toolbar Style",
         "type": "enum",
         "options": [
           {
@@ -33986,7 +34160,7 @@
     "fields": [
       {
         "id": "collection.tile3.sortSheetLayout",
-        "label": "Layout",
+        "label": "Sort Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -34045,7 +34219,7 @@
     "fields": [
       {
         "id": "collection.tile3.filterSheetLayout",
-        "label": "Layout",
+        "label": "Filter Sheet Style",
         "type": "enum",
         "options": [
           {
@@ -34305,7 +34479,7 @@
       },
       {
         "id": "liveHub.tile1.buttonLayout",
-        "label": "Button Layout",
+        "label": "Button Style",
         "type": "enum",
         "options": [
           {
@@ -34624,6 +34798,33 @@
     ],
     "fields": [
       {
+        "id": "liveHub.tile3.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "overlay",
+        "options": [
+          {
+            "value": "overlay",
+            "label": "Words Over",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3cc9e130-f776-4901-bc46-f6d9d8dd85b1/original.jpg",
+            "values": {
+              "cardRadius": 16,
+              "watchPillColor": "colors.scrim"
+            }
+          },
+          {
+            "value": "banner",
+            "label": "Banner",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9a4a5ff9-fb32-44e8-a753-3fb3fa42b93b/original.jpg",
+            "values": {
+              "cardRadius": 12,
+              "watchPillColor": "#00000080"
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "liveHub.tile3.liveLabel",
         "label": "Live Pill Text",
         "type": "text",
@@ -34730,22 +34931,6 @@
         "label": "Hide Live Show Card",
         "type": "boolean",
         "help": "Hidden even while a show is on air.",
-        "advanced": false
-      },
-      {
-        "id": "liveHub.tile3.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "overlay",
-            "label": "Overlay (the words over the picture)"
-          },
-          {
-            "value": "banner",
-            "label": "Banner (the title above a picture of a set height, one tag on it)"
-          }
-        ],
         "advanced": false
       },
       {
@@ -37898,6 +38083,185 @@
     ],
     "fields": [
       {
+        "id": "article.tile2.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "picture",
+        "options": [
+          {
+            "value": "picture",
+            "label": "Picture Only",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/8f448e85-0c2c-4b9f-92b8-0c0ea0d66fa9/original.jpg",
+            "values": {
+              "aspectRatio": 0.6886657101865137,
+              "wordsAlign": "left",
+              "wordsOffset": 24,
+              "wordsSpacing": {},
+              "scrim": "none",
+              "scrimStart": 0.5,
+              "scrimOpacity": 0.5,
+              "picturePosition": "left",
+              "wordsGap": 4,
+              "headingTypography": {},
+              "subheadingTypography": {},
+              "buttonWidth": "fit",
+              "buttonColor": "colors.primary",
+              "buttonTextColor": "colors.onPrimary",
+              "buttonBorderColor": "colors.border",
+              "buttonBorderWidth": 0,
+              "buttonCornerRadius": 0,
+              "backgroundColor": "transparent",
+              "cardBorderWidth": 0,
+              "cardBorderColor": "colors.border",
+              "spacing": {}
+            }
+          },
+          {
+            "value": "wordsOver",
+            "label": "Words Over",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/b8d9fd3e-6c4d-4174-b363-6d6870db4958/original.jpg",
+            "values": {
+              "aspectRatio": 1.7777777777777777,
+              "wordsAlign": "left",
+              "wordsOffset": 20,
+              "wordsSpacing": {
+                "paddingLeft": 20,
+                "paddingRight": 20
+              },
+              "scrim": "bottom",
+              "scrimStart": 0.3,
+              "scrimOpacity": 0.6,
+              "picturePosition": "left",
+              "wordsGap": 4,
+              "headingTypography": {},
+              "subheadingTypography": {},
+              "buttonWidth": "fit",
+              "buttonColor": "colors.primary",
+              "buttonTextColor": "colors.onPrimary",
+              "buttonBorderColor": "colors.border",
+              "buttonBorderWidth": 0,
+              "buttonCornerRadius": 0,
+              "backgroundColor": "transparent",
+              "cardBorderWidth": 0,
+              "cardBorderColor": "colors.border",
+              "spacing": {}
+            }
+          },
+          {
+            "value": "wordsBeside",
+            "label": "Words Beside",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/552688cb-26a5-44d0-98ce-5d57883bf1d9/original.jpg",
+            "values": {
+              "aspectRatio": 0.6886657101865137,
+              "wordsAlign": "left",
+              "wordsOffset": 24,
+              "wordsSpacing": {
+                "paddingLeft": 16,
+                "paddingRight": 16
+              },
+              "scrim": "none",
+              "scrimStart": 0.5,
+              "scrimOpacity": 0.5,
+              "picturePosition": "right",
+              "wordsGap": 4,
+              "headingTypography": {},
+              "subheadingTypography": {},
+              "buttonWidth": "full",
+              "buttonColor": "colors.accent",
+              "buttonTextColor": "colors.onPrimary",
+              "buttonBorderColor": "colors.border",
+              "buttonBorderWidth": 0,
+              "buttonCornerRadius": 4,
+              "backgroundColor": "colors.surface",
+              "cardBorderWidth": 0,
+              "cardBorderColor": "colors.border",
+              "spacing": {}
+            }
+          },
+          {
+            "value": "wordsAbove",
+            "label": "Words Above",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/72d03179-f446-41e5-ba6d-4f675630a3a8/original.jpg",
+            "values": {
+              "aspectRatio": 1.7777777777777777,
+              "wordsAlign": "center",
+              "wordsOffset": 24,
+              "wordsSpacing": {},
+              "scrim": "none",
+              "scrimStart": 0.5,
+              "scrimOpacity": 0.5,
+              "picturePosition": "left",
+              "wordsGap": 10,
+              "headingTypography": {},
+              "subheadingTypography": {},
+              "buttonWidth": "fit",
+              "buttonColor": "colors.primary",
+              "buttonTextColor": "colors.onPrimary",
+              "buttonBorderColor": "colors.border",
+              "buttonBorderWidth": 0,
+              "buttonCornerRadius": 0,
+              "backgroundColor": "#F9F9F9",
+              "cardBorderWidth": 1,
+              "cardBorderColor": "#E3E3E3",
+              "spacing": {
+                "marginTop": 16,
+                "marginRight": 16,
+                "marginBottom": 16,
+                "marginLeft": 16,
+                "paddingTop": 16,
+                "paddingRight": 16,
+                "paddingBottom": 16,
+                "paddingLeft": 16
+              }
+            }
+          },
+          {
+            "value": "wordsBelow",
+            "label": "Words Below",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/6483fa7b-b222-4884-a7a1-25256082057a/original.jpg",
+            "values": {
+              "aspectRatio": 1,
+              "wordsAlign": "center",
+              "wordsOffset": 24,
+              "wordsSpacing": {},
+              "scrim": "none",
+              "scrimStart": 0.5,
+              "scrimOpacity": 0.5,
+              "picturePosition": "left",
+              "wordsGap": 4,
+              "headingTypography": {
+                "fontSize": 18,
+                "fontWeight": "400",
+                "letterSpacing": 2
+              },
+              "subheadingTypography": {
+                "fontSize": 14
+              },
+              "buttonWidth": "fit",
+              "buttonColor": "colors.background",
+              "buttonTextColor": "colors.text",
+              "buttonBorderColor": "colors.text",
+              "buttonBorderWidth": 1,
+              "buttonCornerRadius": 0,
+              "backgroundColor": "transparent",
+              "cardBorderWidth": 1,
+              "cardBorderColor": "colors.border",
+              "spacing": {
+                "marginTop": 16,
+                "marginRight": 16,
+                "marginBottom": 16,
+                "marginLeft": 16,
+                "paddingTop": 16,
+                "paddingRight": 16,
+                "paddingBottom": 16,
+                "paddingLeft": 16
+              }
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "article.tile2.heading",
         "label": "Heading (empty: none)",
         "type": "text",
@@ -37974,35 +38338,6 @@
         "min": 0.25,
         "max": 4,
         "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip",
-        "advanced": false
-      },
-      {
-        "id": "article.tile2.layout",
-        "label": "Layout",
-        "type": "enum",
-        "options": [
-          {
-            "value": "picture",
-            "label": "Picture only"
-          },
-          {
-            "value": "wordsOver",
-            "label": "Words over the picture"
-          },
-          {
-            "value": "wordsBeside",
-            "label": "Words beside the picture"
-          },
-          {
-            "value": "wordsAbove",
-            "label": "Words above the picture"
-          },
-          {
-            "value": "wordsBelow",
-            "label": "Words under the picture"
-          }
-        ],
-        "default": "picture",
         "advanced": false
       },
       {
@@ -38746,8 +39081,8 @@
   },
   {
     "type": "tile",
-    "category": "settings",
-    "id": "article.tile4.layout.settings",
+    "category": "basic",
+    "id": "article.tile4.layout.basic",
     "label": "Layout",
     "screens": [
       "Article"
@@ -38756,15 +39091,20 @@
       {
         "id": "article.tile4.layout",
         "label": "Layout",
-        "type": "enum",
+        "type": "layout",
+        "default": "open",
         "options": [
           {
             "value": "open",
-            "label": "Always open"
+            "label": "Open",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4f8c379d-12f8-403d-9e8e-4d3fcec19baa/original.jpg",
+            "values": {}
           },
           {
             "value": "accordion",
-            "label": "Accordion: a row that opens when tapped"
+            "label": "Accordion",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/2b57d3d3-f7c2-4a10-b629-e298708bac81/original.jpg",
+            "values": {}
           }
         ],
         "advanced": false
@@ -47036,8 +47376,8 @@
   },
   {
     "type": "tile",
-    "category": "settings",
-    "id": "variantSelector.tile3.layout.settings",
+    "category": "basic",
+    "id": "variantSelector.tile3.layout.basic",
     "label": "Layout",
     "screens": [
       "VariantSelector"
@@ -47046,15 +47386,20 @@
       {
         "id": "variantSelector.tile3.layout",
         "label": "Layout",
-        "type": "enum",
+        "type": "layout",
+        "default": "open",
         "options": [
           {
             "value": "open",
-            "label": "Always open"
+            "label": "Open",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4f8c379d-12f8-403d-9e8e-4d3fcec19baa/original.jpg",
+            "values": {}
           },
           {
             "value": "accordion",
-            "label": "Accordion: a row that opens when tapped"
+            "label": "Accordion",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/2b57d3d3-f7c2-4a10-b629-e298708bac81/original.jpg",
+            "values": {}
           }
         ],
         "advanced": false
@@ -47178,8 +47523,8 @@
   },
   {
     "type": "tile",
-    "category": "settings",
-    "id": "variantSelector.tile4.layout.settings",
+    "category": "basic",
+    "id": "variantSelector.tile4.layout.basic",
     "label": "Layout",
     "screens": [
       "VariantSelector"
@@ -47188,15 +47533,20 @@
       {
         "id": "variantSelector.tile4.layout",
         "label": "Layout",
-        "type": "enum",
+        "type": "layout",
+        "default": "oneButton",
         "options": [
           {
             "value": "oneButton",
-            "label": "One button"
+            "label": "One Button",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/5e112137-fecf-448f-84e0-4335cf30a1bb/original.jpg",
+            "values": {}
           },
           {
             "value": "twoButtons",
-            "label": "Two buttons: View Cart and quantity"
+            "label": "Two Buttons",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9b5d8789-73ea-4df1-9a8b-5cceeab61d49/original.jpg",
+            "values": {}
           }
         ],
         "advanced": false
@@ -47471,7 +47821,7 @@
     "fields": [
       {
         "id": "variantSelector.tile4.outOfStockLayout",
-        "label": "Layout",
+        "label": "Out of Stock Style",
         "type": "enum",
         "options": [
           {
@@ -47708,7 +48058,7 @@
     "fields": [
       {
         "id": "variantSelector.tile4.blockedLayout",
-        "label": "Layout",
+        "label": "Auction Notice Style",
         "type": "enum",
         "options": [
           {

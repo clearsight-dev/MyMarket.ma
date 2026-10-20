@@ -15,6 +15,9 @@
  *   tile field  id `<llPath>.<prop>` — the prop the screen spreads into the tile; its `default` as in
  *               meta.json, and its `showWhen` (its section's with its own) with each key the full id of
  *               the same instance's field (`showTabs` → `home.tile5.showTabs`). Groups carry none.
+ *   the Layout  type "layout", the first field of the first section's Basic: one option per design in
+ *               the record's `layouts`, `{ value, label, picture, values }`, `values` keyed by the same
+ *               instance's props (rule 16; the dashboard writes each at `<llPath>.<prop>` when it's picked).
  *   app group   type "app", category = the Settings panel heading ("Alerts & Toasts")
  *
  * INSTANCES is kept by hand, so it is checked against the screens: every tile a screen places (its literal
@@ -22,7 +25,8 @@
  * placements went unlisted with nothing failing).
  *
  * Rules: every field is read by the app and bounded — text has maxLength, numbers are sliders with
- * min/max, choices are enums. The tile clamps the same bounds, so a bad publish still can't break it.
+ * min/max, choices are enums, the Layout its designs. The tile clamps the same bounds, so a bad publish
+ * still can't break it.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -38,6 +42,8 @@ const choice = (prop, label, options) =>
 
 /** PM fields per tile, from each tile's meta.json: section → { label, basic, settings, style }. */
 const TILE_SECTIONS = Object.fromEntries(tileNames().map((tile) => [tile, readTileMeta(tile).liveLayer ?? {}]));
+/** Each tile's designs, its Layout's options (`layouts` in meta.json, rule 16): [{ id, label, picture, values }]. */
+const TILE_LAYOUTS = Object.fromEntries(tileNames().map((tile) => [tile, readTileMeta(tile).layouts ?? []]));
 
 const HOME_TABS = ["Home", "MostPopular", "Sale", "Activewear", "Tops", "ShoesAndMore"];
 
@@ -697,6 +703,23 @@ const toField = (id, { prop, itemFields, showWhen: ownShowWhen, ...rest }, showW
 });
 const withFullIds = (llPath, showWhen) =>
   showWhen ? Object.fromEntries(Object.entries(showWhen).map(([name, condition]) => [`${llPath}.${name}`, condition])) : null;
+/**
+ * The Layout's options: one per design, what it sets keyed by the instance's props. A field this instance
+ * leaves out (`omitFields`, a value its screen fills in) isn't the PM's here, so no layout sets it.
+ */
+const layoutOptions = (tile, omitFields) =>
+  TILE_LAYOUTS[tile].map(({ id, label, picture, values }) => ({
+    value: id,
+    label,
+    picture,
+    values: Object.fromEntries(Object.entries(values).filter(([prop]) => !omitFields.includes(prop))),
+  }));
+const tileField = (llPath, tile, omitFields, section, field) => {
+  const built = toField(`${llPath}.${field.prop}`, field, withFullIds(llPath, effectiveShowWhen(section, field)));
+  if (field.type !== "layout") return built;
+  const { advanced, ...rest } = built;
+  return { ...rest, options: layoutOptions(tile, omitFields), advanced };
+};
 
 const tileGroups = INSTANCES.flatMap(([llPath, tile, screens, { omit = [], omitFields = [] } = {}]) =>
   Object.entries(TILE_SECTIONS[tile]).filter(([key]) => !omit.includes(key)).flatMap(([key, section]) =>
@@ -709,7 +732,7 @@ const tileGroups = INSTANCES.flatMap(([llPath, tile, screens, { omit = [], omitF
         id: `${llPath}.${key}.${fieldCategory}`,
         label: section.label,
         screens,
-        fields: fields.map((field) => toField(`${llPath}.${field.prop}`, field, withFullIds(llPath, effectiveShowWhen(section, field)))),
+        fields: fields.map((field) => tileField(llPath, tile, omitFields, section, field)),
       })),
   ),
 );

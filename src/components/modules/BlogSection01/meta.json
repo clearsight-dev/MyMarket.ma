@@ -11,10 +11,66 @@
     "@tiledev/types": "^0.2.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "row",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/302c5638-ea78-47c6-b5a7-850035a5984b/original.jpg",
+      "values": {
+        "photoPlacement": "above",
+        "besidePhotoWidth": 120,
+        "imageAspectRatio": "4:5",
+        "photoCornerRadius": 12,
+        "showDate": true,
+        "textAlign": "left",
+        "showButton": false,
+        "articleTitleTypography": {}
+      }
+    },
+    {
+      "id": "list",
+      "label": "List",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/705cff01-10e8-4cc0-83ff-5db097993ce7/original.jpg",
+      "values": {
+        "photoPlacement": "beside",
+        "besidePhotoWidth": 96,
+        "imageAspectRatio": "1:1",
+        "photoCornerRadius": 8,
+        "showDate": true,
+        "textAlign": "left",
+        "showButton": false,
+        "articleTitleTypography": {}
+      }
+    },
+    {
+      "id": "slideshow",
+      "label": "Slideshow",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/0c123e5c-e778-4c3c-806f-572de8c5981b/original.jpg",
+      "values": {
+        "photoPlacement": "above",
+        "besidePhotoWidth": 120,
+        "imageAspectRatio": "1:1",
+        "photoCornerRadius": 0,
+        "showDate": false,
+        "textAlign": "center",
+        "showButton": true,
+        "articleTitleTypography": {
+          "textTransform": "uppercase",
+          "fontWeight": "400"
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "blog": {
       "label": "Blog",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "row"
+        },
         {
           "prop": "blogHandle",
           "label": "Blog",
@@ -35,26 +91,6 @@
           "min": 1,
           "max": 12,
           "help": "1–12"
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "row",
-              "label": "A sideways row of cards"
-            },
-            {
-              "value": "list",
-              "label": "A list, one card per line"
-            },
-            {
-              "value": "slideshow",
-              "label": "A slideshow, one article at a time over its photo"
-            }
-          ],
-          "default": "row"
         }
       ],
       "style": [

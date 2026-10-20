@@ -146,10 +146,12 @@ export const INTEGRATION_CODES = new Set([
  * collections mixed, each item saying which (SuggestionPills01's pills, 2026-10-18). `shopifyProductHandle`
  * is the product picker that stores a handle (a banner that opens a product, 2026-10-18). `shopifyBlogHandle`
  * is the same picker for the store's blogs, storing a handle (BlogSection01, 2026-10-18; the dashboard's
- * `ShopifyResourcePicker` has had it since 2026-08, tile-web-v2-shopify 91d6ad0).
+ * `ShopifyResourcePicker` has had it since 2026-08, tile-web-v2-shopify 91d6ad0). `layout` is the tile's
+ * Layout, a radio group of picture cards (decided 2026-10-20, Head of Engineering): each option one of the
+ * designs in the record's `layouts`, which the generator writes into the field (rule 16, `layoutProblems`).
  */
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "icon", "url", "layout",
   "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
@@ -186,10 +188,29 @@ const LIST_MAX_ITEMS = 15;
 const FIELD_GROUPS = ["basic", "settings", "style"];
 const DESCRIPTION_MAX = 160;
 /**
- * The most layouts a tile has (decided 2026-10-18, Head of Engineering): a `layout` choice of more is
- * refused, and a 6th layout is a new tile. A card's style (its photo's place, its button) stays an option.
+ * The most layouts a tile has (decided 2026-10-18, Head of Engineering): more is refused, and a 6th
+ * layout is a new tile. A card's style (its photo's place, its button) stays an option.
  */
 const MOST_LAYOUTS = 5;
+/**
+ * What a layout never sets: what the PM types or picks as content (words, links, pictures, collections,
+ * lists). A layout is only look (decided 2026-10-20, Head of Engineering).
+ */
+const CONTENT_FIELD_TYPES = new Set([
+  "text", "textarea", "url", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
+]);
+/**
+ * The tiles whose `layout` stays a plain choice, with no designs: ProductSection01, to be split into
+ * three tiles (decided 2026-10-20, Head of Engineering: "way complicated"), so no layouts are made for it.
+ */
+const LAYOUT_STAYS_A_CHOICE = new Set(["ProductSection01"]);
+/** A layout's own keys: its id, the words over its picture, the picture's address and what it sets. */
+const LAYOUT_KEYS = new Set(["id", "label", "picture", "values"]);
+/** A spacing box's sides (`TSpacing`), and what a typography value may hold (`TTypography`). */
+const SPACING_SIDES = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "marginTop", "marginRight", "marginBottom", "marginLeft"];
+const TEXT_TRANSFORMS = new Set(["none", "uppercase", "lowercase", "capitalize"]);
+/** A colour written out (`#…`, `rgb(…)`, `rgba(…)`, `transparent`) or a theme colour (`colors.primary`). */
+const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transparent|colors\.\w+)$/i;
 /**
  * `showWhen` (decided 2026-10-18, Head of Engineering): on a field, or on a section (every field in it),
  * `{ "<another field of this tile>": <condition>, … }`, every key holding. A condition is a value
@@ -199,7 +220,7 @@ const MOST_LAYOUTS = 5;
  * meaning (tile-web-v2-shopify `component-schemas/shared/types.ts`). A value or a list names a choice,
  * an on/off or a number; `filled` names words, a link or a list.
  */
-const VALUE_FIELD_TYPES = new Set(["enum", "boolean", "slider", "number"]);
+const VALUE_FIELD_TYPES = new Set(["enum", "layout", "boolean", "slider", "number"]);
 const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
@@ -290,6 +311,7 @@ export function checkTileMeta(tile, meta) {
   }
   const props = propsOf(tile);
   const propTypes = propTypesOf(tile);
+  problems.push(...layoutProblems(tile, meta, propTypes));
   for (const [key, section] of Object.entries(sections)) {
     if (typeof section?.label !== "string" || !section.label) problems.push(`"liveLayer.${key}" needs a "label"`);
     for (const extra of Object.keys(section ?? {})) {
@@ -312,15 +334,180 @@ export function checkTileMeta(tile, meta) {
         if (typeof field.label !== "string" || !field.label) problems.push(`"${id}" needs a "label"`);
         problems.push(...fieldBoundsProblems(`"${id}"`, field));
         if (field.type === "list") problems.push(...listColumnProblems(tile, id, field));
-        if (field.prop === "layout" && field.type === "enum" && (field.options?.length ?? 0) > MOST_LAYOUTS) {
-          problems.push(
-            `"${id}": ${field.options.length} layouts; a tile has at most ${MOST_LAYOUTS} (decided 2026-10-18, Head of Engineering). A 6th layout is a new tile (${nextTileName(tile)}); a card's style stays an option`,
-          );
+        // A part's look (a sheet's, a toolbar's, a card's) is a plain choice called "… Style" (rule 16).
+        if (field.prop !== "layout" && field.type === "enum" && typeof field.label === "string" && /\blayout\b/i.test(field.label)) {
+          problems.push(`"${id}": "${field.label}": only the tile's own Layout is called a layout; a part's look is "… Style" ("Sort Sheet Style"), a plain choice (rule 16)`);
         }
       }
     }
   }
-  problems.push(...showWhenProblems(tile, sections));
+  problems.push(...showWhenProblems(tile, withLayoutOptions(sections, meta.layouts)));
+  return problems;
+}
+
+/**
+ * The record's sections with the Layout field's options filled in from `layouts`, as the generator writes
+ * them, so a `showWhen` or a `default` naming a layout is checked against the layouts there are.
+ */
+function withLayoutOptions(sections, layouts) {
+  if (!Array.isArray(layouts)) return sections;
+  const options = layouts.filter((layout) => layout && typeof layout === "object").map((layout) => ({ value: layout.id, label: layout.label }));
+  return Object.fromEntries(
+    Object.entries(sections).map(([key, section]) => [
+      key,
+      section && typeof section === "object"
+        ? Object.fromEntries(
+            Object.entries(section).map(([group, fields]) => [
+              group,
+              FIELD_GROUPS.includes(group) && Array.isArray(fields)
+                ? fields.map((field) => (field?.type === "layout" ? { ...field, options } : field))
+                : fields,
+            ]),
+          )
+        : section,
+    ]),
+  );
+}
+
+/** The literal values of a `TEnum<"a" | "b">` prop, as written in the tile's props; null for another type. */
+const enumValuesOf = (propType) => (/^TEnum<[^>]+>$/.test(propType ?? "") ? [...propType.matchAll(/"([^"]+)"/g)].map((match) => match[1]) : null);
+
+/**
+ * Whether a layout can set `field` to `value`: what the field's control can hold. A choice one of its
+ * options, an on/off, a number in range, a colour written out or a theme colour, an icon's name, a spacing
+ * box of sides of 0 or more, a typography value of its own keys. Never content, never another Layout.
+ */
+function layoutCanSet(field, value) {
+  const isObject = value !== null && typeof value === "object" && !Array.isArray(value);
+  switch (field.type) {
+    case "enum":
+    case "boolean":
+    case "slider":
+    case "number":
+      return canTake(field, value) === true;
+    case "color":
+      return typeof value === "string" && COLOUR.test(value.trim());
+    case "icon":
+      return typeof value === "string" && value.trim() !== "";
+    case "spacing":
+      return isObject && Object.entries(value).every(([side, size]) => SPACING_SIDES.includes(side) && typeof size === "number" && Number.isFinite(size) && size >= 0);
+    case "typography":
+      return (
+        isObject &&
+        Object.entries(value).every(([key, part]) => {
+          if (key === "fontSize" || key === "lineHeight") return typeof part === "number" && part > 0;
+          if (key === "letterSpacing") return typeof part === "number" && part >= -1 && part <= 3;
+          if (key === "fontWeight") return typeof part === "string" && /^([1-9]00|normal|bold)$/.test(part);
+          if (key === "textTransform") return TEXT_TRANSFORMS.has(part);
+          if (key === "fontFamily") return typeof part === "string" && part.trim() !== "";
+          return false;
+        })
+      );
+    default:
+      return false;
+  }
+}
+
+/**
+ * The Layout (rule 16, decided 2026-10-20, Head of Engineering: "Layout means a set of design: 1 layout
+ * changes 10 things, so you show 1 layout option, not 10 options to achieve 1 view"). A tile that has a
+ * `layout` names its designs in the record's `layouts`, 2 to 5, each `{ id, label, picture, values }`:
+ * its id is one of the prop's `TEnum` values (what the tile already draws), its picture an https address,
+ * and `values` every field it sets, which the dashboard writes into the tile when the PM picks it,
+ * over what the PM had set. So:
+ * - every layout sets the same fields (picking one resets all another may have set), each named by its
+ *   prop (no dots: the dashboard writes it at `<llPath>.<prop>`), never `layout` itself, never content,
+ *   never a field the Common Buttons fill (a tile's own value would hide the app-wide one), each to a
+ *   value its control can hold; a spacing box or a typography is written whole, so it names every side
+ *   or key the design means, and a side left out is the tile's own;
+ * - the first is the tile's own defaults: a drop with nothing set looks like it (each value the field's
+ *   `default` or the code's; a spacing box or a typography the code gives none is `{}`, which draws the
+ *   tile's own). `src/test/layouts.test.tsx` checks it draws exactly as nothing set;
+ * - the field is `{ prop: "layout", label: "Layout", type: "layout", default: <the first's id> }`, the
+ *   first field of the first section's Basic, always shown. The generator fills in its options.
+ */
+function layoutProblems(tile, meta, propTypes) {
+  const problems = [];
+  const sections = meta.liveLayer;
+  const fields = fieldsByPropOf(sections);
+  const field = fields.get("layout");
+  const layouts = meta.layouts;
+  for (const { id, field: other } of fields.values()) {
+    if (other.type === "layout" && other.prop !== "layout") problems.push(`"${id}": only the "layout" prop is a Layout; a part's look is a plain choice called "… Style"`);
+  }
+  if (!field && layouts === undefined) return problems;
+  if (!field) return [...problems, `"layouts": ${tile} has no "layout" field to pick them with (liveLayer, the first field of the first section's basic)`];
+  if (field.field.type !== "layout") {
+    if (LAYOUT_STAYS_A_CHOICE.has(tile) && layouts === undefined) return problems;
+    return [...problems, `"${field.id}": a tile's layout is a set of designs: type "layout", its designs in the record's "layouts" (rule 16), not ${field.field.type}`];
+  }
+  if (!Array.isArray(layouts)) return [...problems, `"layouts" is missing: ${tile}'s designs, [{ id, label, picture, values }] (rule 16)`];
+
+  const [firstKey, firstSection] = Object.entries(sections)[0] ?? [];
+  if (firstSection?.basic?.[0]?.prop !== "layout") {
+    problems.push(`"${field.id}": the Layout is the first field of the first section's basic (liveLayer.${firstKey}.basic[0])`);
+  }
+  if (field.field.label !== "Layout") problems.push(`"${field.id}": the Layout field's label is "Layout"`);
+  if (effectiveShowWhen(field.section, field.field)) problems.push(`"${field.id}": the Layout always shows: no showWhen on it or its section`);
+  if (layouts.length > MOST_LAYOUTS) {
+    problems.push(
+      `"layouts": ${layouts.length} layouts; a tile has at most ${MOST_LAYOUTS} (decided 2026-10-18, Head of Engineering). A 6th layout is a new tile (${nextTileName(tile)}); a card's style stays an option`,
+    );
+  }
+  if (layouts.length < 2) problems.push(`"layouts": ${layouts.length} layout${layouts.length === 1 ? " is" : "s are"} no choice: a tile with a Layout has 2 to ${MOST_LAYOUTS}`);
+
+  const drawn = enumValuesOf(propTypes.layout);
+  if (!drawn) problems.push(`"layouts": ${tile}Props' layout is a TEnum of the layouts' ids, not ${propTypes.layout ?? "missing"}`);
+  const commonButtons = commonButtonPropsOf(tile);
+  const codeDefaults = codeDefaultsOf(tile);
+  const seen = new Set();
+  let firstKeys = null;
+  layouts.forEach((layout, index) => {
+    const where = `"layouts[${index}]"`;
+    if (!layout || typeof layout !== "object" || Array.isArray(layout)) return void problems.push(`${where}: a layout is { id, label, picture, values }`);
+    for (const key of Object.keys(layout)) if (!LAYOUT_KEYS.has(key)) problems.push(`${where}: "${key}" isn't part of a layout (${[...LAYOUT_KEYS].join(", ")})`);
+    if (typeof layout.id !== "string" || !layout.id) problems.push(`${where} needs an "id"`);
+    else {
+      if (seen.has(layout.id)) problems.push(`${where}: id "${layout.id}" twice`);
+      seen.add(layout.id);
+      if (drawn && !drawn.includes(layout.id)) problems.push(`${where}: "${layout.id}" isn't a layout ${tile} draws (its props' layout takes ${drawn.map((value) => `"${value}"`).join(", ")})`);
+    }
+    if (typeof layout.label !== "string" || !layout.label.trim()) problems.push(`${where} needs a "label", the words over its picture`);
+    if (typeof layout.picture !== "string" || !/^https:\/\/\S+$/.test(layout.picture)) {
+      problems.push(`${where}: "picture" is the https address of the layout's picture (node scripts/layout-pictures.mjs draws and uploads it)`);
+    }
+    const values = layout.values;
+    if (!values || typeof values !== "object" || Array.isArray(values)) return void problems.push(`${where}: "values" is an object, field → value`);
+    const keys = Object.keys(values).sort();
+    if (firstKeys === null) firstKeys = keys;
+    else if (keys.join() !== firstKeys.join()) {
+      const missing = firstKeys.filter((key) => !keys.includes(key));
+      const extra = keys.filter((key) => !firstKeys.includes(key));
+      problems.push(
+        `${where}: every layout sets the same fields, so picking one resets what another set:${missing.length ? ` it leaves out ${missing.join(", ")}` : ""}${extra.length ? ` it sets ${extra.join(", ")}, which layouts[0] doesn't` : ""}`,
+      );
+    }
+    for (const [prop, value] of Object.entries(values)) {
+      const at = `${where}.values.${prop}`;
+      const named = fields.get(prop)?.field;
+      if (prop.includes(".")) problems.push(`${at}: a prop's name, without dots (the dashboard writes each at <llPath>.<prop>)`);
+      else if (prop === "layout") problems.push(`${at}: a layout's values never hold the layout itself`);
+      else if (!named) problems.push(`${at}: not a field of ${tile} (a layout sets only fields of its own tile)`);
+      else if (CONTENT_FIELD_TYPES.has(named.type)) problems.push(`${at}: a ${named.type} field is content the PM gives; a layout sets only look`);
+      else if (commonButtons.has(prop)) problems.push(`${at}: the app's Common Buttons fill "${prop}": a layout setting it on the tile would hide the app-wide value`);
+      else if (!layoutCanSet(named, value)) problems.push(`${at}: ${JSON.stringify(value)} isn't a value this ${named.type} field holds`);
+      else if (index === 0) {
+        // The first layout is the tile's own defaults.
+        const code = codeDefaults.get(prop);
+        if ("default" in named && named.default !== value) problems.push(`${at}: ${JSON.stringify(value)}, but the field's default is ${JSON.stringify(named.default)}: the first layout is the tile's own defaults`);
+        else if (code && "value" in code && code.value !== value) problems.push(`${at}: ${JSON.stringify(value)}, but ${tile}'s code uses ${JSON.stringify(code.value)} when "${prop}" is unset: the first layout is the tile's own defaults`);
+        else if (!code && (named.type === "spacing" || named.type === "typography") && Object.keys(value).length) {
+          problems.push(`${at}: the first layout is the tile's own defaults; a ${named.type} the code gives no default is {}, which draws the tile's own`);
+        }
+      }
+    }
+  });
+  if (field.field.default !== layouts[0]?.id) problems.push(`"${field.id}.default": the first layout's id, ${JSON.stringify(layouts[0]?.id)}: a drop with nothing set looks like the first layout`);
   return problems;
 }
 
@@ -358,6 +545,7 @@ const isWithin = (inner, outer) => [...conditionAllows(inner)].every((allowed) =
 function canTake(field, value) {
   switch (field.type) {
     case "enum":
+    case "layout":
       return (field.options ?? []).some((option) => option.value === value);
     case "boolean":
       return typeof value === "boolean";
@@ -490,7 +678,7 @@ function showWhenProblems(tile, sections) {
       }
       for (const value of values) {
         if (!canTake(named, value)) {
-          const takes = named.type === "enum" ? `one of ${named.options.map((option) => JSON.stringify(option.value)).join(", ")}` : named.type === "boolean" ? "true or false" : `a number, ${named.min}–${named.max}`;
+          const takes = named.type === "enum" || named.type === "layout" ? `one of ${(named.options ?? []).map((option) => JSON.stringify(option.value)).join(", ")}` : named.type === "boolean" ? "true or false" : `a number, ${named.min}–${named.max}`;
           problems.push(`"${where}.${key}": "${key}" can't be ${JSON.stringify(value)} (it takes ${takes})`);
         }
       }

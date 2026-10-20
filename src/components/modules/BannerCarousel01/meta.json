@@ -11,10 +11,39 @@
     "@tiledev/types": "^0.2.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "wordsOver",
+      "label": "Words Over",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/5367a3e6-b023-422e-8050-89dd35e8f430/original.jpg",
+      "values": {
+        "aspectRatio": 1.7777777777777777,
+        "headingTypography": {}
+      }
+    },
+    {
+      "id": "wordsBelow",
+      "label": "Words Below",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3fbf4882-f8a0-4b19-a85e-527f33e3c2ec/original.jpg",
+      "values": {
+        "aspectRatio": 1,
+        "headingTypography": {
+          "fontSize": 16,
+          "fontWeight": "400"
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "slides": {
       "label": "Slides",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "wordsOver"
+        },
         {
           "prop": "slides",
           "label": "Slides",
@@ -22,87 +51,416 @@
           "maxItems": 10,
           "help": "Up to 10. A slide needs a picture; its words and link are optional.",
           "itemFields": [
-            { "prop": "imageUrl", "label": "Picture (link)", "type": "url", "maxLength": 500 },
-            { "prop": "heading", "label": "Heading", "type": "text", "maxLength": 80 },
-            { "prop": "subheading", "label": "Line", "type": "text", "maxLength": 160 },
-            { "prop": "buttonLabel", "label": "Button", "type": "text", "maxLength": 30 },
-            { "prop": "collectionHandle", "label": "Opens (Collection)", "type": "shopifyCollectionHandle" },
-            { "prop": "linkUrl", "label": "Opens (Page)", "type": "url", "maxLength": 500 }
+            {
+              "prop": "imageUrl",
+              "label": "Picture (link)",
+              "type": "url",
+              "maxLength": 500
+            },
+            {
+              "prop": "heading",
+              "label": "Heading",
+              "type": "text",
+              "maxLength": 80
+            },
+            {
+              "prop": "subheading",
+              "label": "Line",
+              "type": "text",
+              "maxLength": 160
+            },
+            {
+              "prop": "buttonLabel",
+              "label": "Button",
+              "type": "text",
+              "maxLength": 30
+            },
+            {
+              "prop": "collectionHandle",
+              "label": "Opens (Collection)",
+              "type": "shopifyCollectionHandle"
+            },
+            {
+              "prop": "linkUrl",
+              "label": "Opens (Page)",
+              "type": "url",
+              "maxLength": 500
+            }
           ]
         },
-        { "prop": "accessibilityLabel", "label": "Carousel (screen reader)", "type": "text", "maxLength": 120, "advanced": true }
+        {
+          "prop": "accessibilityLabel",
+          "label": "Carousel (screen reader)",
+          "type": "text",
+          "maxLength": 120,
+          "advanced": true
+        }
       ],
       "settings": [
-        { "prop": "hide", "label": "Hide Carousel", "type": "boolean" },
         {
-          "prop": "layout",
-          "label": "Layout",
+          "prop": "hide",
+          "label": "Hide Carousel",
+          "type": "boolean"
+        },
+        {
+          "prop": "aspectRatio",
+          "label": "Picture Shape (width ÷ height)",
+          "type": "slider",
+          "min": 0.25,
+          "max": 4,
+          "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip"
+        },
+        {
+          "prop": "slideWidthFraction",
+          "label": "Slide Width (share of the screen)",
+          "type": "slider",
+          "min": 0.3,
+          "max": 1,
+          "help": "0.3–1; under 1 the next slide peeks in"
+        },
+        {
+          "prop": "headingLines",
+          "label": "Heading Lines",
           "type": "enum",
           "options": [
-            { "value": "wordsOver", "label": "Words over the picture" },
-            { "value": "wordsBelow", "label": "Words under the picture" }
-          ],
-          "default": "wordsOver"
+            {
+              "value": "0",
+              "label": "No limit"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
         },
-        { "prop": "aspectRatio", "label": "Picture Shape (width ÷ height)", "type": "slider", "min": 0.25, "max": 4, "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 1.8 a wide strip" },
-        { "prop": "slideWidthFraction", "label": "Slide Width (share of the screen)", "type": "slider", "min": 0.3, "max": 1, "help": "0.3–1; under 1 the next slide peeks in" },
-        { "prop": "headingLines", "label": "Heading Lines", "type": "enum", "options": [{ "value": "0", "label": "No limit" }, { "value": "1", "label": "1" }, { "value": "2", "label": "2" }, { "value": "3", "label": "3" }] },
-        { "prop": "wordsPosition", "label": "Words Position (words over)", "type": "enum", "options": [{ "value": "bottom", "label": "Bottom" }, { "value": "top", "label": "Top" }], "showWhen": { "layout": "wordsOver" } },
-        { "prop": "wordsOffset", "label": "Words' Distance From That Edge", "type": "slider", "min": 0, "max": 300, "help": "0–300", "showWhen": { "layout": "wordsOver" } },
-        { "prop": "scrim", "label": "Dark Fade Over the Picture", "type": "enum", "options": [{ "value": "none", "label": "None" }, { "value": "bottom", "label": "Lower part" }, { "value": "full", "label": "Whole height" }], "default": "none", "showWhen": { "layout": "wordsOver" } }
+        {
+          "prop": "wordsPosition",
+          "label": "Words Position (words over)",
+          "type": "enum",
+          "options": [
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            }
+          ],
+          "showWhen": {
+            "layout": "wordsOver"
+          }
+        },
+        {
+          "prop": "wordsOffset",
+          "label": "Words' Distance From That Edge",
+          "type": "slider",
+          "min": 0,
+          "max": 300,
+          "help": "0–300",
+          "showWhen": {
+            "layout": "wordsOver"
+          }
+        },
+        {
+          "prop": "scrim",
+          "label": "Dark Fade Over the Picture",
+          "type": "enum",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "bottom",
+              "label": "Lower part"
+            },
+            {
+              "value": "full",
+              "label": "Whole height"
+            }
+          ],
+          "default": "none",
+          "showWhen": {
+            "layout": "wordsOver"
+          }
+        }
       ],
       "style": [
-        { "prop": "gap", "label": "Gap Between Slides", "type": "slider", "min": 0, "max": 24, "help": "0–24" },
-        { "prop": "cornerRadius", "label": "Rounded Corners", "type": "slider", "min": 0, "max": 24, "help": "0–24" },
-        { "prop": "spacing", "label": "Spacing", "type": "spacing" }
+        {
+          "prop": "gap",
+          "label": "Gap Between Slides",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "cornerRadius",
+          "label": "Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "type": "spacing"
+        }
       ]
     },
     "sliding": {
       "label": "Sliding, Dots and Arrows",
       "basic": [
-        { "prop": "previousLabel", "label": "Previous Arrow (screen reader)", "type": "text", "maxLength": 60, "advanced": true, "showWhen": { "showArrows": true } },
-        { "prop": "nextLabel", "label": "Next Arrow (screen reader)", "type": "text", "maxLength": 60, "advanced": true, "showWhen": { "showArrows": true } }
+        {
+          "prop": "previousLabel",
+          "label": "Previous Arrow (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true,
+          "showWhen": {
+            "showArrows": true
+          }
+        },
+        {
+          "prop": "nextLabel",
+          "label": "Next Arrow (screen reader)",
+          "type": "text",
+          "maxLength": 60,
+          "advanced": true,
+          "showWhen": {
+            "showArrows": true
+          }
+        }
       ],
       "settings": [
-        { "prop": "autoplay", "label": "Slide by Itself", "type": "boolean", "default": false },
-        { "prop": "autoplaySeconds", "label": "Seconds per Slide", "type": "slider", "min": 2, "max": 10, "help": "2–10", "showWhen": { "autoplay": true } },
-        { "prop": "showDots", "label": "Show Dots", "type": "boolean", "default": true },
-        { "prop": "dotsPosition", "label": "Dots Position", "type": "enum", "options": [{ "value": "below", "label": "Under the slides" }, { "value": "over", "label": "Over the pictures, at their foot" }, { "value": "overTop", "label": "Over the pictures, at their top" }], "showWhen": { "showDots": true } },
-        { "prop": "dotsAlign", "label": "Dots Alignment", "type": "enum", "options": [{ "value": "center", "label": "Centre" }, { "value": "left", "label": "Left" }], "showWhen": { "showDots": true } },
-        { "prop": "showArrows", "label": "Show Arrows", "type": "boolean", "default": false, "help": "Previous and next arrows over the slides' sides." }
+        {
+          "prop": "autoplay",
+          "label": "Slide by Itself",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "prop": "autoplaySeconds",
+          "label": "Seconds per Slide",
+          "type": "slider",
+          "min": 2,
+          "max": 10,
+          "help": "2–10",
+          "showWhen": {
+            "autoplay": true
+          }
+        },
+        {
+          "prop": "showDots",
+          "label": "Show Dots",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "prop": "dotsPosition",
+          "label": "Dots Position",
+          "type": "enum",
+          "options": [
+            {
+              "value": "below",
+              "label": "Under the slides"
+            },
+            {
+              "value": "over",
+              "label": "Over the pictures, at their foot"
+            },
+            {
+              "value": "overTop",
+              "label": "Over the pictures, at their top"
+            }
+          ],
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "dotsAlign",
+          "label": "Dots Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            }
+          ],
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "showArrows",
+          "label": "Show Arrows",
+          "type": "boolean",
+          "default": false,
+          "help": "Previous and next arrows over the slides' sides."
+        }
       ],
       "style": [
-        { "prop": "dotColor", "label": "Dot Color", "type": "color", "showWhen": { "showDots": true } },
-        { "prop": "activeDotColor", "label": "Current Dot Color", "type": "color", "showWhen": { "showDots": true } },
-        { "prop": "arrowColor", "label": "Arrow Color", "type": "color", "showWhen": { "showArrows": true } },
-        { "prop": "arrowBackgroundColor", "label": "Arrow Disc Color (empty: none)", "type": "color", "showWhen": { "showArrows": true } }
+        {
+          "prop": "dotColor",
+          "label": "Dot Color",
+          "type": "color",
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "activeDotColor",
+          "label": "Current Dot Color",
+          "type": "color",
+          "showWhen": {
+            "showDots": true
+          }
+        },
+        {
+          "prop": "arrowColor",
+          "label": "Arrow Color",
+          "type": "color",
+          "showWhen": {
+            "showArrows": true
+          }
+        },
+        {
+          "prop": "arrowBackgroundColor",
+          "label": "Arrow Disc Color (empty: none)",
+          "type": "color",
+          "showWhen": {
+            "showArrows": true
+          }
+        }
       ]
     },
     "words": {
       "label": "Words and Button",
       "settings": [
-        { "prop": "wordsAlign", "label": "Words Alignment", "type": "enum", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }] }
+        {
+          "prop": "wordsAlign",
+          "label": "Words Alignment",
+          "type": "enum",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
+          ]
+        }
       ],
       "style": [
-        { "prop": "headingColor", "label": "Heading Color", "type": "color" },
-        { "prop": "headingTypography", "label": "Heading Font & Size", "type": "typography" },
-        { "prop": "subheadingColor", "label": "Line Color", "type": "color" },
-        { "prop": "subheadingTypography", "label": "Line Font & Size", "type": "typography" },
-        { "prop": "wordsSpacing", "label": "Words Spacing", "type": "spacing" },
-        { "prop": "buttonColor", "label": "Button Color", "type": "color" },
-        { "prop": "buttonTextColor", "label": "Button Text Color", "type": "color" },
-        { "prop": "buttonBorderColor", "label": "Button Border Color", "type": "color" },
-        { "prop": "buttonBorderWidth", "label": "Button Border Width", "type": "slider", "min": 0, "max": 2, "help": "0–2" },
-        { "prop": "buttonCornerRadius", "label": "Button Rounded Corners", "type": "slider", "min": 0, "max": 24, "help": "0–24" },
-        { "prop": "buttonTypography", "label": "Button Font & Size", "type": "typography" }
+        {
+          "prop": "headingColor",
+          "label": "Heading Color",
+          "type": "color"
+        },
+        {
+          "prop": "headingTypography",
+          "label": "Heading Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "subheadingColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "subheadingTypography",
+          "label": "Line Font & Size",
+          "type": "typography"
+        },
+        {
+          "prop": "wordsSpacing",
+          "label": "Words Spacing",
+          "type": "spacing"
+        },
+        {
+          "prop": "buttonColor",
+          "label": "Button Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonTextColor",
+          "label": "Button Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderColor",
+          "label": "Button Border Color",
+          "type": "color"
+        },
+        {
+          "prop": "buttonBorderWidth",
+          "label": "Button Border Width",
+          "type": "slider",
+          "min": 0,
+          "max": 2,
+          "help": "0–2"
+        },
+        {
+          "prop": "buttonCornerRadius",
+          "label": "Button Rounded Corners",
+          "type": "slider",
+          "min": 0,
+          "max": 24,
+          "help": "0–24"
+        },
+        {
+          "prop": "buttonTypography",
+          "label": "Button Font & Size",
+          "type": "typography"
+        }
       ]
     },
     "scrim": {
       "label": "Dark Fade",
-      "showWhen": { "layout": "wordsOver", "scrim": ["bottom", "full"] },
+      "showWhen": {
+        "layout": "wordsOver",
+        "scrim": [
+          "bottom",
+          "full"
+        ]
+      },
       "style": [
-        { "prop": "scrimOpacity", "label": "Fade Darkness at the Foot", "type": "slider", "min": 0, "max": 1, "help": "0–1" },
-        { "prop": "scrimStart", "label": "Where a Lower Fade Starts (share of the height)", "type": "slider", "min": 0, "max": 0.9, "help": "0–0.9", "showWhen": { "scrim": "bottom" } }
+        {
+          "prop": "scrimOpacity",
+          "label": "Fade Darkness at the Foot",
+          "type": "slider",
+          "min": 0,
+          "max": 1,
+          "help": "0–1"
+        },
+        {
+          "prop": "scrimStart",
+          "label": "Where a Lower Fade Starts (share of the height)",
+          "type": "slider",
+          "min": 0,
+          "max": 0.9,
+          "help": "0–0.9",
+          "showWhen": {
+            "scrim": "bottom"
+          }
+        }
       ]
     }
   }

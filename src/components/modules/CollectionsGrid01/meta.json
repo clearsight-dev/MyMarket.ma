@@ -10,10 +10,67 @@
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/types": "^0.2.0"
   },
+  "layouts": [
+    {
+      "id": "grid",
+      "label": "Grid",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
+      "values": {
+        "borderColor": "colors.text",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "row",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
+      "values": {
+        "borderColor": "colors.text",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "staggered",
+      "label": "Staggered",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
+      "values": {
+        "borderColor": "colors.text",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "bento",
+      "label": "Bento",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
+      "values": {
+        "borderColor": "colors.border",
+        "titleTypography": {}
+      }
+    },
+    {
+      "id": "list",
+      "label": "List",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
+      "values": {
+        "borderColor": "colors.border",
+        "titleTypography": {
+          "fontSize": 18,
+          "fontWeight": "700",
+          "letterSpacing": 2
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "heading": {
       "label": "Heading",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "grid"
+        },
         {
           "prop": "title",
           "label": "Heading Text (empty hides it)",
@@ -113,34 +170,6 @@
           "label": "Hide Grid",
           "type": "boolean",
           "help": "Hides the heading and the cards."
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "grid",
-              "label": "A grid"
-            },
-            {
-              "value": "row",
-              "label": "A sideways row (circles, or cards of another shape)"
-            },
-            {
-              "value": "staggered",
-              "label": "A staggered grid (two columns, cards of different heights)"
-            },
-            {
-              "value": "bento",
-              "label": "Bento (a tall card beside two short ones)"
-            },
-            {
-              "value": "list",
-              "label": "A list (a line each: the photo, the name, an arrow)"
-            }
-          ],
-          "default": "grid"
         },
         {
           "prop": "columns",

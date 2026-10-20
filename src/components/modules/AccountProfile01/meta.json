@@ -13,10 +13,66 @@
     "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
+  "layouts": [
+    {
+      "id": "centred",
+      "label": "Centred",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/aa0b53e6-f20b-43f8-ad94-dfae11cb6298/original.jpg",
+      "values": {
+        "cardColor": "colors.surface",
+        "cardRadius": 0,
+        "showCardShadow": false,
+        "titleTypography": {},
+        "bannerAspectRatio": 1.8,
+        "avatarColor": "colors.text",
+        "avatarIconColor": "colors.background",
+        "avatarRingColor": "colors.border"
+      }
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7f2204ee-ed85-4d7d-b618-2c8cc6cfec94/original.jpg",
+      "values": {
+        "cardColor": "colors.background",
+        "cardRadius": 12,
+        "showCardShadow": true,
+        "titleTypography": {
+          "textTransform": "uppercase",
+          "letterSpacing": 1.5
+        },
+        "bannerAspectRatio": 1.8,
+        "avatarColor": "colors.text",
+        "avatarIconColor": "colors.background",
+        "avatarRingColor": "colors.border"
+      }
+    },
+    {
+      "id": "banner",
+      "label": "Banner",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/a1a9cdfa-e9ef-4508-8f87-d8601b6db494/original.jpg",
+      "values": {
+        "cardColor": "colors.surface",
+        "cardRadius": 0,
+        "showCardShadow": false,
+        "titleTypography": {},
+        "bannerAspectRatio": 1.4,
+        "avatarColor": "transparent",
+        "avatarIconColor": "colors.text",
+        "avatarRingColor": "colors.text"
+      }
+    }
+  ],
   "liveLayer": {
     "profile": {
       "label": "Profile",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "centred"
+        },
         {
           "prop": "signedOutTitle",
           "label": "Signed-out Title",
@@ -56,26 +112,6 @@
         }
       ],
       "settings": [
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "centred",
-              "label": "Centred, with a button"
-            },
-            {
-              "value": "card",
-              "label": "Card under a banner"
-            },
-            {
-              "value": "banner",
-              "label": "Over a banner picture"
-            }
-          ],
-          "default": "centred"
-        },
         {
           "prop": "showEditProfile",
           "label": "Show Edit Profile Button",

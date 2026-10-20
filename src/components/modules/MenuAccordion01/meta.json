@@ -11,10 +11,43 @@
     "@tiledev/react-native-performant-image": "^0.1.0",
     "@tiledev/types": "^0.2.0"
   },
+  "layouts": [
+    {
+      "id": "links",
+      "label": "Links",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/fd444e9a-0efc-4f57-80cf-31b3de756c1e/original.jpg",
+      "values": {
+        "rowStyle": "divided",
+        "rowCornerRadius": 0,
+        "spacing": {}
+      }
+    },
+    {
+      "id": "cards",
+      "label": "Cards",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/f37fcb59-673e-4e74-b716-2fce0e623bc2/original.jpg",
+      "values": {
+        "rowStyle": "outlined",
+        "rowCornerRadius": 12,
+        "spacing": {
+          "marginLeft": 16,
+          "marginRight": 16,
+          "marginTop": 8,
+          "marginBottom": 8
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "group": {
       "label": "Menu Group",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "links"
+        },
         {
           "prop": "title",
           "label": "Heading (empty hides the group)",
@@ -28,24 +61,33 @@
           "maxItems": 15,
           "help": "Up to 15. Each needs words and a collection or a page (a page wins); the picture is for the cards layout.",
           "itemFields": [
-            { "prop": "title", "label": "Text", "type": "text", "maxLength": 60 },
-            { "prop": "collectionHandle", "label": "Opens (Collection)", "type": "shopifyCollectionHandle" },
-            { "prop": "linkUrl", "label": "Opens (Page)", "type": "url", "maxLength": 500 },
-            { "prop": "imageUrl", "label": "Picture (cards only, link)", "type": "url", "maxLength": 500 }
+            {
+              "prop": "title",
+              "label": "Text",
+              "type": "text",
+              "maxLength": 60
+            },
+            {
+              "prop": "collectionHandle",
+              "label": "Opens (Collection)",
+              "type": "shopifyCollectionHandle"
+            },
+            {
+              "prop": "linkUrl",
+              "label": "Opens (Page)",
+              "type": "url",
+              "maxLength": 500
+            },
+            {
+              "prop": "imageUrl",
+              "label": "Picture (cards only, link)",
+              "type": "url",
+              "maxLength": 500
+            }
           ]
         }
       ],
       "settings": [
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            { "value": "links", "label": "Rows of links" },
-            { "value": "cards", "label": "A sideways row of cards (picture and name)" }
-          ],
-          "default": "links"
-        },
         {
           "prop": "accordionStartsOpen",
           "label": "Starts Open",
@@ -64,7 +106,9 @@
           "label": "Show Arrows on the Rows",
           "type": "boolean",
           "default": true,
-          "showWhen": { "layout": "links" }
+          "showWhen": {
+            "layout": "links"
+          }
         },
         {
           "prop": "showDivider",
@@ -78,8 +122,14 @@
           "label": "Look",
           "type": "enum",
           "options": [
-            { "value": "divided", "label": "Divided (a line under the group)" },
-            { "value": "outlined", "label": "Outlined (a border round the group)" }
+            {
+              "value": "divided",
+              "label": "Divided (a line under the group)"
+            },
+            {
+              "value": "outlined",
+              "label": "Outlined (a border round the group)"
+            }
           ],
           "default": "divided"
         }
@@ -89,7 +139,9 @@
           "prop": "icon",
           "label": "Icon",
           "type": "icon",
-          "showWhen": { "showIcon": true }
+          "showWhen": {
+            "showIcon": true
+          }
         },
         {
           "prop": "titleColor",
@@ -121,7 +173,9 @@
           "label": "Line Color",
           "type": "color",
           "help": "The outline's color too, when the group is outlined.",
-          "showWhen": { "showDivider": true }
+          "showWhen": {
+            "showDivider": true
+          }
         },
         {
           "prop": "rowColor",
@@ -146,7 +200,9 @@
           "prop": "rowSpacing",
           "label": "Row Spacing",
           "type": "spacing",
-          "showWhen": { "layout": "links" }
+          "showWhen": {
+            "layout": "links"
+          }
         },
         {
           "prop": "spacing",
@@ -172,21 +228,42 @@
           "label": "Picture Place",
           "type": "enum",
           "options": [
-            { "value": "replacesHeading", "label": "Instead of the heading row (the words on a pill over it)" },
-            { "value": "aboveHeading", "label": "Above the heading row" }
+            {
+              "value": "replacesHeading",
+              "label": "Instead of the heading row (the words on a pill over it)"
+            },
+            {
+              "value": "aboveHeading",
+              "label": "Above the heading row"
+            }
           ],
           "default": "replacesHeading",
-          "showWhen": { "imageUrl": { "filled": true } }
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "wordsAlign",
           "label": "Heading Place on the Picture",
           "type": "enum",
           "options": [
-            { "value": "left", "label": "Lower left" },
-            { "value": "center", "label": "Middle" }
+            {
+              "value": "left",
+              "label": "Lower left"
+            },
+            {
+              "value": "center",
+              "label": "Middle"
+            }
           ],
-          "showWhen": { "imageUrl": { "filled": true }, "picturePlacement": "replacesHeading" }
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            },
+            "picturePlacement": "replacesHeading"
+          }
         }
       ],
       "style": [
@@ -197,19 +274,30 @@
           "min": 0.25,
           "max": 4,
           "help": "0.25–4: 1 is a square, 2 a wide strip",
-          "showWhen": { "imageUrl": { "filled": true } }
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            }
+          }
         },
         {
           "prop": "titlePillColor",
           "label": "Heading Pill Color",
           "type": "color",
-          "showWhen": { "imageUrl": { "filled": true }, "picturePlacement": "replacesHeading" }
+          "showWhen": {
+            "imageUrl": {
+              "filled": true
+            },
+            "picturePlacement": "replacesHeading"
+          }
         }
       ]
     },
     "cards": {
       "label": "Cards",
-      "showWhen": { "layout": "cards" },
+      "showWhen": {
+        "layout": "cards"
+      },
       "style": [
         {
           "prop": "cardWidthFraction",

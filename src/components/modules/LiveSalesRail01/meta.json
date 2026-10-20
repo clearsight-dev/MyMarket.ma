@@ -14,10 +14,34 @@
     "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "horizontal",
+      "label": "Row",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/d7ce517b-e577-4650-9354-c95f3f6f622c/original.jpg",
+      "values": {
+        "cardStyle": "overlay"
+      }
+    },
+    {
+      "id": "grid",
+      "label": "Grid",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3a1c5cf1-5088-40d3-a562-f3015eab3fc0/original.jpg",
+      "values": {
+        "cardStyle": "below"
+      }
+    }
+  ],
   "liveLayer": {
     "heading": {
       "label": "Heading",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "horizontal"
+        },
         {
           "prop": "title",
           "label": "Heading Text",
@@ -109,21 +133,6 @@
           "prop": "hide",
           "label": "Hide Live Sales",
           "type": "boolean"
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "horizontal",
-              "label": "One row, scrolls sideways"
-            },
-            {
-              "value": "grid",
-              "label": "Two-column grid, scrolls the page"
-            }
-          ]
         },
         {
           "prop": "cardStyle",

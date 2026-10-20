@@ -12,24 +12,29 @@
     "@tiledev/sdk-shopify": "^0.15.0",
     "@tiledev/types": "^0.1.0"
   },
+  "layouts": [
+    {
+      "id": "open",
+      "label": "Open",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/4f8c379d-12f8-403d-9e8e-4d3fcec19baa/original.jpg",
+      "values": {}
+    },
+    {
+      "id": "accordion",
+      "label": "Accordion",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/2b57d3d3-f7c2-4a10-b629-e298708bac81/original.jpg",
+      "values": {}
+    }
+  ],
   "liveLayer": {
     "layout": {
       "label": "Layout",
-      "settings": [
+      "basic": [
         {
           "prop": "layout",
           "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "open",
-              "label": "Always open"
-            },
-            {
-              "value": "accordion",
-              "label": "Accordion: a row that opens when tapped"
-            }
-          ]
+          "type": "layout",
+          "default": "open"
         }
       ]
     },

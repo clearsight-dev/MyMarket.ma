@@ -8,16 +8,44 @@
     "@expo/vector-icons": "^15.0.3",
     "@tiledev/types": "^0.1.0"
   },
+  "layouts": [
+    {
+      "id": "row",
+      "label": "Side by Side",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/ca0f8de8-f95c-4294-9a76-5bb4da2f455a/original.jpg",
+      "values": {
+        "titleAlign": "center",
+        "iconColor": "colors.primary"
+      }
+    },
+    {
+      "id": "list",
+      "label": "List",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7d9d319e-5cb6-4b18-8731-53ce7836c050/original.jpg",
+      "values": {
+        "titleAlign": "left",
+        "iconColor": "colors.text"
+      }
+    }
+  ],
   "liveLayer": {
     "heading": {
       "label": "Heading",
       "basic": [
         {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "row"
+        },
+        {
           "prop": "title",
           "label": "Heading",
           "type": "text",
           "maxLength": 60,
-          "showWhen": { "showTitle": true }
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "settings": [
@@ -32,10 +60,18 @@
           "label": "Heading Alignment",
           "type": "enum",
           "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Centre" }
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            }
           ],
-          "showWhen": { "showTitle": true }
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ],
       "style": [
@@ -43,13 +79,17 @@
           "prop": "titleColor",
           "label": "Heading Color",
           "type": "color",
-          "showWhen": { "showTitle": true }
+          "showWhen": {
+            "showTitle": true
+          }
         },
         {
           "prop": "titleTypography",
           "label": "Heading Font & Size",
           "type": "typography",
-          "showWhen": { "showTitle": true }
+          "showWhen": {
+            "showTitle": true
+          }
         }
       ]
     },
@@ -63,42 +103,63 @@
           "maxItems": 6,
           "help": "Up to 6. Each needs words; the number is optional, and an empty icon draws a tick.",
           "itemFields": [
-            { "prop": "icon", "label": "Icon", "type": "icon" },
-            { "prop": "label", "label": "Words", "type": "text", "maxLength": 60 },
-            { "prop": "number", "label": "Number (optional)", "type": "text", "maxLength": 4 }
+            {
+              "prop": "icon",
+              "label": "Icon",
+              "type": "icon"
+            },
+            {
+              "prop": "label",
+              "label": "Words",
+              "type": "text",
+              "maxLength": 60
+            },
+            {
+              "prop": "number",
+              "label": "Number (optional)",
+              "type": "text",
+              "maxLength": 4
+            }
           ]
         }
       ],
       "settings": [
         {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            { "value": "row", "label": "Cards side by side" },
-            { "value": "list", "label": "A list (one point per line)" }
-          ],
-          "default": "row"
-        },
-        {
           "prop": "columns",
           "label": "Cards per Line",
           "type": "enum",
           "options": [
-            { "value": "2", "label": "2" },
-            { "value": "3", "label": "3" },
-            { "value": "4", "label": "4" }
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            }
           ],
           "default": "3",
-          "showWhen": { "layout": "row" }
+          "showWhen": {
+            "layout": "row"
+          }
         },
         {
           "prop": "cardShape",
           "label": "Card Shape",
           "type": "enum",
           "options": [
-            { "value": "pill", "label": "Pill (round ends)" },
-            { "value": "rounded", "label": "Rounded corners" }
+            {
+              "value": "pill",
+              "label": "Pill (round ends)"
+            },
+            {
+              "value": "rounded",
+              "label": "Rounded corners"
+            }
           ],
           "default": "pill"
         }
@@ -111,7 +172,9 @@
           "min": 0,
           "max": 24,
           "help": "0–24",
-          "showWhen": { "cardShape": "rounded" }
+          "showWhen": {
+            "cardShape": "rounded"
+          }
         },
         {
           "prop": "cardColor",

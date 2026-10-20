@@ -77,7 +77,7 @@
       "settings": [
         {
           "prop": "summaryLayout",
-          "label": "Layout",
+          "label": "Summary Style",
           "type": "enum",
           "options": [
             {

@@ -96,7 +96,7 @@
       "settings": [
         {
           "prop": "toolbarLayout",
-          "label": "Layout",
+          "label": "Toolbar Style",
           "type": "enum",
           "options": [
             {
@@ -298,7 +298,7 @@
       "settings": [
         {
           "prop": "sortSheetLayout",
-          "label": "Layout",
+          "label": "Sort Sheet Style",
           "type": "enum",
           "options": [
             {
@@ -340,7 +340,7 @@
       "settings": [
         {
           "prop": "filterSheetLayout",
-          "label": "Layout",
+          "label": "Filter Sheet Style",
           "type": "enum",
           "options": [
             {

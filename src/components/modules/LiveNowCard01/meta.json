@@ -14,10 +14,36 @@
     "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "overlay",
+      "label": "Words Over",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3cc9e130-f776-4901-bc46-f6d9d8dd85b1/original.jpg",
+      "values": {
+        "cardRadius": 16,
+        "watchPillColor": "colors.scrim"
+      }
+    },
+    {
+      "id": "banner",
+      "label": "Banner",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9a4a5ff9-fb32-44e8-a753-3fb3fa42b93b/original.jpg",
+      "values": {
+        "cardRadius": 12,
+        "watchPillColor": "#00000080"
+      }
+    }
+  ],
   "liveLayer": {
     "card": {
       "label": "Live Show Card",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "overlay"
+        },
         {
           "prop": "liveLabel",
           "label": "Live Pill Text",
@@ -103,21 +129,6 @@
           "label": "Hide Live Show Card",
           "type": "boolean",
           "help": "Hidden even while a show is on air."
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "overlay",
-              "label": "Overlay (the words over the picture)"
-            },
-            {
-              "value": "banner",
-              "label": "Banner (the title above a picture of a set height, one tag on it)"
-            }
-          ]
         },
         {
           "prop": "posterHeight",

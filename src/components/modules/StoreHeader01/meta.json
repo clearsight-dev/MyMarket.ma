@@ -55,7 +55,7 @@
         },
         {
           "prop": "buttonLayout",
-          "label": "Button Layout",
+          "label": "Button Style",
           "type": "enum",
           "options": [
             {

@@ -10,10 +10,188 @@
     "@tiledev/types": "^0.2.0",
     "expo-linear-gradient": "~15.0.8"
   },
+  "layouts": [
+    {
+      "id": "picture",
+      "label": "Picture Only",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/8f448e85-0c2c-4b9f-92b8-0c0ea0d66fa9/original.jpg",
+      "values": {
+        "aspectRatio": 0.6886657101865137,
+        "wordsAlign": "left",
+        "wordsOffset": 24,
+        "wordsSpacing": {},
+        "scrim": "none",
+        "scrimStart": 0.5,
+        "scrimOpacity": 0.5,
+        "picturePosition": "left",
+        "wordsGap": 4,
+        "headingTypography": {},
+        "subheadingTypography": {},
+        "buttonWidth": "fit",
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "colors.border",
+        "buttonBorderWidth": 0,
+        "buttonCornerRadius": 0,
+        "backgroundColor": "transparent",
+        "cardBorderWidth": 0,
+        "cardBorderColor": "colors.border",
+        "spacing": {}
+      }
+    },
+    {
+      "id": "wordsOver",
+      "label": "Words Over",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/b8d9fd3e-6c4d-4174-b363-6d6870db4958/original.jpg",
+      "values": {
+        "aspectRatio": 1.7777777777777777,
+        "wordsAlign": "left",
+        "wordsOffset": 20,
+        "wordsSpacing": {
+          "paddingLeft": 20,
+          "paddingRight": 20
+        },
+        "scrim": "bottom",
+        "scrimStart": 0.3,
+        "scrimOpacity": 0.6,
+        "picturePosition": "left",
+        "wordsGap": 4,
+        "headingTypography": {},
+        "subheadingTypography": {},
+        "buttonWidth": "fit",
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "colors.border",
+        "buttonBorderWidth": 0,
+        "buttonCornerRadius": 0,
+        "backgroundColor": "transparent",
+        "cardBorderWidth": 0,
+        "cardBorderColor": "colors.border",
+        "spacing": {}
+      }
+    },
+    {
+      "id": "wordsBeside",
+      "label": "Words Beside",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/552688cb-26a5-44d0-98ce-5d57883bf1d9/original.jpg",
+      "values": {
+        "aspectRatio": 0.6886657101865137,
+        "wordsAlign": "left",
+        "wordsOffset": 24,
+        "wordsSpacing": {
+          "paddingLeft": 16,
+          "paddingRight": 16
+        },
+        "scrim": "none",
+        "scrimStart": 0.5,
+        "scrimOpacity": 0.5,
+        "picturePosition": "right",
+        "wordsGap": 4,
+        "headingTypography": {},
+        "subheadingTypography": {},
+        "buttonWidth": "full",
+        "buttonColor": "colors.accent",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "colors.border",
+        "buttonBorderWidth": 0,
+        "buttonCornerRadius": 4,
+        "backgroundColor": "colors.surface",
+        "cardBorderWidth": 0,
+        "cardBorderColor": "colors.border",
+        "spacing": {}
+      }
+    },
+    {
+      "id": "wordsAbove",
+      "label": "Words Above",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/72d03179-f446-41e5-ba6d-4f675630a3a8/original.jpg",
+      "values": {
+        "aspectRatio": 1.7777777777777777,
+        "wordsAlign": "center",
+        "wordsOffset": 24,
+        "wordsSpacing": {},
+        "scrim": "none",
+        "scrimStart": 0.5,
+        "scrimOpacity": 0.5,
+        "picturePosition": "left",
+        "wordsGap": 10,
+        "headingTypography": {},
+        "subheadingTypography": {},
+        "buttonWidth": "fit",
+        "buttonColor": "colors.primary",
+        "buttonTextColor": "colors.onPrimary",
+        "buttonBorderColor": "colors.border",
+        "buttonBorderWidth": 0,
+        "buttonCornerRadius": 0,
+        "backgroundColor": "#F9F9F9",
+        "cardBorderWidth": 1,
+        "cardBorderColor": "#E3E3E3",
+        "spacing": {
+          "marginTop": 16,
+          "marginRight": 16,
+          "marginBottom": 16,
+          "marginLeft": 16,
+          "paddingTop": 16,
+          "paddingRight": 16,
+          "paddingBottom": 16,
+          "paddingLeft": 16
+        }
+      }
+    },
+    {
+      "id": "wordsBelow",
+      "label": "Words Below",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/6483fa7b-b222-4884-a7a1-25256082057a/original.jpg",
+      "values": {
+        "aspectRatio": 1,
+        "wordsAlign": "center",
+        "wordsOffset": 24,
+        "wordsSpacing": {},
+        "scrim": "none",
+        "scrimStart": 0.5,
+        "scrimOpacity": 0.5,
+        "picturePosition": "left",
+        "wordsGap": 4,
+        "headingTypography": {
+          "fontSize": 18,
+          "fontWeight": "400",
+          "letterSpacing": 2
+        },
+        "subheadingTypography": {
+          "fontSize": 14
+        },
+        "buttonWidth": "fit",
+        "buttonColor": "colors.background",
+        "buttonTextColor": "colors.text",
+        "buttonBorderColor": "colors.text",
+        "buttonBorderWidth": 1,
+        "buttonCornerRadius": 0,
+        "backgroundColor": "transparent",
+        "cardBorderWidth": 1,
+        "cardBorderColor": "colors.border",
+        "spacing": {
+          "marginTop": 16,
+          "marginRight": 16,
+          "marginBottom": 16,
+          "marginLeft": 16,
+          "paddingTop": 16,
+          "paddingRight": 16,
+          "paddingBottom": 16,
+          "paddingLeft": 16
+        }
+      }
+    }
+  ],
   "liveLayer": {
     "banner": {
       "label": "Banner",
       "basic": [
+        {
+          "prop": "layout",
+          "label": "Layout",
+          "type": "layout",
+          "default": "picture"
+        },
         {
           "prop": "imageUrl",
           "label": "Picture",
@@ -110,34 +288,6 @@
           "min": 0.25,
           "max": 4,
           "help": "0.25–4: about 0.7 is a tall portrait, 1 a square, 2 a wide strip"
-        },
-        {
-          "prop": "layout",
-          "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "picture",
-              "label": "Picture only"
-            },
-            {
-              "value": "wordsOver",
-              "label": "Words over the picture"
-            },
-            {
-              "value": "wordsBeside",
-              "label": "Words beside the picture"
-            },
-            {
-              "value": "wordsAbove",
-              "label": "Words above the picture"
-            },
-            {
-              "value": "wordsBelow",
-              "label": "Words under the picture"
-            }
-          ],
-          "default": "picture"
         },
         {
           "prop": "picturePosition",

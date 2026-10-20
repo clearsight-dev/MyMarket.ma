@@ -14,24 +14,29 @@
     "@tiledev/types": "^0.1.0",
     "react-native-safe-area-context": "~5.6.0"
   },
+  "layouts": [
+    {
+      "id": "oneButton",
+      "label": "One Button",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/5e112137-fecf-448f-84e0-4335cf30a1bb/original.jpg",
+      "values": {}
+    },
+    {
+      "id": "twoButtons",
+      "label": "Two Buttons",
+      "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/9b5d8789-73ea-4df1-9a8b-5cceeab61d49/original.jpg",
+      "values": {}
+    }
+  ],
   "liveLayer": {
     "layout": {
       "label": "Layout",
-      "settings": [
+      "basic": [
         {
           "prop": "layout",
           "label": "Layout",
-          "type": "enum",
-          "options": [
-            {
-              "value": "oneButton",
-              "label": "One button"
-            },
-            {
-              "value": "twoButtons",
-              "label": "Two buttons: View Cart and quantity"
-            }
-          ]
+          "type": "layout",
+          "default": "oneButton"
         }
       ]
     },
@@ -229,7 +234,7 @@
       "settings": [
         {
           "prop": "outOfStockLayout",
-          "label": "Layout",
+          "label": "Out of Stock Style",
           "type": "enum",
           "options": [
             {
@@ -375,7 +380,7 @@
       "settings": [
         {
           "prop": "blockedLayout",
-          "label": "Layout",
+          "label": "Auction Notice Style",
           "type": "enum",
           "options": [
             {
