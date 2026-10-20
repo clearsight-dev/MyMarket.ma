@@ -28,6 +28,7 @@ export { default as EmptyState01, type EmptyState01Props } from "./EmptyState01"
 export { default as FloatingCartButton01, type FloatingCartButton01Props } from "./FloatingCartButton01";
 export { default as IconList01, type IconList01Props, type IconListItem } from "./IconList01";
 export { default as ImageBanner01, type ImageBanner01Props } from "./ImageBanner01";
+export { default as ImageBanner02, type ImageBanner02Props } from "./ImageBanner02";
 export { default as ListHeader01, type ListHeader01Props } from "./ListHeader01";
 export { default as LiveAuctionWin01, type LiveAuctionWin01Props, type LiveAuctionWinner } from "./LiveAuctionWin01";
 export { default as LiveBanner01, type LiveBanner01Props } from "./LiveBanner01";

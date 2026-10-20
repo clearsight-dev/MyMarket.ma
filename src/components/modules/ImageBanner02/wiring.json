@@ -1,0 +1,47 @@
+{
+  "imports": [
+    {
+      "from": "@/components/modules",
+      "names": [
+        "ImageBanner02"
+      ],
+      "types": [
+        "ImageBanner02Props"
+      ]
+    },
+    {
+      "from": "@/core/providers",
+      "names": [
+        "useLLGroup"
+      ]
+    },
+    {
+      "from": "@react-navigation/native",
+      "names": [
+        "useNavigation"
+      ],
+      "types": [
+        "NavigationProp",
+        "ParamListBase"
+      ]
+    },
+    {
+      "from": "@/navigation/productPage",
+      "names": [
+        "openProductPage"
+      ]
+    },
+    {
+      "from": "@/core/services/storeLinks",
+      "names": [
+        "openWebPage"
+      ]
+    }
+  ],
+  "rootLevel": [],
+  "classLevel": [
+    "const nav = useNavigation<NavigationProp<ParamListBase>>();",
+    "const $group = useLLGroup<ImageBanner02Props>([\"$screen\", \"$tile\"]);"
+  ],
+  "node": "<ImageBanner02\n  llPath=\"$screen.$tile\"\n  {...$group}\n  onPress={(handle) => nav.navigate(\"Collection\", { handle })}\n  onPressUrl={openWebPage}\n  onOpenProduct={(productHandle) => openProductPage(nav, productHandle)}\n/>"
+}

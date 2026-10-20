@@ -50,6 +50,7 @@ const TILES: [tile: string, empty: Record<string, unknown>, filled: string][] = 
   ["SocialLinks01", { title: "Follow Us" }, "spreadOnBand"],
   ["VideoGrid01", { videos: [] }, "row"],
   ["ImageBanner01", { heading: "The workshop" }, "picture"],
+  ["ImageBanner02", { heading: "Pet Food" }, "circles"],
   ["VideoBanner01", { caption: "MADE IN OUR WORKSHOP" }, "banner"],
   ["ProductRecommendations01", { products: [] }, "recommendations"],
   ["BlogSection01", { articles: [] }, "default"],
@@ -57,7 +58,7 @@ const TILES: [tile: string, empty: Record<string, unknown>, filled: string][] = 
   ["CollectionLink01", { title: "New Arrivals" }, "newArrivals"],
 ];
 
-const TILES_THAT_HIDE = new Set(["CollectionsGrid01", "SuggestionPills01", "BannerCarousel01", "VideoGrid01", "ImageBanner01", "VideoBanner01", "ProductRecommendations01", "BlogSection01", "TextBlock01"]);
+const TILES_THAT_HIDE = new Set(["CollectionsGrid01", "SuggestionPills01", "BannerCarousel01", "VideoGrid01", "ImageBanner01", "ImageBanner02", "VideoBanner01", "ProductRecommendations01", "BlogSection01", "TextBlock01"]);
 
 describe.each(TILES)("%s with nothing to show", (tile, empty, filled) => {
   const Tile = (require(`../components/modules/${tile}`) as { default: ComponentType<Record<string, unknown>> }).default;
