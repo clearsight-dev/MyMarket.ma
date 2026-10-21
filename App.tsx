@@ -11,13 +11,14 @@ import { captureWarning, initMonitoring, withMonitoring } from "@tiledev/sdk-app
 import {
   blockedNamesFrom,
   GIVEAWAY_PRIZE_KEY,
+  LiveBubble,
   REHEARSALS,
+  ReplayBubble,
   ReplayPlayerProvider,
   ShopifyLiveSellingProvider,
   ShopifyLiveSessionProvider,
   type LiveSellingRoutes,
 } from "@tiledev/sdk-apptile-live-selling";
-import { LiveBubble, ReplayBubble } from "@tiledev/sdk-apptile-live-selling/ui";
 import * as Haptics from "expo-haptics";
 import { configureNotificationHistory } from "@tiledev/sdk-tile-notification";
 import {
@@ -120,7 +121,7 @@ configureNotificationHistory({ historyUrl: NOTIFICATION_HISTORY_URL, storage: As
  *                       app's client and toast from src/core/services/cartSync.tsx)
  *   AnalyticsBridge     cart, wishlist and sign-in events, from the SDK's own events (useShopifyEvents)
  *   AppNavigator        the route table
- *   Bubbles             the replay's and the live show's floating bubbles (the SDK's `/ui`), above every
+ *   Bubbles             the replay's and the live show's floating bubbles (the SDK's, from its root), above every
  *                       screen; one of the two at a time
  *   AppUpdateScreen     the splash and a progress bar while an app update downloads, over everything
  *                       but the toast (Freckled Poppy's; tile-updater's own is off, `updateUI: false`)
