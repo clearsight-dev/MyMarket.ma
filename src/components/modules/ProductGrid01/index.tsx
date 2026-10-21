@@ -461,14 +461,18 @@ const Card = memo(function Card({
   const bar = cardOptions.showQuickAdd && cardOptions.quickAddStyle === "bar";
   const barHeight = narrow ? 30 : 36;
   const colorChoices = cardOptions.showColors ? colorChoicesOf(product, cardOptions.colorOptionNames) : [];
-  const circleSize = narrow ? 12 : 16;
-  // Room kept beside the price for the circles, which sit over its line's right end: the circles,
-  // each overlapping the last by a third, and "+N".
+  // The circles are two-a-row's size at every column count. Three a row, they sit under the price: beside it
+  // they kept about half the card's text width free, and the price broke mid-number ("$50.0" over "0") while
+  // the circles shrank to 12 (ENG-956, 2026-10-22).
+  const circleSize = 16;
+  // Room for the circles, each overlapping the last by a third, and "+N": beside the price (its line's right
+  // end), or three a row under it.
   const shownCircles = Math.min(colorChoices.length, cardOptions.maxColorCircles);
   const circlesWidth =
     colorChoices.length > 1
       ? circleSize + (shownCircles - 1) * ((circleSize * 2) / 3) + (colorChoices.length > shownCircles ? 20 : 0)
       : 0;
+  const circlesUnderPrice = narrow && circlesWidth > 0;
   const starSize = narrow ? 18 : 22;
   // The star's fill sits under the outline of a product that isn't a favourite yet; a favourite's icon is filled already.
   const starFilled = !!colors.favoriteFill && !favorite;
@@ -602,7 +606,13 @@ const Card = memo(function Card({
           accessibilityLabel={[product.title, subtitle, priceHidden ? "" : price].filter(Boolean).join(", ")}
           disabled={unavailable}
           onPress={() => onPress(product, { playVideo: false })}
-          style={({ pressed }) => [textSpacing, { gap: cardOptions.textGap }, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            textSpacing,
+            { gap: cardOptions.textGap },
+            // Three a row, the circles' line under the price, inside the text's own spacing.
+            circlesUnderPrice ? { paddingBottom: (textSpacing.paddingBottom ?? 0) + cardOptions.textGap + circleSize } : null,
+            pressed && styles.pressed,
+          ]}
         >
           <Text
             allowFontScaling={fontScaling}
@@ -621,7 +631,7 @@ const Card = memo(function Card({
             </Text>
           ) : null}
           {priceHidden ? null : (
-          <View style={[styles.priceRow, centred && styles.priceRowCentred, { paddingRight: circlesWidth ? circlesWidth + 4 : 0 }]}>
+          <View style={[styles.priceRow, centred && styles.priceRowCentred, { paddingRight: circlesWidth && !circlesUnderPrice ? circlesWidth + 4 : 0 }]}>
             <Text allowFontScaling={fontScaling} style={[{ color: colors.price }, text("body", { size: narrow ? 12 : 14 }, cardOptions.priceTypography)]}>
               {price}
             </Text>
@@ -636,16 +646,23 @@ const Card = memo(function Card({
           </View>
           )}
         </Pressable>
-        {/* Over the price line's right end, beside the card's link rather than inside it, so a screen reader
-            reads the colours on their own. */}
+        {/* Over the price line's right end, or three a row under the price: beside the card's link rather than
+            inside it, so a screen reader reads the colours on their own. */}
         {circlesWidth ? (
           <View
             style={[
               styles.colors,
-              {
-                right: (textSpacing.paddingRight ?? 0) + (textSpacing.marginRight ?? 0),
-                bottom: (textSpacing.paddingBottom ?? 0) + (textSpacing.marginBottom ?? 0) + 1,
-              },
+              circlesUnderPrice
+                ? {
+                    left: (textSpacing.paddingLeft ?? 0) + (textSpacing.marginLeft ?? 0),
+                    right: (textSpacing.paddingRight ?? 0) + (textSpacing.marginRight ?? 0),
+                    bottom: (textSpacing.paddingBottom ?? 0) + (textSpacing.marginBottom ?? 0),
+                    alignItems: centred ? "center" : "flex-start",
+                  }
+                : {
+                    right: (textSpacing.paddingRight ?? 0) + (textSpacing.marginRight ?? 0),
+                    bottom: (textSpacing.paddingBottom ?? 0) + (textSpacing.marginBottom ?? 0) + 1,
+                  },
             ]}
           >
             <ColorCircles
@@ -1101,7 +1118,8 @@ const styles = StyleSheet.create({
   centred: { textAlign: "center" },
   // At the photo's top left: square, its words on one line.
   badge: { position: "absolute", left: 6, top: 6, paddingVertical: 2, paddingHorizontal: 6, maxWidth: "70%" },
-  // On the price line's right end (its `paddingRight` keeps the room), inside the text's spacing.
+  // On the price line's right end (its `paddingRight` keeps the room), or three a row on a line of its own
+  // under the price (the text's `paddingBottom` keeps it); inside the text's spacing either way.
   colors: { position: "absolute" },
   strike: { textDecorationLine: "line-through" },
   // The product page's outlined Add to Cart, card-sized. `marginTop: "auto"` puts it at the card's

@@ -350,6 +350,29 @@ describe("ProductGrid01", () => {
       expect(photoIn(circles[2])).toBe("https://cdn.shopify.com/s/files/1/tee-mustard.jpg");
     });
 
+    test("three a row, the circles go under the price at two a row's size, and the price keeps the line (ENG-956)", async () => {
+      const circlesOf = () =>
+        screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine").children.filter((child) => typeof child !== "string");
+      const textOf = () => screen.getByRole("button", { name: /^Cotton Tee, / });
+      // Two a row: 16 circles at the price line's right end, which keeps their room.
+      await renderTile(<ProductGrid01 {...fixtures.colors} />);
+      expect(circlesOf()[0]).toHaveStyle({ width: 16, height: 16 });
+      expect(textOf().children[1]).toHaveStyle({ paddingRight: 16 + 2 * (32 / 3) + 20 + 4 });
+      // Three a row: the same size, on a line of their own under the price, inside the text's spacing
+      // (8 each side and below), and nothing kept beside the price.
+      await renderTile(<ProductGrid01 {...fixtures.colors} columns="3" />);
+      expect(circlesOf()[0]).toHaveStyle({ width: 16, height: 16 });
+      expect(textOf()).toHaveStyle({ paddingBottom: 8 + 6 + 16 });
+      expect(textOf().children[1]).toHaveStyle({ paddingRight: 0 });
+      expect(screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine").parent).toHaveStyle({
+        position: "absolute",
+        left: 8,
+        right: 8,
+        bottom: 8,
+        alignItems: "flex-start",
+      });
+    });
+
     test("the PM can hide them, show fewer circles, and word the rest", async () => {
       await renderTile(<ProductGrid01 {...fixtures.colorsTwoCircles} />);
       expect(screen.getByLabelText("In 5: Navy, Sky Blue, Mustard, Black, Tangerine")).toBeOnTheScreen();
