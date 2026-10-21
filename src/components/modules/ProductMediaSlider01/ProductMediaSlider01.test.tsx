@@ -86,6 +86,20 @@ describe("ProductMediaSlider01, photos", () => {
     expect(selected()).toBe(2);
   });
 
+  test("a pick next door slides there; further away it jumps, rather than scroll across slides not drawn yet (ENG-957)", async () => {
+    const { FlatList } = jest.requireActual<typeof import("react-native")>("react-native");
+    const scrollToOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+    const width = Dimensions.get("window").width;
+    const { rerender } = await renderTile(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={0} />);
+    // From the first photo to the third: a jump.
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={1} />));
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 2 * width, animated: false });
+    // From the third to the second, next door: it slides.
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={1} pickCount={2} />));
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: width, animated: true });
+    scrollToOffset.mockRestore();
+  });
+
   test("a single photo has no dots", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.onePhoto} />);
     expect(screen.getByLabelText("Linen Shirt Dress, front")).toBeOnTheScreen();
@@ -373,12 +387,16 @@ describe("ProductMediaSlider01, the full-screen photo gallery", () => {
     expect(inGallery().getByText("2 / 5")).toBeOnTheScreen();
   });
 
-  test("fetches the thumbnails once the page has finished opening, so the bar is ready when a photo opens", async () => {
+  test("fetches the thumbnails, then the page's own photos, once the page has finished opening (ENG-957)", async () => {
     const prefetch = jest.spyOn(Image, "prefetch");
     const view = await renderTile(<ProductMediaSlider01 {...fixtures.zoomNotEnabledYet} />);
     expect(prefetch).not.toHaveBeenCalled();
     await view.rerender(<ProductMediaSlider01 {...fixtures.zoomNotEnabledYet} zoomEnabled />);
-    expect(prefetch.mock.calls.map(([url]) => url)).toEqual(fixtures.zoomNotEnabledYet.media.map(thumbnailUrl));
+    // The thumbnail bar's first; then each slide's photo, so a variant picked lands on a photo the phone has.
+    expect(prefetch.mock.calls.map(([url]) => url)).toEqual([
+      ...fixtures.zoomNotEnabledYet.media.map(thumbnailUrl),
+      ...fixtures.zoomNotEnabledYet.media.map((item) => item.posterUrl),
+    ]);
     expect(gallery()).toBeNull();
   });
 

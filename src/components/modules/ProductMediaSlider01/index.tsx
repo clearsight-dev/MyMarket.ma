@@ -114,7 +114,7 @@ export interface ProductMediaSlider01Props {
   /**
    * The full-screen gallery is mounted only while a photo is open, and never before this is true. The
    * screen sets it once the page has finished opening; a photo tapped before then opens at that point.
-   * Its thumbnails are fetched once it is true.
+   * Its thumbnails, then the page's own photos, are fetched once it is true.
    */
   zoomEnabled?: boolean;
   /** Safe-area insets for the full-screen gallery's controls and thumbnail bar; the screen passes them. */
@@ -330,6 +330,7 @@ function ImageSlide({
   height,
   background,
   placeholderUrl,
+  fadeIn = false,
   hidden = false,
   onPress,
   tapToZoomLabel,
@@ -339,6 +340,8 @@ function ImageSlide({
   height: number;
   background: string;
   placeholderUrl?: string | null;
+  /** Fades the photo in as it arrives, rather than popping in over the grey (every slide but the opening one). */
+  fadeIn?: boolean;
   hidden?: boolean;
   onPress?: () => void;
   /** What a screen reader says for the photo when a tap zooms it. */
@@ -357,7 +360,7 @@ function ImageSlide({
           style={box}
           resizeMode="cover"
           placeholder={placeholder}
-          transition={placeholder ? 120 : 0}
+          transition={placeholder ? 120 : fadeIn ? 150 : 0}
         />
       )}
     </View>
@@ -646,6 +649,14 @@ export default function ProductMediaSlider01({
     for (const photo of zoomPhotos) if (photo.thumbUrl) void Image.prefetch(photo.thumbUrl);
   }, [zoomEnabled, zoomPhotos]);
 
+  // The page's own photos, fetched once it has finished opening too, so a variant picked (or a dot tapped)
+  // lands on a photo the phone already has. Before, the slide it landed on showed grey while its photo
+  // downloaded (ENG-957, 2026-10-22). After the thumbnails, which are smaller and wanted first.
+  useEffect(() => {
+    if (!zoomEnabled) return;
+    for (const item of media) if (!isVideoItem(item) && item.posterUrl) void Image.prefetch(item.posterUrl);
+  }, [zoomEnabled, media]);
+
   // The active slide fills the frame, so the frame's box is the photo's: measured for the photo to grow
   // out of, its height too, as a portrait frame isn't square.
   const openZoom = useCallback((item: ProductMedia) => {
@@ -787,10 +798,15 @@ export default function ProductMediaSlider01({
   }, []);
 
   // Slides are exactly `width` wide, so the offset is exact (and the same on web, where FlashList's
-  // animated jump once landed a slide off, 2026-10-02).
+  // animated jump once landed a slide off, 2026-10-02). To the next or previous slide it slides; further,
+  // it jumps: an animated scroll across slides the list hasn't drawn (it keeps only the shown one and its
+  // neighbours) showed grey frames on the way (ENG-957, 2026-10-22).
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
   const goToIndex = useCallback(
     (index: number) => {
-      listRef.current?.scrollToOffset({ offset: index * width, animated: true });
+      const animated = Math.abs(index - activeIndexRef.current) <= 1;
+      listRef.current?.scrollToOffset({ offset: index * width, animated });
       setActiveIndex(index);
     },
     [width],
@@ -884,6 +900,7 @@ export default function ProductMediaSlider01({
               height={height}
               background={colors.lightBackground}
               placeholderUrl={index === opening ? placeholderUrl : null}
+              fadeIn={index !== opening}
               hidden={item.id === liftedPhotoId}
               onPress={canZoom && !isVideoItem(item) && item.posterUrl ? () => openZoom(item) : undefined}
               tapToZoomLabel={item.alt ? tapToZoomWithAltTextLabel.split("{altText}").join(item.alt) : tapToZoomLabel}
