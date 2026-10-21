@@ -1,6 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -109,7 +109,7 @@ export interface LiveShopButton01Props {
   /** Each card's lot pill. */
   showLotNumbers?: TBoolean;
   /** Each card's photo shape, width to height. Default: square. */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  imageAspectRatio?: TAspectRatio;
   /** How a card's photo fills its shape: `contain` (the default) shows it whole; `cover` fills it, cropping the edges. */
   imageFit?: TEnum<"cover" | "contain">;
   /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
@@ -267,7 +267,15 @@ function useReduceMotion() {
 }
 
 /** A card photo's shape, width over height. */
-const PHOTO_ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 interface CardWords {
   onScreenLabel: string;
@@ -758,7 +766,7 @@ export default function LiveShopButton01({
       showFavorites: showFavorites !== false,
       showLotNumbers: showLotNumbers !== false,
       showQuickAdd: showQuickAdd === true,
-      photoAspect: PHOTO_ASPECT[String(imageAspectRatio)] ?? 1,
+      photoAspect: aspectOf(imageAspectRatio) ?? 1,
       // Anything but "cover" (a bad publish included) shows the photo whole, as this sheet always has.
       photoFit: imageFit === "cover" ? "cover" : "contain",
       productTitleTypography,

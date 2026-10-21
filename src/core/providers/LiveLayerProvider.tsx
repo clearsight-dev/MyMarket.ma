@@ -414,7 +414,8 @@ export interface AppSettings {
     allowQuickAdd?: boolean;
   };
   productPhotos: {
-    aspectRatio?: "1:1" | "4:5" | "3:4" | "2:3";
+    /** "W:H", from the dashboard's aspect-ratio control (1:2 to 3:1). */
+    aspectRatio?: string;
     fit?: "cover" | "contain";
   };
 }
@@ -435,7 +436,7 @@ export function useAppSettings(): AppSettings {
         allowQuickAdd: typeof buttons?.allowQuickAdd === "boolean" ? buttons.allowQuickAdd : undefined,
       },
       productPhotos: {
-        aspectRatio: PHOTO_SHAPES.find((shape) => shape === photos?.aspectRatio),
+        aspectRatio: photoShape(photos?.aspectRatio),
         fit: PHOTO_FITS.find((fit) => fit === photos?.fit),
       },
     }),
@@ -443,7 +444,12 @@ export function useAppSettings(): AppSettings {
   );
 }
 
-const PHOTO_SHAPES = ["1:1", "4:5", "3:4", "2:3"] as const;
+/** A photo shape the aspect-ratio control makes ("W:H", 1:2 to 3:1, its custom ratios too); anything else isn't set. */
+function photoShape(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const [width, height] = value.split(":").map(Number);
+  return width > 0 && height > 0 && width / height >= 0.5 && width / height <= 3 ? value : undefined;
+}
 const PHOTO_FITS = ["cover", "contain"] as const;
 
 /** Words the PM typed; empty or not text means "not set", so the tile keeps its own. */

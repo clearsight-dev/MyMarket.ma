@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { usePrefetchImages } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
@@ -104,7 +104,7 @@ export interface ProductGrid01Props {
   colorsAccessibilityLabel?: TText;
   /** Lines of product title, 1–3. */
   titleLines?: TEnum<"1" | "2" | "3">;
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  imageAspectRatio?: TAspectRatio;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
   /**
@@ -255,7 +255,15 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 const SPACING: TSpacing = { paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 
@@ -845,7 +853,7 @@ export default function ProductGrid01({
   const marginBottom = gridSpacing.marginBottom ?? 0;
   const lastRow = Math.floor(Math.max(products.length - 1, 0) / columnCount) * columnCount;
   const gapBetweenCards = clamp(gap, 4, 16, 8);
-  const aspect = ASPECT[imageAspectRatio] ?? 1;
+  const aspect = aspectOf(imageAspectRatio) ?? 1;
   const radius = clamp(cardRadius, 0, 16, 8);
   const lines = Math.round(clamp(titleLines, 1, 3, 2));
   const photos = Math.round(clamp(photosPerCard, 1, 10, 5));

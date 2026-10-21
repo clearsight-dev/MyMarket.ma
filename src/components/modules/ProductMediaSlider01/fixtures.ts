@@ -318,7 +318,7 @@ export const fixtures = {
   // What a bad publish could send to the new options.
   badLookOptions: {
     ...withInsets(photos),
-    aspectRatio: "16:9" as "1:1",
+    aspectRatio: "tall",
     dotsStyle: "dashes" as "pill",
     showShareButton: "yes" as unknown as boolean,
     showFavoriteButton: true,

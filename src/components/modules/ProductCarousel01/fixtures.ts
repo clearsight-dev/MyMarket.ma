@@ -525,7 +525,7 @@ export const fixtures = {
   badLiveLayerValues: {
     products: collection,
     cardWidthFraction: "half" as unknown as TNumber,
-    imageAspectRatio: "16:9" as "1:1",
+    imageAspectRatio: "tall",
     titleLines: "nine" as "1",
     cardRadius: "round" as unknown as TNumber,
     spacing: { marginTop: "abc", paddingLeft: -4, marginBottom: "8" } as unknown as TSpacing,

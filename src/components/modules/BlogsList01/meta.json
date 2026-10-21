@@ -197,32 +197,11 @@
         {
           "prop": "imageAspectRatio",
           "label": "Image Shape",
-          "type": "enum",
-          "options": [
-            {
-              "value": "4:5",
-              "label": "4:5 Portrait"
-            },
-            {
-              "value": "3:4",
-              "label": "3:4 Portrait"
-            },
-            {
-              "value": "1:1",
-              "label": "Square"
-            },
-            {
-              "value": "4:3",
-              "label": "4:3 Landscape"
-            },
-            {
-              "value": "3:2",
-              "label": "3:2 Landscape"
-            },
-            {
-              "value": "16:9",
-              "label": "16:9 Wide"
-            }
+          "type": "aspectRatio",
+          "presets": [
+            "1:1",
+            "16:9",
+            "4:5"
           ]
         }
       ],

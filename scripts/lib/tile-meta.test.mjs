@@ -172,6 +172,34 @@ describe("a video is a video field (the dashboard's Bunny Stream picker, keeping
   });
 });
 
+describe("a shape is the aspect-ratio control, 2026-10-21", () => {
+  test("a choice of ratios is refused: it's an aspectRatio field", () => {
+    assertRefused(
+      problemsAfter("ProductGrid01", (_, field) => {
+        Object.assign(field("imageAspectRatio"), { type: "radio", options: [{ value: "1:1", label: "Square" }, { value: "4:5", label: "Portrait" }] });
+      }),
+      /a choice of shapes is an "aspectRatio" field/,
+    );
+  });
+
+  test("a TAspectRatio prop on another control is refused", () => {
+    assertRefused(problemsAfter("ProductGrid01", (_, field) => (field("imageAspectRatio").type = "text")), /a TAspectRatio prop is an "aspectRatio" field/);
+  });
+
+  test("presets: at most three W:H shapes, 1:2 to 3:1, and only on an aspectRatio field", () => {
+    assertRefused(problemsAfter("ProductGrid01", (_, field) => (field("imageAspectRatio").presets = ["1:1", "16:9", "4:5", "2:3"])), /"presets" is an aspectRatio field's/);
+    assertRefused(problemsAfter("ProductGrid01", (_, field) => (field("imageAspectRatio").presets = ["1:1", "16:9", "1:4"])), /"presets" is an aspectRatio field's/);
+    assert.deepEqual(problemsAfter("ProductGrid01", (_, field) => (field("imageAspectRatio").presets = ["1:1", "4:3", "4:5"])), []);
+  });
+
+  test("a layout sets a shape the control makes, custom ones too", () => {
+    const layoutProblems = (value) =>
+      problemsAfter("BlogSection01", (meta) => (meta.layouts[1].values.imageAspectRatio = value)).filter((problem) => problem.includes("imageAspectRatio"));
+    assert.deepEqual(layoutProblems("31:20"), []);
+    assertRefused(layoutProblems("tall"), /isn't a value this aspectRatio field holds/);
+  });
+});
+
 describe("a list's columns", () => {
   test("a Shopify picker's column is typed for what it keeps in the list's item", () => {
     const column = (field, prop) => field("slides").itemFields.find((candidate) => candidate.prop === prop);

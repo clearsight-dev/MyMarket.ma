@@ -144,21 +144,7 @@
         {
           "prop": "imageAspectRatio",
           "label": "Photo Shape",
-          "type": "radio",
-          "options": [
-            {
-              "value": "1:1",
-              "label": "Square"
-            },
-            {
-              "value": "3:4",
-              "label": "Portrait 3:4"
-            },
-            {
-              "value": "5:7",
-              "label": "Portrait 5:7"
-            }
-          ]
+          "type": "aspectRatio"
         },
         {
           "prop": "imageFit",

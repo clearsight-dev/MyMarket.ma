@@ -386,8 +386,9 @@ const APP_GROUPS = [
     ],
   },
   {
-    // Read by src/core/hooks/useCommonButtons.ts with the buttons, and passed the same way: each product
-    // card's default, which its own field can override. Asked for by the Head of Engineering, 2026-10-08.
+    // Read by useAppSettings() (src/core/providers/LiveLayerProvider.tsx) with the buttons, and passed the same
+    // way: each product card's default, which its own field can override. Asked for by the Head of
+    // Engineering, 2026-10-08. The shape is the dashboard's aspect-ratio control (2026-10-21), as the tiles'.
     category: "Common Buttons",
     id: "app.productPhotos",
     label: "Product Photos",
@@ -395,13 +396,7 @@ const APP_GROUPS = [
       {
         id: "app.productPhotos.aspectRatio",
         label: "Photo Shape",
-        type: "radio",
-        options: [
-          { value: "1:1", label: "Square" },
-          { value: "4:5", label: "Portrait 4:5" },
-          { value: "3:4", label: "Portrait 3:4" },
-          { value: "2:3", label: "Portrait 2:3" },
-        ],
+        type: "aspectRatio",
         help: "Every product card's photo: the grids, You May Also Like, the waitlist and the shows' shop sheets. Leave empty for each card's own.",
       },
       {

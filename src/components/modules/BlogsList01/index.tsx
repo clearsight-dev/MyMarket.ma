@@ -1,10 +1,10 @@
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import type { Article, BlogWithArticles } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useMemo, useRef } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
-import { ArticleCard, ASPECT, numberInRange, spacingStyle, wordsOr, type CardLook } from "./ArticleCard";
+import { ArticleCard, aspectOf, numberInRange, spacingStyle, wordsOr, type CardLook } from "./ArticleCard";
 
 export interface BlogsList01Props {
   llPath?: string;
@@ -58,7 +58,7 @@ export interface BlogsList01Props {
   viewAllTypography?: TTypography;
 
   /** The photo's shape (width:height). Default: "4:5". */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "4:3" | "3:2" | "16:9">;
+  imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. Default: 12. */
   photoCornerRadius?: TNumber;
   /** The ground behind a photo still loading, or an article without one. Default: "colors.surface". */
@@ -269,7 +269,7 @@ export default function BlogsList01({
   const look = useMemo<CardLook>(
     () => ({
       width: Math.round(screenWidth * numberInRange(cardWidthFraction, 0.5, 0.9, 0.7)),
-      aspect: ASPECT[imageAspectRatio] ?? ASPECT["4:5"],
+      aspect: aspectOf(imageAspectRatio) ?? 4 / 5,
       photoRadius: numberInRange(photoCornerRadius, 0, 24, 12),
       radius: numberInRange(cardRadius, 0, 24, 0),
       border: showCardBorder === true,

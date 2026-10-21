@@ -220,7 +220,7 @@ export const fixtures = {
   badLiveLayerValues: {
     ...waitlist,
     columns: "3" as "1",
-    imageAspectRatio: "16:9" as "1:1",
+    imageAspectRatio: "tall",
     gap: -3,
     cardRadius: "round" as unknown as number,
     spacing: { paddingLeft: "wide", marginTop: -10 } as unknown as TSpacing,

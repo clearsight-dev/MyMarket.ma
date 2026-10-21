@@ -1,5 +1,5 @@
 import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
@@ -42,7 +42,7 @@ export interface ProductPhotoStrip01Props {
   loadingLabel?: TText;
 
   /** Each card's shape, width to height. */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  imageAspectRatio?: TAspectRatio;
   /** Card width, 96–240 (240 since 2026-10-08: the Add to Bag sheet's tall photos, the next one peeking in). */
   cardWidth?: TNumber;
   /**
@@ -97,7 +97,15 @@ const LOADING_CARDS = 3;
 /** Between two cards. */
 const CARD_GAP = 10;
 
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 /** The cards' photos, as the tile asks Shopify for them: up to 160 pt wide at 3×. */
 const CARD_PIXELS = 480;
@@ -268,7 +276,7 @@ export default function ProductPhotoStrip01({
   const width = clamp(cardWidth, 96, 240, 135);
   const look: CardLook = {
     width,
-    height: Math.round(width / (ASPECT[String(imageAspectRatio)] ?? ASPECT["3:4"])),
+    height: Math.round(width / (aspectOf(imageAspectRatio) ?? 3 / 4)),
     borderRadius: clamp(cardRadius, 0, 24, 12),
     backgroundColor: getThemeValue(imageBackgroundColor ?? "colors.surface"),
   };

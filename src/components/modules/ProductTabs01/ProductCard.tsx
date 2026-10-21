@@ -9,7 +9,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, isLowStock, type Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useMemo, type ReactElement } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -75,7 +75,15 @@ export const FULLY_ROUND = 9999;
 const STAR_SIZE = 12;
 const STAR_GAP = 1;
 const STARS = [0, 1, 2, 3, 4];
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "5:7": 5 / 7 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -152,7 +160,7 @@ export function starsOutOfFive(product: ProductWithRating): number | null {
  * passes them on as the PM set them; the card holds each to its range and falls back on a bad publish.
  */
 export interface ProductCardFields {
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3" | "5:7">;
+  imageAspectRatio?: TAspectRatio;
   imageBackgroundColor?: TColor;
   imageFit?: TEnum<"cover" | "contain">;
   photoShape?: TEnum<"rectangle" | "circle" | "oval">;
@@ -338,7 +346,7 @@ export function useProductCards(fields: ProductCardFields, width: number | undef
     const buttonKind = quickAddButton === "filled" || quickAddButton === "plusOnPhoto" ? quickAddButton : "outlined";
     return {
       width,
-      aspect: ASPECT[imageAspectRatio ?? "1:1"] ?? 1,
+      aspect: aspectOf(imageAspectRatio) ?? 1,
       // Anything but "contain" fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
       photoShape: photoShape === "circle" || photoShape === "oval" ? photoShape : "rectangle",

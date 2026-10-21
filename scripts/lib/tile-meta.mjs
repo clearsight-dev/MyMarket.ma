@@ -155,8 +155,14 @@ export const INTEGRATION_CODES = new Set([
  * control in dashboard"): its `options` are `{ value }` alone, some of "left", "center", "right" in that
  * order, and only on a field that lines things up (`align`, `…Align`; `alignmentProblems`).
  */
+/** A shape as the aspect-ratio control keeps it: "W:H", from 1:2 to 3:1 (its custom ratio's range). */
+function isRatio(value) {
+  if (typeof value !== "string" || !/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(value)) return false;
+  const [width, height] = value.split(":").map(Number);
+  return width > 0 && height > 0 && width / height >= 0.5 && width / height <= 3;
+}
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "image", "video", "layout",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "image", "video", "layout", "aspectRatio",
   "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
@@ -173,6 +179,10 @@ const PROP_TYPE_OF_FIELD = {
   // the dashboard reads as the bare Bunny id (its `bunnyStream` field) that a tile can't play. Until 2026-10-21 a
   // video was a `url` field, a text box for an address.
   video: "TUrl",
+  // The dashboard's aspect-ratio control (`AspectRatioControl`): Square, Landscape and Portrait buttons and a custom
+  // ratio, kept as "W:H". A shape the PM picks is one of these, never a list of ratios to choose from (asked
+  // 2026-10-21: "we need to use aspectratio control").
+  aspectRatio: "TAspectRatio",
   shopifyCollectionHandle: "TShopifyCollectionHandle",
   shopifyProductHandle: "TShopifyProductHandle",
   shopifyBlogHandle: "TShopifyBlogHandle",
@@ -274,7 +284,7 @@ const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transp
  * meaning (tile-web-v2-shopify `component-schemas/shared/types.ts`). A value or a list names a choice,
  * an on/off or a number; `filled` names words, a link or a list.
  */
-const VALUE_FIELD_TYPES = new Set(["enum", "radio", "alignment", "layout", "boolean", "slider", "number"]);
+const VALUE_FIELD_TYPES = new Set(["enum", "radio", "alignment", "layout", "boolean", "slider", "number", "aspectRatio"]);
 const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", "image", "video", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
@@ -324,6 +334,15 @@ export function fieldBoundsProblems(id, field) {
     if (values.length < 2 || values.some((value) => !ALIGNMENTS.includes(value)) || values.join() !== inOrder.join()) {
       problems.push(`${id}: an alignment's options are 2 or 3 of ${ALIGNMENTS.map((value) => `{ "value": "${value}" }`).join(", ")}, in that order, each once`);
     }
+  }
+  // A shape is the aspect-ratio control: its three buttons (`presets`, "W:H" for Square, Landscape and Portrait,
+  // in that order, each optional) and a custom ratio, not a list of ratios.
+  if ((field.type === "enum" || field.type === "radio") && field.options?.length && field.options.every((option) => isRatio(option?.value))) {
+    problems.push(`${id}: a choice of shapes is an "aspectRatio" field (the dashboard's aspect-ratio control), its prop a TAspectRatio`);
+  }
+  if (field.type === "aspectRatio" && field.options) problems.push(`${id}: an aspectRatio field has no options; its buttons are "presets"`);
+  if ("presets" in field && (field.type !== "aspectRatio" || !Array.isArray(field.presets) || field.presets.length > 3 || !field.presets.every(isRatio))) {
+    problems.push(`${id}: "presets" is an aspectRatio field's, at most 3 "W:H" shapes (Square, Landscape, Portrait), 1:2 to 3:1`);
   }
   if (field.type === "enum" && field.options?.length && field.options.length <= MOST_RADIO_OPTIONS) {
     problems.push(`${id}: ${field.options.length} choices are buttons: "radio", not a dropdown (decided 2026-10-20, Head of Engineering: "drop-down UI is not the best one")`);
@@ -423,6 +442,9 @@ export function checkTileMeta(tile, meta) {
         if (propType && props.has(field.prop) && propTypes[field.prop] !== propType) {
           problems.push(`"${id}": a ${field.type} field's prop is typed ${propType}, not ${propTypes[field.prop]}`);
         }
+        if (propTypes[field.prop] === "TAspectRatio" && field.type !== "aspectRatio") {
+          problems.push(`"${id}": a TAspectRatio prop is an "aspectRatio" field (the dashboard's aspect-ratio control), not "${field.type}"`);
+        }
         if (propTypes[field.prop] === "TImage" && field.type !== "image") {
           problems.push(`"${id}": a TImage prop is an "image" field (the dashboard's picture picker), not "${field.type}"`);
         }
@@ -494,6 +516,7 @@ function layoutCanSet(field, value) {
     case "boolean":
     case "slider":
     case "number":
+    case "aspectRatio":
       return canTake(field, value) === true;
     case "color":
       return typeof value === "string" && COLOUR.test(value.trim());
@@ -670,6 +693,8 @@ function canTake(field, value) {
     case "image":
     case "video":
       return typeof value === "string" && (!field.maxLength || value.length <= field.maxLength);
+    case "aspectRatio":
+      return isRatio(value);
     default:
       return null;
   }

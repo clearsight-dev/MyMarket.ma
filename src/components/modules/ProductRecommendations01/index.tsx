@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useMemo } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { EmptyTilePlaceholder, useTheme } from "@/core/providers";
@@ -121,7 +121,7 @@ export interface ProductRecommendations01Props {
   maxProducts?: TNumber;
   /** Gap between cards, 4–24. Default: 12. */
   gap?: TNumber;
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3" | "5:7">;
+  imageAspectRatio?: TAspectRatio;
   /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
@@ -189,7 +189,15 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   }
   return merged;
 }
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "5:7": 5 / 7 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
@@ -508,7 +516,7 @@ export default function ProductRecommendations01({
     const filled = quickAddButton === "filled";
     return {
       width: Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42)),
-      aspect: ASPECT[imageAspectRatio] ?? 1,
+      aspect: aspectOf(imageAspectRatio) ?? 1,
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
       radius: clamp(cardRadius, 0, 16, 8),

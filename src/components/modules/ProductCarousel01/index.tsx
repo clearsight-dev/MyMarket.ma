@@ -1,17 +1,6 @@
 import type { Product } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type {
-  TBoolean,
-  TColor,
-  TEnum,
-  TImage,
-  TList,
-  TNumber,
-  TShopifyCollectionHandle,
-  TSpacing,
-  TText,
-  TTypography,
-} from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TImage, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useMemo, type ReactElement } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -103,7 +92,7 @@ export interface ProductCarousel01Props {
   /** For screen readers: the spinner while the products load. Default: "Loading products". */
   loadingLabel?: TText;
 
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3" | "5:7">;
+  imageAspectRatio?: TAspectRatio;
   /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */

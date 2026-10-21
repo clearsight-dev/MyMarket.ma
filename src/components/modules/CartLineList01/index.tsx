@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { formatMoney, type CartPageLine } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -160,7 +160,7 @@ export interface CartLineList01Props {
   /** The photo's corner radius, 0–48. */
   imageRadius?: TNumber;
   /** The photo's shape, its width to its height: `1:1` (the default, square), `3:4` or `5:7`. */
-  imageAspectRatio?: TEnum<"1:1" | "3:4" | "5:7">;
+  imageAspectRatio?: TAspectRatio;
   /** `cover` (the default) fills the shape, cropping the edges; `contain` shows the whole photo. */
   imageFit?: TEnum<"cover" | "contain">;
   /** Behind the photo, seen round one shown whole and while it loads. Default: "colors.surface". */
@@ -246,7 +246,15 @@ const LONGEST_TIMER_MS = 2 ** 31 - 1;
 const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 const CARD_SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 /** Each photo shape's width over its height. */
-const ASPECT: Record<string, number> = { "1:1": 1, "3:4": 3 / 4, "5:7": 5 / 7 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -867,7 +875,7 @@ export default function CartLineList01({
   const look = useMemo<RowLook>(() => {
     const photoWidth = Math.round(clamp(imageSize, 64, 120, 96));
     // An unknown shape (a bad publish) is square.
-    const shape = ASPECT[String(imageAspectRatio)];
+    const shape = aspectOf(imageAspectRatio);
     return {
       imageSize: photoWidth,
       imageHeight: Math.round(photoWidth / (typeof shape === "number" ? shape : 1)),

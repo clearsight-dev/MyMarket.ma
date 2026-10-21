@@ -876,6 +876,7 @@
     "useUnreadNotificationCount": "0.3.0"
   },
   "@tiledev/types": {
+    "TAspectRatio": "0.1.0",
     "TBoolean": "0.1.0",
     "TColor": "0.1.0",
     "TEnum": "0.1.0",

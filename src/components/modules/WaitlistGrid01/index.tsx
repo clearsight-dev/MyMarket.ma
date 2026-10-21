@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Money, type StandaloneVariant, type WaitlistAction, type WaitlistPageItem } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image, usePrefetchImages } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -107,7 +107,7 @@ export interface WaitlistGrid01Props {
    */
   cardLayout?: TEnum<"compact" | "band">;
   columns?: TEnum<"1" | "2">;
-  imageAspectRatio?: TEnum<"4:5" | "1:1" | "3:4" | "2:3">;
+  imageAspectRatio?: TAspectRatio;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
   /**
@@ -226,7 +226,15 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 /** Shopify's title for a product with no real options: never worth showing. */
 const DEFAULT_VARIANT_TITLE = "Default Title";
-const ASPECT: Record<string, number> = { "4:5": 4 / 5, "1:1": 1, "3:4": 3 / 4, "2:3": 2 / 3 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 const SPACING: TSpacing = { paddingRight: 16, paddingBottom: 16, paddingLeft: 16 };
 
 const SPACING_SIDES = [
@@ -714,7 +722,7 @@ export default function WaitlistGrid01({
     () => ({
       // Anything but "band" (a bad publish included) is the compact card.
       layout: cardLayout === "band" ? "band" : "compact",
-      aspect: ASPECT[imageAspectRatio] ?? ASPECT["1:1"],
+      aspect: aspectOf(imageAspectRatio) ?? 1 / 1,
       // Anything but "contain" (a bad publish included) fills the shape.
       fit: imageFit === "contain" ? "contain" : "cover",
       radius: clamp(cardRadius, 0, 24, 0),

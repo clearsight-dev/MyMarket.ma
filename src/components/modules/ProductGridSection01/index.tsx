@@ -1,5 +1,5 @@
 import type { Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TShopifyCollectionHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useMemo, type ReactElement } from "react";
 import { StyleSheet, View } from "react-native";
 import { clamp, ProductCard, spacingStyle, useProductCards, type ProductWithRating } from "./ProductCard";
@@ -84,7 +84,7 @@ export interface ProductGridSection01Props {
   /** For screen readers: the spinner while the products load. Default: "Loading products". */
   loadingLabel?: TText;
 
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3" | "5:7">;
+  imageAspectRatio?: TAspectRatio;
   /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */

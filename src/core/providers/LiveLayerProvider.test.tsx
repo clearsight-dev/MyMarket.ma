@@ -190,11 +190,11 @@ describe("useAppSettings", () => {
     expect(settings!.productPhotos).toEqual({ aspectRatio: "2:3", fit: "contain" });
   });
 
-  test("ignores what a bad publish could send: empty words, unknown icons, a word for the switch, a shape no card offers", async () => {
+  test("ignores what a bad publish could send: empty words, unknown icons, a word for the switch, a shape that is no ratio", async () => {
     published = {
       app: {
         buttons: { addToCartLabel: "   ", cartIcon: "shopping-trolley", wishlistSavedIcon: "constructor", allowQuickAdd: "yes" },
-        productPhotos: { aspectRatio: "16:9", fit: "stretch" },
+        productPhotos: { aspectRatio: "tall", fit: "stretch" },
       },
     };
     await renderInLiveLayer(<ReadsSettings />);

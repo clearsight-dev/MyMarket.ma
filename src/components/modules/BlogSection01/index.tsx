@@ -1,16 +1,6 @@
 import type { Article } from "@tiledev/sdk-shopify";
 import { Image } from "@tiledev/react-native-performant-image";
-import type {
-  TBoolean,
-  TColor,
-  TEnum,
-  TList,
-  TNumber,
-  TShopifyBlogHandle,
-  TSpacing,
-  TText,
-  TTypography,
-} from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TShopifyBlogHandle, TSpacing, TText, TTypography } from "@tiledev/types";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useMemo, useState, type ReactElement } from "react";
 import {
@@ -105,7 +95,7 @@ export interface BlogSection01Props {
   gap?: TNumber;
 
   /** The photo's shape (width:height). Default: "4:5". */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "4:3" | "3:2" | "16:9">;
+  imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. Default: 12. */
   photoCornerRadius?: TNumber;
   /** The ground behind a photo still loading, or an article without one. Default: "colors.surface". */
@@ -210,7 +200,15 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "4:3": 4 / 3, "3:2": 3 / 2, "16:9": 16 / 9 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 /** A number in range, or the fallback when it isn't a number (a publish may send "2" or words). */
 function numberInRange(value: unknown, min: number, max: number, fallback: number): number {
@@ -466,7 +464,7 @@ export default function BlogSection01({
     const overPhoto = inSlideshow;
     const textSpacingDefault = overPhoto || wordsOnPlate ? TEXT_SPACING_OVER : photoBeside ? TEXT_SPACING_BESIDE : TEXT_SPACING_UNDER;
     return {
-      aspect: ASPECT[imageAspectRatio] ?? ASPECT["4:5"],
+      aspect: aspectOf(imageAspectRatio) ?? 4 / 5,
       photoRadius: numberInRange(photoCornerRadius, 0, 24, 12),
       photoGround: colorOr(imageBackgroundColor, "colors.surface"),
       // Only a PM's "off" hides the date.

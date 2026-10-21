@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, type Product } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -72,7 +72,7 @@ export interface ReplayShopBar01Props {
   favoriteNotSavedIcon?: TText;
   showFavorites?: TBoolean;
   /** Each card's photo shape, width to height. Default: portrait 4:5. */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4" | "2:3">;
+  imageAspectRatio?: TAspectRatio;
   /** How a card's photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
   /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
@@ -203,7 +203,15 @@ interface CardWords {
 }
 
 /** A card photo's shape, width over height. */
-const PHOTO_ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 type CardColors = Record<"surface" | "title" | "price" | "accent" | "soldOutButtonText" | "badge" | "badgeText" | "border", string>;
 
@@ -443,7 +451,7 @@ export default function ReplayShopBar01({
       cartIcon: iconOr(cartIcon, DEFAULTS.cartIcon),
       showFavorites: showFavorites !== false,
       showQuickAdd: showQuickAdd === true,
-      photoAspect: PHOTO_ASPECT[String(imageAspectRatio)] ?? 4 / 5,
+      photoAspect: aspectOf(imageAspectRatio) ?? 4 / 5,
       // Anything but "contain" (a bad publish included) fills the shape.
       photoFit: imageFit === "contain" ? "contain" : "cover",
       productTitleTypography,

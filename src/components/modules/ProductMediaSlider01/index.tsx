@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { sizedImageUrl, type ProductMedia } from "@tiledev/sdk-shopify";
-import type { TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TEnum, TImage, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +32,15 @@ const VISIBLE_DOTS = 7;
 const PLAIN_DOT_SIZE = 7;
 const PLAIN_ACTIVE_DOT_SIZE = 8;
 /** Each photo shape's width over its height. */
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 /** Behind the share and favourite icons, unless the PM sets a colour: white at 80%. */
 const ACTION_BUTTON_WASH = "rgba(255,255,255,0.8)";
 /** The badge at the photo's top left: its width, and its shape (width over height). */
@@ -153,7 +161,7 @@ export interface ProductMediaSlider01Props {
    * The photos' shape, width to height: `1:1` (the default, square), or the portrait `4:5` or `3:4`. The
    * loading box and an empty gallery take the same shape, so nothing moves when the photos arrive.
    */
-  aspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
+  aspectRatio?: TAspectRatio;
   /**
    * How the dots are drawn: `pill` (the default), on a rounded bar in `controlBackgroundColor`; `plain`,
    * the dots alone, 16 above the photo's foot, a little smaller (7, and 8 for the one on screen).
@@ -611,7 +619,7 @@ export default function ProductMediaSlider01({
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width);
   // The frame's shape: anything but a shape the tile has (a bad publish included) is square, as before.
-  const aspect = ASPECT[String(aspectRatio)] ?? 1;
+  const aspect = aspectOf(aspectRatio) ?? 1;
   const height = width / aspect;
   const opening = Math.min(Math.max(0, Math.round(Number(initialIndex) || 0)), Math.max(0, media.length - 1));
   const [activeIndex, setActiveIndex] = useState(opening);

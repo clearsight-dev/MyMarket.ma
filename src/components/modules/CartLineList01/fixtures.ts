@@ -293,7 +293,7 @@ export const fixtures = {
   badLineOptions: {
     lines: cartLines([lines.dress, { ...lines.lastBowClips, soldOut: true }]),
     lineStyle: "grid" as unknown as "cards",
-    imageAspectRatio: "9:16" as unknown as "1:1",
+    imageAspectRatio: "tall",
     imageFit: "stretch" as unknown as "cover",
     sizePlacement: "above" as unknown as "below",
     priceShows: "both" as unknown as "unit",

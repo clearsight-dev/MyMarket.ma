@@ -46,21 +46,7 @@
         {
           "prop": "aspectRatio",
           "label": "Photo Shape",
-          "type": "radio",
-          "options": [
-            {
-              "value": "1:1",
-              "label": "Square"
-            },
-            {
-              "value": "4:5",
-              "label": "Portrait 4:5"
-            },
-            {
-              "value": "3:4",
-              "label": "Portrait 3:4"
-            }
-          ]
+          "type": "aspectRatio"
         },
         {
           "prop": "showDots",

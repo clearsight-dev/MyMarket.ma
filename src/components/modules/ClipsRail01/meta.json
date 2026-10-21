@@ -98,24 +98,11 @@
         {
           "prop": "posterAspectRatio",
           "label": "Poster Shape",
-          "type": "radio",
-          "options": [
-            {
-              "value": "9:16",
-              "label": "Tall 9:16"
-            },
-            {
-              "value": "3:5",
-              "label": "Portrait 3:5"
-            },
-            {
-              "value": "2:3",
-              "label": "Portrait 2:3"
-            },
-            {
-              "value": "3:4",
-              "label": "Portrait 3:4"
-            }
+          "type": "aspectRatio",
+          "presets": [
+            "1:1",
+            "16:9",
+            "3:5"
           ]
         },
         {

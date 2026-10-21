@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { FlashList } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
-import type { TBoolean, TColor, TEnum, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { useMemo } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -70,7 +70,7 @@ export interface ClipsRail01Props {
   /** Card width as a share of the screen, 0.4–0.8. Default: 0.64 (250 on a 390-wide phone). */
   cardWidthFraction?: TNumber;
   /** The poster's width to height. Default: "3:5". */
-  posterAspectRatio?: TEnum<"9:16" | "3:5" | "2:3" | "3:4">;
+  posterAspectRatio?: TAspectRatio;
   /** Poster corner radius, 0–24. Default: 16. */
   cardRadius?: TNumber;
   /** Gap between the cards, 4–24. Default: 12. */
@@ -124,8 +124,16 @@ const DEFAULTS = {
 };
 
 /** The poster's width over its height, for each shape a PM can pick. */
-const ASPECT: Record<string, number> = { "9:16": 9 / 16, "3:5": 3 / 5, "2:3": 2 / 3, "3:4": 3 / 4 };
-const DEFAULT_ASPECT = ASPECT["3:5"];
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
+const DEFAULT_ASPECT = 3 / 5;
 /** Between two cards, unless the PM sets `gap`. */
 const CARD_GAP = 12;
 /** The product card's distance from the poster's left, right and bottom edges. */
@@ -331,7 +339,7 @@ export default function ClipsRail01({
   if (hide || (!showLoading && visibleClips.length === 0)) return null;
 
   const width = Math.round(screenWidth * clamp(cardWidthFraction, 0.4, 0.8, 0.64));
-  const height = Math.round(width / (ASPECT[posterAspectRatio] ?? DEFAULT_ASPECT));
+  const height = Math.round(width / (aspectOf(posterAspectRatio) ?? DEFAULT_ASPECT));
   const radius = clamp(cardRadius, 0, 24, 16);
   const gapBetweenCards = clamp(gap, 4, 24, CARD_GAP);
   const placeholder = getThemeValue("colors.surface");

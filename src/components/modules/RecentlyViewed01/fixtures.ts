@@ -218,7 +218,7 @@ export const fixtures = {
     products: viewed,
     cardWidthFraction: "half" as unknown as TNumber,
     gap: "wide" as unknown as TNumber,
-    imageAspectRatio: "16:9" as "1:1",
+    imageAspectRatio: "tall",
     titleLines: "nine" as "1",
     cardRadius: "round" as unknown as TNumber,
     textGap: "loose" as unknown as TNumber,

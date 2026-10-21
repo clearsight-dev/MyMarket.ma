@@ -229,6 +229,12 @@ describe("ProductRecommendations01's product photos", () => {
     // The 2:3 shape, on the photo's frame.
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} imageAspectRatio="2:3" />);
     expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 2 / 3).length).toBeGreaterThan(0);
+    // A custom shape from the dashboard's aspect-ratio control (2026-10-21): 1.55 kept as "31:20".
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} imageAspectRatio="31:20" />);
+    expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 31 / 20).length).toBeGreaterThan(0);
+    // Past the control's 1:2 to 3:1: the tile's own square.
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} imageAspectRatio="1:4" />);
+    expect(screen.container.queryAll((element) => element.props.style && StyleSheet.flatten(element.props.style)?.aspectRatio === 1 / 4)).toHaveLength(0);
   });
 });
 

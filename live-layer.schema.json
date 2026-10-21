@@ -212,25 +212,7 @@
       {
         "id": "app.productPhotos.aspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "help": "Every product card's photo: the grids, You May Also Like, the waitlist and the shows' shop sheets. Leave empty for each card's own.",
         "advanced": false
       },
@@ -2349,25 +2331,7 @@
       {
         "id": "home.tile2.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -3806,25 +3770,7 @@
       {
         "id": "mostPopular.tile1.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -5263,25 +5209,7 @@
       {
         "id": "sale.tile1.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -6720,25 +6648,7 @@
       {
         "id": "activewear.tile1.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -8177,25 +8087,7 @@
       {
         "id": "tops.tile1.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -9634,25 +9526,7 @@
       {
         "id": "shoesAndMore.tile1.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -12132,21 +12006,7 @@
       {
         "id": "product.tile1.aspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -13386,29 +13246,7 @@
       {
         "id": "product.tile9.imageAspectRatio",
         "label": "Image Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "4:5 Portrait"
-          },
-          {
-            "value": "3:4",
-            "label": "3:4 Portrait"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          },
-          {
-            "value": "5:7",
-            "label": "5:7 Portrait"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -15463,25 +15301,7 @@
       {
         "id": "search.tile3.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -17562,29 +17382,7 @@
       {
         "id": "search.tile8.imageAspectRatio",
         "label": "Image Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "4:5 Portrait"
-          },
-          {
-            "value": "3:4",
-            "label": "3:4 Portrait"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          },
-          {
-            "value": "5:7",
-            "label": "5:7 Portrait"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -22203,21 +22001,7 @@
       {
         "id": "cartItems.tile2.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "5:7",
-            "label": "Portrait 5:7"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -30100,25 +29884,7 @@
       {
         "id": "favorites.tile2.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -31558,25 +31324,7 @@
       {
         "id": "waitlist.tile2.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -34109,25 +33857,7 @@
       {
         "id": "collection.tile2.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -38071,24 +37801,11 @@
       {
         "id": "replay.tile6.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
+        "type": "aspectRatio",
+        "presets": [
+          "1:1",
+          "16:9",
+          "4:5"
         ],
         "advanced": false
       },
@@ -41589,32 +41306,11 @@
       {
         "id": "blogs.tile2.imageAspectRatio",
         "label": "Image Shape",
-        "type": "enum",
-        "options": [
-          {
-            "value": "4:5",
-            "label": "4:5 Portrait"
-          },
-          {
-            "value": "3:4",
-            "label": "3:4 Portrait"
-          },
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:3",
-            "label": "4:3 Landscape"
-          },
-          {
-            "value": "3:2",
-            "label": "3:2 Landscape"
-          },
-          {
-            "value": "16:9",
-            "label": "16:9 Wide"
-          }
+        "type": "aspectRatio",
+        "presets": [
+          "1:1",
+          "16:9",
+          "4:5"
         ],
         "advanced": false
       }
@@ -42850,33 +42546,7 @@
       {
         "id": "blog.tile2.imageAspectRatio",
         "label": "Image Shape",
-        "type": "enum",
-        "options": [
-          {
-            "value": "4:5",
-            "label": "4:5 Portrait"
-          },
-          {
-            "value": "3:4",
-            "label": "3:4 Portrait"
-          },
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:3",
-            "label": "4:3 Landscape"
-          },
-          {
-            "value": "3:2",
-            "label": "3:2 Landscape"
-          },
-          {
-            "value": "16:9",
-            "label": "16:9 Wide"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       }
     ]
@@ -46565,25 +46235,7 @@
       {
         "id": "live.tile11.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -48258,21 +47910,7 @@
       {
         "id": "variantSelector.tile1.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -50066,25 +49704,7 @@
       {
         "id": "variantSelector.tile8.imageAspectRatio",
         "label": "Photo Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "Portrait 4:5"
-          },
-          {
-            "value": "3:4",
-            "label": "Portrait 3:4"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {
@@ -50325,29 +49945,7 @@
       {
         "id": "variantSelector.tile9.imageAspectRatio",
         "label": "Image Shape",
-        "type": "radio",
-        "options": [
-          {
-            "value": "1:1",
-            "label": "Square"
-          },
-          {
-            "value": "4:5",
-            "label": "4:5 Portrait"
-          },
-          {
-            "value": "3:4",
-            "label": "3:4 Portrait"
-          },
-          {
-            "value": "2:3",
-            "label": "Portrait 2:3"
-          },
-          {
-            "value": "5:7",
-            "label": "5:7 Portrait"
-          }
-        ],
+        "type": "aspectRatio",
         "advanced": false
       },
       {

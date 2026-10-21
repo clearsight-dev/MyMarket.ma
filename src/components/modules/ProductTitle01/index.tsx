@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TEnum, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TAspectRatio, TBoolean, TColor, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
@@ -67,7 +67,7 @@ export interface ProductTitle01Props {
   /** The star, saved or not: it fills in rather than changing colour. */
   favoriteColor?: TColor;
   /** The photo's shape, width to height. */
-  imageAspectRatio?: TEnum<"1:1" | "4:5" | "3:4">;
+  imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. */
   imageRadius?: TNumber;
   /** Behind the photo while it loads. */
@@ -89,7 +89,15 @@ const DEFAULTS = {
 /** The photo beside the title: a thumbnail's width. */
 const PHOTO_WIDTH = 96;
 
-const ASPECT: Record<string, number> = { "1:1": 1, "4:5": 4 / 5, "3:4": 3 / 4 };
+/**
+ * A shape as width ÷ height, from the dashboard's aspect-ratio control: "W:H" (its presets, or a custom
+ * ratio such as "31:20"), from 1:2 to 3:1. Anything else is null, so the caller keeps its default.
+ */
+function aspectOf(value: unknown): number | null {
+  const [width, height] = String(value ?? "").split(":").map(Number);
+  const ratio = width / height;
+  return width > 0 && height > 0 && ratio >= 0.5 && ratio <= 3 ? ratio : null;
+}
 
 const SPACING: TSpacing = { paddingTop: 20, paddingRight: 16, paddingLeft: 16 };
 
@@ -179,7 +187,7 @@ export default function ProductTitle01({
   const auctionBadgeShown = auctioned && showAuctionBadge !== false;
   const photoStyle = {
     width: PHOTO_WIDTH,
-    height: Math.round(PHOTO_WIDTH / (ASPECT[String(imageAspectRatio)] ?? ASPECT["3:4"])),
+    height: Math.round(PHOTO_WIDTH / (aspectOf(imageAspectRatio) ?? 3 / 4)),
     borderRadius: clamp(imageRadius, 0, 24, 12),
     backgroundColor: getThemeValue(imageBackgroundColor ?? "colors.surface"),
   };
