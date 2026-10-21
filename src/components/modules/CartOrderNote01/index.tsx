@@ -51,7 +51,10 @@ export interface CartOrderNote01Props {
   titleTypography?: TTypography;
   /** The note's preview, "Saved" and the count. */
   detailsColor?: TColor;
-  /** The empty field's placeholder. Default: "colors.control". */
+  /**
+   * The empty field's placeholder. Default: "colors.muted", the details' grey (4.1:1 on the card's fill).
+   * "colors.control" was 1.3:1, too faint to read (ENG-952, 2026-10-22).
+   */
   placeholderColor?: TColor;
   /** Add, Edit, Done and the spinner. */
   accentColor?: TColor;
@@ -141,7 +144,7 @@ export default function CartOrderNote01({
   titleColor = "colors.text",
   titleTypography,
   detailsColor = "colors.muted",
-  placeholderColor = "colors.control",
+  placeholderColor = "colors.muted",
   accentColor = "colors.primary",
   errorColor = "colors.destructive",
   spacing,

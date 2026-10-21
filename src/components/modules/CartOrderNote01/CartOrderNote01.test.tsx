@@ -91,7 +91,7 @@ describe("CartOrderNote01", () => {
     expect(input).toHaveProp("multiline", true);
     expect(input).toHaveProp("maxLength", 500);
     expect(input).toHaveProp("placeholder", "Anything we should know about this order?");
-    expect(input).toHaveProp("placeholderTextColor", colors.control.light);
+    expect(input).toHaveProp("placeholderTextColor", colors.muted.light);
     expect(input).toHaveStyle({ borderWidth: 1, borderRadius: 8, minHeight: 70, borderColor: colors.border.light, fontSize: 14, color: colors.text.light });
     expect(button("Done")).toHaveTextContent("Done");
     expect(screen.queryByRole("button", { name: "Add" })).not.toBeOnTheScreen();
@@ -338,7 +338,7 @@ describe("CartOrderNote01", () => {
     expect(screen.getByRole("alert")).toHaveStyle({ color: "#666666" });
   });
 
-  test("the PM's placeholder colour, on the card's own field (§6.2 rule 17); unset, the control grey", async () => {
+  test("the PM's placeholder colour, on the card's own field (§6.2 rule 17); unset, the details' grey (ENG-952: the control grey was 1.3:1)", async () => {
     const user = userEvent.setup();
     await renderTile(<CartOrderNote01 {...fixtures.ownPlaceholderColor} />);
     await user.press(button("Add"));
@@ -346,7 +346,7 @@ describe("CartOrderNote01", () => {
     expect(field()).toHaveStyle({ color: colors.text.light });
     await renderTile(<CartOrderNote01 {...fixtures.noNote} />);
     await user.press(button("Add"));
-    expect(field()).toHaveProp("placeholderTextColor", colors.control.light);
+    expect(field()).toHaveProp("placeholderTextColor", colors.muted.light);
   });
 
   test("a bad publish still draws the card: its own corners, icon, words and spacing for what it got wrong", async () => {
