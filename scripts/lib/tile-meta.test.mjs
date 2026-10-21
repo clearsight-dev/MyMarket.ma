@@ -150,6 +150,28 @@ describe("a picture is an image field (the dashboard's picture picker), 2026-10-
   });
 });
 
+describe("a video is a video field (the dashboard's Bunny Stream picker, keeping the video's address), 2026-10-21", () => {
+  test("a video field on a prop that isn't a TUrl", () => {
+    assertRefused(problemsAfter("VideoBanner01", (_, field) => (field("posterUrl").type = "video")), /a video field's prop is typed TUrl, not TImage/);
+  });
+
+  test("a video column is a list cell, typed TUrl in the list's item", () => {
+    const column = (field) => field("videos").itemFields.find((candidate) => candidate.prop === "videoUrl");
+    assert.deepEqual(problemsAfter("VideoGrid01", (_, field) => assert.equal(column(field).type, "video")), []);
+    assertRefused(
+      problemsAfter("VideoGrid01", (_, field) => (field("videos").itemFields.find((candidate) => candidate.prop === "posterUrl").type = "video")),
+      /a video column is typed TUrl in the list's item, not TImage/,
+    );
+  });
+
+  test("filled works on a video: settings that show once one is chosen", () => {
+    assert.deepEqual(
+      problemsAfter("VideoBanner01", (_, field) => (field("showControls").showWhen = { videoUrl: { filled: true } })).filter((problem) => problem.includes("filled")),
+      [],
+    );
+  });
+});
+
 describe("a list's columns", () => {
   test("a Shopify picker's column is typed for what it keeps in the list's item", () => {
     const column = (field, prop) => field("slides").itemFields.find((candidate) => candidate.prop === prop);

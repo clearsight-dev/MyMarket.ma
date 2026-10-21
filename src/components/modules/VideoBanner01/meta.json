@@ -90,9 +90,9 @@
         {
           "prop": "videoUrl",
           "label": "Video",
-          "type": "url",
+          "type": "video",
           "maxLength": 500,
-          "help": "An https:// video address: an HLS playlist (.m3u8) or an MP4. Set its shape below to match."
+          "help": "A video from the Bunny Stream library. Set its shape below to match."
         },
         {
           "prop": "posterUrl",

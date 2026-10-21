@@ -48,12 +48,12 @@
           "label": "Videos",
           "type": "list",
           "maxItems": 10,
-          "help": "Up to 10. A video needs its https:// address; its poster and caption are optional.",
+          "help": "Up to 10. Each needs a video from the Bunny Stream library; its poster and caption are optional.",
           "itemFields": [
             {
               "prop": "videoUrl",
-              "label": "Video (link)",
-              "type": "url",
+              "label": "Video",
+              "type": "video",
               "maxLength": 500
             },
             {

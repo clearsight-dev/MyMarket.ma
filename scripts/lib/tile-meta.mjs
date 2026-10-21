@@ -156,7 +156,7 @@ export const INTEGRATION_CODES = new Set([
  * order, and only on a field that lines things up (`align`, `…Align`; `alignmentProblems`).
  */
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "image", "layout",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "image", "video", "layout",
   "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
@@ -168,6 +168,11 @@ const PROP_TYPE_OF_FIELD = {
   // The dashboard's picture picker (upload or pick an asset), which keeps a plain https URL; a link to
   // anything else is `url`. Until 2026-10-21 every picture was a `url` field, a text box for an address.
   image: "TImage",
+  // The dashboard's Bunny Stream picker, which keeps the video's HLS address (`https://<pull zone>/<id>/playlist.m3u8`,
+  // tile-web-v2-shopify `BunnyStreamEditor` in URL mode): the tile plays a URL, so its prop is a TUrl. Not TVideo, which
+  // the dashboard reads as the bare Bunny id (its `bunnyStream` field) that a tile can't play. Until 2026-10-21 a
+  // video was a `url` field, a text box for an address.
+  video: "TUrl",
   shopifyCollectionHandle: "TShopifyCollectionHandle",
   shopifyProductHandle: "TShopifyProductHandle",
   shopifyBlogHandle: "TShopifyBlogHandle",
@@ -195,7 +200,7 @@ const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList
  * Shopify pickers are `SHOPIFY_FIELD_TYPES`, the product picker among them: a slide that opens a product,
  * 2026-10-20).
  */
-const LIST_CELL_TYPES = new Set(["text", "url", "image", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle", "shopifyProductHandle"]);
+const LIST_CELL_TYPES = new Set(["text", "url", "image", "video", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle", "shopifyProductHandle"]);
 /** The most choices a `radio` takes, and the fewest an `enum` (a dropdown) may: more buttons than fit a row are a dropdown's. */
 const MOST_RADIO_OPTIONS = 5;
 /** What an alignment chooses from, in its order. */
@@ -249,7 +254,7 @@ const MOST_LAYOUTS = 5;
  * lists). A layout is only look (decided 2026-10-20, Head of Engineering).
  */
 const CONTENT_FIELD_TYPES = new Set([
-  "text", "textarea", "url", "image", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
+  "text", "textarea", "url", "image", "video", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
 ]);
 /** What a PM fine-tunes, under Advanced (rule 18, decided 2026-10-20): a number, a spacing box, a typography. */
 const FINE_TUNING_TYPES = new Set(["slider", "number", "spacing", "typography"]);
@@ -270,7 +275,7 @@ const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transp
  * an on/off or a number; `filled` names words, a link or a list.
  */
 const VALUE_FIELD_TYPES = new Set(["enum", "radio", "alignment", "layout", "boolean", "slider", "number"]);
-const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", "image", ...LIST_FIELD_TYPES]);
+const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", "image", "video", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
   fs.readdirSync(path.join(ROOT, MODULES), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
@@ -663,6 +668,7 @@ function canTake(field, value) {
     case "textarea":
     case "url":
     case "image":
+    case "video":
       return typeof value === "string" && (!field.maxLength || value.length <= field.maxLength);
     default:
       return null;
