@@ -57,6 +57,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   useSignIn: () => ({ start: jest.fn(), signingIn: false, failed: false }),
   useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  useWishlist: () => ({ ids: [], toggle: jest.fn() }),
 }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),

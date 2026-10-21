@@ -11,6 +11,7 @@ import {
   useProductPage,
   useQuickAdd,
   useSignIn,
+  useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
 import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
@@ -146,6 +147,8 @@ export default function Product() {
   const { itemCount } = useCart();
   // Quick Add to Cart on "You May Also Like", when Common Buttons turns it on.
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
+  // The recommendations' stars (ENG-944: "You May Also Like" had none), as Search's row has them.
+  const wishlist = useWishlist();
   // "Success!"'s Checkout: the sheet closes once the shopper is on their way.
   const checkout = useCheckout({
     onReady: () => {
@@ -228,6 +231,8 @@ export default function Product() {
           llPath="product.tile9"
           {...recommended}
           products={productPage.recommendations.products}
+          favoriteIds={wishlist.ids}
+          onToggleFavorite={(product) => void wishlist.toggle(product)}
           onQuickAdd={quickAdd.add}
           addingProductIds={quickAdd.addingProductIds}
           onPressProduct={(product) => {

@@ -29,6 +29,10 @@ const mockSignInStart = jest.fn();
 let mockSignInOptions: { alertOnFailure?: boolean } = {};
 const mockTrack = jest.fn();
 const mockRecordView = jest.fn(async (_product: { id: string; handle: string }) => {});
+let mockRecommended: Product[] = [];
+const mockToggleFavorite = jest.fn();
+/** Published values per instance ("product.tile9"), over the screen's own and the app's. */
+let mockGroups: Record<string, object> = {};
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useProductPage: (_handle: string, options: typeof mockOptions) => {
@@ -55,7 +59,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       purchase: mockPurchase,
       media: { items: [], initialIndex: 0, firstImageUrl: null, previewImageUrl: null },
       description: { blocks: [] },
-      recommendations: { products: [], loading: false },
+      recommendations: { products: mockRecommended, loading: false },
       favorite: { isFavorite: false, toggle: jest.fn() },
       shareUrl: null,
     };
@@ -68,13 +72,14 @@ jest.mock("@tiledev/sdk-shopify", () => ({
   },
   useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
+  useWishlist: () => ({ ids: [], toggle: mockToggleFavorite }),
   shopify: { recentlyViewed: { record: (product: { id: string; handle: string }) => mockRecordView(product) } },
 }));
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
   useAnalytics: () => ({ track: mockTrack }),
   useLL: () => undefined,
-  useLLGroup: (_path: unknown, defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults }),
+  useLLGroup: (path: string[], defaults: object, appDefaults?: object) => ({ ...appDefaults, ...defaults, ...mockGroups[path.join(".")] }),
 }));
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
@@ -87,6 +92,8 @@ function purchase(mode: ProductPurchase["mode"]): ProductPurchase {
 beforeEach(() => {
   jest.clearAllMocks();
   mockOptions = {};
+  mockRecommended = [];
+  mockGroups = {};
   mockProduct = {
     id: "gid://shopify/Product/2",
     handle: "everyday-crew-tee",
@@ -160,5 +167,19 @@ describe("joining the waitlist", () => {
     await act(async () => mockOptions.onSignInNeeded?.());
     expect(mockSignInStart).toHaveBeenCalledTimes(1);
     expect(mockSignInOptions.alertOnFailure).toBe(true);
+  });
+});
+
+describe("You May Also Like", () => {
+  test("its stars save to the favourites, as Search's row does (ENG-944: build 207 drew none)", async () => {
+    const user = userEvent.setup();
+    const other = { ...mockProduct, id: "gid://shopify/Product/3", handle: "linen-shirt", title: "Linen Shirt" } as Product;
+    mockRecommended = [other];
+    mockGroups = { "product.tile9": { showFavorites: true } };
+    await renderTile(<ProductScreen />);
+    // The card's star comes before the page's own (the top buttons, drawn over the scroller).
+    const stars = screen.getAllByRole("button", { name: "Add to favorites" });
+    await user.press(stars[0]);
+    expect(mockToggleFavorite).toHaveBeenCalledWith(other);
   });
 });

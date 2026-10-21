@@ -13,6 +13,7 @@ import {
   useProductPage,
   useQuickAdd,
   useSignIn,
+  useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
 import { InteractionManager, ScrollView, StyleSheet } from "react-native";
@@ -147,6 +148,8 @@ export default function VariantSelector() {
   const photoUrl = selection.variant?.image?.url ?? productPage.media.firstImageUrl;
   // Add to Cart on "You May Also Like" (when Common Buttons turns it on): this sheet, for that product.
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
+  // The recommendations' stars, as on the product page and Search's row (ENG-944).
+  const wishlist = useWishlist();
   // "Success!"'s Checkout: the sheet closes; once Checkout opens the shopper is done here (sent to the
   // cart instead, the page stays under it).
   const checkout = useCheckout({
@@ -212,6 +215,8 @@ export default function VariantSelector() {
           llPath="variantSelector.tile9"
           {...recommended}
           products={productPage.recommendations.products}
+          favoriteIds={wishlist.ids}
+          onToggleFavorite={(product) => void wishlist.toggle(product)}
           onQuickAdd={quickAdd.add}
           addingProductIds={quickAdd.addingProductIds}
           // That product's page, in this sheet's place: back returns to the screen under the sheet.
