@@ -31,7 +31,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
   // The store header's counts, logo and routes, the same on every screen that shows it.
   const { itemCount } = useCart();
   const wishlist = useWishlist();
-  const unreadCount = useUnreadNotificationCount();
+  const unreadCount = typeof useUnreadNotificationCount === "function" ? useUnreadNotificationCount() : 0;
   // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
   const brandLogo = useBrandLogo();
   const { liveNow: live } = useOngoingLive();

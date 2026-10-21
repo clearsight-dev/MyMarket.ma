@@ -42,7 +42,7 @@ export default function Favorites() {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   // The store header's counts, logo and routes, the same on every screen that shows it.
   const { itemCount } = useCart();
-  const unreadCount = useUnreadNotificationCount();
+  const unreadCount = typeof useUnreadNotificationCount === "function" ? useUnreadNotificationCount() : 0;
   // One brand, one logo: the Theme panel's `brand.logo`; without one, the store's name.
   const brandLogo = useBrandLogo();
   const favorites = useFavoritesPage();

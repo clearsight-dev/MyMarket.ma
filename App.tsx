@@ -89,7 +89,7 @@ if (__DEV__) {
 initMonitoring({ sentry: SENTRY, logRocket: LOGROCKET });
 // The notification history's file and where "seen" is kept, set once (sdk-tile-notification 0.6): the
 // bell's count, the history page and their tiles read them with no arguments, on web too.
-configureNotificationHistory({ historyUrl: NOTIFICATION_HISTORY_URL, storage: AsyncStorage });
+if (typeof configureNotificationHistory === "function") configureNotificationHistory({ historyUrl: NOTIFICATION_HISTORY_URL, storage: AsyncStorage });
 
 /**
  * Provider order is load-bearing: each one may use everything above it.
