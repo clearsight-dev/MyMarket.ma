@@ -64,6 +64,8 @@ const INSTANCES = [
   ["home.tile2", "ProductGrid01", ["Home"]],
   // home.tile3 was the filter sheet; it's part of CollectionHeader01 since 2026-10-04.
   ["home.tile4", "CollectionHeader01", ["Home"]],
+  // A grid of collections over the products, dropped in the dashboard (2026-10-21, Tile save mvhuf1sl).
+  ["home.tile5", "CollectionsGrid01", ["Home"]],
   // Amore's other Home tabs (2026-10-05): each a collection's grid holding its heading.
   ...[
     ["mostPopular", "MostPopular"],

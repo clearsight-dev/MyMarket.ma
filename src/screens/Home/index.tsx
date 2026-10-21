@@ -4,9 +4,11 @@ import { CARD_IMAGE, useCollectionPage, useGridColumns, useQuickAdd, useWishlist
 import { StyleSheet, View } from "react-native";
 import {
   CollectionHeader01,
+  CollectionsGrid01,
   LiveSalesRail01,
   ProductGrid01,
   type CollectionHeader01Props,
+  type CollectionsGrid01Props,
   type LiveSalesRail01Props,
   type ProductGrid01Props,
 } from "@/components/modules";
@@ -50,6 +52,7 @@ export default function Home() {
   const { columns, setColumns } = useGridColumns(grid.columns);
   const wishlist = useWishlist();
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
+  const homeTile5 = useLLGroup<CollectionsGrid01Props>(["home", "tile5"]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -85,6 +88,11 @@ export default function Home() {
           onPressLive={() => onAir && nav.navigate("Live", { streamId: onAir.streamingId })}
           onPressReplay={(replay) => nav.navigate("Replay", { feedId: replay.id })}
           onPressAction={() => nav.navigate("Tabs", { screen: "LiveTab" })}
+        />
+        <CollectionsGrid01
+          llPath="home.tile5"
+          {...homeTile5}
+          onPress={(handle) => nav.navigate("Collection", { handle })}
         />
         <CollectionHeader01
           llPath="home.tile4"

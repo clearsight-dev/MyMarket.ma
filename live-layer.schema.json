@@ -3652,6 +3652,565 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "home.tile5.heading.basic",
+    "label": "Heading",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile5.layout",
+        "label": "Layout",
+        "type": "layout",
+        "default": "grid",
+        "options": [
+          {
+            "value": "grid",
+            "label": "Grid",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "row",
+            "label": "Row",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "staggered",
+            "label": "Staggered",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
+            "values": {
+              "borderColor": "colors.text",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "bento",
+            "label": "Bento",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {}
+            }
+          },
+          {
+            "value": "list",
+            "label": "List",
+            "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
+            "values": {
+              "borderColor": "colors.border",
+              "titleTypography": {
+                "fontSize": 18,
+                "fontWeight": "700",
+                "letterSpacing": 2
+              }
+            }
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.title",
+        "label": "Heading Text",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 40,
+        "showWhen": {
+          "home.tile5.showTitle": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.subtitle",
+        "label": "Subheading",
+        "help": "Leave empty for none.",
+        "type": "text",
+        "maxLength": 120,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile5.heading.settings",
+    "label": "Heading",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile5.showTitle",
+        "label": "Show Heading",
+        "type": "boolean",
+        "default": true,
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.titleOnPill",
+        "label": "Heading on a Pill",
+        "type": "boolean",
+        "help": "The heading on a rounded patch of colour.",
+        "default": false,
+        "showWhen": {
+          "home.tile5.showTitle": true
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "home.tile5.heading.style",
+    "label": "Heading",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile5.titleColor",
+        "label": "Heading Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.showTitle": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.titleTypography",
+        "label": "Heading Font",
+        "type": "typography",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.showTitle": true
+        }
+      },
+      {
+        "id": "home.tile5.titlePillColor",
+        "label": "Heading Pill Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.showTitle": true,
+          "home.tile5.titleOnPill": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.subtitleColor",
+        "label": "Line Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.subtitle": {
+            "filled": true
+          }
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.subtitleTypography",
+        "label": "Line Font",
+        "type": "typography",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.subtitle": {
+            "filled": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "home.tile5.cards.basic",
+    "label": "Cards",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile5.items",
+        "label": "Cards",
+        "type": "shopifyCollectionList",
+        "max": 15,
+        "help": "Up to 15. A card shows its collection's name and photo and opens it; click a card to change its words or photo.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "home.tile5.cards.settings",
+    "label": "Cards",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile5.hide",
+        "label": "Hide Grid",
+        "type": "boolean",
+        "help": "Hides the heading and the cards.",
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.columns",
+        "label": "Cards per Row",
+        "type": "slider",
+        "min": 1,
+        "max": 4,
+        "help": "Grid. 1–4",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.layout": "grid"
+        }
+      },
+      {
+        "id": "home.tile5.photoShape",
+        "label": "Photo Shape",
+        "help": "Grid. Square: A square (the whole photo). Arch: An arch (the card's top round).",
+        "type": "radio",
+        "options": [
+          {
+            "value": "square",
+            "label": "Square"
+          },
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "arch",
+            "label": "Arch"
+          }
+        ],
+        "default": "square",
+        "showWhen": {
+          "home.tile5.layout": "grid"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.rowPhotoShape",
+        "label": "Row Photo Shape",
+        "help": "The photos' shape in a row. Portrait: 2:3. Landscape: 3:2.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "circle",
+            "label": "A circle"
+          },
+          {
+            "value": "square",
+            "label": "A square"
+          },
+          {
+            "value": "portrait",
+            "label": "Portrait"
+          },
+          {
+            "value": "landscape",
+            "label": "Landscape"
+          }
+        ],
+        "default": "circle",
+        "showWhen": {
+          "home.tile5.layout": "row"
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.hideNames",
+        "label": "Hide Names",
+        "type": "boolean",
+        "help": "The photos alone, in every layout. Screen readers still say each card's name.",
+        "default": false,
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.namePlacement",
+        "label": "Name Place",
+        "help": "Over Photo: Over the photo's foot, on a light strip. On a Pill: over the photo. On a Bar: On a coloured bar across the photo's foot.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over Photo"
+          },
+          {
+            "value": "onPill",
+            "label": "On a Pill"
+          },
+          {
+            "value": "onBar",
+            "label": "On a Bar"
+          }
+        ],
+        "default": "under",
+        "showWhen": {
+          "home.tile5.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "home.tile5.hideNames": false
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.rowNamePlacement",
+        "label": "Row Name Place",
+        "help": "Where the name sits in a row. On a Pill: over the photo. Over Photo: Over the photo's foot, on a light strip.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "onPill",
+            "label": "On a Pill"
+          },
+          {
+            "value": "under",
+            "label": "Under the photo"
+          },
+          {
+            "value": "overPhoto",
+            "label": "Over Photo"
+          }
+        ],
+        "default": "onPill",
+        "showWhen": {
+          "home.tile5.layout": "row",
+          "home.tile5.hideNames": false
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.nameOnBar",
+        "label": "Name on a Bar",
+        "type": "boolean",
+        "help": "The older switch. Kept so a grid saved with it keeps its bar: Where the Name Sits → On a coloured bar is the same.",
+        "default": false,
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "home.tile5.namePlacement": "under",
+          "home.tile5.hideNames": false
+        }
+      },
+      {
+        "id": "home.tile5.labelAlign",
+        "label": "Name Alignment",
+        "type": "alignment",
+        "options": [
+          {
+            "value": "left"
+          },
+          {
+            "value": "center"
+          }
+        ],
+        "default": "center",
+        "showWhen": {
+          "home.tile5.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "home.tile5.namePlacement": [
+            "under",
+            "overPhoto",
+            "onBar"
+          ],
+          "home.tile5.hideNames": false
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.showArrow",
+        "label": "Show Arrows",
+        "help": "List.",
+        "type": "boolean",
+        "default": true,
+        "showWhen": {
+          "home.tile5.layout": "list"
+        },
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "home.tile5.cards.style",
+    "label": "Cards",
+    "screens": [
+      "Home"
+    ],
+    "fields": [
+      {
+        "id": "home.tile5.labelColor",
+        "label": "Card Text Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.hideNames": false
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.labelTypography",
+        "label": "Card Text Font",
+        "type": "typography",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.hideNames": false
+        }
+      },
+      {
+        "id": "home.tile5.borderColor",
+        "label": "Card Outline Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.layout": [
+            "grid",
+            "staggered",
+            "bento",
+            "list"
+          ]
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.cardColor",
+        "label": "Card Color",
+        "help": "Behind the name.",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.cardRadius",
+        "label": "Card Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 24,
+        "help": "0–24 (not on a circle)",
+        "advanced": true
+      },
+      {
+        "id": "home.tile5.nameBarColor",
+        "label": "Name Bar Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.layout": [
+            "grid",
+            "staggered",
+            "bento"
+          ],
+          "home.tile5.namePlacement": "onBar",
+          "home.tile5.hideNames": false
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.circleSize",
+        "label": "Circle Size",
+        "type": "slider",
+        "min": 80,
+        "max": 160,
+        "help": "Row. 80–160",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.layout": "row",
+          "home.tile5.rowPhotoShape": "circle"
+        }
+      },
+      {
+        "id": "home.tile5.cardWidthFraction",
+        "label": "Card Width",
+        "type": "slider",
+        "min": 0.25,
+        "max": 0.9,
+        "help": "Share of the screen, row. 0.25–0.9: past 0.5 the next card peeks in",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.layout": "row",
+          "home.tile5.rowPhotoShape": [
+            "square",
+            "portrait",
+            "landscape"
+          ]
+        }
+      },
+      {
+        "id": "home.tile5.pillColor",
+        "label": "Name Pill Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile5.layout": [
+            "grid",
+            "row",
+            "staggered",
+            "bento"
+          ],
+          "home.tile5.hideNames": false
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.besidePhotoWidth",
+        "label": "Photo Width",
+        "type": "slider",
+        "min": 48,
+        "max": 160,
+        "help": "List. 48–160",
+        "advanced": true,
+        "showWhen": {
+          "home.tile5.layout": "list"
+        }
+      },
+      {
+        "id": "home.tile5.arrowIcon",
+        "label": "Arrow Icon",
+        "help": "List.",
+        "type": "icon",
+        "showWhen": {
+          "home.tile5.layout": "list",
+          "home.tile5.showArrow": true
+        },
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.backgroundColor",
+        "label": "Section Background",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "mostPopular.tile1.products.basic",
     "label": "Products",
     "screens": [
