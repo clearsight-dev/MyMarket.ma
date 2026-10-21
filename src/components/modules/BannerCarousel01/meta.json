@@ -114,8 +114,8 @@
           "itemFields": [
             {
               "prop": "imageUrl",
-              "label": "Picture (link)",
-              "type": "url",
+              "label": "Picture",
+              "type": "image",
               "maxLength": 500
             },
             {

@@ -241,9 +241,9 @@
         {
           "prop": "badgeImage",
           "label": "Badge Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture address behind the badge's words. Empty: a pill in the badge color."
+          "help": "A picture behind the badge's words. Empty: a pill in the badge color."
         },
         {
           "prop": "badgeColor",

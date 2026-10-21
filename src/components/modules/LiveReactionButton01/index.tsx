@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TEnum, TNumber, TSpacing, TText, TUrl } from "@tiledev/types";
+import type { TColor, TEnum, TImage, TNumber, TSpacing, TText } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme, withAlpha } from "@/core/providers";
@@ -34,22 +34,22 @@ export interface LiveReactionButton01Props {
    */
   reaction1Emoji?: TText;
   reaction1Label?: TText;
-  reaction1PictureUrl?: TText;
+  reaction1PictureUrl?: TImage;
   reaction2Emoji?: TText;
   reaction2Label?: TText;
-  reaction2PictureUrl?: TText;
+  reaction2PictureUrl?: TImage;
   reaction3Emoji?: TText;
   reaction3Label?: TText;
-  reaction3PictureUrl?: TText;
+  reaction3PictureUrl?: TImage;
   reaction4Emoji?: TText;
   reaction4Label?: TText;
-  reaction4PictureUrl?: TText;
+  reaction4PictureUrl?: TImage;
   reaction5Emoji?: TText;
   reaction5Label?: TText;
-  reaction5PictureUrl?: TText;
+  reaction5PictureUrl?: TImage;
   reaction6Emoji?: TText;
   reaction6Label?: TText;
-  reaction6PictureUrl?: TText;
+  reaction6PictureUrl?: TImage;
 
   /**
    * What a tap does: `tray` (the default) opens the tray of reactions; `single` sends the first reaction
@@ -57,7 +57,7 @@ export interface LiveReactionButton01Props {
    */
   buttonStyle?: TEnum<"tray" | "single">;
   /** A picture (https only) in place of the icon, open or not. None: the icon. */
-  buttonPictureUrl?: TUrl;
+  buttonPictureUrl?: TImage;
   /** The picture's width and height, 20–40 (default 30). */
   pictureSize?: TNumber;
   /** An Ionicons name: the button's icon. None, or one Ionicons doesn't have: the smiley. */

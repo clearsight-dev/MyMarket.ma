@@ -156,7 +156,7 @@ export const INTEGRATION_CODES = new Set([
  * order, and only on a field that lines things up (`align`, `…Align`; `alignmentProblems`).
  */
 const FIELD_TYPES = new Set([
-  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "layout",
+  "text", "textarea", "boolean", "color", "typography", "spacing", "slider", "number", "enum", "radio", "alignment", "icon", "url", "image", "layout",
   "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", "shopifyCollectionList", "shopifyProductList", "shopifyResourceList", "list",
 ]);
 /**
@@ -165,6 +165,9 @@ const FIELD_TYPES = new Set([
  * typed a handle `TShopifyCollection`, which the dashboard reads as the whole record).
  */
 const PROP_TYPE_OF_FIELD = {
+  // The dashboard's picture picker (upload or pick an asset), which keeps a plain https URL; a link to
+  // anything else is `url`. Until 2026-10-21 every picture was a `url` field, a text box for an address.
+  image: "TImage",
   shopifyCollectionHandle: "TShopifyCollectionHandle",
   shopifyProductHandle: "TShopifyProductHandle",
   shopifyBlogHandle: "TShopifyBlogHandle",
@@ -192,7 +195,7 @@ const SHOPIFY_LIST_TYPES = new Set(["shopifyCollectionList", "shopifyProductList
  * Shopify pickers are `SHOPIFY_FIELD_TYPES`, the product picker among them: a slide that opens a product,
  * 2026-10-20).
  */
-const LIST_CELL_TYPES = new Set(["text", "url", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle", "shopifyProductHandle"]);
+const LIST_CELL_TYPES = new Set(["text", "url", "image", "number", "boolean", "color", "enum", "radio", "icon", "shopifyCollectionHandle", "shopifyProductHandle"]);
 /** The most choices a `radio` takes, and the fewest an `enum` (a dropdown) may: more buttons than fit a row are a dropdown's. */
 const MOST_RADIO_OPTIONS = 5;
 /** What an alignment chooses from, in its order. */
@@ -246,7 +249,7 @@ const MOST_LAYOUTS = 5;
  * lists). A layout is only look (decided 2026-10-20, Head of Engineering).
  */
 const CONTENT_FIELD_TYPES = new Set([
-  "text", "textarea", "url", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
+  "text", "textarea", "url", "image", "shopifyCollectionHandle", "shopifyProductHandle", "shopifyBlogHandle", ...LIST_FIELD_TYPES,
 ]);
 /** What a PM fine-tunes, under Advanced (rule 18, decided 2026-10-20): a number, a spacing box, a typography. */
 const FINE_TUNING_TYPES = new Set(["slider", "number", "spacing", "typography"]);
@@ -267,7 +270,7 @@ const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([^)]*\)|transp
  * an on/off or a number; `filled` names words, a link or a list.
  */
 const VALUE_FIELD_TYPES = new Set(["enum", "radio", "alignment", "layout", "boolean", "slider", "number"]);
-const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", ...LIST_FIELD_TYPES]);
+const FILLABLE_FIELD_TYPES = new Set(["text", "textarea", "url", "image", ...LIST_FIELD_TYPES]);
 
 export const tileNames = () =>
   fs.readdirSync(path.join(ROOT, MODULES), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
@@ -414,6 +417,9 @@ export function checkTileMeta(tile, meta) {
         const propType = PROP_TYPE_OF_FIELD[field.type];
         if (propType && props.has(field.prop) && propTypes[field.prop] !== propType) {
           problems.push(`"${id}": a ${field.type} field's prop is typed ${propType}, not ${propTypes[field.prop]}`);
+        }
+        if (propTypes[field.prop] === "TImage" && field.type !== "image") {
+          problems.push(`"${id}": a TImage prop is an "image" field (the dashboard's picture picker), not "${field.type}"`);
         }
         if (!FIELD_TYPES.has(field.type)) {
           const hint = field.type === "shopifyCollection" ? ": it stores the collection's whole record; a handle is shopifyCollectionHandle" : "";
@@ -656,6 +662,7 @@ function canTake(field, value) {
     case "text":
     case "textarea":
     case "url":
+    case "image":
       return typeof value === "string" && (!field.maxLength || value.length <= field.maxLength);
     default:
       return null;
@@ -767,7 +774,7 @@ function showWhenProblems(tile, sections) {
         if (Object.keys(condition).length !== 1 || typeof condition.filled !== "boolean") {
           problems.push(`"${where}.${key}": a condition is a value, a list of values, or { "filled": true } / { "filled": false }`);
         } else if (!FILLABLE_FIELD_TYPES.has(named.type)) {
-          problems.push(`"${where}.${key}": "filled" is for words, a link or a list (${[...FILLABLE_FIELD_TYPES].join(", ")}); "${key}" is ${named.type}: name a value`);
+          problems.push(`"${where}.${key}": "filled" is for words, a link, a picture or a list (${[...FILLABLE_FIELD_TYPES].join(", ")}); "${key}" is ${named.type}: name a value`);
         }
         continue;
       }
@@ -884,6 +891,9 @@ function listColumnProblems(tile, id, field) {
     const propType = PROP_TYPE_OF_FIELD[column.type];
     if (propType && keys.has(column.prop) && keys.get(column.prop) !== propType) {
       problems.push(`"${columnId}": a ${column.type} column is typed ${propType} in the list's item, not ${keys.get(column.prop)}`);
+    }
+    if (keys.get(column.prop) === "TImage" && column.type !== "image") {
+      problems.push(`"${columnId}": a TImage column is an "image" column (the dashboard's picture picker), not "${column.type}"`);
     }
     if (!LIST_CELL_TYPES.has(column.type)) problems.push(`"${columnId}": a list column is one of ${[...LIST_CELL_TYPES].join(", ")}`);
     if (typeof column.label !== "string" || !column.label) problems.push(`"${columnId}" needs a "label"`);

@@ -27,8 +27,8 @@
         {
           "prop": "buttonPictureUrl",
           "label": "Picture Instead",
-          "help": "A picture in place of the icon. Https only. Empty: the icon.",
-          "type": "url"
+          "help": "A picture in place of the icon. Empty: the icon.",
+          "type": "image"
         }
       ],
       "settings": [
@@ -102,9 +102,9 @@
         {
           "prop": "reaction1PictureUrl",
           "label": "Reaction 1 Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
+          "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction2Emoji",
@@ -116,9 +116,9 @@
         {
           "prop": "reaction2PictureUrl",
           "label": "Reaction 2 Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
+          "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction3Emoji",
@@ -130,9 +130,9 @@
         {
           "prop": "reaction3PictureUrl",
           "label": "Reaction 3 Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
+          "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction4Emoji",
@@ -144,9 +144,9 @@
         {
           "prop": "reaction4PictureUrl",
           "label": "Reaction 4 Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
+          "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction5Emoji",
@@ -158,9 +158,9 @@
         {
           "prop": "reaction5PictureUrl",
           "label": "Reaction 5 Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
+          "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         },
         {
           "prop": "reaction6Emoji",
@@ -172,9 +172,9 @@
         {
           "prop": "reaction6PictureUrl",
           "label": "Reaction 6 Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction."
+          "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction."
         }
       ],
       "settings": [

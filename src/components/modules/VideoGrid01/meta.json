@@ -58,8 +58,8 @@
             },
             {
               "prop": "posterUrl",
-              "label": "Poster Picture (link)",
-              "type": "url",
+              "label": "Poster Picture",
+              "type": "image",
               "maxLength": 500
             },
             {

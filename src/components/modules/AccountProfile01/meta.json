@@ -101,9 +101,9 @@
         {
           "prop": "bannerImage",
           "label": "Banner Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "Card and banner layouts. An https:// picture address across the top: the card is pulled up over its foot, or the name sits over it. Empty: no picture.",
+          "help": "Card and banner layouts. A picture across the top: the card is pulled up over its foot, or the name sits over it. Empty: no picture.",
           "showWhen": {
             "layout": [
               "card",

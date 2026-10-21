@@ -99,9 +99,9 @@
         {
           "prop": "image",
           "label": "Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle."
+          "help": "In place of the icon and circle. A picture. Empty: the icon in its circle."
         },
         {
           "prop": "iconColor",

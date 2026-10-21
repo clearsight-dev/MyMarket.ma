@@ -12362,9 +12362,9 @@
       {
         "id": "product.tile1.badgeImage",
         "label": "Badge Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// picture address behind the badge's words. Empty: a pill in the badge color.",
+        "help": "A picture behind the badge's words. Empty: a pill in the badge color.",
         "advanced": false
       },
       {
@@ -15191,9 +15191,9 @@
       {
         "id": "search.tile2.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -16950,9 +16950,9 @@
       {
         "id": "search.tile5.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -18482,9 +18482,9 @@
       {
         "id": "account.tile2.bannerImage",
         "label": "Banner Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "Card and banner layouts. An https:// picture address across the top: the card is pulled up over its foot, or the name sits over it. Empty: no picture.",
+        "help": "Card and banner layouts. A picture across the top: the card is pulled up over its foot, or the name sits over it. Empty: no picture.",
         "showWhen": {
           "account.tile2.layout": [
             "card",
@@ -21880,9 +21880,9 @@
       {
         "id": "cartItems.tile1.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -23595,9 +23595,9 @@
       {
         "id": "itemsYouWon.tile1.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -23879,9 +23879,9 @@
       {
         "id": "itemsYouWon.tile2.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -25243,9 +25243,9 @@
       {
         "id": "orderConfirmed.tile1.illustration",
         "label": "Picture Instead",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "A picture in place of the icon. An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon.",
+        "help": "A picture in place of the icon. A picture (a GIF plays), twice as wide as tall. Empty: the icon.",
         "advanced": false
       },
       {
@@ -25771,9 +25771,9 @@
       {
         "id": "orderHistory.tile2.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -26055,9 +26055,9 @@
       {
         "id": "orderHistory.tile3.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -28075,9 +28075,9 @@
       {
         "id": "storeCredit.tile2.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -29153,9 +29153,9 @@
       {
         "id": "notificationHistory.tile2.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -30995,9 +30995,9 @@
       {
         "id": "favorites.tile4.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -32199,9 +32199,9 @@
       {
         "id": "waitlist.tile4.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -36715,9 +36715,9 @@
       {
         "id": "liveHub.tile6.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -36999,9 +36999,9 @@
       {
         "id": "liveHub.tile7.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -38359,9 +38359,9 @@
       {
         "id": "replay.tile7.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -39422,9 +39422,9 @@
       {
         "id": "article.tile2.logoUrl",
         "label": "Logo on a Tag",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "Leave empty for none. An https:// picture of a logo, on a tag in a corner of the picture.",
+        "help": "Leave empty for none. A picture of a logo, on a tag in a corner of the picture.",
         "advanced": false
       }
     ]
@@ -40618,9 +40618,9 @@
       {
         "id": "article.tile6.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -40902,9 +40902,9 @@
       {
         "id": "article.tile7.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -42043,9 +42043,9 @@
       {
         "id": "blogs.tile4.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -42327,9 +42327,9 @@
       {
         "id": "blogs.tile5.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -43349,9 +43349,9 @@
       {
         "id": "blog.tile4.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -43633,9 +43633,9 @@
       {
         "id": "blog.tile5.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -43917,9 +43917,9 @@
       {
         "id": "blog.tile6.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {
@@ -45582,8 +45582,8 @@
       {
         "id": "live.tile5.buttonPictureUrl",
         "label": "Picture Instead",
-        "help": "A picture in place of the icon. Https only. Empty: the icon.",
-        "type": "url",
+        "help": "A picture in place of the icon. Empty: the icon.",
+        "type": "image",
         "advanced": false
       }
     ]
@@ -45688,9 +45688,9 @@
       {
         "id": "live.tile5.reaction1PictureUrl",
         "label": "Reaction 1 Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
         "advanced": false
       },
       {
@@ -45704,9 +45704,9 @@
       {
         "id": "live.tile5.reaction2PictureUrl",
         "label": "Reaction 2 Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
         "advanced": false
       },
       {
@@ -45720,9 +45720,9 @@
       {
         "id": "live.tile5.reaction3PictureUrl",
         "label": "Reaction 3 Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
         "advanced": false
       },
       {
@@ -45736,9 +45736,9 @@
       {
         "id": "live.tile5.reaction4PictureUrl",
         "label": "Reaction 4 Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
         "advanced": false
       },
       {
@@ -45752,9 +45752,9 @@
       {
         "id": "live.tile5.reaction5PictureUrl",
         "label": "Reaction 5 Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
         "advanced": false
       },
       {
@@ -45768,9 +45768,9 @@
       {
         "id": "live.tile5.reaction6PictureUrl",
         "label": "Reaction 6 Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "An https:// image: what the host's dashboard and web viewers see when a shopper sends this reaction.",
+        "help": "A picture: what the host's dashboard and web viewers see when a shopper sends this reaction.",
         "advanced": false
       }
     ]
@@ -49878,9 +49878,9 @@
       {
         "id": "variantSelector.tile7.image",
         "label": "Picture",
-        "type": "url",
+        "type": "image",
         "maxLength": 500,
-        "help": "In place of the icon and circle. An https:// picture address. Empty: the icon in its circle.",
+        "help": "In place of the icon and circle. A picture. Empty: the icon in its circle.",
         "advanced": false
       },
       {

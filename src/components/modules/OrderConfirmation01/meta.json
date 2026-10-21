@@ -102,9 +102,9 @@
         {
           "prop": "illustration",
           "label": "Picture Instead",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "A picture in place of the icon. An https:// picture (a GIF plays), twice as wide as tall. Empty: the icon."
+          "help": "A picture in place of the icon. A picture (a GIF plays), twice as wide as tall. Empty: the icon."
         },
         {
           "prop": "icon",

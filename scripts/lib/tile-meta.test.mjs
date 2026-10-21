@@ -58,8 +58,8 @@ describe("showWhen", () => {
     assertRefused(problemsAfter("ProductCarousel01", (_, field) => (field("gap").showWhen = { productCount: 20 })), /"productCount" can't be 20 \(it takes a number, 2–12\)/);
   });
 
-  test("filled on a field that isn't words, a link or a list", () => {
-    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("titleColor").showWhen = { showTitle: { filled: true } })), /"filled" is for words, a link or a list .*"showTitle" is boolean/);
+  test("filled on a field that isn't words, a link, a picture or a list", () => {
+    assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("titleColor").showWhen = { showTitle: { filled: true } })), /"filled" is for words, a link, a picture or a list .*"showTitle" is boolean/);
   });
 
   test("a value on words (filled is the only condition for them)", () => {
@@ -130,6 +130,23 @@ describe("showWhen", () => {
 
   test("a list's column has no showWhen or default", () => {
     assertRefused(problemsAfter("BannerCarousel01", (_, field) => (field("slides").itemFields[1].showWhen = { layout: "wordsOver" })), /a list's column has no showWhen/);
+  });
+});
+
+describe("a picture is an image field (the dashboard's picture picker), 2026-10-21", () => {
+  test("a TImage prop declared as a url field", () => {
+    assertRefused(problemsAfter("ImageBanner01", (_, field) => (field("imageUrl").type = "url")), /a TImage prop is an "image" field \(the dashboard's picture picker\), not "url"/);
+  });
+
+  test("an image field on a prop that isn't TImage", () => {
+    assertRefused(problemsAfter("ImageBanner01", (_, field) => (field("heading").type = "image")), /a image field's prop is typed TImage, not TText/);
+  });
+
+  test("filled works on a picture: settings that show once one is set", () => {
+    assert.deepEqual(
+      problemsAfter("ProductCarousel01", (_, field) => (field("cardsOverlap").showWhen = { backgroundImageUrl: { filled: true } })).filter((problem) => problem.includes("filled")),
+      [],
+    );
   });
 });
 

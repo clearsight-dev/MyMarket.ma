@@ -197,9 +197,9 @@
         {
           "prop": "backgroundImageUrl",
           "label": "Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture address, behind the cards. Empty: no picture."
+          "help": "A picture, behind the cards. Empty: no picture."
         }
       ],
       "style": [

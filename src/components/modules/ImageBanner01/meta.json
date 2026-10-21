@@ -196,9 +196,9 @@
         {
           "prop": "imageUrl",
           "label": "Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture address. Set its shape below to match."
+          "help": "A picture. Set its shape below to match."
         },
         {
           "prop": "collectionHandle",
@@ -275,9 +275,9 @@
         {
           "prop": "logoUrl",
           "label": "Logo on a Tag",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "Leave empty for none. An https:// picture of a logo, on a tag in a corner of the picture."
+          "help": "Leave empty for none. A picture of a logo, on a tag in a corner of the picture."
         }
       ],
       "settings": [

@@ -38,16 +38,16 @@
         {
           "prop": "imageUrl",
           "label": "Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture address: the big circle, or the left one side by side."
+          "help": "A picture: the big circle, or the left one side by side."
         },
         {
           "prop": "secondImageUrl",
           "label": "Second Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture address: the smaller circle, or the right one side by side."
+          "help": "A picture: the smaller circle, or the right one side by side."
         },
         {
           "prop": "heading",

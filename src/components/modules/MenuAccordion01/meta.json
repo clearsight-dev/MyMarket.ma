@@ -120,8 +120,8 @@
             },
             {
               "prop": "imageUrl",
-              "label": "Picture (cards only, link)",
-              "type": "url",
+              "label": "Picture (cards only)",
+              "type": "image",
               "maxLength": 500
             }
           ]
@@ -272,9 +272,9 @@
         {
           "prop": "imageUrl",
           "label": "Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "Link. Empty: a plain heading row. In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
+          "help": "Empty: a plain heading row. In the heading row's place, the words and arrow on a pill over it (a tap on it opens the group), or above the heading row: Picture Place."
         }
       ],
       "settings": [

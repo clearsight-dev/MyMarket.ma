@@ -97,16 +97,16 @@
         {
           "prop": "posterUrl",
           "label": "Poster Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture shown until the video starts, and in its place in the web preview."
+          "help": "A picture shown until the video starts, and in its place in the web preview."
         },
         {
           "prop": "imageUrl",
           "label": "Side Picture",
-          "type": "url",
+          "type": "image",
           "maxLength": 500,
-          "help": "An https:// picture, half the banner, at the video's shape.",
+          "help": "A picture, half the banner, at the video's shape.",
           "showWhen": {
             "layout": "pictureBeside"
           }
