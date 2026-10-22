@@ -5,6 +5,8 @@ import { Image } from "@tiledev/react-native-performant-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Animated,
+  Easing,
   FlatList,
   Pressable,
   ScrollView,
@@ -48,6 +50,12 @@ const BADGE_WIDTH = 160;
 const BADGE_ASPECT = 3.55;
 /** The caption's colour over a playing video, unless the PM sets one. */
 const CAPTION_OVER_VIDEO = "rgba(255,255,255,0.85)";
+/**
+ * A jump past the next photo (a variant picked, a dot tapped) cross-fades: the new photo is in place at once,
+ * under the old one, which fades away, slowing as it goes (ENG-957, decided 2026-10-22, Head of Engineering:
+ * "Cross-fade, 250ms"; the plain jump was "very fast", and rolling through the photos between showed grey).
+ */
+const CROSS_FADE_MS = 250;
 /** The gallery's own spacing: none, so the line under the photos sits right under them. */
 const NO_SPACING: TSpacing = {};
 const CAPTION_BELOW_SPACING: TSpacing = { paddingTop: 4, paddingRight: 16, paddingBottom: 8, paddingLeft: 16 };
@@ -813,13 +821,28 @@ export default function ProductMediaSlider01({
   // neighbours) showed grey frames on the way (ENG-957, 2026-10-22).
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
+  // The photo fading away over the frame after a jump (`CROSS_FADE_MS`), and how far it has faded.
+  const [fadingPhoto, setFadingPhoto] = useState<ProductMedia | null>(null);
+  const fadingOpacity = useRef(new Animated.Value(1)).current;
   const goToIndex = useCallback(
     (index: number) => {
+      const leaving = media[activeIndexRef.current];
       const animated = Math.abs(index - activeIndexRef.current) <= 1;
+      // A jump from a photo: it stays over the frame and fades, the new one already under it. From a video, the jump.
+      if (!animated && leaving && !isVideoItem(leaving) && leaving.posterUrl) {
+        fadingOpacity.stopAnimation();
+        fadingOpacity.setValue(1);
+        setFadingPhoto(leaving);
+        Animated.timing(fadingOpacity, { toValue: 0, duration: CROSS_FADE_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(
+          ({ finished }) => {
+            if (finished) setFadingPhoto(null);
+          },
+        );
+      }
       listRef.current?.scrollToOffset({ offset: index * width, animated });
       setActiveIndex(index);
     },
-    [width],
+    [width, media, fadingOpacity],
   );
 
   // A variant picked: its photo's slide, animated, as a dot's tap moves there. On the count, not the
@@ -918,6 +941,17 @@ export default function ProductMediaSlider01({
           )
         }
       />
+      {/* The photo it jumped from, fading away over the one it landed on (`goToIndex`): over the photos, under
+          the controls, and never in the way of a tap. */}
+      {fadingPhoto?.posterUrl ? (
+        <Animated.View
+          testID="photo-fading-away"
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { opacity: fadingOpacity, backgroundColor: colors.lightBackground }]}
+        >
+          <Image source={{ uri: fadingPhoto.posterUrl }} accessible={false} style={{ width, height }} resizeMode="cover" transition={0} />
+        </Animated.View>
+      ) : null}
 
       {!captionBelow && activeIsVideo && showVideoCaption && (
         <Text allowFontScaling={fontScaling} pointerEvents="none" style={[styles.caption, { color: captionColor }, captionText]}>

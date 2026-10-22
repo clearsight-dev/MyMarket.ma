@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
-import { Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, Dimensions, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
@@ -98,6 +98,31 @@ describe("ProductMediaSlider01, photos", () => {
     await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={1} pickCount={2} />));
     expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: width, animated: true });
     scrollToOffset.mockRestore();
+  });
+
+  test("a jump cross-fades: the photo it left stays over the frame and fades away in 250 ms; a slide next door doesn't (ENG-957)", async () => {
+    const timing = jest.spyOn(Animated, "timing");
+    const { rerender } = await renderTile(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={0} />);
+    expect(screen.queryByTestId("photo-fading-away")).not.toBeOnTheScreen();
+    // From the first photo to the third: the first fades away over the third.
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={2} pickCount={1} />));
+    const fading = screen.getByTestId("photo-fading-away");
+    expect(fading).toHaveProp("pointerEvents", "none");
+    const sources = (element: HostElement): unknown[] => [
+      element.props.source,
+      ...element.children.flatMap((child) => (typeof child === "string" ? [] : sources(child))),
+    ];
+    expect(sources(fading)).toContainEqual({ uri: fixtures.photos.media[0].posterUrl });
+    expect(timing).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ toValue: 0, duration: 250, useNativeDriver: true }));
+    // Once faded, it goes.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(screen.queryByTestId("photo-fading-away")).not.toBeOnTheScreen();
+    // Next door: it slides, no fade.
+    timing.mockClear();
+    await act(async () => rerender(<ProductMediaSlider01 {...fixtures.photos} pickedIndex={1} pickCount={2} />));
+    expect(screen.queryByTestId("photo-fading-away")).not.toBeOnTheScreen();
+    expect(timing).not.toHaveBeenCalled();
+    timing.mockRestore();
   });
 
   test("a single photo has no dots", async () => {
