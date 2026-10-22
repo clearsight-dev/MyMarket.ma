@@ -4,8 +4,7 @@ import { AccessibilityInfo, ActivityIndicator, BackHandler, Platform, Pressable,
 import { WebView } from "react-native-webview";
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
 import { useTheme } from "@/core/providers";
-import type { ShopifySignIn01Props } from "./index";
-import { DEFAULTS } from "./shared";
+import { DEFAULTS, type SignInPageProps } from "./shared";
 
 export default function SignInPage({
   url,
@@ -19,13 +18,13 @@ export default function SignInPage({
   networkErrorText = DEFAULTS.networkErrorText,
   pageLoadingLabel,
   finishingSignInLabel,
-  backgroundColor = "colors.background",
-  titleColor = "colors.text",
-  errorColor = "colors.destructive",
-  spinnerColor = "colors.primary",
+  backgroundColor,
+  titleColor,
+  errorColor,
+  spinnerColor,
   titleTypography,
-}: Omit<ShopifySignIn01Props, "hidden">) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+}: SignInPageProps) {
+  const { text, fontScaling } = useTheme();
   // Screen-reader labels the PM emptied fall back to their defaults: every control and spinner has a name.
   const closeButtonName = closeLabel || DEFAULTS.closeLabel;
   const pageLoadingName = pageLoadingLabel || DEFAULTS.pageLoadingLabel;
@@ -70,15 +69,17 @@ export default function SignInPage({
     return false;
   };
 
+  // No field sets these: the header's line, and the close button's soft grey circle and grey ×.
   const colors = {
-    lightBackground: getThemeValue("colors.surface"),
-    secondaryText: getThemeValue("colors.muted"),
+    line: "#E2E2E2",
+    lightBackground: "#F1F1F1",
+    secondaryText: "#707070",
   };
 
   return (
-    <View style={[styles.fill, { backgroundColor: getThemeValue(backgroundColor), paddingTop: topInset }]}>
-      <View style={[styles.header, { borderBottomColor: getThemeValue("colors.border") }]}>
-        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
+    <View style={[styles.fill, { backgroundColor, paddingTop: topInset }]}>
+      <View style={[styles.header, { borderBottomColor: colors.line }]}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: titleColor }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
           {title}
         </Text>
         <Pressable
@@ -97,7 +98,7 @@ export default function SignInPage({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 13 })]}
+          style={[styles.error, { color: errorColor }, text("body", { size: 13 })]}
         >
           {networkErrorText}
         </Text>
@@ -118,7 +119,7 @@ export default function SignInPage({
               accessibilityRole="progressbar"
               accessibilityLabel={pageLoadingName}
               style={StyleSheet.absoluteFill}
-              color={getThemeValue(spinnerColor)}
+              color={spinnerColor}
             />
           )}
         />
@@ -129,7 +130,7 @@ export default function SignInPage({
           accessibilityRole="progressbar"
           accessibilityLabel={finishingSignInName}
           style={styles.fill}
-          color={getThemeValue(spinnerColor)}
+          color={spinnerColor}
         />
       ) : null}
     </View>

@@ -133,6 +133,43 @@ export const fixtures = {
     detailsColor: "#7B2D26",
     spacing: { marginTop: 15, marginBottom: 15, marginLeft: 15, marginRight: 15, paddingTop: 6, paddingBottom: 6, paddingLeft: 6, paddingRight: 6 },
   },
+  // The PM's colours as the theme's: the six names, on rows and on cards.
+  themeColours: {
+    orders: fourOrders,
+    nameColor: "colors.primary",
+    detailsColor: "colors.accent",
+    totalColor: "colors.primary",
+    chevronColor: "colors.accent",
+    dividerColor: "colors.onBackground",
+    accentColor: "colors.accent",
+  },
+  cardsInThemeColours: {
+    orders: [orders.fulfilled],
+    rowStyle: "cards",
+    cardColor: "colors.background",
+    cardBorderColor: "colors.primary",
+    statusPillColor: "colors.accent",
+    statusPillTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    orders: fourOrders,
+    nameColor: "#12",
+    detailsColor: "grey-ish",
+    totalColor: "  ",
+    chevronColor: 7 as unknown as string,
+    dividerColor: "colors.",
+    accentColor: "#GGGGGG",
+    retryTextColor: "",
+  },
+  cardsInBadColours: {
+    orders: [orders.fulfilled],
+    rowStyle: "cards",
+    cardColor: "#12",
+    cardBorderColor: "line",
+    statusPillColor: "  ",
+    statusPillTextColor: 7 as unknown as string,
+  },
   // A status the tile doesn't know: no pill, the chevron alone at the top. Without the chevron too: no top line.
   cardsUnknownStatus: { orders: [order("unknown-status", "#1012", onDay(2026, 10, 2), "returned" as OrderProgress, usd("9.00"))], rowStyle: "cards" },
   cardsUnknownStatusWithoutChevron: {

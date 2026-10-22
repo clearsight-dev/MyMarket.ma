@@ -1,4 +1,5 @@
 import type { TColor, TText, TTypography } from "@tiledev/types";
+import { useTheme } from "@/core/providers";
 import SignInPage from "./SignInPage";
 
 export interface ShopifySignIn01Props {
@@ -33,14 +34,15 @@ export interface ShopifySignIn01Props {
   pageLoadingLabel?: TText;
   finishingSignInLabel?: TText;
 
+  /** Default: the theme's background. */
   backgroundColor?: TColor;
-  /** The heading. Default: "colors.text". */
+  /** The heading. Default: the theme's onBackground. */
   titleColor?: TColor;
-  /** The message when the store can't be reached. Default: "colors.destructive". */
+  /** The message when the store can't be reached. Default: red, #B3261E. */
   errorColor?: TColor;
-  /** The spinners while Shopify's page loads and while signing in. Default: "colors.primary". */
+  /** The spinners while Shopify's page loads and while signing in. Default: the theme's primary. */
   spinnerColor?: TColor;
-  /** The web preview's message that sign-in opens on a phone. Default: "colors.muted". */
+  /** The web preview's message that sign-in opens on a phone. Default: grey, #707070. */
   previewMessageColor?: TColor;
   titleTypography?: TTypography;
 }
@@ -53,9 +55,28 @@ export interface ShopifySignIn01Props {
  * sign-in never resumes the last shopper.
  *
  * Native gets `SignInPage.native.tsx` (react-native-webview). Web (the Tile preview) gets
- * `SignInPage.tsx`, which says it opens on a device.
+ * `SignInPage.tsx`, which says it opens on a device. The tile works out the colours, each with its own
+ * default, and the page draws them as they are.
  */
-export default function ShopifySignIn01({ hidden = false, ...props }: ShopifySignIn01Props) {
+export default function ShopifySignIn01({
+  hidden = false,
+  backgroundColor,
+  titleColor,
+  errorColor,
+  spinnerColor,
+  previewMessageColor,
+  ...props
+}: ShopifySignIn01Props) {
+  const { getThemeValue } = useTheme();
   if (hidden) return null;
-  return <SignInPage {...props} />;
+  return (
+    <SignInPage
+      {...props}
+      backgroundColor={getThemeValue(backgroundColor, "colors.background")}
+      titleColor={getThemeValue(titleColor, "colors.onBackground")}
+      errorColor={getThemeValue(errorColor, "#B3261E")}
+      spinnerColor={getThemeValue(spinnerColor, "colors.primary")}
+      previewMessageColor={getThemeValue(previewMessageColor, "#707070")}
+    />
+  );
 }

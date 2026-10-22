@@ -77,33 +77,37 @@ export interface CartStoreCredit01Props {
 
   /** An Ionicons name, before the label. An unknown name falls back to the default. */
   icon?: TText;
+  /** Default: the theme's background. */
   backgroundColor?: TColor;
-  /** The line along the row's top, where the pinned footer starts. */
+  /** The line along the row's top, where the pinned footer starts. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
   /** The tinted strip's corner radius, 0–24 (credit that can't go on: a pre-order line). */
   borderRadius?: TNumber;
-  /** The tinted strip's colour. */
+  /** The tinted strip's colour. Default: light grey, #E2E2E2. */
   blockedBackgroundColor?: TColor;
-  /** The label and the icon. */
+  /** The label and the icon. Default: the theme's onBackground. */
   labelColor?: TColor;
   labelTypography?: TTypography;
-  /** The balance and the applied amount. */
+  /** The balance and the applied amount. Default: the theme's onBackground. */
   balanceColor?: TColor;
   balanceTypography?: TTypography;
-  /** Apply, the applied amount, the strip's lock and the sheet's button. */
+  /** Apply, the applied amount, the strip's lock and the sheet's button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The words on the sheet's button. */
+  /** The words on the sheet's button. Default: the theme's onPrimary. */
   accentTextColor?: TColor;
-  /** "available", the notes and Remove. */
+  /** "available", the notes and Remove. Default: grey, #707070. */
   noteColor?: TColor;
+  /** Default: red, #B3261E. */
   errorColor?: TColor;
   /** Padding and margin. Default: 16 at the sides, 4 above and below; no margin. */
   spacing?: TSpacing;
+  /** Default: the theme's background. */
   sheetBackgroundColor?: TColor;
-  /** The sheet's title, the currency sign and the typed amount. Default: "colors.text". */
+  /** The sheet's title, the currency sign and the typed amount. Default: the theme's onBackground. */
   sheetTextColor?: TColor;
-  /** The amount field's "0.00" while it is empty. Default: "colors.control". */
+  /** The amount field's "0.00" while it is empty. Default: grey, #D4D4D4. */
   sheetPlaceholderColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   sheetFieldBorderColor?: TColor;
   /** The sheet's top corner radius, 0–24. */
   sheetCornerRadius?: TNumber;
@@ -233,23 +237,23 @@ export default function CartStoreCredit01({
   applyingLabel,
   removingLabel,
   icon,
-  backgroundColor = "colors.background",
-  borderColor = "colors.border",
+  backgroundColor,
+  borderColor,
   borderRadius,
-  blockedBackgroundColor = "colors.brandSoft",
-  labelColor = "colors.text",
+  blockedBackgroundColor,
+  labelColor,
   labelTypography,
-  balanceColor = "colors.text",
+  balanceColor,
   balanceTypography,
-  accentColor = "colors.primary",
-  accentTextColor = "colors.onPrimary",
-  noteColor = "colors.muted",
-  errorColor = "colors.destructive",
+  accentColor,
+  accentTextColor,
+  noteColor,
+  errorColor,
   spacing,
-  sheetBackgroundColor = "colors.background",
-  sheetTextColor = "colors.text",
-  sheetPlaceholderColor = "colors.control",
-  sheetFieldBorderColor = "colors.border",
+  sheetBackgroundColor,
+  sheetTextColor,
+  sheetPlaceholderColor,
+  sheetFieldBorderColor,
   sheetCornerRadius,
 }: CartStoreCredit01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -296,11 +300,12 @@ export default function CartStoreCredit01({
     applied: fill(textOr(appliedLabel, DEFAULTS.appliedLabel), "amount", appliedWords),
   };
   const colors = {
-    label: getThemeValue(labelColor),
-    balance: getThemeValue(balanceColor),
-    accent: getThemeValue(accentColor),
-    note: getThemeValue(noteColor),
-    error: getThemeValue(errorColor),
+    label: getThemeValue(labelColor, "colors.onBackground"),
+    balance: getThemeValue(balanceColor, "colors.onBackground"),
+    accent: getThemeValue(accentColor, "colors.primary"),
+    onAccent: getThemeValue(accentTextColor, "colors.onPrimary"),
+    note: getThemeValue(noteColor, "#707070"),
+    error: getThemeValue(errorColor, "#B3261E"),
   };
   const small = text("body", { size: 12.25, lineHeight: 17.5 });
   const rowWords = text("body", { size: 14 });
@@ -319,7 +324,7 @@ export default function CartStoreCredit01({
         style={[
           styles.footerTop,
           spacingStyle(spacing, SPACING),
-          { backgroundColor: getThemeValue(backgroundColor), borderTopColor: getThemeValue(borderColor) },
+          { backgroundColor: getThemeValue(backgroundColor, "colors.background"), borderTopColor: getThemeValue(borderColor, "#E2E2E2") },
         ]}
       >
         {blocked ? (
@@ -327,7 +332,7 @@ export default function CartStoreCredit01({
           <View
             accessible
             accessibilityLabel={`${words.label}, ${balanceWords}. ${whyOff}`}
-            style={[styles.strip, { backgroundColor: getThemeValue(blockedBackgroundColor), borderRadius: clamp(borderRadius, 0, 24, 12) }]}
+            style={[styles.strip, { backgroundColor: getThemeValue(blockedBackgroundColor, "#E2E2E2"), borderRadius: clamp(borderRadius, 0, 24, 12) }]}
           >
             <Ionicons name="lock-closed-outline" size={20} color={colors.accent} />
             <View style={styles.stripWords}>
@@ -446,14 +451,14 @@ export default function CartStoreCredit01({
           invalidAmountText={textOr(invalidAmountText, DEFAULTS.invalidAmountText)}
           closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
           applyingLabel={textOr(applyingLabel, DEFAULTS.applyingLabel)}
-          backgroundColor={sheetBackgroundColor}
-          textColor={sheetTextColor}
-          placeholderColor={sheetPlaceholderColor}
-          accentColor={accentColor}
-          accentTextColor={accentTextColor}
-          fieldBorderColor={sheetFieldBorderColor}
-          noteColor={noteColor}
-          errorColor={errorColor}
+          backgroundColor={getThemeValue(sheetBackgroundColor, "colors.background")}
+          textColor={getThemeValue(sheetTextColor, "colors.onBackground")}
+          placeholderColor={getThemeValue(sheetPlaceholderColor, "#D4D4D4")}
+          accentColor={colors.accent}
+          accentTextColor={colors.onAccent}
+          fieldBorderColor={getThemeValue(sheetFieldBorderColor, "#E2E2E2")}
+          noteColor={colors.note}
+          errorColor={colors.error}
           cornerRadius={sheetCornerRadius}
         />
       ) : null}
