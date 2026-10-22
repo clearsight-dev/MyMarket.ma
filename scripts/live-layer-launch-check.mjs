@@ -16,25 +16,31 @@
  * It only warns: it never fails a build or an update (decided by the Head of Engineering, 2026-10-19).
  *
  *   npm run live-layer:launch-check [-- --env dev]
+ *   npm run live-layer:launch-check -- --file live-layer/store-content.json   a config file instead, before
+ *     it is published (the store's file, or what scripts/live-layer-republish.mjs --out would publish)
  */
 import fs from "node:fs";
 import { launchWarnings } from "./lib/launch-check.mjs";
 
-const env = process.argv.includes("--env") ? process.argv[process.argv.indexOf("--env") + 1] : "prod";
-if (!["prod", "dev"].includes(env)) {
-  console.error("usage: node scripts/live-layer-launch-check.mjs [--env prod|dev]");
+const argument = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const env = argument("--env") ?? "prod";
+const configFile = argument("--file");
+if (!["prod", "dev"].includes(env) || (process.argv.includes("--file") && !configFile)) {
+  console.error("usage: node scripts/live-layer-launch-check.mjs [--env prod|dev | --file <config.json>]");
   process.exit(0);
 }
 
 const read = (file) => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), "utf8"));
-const snapshot = read("../src/config/liveLayerSnapshot.json")[env];
 const schema = read("../live-layer.schema.json");
+const snapshot = configFile ? null : read("../src/config/liveLayerSnapshot.json")[env];
 // The base layer (category ""): the file every device without a taxonomy reads.
 const blobKey = snapshot?.manifest?.layers?.[""]?.blobKey;
-const config = blobKey ? snapshot.files?.[blobKey] ?? null : null;
+const config = configFile ? JSON.parse(fs.readFileSync(configFile, "utf8")) : blobKey ? snapshot.files?.[blobKey] ?? null : null;
 
 const { warnings, unpublishedInstances } = launchWarnings(schema, config);
-const where = `${env} Live Layer (src/config/liveLayerSnapshot.json${snapshot ? `, published ${snapshot.manifest.generatedAt}` : ""})`;
+const where = configFile
+  ? `Live Layer in ${configFile} (not the published one)`
+  : `${env} Live Layer (src/config/liveLayerSnapshot.json${snapshot ? `, published ${snapshot.manifest.generatedAt}` : ""})`;
 if (warnings.length === 0) {
   console.log(`live-layer:launch-check: the ${where} has the store's logo, primary colour and catalogue.`);
 } else {
