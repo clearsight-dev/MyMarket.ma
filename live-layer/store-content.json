@@ -113,7 +113,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile3": {
       "title": "Activewear",
@@ -389,7 +390,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     }
   },
   "favorites": {
@@ -412,7 +414,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile1": {
       "borderColor": "#E4E3E3",
@@ -428,7 +431,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile1": {
       "title": "Past Streams",
@@ -588,7 +592,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile2": {
       "title": "Most Popular",
@@ -785,7 +790,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile2": {
       "title": "Sale",
@@ -886,7 +892,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile1": {
       "fieldBorderColor": "#D6D5D5",
@@ -908,7 +915,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile2": {
       "title": "Shoes & More",
@@ -1052,7 +1060,8 @@
       "subtitleColor": "#777472",
       "compareAtPriceColor": "#777472",
       "soldOutBadgeColor": "#E4E3E3",
-      "stockBadgeColor": "#E4E3E3"
+      "stockBadgeColor": "#E4E3E3",
+      "cardBorderColor": "#E4E3E3"
     },
     "tile3": {
       "title": "Tops",
@@ -1169,7 +1178,8 @@
       "removeColor": "#777472",
       "showCardBorder": true,
       "cardRadius": 8,
-      "showFavorites": true
+      "showFavorites": true,
+      "cardBorderColor": "#E4E3E3"
     },
     "tile1": {
       "borderColor": "#E4E3E3",

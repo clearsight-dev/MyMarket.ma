@@ -4,10 +4,10 @@
 
 | | Changed | Removed | Added | In all |
 |---|---|---|---|---|
-| **dev** (version 3) | 9 | 37 | 408 | 454 |
-| **prod** (version 1) | 16 | 59 | 317 | 392 |
+| **dev** (version 3) | 9 | 37 | 418 | 464 |
+| **prod** (version 1) | 16 | 59 | 327 | 402 |
 
-Both end with the same 602 values, which are the store's file's (`live-layer/store-content.json`), but for the order of keys inside its lists. The launch check on each result gives one warning, the one it gives today: no logo is published (TASKS, "Publish Amore's Live Layer", step 1). No value names a colour outside the six.
+Both end with the same 612 values, which are the store's file's (`live-layer/store-content.json`), but for the order of keys inside its lists. The launch check on each result gives one warning, the one it gives today: no logo is published (TASKS, "Publish Amore's Live Layer", step 1). No value names a colour outside the six.
 
 ## What it does
 
@@ -86,7 +86,7 @@ Between steps 2 and 3, and until a tester's phone takes the update, build 207 sh
 
 ## What changed in `live-layer/store-content.json`
 
-From 294 values to 602: **318 added, 8 changed, 10 taken out.** Tile instances with values: from 95 to 143.
+From 294 values to 612: **328 added, 8 changed, 10 taken out** (the last 10: `cardBorderColor` `#E4E3E3` on the nine product grids and the Waitlist's cards, once the field existed, 2026-10-22). Tile instances with values: from 95 to 143.
 
 - **Amore's look, kept: 287 values on 125 instances**, each Amore's own colour on a field whose tile now defaults to the base's (the table below): 157 `#777472` (`muted`, base `#707070`), 66 `#E4E3E3` (`border`, base `#E2E2E2`), 39 `#D6D5D5` (`control`, base `#D4D4D4`), 12 `rgba(28,23,20,0.45)` (`scrim`, base `rgba(17,17,17,0.45)`), 5 `#EDEAE9` (`brandSoft`, base `#E2E2E2`), 4 `#EDECEC` (`hairline`, base `#ECECEC`), 2 `#1C1714` (`success`, base `#111111`), 1 `#BBB9B8` (`dotInactive`, base `#B8B8B8`), 1 `#605D5A` (`logout`, base `#585858`). Each field's old name was read from its tile's code before the six colours (`136701bc`), and only where the new default is the base's colour for that name and Amore's differs. The other old names (`surface`, `elevated`, `destructive`, `backdrop`) have the same colour in both. `text`, `icon`, `emptyIcon` and `videoIcon` are `colors.onBackground` now, which Amore publishes as `#1C1714`. Left out: `ProductMediaSlider01`'s `videoCaptionColor` (grey only below a video; Amore's caption is over it, in its own white) and the three headings that show no count (`storeCredit.tile4`, `liveHub.tile2`, `liveHub.tile4`: no `countColor` field).
 - **ENG-940: 28 added, 8 changed, 10 taken out.**
@@ -243,7 +243,7 @@ These were an old name in the code, with no Live Layer field, so no value can br
 
 | Where | What | Now (base) | Amore's |
 |---|---|---|---|
-| `ProductGrid01`: the nine grids | the card's frame (ENG-940 asks `#E4E3E3`) and the colour circles' ring | `#E2E2E2` | `#E4E3E3` |
+| `ProductGrid01`: the nine grids | the colour circles' ring (the card's frame has `cardBorderColor` since 2026-10-22, set to `#E4E3E3`) | `#E2E2E2` | `#E4E3E3` |
 | | the error and "nothing here" words | `#707070` | `#777472` |
 | | the auction flag, the video badge | `#111111` | `#1C1714` |
 | | Add to Cart's disabled outline, the other photos' dots | `#D4D4D4` | `#D6D5D5` |
@@ -252,7 +252,7 @@ These were an old name in the code, with no Live Layer field, so no value can br
 | `ProductPhotoStrip01`: `variantSelector.tile8` | the other photos' dots | `#D4D4D4` | `#D6D5D5` |
 | `CollectionHeader01` (`home.tile4`, the five tabs' `.tile2`, `collection.tile3`), `SearchResultsHeader01` (`search.tile4`), `WaitlistHeader01` (`waitlist.tile6`) | the per-row switch's idle marks; the filter sheet's tick boxes; the sort sheet's grabber | `#D4D4D4` | `#D6D5D5` |
 | | the filter and sort sheets' lines | `#E2E2E2` | `#E4E3E3` |
-| `WaitlistGrid01`: `waitlist.tile2` | the card's frame (ENG-940 asks `#E4E3E3`); the Success sheet's line | `#E2E2E2` | `#E4E3E3` |
+| `WaitlistGrid01`: `waitlist.tile2` | the Success sheet's line (the card's frame has `cardBorderColor` since 2026-10-22, set to `#E4E3E3`) | `#E2E2E2` | `#E4E3E3` |
 | | the error, "no match" and Success sheet's grey words | `#707070` | `#777472` |
 | | the auction flag, the video badge | `#111111` | `#1C1714` |
 | `AccountProfile01`: `account.tile2` | Edit Profile: grey words; the switch's off track; the lines | `#707070`; `#D4D4D4`; `#E2E2E2` | `#777472`; `#D6D5D5`; `#E4E3E3` |
@@ -289,7 +289,7 @@ These were an old name in the code, with no Live Layer field, so no value can br
    | `account.tile16.url`, `homeLayout.tile4.url` | `""` | `APP_INFO.brand.rewardsUrl`, `""` too: the "WIN A CAR!" row and the rewards bubble stay hidden |
 
    Every one of them has app.json's value to fall back on, so none is kept.
-6. **`ProductGrid01`'s frame colour: left.** The grids' frame is `#E2E2E2` in code with no field, and so is the Waitlist's cards'. A field and its `set` entries come after the product tiles' code is merged.
+6. **`ProductGrid01`'s frame colour: done 2026-10-22.** `ProductGrid01` and `WaitlistGrid01` take `cardBorderColor` ("Card Border Color", shown while Show Card Border is on; default `#E2E2E2`), the card's frame only. The store's file sets `#E4E3E3` on the nine grids and `waitlist.tile2`; nothing is published there yet, so the republish fills them (no `set` entries needed).
 7. **The Waitlist's cards: framed, with the star** (one card look for every product card): `waitlist.tile2` `showCardBorder` `true`, `cardRadius` `8`, `showFavorites` `true`. The live and replay shop sheets' product rows are left alone: they are a different design.
 8. **The logo**: nothing to do here. The launch check warns on both results, as it does today (TASKS, "Publish Amore's Live Layer", step 1).
 
@@ -301,7 +301,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 
 **dev:** version 3 is published (live-layer/ed7b925eae1a0a72d76fb0ed/dev/default/default/config-3.json)
 
-454 value(s): 9 changed, 37 removed, 408 added.
+464 value(s): 9 changed, 37 removed, 418 added.
 
 #### Changed (9)
 
@@ -359,7 +359,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `variantSelector.tile4.labelTypography.letterSpacing` | `0.5` |  | ENG-940: 8 Oct's capitals reverted (ADD TO BAG, spaced 0.5): as written |
 | `variantSelector.tile4.labelTypography.textTransform` | `"uppercase"` |  | ENG-940: 8 Oct's capitals reverted (ADD TO BAG, spaced 0.5): as written |
 
-#### Added (408)
+#### Added (418)
 
 | Key | Now | After | Why |
 |---|---|---|---|
@@ -372,6 +372,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `home.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `home.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `home.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `home.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `home.tile4.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `home.tile4.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `home.tile5.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -382,6 +383,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `sale.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `sale.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `sale.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `sale.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `sale.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `sale.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `shop.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
@@ -396,6 +398,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `tops.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `tops.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `tops.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `tops.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `tops.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `tops.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `tops.tile3.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -435,6 +438,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `search.tile3.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `search.tile3.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `search.tile3.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `search.tile3.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `search.tile1.fieldBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `search.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `search.tile1.placeholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -496,6 +500,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `waitlist.tile2.inCartButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.plainFlagTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.removeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `waitlist.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `waitlist.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `waitlist.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `waitlist.tile6.countColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -529,6 +534,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `favorites.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `favorites.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `activewear.tile1.showCardBorder` |  | `true` | ENG-940: every product card framed: a faint line, 8 corners |
@@ -538,6 +544,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `activewear.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `activewear.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `activewear.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `activewear.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `activewear.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `activewear.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `activewear.tile3.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -554,6 +561,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `collection.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `collection.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `collection.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `collection.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `homeLayout.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `homeLayout.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `itemsYouWon.tile1.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -573,6 +581,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `mostPopular.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `mostPopular.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `mostPopular.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `mostPopular.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `mostPopular.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `mostPopular.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `storeCredit.tile1.secureBadgeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -601,6 +610,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `shoesAndMore.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `shoesAndMore.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `accessibility.tile1.secureBadgeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -775,11 +785,13 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 Launch check on the result: 1 warning(s):
 - brand.logo: no logo (the Theme panel's): the header shows the store's name
 
+
+
 ### The prod plan
 
 **prod:** version 1 is published (live-layer/ed7b925eae1a0a72d76fb0ed/prod/default/default/config-1.json)
 
-392 value(s): 16 changed, 59 removed, 317 added.
+402 value(s): 16 changed, 59 removed, 327 added.
 
 #### Changed (16)
 
@@ -866,7 +878,7 @@ Launch check on the result: 1 warning(s):
 | `app.theme.colors.overlay` | `"#1C1714"` |  | six colours: the theme keeps only the six |
 | `app.theme.colors.videoIcon` | `"#1C1714"` |  | six colours: the theme keeps only the six |
 
-#### Added (317)
+#### Added (327)
 
 | Key | Now | After | Why |
 |---|---|---|---|
@@ -879,6 +891,7 @@ Launch check on the result: 1 warning(s):
 | `home.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `home.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `home.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `home.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `home.tile4.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `home.tile4.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `home.tile5.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -889,6 +902,7 @@ Launch check on the result: 1 warning(s):
 | `sale.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `sale.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `sale.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `sale.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `sale.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `sale.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `shop.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
@@ -903,6 +917,7 @@ Launch check on the result: 1 warning(s):
 | `tops.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `tops.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `tops.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `tops.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `tops.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `tops.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `tops.tile3.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -942,6 +957,7 @@ Launch check on the result: 1 warning(s):
 | `search.tile3.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `search.tile3.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `search.tile3.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `search.tile3.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `search.tile1.fieldBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `search.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `search.tile1.placeholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1001,6 +1017,7 @@ Launch check on the result: 1 warning(s):
 | `waitlist.tile2.inCartButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.plainFlagTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.removeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `waitlist.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `waitlist.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `waitlist.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `waitlist.tile6.countColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1034,6 +1051,7 @@ Launch check on the result: 1 warning(s):
 | `favorites.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `favorites.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `activewear.tile1.showCardBorder` |  | `true` | ENG-940: every product card framed: a faint line, 8 corners |
@@ -1043,6 +1061,7 @@ Launch check on the result: 1 warning(s):
 | `activewear.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `activewear.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `activewear.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `activewear.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `activewear.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `activewear.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `activewear.tile3.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1058,6 +1077,7 @@ Launch check on the result: 1 warning(s):
 | `collection.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `collection.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `collection.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `collection.tile2.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `homeLayout.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `homeLayout.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `itemsYouWon.tile1.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1077,6 +1097,7 @@ Launch check on the result: 1 warning(s):
 | `mostPopular.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `mostPopular.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `mostPopular.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `mostPopular.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `mostPopular.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `mostPopular.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `storeCredit.tile1.secureBadgeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1105,6 +1126,7 @@ Launch check on the result: 1 warning(s):
 | `shoesAndMore.tile1.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile1.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile1.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `shoesAndMore.tile1.cardBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile2.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `shoesAndMore.tile2.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `accessibility.tile1.secureBadgeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1190,4 +1212,3 @@ Launch check on the result: 1 warning(s):
 
 Launch check on the result: 1 warning(s):
 - brand.logo: no logo (the Theme panel's): the header shows the store's name
-
