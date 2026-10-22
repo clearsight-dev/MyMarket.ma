@@ -446,7 +446,12 @@ function VideoSlide({
   useEffect(() => {
     if (cutStart === null) return;
     const toCutStart = () => {
-      player.currentTime = cutStart;
+      // Guarded: an update can land after the player has been released under it (K-Marie's earlier app).
+      try {
+        player.currentTime = cutStart;
+      } catch {
+        // Released: nothing left to keep to the cut.
+      }
     };
     player.timeUpdateEventInterval = 0.25;
     const ready = player.addListener("statusChange", ({ status }) => {
