@@ -842,3 +842,135 @@ describe("ProductCarousel01's looks, from values only", () => {
     expect(screen.getAllByTestId("product-rating")[0]).toHaveStyle({ justifyContent: "center" });
   });
 });
+
+describe("ProductCarousel01's colours", () => {
+  /** The colour each part of the section is drawn in. */
+  interface Look {
+    heading: string;
+    viewAllWords: string;
+    viewAllOutline: string;
+    card: string;
+    cardOutline: string;
+    photo: string;
+    name: string;
+    price: string;
+    oldPrice: string;
+    stars: string;
+    ratingWords: string;
+    favorite: string;
+    favoriteCircle: string;
+    soldOutBadge: string;
+    soldOutBadgeWords: string;
+    saleBadge: string;
+    saleBadgeWords: string;
+    lowStockBadge: string;
+    lowStockBadgeWords: string;
+    addToCart: string;
+    addToCartWords: string;
+    soldOutButton: string;
+    soldOutButtonWords: string;
+  }
+
+  /** The tile's own colours: one of the six where that is the role, else the base's colour written out. */
+  const tileOwn: Look = {
+    heading: colors.onBackground.light,
+    viewAllWords: colors.onBackground.light,
+    viewAllOutline: colors.onBackground.light,
+    card: "#FFFFFF",
+    cardOutline: "#E2E2E2",
+    photo: "#F1F1F1",
+    name: colors.onBackground.light,
+    price: colors.onBackground.light,
+    oldPrice: "#707070",
+    stars: colors.onBackground.light,
+    ratingWords: "#707070",
+    favorite: colors.primary.light,
+    favoriteCircle: "#FFFFFF",
+    soldOutBadge: "#E2E2E2",
+    soldOutBadgeWords: colors.onBackground.light,
+    saleBadge: colors.primary.light,
+    saleBadgeWords: colors.onPrimary.light,
+    lowStockBadge: "#FFFFFF",
+    lowStockBadgeWords: "#B3261E",
+    addToCart: colors.primary.light,
+    addToCartWords: colors.primary.light,
+    soldOutButton: "#D4D4D4",
+    soldOutButtonWords: "#707070",
+  };
+
+  async function expectEveryPart(props: (typeof fixtures)["everyColourPart"], look: Look) {
+    // The badges with Add to Cart off: its button on a sold-out product says Sold out too.
+    await renderTile(<ProductCarousel01 {...props} showQuickAdd={false} />);
+    expect(screen.getByRole("header", { name: "New In" })).toHaveStyle({ color: look.heading });
+    expect(screen.getByRole("button", { name: "View All: New In" })).toHaveStyle({ borderColor: look.viewAllOutline });
+    expect(screen.getByText("View All")).toHaveStyle({ color: look.viewAllWords });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: look.card, borderColor: look.cardOutline });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: look.photo });
+    expect(screen.getByText("Sage Linen Wrap Top")).toHaveStyle({ color: look.name });
+    expect(screen.getAllByText("$42.99")[0]).toHaveStyle({ color: look.price });
+    expect(screen.getByText("$48.00")).toHaveStyle({ color: look.oldPrice });
+    const rating = screen.getByTestId("product-rating");
+    expect(within(rating).getAllByTestId("icon:star")[0]).toHaveProp("color", look.stars);
+    expect(within(rating).getByText("(12)")).toHaveStyle({ color: look.ratingWords });
+    const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(favorite).toHaveStyle({ backgroundColor: look.favoriteCircle });
+    expect(within(favorite).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: look.soldOutBadgeWords });
+    expect(soldOut.parent).toHaveStyle({ backgroundColor: look.soldOutBadge });
+    const saving = screen.getByText("Save $13.01");
+    expect(saving).toHaveStyle({ color: look.saleBadgeWords });
+    expect(saving.parent).toHaveStyle({ backgroundColor: look.saleBadge });
+    const lowStock = screen.getByText("Low stock");
+    expect(lowStock).toHaveStyle({ color: look.lowStockBadgeWords });
+    expect(lowStock.parent).toHaveStyle({ backgroundColor: look.lowStockBadge });
+    // Add to Cart, and the disabled button on the sold-out product.
+    await renderTile(<ProductCarousel01 {...props} showSoldOutBadge={false} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ borderColor: look.addToCart });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: look.addToCartWords });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: look.soldOutButton });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: look.soldOutButtonWords });
+  }
+
+  test("by default every part is drawn in the tile's own colours: the theme's onBackground and primary, greys, white and red written out", async () => {
+    await expectEveryPart(fixtures.everyColourPart, tileOwn);
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await expectEveryPart(fixtures.themeColours, {
+      heading: colors.background.light,
+      viewAllWords: colors.background.light,
+      viewAllOutline: colors.onPrimary.light,
+      card: colors.primary.light,
+      cardOutline: colors.accent.light,
+      photo: colors.onBackground.light,
+      name: colors.onPrimary.light,
+      price: colors.onAccent.light,
+      oldPrice: colors.background.light,
+      stars: colors.onPrimary.light,
+      ratingWords: colors.onPrimary.light,
+      favorite: colors.onPrimary.light,
+      favoriteCircle: colors.accent.light,
+      soldOutBadge: colors.primary.light,
+      soldOutBadgeWords: colors.onPrimary.light,
+      saleBadge: colors.background.light,
+      saleBadgeWords: colors.onBackground.light,
+      lowStockBadge: colors.accent.light,
+      lowStockBadgeWords: colors.onAccent.light,
+      addToCart: colors.background.light,
+      addToCartWords: colors.background.light,
+      soldOutButton: colors.primary.light,
+      soldOutButtonWords: colors.onPrimary.light,
+    });
+  });
+
+  test("a bad publish of a colour draws the tile's own: hexes cut short or of no colour, words, blanks, a number, a name cut short", async () => {
+    await expectEveryPart(fixtures.badColours, tileOwn);
+    // The heading on its patch, and the favourite's square beside Add to Cart.
+    await renderTile(<ProductCarousel01 {...fixtures.badColours} titleOnPill favoritePlacement="besideButton" />);
+    const heading = screen.getByRole("header", { name: "New In" });
+    expect(heading).toHaveStyle({ color: colors.onPrimary.light });
+    expect(heading.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
+  });
+});

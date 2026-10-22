@@ -59,13 +59,13 @@ export interface ProductTabs01Props {
 
   /** Under the tabs, when the chosen collection has no products. Default: "No products here yet". */
   emptyLabel?: TText;
-  /** A tab's fill. Default: "colors.surface". */
+  /** A tab's fill. Default: soft grey, #F1F1F1. */
   tabColor?: TColor;
-  /** A tab's words. Default: "colors.text". */
+  /** A tab's words. Default: the theme's onBackground. */
   tabTextColor?: TColor;
-  /** The chosen tab's fill (and outline). Default: "colors.primary". */
+  /** The chosen tab's fill (and outline). Default: the theme's primary. */
   selectedTabColor?: TColor;
-  /** The chosen tab's words. Default: "colors.onPrimary". */
+  /** The chosen tab's words. Default: the theme's onPrimary. */
   selectedTabTextColor?: TColor;
   /** A 1pt outline round each tab that isn't chosen. Default: none. */
   tabBorderColor?: TColor;
@@ -81,8 +81,9 @@ export interface ProductTabs01Props {
   titleAlign?: TEnum<"left" | "center">;
   /** The heading's words on a rounded patch of colour (a "SALE" tag). Default: off. */
   titleOnPill?: TBoolean;
-  /** The patch behind the heading. Default: "colors.primary" (the heading's words then default to "colors.onPrimary"). */
+  /** The patch behind the heading. Default: the theme's primary (the heading's words then default to its onPrimary). */
   titlePillColor?: TColor;
+  /** The heading's words. Default: the theme's onBackground, or its onPrimary on the patch. */
   titleColor?: TColor;
   titleTypography?: TTypography;
 
@@ -92,9 +93,9 @@ export interface ProductTabs01Props {
   viewAllLabel?: TText;
   /** For screen readers: View All. `{viewAllLabel}` becomes its words and `{title}` the heading. */
   viewAllAccessibilityLabel?: TText;
-  /** The colour of View All's words. Default: "colors.text". */
+  /** The colour of View All's words. Default: the theme's onBackground. */
   viewAllColor?: TColor;
-  /** The colour of View All's outline. Default: "colors.text". */
+  /** The colour of View All's outline. Default: the theme's onBackground. */
   viewAllBorderColor?: TColor;
   /** View All's outline, 0–2. Default: 1. */
   viewAllBorderWidth?: TNumber;
@@ -112,7 +113,7 @@ export interface ProductTabs01Props {
   loadingLabel?: TText;
 
   imageAspectRatio?: TAspectRatio;
-  /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
+  /** The ground behind each photo (seen round a whole photo). Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
@@ -139,9 +140,9 @@ export interface ProductTabs01Props {
   cardRadius?: TNumber;
   /** A 1pt outline round each card. Default: on. */
   showCardBorder?: TBoolean;
-  /** The card's fill. Default: "colors.elevated". */
+  /** The card's fill. Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** The card's outline. Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
   /** Padding inside the card, round the photo, the name and price, and a filled Add to Cart. Default: none. */
   cardSpacing?: TSpacing;
@@ -151,10 +152,12 @@ export interface ProductTabs01Props {
   textGap?: TNumber;
   /** Where the name and price sit across the card: `left` (the default) or `center`. */
   textAlign?: TEnum<"left" | "center">;
+  /** The product's name, and the arrow. Default: the theme's onBackground. */
   productTitleColor?: TColor;
   productTitleTypography?: TTypography;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  /** The price before the sale, struck through beside the price. Default: grey, #707070. */
   compareAtPriceColor?: TColor;
   priceTypography?: TTypography;
 
@@ -168,9 +171,9 @@ export interface ProductTabs01Props {
   ratingLabel?: TText;
   /** For screen readers, after the card's name and price: `{rating}` and `{count}` as in `ratingLabel`. Default: "Rated {rating} out of 5". */
   ratingAccessibilityLabel?: TText;
-  /** The stars. Default: "colors.text". */
+  /** The stars. Default: the theme's onBackground. */
   ratingColor?: TColor;
-  /** The words beside the stars. Default: "colors.muted". */
+  /** The words beside the stars. Default: grey, #707070. */
   ratingTextColor?: TColor;
   ratingTypography?: TTypography;
 
@@ -190,24 +193,24 @@ export interface ProductTabs01Props {
   addFavoriteLabel?: TText;
   /** For screen readers: the icon on a favourite. */
   removeFavoriteLabel?: TText;
-  /** The favourite icon's colour. Default: "colors.primary". */
+  /** The favourite icon's colour. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle (or the square) behind the favourite icon. Default: "colors.elevated"; beside Add to Cart, "colors.surface". */
+  /** The circle (or the square) behind the favourite icon. Default: white, #FFFFFF; beside Add to Cart, soft grey, #F1F1F1. */
   favoriteBackgroundColor?: TColor;
 
   /** A badge on a product that can't be bought, in `soldOutLabel`'s words. Default: off. */
   showSoldOutBadge?: TBoolean;
-  /** Default: "colors.border". */
+  /** The sold-out badge. Default: light grey, #E2E2E2. */
   soldOutBadgeColor?: TColor;
-  /** Default: "colors.text". */
+  /** The sold-out badge's words. Default: the theme's onBackground. */
   soldOutBadgeTextColor?: TColor;
   /** A badge on a product on sale, with what it saves. Default: off. */
   showSaleBadge?: TBoolean;
   /** The sale badge's words: `{amount}` becomes the saving as money, `{percent}` as a percent ("27%"). Default: "Save {amount}". */
   saleBadgeLabel?: TText;
-  /** Default: "colors.primary". */
+  /** The sale badge. Default: the theme's primary. */
   saleBadgeColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** The sale badge's words. Default: the theme's onPrimary. */
   saleBadgeTextColor?: TColor;
   /**
    * A badge on a product with few left: `lowStockThreshold` units or fewer across its variants, and
@@ -219,9 +222,9 @@ export interface ProductTabs01Props {
   lowStockLabel?: TText;
   /** At or below this many units a product is low in stock, 1–50. Default: 10, as the product page. */
   lowStockThreshold?: TNumber;
-  /** Default: "colors.elevated". */
+  /** The low-stock badge. Default: white, #FFFFFF. */
   lowStockBadgeColor?: TColor;
-  /** Default: "colors.destructive", as the product page's low-stock line. */
+  /** The low-stock badge's words. Default: red, #B3261E, as the product page's low-stock line. */
   lowStockBadgeTextColor?: TColor;
   /**
    * Where the badge sits (one badge at most: sold out, then low stock, then the saving): `photoTopLeft`
@@ -239,13 +242,13 @@ export interface ProductTabs01Props {
    * `plusOnPhoto`, a small round + at the photo's bottom right, with no words.
    */
   quickAddButton?: TEnum<"outlined" | "filled" | "plusOnPhoto">;
-  /** The button's colour: its outline, or its plate when filled or a +. Default: "colors.primary". */
+  /** The button's colour: its outline, or its plate when filled or a +. Default: the theme's primary. */
   quickAddColor?: TColor;
-  /** The button's words and icon. Default: "colors.primary", or "colors.onPrimary" when filled or a +. */
+  /** The button's words and icon. Default: the theme's primary, or its onPrimary when filled or a +. */
   quickAddTextColor?: TColor;
-  /** The disabled button's colour on a product that can't be bought: its outline, or its plate when filled. Default: "colors.control". */
+  /** The disabled button's colour on a product that can't be bought: its outline, or its plate when filled. Default: grey, #D4D4D4. */
   soldOutButtonColor?: TColor;
-  /** The disabled button's words and icon. Default: "colors.muted". */
+  /** The disabled button's words and icon. Default: grey, #707070. */
   soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /** For screen readers: the Add to Cart button. `{addToCartLabel}` becomes the button's word and `{title}` the product. */
@@ -458,7 +461,7 @@ export default function ProductTabs01({
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={styles.tabs}>
       {tabs.map((tab) => {
         const chosen = tab.handle === chosenTab.handle;
-        const outline = !chosen && tabBorderColor ? getThemeValue(tabBorderColor) : null;
+        const outline = chosen ? undefined : getThemeValue(tabBorderColor);
         return (
           <Pressable
             key={tab.handle}
@@ -470,7 +473,7 @@ export default function ProductTabs01({
               styles.tab,
               {
                 borderRadius: clamp(tabCornerRadius, 0, 24, 16),
-                backgroundColor: getThemeValue(chosen ? (selectedTabColor ?? "colors.primary") : (tabColor ?? "colors.surface")),
+                backgroundColor: chosen ? getThemeValue(selectedTabColor, "colors.primary") : getThemeValue(tabColor, "#F1F1F1"),
               },
               outline ? { borderWidth: 1, borderColor: outline } : null,
               pressed && styles.pressed,
@@ -480,7 +483,7 @@ export default function ProductTabs01({
               allowFontScaling={fontScaling}
               numberOfLines={1}
               style={[
-                { color: getThemeValue(chosen ? (selectedTabTextColor ?? "colors.onPrimary") : (tabTextColor ?? "colors.text")) },
+                { color: chosen ? getThemeValue(selectedTabTextColor, "colors.onPrimary") : getThemeValue(tabTextColor, "colors.onBackground") },
                 text("body", { size: 13, weight: "500" }, tabTypography),
               ]}
             >

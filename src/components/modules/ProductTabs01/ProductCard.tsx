@@ -288,7 +288,7 @@ interface CardLook {
     lowStockBadgeText: string;
     favorite: string;
     favoriteBackground: string;
-    /** The square beside Add to Cart: a soft panel by default, where the photo's circle is white. */
+    /** The square beside Add to Cart: soft grey (#F1F1F1) by default, where the photo's circle is white. */
     favoriteBesideButtonBackground: string;
   };
   productTitleTypography?: TTypography;
@@ -388,28 +388,29 @@ export function useProductCards(fields: ProductCardFields, width: number | undef
         words: typeof ratingLabel === "string" ? ratingLabel.trim() : CARD_DEFAULTS.ratingLabel,
         spokenWords: wordsOr(ratingAccessibilityLabel, CARD_DEFAULTS.ratingAccessibilityLabel),
       },
+      // Each colour field's default where it is drawn: a bad publish of one draws it too (§6.2 rule 19).
       colors: {
-        card: getThemeValue(cardColor ?? "colors.elevated"),
-        border: getThemeValue(cardBorderColor ?? "colors.border"),
-        photoBackground: getThemeValue(imageBackgroundColor ?? "colors.surface"),
-        title: getThemeValue(productTitleColor ?? "colors.text"),
-        price: getThemeValue(priceColor ?? "colors.text"),
-        compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
-        rating: getThemeValue(ratingColor ?? "colors.text"),
-        ratingText: getThemeValue(ratingTextColor ?? "colors.muted"),
-        quickAdd: getThemeValue(quickAddColor ?? "colors.primary"),
-        quickAddText: getThemeValue(quickAddTextColor ?? (buttonKind === "outlined" ? "colors.primary" : "colors.onPrimary")),
-        soldOutButton: getThemeValue(soldOutButtonColor ?? "colors.control"),
-        soldOutButtonText: getThemeValue(soldOutButtonTextColor ?? "colors.muted"),
-        soldOutBadge: getThemeValue(soldOutBadgeColor ?? "colors.border"),
-        soldOutBadgeText: getThemeValue(soldOutBadgeTextColor ?? "colors.text"),
-        saleBadge: getThemeValue(saleBadgeColor ?? "colors.primary"),
-        saleBadgeText: getThemeValue(saleBadgeTextColor ?? "colors.onPrimary"),
-        lowStockBadge: getThemeValue(lowStockBadgeColor ?? "colors.elevated"),
-        lowStockBadgeText: getThemeValue(lowStockBadgeTextColor ?? "colors.destructive"),
-        favorite: getThemeValue(favoriteColor ?? "colors.primary"),
-        favoriteBackground: getThemeValue(favoriteBackgroundColor ?? "colors.elevated"),
-        favoriteBesideButtonBackground: getThemeValue(favoriteBackgroundColor ?? "colors.surface"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        photoBackground: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        title: getThemeValue(productTitleColor, "colors.onBackground"),
+        price: getThemeValue(priceColor, "colors.onBackground"),
+        compareAtPrice: getThemeValue(compareAtPriceColor, "#707070"),
+        rating: getThemeValue(ratingColor, "colors.onBackground"),
+        ratingText: getThemeValue(ratingTextColor, "#707070"),
+        quickAdd: getThemeValue(quickAddColor, "colors.primary"),
+        quickAddText: getThemeValue(quickAddTextColor, buttonKind === "outlined" ? "colors.primary" : "colors.onPrimary"),
+        soldOutButton: getThemeValue(soldOutButtonColor, "#D4D4D4"),
+        soldOutButtonText: getThemeValue(soldOutButtonTextColor, "#707070"),
+        soldOutBadge: getThemeValue(soldOutBadgeColor, "#E2E2E2"),
+        soldOutBadgeText: getThemeValue(soldOutBadgeTextColor, "colors.onBackground"),
+        saleBadge: getThemeValue(saleBadgeColor, "colors.primary"),
+        saleBadgeText: getThemeValue(saleBadgeTextColor, "colors.onPrimary"),
+        lowStockBadge: getThemeValue(lowStockBadgeColor, "#FFFFFF"),
+        lowStockBadgeText: getThemeValue(lowStockBadgeTextColor, "#B3261E"),
+        favorite: getThemeValue(favoriteColor, "colors.primary"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor, "#FFFFFF"),
+        favoriteBesideButtonBackground: getThemeValue(favoriteBackgroundColor, "#F1F1F1"),
       },
       productTitleTypography,
       priceTypography,

@@ -21,7 +21,7 @@
         "cardWidthFraction": 0.42,
         "cardRadius": 8,
         "showCardBorder": true,
-        "cardColor": "colors.elevated",
+        "cardColor": "#FFFFFF",
         "quickAddButton": "outlined",
         "favoritePlacement": "onPhoto",
         "badgePlacement": "photoTopLeft"

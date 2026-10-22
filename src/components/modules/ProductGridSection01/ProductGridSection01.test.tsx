@@ -201,4 +201,16 @@ describe("ProductGridSection01's layouts and the old catalog's grids", () => {
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(4);
     expect(screen.getByText("$52.99")).toHaveStyle({ textDecorationLine: "line-through" });
   });
+
+  test("a bad publish of a colour draws the tile's own round the cards and on them", async () => {
+    await renderTile(<ProductGridSection01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: "New In" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "View All: New In" })).toHaveStyle({ borderColor: colors.onBackground.light });
+    expect(screen.getByText("View All")).toHaveStyle({ color: colors.onBackground.light });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: "#FFFFFF", borderColor: "#E2E2E2" });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Sage Linen Wrap Top")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ borderColor: colors.primary.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: "#D4D4D4" });
+  });
 });

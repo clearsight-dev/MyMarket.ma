@@ -25,7 +25,7 @@
         "textAlign": "left",
         "cardRadius": 8,
         "showCardBorder": true,
-        "cardColor": "colors.elevated",
+        "cardColor": "#FFFFFF",
         "cardSpacing": {},
         "textSpacing": {},
         "quickAddButton": "outlined",
@@ -75,7 +75,7 @@
         "textAlign": "left",
         "cardRadius": 0,
         "showCardBorder": true,
-        "cardColor": "colors.elevated",
+        "cardColor": "#FFFFFF",
         "cardSpacing": {},
         "textSpacing": {
           "paddingTop": 8,

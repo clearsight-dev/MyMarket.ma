@@ -193,4 +193,20 @@ export const fixtures = {
     lowStockBadgeTextColor: "#F7B6C2",
     badgePlacement: "photoBottomRight",
   },
+
+  // What a bad publish could send to the colours round the cards and on them: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "New In",
+    products: quickAddCards,
+    onPressViewAll: openCollection,
+    titleColor: "#12",
+    viewAllColor: "grey-ish",
+    viewAllBorderColor: "  ",
+    cardColor: 7 as unknown as string,
+    cardBorderColor: "colors.",
+    imageBackgroundColor: "#GGGGGG",
+    productTitleColor: "",
+    quickAddColor: "red-ish",
+    soldOutButtonColor: "#12",
+  },
 } satisfies Record<string, ProductGridSection01Props>;

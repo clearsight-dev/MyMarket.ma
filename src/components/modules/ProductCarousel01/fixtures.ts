@@ -90,6 +90,18 @@ const reviewed = [products.wellReviewed, products.tenPointScale, products.wrapTo
 
 const openCollection = () => undefined;
 
+/** Every part of the section that takes a colour: the heading, View All, every badge, the stars, the favourites, Add to Cart. */
+const everyColourPart = {
+  title: "New In",
+  products: [products.wrapTop, products.onSale, products.soldOut, products.lastFew, products.wellReviewed],
+  onPressViewAll: openCollection,
+  showRating: true,
+  showFavorites: true,
+  showSoldOutBadge: true,
+  showSaleBadge: true,
+  showLowStockBadge: true,
+} satisfies ProductCarousel01Props;
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   // What a dropped tile draws before the PM sets anything: only the screen's data and callbacks.
@@ -418,7 +430,7 @@ export const fixtures = {
     showSaleBadge: true,
     saleBadgeLabel: "Save {percent}",
     saleBadgeColor: "colors.background",
-    saleBadgeTextColor: "colors.text",
+    saleBadgeTextColor: "colors.onBackground",
     badgePlacement: "photoBottomRight",
     showFavorites: true,
     favoritePlacement: "besideButton",
@@ -449,7 +461,7 @@ export const fixtures = {
     badgePlacement: "besidePrice",
     showQuickAdd: true,
     quickAddButton: "filled",
-    quickAddColor: "colors.text",
+    quickAddColor: "colors.onBackground",
     soldOutLabel: "OUT OF STOCK",
   },
   // Smart Product Carousel with ratings: stars and a review count under the price.
@@ -469,7 +481,7 @@ export const fixtures = {
     showRating: true,
     ratingLabel: "{rating} | {count} Reviews",
     ratingColor: "#F5B301",
-    ratingTextColor: "colors.text",
+    ratingTextColor: "colors.onBackground",
     showFavorites: true,
     favoriteSavedIcon: "heart",
     favoriteNotSavedIcon: "heart-outline",
@@ -511,12 +523,12 @@ export const fixtures = {
     favoriteColor: "colors.accent",
     favoriteBackgroundColor: "colors.background",
     showSaleBadge: true,
-    saleBadgeColor: "colors.text",
+    saleBadgeColor: "colors.onBackground",
     saleBadgeTextColor: "colors.background",
     showSoldOutBadge: true,
     soldOutLabel: "Out of Stock",
     soldOutBadgeColor: "#00000014",
-    soldOutBadgeTextColor: "colors.text",
+    soldOutBadgeTextColor: "colors.onBackground",
     badgeTypography: { fontSize: 12 },
     showQuickAdd: false,
   },
@@ -593,7 +605,7 @@ export const fixtures = {
     cardSpacing: { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 },
     showQuickAdd: true,
     quickAddButton: "filled",
-    quickAddColor: "colors.text",
+    quickAddColor: "colors.onBackground",
     addToCartLabel: "Add to cart",
   },
   // Round photos with only the name under them, centred, on no card.
@@ -642,11 +654,11 @@ export const fixtures = {
     showFavorites: true,
     favoriteSavedIcon: "heart",
     favoriteNotSavedIcon: "heart-outline",
-    favoriteColor: "colors.text",
+    favoriteColor: "colors.onBackground",
     favoriteBackgroundColor: "colors.background",
     showQuickAdd: true,
     quickAddButton: "plusOnPhoto",
-    quickAddColor: "colors.text",
+    quickAddColor: "colors.onBackground",
   },
   // The heart in a circle at the right of each name, not on the photo.
   heartBesideName: {
@@ -665,8 +677,8 @@ export const fixtures = {
     favoritePlacement: "besideName",
     favoriteSavedIcon: "heart",
     favoriteNotSavedIcon: "heart-outline",
-    favoriteColor: "colors.text",
-    favoriteBackgroundColor: "colors.surface",
+    favoriteColor: "colors.onBackground",
+    favoriteBackgroundColor: "#F1F1F1",
     showSaleBadge: true,
   },
   // The heading on a rounded patch of colour, a SALE tag.
@@ -738,4 +750,62 @@ export const fixtures = {
   },
   // An arrow name the icon set doesn't have.
   unknownArrowIcon: { products: collection, showArrow: true, arrowIcon: "pointy-arrow" },
+
+  // Every part that takes a colour: the heading, View All, a sale, a sold-out and a low-stock card, stars and favourites.
+  everyColourPart: { ...everyColourPart },
+  // The PM's colours as the theme's six, each where it differs from the tile's own.
+  themeColours: {
+    ...everyColourPart,
+    titleColor: "colors.background",
+    viewAllColor: "colors.background",
+    viewAllBorderColor: "colors.onPrimary",
+    cardColor: "colors.primary",
+    cardBorderColor: "colors.accent",
+    imageBackgroundColor: "colors.onBackground",
+    productTitleColor: "colors.onPrimary",
+    priceColor: "colors.onAccent",
+    compareAtPriceColor: "colors.background",
+    ratingColor: "colors.onPrimary",
+    ratingTextColor: "colors.onPrimary",
+    favoriteColor: "colors.onPrimary",
+    favoriteBackgroundColor: "colors.accent",
+    soldOutBadgeColor: "colors.primary",
+    soldOutBadgeTextColor: "colors.onPrimary",
+    saleBadgeColor: "colors.background",
+    saleBadgeTextColor: "colors.onBackground",
+    lowStockBadgeColor: "colors.accent",
+    lowStockBadgeTextColor: "colors.onAccent",
+    quickAddColor: "colors.background",
+    quickAddTextColor: "colors.background",
+    soldOutButtonColor: "colors.primary",
+    soldOutButtonTextColor: "colors.onPrimary",
+  },
+  // What a bad publish could send to every colour: hexes cut short or of no colour, words, blanks, a number, a name cut short.
+  badColours: {
+    ...everyColourPart,
+    titlePillColor: "#12",
+    titleColor: "grey-ish",
+    viewAllColor: "  ",
+    viewAllBorderColor: 7 as unknown as string,
+    imageBackgroundColor: "colors.",
+    cardColor: "#GGGGGG",
+    cardBorderColor: "",
+    productTitleColor: "#12",
+    priceColor: "grey-ish",
+    compareAtPriceColor: "  ",
+    ratingColor: 7 as unknown as string,
+    ratingTextColor: "colors.",
+    favoriteColor: "#GGGGGG",
+    favoriteBackgroundColor: "",
+    soldOutBadgeColor: "#12",
+    soldOutBadgeTextColor: "grey-ish",
+    saleBadgeColor: "  ",
+    saleBadgeTextColor: 7 as unknown as string,
+    lowStockBadgeColor: "colors.",
+    lowStockBadgeTextColor: "#GGGGGG",
+    quickAddColor: "",
+    quickAddTextColor: "#12",
+    soldOutButtonColor: "grey-ish",
+    soldOutButtonTextColor: "  ",
+  },
 } satisfies Record<string, ProductCarousel01Props>;

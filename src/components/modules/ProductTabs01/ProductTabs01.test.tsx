@@ -142,6 +142,23 @@ describe("ProductTabs01", () => {
     expect(tabNames()[9]).toBe("Edit 10");
   });
 
+  test("the tabs' colours can be the theme's six", async () => {
+    await renderTile(<ProductTabs01 {...fixtures.tabsInThemeColours} />);
+    expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("Denim")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: colors.accent.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("a bad publish of a tab's colour draws the tile's own; an outline that is no colour draws none", async () => {
+    await renderTile(<ProductTabs01 {...fixtures.badColours} />);
+    expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Denim")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByRole("tab", { name: "Tops" })).not.toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onBackground.light });
+  });
+
   test("a bad publish: corners held to 0–24, 16 for a word; a layout off the list is the row; the PM's card width", async () => {
     await renderTile(<ProductTabs01 {...fixtures.badCorners} />);
     expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ borderRadius: 16 });

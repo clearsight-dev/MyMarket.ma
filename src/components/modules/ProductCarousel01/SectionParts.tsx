@@ -84,7 +84,7 @@ function ViewAllButton({ place, viewAll, words, name, onPress }: { place: StyleP
       style={({ pressed }) => [
         place,
         {
-          borderColor: getThemeValue(viewAll.viewAllBorderColor ?? "colors.text"),
+          borderColor: getThemeValue(viewAll.viewAllBorderColor, "colors.onBackground"),
           borderWidth: clamp(viewAll.viewAllBorderWidth, 0, 2, 1),
           borderRadius: clamp(viewAll.viewAllCornerRadius, 0, 20, 0),
         },
@@ -94,7 +94,7 @@ function ViewAllButton({ place, viewAll, words, name, onPress }: { place: StyleP
       <Text
         allowFontScaling={fontScaling}
         numberOfLines={1}
-        style={[{ color: getThemeValue(viewAll.viewAllColor ?? "colors.text") }, text("body", { size: 12.25, weight: "600" }, viewAll.viewAllTypography)]}
+        style={[{ color: getThemeValue(viewAll.viewAllColor, "colors.onBackground") }, text("body", { size: 12.25, weight: "600" }, viewAll.viewAllTypography)]}
       >
         {words}
       </Text>
@@ -122,7 +122,7 @@ export function SectionHeading({ heading, viewAll, onPressViewAll }: HeadingProp
       style={[
         !onPill && place,
         centred && styles.centred,
-        { color: getThemeValue(heading.titleColor ?? (onPill ? "colors.onPrimary" : "colors.text")) },
+        { color: getThemeValue(heading.titleColor, onPill ? "colors.onPrimary" : "colors.onBackground") },
         text("heading", { size: 17.5, weight: "600" }, heading.titleTypography),
       ]}
     >
@@ -133,7 +133,7 @@ export function SectionHeading({ heading, viewAll, onPressViewAll }: HeadingProp
   const drawnHeading =
     words && onPill ? (
       <View style={place}>
-        <View style={[styles.headingPill, centred && styles.pillCentred, { backgroundColor: getThemeValue(heading.titlePillColor ?? "colors.primary") }]}>{words}</View>
+        <View style={[styles.headingPill, centred && styles.pillCentred, { backgroundColor: getThemeValue(heading.titlePillColor, "colors.primary") }]}>{words}</View>
       </View>
     ) : (
       words
@@ -184,7 +184,7 @@ export function SectionError({ errorLabel, retryLabel, onRetry }: { errorLabel?:
         allowFontScaling={fontScaling}
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        style={[styles.centred, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+        style={[styles.centred, { color: "#707070" }, text("body", { size: 14 })]}
       >
         {errorWords}
       </Text>
@@ -205,10 +205,10 @@ export function SectionError({ errorLabel, retryLabel, onRetry }: { errorLabel?:
 
 /** A line where the cards would be: the chosen collection has no products. */
 export function SectionEmpty({ emptyLabel }: { emptyLabel?: TText }) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   return (
     <View style={styles.state}>
-      <Text allowFontScaling={fontScaling} style={[styles.centred, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>
+      <Text allowFontScaling={fontScaling} style={[styles.centred, { color: "#707070" }, text("body", { size: 14 })]}>
         {wordsOr(emptyLabel, SECTION_DEFAULTS.emptyLabel)}
       </Text>
     </View>
