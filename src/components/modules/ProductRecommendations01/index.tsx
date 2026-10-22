@@ -405,9 +405,11 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
             pressed && styles.pressed,
           ]}
         >
+          {/* 22, ProductGrid01's star on a two-a-row card, about this card's width (ENG-950, 2026-10-22: 18 was
+              "very small", "match it with the home page"). */}
           <Ionicons
             name={favorite ? favoriteButton.favoriteSavedIcon : favoriteButton.favoriteNotSavedIcon}
-            size={18}
+            size={22}
             color={colors.favorite}
           />
         </Pressable>
