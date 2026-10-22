@@ -453,6 +453,17 @@ describe("ProductGrid01", () => {
       }
     });
 
+    test("framed: the PM's border colour on the card's frame only; a bad publish keeps the grey (ENG-940)", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.framedCards} cardBorderColor="#E4E3E3" />);
+      expect(cardOf("Linen Dress")).toHaveStyle({ borderWidth: 1, borderColor: "#E4E3E3" });
+      await renderTile(<ProductGrid01 {...fixtures.framedCards} cardBorderColor="grey-ish" />);
+      expect(cardOf("Linen Dress")).toHaveStyle({ borderColor: "#E2E2E2" });
+      // The colour circles keep their own ring.
+      await renderTile(<ProductGrid01 {...fixtures.colors} showCardBorder cardBorderColor="#E4E3E3" />);
+      const circles = screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine").children.filter((child) => typeof child !== "string");
+      expect(circles[0]).toHaveStyle({ borderColor: "#E2E2E2" });
+    });
+
     test("framed: the whole photo on the light grey, one photo a card with no dots, and no colours", async () => {
       await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
       const photo = screen.getByRole("imagebutton", { name: "Linen Dress" }).children[0];

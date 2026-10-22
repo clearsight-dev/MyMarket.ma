@@ -2226,6 +2226,7 @@
         "id": "home.tile2.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -2258,6 +2259,15 @@
         "id": "home.tile2.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "home.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "home.tile2.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -4243,6 +4253,7 @@
         "id": "mostPopular.tile1.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -4275,6 +4286,15 @@
         "id": "mostPopular.tile1.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "mostPopular.tile1.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "mostPopular.tile1.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -5701,6 +5721,7 @@
         "id": "sale.tile1.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -5733,6 +5754,15 @@
         "id": "sale.tile1.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "sale.tile1.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "sale.tile1.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -7159,6 +7189,7 @@
         "id": "activewear.tile1.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -7191,6 +7222,15 @@
         "id": "activewear.tile1.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "activewear.tile1.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "activewear.tile1.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -8617,6 +8657,7 @@
         "id": "tops.tile1.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -8649,6 +8690,15 @@
         "id": "tops.tile1.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "tops.tile1.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "tops.tile1.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -10075,6 +10125,7 @@
         "id": "shoesAndMore.tile1.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -10107,6 +10158,15 @@
         "id": "shoesAndMore.tile1.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "shoesAndMore.tile1.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "shoesAndMore.tile1.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -15905,6 +15965,7 @@
         "id": "search.tile3.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -15937,6 +15998,15 @@
         "id": "search.tile3.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "search.tile3.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "search.tile3.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -30532,6 +30602,7 @@
         "id": "favorites.tile2.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -30564,6 +30635,15 @@
         "id": "favorites.tile2.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "favorites.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "favorites.tile2.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -31996,6 +32076,7 @@
         "id": "waitlist.tile2.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -32021,6 +32102,15 @@
         "id": "waitlist.tile2.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "waitlist.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "waitlist.tile2.showCardBorder": true
+        },
         "advanced": false
       },
       {
@@ -34524,6 +34614,7 @@
         "id": "collection.tile2.showCardBorder",
         "label": "Show Card Border",
         "type": "boolean",
+        "default": false,
         "advanced": false
       },
       {
@@ -34556,6 +34647,15 @@
         "id": "collection.tile2.cardColor",
         "label": "Card Color",
         "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "collection.tile2.cardBorderColor",
+        "label": "Card Border Color",
+        "type": "color",
+        "showWhen": {
+          "collection.tile2.showCardBorder": true
+        },
         "advanced": false
       },
       {

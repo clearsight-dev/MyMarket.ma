@@ -134,7 +134,8 @@
         {
           "prop": "showCardBorder",
           "label": "Show Card Border",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         {
           "prop": "removeLabel",
@@ -150,6 +151,14 @@
           "prop": "cardColor",
           "label": "Card Color",
           "type": "color"
+        },
+        {
+          "prop": "cardBorderColor",
+          "label": "Card Border Color",
+          "type": "color",
+          "showWhen": {
+            "showCardBorder": true
+          }
         },
         {
           "prop": "cardRadius",

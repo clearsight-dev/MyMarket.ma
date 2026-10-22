@@ -124,6 +124,11 @@ export interface ProductGrid01Props {
   /** The card's fill. Default: the theme's background. */
   cardColor?: TColor;
   /**
+   * The card's outline, while Show Card Border is on. Default: light grey, #E2E2E2. Only the card's frame:
+   * the colour circles and other lines keep their own grey (2026-10-22, ENG-940: Amore's faint #E4E3E3).
+   */
+  cardBorderColor?: TColor;
+  /**
    * Padding round the product name and price, inside the card. Default: 8 at the sides and the bottom,
    * 10 on top.
    */
@@ -411,7 +416,7 @@ interface CardOptions {
 }
 
 type CardColors = Record<
-  | "card" | "border" | "lightBackground" | "title" | "price" | "compareAtPrice" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
+  | "card" | "cardBorder" | "border" | "lightBackground" | "title" | "price" | "compareAtPrice" | "secondaryText" | "primary" | "warning" | "overlay" | "textOnPrimary"
   | "disabledBorder" | "soldOutButtonText" | "bar" | "barText" | "otherDots"
   | "photoBackground" | "subtitle" | "soldOutBadge" | "soldOutBadgeText" | "saleBadge" | "saleBadgeText" | "favorite"
   | "stockBadge" | "stockBadgeText"
@@ -515,7 +520,7 @@ const Card = memo(function Card({
         styles.card,
         {
           backgroundColor: colors.card,
-          borderColor: colors.border,
+          borderColor: colors.cardBorder,
           borderWidth: cardOptions.border ? 1 : 0,
           borderRadius: cardOptions.radius,
         },
@@ -790,6 +795,7 @@ export default function ProductGrid01({
   cardRadius = 0,
   showCardBorder = false,
   cardColor,
+  cardBorderColor,
   textSpacing,
   textGap = 6,
   favoriteFillColor,
@@ -834,6 +840,7 @@ export default function ProductGrid01({
     () => ({
       // Each colour field's default where it is drawn: a bad publish of one draws it too (§6.2 rule 19).
       card: getThemeValue(cardColor, "colors.background"),
+      cardBorder: getThemeValue(cardBorderColor, "#E2E2E2"),
       // The colours no field sets, written out.
       border: "#E2E2E2",
       lightBackground: "#F1F1F1",
@@ -863,7 +870,7 @@ export default function ProductGrid01({
       stockBadge: getThemeValue(stockBadgeColor, "#E2E2E2"),
       stockBadgeText: getThemeValue(stockBadgeTextColor, "colors.onBackground"),
     }),
-    [getThemeValue, cardColor, productTitleColor, priceColor, compareAtPriceColor, accentColor, soldOutButtonTextColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
+    [getThemeValue, cardColor, cardBorderColor, productTitleColor, priceColor, compareAtPriceColor, accentColor, soldOutButtonTextColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
       photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor,
       stockBadgeColor, stockBadgeTextColor],
   );

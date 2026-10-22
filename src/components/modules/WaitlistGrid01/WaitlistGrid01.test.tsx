@@ -441,6 +441,13 @@ describe("WaitlistGrid01, the banded card", () => {
     expect(screen.getAllByText("Waiting for restock")).toHaveLength(2);
   });
 
+  test("framed: the PM's border colour on the card's frame; a bad publish keeps the grey (ENG-940)", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} cardBorderColor="#E4E3E3" />);
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderWidth: 1, borderColor: "#E4E3E3" });
+    await renderTile(<WaitlistGrid01 {...fixtures.banded} cardBorderColor="grey-ish" />);
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderColor: "#E2E2E2" });
+  });
+
   test("framed: a 1-point border, corners of 16, a 4:5 photo, and a fill under the star's outline", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.banded} />);
     expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderWidth: 1, borderRadius: 16, borderColor: "#E2E2E2" });

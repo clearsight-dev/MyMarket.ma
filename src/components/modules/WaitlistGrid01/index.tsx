@@ -123,6 +123,11 @@ export interface WaitlistGrid01Props {
   showCardBorder?: TBoolean;
   /** Default: the theme's background. */
   cardColor?: TColor;
+  /**
+   * The card's outline, while Show Card Border is on. Default: light grey, #E2E2E2. Only the card's frame:
+   * the sheet's lines keep their own grey (2026-10-22, ENG-940: Amore's faint #E4E3E3).
+   */
+  cardBorderColor?: TColor;
   /** Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Default: the theme's onBackground. */
@@ -375,7 +380,7 @@ interface CardOptions {
 }
 
 type CardColors = Record<
-  | "card" | "border" | "lightBackground" | "title" | "price" | "details" | "button" | "buttonText" | "inCartButton" | "inCartButtonText"
+  | "card" | "cardBorder" | "border" | "lightBackground" | "title" | "price" | "details" | "button" | "buttonText" | "inCartButton" | "inCartButtonText"
   | "readyFlag" | "readyFlagText" | "plainFlag" | "plainFlagText" | "auctionFlag" | "auctionFlagText" | "star" | "remove" | "overlay" | "textOnOverlay"
   // Inside the star's outline; empty for none.
   | "favoriteFill",
@@ -465,7 +470,7 @@ const Card = memo(function Card({ card, favorite, options: cardOptions, colors, 
     <View
       style={[
         styles.card,
-        { backgroundColor: colors.card, borderColor: colors.border, borderWidth: cardOptions.border ? 1 : 0, borderRadius: cardOptions.radius },
+        { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: cardOptions.border ? 1 : 0, borderRadius: cardOptions.radius },
       ]}
     >
       <View>
@@ -639,6 +644,7 @@ export default function WaitlistGrid01({
   cardRadius = 0,
   showCardBorder = false,
   cardColor,
+  cardBorderColor,
   titleColor,
   priceColor,
   detailsColor,
@@ -686,6 +692,7 @@ export default function WaitlistGrid01({
   const colors = useMemo<CardColors>(
     () => ({
       card: getThemeValue(cardColor, "colors.background"),
+      cardBorder: getThemeValue(cardBorderColor, "#E2E2E2"),
       border: "#E2E2E2",
       lightBackground: "#F1F1F1",
       title: getThemeValue(titleColor, "colors.onBackground"),
@@ -709,7 +716,7 @@ export default function WaitlistGrid01({
       // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
       favoriteFill: getThemeValue(favoriteFillColor),
     }),
-    [getThemeValue, cardColor, titleColor, priceColor, detailsColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
+    [getThemeValue, cardColor, cardBorderColor, titleColor, priceColor, detailsColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
       readyFlagColor, readyFlagTextColor, plainFlagColor, plainFlagTextColor, starColor, removeColor, favoriteFillColor],
   );
   const columnCount = columns === "1" ? 1 : 2;
