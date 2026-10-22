@@ -164,6 +164,16 @@ describe("ReplayControls01", () => {
     expect(root()).toHaveProp("pointerEvents", "none");
   });
 
+  test("paused, they stay up when the screen would hide them: their Play is the only one (ENG-953)", async () => {
+    const { rerender } = await renderTile(<ReplayControls01 {...fixtures.paused} visible={false} />);
+    expect(root()).toHaveStyle({ opacity: 1 });
+    expect(root()).toHaveProp("pointerEvents", "box-none");
+    expect(screen.getByRole("button", { name: "Play" })).toBeOnTheScreen();
+    // Playing again, the screen's hiding counts.
+    await rerender(<ReplayControls01 {...fixtures.playing} visible={false} />);
+    expect(root()).toHaveProp("pointerEvents", "none");
+  });
+
   test("with reduce motion on, they go and come back at once, without fading", async () => {
     jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
     const { rerender } = await renderTile(<ReplayControls01 {...fixtures.playing} />);
