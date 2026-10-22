@@ -94,21 +94,21 @@ export interface CollectionHeader01Props {
   priceChipBetweenLabel?: TText;
   priceChipFromLabel?: TText;
   priceChipUpToLabel?: TText;
-  /** The Sort and Filter buttons. Default: "colors.surface" (pills); none, the page's own (outlined). */
+  /** The Sort and Filter buttons. Default: soft grey, #F1F1F1 (pills); none, the page's own (outlined). */
   toolbarButtonColor?: TColor;
-  /** Their words and arrows. Default: "colors.text". */
+  /** Their words and arrows. Default: the theme's onBackground. */
   toolbarButtonTextColor?: TColor;
-  /** The outlined buttons' border. Default: "colors.control". */
+  /** The outlined buttons' border. Default: grey, #D4D4D4. */
   toolbarButtonBorderColor?: TColor;
   /** The buttons' height, 28–52. Default: 34 (pills), 36 (outlined). */
   toolbarButtonHeight?: TNumber;
   /** The buttons' corner radius, 0–26. Default: round ends (pills), 6 (outlined). */
   toolbarButtonCornerRadius?: TNumber;
-  /** The chips. Default: "colors.text". */
+  /** The chips. Default: the theme's onBackground. */
   appliedFilterColor?: TColor;
-  /** The chips' words and ✕ box. Default: "colors.background". */
+  /** The chips' words and ✕ box. Default: the theme's background. */
   appliedFilterTextColor?: TColor;
-  /** The switch's chosen layout; the other two are "colors.control". Default: "colors.text". */
+  /** The switch's chosen layout; the other two are grey, #D4D4D4. Default: the theme's onBackground. */
   layoutSwitchColor?: TColor;
 
   /**
@@ -157,15 +157,15 @@ export interface CollectionHeader01Props {
   priceMaxLabel?: TText;
   priceMinAccessibilityLabel?: TText;
   priceMaxAccessibilityLabel?: TText;
-  /** The sheets' background. */
+  /** The sheets' background. Default: white, #FFFFFF. */
   filterSheetBackgroundColor?: TColor;
-  /** The sheets' words and icons: titles, ✕, facets, options, chevrons, tick boxes and radio buttons, price fields and amounts. Default: "colors.text". */
+  /** The sheets' words and icons: titles, ✕, facets, options, chevrons, tick boxes and radio buttons, price fields and amounts. Default: the theme's onBackground. */
   filterSheetTextColor?: TColor;
-  /** The filter sheet's counts, price labels and hints, and its note when there are no filters. Default: "colors.muted". */
+  /** The filter sheet's counts, price labels and hints, and its note when there are no filters. Default: grey, #707070. */
   filterSheetHintColor?: TColor;
-  /** The sheets' ticks and buttons. Default: "colors.text". */
+  /** The sheets' ticks and buttons. Default: the theme's onBackground. */
   filterSheetAccentColor?: TColor;
-  /** What is drawn on the accent's fill: Apply's words, a picked chip's words, a picked tick box's ✓. Default: "colors.onPrimary". */
+  /** What is drawn on the accent's fill: Apply's words, a picked chip's words, a picked tick box's ✓. Default: the theme's onPrimary. */
   filterSheetAccentTextColor?: TColor;
   filterSheetTitleTypography?: TTypography;
   /** The sheets' top corner radius, 0–24. */
@@ -268,13 +268,13 @@ export default function CollectionHeader01({
   priceChipFromLabel = DEFAULTS.priceChipFromLabel,
   priceChipUpToLabel = DEFAULTS.priceChipUpToLabel,
   toolbarButtonColor,
-  toolbarButtonTextColor = "colors.text",
-  toolbarButtonBorderColor = "colors.control",
+  toolbarButtonTextColor,
+  toolbarButtonBorderColor,
   toolbarButtonHeight,
   toolbarButtonCornerRadius,
-  appliedFilterColor = "colors.text",
-  appliedFilterTextColor = "colors.background",
-  layoutSwitchColor = "colors.text",
+  appliedFilterColor,
+  appliedFilterTextColor,
+  layoutSwitchColor,
   sortSheetLayout = "radioButtons",
   sortSheetTitle = DEFAULTS.sortSheetTitle,
   sortCloseLabel = DEFAULTS.sortCloseLabel,
@@ -284,7 +284,7 @@ export default function CollectionHeader01({
   sortBestSellingLabel = DEFAULTS.sortBestSellingLabel,
   sortPriceAscendingLabel = DEFAULTS.sortPriceAscendingLabel,
   sortPriceDescendingLabel = DEFAULTS.sortPriceDescendingLabel,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
   spacing,
   filterSheetLayout = "sections",
@@ -302,11 +302,11 @@ export default function CollectionHeader01({
   priceMaxLabel = DEFAULTS.priceMaxLabel,
   priceMinAccessibilityLabel = DEFAULTS.priceMinAccessibilityLabel,
   priceMaxAccessibilityLabel = DEFAULTS.priceMaxAccessibilityLabel,
-  filterSheetBackgroundColor = "colors.elevated",
-  filterSheetTextColor = "colors.text",
-  filterSheetHintColor = "colors.muted",
-  filterSheetAccentColor = "colors.text",
-  filterSheetAccentTextColor = "colors.onPrimary",
+  filterSheetBackgroundColor,
+  filterSheetTextColor,
+  filterSheetHintColor,
+  filterSheetAccentColor,
+  filterSheetAccentTextColor,
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
   filterSheetButtonCornerRadius = 4,
@@ -350,6 +350,13 @@ export default function CollectionHeader01({
   };
   const offered = sortChoicesOf(sortChoices);
   const currentSort: OfferedSort = isOfferedSort(sortId) ? sortId : "featured";
+  // The sheets' colours, worked out once for both.
+  const sheetColours = {
+    backgroundColor: getThemeValue(filterSheetBackgroundColor, "#FFFFFF"),
+    textColor: getThemeValue(filterSheetTextColor, "colors.onBackground"),
+    accentColor: getThemeValue(filterSheetAccentColor, "colors.onBackground"),
+    accentTextColor: getThemeValue(filterSheetAccentTextColor, "colors.onPrimary"),
+  };
   const sortSheet = sortSheetMounted ? (
     <SortSheet
       layout={sortSheetLayout === "tickList" ? "tickList" : "radioButtons"}
@@ -359,10 +366,7 @@ export default function CollectionHeader01({
       title={sortSheetTitle || DEFAULTS.sortSheetTitle}
       closeLabel={sortCloseLabel || DEFAULTS.sortCloseLabel}
       applyLabel={sortApplyLabel || DEFAULTS.sortApplyLabel}
-      backgroundColor={filterSheetBackgroundColor}
-      textColor={filterSheetTextColor}
-      accentColor={filterSheetAccentColor}
-      accentTextColor={filterSheetAccentTextColor}
+      {...sheetColours}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       buttonCornerRadius={filterSheetButtonCornerRadius}
@@ -395,11 +399,8 @@ export default function CollectionHeader01({
       showListFilters={showListFilters}
       showPriceFilter={showPriceFilter}
       showCounts={showFilterCounts}
-      backgroundColor={filterSheetBackgroundColor}
-      textColor={filterSheetTextColor}
-      hintColor={filterSheetHintColor}
-      accentColor={filterSheetAccentColor}
-      accentTextColor={filterSheetAccentTextColor}
+      {...sheetColours}
+      hintColor={getThemeValue(filterSheetHintColor, "#707070")}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       buttonCornerRadius={filterSheetButtonCornerRadius}
@@ -435,7 +436,7 @@ export default function CollectionHeader01({
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
-            style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+            style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
           >
             {heading}
           </Text>
@@ -462,15 +463,15 @@ export default function CollectionHeader01({
           onRemoveFilter={onRemoveFilter}
           removeFilterLabel={removeFilterLabel || DEFAULTS.removeFilterLabel}
           backgroundColor={getThemeValue("colors.background")}
-          buttonColor={toolbarButtonColor ? getThemeValue(toolbarButtonColor) : outlined ? undefined : getThemeValue("colors.surface")}
-          buttonTextColor={getThemeValue(toolbarButtonTextColor)}
-          buttonBorderColor={getThemeValue(toolbarButtonBorderColor)}
+          buttonColor={getThemeValue(toolbarButtonColor, outlined ? undefined : "#F1F1F1")}
+          buttonTextColor={getThemeValue(toolbarButtonTextColor, "colors.onBackground")}
+          buttonBorderColor={getThemeValue(toolbarButtonBorderColor, "#D4D4D4")}
           buttonHeight={toolbarButtonHeight}
           buttonCornerRadius={toolbarButtonCornerRadius}
-          chipColor={getThemeValue(appliedFilterColor)}
-          chipTextColor={getThemeValue(appliedFilterTextColor)}
-          activeColor={getThemeValue(layoutSwitchColor)}
-          inactiveColor={getThemeValue("colors.control")}
+          chipColor={getThemeValue(appliedFilterColor, "colors.onBackground")}
+          chipTextColor={getThemeValue(appliedFilterTextColor, "colors.background")}
+          activeColor={getThemeValue(layoutSwitchColor, "colors.onBackground")}
+          inactiveColor="#D4D4D4"
           edgeLeft={(layout.paddingLeft ?? 0) + (layout.marginLeft ?? 0)}
           edgeRight={(layout.paddingRight ?? 0) + (layout.marginRight ?? 0)}
         />

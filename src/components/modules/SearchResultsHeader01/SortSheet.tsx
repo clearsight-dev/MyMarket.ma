@@ -86,8 +86,8 @@ export function SortSheet({
     text: getThemeValue(textColor),
     ink: getThemeValue(accentColor),
     onInk: getThemeValue(accentTextColor),
-    line: getThemeValue("colors.border"),
-    grabber: getThemeValue("colors.control"),
+    line: "#E2E2E2",
+    grabber: "#D4D4D4",
   };
 
   // The row chosen in the sheet, from the current order each time it opens.
@@ -109,7 +109,7 @@ export function SortSheet({
           accessible={false}
           importantForAccessibility="no"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
         />
         <View
           accessibilityViewIsModal

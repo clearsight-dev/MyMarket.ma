@@ -115,6 +115,25 @@ export const fixtures = {
   // The filter sheet, which the filter button opens (the same file as CollectionHeader01's, whose tests cover it all).
   filterSheetNotOpenedYet: { ...withEveryFacet, selectedFilters: [inputs.inStock] },
   filterSheetNothingPicked: { ...withEveryFacet, selectedFilters: [] },
+  // What a bad publish could send to every colour: a hex cut short or too long, words, a blank, a number,
+  // a name cut short. A chip applied, so each colour is drawn.
+  badColours: {
+    ...withEveryFacet,
+    selectedFilters: [inputs.dresses],
+    titleColor: "#12",
+    countColor: "grey-ish",
+    toolbarButtonColor: "  ",
+    toolbarButtonTextColor: 7 as unknown as string,
+    toolbarButtonBorderColor: "colors.",
+    appliedFilterColor: "#GGGGGG",
+    appliedFilterTextColor: "paper",
+    layoutSwitchColor: "ink",
+    filterSheetBackgroundColor: "white-ish",
+    filterSheetTextColor: "#1234567",
+    filterSheetHintColor: "grey",
+    filterSheetAccentColor: "brand",
+    filterSheetAccentTextColor: "",
+  },
   filterSheetSomePicked: { ...withEveryFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
   // No results to head while the sheet is open: the filters applied left none.
   filterSheetOverHiddenHeader: { ...withEveryFacet, visible: false, count: 0 },

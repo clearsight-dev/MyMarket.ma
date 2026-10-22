@@ -326,7 +326,7 @@ describe("SearchResultsHeader01, the words on the sheets have fields of their ow
     expect(screen.getByText("Apply")).toHaveStyle({ color: "#303030" });
   });
 
-  test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
+  test("unset, they keep today's: the theme's onBackground, grey, and its onPrimary on the accent", async () => {
     const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} />);
     await openFilterSheet(user);
@@ -335,6 +335,64 @@ describe("SearchResultsHeader01, the words on the sheets have fields of their ow
     expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} />);
     await openSortSheet(user);
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+});
+
+describe("SearchResultsHeader01's colours", () => {
+  const squaresOf = (name: string) => screen.getByRole("radio", { name }).children[0] as HostElement;
+  /** The sheet itself: the view a screen reader is kept inside. */
+  function sheet(): HostElement {
+    let found: HostElement | undefined;
+    const visit = (element: HostElement) => {
+      if (!found && element.props.accessibilityViewIsModal === true) found = element;
+      for (const child of element.children) if (typeof child !== "string") visit(child);
+    };
+    visit(screen.container);
+    if (!found) throw new Error("no sheet open");
+    return found;
+  }
+
+  test("by default: the heading in the theme's onBackground, the count grey, grey pills, the chips and the switch's chosen side onBackground", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.chips} />);
+    expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("found 6 items")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Sort" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Sort")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Remove filter: Dresses" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.background.light });
+    expect(squaresOf("Two per row").children[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(squaresOf("One per row").children[0]).toHaveStyle({ backgroundColor: "#D4D4D4" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: on the bar", async () => {
+    await renderTile(<SearchResultsHeader01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: 'Showing Results for "linen"' })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("found 24 items")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Sort" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Sort")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Remove filter: Dresses" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.background.light });
+    expect(squaresOf("Two per row").children[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    await renderTile(<SearchResultsHeader01 {...fixtures.badColours} toolbarLayout="outlined" />);
+    expect(screen.getByRole("button", { name: "Sort" })).toHaveStyle({ backgroundColor: "transparent", borderColor: "#D4D4D4" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: on the sheets, white under the theme's onBackground, a grey wash behind", async () => {
+    const user = userEvent.setup();
+    await renderTile(<SearchResultsHeader01 {...fixtures.badColours} selectedFilters={[]} />);
+    await openFilterSheet(user);
+    expect(sheet()).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(sheetBackdrop("filter-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Apply Filters" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<SearchResultsHeader01 {...fixtures.badColours} />);
+    await openSortSheet(user);
+    expect(sheet()).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(sheetBackdrop("sort-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
     expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
   });

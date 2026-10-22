@@ -141,6 +141,24 @@ export const fixtures = {
   // The filter sheet, which the filter button opens.
   filterSheetNotOpenedYet: { ...withEveryFacet, selectedFilters: [inputs.inStock] },
   filterSheetNothingPicked: { ...withEveryFacet, selectedFilters: [] },
+  // What a bad publish could send to every colour: a hex cut short or too long, words, a blank, a number,
+  // a name cut short. A chip applied, so each colour is drawn.
+  badColours: {
+    ...withEveryFacet,
+    selectedFilters: [inputs.ivory],
+    titleColor: "#12",
+    toolbarButtonColor: "grey-ish",
+    toolbarButtonTextColor: "  ",
+    toolbarButtonBorderColor: 7 as unknown as string,
+    appliedFilterColor: "colors.",
+    appliedFilterTextColor: "#GGGGGG",
+    layoutSwitchColor: "ink",
+    filterSheetBackgroundColor: "paper",
+    filterSheetTextColor: "#1234567",
+    filterSheetHintColor: "grey",
+    filterSheetAccentColor: "brand",
+    filterSheetAccentTextColor: "",
+  },
   filterSheetSomePicked: { ...withEveryFacet, selectedFilters: [inputs.inStock, inputs.dresses, inputs.priceTwentyToEighty] },
   // The PM hid the heading and every button while the sheet was open.
   filterSheetOverHiddenHeader: { ...withEveryFacet, showTitle: false, showFilter: false, showSort: false, showLayoutSwitch: false },
