@@ -8,6 +8,13 @@ export interface SheetPageProps {
   /** The close button's accessibility label. */
   closeLabel: string;
   /**
+   * A ← at the top row's left, beside nothing else: back to where the page was opened from, as the
+   * screen decides (over a live show, its All Products, ENG-971). None: no ←, the ✕ alone.
+   */
+  onBack?: () => void;
+  /** The ← button's accessibility label. */
+  backLabel?: string;
+  /**
    * Tiles, placed by the screen. The panel is a column as tall as what it holds: a `ScrollView` that
    * may shrink (`flexShrink: 1`) and a pinned bar under it.
    */
@@ -27,7 +34,7 @@ export interface SheetPageProps {
  * around it, so every button in the panel stays reachable on its own (§6.2 rule 9). The grabber is a
  * sign of a sheet only: it doesn't drag.
  */
-export function SheetPage({ onClose, closeLabel, children }: SheetPageProps) {
+export function SheetPage({ onClose, closeLabel, onBack, backLabel = "Back", children }: SheetPageProps) {
   const { getThemeValue } = useTheme();
   return (
     <View style={styles.root}>
@@ -47,12 +54,23 @@ export function SheetPage({ onClose, closeLabel, children }: SheetPageProps) {
             importantForAccessibility="no-hide-descendants"
             style={[styles.grabber, { backgroundColor: "#E2E2E2" }]}
           />
+          {onBack ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={backLabel}
+              hitSlop={10}
+              onPress={onBack}
+              style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
+            >
+              <Ionicons name="arrow-back" size={19} color={getThemeValue("colors.onBackground")} />
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={closeLabel}
             hitSlop={10}
             onPress={onClose}
-            style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.close, styles.atRight, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
           >
             <Ionicons name="close" size={19} color={getThemeValue("colors.onBackground")} />
           </Pressable>
@@ -68,9 +86,11 @@ export function SheetPage({ onClose, closeLabel, children }: SheetPageProps) {
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end", backgroundColor: "transparent" },
   panel: { maxHeight: "72%", overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  // 12 above and below the 32pt close button; the tiles start under it.
-  topRow: { flexDirection: "row", justifyContent: "flex-end", paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 },
+  // 12 above and below the 32pt close button (and the ← at the left, when there is one); the tiles start under it.
+  topRow: { flexDirection: "row", paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 },
   grabber: { position: "absolute", top: 10, left: "50%", marginLeft: -20, height: 4, width: 40, borderRadius: 2 },
   close: { height: 32, width: 32, alignItems: "center", justifyContent: "center", borderRadius: 16 },
+  // The ✕ at the right, with or without a ← at the left.
+  atRight: { marginLeft: "auto" },
   pressed: { opacity: 0.6 },
 });

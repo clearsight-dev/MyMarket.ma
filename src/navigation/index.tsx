@@ -192,7 +192,8 @@ export interface RouteParams {
   OrderConfirmed: { checkoutOpenedAt?: number } | undefined;
   /** `id`: the order's Shopify id (`gid://shopify/Order/…`). */
   Order: { id: string };
-  Live: { streamId: string };
+  /** `openAllProducts`: back from a product with the variant page's ←, All Products opens (ENG-971). */
+  Live: { streamId: string; openAllProducts?: boolean };
   /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
   Replay: { feedId?: string; streamId?: string };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */

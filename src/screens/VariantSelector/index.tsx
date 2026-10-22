@@ -1,4 +1,13 @@
-import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import {
+  StackActions,
+  useFocusEffect,
+  useNavigation,
+  useNavigationState,
+  useRoute,
+  type NavigationProp,
+  type ParamListBase,
+  type RouteProp,
+} from "@react-navigation/native";
 import { waitlistSubscriptionEvent, type AddedFromShow } from "@tiledev/sdk-analytics-core";
 import { reportShowAdd, useLiveSession, useLiveShow, type LiveRoomAnnouncement } from "@tiledev/sdk-apptile-live-selling";
 import {
@@ -15,8 +24,8 @@ import {
   useSignIn,
   useWishlist,
 } from "@tiledev/sdk-shopify";
-import { useEffect, useState } from "react";
-import { InteractionManager, ScrollView, StyleSheet } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { BackHandler, InteractionManager, Platform, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   EmptyState01,
@@ -37,7 +46,7 @@ import {
 import { SheetPage } from "@/core/layout/SheetPage";
 import { useAnalytics, useAppSettings, useLLGroup } from "@/core/providers";
 
-const COPY = { closeLabel: "Close" };
+const COPY = { closeLabel: "Close", backLabel: "Back to all products" };
 
 /** The photo beside the title: up to 96pt wide at 3×. */
 const THUMB_PIXELS = 288;
@@ -99,6 +108,10 @@ type VariantSelectorRoute = RouteProp<
  *   from the Live screen, tells the show's room (`announceToLiveRoom`); without them it adds as always.
  * - **A lot on an auction show** (`beingAuctioned`, set only by the Live screen: "Size sheet over
  *   show"): the product page's auction notice and no Add to Cart, whatever the product's tags say.
+ * - **Over a live show** (the screen under the page is Live): a ← beside the ✕, and Android's back, close
+ *   the page and open the show's All Products, as the old app's product sheet did (ENG-971, decided
+ *   2026-10-22, Head of Engineering: "Back arrow → All Products"); the ✕ and a tap outside only close it.
+ *   Live opens it on its `openAllProducts` param.
  */
 export default function VariantSelector() {
   const insets = useSafeAreaInsets();
@@ -107,6 +120,25 @@ export default function VariantSelector() {
   const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =
     useRoute<VariantSelectorRoute>().params;
   const close = () => nav.goBack();
+  // The screen under this page, if any: over a live show, ← goes back to its All Products.
+  const pageKey = useRoute().key;
+  const screenUnder = useNavigationState((state) => {
+    const at = state.routes.findIndex((route) => route.key === pageKey);
+    return at > 0 ? state.routes[at - 1].name : null;
+  });
+  const overLiveShow = screenUnder === "Live";
+  const backToAllProducts = useCallback(() => nav.dispatch(StackActions.popTo("Live", { openAllProducts: true }, { merge: true })), [nav]);
+  // Android's back does what the ← does, only while this page is on top (not under the Cart it can open).
+  useFocusEffect(
+    useCallback(() => {
+      if (!overLiveShow || Platform.OS !== "android") return;
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        backToAllProducts();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [overLiveShow, backToAllProducts]),
+  );
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
   // Read before the page: with two buttons the bar shows an add itself, so "Success!" doesn't open.
@@ -209,7 +241,7 @@ export default function VariantSelector() {
   const loadError = useLLGroup(["variantSelector", "tile7"], LOAD_ERROR);
 
   return (
-    <SheetPage onClose={close} closeLabel={COPY.closeLabel}>
+    <SheetPage onClose={close} closeLabel={COPY.closeLabel} onBack={overLiveShow ? backToAllProducts : undefined} backLabel={COPY.backLabel}>
       <ScrollView style={styles.scroller} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <ProductPhotoStrip01
           llPath="variantSelector.tile8"

@@ -23,6 +23,14 @@ jest.mock("@/core/hooks/useKeyboardHeight", () => ({
 }));
 // The page hooks are sdk-apptile-live-selling's (0.14.0; its stand-in, src/test/stand-ins/liveSelling.ts,
 // for the rest of the package).
+// The screen's route: a test sets `openAllProducts`, as the variant page's ← does (ENG-971).
+let mockRouteParams: { streamId: string; openAllProducts?: boolean } = { streamId: "stream-1" };
+const mockSetParams = jest.fn();
+jest.mock("@react-navigation/native", () => ({
+  ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
+  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), setParams: mockSetParams }),
+  useRoute: () => ({ params: mockRouteParams }),
+}));
 jest.mock("@tiledev/sdk-apptile-live-selling", () => ({
   ...jest.requireActual<Record<string, unknown>>("../../test/stand-ins/liveSelling"),
   useLivePage: () => ({
@@ -59,11 +67,18 @@ jest.mock("@/components/modules", () => {
     LiveProductCard01: drawsNothing,
     LiveReactionButton01: drawsNothing,
     LiveReactions01: drawsNothing,
-    LiveShopButton01: drawsNothing,
+    // What the screen gives it: whether All Products is open, and how it hears the tile open or close it.
+    LiveShopButton01: (props: { sheetOpen?: boolean; onSheetOpenChange?: (open: boolean) => void }) => {
+      mockShopButton = props;
+      return null;
+    },
     LiveSoldChips01: drawsNothing,
     reactionChoicesOf: () => [],
   };
 });
+
+/** The Shop button's last props from the screen. */
+let mockShopButton: { sheetOpen?: boolean; onSheetOpenChange?: (open: boolean) => void } = {};
 
 /** renderTile's phone: 844 tall, 34 of home indicator under the bottom group. */
 const SAFE_AREA_BOTTOM = 34;
@@ -74,6 +89,9 @@ let keyboardListeners: Record<string, (event: unknown) => void>;
 beforeEach(() => {
   mockTyping = false;
   mockFirstKeyboardHeight = 0;
+  mockRouteParams = { streamId: "stream-1" };
+  mockSetParams.mockReset();
+  mockShopButton = {};
   keyboardListeners = {};
   jest.spyOn(Keyboard, "addListener").mockImplementation(((eventName: string, listener: (event: unknown) => void) => {
     keyboardListeners[eventName] = listener;
@@ -168,5 +186,37 @@ describe("iOS: KeyboardAvoidingView, as before, with the box 20 above the keyboa
     mockFirstKeyboardHeight = 300;
     await renderTile(<Live />);
     expect(bottomGroup()).toHaveStyle({ paddingBottom: AT_REST });
+  });
+});
+
+// ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): the screen holds whether All
+// Products (the Shop button's sheet) is open, and opens it when the variant page's ← brings the shopper back.
+describe("All Products, back from a product with the variant page's ←", () => {
+  test("closed to start; the tile opens and closes it through the screen", async () => {
+    await renderTile(<Live />);
+    expect(mockShopButton.sheetOpen).toBe(false);
+    await act(async () => mockShopButton.onSheetOpenChange?.(true));
+    expect(mockShopButton.sheetOpen).toBe(true);
+    await act(async () => mockShopButton.onSheetOpenChange?.(false));
+    expect(mockShopButton.sheetOpen).toBe(false);
+  });
+
+  test("Android: open at once, and the param cleared", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    mockRouteParams = { streamId: "stream-1", openAllProducts: true };
+    await renderTile(<Live />);
+    expect(mockShopButton.sheetOpen).toBe(true);
+    expect(mockSetParams).toHaveBeenCalledWith({ openAllProducts: undefined });
+  });
+
+  test("iOS: open once the page has slid away (500 ms), then the param cleared", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    mockRouteParams = { streamId: "stream-1", openAllProducts: true };
+    await renderTile(<Live />);
+    expect(mockShopButton.sheetOpen).toBe(false);
+    expect(mockSetParams).not.toHaveBeenCalled();
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 550)));
+    expect(mockShopButton.sheetOpen).toBe(true);
+    expect(mockSetParams).toHaveBeenCalledWith({ openAllProducts: undefined });
   });
 });

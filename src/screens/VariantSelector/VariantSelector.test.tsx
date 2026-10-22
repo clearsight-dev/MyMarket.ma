@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import { StackActions } from "@react-navigation/native";
+import { BackHandler, Platform } from "react-native";
 import type { Product, ProductLike, ProductPageAdd } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
 import VariantSelector from "./index";
@@ -13,10 +14,15 @@ import VariantSelector from "./index";
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn(), goBack: jest.fn(), dispatch: jest.fn() };
 let mockParams: Record<string, unknown> = {};
+/** The screen under the page in the stack (the variant page's ← shows over "Live", ENG-971). */
+let mockScreenUnder = "Home";
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
-  useRoute: () => ({ params: mockParams }),
+  useRoute: () => ({ key: "variant-page", params: mockParams }),
+  useNavigationState: <T,>(pick: (state: { routes: { key: string; name: string }[] }) => T) =>
+    pick({ routes: [{ key: "under", name: mockScreenUnder }, { key: "variant-page", name: "VariantSelector" }] }),
+  useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual<typeof import("react")>("react").useEffect(effect, [effect]),
 }));
 
 /** What the page gave `useProductPage`. */
@@ -98,6 +104,7 @@ beforeEach(() => {
   mockProduct = product();
   mockRecommended = [];
   mockParams = { handle: "everyday-crew-tee" };
+  mockScreenUnder = "Home";
 });
 
 describe("the variant page in auction mode (a lot on an auction show, opened by the Live screen)", () => {
@@ -180,5 +187,48 @@ describe("the variant page's \"You May Also Like\"", () => {
     expect(mockOptions.recommendations).toMatchObject({ enabled: true });
     await user.press(screen.getByRole("button", { name: /^Linen Shirt/ }));
     expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Product", { handle: "linen-shirt" }));
+  });
+});
+
+// ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): over a live show, a ← beside
+// the ✕, and Android's back, close the page and ask the Live screen for All Products; elsewhere neither.
+describe("the variant page's ← over a live show", () => {
+  const backToAllProducts = StackActions.popTo("Live", { openAllProducts: true }, { merge: true });
+
+  /** Android's back handlers the page added, newest first, as React Native calls them. */
+  function androidBack() {
+    const handlers: (() => boolean | null | undefined)[] = [];
+    jest.spyOn(BackHandler, "addEventListener").mockImplementation(((_event: string, handler: () => boolean | null | undefined) => {
+      handlers.unshift(handler);
+      return { remove: () => handlers.splice(handlers.indexOf(handler), 1) };
+    }) as unknown as typeof BackHandler.addEventListener);
+    return { press: () => handlers.some((handler) => handler() === true), count: () => handlers.length };
+  }
+
+  test("over Live: the ← closes the page and asks Live for All Products", async () => {
+    mockScreenUnder = "Live";
+    const user = userEvent.setup();
+    await renderTile(<VariantSelector />);
+    await user.press(screen.getByRole("button", { name: "Back to all products" }));
+    expect(mockNav.dispatch).toHaveBeenCalledWith(backToAllProducts);
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
+  });
+
+  test("over Live on Android: the back button does what the ← does", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    mockScreenUnder = "Live";
+    const back = androidBack();
+    await renderTile(<VariantSelector />);
+    expect(back.press()).toBe(true);
+    expect(mockNav.dispatch).toHaveBeenCalledWith(backToAllProducts);
+  });
+
+  test("over any other screen: no ←, and Android's back is the navigator's", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const back = androidBack();
+    await renderTile(<VariantSelector />);
+    expect(screen.queryByRole("button", { name: "Back to all products" })).not.toBeOnTheScreen();
+    expect(back.count()).toBe(0);
+    expect(mockNav.dispatch).not.toHaveBeenCalled();
   });
 });

@@ -73,6 +73,14 @@ export interface LiveShopButton01Props {
   onToggleFavorite?: (product: Product) => void;
   /** A card's Add to Cart (Quick Add, §6.2 rule 15). Called once the sheet has closed, as a pick is. */
   onQuickAdd?: (product: Product) => void;
+  /**
+   * Whether the sheet is open, when the screen decides it: the Live screen opens it again when the
+   * shopper comes back from a product with the variant page's ← (ENG-971). Not given: the tile keeps its
+   * own, opened by its button.
+   */
+  sheetOpen?: boolean;
+  /** The sheet opened or closed from inside the tile: its button, a pick, its ✕, the backdrop, Android's back. */
+  onSheetOpenChange?: (open: boolean) => void;
   /** IDs of the products being added to the cart right now: their buttons show a spinner. */
   addingProductIds?: TList<string>;
 
@@ -677,6 +685,8 @@ export default function LiveShopButton01({
   onOpenLink,
   onToggleFavorite,
   onQuickAdd,
+  sheetOpen,
+  onSheetOpenChange,
   addingProductIds = [],
   buttonStyle = "pill",
   buttonLabel = DEFAULTS.buttonLabel,
@@ -729,7 +739,15 @@ export default function LiveShopButton01({
 }: LiveShopButton01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // The screen's word on whether the sheet is open when it gives one, else the tile's own.
+  const [ownSheetOpen, setOwnSheetOpen] = useState(false);
+  const sheetShown = typeof sheetOpen === "boolean" ? sheetOpen : ownSheetOpen;
+  const latestOnSheetOpenChange = useRef(onSheetOpenChange);
+  latestOnSheetOpenChange.current = onSheetOpenChange;
+  const setSheetOpen = useCallback((open: boolean) => {
+    setOwnSheetOpen(open);
+    latestOnSheetOpenChange.current?.(open);
+  }, []);
 
   // What to do once the sheet has gone: a page can't open over the show while the sheet still covers it.
   const afterClose = useRef<(() => void) | null>(null);
@@ -749,7 +767,7 @@ export default function LiveShopButton01({
       if (Platform.OS === "ios") closeWait.current = setTimeout(runAfterClose, SHEET_CLOSE_WAIT_MS);
       else runAfterClose();
     },
-    [runAfterClose],
+    [runAfterClose, setSheetOpen],
   );
   useEffect(
     () => () => {
@@ -922,7 +940,7 @@ export default function LiveShopButton01({
       )}
 
       <Modal
-        visible={sheetOpen}
+        visible={sheetShown}
         transparent
         animationType={reduceMotion ? "none" : "slide"}
         onRequestClose={() => setSheetOpen(false)}

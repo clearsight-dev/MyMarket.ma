@@ -630,3 +630,22 @@ describe("LiveShopButton01, a bad publish of a colour draws the tile's own: a he
     expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: "#707070" });
   });
 });
+
+// ENG-971: the Live screen holds whether the sheet is open, so it can open it again when the shopper comes
+// back from a product with the variant page's ←.
+describe("LiveShopButton01: open as the screen says", () => {
+  test("the screen's sheetOpen opens and closes it; the tile's button and ✕ ask the screen", async () => {
+    const onSheetOpenChange = jest.fn();
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} sheetOpen={false} onSheetOpenChange={onSheetOpenChange} />);
+    expect(sheetModal()).toBeUndefined();
+    await openSheet();
+    expect(onSheetOpenChange).toHaveBeenLastCalledWith(true);
+    // Still closed: the screen hasn't said so.
+    expect(sheetModal()).toBeUndefined();
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} sheetOpen onSheetOpenChange={onSheetOpenChange} />);
+    expect(sheetModal()).toBeDefined();
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    expect(onSheetOpenChange).toHaveBeenLastCalledWith(false);
+  });
+});

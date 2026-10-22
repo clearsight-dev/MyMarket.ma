@@ -1,4 +1,6 @@
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { useLiveAuction, useLiveGiveawaysAndPolls, useLivePage, useLiveShop } from "@tiledev/sdk-apptile-live-selling";
+import { useEffect, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -54,6 +56,16 @@ const GAP_AT_REST = 8;
 const GAP_OVER_KEYBOARD = 20;
 
 /**
+ * Back from a product with the variant page's ← (ENG-971), All Products opens once the page has slid
+ * away: on iOS a sheet can't open while the page is still leaving (the Shop button's own wait the other
+ * way, `SHEET_CLOSE_WAIT_MS`). To check on an iPhone.
+ */
+const AFTER_PAGE_CLOSES_MS = 500;
+
+/** `openAllProducts`: back from a product with the variant page's ←, which sets it (ENG-971). */
+type LiveRoute = RouteProp<{ Live: { streamId: string; openAllProducts?: boolean } }, "Live">;
+
+/**
  * Live (Freckled Poppy's, phase 1: watching and the in-app bubble): a show on air, full screen, with
  * the header over it (back, LIVE, the clock, how many are watching, sound, picture-in-picture and the
  * cart). Picture-in-picture, back while it plays and the cart shrink the show into the app's floating
@@ -73,6 +85,8 @@ const GAP_OVER_KEYBOARD = 20;
  */
 export default function Live() {
   const insets = useSafeAreaInsets();
+  const nav = useNavigation<NavigationProp<ParamListBase>>();
+  const openAllProducts = useRoute<LiveRoute>().params?.openAllProducts === true;
   const page = useLivePage();
   // A link the host added opens inside the app, the show in the bubble (`openLink`).
   const shop = useLiveShop({ openLink: page.openLink });
@@ -116,6 +130,24 @@ export default function Live() {
   const finalCountdown = useLLGroup<LiveFinalCountdown01Props>(["live", "tile24"]);
   const biddingWar = useLLGroup<LiveBiddingWar01Props>(["live", "tile25"]);
   const auctionWin = useLLGroup<LiveAuctionWin01Props>(["live", "tile26"]);
+
+  // All Products (the Shop button's sheet): the screen holds whether it is open, so the variant page's ←
+  // can open it again (ENG-971, decided 2026-10-22, Head of Engineering: "Back arrow → All Products").
+  const [allProductsOpen, setAllProductsOpen] = useState(false);
+  useEffect(() => {
+    if (!openAllProducts) return;
+    // The param is cleared once the sheet is open: clearing it first would end this wait.
+    const open = () => {
+      setAllProductsOpen(true);
+      nav.setParams({ openAllProducts: undefined });
+    };
+    if (Platform.OS !== "ios") {
+      open();
+      return;
+    }
+    const wait = setTimeout(open, AFTER_PAGE_CLOSES_MS);
+    return () => clearTimeout(wait);
+  }, [openAllProducts, nav]);
 
   // The bottom group rises with the comment box's keyboard (only that one: another page's or sheet's
   // keyboard left it stuck up), to GAP_OVER_KEYBOARD above it.
@@ -167,7 +199,15 @@ export default function Live() {
             <LiveComments01 llPath="live.tile3" {...comments} {...page.chat.comments} />
             {/* The bar along the bottom: the comment box takes the room the buttons leave. */}
             <View pointerEvents="box-none" style={styles.bar}>
-              <LiveShopButton01 llPath="live.tile11" {...shopButton} {...shop.shopButton} {...auction.shopButton} bottomInset={insets.bottom} />
+              <LiveShopButton01
+                llPath="live.tile11"
+                {...shopButton}
+                {...shop.shopButton}
+                {...auction.shopButton}
+                bottomInset={insets.bottom}
+                sheetOpen={allProductsOpen}
+                onSheetOpenChange={setAllProductsOpen}
+              />
               <LiveCommentBox01 llPath="live.tile4" {...commentBox} {...page.chat.commentBox} />
               <LiveReactionButton01 llPath="live.tile5" {...reactionButton} {...page.chat.reactionButton} />
             </View>

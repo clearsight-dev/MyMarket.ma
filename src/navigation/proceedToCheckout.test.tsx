@@ -80,8 +80,10 @@ jest.mock("@/screens/Replay", () =>
 );
 jest.mock("@/screens/Live", () =>
   mockScreen(
-    ({ nav }) => [
+    ({ nav, params }) => [
       mockWords("The show on air"),
+      // Back from the variant page's ← (ENG-971): the Live screen opens All Products on this param.
+      params.openAllProducts ? mockWords("All Products asked for") : null,
       mockShowProduct(nav, {
         lineAttributes: [{ key: "_stream_id", value: "stream-1" }],
         addedFromShow: { streamType: "live-stream", streamId: "stream-1" },
@@ -564,5 +566,48 @@ describe("Proceed to Checkout on the product page", () => {
     await proceedToCheckout(user);
     expect(routeNames()).toEqual(["Product"]);
     expect(within(successSheet()).getByText("Couldn't open checkout. Try again.")).toBeOnTheScreen();
+  });
+});
+
+// ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): a product opened over a live
+// show has a ← beside the ✕, which closes the page and asks the Live screen for its All Products, as the old
+// app's product sheet did. The ✕ only closes it. Over any other screen there is no ←.
+describe("The variant page's ← over a live show", () => {
+  test("over the live show: a ← closes the page and the Live screen is asked for All Products", async () => {
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await user.press(screen.getByRole("button", { name: "Light Rose Sparklet" }));
+    await waitForFrame();
+    expect(routeNames()).toEqual(["Live", "VariantSelector"]);
+    await user.press(screen.getByRole("button", { name: "Back to all products" }));
+    await waitForFrame();
+    expect(routeNames()).toEqual(["Live"]);
+    expect(rootRoutes()[0].params).toEqual({ streamId: "stream-1", openAllProducts: true });
+    expect(screen.getByText("All Products asked for")).toBeOnTheScreen();
+  });
+
+  test("over the live show: the ✕ only closes the page", async () => {
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await user.press(screen.getByRole("button", { name: "Light Rose Sparklet" }));
+    await waitForFrame();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    await waitForFrame();
+    expect(routeNames()).toEqual(["Live"]);
+    expect(rootRoutes()[0].params).toEqual({ streamId: "stream-1" });
+    expect(screen.queryByText("All Products asked for")).not.toBeOnTheScreen();
+  });
+
+  test.each([
+    ["a Replay", REPLAY],
+    ["a collection's grid", COLLECTION],
+  ])("over %s: no ←, only the ✕", async (_where, route) => {
+    const user = userEvent.setup();
+    await openApp(route);
+    await user.press(screen.getByRole("button", { name: "Light Rose Sparklet" }));
+    await waitForFrame();
+    expect(routeNames().at(-1)).toBe("VariantSelector");
+    expect(screen.queryByRole("button", { name: "Back to all products" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
   });
 });
