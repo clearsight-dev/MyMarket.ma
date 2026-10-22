@@ -45,7 +45,10 @@ export interface RecentlyViewed01Props {
   removeFavoriteLabel?: TText;
   /** The favourite icon's colour. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle behind the favourite icon. Default: white, #FFFFFF. */
+  /**
+   * A circle behind the favourite icon. Default: none, a plain star on the photo (decided 2026-10-22, Head
+   * of Engineering: "Plain star" on every product card); a colour draws the 34pt circle in it.
+   */
   favoriteBackgroundColor?: TColor;
 
   /** An Add to Cart button on each card (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
@@ -258,7 +261,8 @@ interface CardStyle {
     soldOutButton: string;
     soldOutButtonText: string;
     favorite: string;
-    favoriteBackground: string;
+    /** None by default: a plain star. */
+    favoriteBackground: string | undefined;
   };
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -380,7 +384,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
           accessibilityRole="button"
           accessibilityLabel={favorite ? favoriteButton.removeFavoriteLabel : favoriteButton.addFavoriteLabel}
           accessibilityState={{ selected: favorite }}
-          // A 44pt target round the 34pt circle.
+          // A 44pt target round the 34pt box (a circle when the PM gives it a colour).
           hitSlop={5}
           onPress={() => onToggleFavorite?.(product)}
           style={({ pressed }) => [
@@ -557,7 +561,7 @@ export default function RecentlyViewed01({
         soldOutButton: getThemeValue(soldOutButtonColor, "#D4D4D4"),
         soldOutButtonText: getThemeValue(soldOutButtonTextColor, "#707070"),
         favorite: getThemeValue(favoriteColor, "colors.primary"),
-        favoriteBackground: getThemeValue(favoriteBackgroundColor, "#FFFFFF"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor),
       },
       productTitleTypography,
       priceTypography,

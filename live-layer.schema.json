@@ -13841,6 +13841,7 @@
         "id": "product.tile9.favoriteBackgroundColor",
         "label": "Favorite Circle",
         "type": "color",
+        "help": "A circle behind the star. Empty: none, a plain star.",
         "advanced": false
       },
       {
@@ -17977,6 +17978,7 @@
         "id": "search.tile8.favoriteBackgroundColor",
         "label": "Favorite Circle",
         "type": "color",
+        "help": "A circle behind the star. Empty: none, a plain star.",
         "advanced": false
       },
       {
@@ -50529,6 +50531,7 @@
         "id": "variantSelector.tile9.favoriteBackgroundColor",
         "label": "Favorite Circle",
         "type": "color",
+        "help": "A circle behind the star. Empty: none, a plain star.",
         "advanced": false
       },
       {

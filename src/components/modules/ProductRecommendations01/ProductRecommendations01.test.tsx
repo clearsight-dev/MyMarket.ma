@@ -329,7 +329,7 @@ describe("ProductRecommendations01's favourite icon", () => {
     expect(screen.queryByTestId("icon:star")).not.toBeOnTheScreen();
   });
 
-  test("on each photo's top right in a 34pt circle, saved on a favourite, and a tap passes the product to the screen", async () => {
+  test("on each photo's top right, a plain star by default (no circle), saved on a favourite, and a tap passes the product to the screen", async () => {
     const onToggleFavorite = jest.fn();
     const onPressProduct = jest.fn();
     const user = userEvent.setup();
@@ -337,13 +337,22 @@ describe("ProductRecommendations01's favourite icon", () => {
     const favorite = screen.getByRole("button", { name: "Remove from favorites" });
     expect(favorite).toBeSelected();
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
-    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
+    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34 });
+    // "Plain star" (decided 2026-10-22, Head of Engineering): nothing behind it until a PM gives it a colour.
+    expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBeUndefined();
     expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    // On a light photo the star that isn't saved is its outline, in the brand colour: it still reads.
+    for (const outline of screen.getAllByTestId("icon:star-outline")) expect(outline).toHaveProp("color", colors.primary.light);
     expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(2);
     expect(insideAnotherControl(favorite)).toBe(false);
     await user.press(favorite);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.onSale);
     expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("the PM's fill gives the star its 34pt circle again", async () => {
+    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} favoriteBackgroundColor="#FFFFFF" onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
   });
 
   test("takes the PM's icons, screen-reader words and colours", async () => {
@@ -522,7 +531,8 @@ describe("ProductRecommendations01's colours", () => {
     price: string;
     oldPrice: string;
     favorite: string;
-    favoriteCircle: string;
+    /** None: a plain star. */
+    favoriteCircle: string | undefined;
     soldOutBadge: string;
     soldOutBadgeWords: string;
     saleBadge: string;
@@ -545,7 +555,7 @@ describe("ProductRecommendations01's colours", () => {
     expect(screen.getAllByText("$42.99")[0]).toHaveStyle({ color: look.price });
     expect(screen.getByText("$48.00")).toHaveStyle({ color: look.oldPrice });
     const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
-    expect(favorite).toHaveStyle({ backgroundColor: look.favoriteCircle });
+    expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBe(look.favoriteCircle);
     expect(favorite.children[0]).toHaveProp("color", look.favorite);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: look.soldOutBadgeWords });
@@ -573,7 +583,7 @@ describe("ProductRecommendations01's colours", () => {
     price: colors.onBackground.light,
     oldPrice: "#707070",
     favorite: colors.primary.light,
-    favoriteCircle: "#FFFFFF",
+    favoriteCircle: undefined,
     soldOutBadge: "#E2E2E2",
     soldOutBadgeWords: colors.onBackground.light,
     saleBadge: colors.primary.light,

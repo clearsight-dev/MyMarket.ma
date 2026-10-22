@@ -123,7 +123,10 @@ export interface UpcomingAuctionsRail01Props {
   timerTextColor?: TColor;
   /** The star. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle behind the star. Default: the theme's background. */
+  /**
+   * A circle behind the star. Default: none, a plain star on the photo (decided 2026-10-22, Head of
+   * Engineering: "Plain star" on every card); a colour draws the 34pt circle in it.
+   */
   favoriteBackgroundColor?: TColor;
 }
 
@@ -241,7 +244,8 @@ interface CardLook {
   strip: string;
   stripInk: string;
   favorite: string;
-  favoriteBackground: string;
+  /** None by default: a plain star. */
+  favoriteBackground: string | undefined;
   cardTitleTypography?: TTypography;
   showBell: boolean;
   bellIcon: IconName;
@@ -326,7 +330,7 @@ function LotCard({ lot, look, favorite, showFavorite, onPress, onToggleFavorite,
           accessibilityRole="button"
           accessibilityLabel={`${favorite ? words.removeFavoriteLabel : words.addFavoriteLabel}: ${title}`}
           accessibilityState={{ selected: favorite }}
-          // A 44pt target round the 34pt circle.
+          // A 44pt target round the 34pt box (a circle when the PM gives it a colour).
           hitSlop={5}
           onPress={() => onToggleFavorite?.(lot)}
           style={({ pressed }) => [styles.favorite, { backgroundColor: look.favoriteBackground }, pressed && styles.pressed]}
@@ -423,7 +427,7 @@ export default function UpcomingAuctionsRail01({
     strip: getThemeValue(timerStripColor, "colors.accent"),
     stripInk: getThemeValue(timerTextColor, "#FFFFFF"),
     favorite: getThemeValue(favoriteColor, "colors.primary"),
-    favoriteBackground: getThemeValue(favoriteBackgroundColor, "colors.background"),
+    favoriteBackground: getThemeValue(favoriteBackgroundColor),
     cardTitleTypography,
     showBell: showBell !== false,
     bellIcon: iconOr(bellIcon, DEFAULTS.bellIcon),

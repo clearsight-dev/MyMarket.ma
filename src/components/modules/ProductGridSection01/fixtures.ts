@@ -188,6 +188,8 @@ export const fixtures = {
     showCompareAtPrice: true,
     showFavorites: true,
     favoriteColor: "#F7B6C2",
+    // The disc is the design's: since 2026-10-22 a card's star is plain unless the PM gives it a colour.
+    favoriteBackgroundColor: "#FFFFFF",
     showLowStockBadge: true,
     lowStockLabel: "LOW STOCK",
     lowStockBadgeTextColor: "#F7B6C2",

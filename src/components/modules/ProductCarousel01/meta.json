@@ -660,7 +660,7 @@
           "prop": "favoriteBackgroundColor",
           "label": "Favorite Circle",
           "type": "color",
-          "help": "Behind the icon: its circle, or its square beside the button.",
+          "help": "Behind the icon: a circle (empty: none, a plain star), or its square beside the button (empty: light grey).",
           "showWhen": {
             "showFavorites": true
           }

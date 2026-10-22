@@ -1,4 +1,4 @@
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent, within } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
@@ -298,7 +298,7 @@ describe("RecentlyViewed01's favourite icon", () => {
     expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
   });
 
-  test("on each photo's top right in a 34pt circle, saved on a favourite, and a tap passes the product to the screen", async () => {
+  test("on each photo's top right, a plain star by default (no circle), saved on a favourite, and a tap passes the product to the screen", async () => {
     const onToggleFavorite = jest.fn();
     const onPressProduct = jest.fn();
     const user = userEvent.setup();
@@ -306,12 +306,21 @@ describe("RecentlyViewed01's favourite icon", () => {
     const favorite = screen.getByRole("button", { name: "Remove from favorites" });
     expect(favorite).toBeSelected();
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
-    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
+    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34 });
+    // "Plain star" (decided 2026-10-22, Head of Engineering): nothing behind it until a PM gives it a colour.
+    expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBeUndefined();
     expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    // On a light photo the star that isn't saved is its outline, in the brand colour: it still reads.
+    for (const outline of screen.getAllByTestId("icon:star-outline")) expect(outline).toHaveProp("color", colors.primary.light);
     expect(insideAnotherControl(favorite)).toBe(false);
     await user.press(favorite);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.slipDress);
     expect(onPressProduct).not.toHaveBeenCalled();
+  });
+
+  test("the PM's fill gives the star its 34pt circle again", async () => {
+    await renderTile(<RecentlyViewed01 {...fixtures.favorites} favoriteBackgroundColor="#FFFFFF" onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
   });
 
   test("takes the PM's icons, screen-reader words and colours", async () => {
@@ -426,7 +435,8 @@ describe("RecentlyViewed01's colours", () => {
     price: string;
     oldPrice: string;
     favorite: string;
-    favoriteCircle: string;
+    /** None: a plain star. */
+    favoriteCircle: string | undefined;
     addToCart: string;
     addToCartWords: string;
     soldOutButton: string;
@@ -444,7 +454,7 @@ describe("RecentlyViewed01's colours", () => {
     expect(screen.getByText("$80.00").parent).toContainElement(screen.getAllByText("$100.00")[1]);
     expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ color: look.oldPrice });
     const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
-    expect(favorite).toHaveStyle({ backgroundColor: look.favoriteCircle });
+    expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBe(look.favoriteCircle);
     expect(within(favorite).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
     expect(screen.getByRole("button", { name: "Add to Cart, Satin Wrap Midi Dress" })).toHaveStyle({ borderColor: look.addToCart });
     expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: look.addToCartWords });
@@ -462,7 +472,7 @@ describe("RecentlyViewed01's colours", () => {
     price: colors.onBackground.light,
     oldPrice: "#707070",
     favorite: colors.primary.light,
-    favoriteCircle: "#FFFFFF",
+    favoriteCircle: undefined,
     addToCart: colors.primary.light,
     addToCartWords: colors.primary.light,
     soldOutButton: "#D4D4D4",

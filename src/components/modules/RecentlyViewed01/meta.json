@@ -337,7 +337,8 @@
           "type": "color",
           "showWhen": {
             "showFavorites": true
-          }
+          },
+          "help": "A circle behind the star. Empty: none, a plain star."
         },
         {
           "prop": "imageBackgroundColor",

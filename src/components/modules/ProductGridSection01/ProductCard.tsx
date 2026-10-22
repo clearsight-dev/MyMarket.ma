@@ -287,8 +287,9 @@ interface CardLook {
     lowStockBadge: string;
     lowStockBadgeText: string;
     favorite: string;
-    favoriteBackground: string;
-    /** The square beside Add to Cart: soft grey (#F1F1F1) by default, where the photo's circle is white. */
+    /** On the photo or beside the name: none by default, a plain star ("Plain star", 2026-10-22). */
+    favoriteBackground: string | undefined;
+    /** The square beside Add to Cart: soft grey (#F1F1F1) by default, a button beside the button. */
     favoriteBesideButtonBackground: string;
   };
   productTitleTypography?: TTypography;
@@ -409,7 +410,7 @@ export function useProductCards(fields: ProductCardFields, width: number | undef
         lowStockBadge: getThemeValue(lowStockBadgeColor, "#FFFFFF"),
         lowStockBadgeText: getThemeValue(lowStockBadgeTextColor, "#B3261E"),
         favorite: getThemeValue(favoriteColor, "colors.primary"),
-        favoriteBackground: getThemeValue(favoriteBackgroundColor, "#FFFFFF"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor),
         favoriteBesideButtonBackground: getThemeValue(favoriteBackgroundColor, "#F1F1F1"),
       },
       productTitleTypography,
@@ -609,12 +610,12 @@ export const ProductCard = memo(function ProductCard({
     <View style={[nameAndPriceLook, wordsPlace, roomForFavorite > 0 && { paddingRight: (textSpacing.paddingRight ?? 0) + roomForFavorite }]}>{nameAndPrice}</View>
   );
 
-  const favoriteIcon = (place: StyleProp<ViewStyle>, background: string) => (
+  const favoriteIcon = (place: StyleProp<ViewStyle>, background: string | undefined) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={favorite ? favoriteButton.removeFavoriteLabel : favoriteButton.addFavoriteLabel}
       accessibilityState={{ selected: favorite }}
-      // A 44pt target round the 34pt circle (the square beside Add to Cart is 40).
+      // A 44pt target round the 34pt box, a circle when the PM gives it a colour (the square beside Add to Cart is 40).
       hitSlop={5}
       onPress={() => onToggleFavorite?.(product)}
       style={({ pressed }) => [place, { backgroundColor: background }, pressed && styles.pressed]}

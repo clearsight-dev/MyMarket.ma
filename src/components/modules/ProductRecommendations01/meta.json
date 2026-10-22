@@ -247,7 +247,8 @@
         {
           "prop": "favoriteBackgroundColor",
           "label": "Favorite Circle",
-          "type": "color"
+          "type": "color",
+          "help": "A circle behind the star. Empty: none, a plain star."
         },
         {
           "prop": "imageBackgroundColor",

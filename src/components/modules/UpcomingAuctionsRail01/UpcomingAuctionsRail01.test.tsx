@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
-import { FlatList, type FlatListProps } from "react-native";
+import { FlatList, StyleSheet, type FlatListProps } from "react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, type HostElement } from "@/test/renderTile";
 import { FIXTURES_MADE_AT, fixtures } from "./fixtures";
@@ -161,7 +161,7 @@ describe("UpcomingAuctionsRail01", () => {
     expect(listProps(render).data).toHaveLength(3);
   });
 
-  test("draws in its default look: an ink heading and outlined View All, square cards, an accent strip, a brand star", async () => {
+  test("draws in its default look: an ink heading and outlined View All, square cards, an accent strip, a plain brand star", async () => {
     const render = jest.spyOn(FlatList.prototype, "render");
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.everything} />);
     const heading = screen.getByRole("header");
@@ -189,7 +189,9 @@ describe("UpcomingAuctionsRail01", () => {
     expect(screen.getByText("01:02:03")).toHaveStyle({ color: "#FFFFFF", fontSize: 12 });
     expect(screen.getAllByTestId("icon:notifications-outline")[0]).toHaveProp("color", "#FFFFFF");
     const star = screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" });
-    expect(star).toHaveStyle({ top: 16, right: 16, width: 34, height: 34, backgroundColor: THEME.colors.background.light });
+    expect(star).toHaveStyle({ top: 16, right: 16, width: 34, height: 34 });
+    // "Plain star" (decided 2026-10-22, Head of Engineering): no circle behind it until a PM gives it a colour.
+    expect(StyleSheet.flatten(star.props.style).backgroundColor).toBeUndefined();
     expect(star.parent).toBe(card);
     expect(screen.getAllByTestId("icon:star-outline")[0]).toHaveProp("color", THEME.colors.primary.light);
     // The row: 14 before the first card and after the last, scrolling with them; 14 between; 20 below.
@@ -212,8 +214,18 @@ describe("UpcomingAuctionsRail01", () => {
     expect(screen.getByText("Gold Hoop Earrings")).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(screen.getByText("01:02:03").parent).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
     expect(screen.getByText("01:02:03")).toHaveStyle({ color: "#FFFFFF" });
-    expect(screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" })).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(StyleSheet.flatten(screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" }).props.style).backgroundColor).toBeUndefined();
     expect(screen.getAllByTestId("icon:star-outline")[0]).toHaveProp("color", THEME.colors.primary.light);
+  });
+
+  test("the PM's fill gives the star its 34pt circle again", async () => {
+    await renderTile(<UpcomingAuctionsRail01 {...fixtures.everything} favoriteBackgroundColor="colors.background" />);
+    expect(screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" })).toHaveStyle({
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: THEME.colors.background.light,
+    });
   });
 
   test("the PM can hide the heading, the View All, the bell and the stars", async () => {

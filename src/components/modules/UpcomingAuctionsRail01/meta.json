@@ -198,7 +198,8 @@
         {
           "prop": "favoriteBackgroundColor",
           "label": "Star Background",
-          "type": "color"
+          "type": "color",
+          "help": "A circle behind the star. Empty: none, a plain star."
         },
         {
           "prop": "favoriteSavedIcon",

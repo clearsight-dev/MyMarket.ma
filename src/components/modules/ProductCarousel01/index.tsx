@@ -175,7 +175,10 @@ export interface ProductCarousel01Props {
   removeFavoriteLabel?: TText;
   /** The favourite icon's colour. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle (or the square) behind the favourite icon. Default: white, #FFFFFF; beside Add to Cart, soft grey, #F1F1F1. */
+  /**
+   * The circle (or the square) behind the favourite icon. Default: none on the photo and beside the name,
+   * a plain star (decided 2026-10-22, Head of Engineering: "Plain star"); beside Add to Cart, soft grey, #F1F1F1.
+   */
   favoriteBackgroundColor?: TColor;
 
   /** A badge on a product that can't be bought, in `soldOutLabel`'s words. Default: off. */

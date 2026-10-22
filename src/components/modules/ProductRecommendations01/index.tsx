@@ -58,7 +58,10 @@ export interface ProductRecommendations01Props {
   removeFavoriteLabel?: TText;
   /** The favourite icon's colour. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle behind the favourite icon. Default: white, #FFFFFF. */
+  /**
+   * A circle behind the favourite icon. Default: none, a plain star on the photo (decided 2026-10-22, Head
+   * of Engineering: "Plain star" on every product card); a colour draws the 34pt circle in it.
+   */
   favoriteBackgroundColor?: TColor;
 
   /** A badge at the photo's top left on a product that can't be bought, in `soldOutLabel`'s words. Default: off. */
@@ -260,7 +263,8 @@ interface CardStyle {
     saleBadge: string;
     saleBadgeText: string;
     favorite: string;
-    favoriteBackground: string;
+    /** None by default: a plain star. */
+    favoriteBackground: string | undefined;
   };
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -389,7 +393,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
           accessibilityRole="button"
           accessibilityLabel={favorite ? favoriteButton.removeFavoriteLabel : favoriteButton.addFavoriteLabel}
           accessibilityState={{ selected: favorite }}
-          // A 44pt target round the 34pt circle.
+          // A 44pt target round the 34pt box (a circle when the PM gives it a colour).
           hitSlop={5}
           onPress={() => onToggleFavorite?.(product)}
           style={({ pressed }) => [
@@ -558,7 +562,7 @@ export default function ProductRecommendations01({
         saleBadge: getThemeValue(saleBadgeColor, "colors.primary"),
         saleBadgeText: getThemeValue(saleBadgeTextColor, "colors.onPrimary"),
         favorite: getThemeValue(favoriteColor, "colors.primary"),
-        favoriteBackground: getThemeValue(favoriteBackgroundColor, "#FFFFFF"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor),
       },
       productTitleTypography,
       priceTypography,
