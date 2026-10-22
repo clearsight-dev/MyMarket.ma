@@ -45,14 +45,19 @@ export interface ReplayComments01Props {
   /** The chat's height at most, as a share of the screen, 10–40 (%). */
   maxHeightPercent?: TNumber;
 
+  /** Default: see-through dark, rgba(17,17,17,0.45). */
   bubbleColor?: TColor;
-  /** The host's own comments. Empty: `bubbleColor`, as everyone's. */
+  /** The host's own comments. Default: `bubbleColor`'s, as everyone's. */
   hostBubbleColor?: TColor;
   /** The host's own comments sit on the right, everyone else's on the left. Default: off, all on the left. */
   hostOnRight?: TBoolean;
+  /** Default: white, #FFFFFF. */
   authorColor?: TColor;
+  /** Default: white, #FFFFFF. */
   textColor?: TColor;
+  /** Default: see-through dark, rgba(17,17,17,0.45). */
   toggleColor?: TColor;
+  /** Default: white, #FFFFFF. */
   toggleTextColor?: TColor;
   authorTypography?: TTypography;
   textTypography?: TTypography;
@@ -97,9 +102,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-
 /** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
 function useReduceMotion() {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -139,13 +141,13 @@ export default function ReplayComments01({
   showLabel = DEFAULTS.showLabel,
   showToggle = true,
   maxHeightPercent,
-  bubbleColor = "colors.scrim",
+  bubbleColor,
   hostBubbleColor,
   hostOnRight = false,
-  authorColor = "#FFFFFF",
-  textColor = "#FFFFFF",
-  toggleColor = "colors.scrim",
-  toggleTextColor = "#FFFFFF",
+  authorColor,
+  textColor,
+  toggleColor,
+  toggleTextColor,
   authorTypography,
   textTypography,
   spacing,
@@ -184,12 +186,12 @@ export default function ReplayComments01({
 
   const host = hostName || DEFAULTS.hostName;
   const maxHeight = Math.round((screenHeight * clamp(maxHeightPercent, 10, 40, DEFAULTS.maxHeightPercent)) / 100);
-  const bubble = getThemeValue(colorOr(bubbleColor, "colors.scrim"));
+  const bubble = getThemeValue(bubbleColor, "rgba(17,17,17,0.45)");
   // The host's own comments: their own colour when the PM gave one, else everyone's.
-  const hostBubble = getThemeValue(colorOr(hostBubbleColor, colorOr(bubbleColor, "colors.scrim")));
-  const authorInk = getThemeValue(colorOr(authorColor, "#FFFFFF"));
-  const textInk = getThemeValue(colorOr(textColor, "#FFFFFF"));
-  const toggleInk = getThemeValue(colorOr(toggleTextColor, "#FFFFFF"));
+  const hostBubble = getThemeValue(hostBubbleColor, bubble);
+  const authorInk = getThemeValue(authorColor, "#FFFFFF");
+  const textInk = getThemeValue(textColor, "#FFFFFF");
+  const toggleInk = getThemeValue(toggleTextColor, "#FFFFFF");
   const toggleWords = hidden ? showLabel || DEFAULTS.showLabel : hideLabel || DEFAULTS.hideLabel;
 
   return (
@@ -235,7 +237,7 @@ export default function ReplayComments01({
           accessibilityState={{ expanded: !hidden }}
           hitSlop={6}
           onPress={onToggleHidden}
-          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(colorOr(toggleColor, "colors.scrim")) }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(toggleColor, "rgba(17,17,17,0.45)") }, pressed && styles.pressed]}
         >
           <Ionicons name={hidden ? "chevron-up" : "chevron-down"} size={15} color={toggleInk} />
           <Text allowFontScaling={fontScaling} style={[{ color: toggleInk }, text("body", { size: 13, weight: "600" })]}>

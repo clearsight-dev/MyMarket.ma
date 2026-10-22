@@ -116,6 +116,15 @@ describe("ReplayNowCard01", () => {
     expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<ReplayNowCard01 {...fixtures.badColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("Buy").parent).toHaveStyle({ backgroundColor: "rgba(255,255,255,0.9)" });
+    expect(screen.getByText("Buy")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", THEME.colors.accent.light);
+  });
+
   test("a corner radius out of range is held to the largest", async () => {
     await renderTile(<ReplayNowCard01 {...fixtures.radiusOutOfRange} />);
     expect(card()).toHaveStyle({ borderRadius: 24 });

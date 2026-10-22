@@ -67,4 +67,14 @@ export const fixtures = {
     spacing: { paddingTop: "abc", marginLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
   radiusOutOfRange: { product: cardigan, cardRadius: 99 },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    product: cardigan,
+    favorite: true,
+    cardColor: "#12",
+    textColor: "white-ish",
+    buyStripColor: "  ",
+    buyLabelColor: 7 as unknown as string,
+    favoriteColor: "colors.",
+  },
 } satisfies Record<string, ReplayNowCard01Props>;

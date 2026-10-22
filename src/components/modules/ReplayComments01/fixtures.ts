@@ -43,6 +43,17 @@ export const fixtures = {
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
   tooTall: { comments: chat, hasChat: true, maxHeightPercent: 90 },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    comments: chat,
+    hasChat: true,
+    bubbleColor: "#12",
+    hostBubbleColor: "rose-ish",
+    authorColor: "  ",
+    textColor: 7 as unknown as string,
+    toggleColor: "colors.",
+    toggleTextColor: "white-ish",
+  },
 
   // The host's own comments set apart: a colour of their own, on the right.
   hostSetApart: { comments: chat, hasChat: true, hostName: "Example Store", hostBubbleColor: "colors.accent", hostOnRight: true },

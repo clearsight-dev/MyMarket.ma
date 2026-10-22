@@ -90,13 +90,13 @@
         {
           "prop": "waitingPillColor",
           "label": "Waiting Pill",
-          "help": "Empty: the page's ink at 55%.",
+          "help": "Empty: the words' colour at 55%.",
           "type": "color"
         },
         {
           "prop": "scrimColor",
           "label": "Top & Bottom Shade",
-          "help": "Empty: the page's ink at 55%.",
+          "help": "Empty: the words' colour at 55%.",
           "type": "color"
         },
         {

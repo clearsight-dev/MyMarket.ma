@@ -82,14 +82,14 @@ export interface ClipsRail01Props {
    * card and after the last, and scroll with the cards. Default: 16 at the left and right.
    */
   cardRowSpacing?: TSpacing;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The product card's background. Default: "colors.scrim". */
+  /** The product card's background. Default: see-through dark, rgba(17,17,17,0.45). */
   productCardColor?: TColor;
-  /** The product's name and price. Default: white. */
+  /** The product's name and price. Default: white, #FFFFFF. */
   productCardTextColor?: TColor;
-  /** Default: white at 30%. */
+  /** Default: white at 30%, rgba(255,255,255,0.3). */
   productCardBorderColor?: TColor;
   /** Product card corner radius, 0–16. Default: 8. */
   productCardRadius?: TNumber;
@@ -97,9 +97,9 @@ export interface ClipsRail01Props {
   productTitleLines?: TNumber;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /** Button corner radius, 0–20. Default: 8. */
   buttonRadius?: TNumber;
@@ -313,17 +313,17 @@ export default function ClipsRail01({
   gap = CARD_GAP,
   headingSpacing,
   cardRowSpacing,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  productCardColor = "colors.scrim",
-  productCardTextColor = "#FFFFFF",
-  productCardBorderColor = "rgba(255,255,255,0.3)",
+  productCardColor,
+  productCardTextColor,
+  productCardBorderColor,
   productCardRadius = 8,
   productTitleLines = 2,
   productTitleTypography,
   priceTypography,
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  buttonColor,
+  buttonTextColor,
   buttonRadius = 8,
   onOpenClip,
   onAddToCart,
@@ -342,7 +342,7 @@ export default function ClipsRail01({
   const height = Math.round(width / (aspectOf(posterAspectRatio) ?? DEFAULT_ASPECT));
   const radius = clamp(cardRadius, 0, 24, 16);
   const gapBetweenCards = clamp(gap, 4, 24, CARD_GAP);
-  const placeholder = getThemeValue("colors.surface");
+  const placeholder = "#F1F1F1";
   const productsBeingAdded = new Set(Array.isArray(addingProductIds) ? addingProductIds : []);
   const words: Words = {
     title: textOr(title, DEFAULTS.title),
@@ -356,15 +356,15 @@ export default function ClipsRail01({
     addingLabel: textOr(addingLabel, DEFAULTS.addingLabel),
   };
   const productCardLook: ProductCardLook = {
-    background: getThemeValue(productCardColor),
-    textColor: getThemeValue(productCardTextColor),
-    borderColor: getThemeValue(productCardBorderColor),
+    background: getThemeValue(productCardColor, "rgba(17,17,17,0.45)"),
+    textColor: getThemeValue(productCardTextColor, "#FFFFFF"),
+    borderColor: getThemeValue(productCardBorderColor, "rgba(255,255,255,0.3)"),
     radius: clamp(productCardRadius, 0, 16, 8),
     titleLines: Math.round(clamp(productTitleLines, 1, 3, 2)),
     titleTypography: productTitleTypography,
     priceTypography,
-    buttonColor: getThemeValue(buttonColor),
-    buttonTextColor: getThemeValue(buttonTextColor),
+    buttonColor: getThemeValue(buttonColor, "colors.primary"),
+    buttonTextColor: getThemeValue(buttonTextColor, "colors.onPrimary"),
     buttonRadius: clamp(buttonRadius, 0, 20, 8),
   };
 
@@ -405,7 +405,7 @@ export default function ClipsRail01({
         <Text
           allowFontScaling={fontScaling}
           accessibilityRole="header"
-          style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+          style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
         >
           {words.title}
         </Text>

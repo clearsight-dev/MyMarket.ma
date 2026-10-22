@@ -262,6 +262,26 @@ describe("ClipsRail01, look", () => {
     expect(screen.getByTestId("icon:open-outline")).toHaveProp("color", "#000000");
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<ClipsRail01 {...fixtures.themeColours} />);
+    expect(screen.getByRole("header")).toHaveStyle({ color: THEME.colors.primary.light });
+    const name = screen.getByText("Velvet Holiday Dress");
+    expect(name).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(name.parent?.parent).toHaveStyle({ backgroundColor: THEME.colors.background.light, borderColor: THEME.colors.primary.light });
+    expect(screen.getByRole("button", { name: ADD_DRESS })).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: THEME.colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<ClipsRail01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    const name = screen.getByText("Velvet Holiday Dress");
+    expect(name).toHaveStyle({ color: "#FFFFFF" });
+    expect(name.parent?.parent).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", borderColor: "rgba(255,255,255,0.3)" });
+    expect(screen.getByRole("button", { name: ADD_DRESS })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("still draws every card when a bad publish sends words and out-of-range numbers", async () => {
     await renderTile(<ClipsRail01 {...fixtures.badLiveLayerValues} />);
     // "all" isn't a number: up to 10 clips, so all five.

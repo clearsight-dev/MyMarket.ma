@@ -142,6 +142,15 @@ export const fixtures = {
     viewsPillColor: "#000000",
     viewsTextColor: "#FFF8E1",
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    replays: someReplays,
+    titleColor: "#12",
+    timeColor: "grey-ish",
+    viewsPillColor: "  ",
+    viewsTextColor: 7 as unknown as string,
+    accentColor: "colors.",
+  },
   // The date instead of how long ago, with the default words, the PM's, and words that can't be used.
   dates: { replays: datedShows, timeFormat: "date" },
   datesWithoutViews: { replays: datedShows, timeFormat: "date", showViews: false },

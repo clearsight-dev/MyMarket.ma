@@ -225,6 +225,15 @@ describe("ReplayGrid01", () => {
     expect(screen.getByText("1.2k")).toHaveStyle({ color: "#FFF8E1" });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<ReplayGrid01 {...fixtures.badColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("Cozy Sweater Try-On")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("1.2k").parent).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByText("1.2k")).toHaveStyle({ color: "#FFFFFF" });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.primary.light);
+  });
+
   test("a bad publish still renders: the gap and spacing fall back side by side, the corners stay in range", async () => {
     await renderTile(<ReplayGrid01 {...fixtures.badLiveLayerValues} />);
     expect(posterOf(SWEATERS)).toHaveStyle({ borderRadius: 16 });
