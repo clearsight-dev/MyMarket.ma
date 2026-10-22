@@ -6,7 +6,7 @@ Done already (branch `six-colours`): the theme, `getThemeValue(value, fallback)`
 
 ## What each old name becomes
 
-The tile's default is the colour the name had in the base (`THEME` before 2026-10-22), written out; `text` is renamed. Use this table and nothing else, so every tile agrees.
+The tile's default is the colour the name had in the base (`THEME` before 2026-10-22), written out; `text` is renamed. **Icon inks follow the text** (Head of Engineering, 2026-10-22: "Icons → onBackground"): `icon`, `emptyIcon` and `videoIcon` were the text's ink in the base, Amore and K-Marie, so they become `colors.onBackground` and keep following each store's theme, with nothing to publish per tile. Use this table and nothing else, so every tile agrees.
 
 | Old name | Becomes | Uses in tiles (2026-10-22) | What it was |
 |---|---|---|---|
@@ -23,13 +23,13 @@ The tile's default is the colour the name had in the base (`THEME` before 2026-1
 | `colors.hairline` | `"#ECECEC"` | 4 | a lighter line (ink at 8%) |
 | `colors.warning` | `"#111111"` | 2 | a card's flag |
 | `colors.overlay` | `"#111111"` | 2 | a card's video badge |
-| `colors.icon` | `"#111111"` | 2 | header and row icons |
+| `colors.icon` | `"colors.onBackground"` | 2 | header and row icons |
 | `colors.dotInactive` | `"#B8B8B8"` | 2 | a slider's other dots (ink at 30%) |
-| `colors.videoIcon` | `"#111111"` | 1 | the photo slider's controls |
+| `colors.videoIcon` | `"colors.onBackground"` | 1 | the photo slider's controls |
 | `colors.success` | `"#111111"` | 1 | savings, free gifts |
 | `colors.secondary` | `"#111111"` | 1 | a colour to pick; no tile drew it on its own |
 | `colors.logout` | `"#585858"` | 1 | the log-out row (ink at 70%) |
-| `colors.emptyIcon` | `"#111111"` | 0 (EmptyState01's, done) | the empty-state icon |
+| `colors.emptyIcon` | `"colors.onBackground"` | 0 (EmptyState01's, done) | the empty-state icon |
 | `colors.info` | `"#111111"` | 0 | a colour to pick |
 | `colors.backdropStrong` | `"rgba(17,17,17,0.4)"` | 0 | the heavier dialog wash |
 

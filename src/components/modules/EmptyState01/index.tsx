@@ -28,7 +28,7 @@ export interface EmptyState01Props {
 
   /** Default: soft grey, #F1F1F1. */
   circleColor?: TColor;
-  /** Default: ink, #111111. */
+  /** Default: the text's ink (`colors.onBackground`), as the theme's icon colour was (2026-10-22). */
   iconColor?: TColor;
   /** Circle size, 80–200. */
   circleSize?: TNumber;
@@ -181,7 +181,7 @@ export default function EmptyState01({
         />
       ) : (
         <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor, "#F1F1F1") }]}>
-          <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor, "#111111")} />
+          <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor, "colors.onBackground")} />
         </View>
       )}
       {title ? (
