@@ -28,6 +28,7 @@ export interface StoreHeader01Props {
   logoAspectRatio?: number;
   /** The store's name: shown when there is no logo, and what screen readers hear for the logo. */
   title?: TText;
+  /** Default: the theme's primary, the badges' colour. */
   titleColor?: TColor;
   titleTypography?: TTypography;
   showAccount?: TBoolean;
@@ -47,7 +48,7 @@ export interface StoreHeader01Props {
   buttonLayout?: TEnum<"accountLeft" | "menuLeft">;
   /** The notifications button's unread mark: the `count` (default) or a `dot`. */
   notificationBadge?: TEnum<"count" | "dot">;
-  /** The unread dot's colour. Default: "colors.accent". */
+  /** The unread dot's colour. Default: the theme's accent. */
   dotColor?: TColor;
   /**
    * The Favorites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star.
@@ -61,11 +62,17 @@ export interface StoreHeader01Props {
   showDivider?: TBoolean;
   unreadCount?: TNumber;
   cartCount?: TNumber;
+  /** Default: white, #FFFFFF. */
   backgroundColor?: TColor;
+  /** The divider below. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
+  /** The rings on the account and cart buttons. Default: grey, #D4D4D4. */
   buttonBorderColor?: TColor;
+  /** Default: the theme's primary. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
   /** The most a badge counts before it shows "+": `"99"` (default, 100 shows "99+") or `"999"` (1000 shows "999+"). */
   maxBadgeCount?: TEnum<"99" | "999">;
@@ -191,7 +198,7 @@ export default function StoreHeader01({
   logoMaxHeight = LOGO_HEIGHT.default,
   logoAspectRatio,
   title = DEFAULTS.title,
-  titleColor = "colors.primary",
+  titleColor,
   titleTypography,
   showAccount = true,
   showNotifications = true,
@@ -201,19 +208,19 @@ export default function StoreHeader01({
   showCart = true,
   buttonLayout = "accountLeft",
   notificationBadge = "count",
-  dotColor = "colors.accent",
+  dotColor,
   wishlistIcon = DEFAULTS.wishlistIcon,
   wishlistCount = 0,
   showButtonRings = true,
   showDivider = true,
   unreadCount = 0,
   cartCount = 0,
-  backgroundColor = "colors.elevated",
-  borderColor = "colors.border",
-  iconColor = "colors.icon",
-  buttonBorderColor = "colors.control",
-  badgeColor = "colors.primary",
-  badgeTextColor = "colors.onPrimary",
+  backgroundColor,
+  borderColor,
+  iconColor,
+  buttonBorderColor,
+  badgeColor,
+  badgeTextColor,
   maxBadgeCount = "99",
   cartIcon = DEFAULTS.cartIcon,
   accountLabel = DEFAULTS.accountLabel,
@@ -232,10 +239,10 @@ export default function StoreHeader01({
 }: StoreHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const shared = {
-    color: getThemeValue(iconColor),
-    borderColor: getThemeValue(buttonBorderColor),
-    badgeColor: getThemeValue(badgeColor),
-    badgeTextColor: getThemeValue(badgeTextColor),
+    color: getThemeValue(iconColor, "colors.onBackground"),
+    borderColor: getThemeValue(buttonBorderColor, "#D4D4D4"),
+    badgeColor: getThemeValue(badgeColor, "colors.primary"),
+    badgeTextColor: getThemeValue(badgeTextColor, "colors.onPrimary"),
     badgeLimit: badgeLimitOf(maxBadgeCount),
   };
 
@@ -264,7 +271,7 @@ export default function StoreHeader01({
   // After every hook, so hiding never changes the hook order. Only a PM's "on" hides it: a bad publish
   // never takes the store's top bar away.
   if (hidden) {
-    return <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor) }} />;
+    return <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor, "#FFFFFF") }} />;
   }
 
   const aspect = clamp(givenShape ?? measured ?? 1, LOGO_SHAPE.min, LOGO_SHAPE.max, 1);
@@ -296,7 +303,7 @@ export default function StoreHeader01({
       icon="notifications-outline"
       label={notificationsLabel || DEFAULTS.notificationsLabel}
       badge={wholeCount(unreadCount)}
-      dot={notificationBadge === "dot" ? getThemeValue(dotColor) : undefined}
+      dot={notificationBadge === "dot" ? getThemeValue(dotColor, "colors.accent") : undefined}
       onPress={onPressNotifications}
       {...shared}
     />
@@ -328,9 +335,9 @@ export default function StoreHeader01({
     <SafeAreaView
       edges={["top"]}
       style={{
-        backgroundColor: getThemeValue(backgroundColor),
+        backgroundColor: getThemeValue(backgroundColor, "#FFFFFF"),
         borderBottomWidth: showDivider ? StyleSheet.hairlineWidth : 0,
-        borderBottomColor: getThemeValue(borderColor),
+        borderBottomColor: getThemeValue(borderColor, "#E2E2E2"),
       }}
     >
       <View style={styles.row}>
@@ -352,7 +359,7 @@ export default function StoreHeader01({
             <Text
               allowFontScaling={fontScaling}
               numberOfLines={1}
-              style={[styles.title, { color: getThemeValue(titleColor) }, text("heading", { size: 20, weight: "700" }, titleTypography)]}
+              style={[styles.title, { color: getThemeValue(titleColor, "colors.primary") }, text("heading", { size: 20, weight: "700" }, titleTypography)]}
             >
               {title}
             </Text>

@@ -11,6 +11,7 @@ export interface AppVersion01Props {
   versionLabel?: TText;
   refNumberLabel?: TText;
   showRefNumber?: TBoolean;
+  /** Default: grey, #707070. */
   textColor?: TColor;
   textTypography?: TTypography;
   /** Padding and margin. Default: 16 above, 16 at the sides. */
@@ -47,13 +48,13 @@ export default function AppVersion01({
   versionLabel = DEFAULTS.versionLabel,
   refNumberLabel = DEFAULTS.refNumberLabel,
   showRefNumber = true,
-  textColor = "colors.muted",
+  textColor,
   textTypography,
   spacing,
 }: AppVersion01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!version) return null;
-  const line = [styles.line, { color: getThemeValue(textColor) }, text("body", { size: 10.5 }, textTypography)];
+  const line = [styles.line, { color: getThemeValue(textColor, "#707070") }, text("body", { size: 10.5 }, textTypography)];
   return (
     <View style={[styles.block, spacingStyle(spacing, SPACING)]}>
       <Text allowFontScaling={fontScaling} style={line}>{`${versionLabel} ${version}`.trim()}</Text>

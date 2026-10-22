@@ -23,11 +23,13 @@ export interface BuyAgainButton01Props {
   fullWidth?: TBoolean;
   /** Where the pill sits when it isn't full width. */
   align?: TEnum<"left" | "center" | "right">;
-  /** Behind the button: the bar. */
+  /** Behind the button: the bar. Default: white, #FFFFFF. */
   barColor?: TColor;
-  /** The line along the bar's top. */
+  /** The line along the bar's top. Default: light grey, #E2E2E2. */
   barBorderColor?: TColor;
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
+  /** The words and the spinner. Default: the theme's onPrimary. */
   textColor?: TColor;
   labelTypography?: TTypography;
   /** The button's corner radius, 0–40. Unset, it is a pill, as in production. */
@@ -92,10 +94,10 @@ export default function BuyAgainButton01({
   busyLabel,
   fullWidth = true,
   align = "right",
-  barColor = "colors.elevated",
-  barBorderColor = "colors.border",
-  buttonColor = "colors.primary",
-  textColor = "colors.onPrimary",
+  barColor,
+  barBorderColor,
+  buttonColor,
+  textColor,
   labelTypography,
   buttonRadius,
   spacing,
@@ -105,7 +107,7 @@ export default function BuyAgainButton01({
 
   const words = textOr(label, DEFAULTS.label);
   const inactive = busy === true || disabled === true;
-  const ink = getThemeValue(textColor);
+  const ink = getThemeValue(textColor, "colors.onPrimary");
   const radius = buttonRadius == null ? PILL : clamp(buttonRadius, 0, 40, PILL);
   const wide = fullWidth !== false;
   const box = spacingStyle(spacing, SPACING);
@@ -118,8 +120,8 @@ export default function BuyAgainButton01({
         box,
         {
           paddingBottom: roomUnder,
-          backgroundColor: getThemeValue(barColor),
-          borderTopColor: getThemeValue(barBorderColor),
+          backgroundColor: getThemeValue(barColor, "#FFFFFF"),
+          borderTopColor: getThemeValue(barBorderColor, "#E2E2E2"),
           justifyContent: wide ? "center" : JUSTIFY[align] ?? JUSTIFY.right,
         },
       ]}
@@ -133,7 +135,7 @@ export default function BuyAgainButton01({
         style={({ pressed }) => [
           styles.button,
           wide ? styles.wide : styles.pill,
-          { backgroundColor: getThemeValue(buttonColor), borderRadius: radius },
+          { backgroundColor: getThemeValue(buttonColor, "colors.primary"), borderRadius: radius },
           disabled === true && !busy && styles.disabled,
           pressed && styles.pressed,
         ]}

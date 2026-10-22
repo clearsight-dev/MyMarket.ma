@@ -28,6 +28,10 @@ export const fixtures = {
     buttonRadius: 6,
     spacing: { marginTop: 8, paddingRight: 24, paddingBottom: 20 },
   },
+  // The PM's colours as the theme's: the six names.
+  themeColours: { barColor: "colors.background", barBorderColor: "colors.onBackground", buttonColor: "colors.accent", textColor: "colors.onAccent" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number.
+  badColours: { barColor: "#12", barBorderColor: "grey-ish", buttonColor: "  ", textColor: 7 as unknown as string },
   // What a bad publish could send: an alignment that doesn't exist, words and an out-of-range number
   // in the corner radius and the inset, a word for the switch, and words and negatives in the spacing.
   badLiveLayerValues: {

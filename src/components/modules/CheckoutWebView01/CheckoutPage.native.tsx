@@ -34,7 +34,7 @@ export function CheckoutPage({
   buttonColor,
   buttonTextColor,
 }: CheckoutPageProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const pageRef = useRef<WebView>(null);
   // Whether the web view has an earlier page of the checkout to go back to (Android's back goes there first).
   const canGoBackInPage = useRef(false);
@@ -108,8 +108,6 @@ export function CheckoutPage({
     setAttempt((count) => count + 1);
   };
 
-  const background = getThemeValue(backgroundColor);
-
   if (failed) {
     return (
       <View style={styles.centred}>
@@ -118,7 +116,7 @@ export function CheckoutPage({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.centreText, { color: getThemeValue(messageColor) }, text("body", { size: 14 })]}
+          style={[styles.centreText, { color: messageColor }, text("body", { size: 14 })]}
         >
           {errorText}
         </Text>
@@ -126,9 +124,9 @@ export function CheckoutPage({
           accessibilityRole="button"
           accessibilityLabel={retryLabel}
           onPress={retry}
-          style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(buttonColor) }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { backgroundColor: buttonColor }, pressed && styles.pressed]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: buttonTextColor }, text("body", { size: 14, weight: "600" })]}>
             {retryLabel}
           </Text>
         </Pressable>
@@ -148,8 +146,8 @@ export function CheckoutPage({
       // shopper never sees a half-drawn checkout.
       startInLoadingState
       renderLoading={() => (
-        <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: background }]}>
-          <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={getThemeValue(spinnerColor)} />
+        <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor }]}>
+          <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={spinnerColor} />
         </View>
       )}
       injectedJavaScript={REPORT_ADDRESS_CHANGES_SCRIPT}

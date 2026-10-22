@@ -38,16 +38,22 @@ export interface SettingsHeader01Props {
   secureBadgeLabel?: TText;
   /** The secure badge's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the padlock. */
   secureBadgeIcon?: TText;
-  /** The secure badge's icon and words. */
+  /** The secure badge's icon and words. Default: grey, #707070. */
   secureBadgeColor?: TColor;
   showDivider?: TBoolean;
+  /** Default: the theme's background. */
   backgroundColor?: TColor;
+  /** The title and the back button. Default: the theme's onBackground. */
   titleColor?: TColor;
+  /** The search, favourites and cart icons. Default: the theme's onBackground. */
   iconColor?: TColor;
+  /** The ring round the cart button. Default: grey, #D4D4D4. */
   buttonBorderColor?: TColor;
+  /** The divider below. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
-  /** The cart count's badge. */
+  /** The cart's and the favourites' count badges. Default: the theme's primary. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
   /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
   cartIcon?: TText;
@@ -111,15 +117,15 @@ export default function SettingsHeader01({
   showSecureBadge = false,
   secureBadgeLabel,
   secureBadgeIcon = DEFAULTS.secureBadgeIcon,
-  secureBadgeColor = "colors.muted",
+  secureBadgeColor,
   showDivider = false,
-  backgroundColor = "colors.background",
-  titleColor = "colors.text",
-  iconColor = "colors.icon",
-  buttonBorderColor = "colors.control",
-  borderColor = "colors.border",
-  badgeColor = "colors.primary",
-  badgeTextColor = "colors.onPrimary",
+  backgroundColor,
+  titleColor,
+  iconColor,
+  buttonBorderColor,
+  borderColor,
+  badgeColor,
+  badgeTextColor,
   cartIcon = DEFAULTS.cartIcon,
   titleTypography,
   backLabel,
@@ -135,8 +141,11 @@ export default function SettingsHeader01({
   // The secure badge's width, once laid out: its words are the PM's, so the title keeps clear of it.
   const [secureBadgeWidth, setSecureBadgeWidth] = useState(0);
   const colors = {
-    text: getThemeValue(titleColor),
-    secureBadge: getThemeValue(secureBadgeColor),
+    text: getThemeValue(titleColor, "colors.onBackground"),
+    icon: getThemeValue(iconColor, "colors.onBackground"),
+    badge: getThemeValue(badgeColor, "colors.primary"),
+    badgeText: getThemeValue(badgeTextColor, "colors.onPrimary"),
+    secureBadge: getThemeValue(secureBadgeColor, "#707070"),
   };
   const count = Math.max(0, Math.floor(Number(cartCount) || 0));
   // Anything but "close" (a bad publish included) is the arrow.
@@ -176,9 +185,9 @@ export default function SettingsHeader01({
     <SafeAreaView
       edges={["top"]}
       style={{
-        backgroundColor: getThemeValue(backgroundColor),
+        backgroundColor: getThemeValue(backgroundColor, "colors.background"),
         borderBottomWidth: showDivider ? StyleSheet.hairlineWidth : 0,
-        borderBottomColor: getThemeValue(borderColor),
+        borderBottomColor: getThemeValue(borderColor, "#E2E2E2"),
       }}
     >
       <View style={styles.row}>
@@ -229,7 +238,7 @@ export default function SettingsHeader01({
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name={searchIconName} size={24} color={getThemeValue(iconColor)} />
+            <Ionicons name={searchIconName} size={24} color={colors.icon} />
           </Pressable>
         ) : null}
         {showFavorites ? (
@@ -246,10 +255,10 @@ export default function SettingsHeader01({
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name={favoritesIconName} size={24} color={getThemeValue(iconColor)} />
+            <Ionicons name={favoritesIconName} size={24} color={colors.icon} />
             {savedCount > 0 ? (
-              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
-                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("body", { size: 10, weight: "700" })]}>
+              <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
                   {savedCount > 99 ? "99+" : String(savedCount)}
                 </Text>
               </View>
@@ -265,14 +274,14 @@ export default function SettingsHeader01({
             style={({ pressed }) => [
               styles.button,
               styles.ring,
-              { borderColor: getThemeValue(buttonBorderColor) },
+              { borderColor: getThemeValue(buttonBorderColor, "#D4D4D4") },
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name={cartIconName} size={22} color={getThemeValue(iconColor)} />
+            <Ionicons name={cartIconName} size={22} color={colors.icon} />
             {count > 0 ? (
-              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
-                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("body", { size: 10, weight: "700" })]}>
+              <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: colors.badgeText }, text("body", { size: 10, weight: "700" })]}>
                   {count > 99 ? "99+" : String(count)}
                 </Text>
               </View>

@@ -234,6 +234,45 @@ describe("SettingsHeader01", () => {
   });
 });
 
+describe("SettingsHeader01's colours", () => {
+  const { colors } = THEME;
+
+  test("by default: the theme's background, the title and every icon in its onBackground, a grey ring round the cart, the badges in primary", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.withDivider} />);
+    expect(bar()).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    await renderTile(<SettingsHeader01 {...fixtures.searchFavoritesCart} />);
+    expect(bar()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByRole("header", { name: "Tops" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
+    for (const icon of ["search-outline", "star-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("5")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.themeColours} />);
+    expect(bar()).toHaveStyle({ backgroundColor: colors.primary.light, borderBottomColor: colors.accent.light });
+    expect(screen.getByRole("header", { name: "Tops" })).toHaveStyle({ color: colors.onPrimary.light });
+    for (const icon of ["search-outline", "star-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveStyle({ borderColor: colors.onPrimary.light });
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("5")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<SettingsHeader01 {...fixtures.badColours} />);
+    expect(bar()).toHaveStyle({ backgroundColor: colors.background.light, borderBottomColor: "#E2E2E2" });
+    expect(screen.getByRole("header", { name: "Tops" })).toHaveStyle({ color: colors.onBackground.light });
+    for (const icon of ["search-outline", "star-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("5")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<SettingsHeader01 {...fixtures.badSecureBadgeColour} />);
+    expect(screen.getByText("Secure")).toHaveStyle({ color: "#707070" });
+  });
+});
+
 describe("SettingsHeader01, the favourites button", () => {
   test("is off unless the PM turns it on", async () => {
     await renderTile(<SettingsHeader01 {...fixtures.myAccount} />);
@@ -296,7 +335,7 @@ describe("SettingsHeader01, the search button", () => {
     const search = screen.getByRole("button", { name: "Search" });
     expect(search).toContainElement(screen.getByTestId("icon:search-outline"));
     expect(screen.getByTestId("icon:search-outline")).toHaveProp("size", 24);
-    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", "#111111");
+    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     expect(search).toHaveStyle({ marginLeft: "auto" });
     expect(search).not.toHaveStyle({ marginRight: 4 });
     expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 60, right: 60 });

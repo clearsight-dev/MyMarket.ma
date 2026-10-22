@@ -34,13 +34,15 @@ export interface CheckoutWebView01Props {
   /** Web preview only: the button that opens the checkout in a new tab. */
   openLabel?: TText;
 
-  /** Behind the checkout, the cover while it loads, and the messages. */
+  /** Behind the checkout, the cover while it loads, and the messages. Default: the theme's background. */
   backgroundColor?: TColor;
+  /** Default: the theme's primary. */
   spinnerColor?: TColor;
-  /** The empty, error and preview messages. */
+  /** The empty, error and preview messages. Default: grey, #707070. */
   messageColor?: TColor;
-  /** The Retry button, and the web preview's button. */
+  /** The Retry button, and the web preview's button. Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /** Padding and margin. Default: none, so the checkout runs edge to edge. */
   spacing?: TSpacing;
@@ -90,19 +92,27 @@ export default function CheckoutWebView01({
   retryLabel,
   previewMessage,
   openLabel,
-  backgroundColor = "colors.background",
-  spinnerColor = "colors.primary",
-  messageColor = "colors.muted",
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  backgroundColor,
+  spinnerColor,
+  messageColor,
+  buttonColor,
+  buttonTextColor,
   spacing,
 }: CheckoutWebView01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (hidden) return null;
 
   const checkoutAddress = typeof url === "string" && url.trim() ? url : null;
-  const frame = [styles.fill, { backgroundColor: getThemeValue(backgroundColor) }, spacingStyle(spacing)];
-  const message = [styles.centreText, { color: getThemeValue(messageColor) }, text("body", { size: 14 })];
+  // Each colour with the tile's own default; the checkout page draws them as they are.
+  const colours = {
+    background: getThemeValue(backgroundColor, "colors.background"),
+    spinner: getThemeValue(spinnerColor, "colors.primary"),
+    message: getThemeValue(messageColor, "#707070"),
+    button: getThemeValue(buttonColor, "colors.primary"),
+    buttonText: getThemeValue(buttonTextColor, "colors.onPrimary"),
+  };
+  const frame = [styles.fill, { backgroundColor: colours.background }, spacingStyle(spacing)];
+  const message = [styles.centreText, { color: colours.message }, text("body", { size: 14 })];
 
   if (!checkoutAddress) {
     return (
@@ -129,9 +139,9 @@ export default function CheckoutWebView01({
             accessibilityLabel={openWords}
             // A browser can't hold a web view: the checkout opens in a new tab.
             onPress={() => void Linking.openURL(checkoutAddress).catch(() => undefined)}
-            style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(buttonColor) }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.button, { backgroundColor: colours.button }, pressed && styles.pressed]}
           >
-            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: colours.buttonText }, text("body", { size: 14, weight: "600" })]}>
               {openWords}
             </Text>
           </Pressable>
@@ -149,11 +159,11 @@ export default function CheckoutWebView01({
         loadingLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)}
         errorText={textOr(errorText, DEFAULTS.errorText)}
         retryLabel={textOr(retryLabel, DEFAULTS.retryLabel)}
-        backgroundColor={backgroundColor}
-        spinnerColor={spinnerColor}
-        messageColor={messageColor}
-        buttonColor={buttonColor}
-        buttonTextColor={buttonTextColor}
+        backgroundColor={colours.background}
+        spinnerColor={colours.spinner}
+        messageColor={colours.message}
+        buttonColor={colours.button}
+        buttonTextColor={colours.buttonText}
       />
     </View>
   );

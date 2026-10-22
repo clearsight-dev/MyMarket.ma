@@ -24,6 +24,33 @@ export const fixtures = {
   // The PM's "Badge Color" recolours the badges only; "Store Name Color" the name.
   badgeRecoloured: { title: storeName, cartCount: 2, badgeColor: "#C2185B" },
   storeNameRecoloured: { title: storeName, cartCount: 2, titleColor: "#1B5E20", badgeColor: "#C2185B" },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    title: storeName,
+    unreadCount: 3,
+    cartCount: 2,
+    backgroundColor: "colors.primary",
+    borderColor: "colors.accent",
+    iconColor: "colors.onPrimary",
+    buttonBorderColor: "colors.onPrimary",
+    titleColor: "colors.onPrimary",
+    badgeColor: "colors.accent",
+    badgeTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: storeName,
+    unreadCount: 3,
+    cartCount: 2,
+    backgroundColor: "#12",
+    borderColor: "grey-ish",
+    iconColor: "  ",
+    buttonBorderColor: 7 as unknown as string,
+    titleColor: "colors.",
+    badgeColor: "#GGGGGG",
+    badgeTextColor: "",
+  },
+  badDotColour: { title: storeName, unreadCount: 3, notificationBadge: "dot", dotColor: "rose-ish" },
   // The logo with the store's name cleared: screen readers hear the logo's label instead.
   logoWithoutStoreName: { title: "", logo, logoAspectRatio: 4 },
   logoWithoutStoreNameRelabelled: { title: "", logo, logoAspectRatio: 4, logoLabel: "Example Store wordmark" },

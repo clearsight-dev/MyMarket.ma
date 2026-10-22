@@ -21,6 +21,11 @@ export const fixtures = {
   unknownIcon: { url, icon: "not-an-icon" },
   biggerBubble: { url, size: 60 },
 
+  // The PM's colours: one of the six theme colours, or a colour written out.
+  ownColours: { url, backgroundColor: "colors.accent", iconColor: "#FFF8E1" },
+  // What a bad publish could send to the colours: a hex cut short, words.
+  badColours: { url, backgroundColor: "#12", iconColor: "gold-ish" },
+
   // What a bad publish could send: words and out-of-range numbers for the size, a number for the icon.
   badLiveLayerValues: { url, size: "big" as unknown as number, icon: 42 as unknown as string },
   badSizeTooBig: { url, size: 200 },

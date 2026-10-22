@@ -86,6 +86,40 @@ export const fixtures = {
   favoritesRestyled: { title: "Tops", showFavorites: true, favoritesCount: 1, favoritesIcon: "heart-outline", favoritesLabel: "Saved items" },
   favoritesBadValues: { title: "Tops", showFavorites: true, favoritesCount: "lots" as unknown as number, favoritesIcon: "not-an-icon", favoritesLabel: "" },
 
+  // The PM's colours as the theme's: the six names, on every part.
+  themeColours: {
+    title: "Tops",
+    cartCount: 2,
+    showDivider: true,
+    showSearch: true,
+    showFavorites: true,
+    favoritesCount: 5,
+    backgroundColor: "colors.primary",
+    titleColor: "colors.onPrimary",
+    iconColor: "colors.onPrimary",
+    buttonBorderColor: "colors.onPrimary",
+    borderColor: "colors.accent",
+    badgeColor: "colors.accent",
+    badgeTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "Tops",
+    cartCount: 2,
+    showDivider: true,
+    showSearch: true,
+    showFavorites: true,
+    favoritesCount: 5,
+    backgroundColor: "#12",
+    titleColor: "grey-ish",
+    iconColor: "  ",
+    buttonBorderColor: 7 as unknown as string,
+    borderColor: "colors.",
+    badgeColor: "#GGGGGG",
+    badgeTextColor: "",
+  },
+  badSecureBadgeColour: { title: "Checkout", showCart: false, showSecureBadge: true, secureBadgeColor: "green-ish" },
+
   // A listing's header: back, the title, and only a search button on the right.
   searchOnly: { title: "Tops", showCart: false, showSearch: true },
   // Every button on the right, in its order: search, favourites, the cart.

@@ -178,6 +178,7 @@ describe("CheckoutWebView01, when the checkout can't load", () => {
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     const retry = screen.getByRole("button", { name: "Retry" });
     expect(retry).toHaveStyle({ backgroundColor: THEME.colors.primary.light, borderRadius: 8 });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
 
     await user.press(retry);
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
@@ -360,6 +361,33 @@ describe("CheckoutWebView01, the PM's look and a bad publish", () => {
     await renderTile(cover);
     expect(screen.getByRole("progressbar", { name: "Loading checkout" })).toHaveProp("color", "#202020");
     expect(screen.getByRole("progressbar", { name: "Loading checkout" }).parent).toHaveStyle({ backgroundColor: "#101010" });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    const { colors } = THEME;
+    await renderTile(<CheckoutWebView01 {...fixtures.themeColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    const cover = loadingCover();
+    await pageFails();
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: colors.background.light });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onAccent.light });
+    await renderTile(cover);
+    expect(screen.getByRole("progressbar", { name: "Loading checkout" })).toHaveProp("color", colors.accent.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const { colors } = THEME;
+    await renderTile(<CheckoutWebView01 {...fixtures.badColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
+    const cover = loadingCover();
+    await pageFails();
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(cover);
+    expect(screen.getByRole("progressbar", { name: "Loading checkout" })).toHaveProp("color", colors.primary.light);
+    expect(screen.getByRole("progressbar", { name: "Loading checkout" }).parent).toHaveStyle({ backgroundColor: colors.background.light });
   });
 
   test("a bad publish still draws the checkout, with the default words and spacing for what it got wrong", async () => {

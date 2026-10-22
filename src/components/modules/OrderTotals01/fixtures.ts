@@ -103,6 +103,26 @@ export const fixtures = {
     totalTypography: { fontSize: 20 },
     spacing: { paddingBottom: 24, marginBottom: 0 },
   },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    ...everyRow,
+    showSavings: true,
+    textColor: "colors.onPrimary",
+    detailsColor: "colors.onPrimary",
+    savingsColor: "colors.accent",
+    dividerColor: "colors.onPrimary",
+    cardColor: "colors.primary",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...everyRow,
+    showSavings: true,
+    textColor: "#12",
+    detailsColor: "grey-ish",
+    savingsColor: "  ",
+    dividerColor: 7 as unknown as string,
+    cardColor: "colors.",
+  },
   // What a bad publish could send: words where numbers and switches belong, a corner choice that
   // doesn't exist, and words and negatives in the spacing. The screen's count can't be read either.
   badLiveLayerValues: {

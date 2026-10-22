@@ -1,10 +1,12 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { Linking, Platform } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import RewardsBubble01 from "./index";
 
+const { colors } = THEME;
 const rewardsPage = () => screen.queryByTestId("webview");
 /** The rewards page's spinner, found by what a screen reader announces. */
 const loadingSpinner = (name = "Loading rewards") => screen.queryByRole("progressbar", { name });
@@ -42,6 +44,38 @@ describe("RewardsBubble01, the bubble", () => {
   test("an icon name that doesn't exist falls back to the gift", async () => {
     await renderTile(<RewardsBubble01 {...fixtures.unknownIcon} />);
     expect(screen.getByTestId("icon:gift")).toBeOnTheScreen();
+  });
+});
+
+describe("RewardsBubble01's colours", () => {
+  const bubble = () => screen.getByRole("button", { name: "Rewards" });
+
+  test("by default: the bubble in the theme's primary with its icon in onPrimary; the page's title and close in onBackground over a grey line; the spinner the bubble's colour", async () => {
+    const user = userEvent.setup();
+    await renderTile(<RewardsBubble01 {...fixtures.bubble} />);
+    expect(bubble()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:gift")).toHaveProp("color", colors.onPrimary.light);
+    await user.press(bubble());
+    const title = screen.getByRole("header", { name: "Rewards" });
+    expect(title).toHaveStyle({ color: colors.onBackground.light });
+    expect(title.parent).toHaveStyle({ borderBottomColor: "#D4D4D4" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", colors.onBackground.light);
+    expect(loadingSpinner()).toHaveProp("color", colors.primary.light);
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    const user = userEvent.setup();
+    await renderTile(<RewardsBubble01 {...fixtures.ownColours} />);
+    expect(bubble()).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByTestId("icon:gift")).toHaveProp("color", "#FFF8E1");
+    await user.press(bubble());
+    expect(loadingSpinner()).toHaveProp("color", colors.accent.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words", async () => {
+    await renderTile(<RewardsBubble01 {...fixtures.badColours} />);
+    expect(bubble()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:gift")).toHaveProp("color", colors.onPrimary.light);
   });
 });
 

@@ -69,6 +69,26 @@ export const fixtures = {
     buttonTextColor: "#505050",
     spacing: { marginTop: 8, paddingLeft: 12 },
   },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    ...base,
+    url: checkoutUrl,
+    backgroundColor: "colors.onBackground",
+    spinnerColor: "colors.accent",
+    messageColor: "colors.background",
+    buttonColor: "colors.accent",
+    buttonTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...base,
+    url: checkoutUrl,
+    backgroundColor: "#12",
+    spinnerColor: "grey-ish",
+    messageColor: "  ",
+    buttonColor: 7 as unknown as string,
+    buttonTextColor: "colors.",
+  },
   // What a bad publish could send: numbers where words belong, and words and negatives in the spacing.
   badLiveLayerValues: {
     ...base,

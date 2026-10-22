@@ -32,11 +32,29 @@ export const fixtures = {
     storeCreditIcon: "gift-outline",
   },
   // A box per row: outlined, filled and rounded, without icons.
-  outlinedRows: { storeCredit: usd("19.75"), rowStyle: "outlined", rowColor: "colors.surface", rowCornerRadius: 8, showIcons: false },
+  outlinedRows: { storeCredit: usd("19.75"), rowStyle: "outlined", rowColor: "#F1F1F1", rowCornerRadius: 8, showIcons: false },
   outlinedRowsWithoutLines: { storeCredit: usd("19.75"), rowStyle: "outlined", showDividers: false },
   // An unknown row style, and a word and a number out of 0–16 for the corners.
   badRowLook: { storeCredit: usd("19.75"), rowStyle: "boxed" as unknown as "outlined", rowCornerRadius: "round" as unknown as number },
   badRowCornersTooLarge: { storeCredit: usd("19.75"), rowStyle: "outlined", rowCornerRadius: 40 },
+  // The PM's colours: one of the six theme colours, and colours written out.
+  ownColours: {
+    storeCredit: usd("19.75"),
+    textColor: "colors.primary",
+    iconColor: "#6C5444",
+    dividerColor: "rgba(0,0,0,0.3)",
+    rowColor: "colors.background",
+    pillColor: "colors.accent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    storeCredit: usd("19.75"),
+    textColor: "#12",
+    iconColor: "grey-ish",
+    dividerColor: "  ",
+    rowColor: 7 as unknown as string,
+    pillColor: "colors.",
+  },
   // What a bad publish could send: icon names that don't exist, and words and negatives in the spacing.
   badLiveLayerValues: {
     storeCredit: usd("19.75"),
