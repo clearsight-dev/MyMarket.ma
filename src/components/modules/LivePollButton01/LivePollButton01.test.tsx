@@ -201,6 +201,19 @@ describe("LivePollButton01", () => {
     expect(screen.getByText("Good")).toHaveStyle({ color: "#1060E0" });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderPoll(fixtures.badColours);
+    expect(chip()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(within(chip()).getByText("Poll")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(sheetPanel()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("How is Poll?")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Good, 60%" })).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByTestId("poll-bar-1")).toHaveStyle({ backgroundColor: "#1060E033" });
+    expect(screen.getByTestId("poll-bar-3")).toHaveStyle({ backgroundColor: "#E8E6E6" });
+    expect(screen.getByText("Good")).toHaveStyle({ color: "#1060E0" });
+    expect(screen.getByText("Fine")).toHaveStyle({ color: THEME.colors.onBackground.light });
+  });
+
   test("a sheet height out of range is held to 90%", async () => {
     await renderPoll(fixtures.tooTall);
     expect(sheetPanel()).toHaveStyle({ maxHeight: "90%" });

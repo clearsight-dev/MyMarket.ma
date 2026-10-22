@@ -99,6 +99,21 @@ export const fixtures = {
     maxHeightPercent: 30,
     spacing: { paddingLeft: 20, marginBottom: 4 } as TSpacing,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    comments: chat,
+    showStaffTags: true,
+    bubbleColor: "#12",
+    ownBubbleColor: "dark-ish",
+    staffBubbleColor: "",
+    authorColor: "  ",
+    textColor: 7 as unknown as string,
+    staffColor: "colors.",
+    staffTagTextColor: "#12",
+    toggleColor: "dark-ish",
+    toggleTextColor: "",
+  },
+  badBidColour: { comments: auctionChat, bidColor: "green-ish" },
   // What a bad publish could send: words where numbers go, numbers where colours go, a broken spacing.
   badLiveLayerValues: {
     comments: chat,
