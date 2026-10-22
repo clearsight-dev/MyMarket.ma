@@ -53,9 +53,12 @@ export interface WaitlistHeader01Props {
   toolbarButtonColor?: TColor;
   /** Its words and arrow. Default: the theme's onBackground. */
   toolbarButtonTextColor?: TColor;
-  /** The chips. Default: the theme's onBackground. */
+  /**
+   * The chips, and the dot on Filter while one is applied. Default: the theme's primary (the brand look,
+   * decided 2026-10-22, Head of Engineering; a dark pill until then).
+   */
   appliedFilterColor?: TColor;
-  /** The chips' words and ✕ box. Default: the theme's background. */
+  /** The chips' words and ✕ box. Default: the theme's onPrimary, the words on the primary. */
   appliedFilterTextColor?: TColor;
   /** The count. Default: grey, #707070. */
   countColor?: TColor;
@@ -332,8 +335,8 @@ export default function WaitlistHeader01({
           backgroundColor={getThemeValue("colors.background")}
           buttonColor={getThemeValue(toolbarButtonColor, "#F1F1F1")}
           buttonTextColor={getThemeValue(toolbarButtonTextColor, "colors.onBackground")}
-          chipColor={getThemeValue(appliedFilterColor, "colors.onBackground")}
-          chipTextColor={getThemeValue(appliedFilterTextColor, "colors.background")}
+          chipColor={getThemeValue(appliedFilterColor, "colors.primary")}
+          chipTextColor={getThemeValue(appliedFilterTextColor, "colors.onPrimary")}
           activeColor={getThemeValue("colors.onBackground")}
           inactiveColor="#D4D4D4"
           edgeLeft={(layout.paddingLeft ?? 0) + (layout.marginLeft ?? 0)}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
@@ -293,12 +293,23 @@ describe("WaitlistHeader01, the words on the sheet have fields of their own (§6
 });
 
 describe("WaitlistHeader01, a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", () => {
-  test("the bar: the button soft grey with words in the theme's onBackground, the chips onBackground with background words, the count grey", async () => {
+  // The 8 Oct overnight look reverted to the brand look (decided 2026-10-22, Head of Engineering): a chip was a dark pill.
+  test("the applied-filter chips are the brand's by default: a primary pill, onPrimary words and ✕ box with a primary ✕", async () => {
+    await renderTile(<WaitlistHeader01 {...fixtures.filtered} />);
+    const chip = screen.getByRole("button", { name: "Remove filter: Ready for you" });
+    expect(chip).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Ready for you")).toHaveStyle({ color: colors.onPrimary.light });
+    const cross = within(chip).getByTestId("icon:close");
+    expect(cross).toHaveProp("color", colors.primary.light);
+    expect(cross.parent).toHaveStyle({ backgroundColor: colors.onPrimary.light });
+  });
+
+  test("the bar: the button soft grey with words in the theme's onBackground, the chips the theme's primary with onPrimary words, the count grey", async () => {
     await renderTile(<WaitlistHeader01 {...fixtures.badColours} />);
     expect(screen.getByRole("button", { name: "Filter, 1 applied" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("3 of 5")).toHaveStyle({ color: "#707070" });
-    expect(screen.getByRole("button", { name: "Remove filter: Ready for you" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
-    expect(screen.getByText("Ready for you")).toHaveStyle({ color: colors.background.light });
+    expect(screen.getByRole("button", { name: "Remove filter: Ready for you" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Ready for you")).toHaveStyle({ color: colors.onPrimary.light });
   });
 
   test("the sheet: white, its words onBackground, its counts grey, its ticks onBackground with onPrimary on them", async () => {

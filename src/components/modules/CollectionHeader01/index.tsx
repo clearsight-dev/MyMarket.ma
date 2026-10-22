@@ -104,9 +104,12 @@ export interface CollectionHeader01Props {
   toolbarButtonHeight?: TNumber;
   /** The buttons' corner radius, 0–26. Default: round ends (pills), 6 (outlined). */
   toolbarButtonCornerRadius?: TNumber;
-  /** The chips. Default: the theme's onBackground. */
+  /**
+   * The chips, and the dot on Filter while one is applied. Default: the theme's primary (the brand look,
+   * decided 2026-10-22, Head of Engineering; a dark pill until then).
+   */
   appliedFilterColor?: TColor;
-  /** The chips' words and ✕ box. Default: the theme's background. */
+  /** The chips' words and ✕ box. Default: the theme's onPrimary, the words on the primary. */
   appliedFilterTextColor?: TColor;
   /** The switch's chosen layout; the other two are grey, #D4D4D4. Default: the theme's onBackground. */
   layoutSwitchColor?: TColor;
@@ -468,8 +471,8 @@ export default function CollectionHeader01({
           buttonBorderColor={getThemeValue(toolbarButtonBorderColor, "#D4D4D4")}
           buttonHeight={toolbarButtonHeight}
           buttonCornerRadius={toolbarButtonCornerRadius}
-          chipColor={getThemeValue(appliedFilterColor, "colors.onBackground")}
-          chipTextColor={getThemeValue(appliedFilterTextColor, "colors.background")}
+          chipColor={getThemeValue(appliedFilterColor, "colors.primary")}
+          chipTextColor={getThemeValue(appliedFilterTextColor, "colors.onPrimary")}
           activeColor={getThemeValue(layoutSwitchColor, "colors.onBackground")}
           inactiveColor="#D4D4D4"
           edgeLeft={(layout.paddingLeft ?? 0) + (layout.marginLeft ?? 0)}

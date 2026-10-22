@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { Platform, StyleSheet } from "react-native";
 import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
@@ -1036,13 +1036,27 @@ describe("CollectionHeader01's colours", () => {
     return found;
   }
 
-  test("by default: grey pills and the theme's onBackground words, the chips and the switch's chosen side onBackground, the others grey", async () => {
+  // The 8 Oct overnight look reverted to the brand look (decided 2026-10-22, Head of Engineering): a chip was a dark pill.
+  test("the applied-filter chips are the brand's by default: a primary pill, onPrimary words and ✕ box with a primary ✕, and the outlined Filter's dot primary", async () => {
+    await renderTile(<CollectionHeader01 {...fixtures.chips} title="New Arrivals" />);
+    const chip = screen.getByRole("button", { name: "Remove filter: Ivory" });
+    expect(chip).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Ivory")).toHaveStyle({ color: colors.onPrimary.light });
+    const cross = within(chip).getByTestId("icon:close");
+    expect(cross).toHaveProp("color", colors.primary.light);
+    expect(cross.parent).toHaveStyle({ backgroundColor: colors.onPrimary.light });
+    // The outlined bar's Filter button carries a dot in the chips' colour while a filter is applied.
+    await renderTile(<CollectionHeader01 {...fixtures.chips} title="New Arrivals" toolbarLayout="outlined" />);
+    expect(screen.getByTestId("filters-applied-dot")).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("by default: grey pills and the theme's onBackground words, the chips the theme's primary with onPrimary words, the switch's chosen side onBackground, the others grey", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.chips} title="New Arrivals" />);
     expect(screen.getByRole("header", { name: "New Arrivals" })).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByRole("button", { name: "Sort" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("Sort")).toHaveStyle({ color: colors.onBackground.light });
-    expect(screen.getByRole("button", { name: "Remove filter: Ivory" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
-    expect(screen.getByText("Ivory")).toHaveStyle({ color: colors.background.light });
+    expect(screen.getByRole("button", { name: "Remove filter: Ivory" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Ivory")).toHaveStyle({ color: colors.onPrimary.light });
     expect(squaresOf("Two per row").children[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(squaresOf("One per row").children[0]).toHaveStyle({ backgroundColor: "#D4D4D4" });
     await renderTile(<CollectionHeader01 {...fixtures.chips} toolbarLayout="outlined" />);
@@ -1054,8 +1068,8 @@ describe("CollectionHeader01's colours", () => {
     expect(screen.getByRole("header", { name: "New Arrivals" })).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByRole("button", { name: "Sort" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("Sort")).toHaveStyle({ color: colors.onBackground.light });
-    expect(screen.getByRole("button", { name: "Remove filter: Ivory" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
-    expect(screen.getByText("Ivory")).toHaveStyle({ color: colors.background.light });
+    expect(screen.getByRole("button", { name: "Remove filter: Ivory" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Ivory")).toHaveStyle({ color: colors.onPrimary.light });
     expect(squaresOf("Two per row").children[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
     await renderTile(<CollectionHeader01 {...fixtures.badColours} toolbarLayout="outlined" />);
     expect(screen.getByRole("button", { name: "Sort" })).toHaveStyle({ backgroundColor: "transparent", borderColor: "#D4D4D4" });
