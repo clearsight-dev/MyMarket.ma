@@ -1,0 +1,414 @@
+{
+  "name": "ProductGalleryWithLiveClip01",
+  "description": "A live-selling app's product gallery: the clip the merchant featured from a live show, then the photos and videos, with dots and a zoom gallery.",
+  "categories": [
+    "PDP"
+  ],
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.3",
+    "@react-navigation/native": "^7.4.1",
+    "@tiledev/react-native-performant-image": "^0.2.0",
+    "@tiledev/sdk-analytics-apptile": "^0.5.0",
+    "@tiledev/sdk-analytics-core": "^0.3.2",
+    "@tiledev/sdk-apptile-live-selling": "^0.15.3",
+    "@tiledev/sdk-shopify": "^0.21.0",
+    "@tiledev/types": "^0.1.0",
+    "expo-video": "~3.0.16",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-worklets": "0.5.1",
+    "react-native-zoom-toolkit": "5.1.1"
+  },
+  "liveLayer": {
+    "gallery": {
+      "label": "Photos & Videos",
+      "basic": [
+        {
+          "prop": "playVideosLabel",
+          "label": "Play Videos Button",
+          "type": "text",
+          "maxLength": 20
+        },
+        {
+          "prop": "videoCaption",
+          "label": "Video Caption",
+          "type": "text",
+          "maxLength": 30
+        },
+        {
+          "prop": "badgeLabel",
+          "label": "Badge Words",
+          "type": "text",
+          "maxLength": 30
+        }
+      ],
+      "settings": [
+        {
+          "prop": "aspectRatio",
+          "label": "Photo Shape",
+          "type": "aspectRatio"
+        },
+        {
+          "prop": "showDots",
+          "label": "Show Dots",
+          "type": "boolean"
+        },
+        {
+          "prop": "dotsStyle",
+          "label": "Dots Style",
+          "type": "radio",
+          "options": [
+            {
+              "value": "pill",
+              "label": "On a pill"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
+        },
+        {
+          "prop": "showPlayVideosPill",
+          "label": "Show Play Videos",
+          "type": "boolean"
+        },
+        {
+          "prop": "showVideoCaption",
+          "label": "Show Video Caption",
+          "type": "boolean"
+        },
+        {
+          "prop": "videoCaptionPlacement",
+          "label": "Caption Place",
+          "type": "radio",
+          "options": [
+            {
+              "value": "overlay",
+              "label": "Over the video"
+            },
+            {
+              "value": "below",
+              "label": "Below the video"
+            }
+          ]
+        },
+        {
+          "prop": "showVideoControls",
+          "label": "Show Controls",
+          "type": "boolean"
+        },
+        {
+          "prop": "showZoomButton",
+          "label": "Show Zoom Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showDivider",
+          "label": "Show Line",
+          "help": "A line under the photos.",
+          "type": "boolean"
+        },
+        {
+          "prop": "showShareButton",
+          "label": "Show Share Button",
+          "type": "boolean"
+        },
+        {
+          "prop": "showFavoriteButton",
+          "label": "Show Favorite",
+          "type": "boolean"
+        },
+        {
+          "prop": "showBadge",
+          "label": "Show a Badge",
+          "help": "On a product the page marks.",
+          "type": "boolean"
+        }
+      ],
+      "style": [
+        {
+          "prop": "videoCaptionColor",
+          "label": "Caption Color",
+          "type": "color"
+        },
+        {
+          "prop": "videoCaptionSpacing",
+          "label": "Caption Spacing",
+          "help": "Below the video.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "dividerColor",
+          "label": "Line Color",
+          "type": "color"
+        },
+        {
+          "prop": "spacing",
+          "label": "Spacing",
+          "help": "Bottom: room above the line under the photos.",
+          "type": "spacing",
+          "advanced": true
+        },
+        {
+          "prop": "imageBackgroundColor",
+          "label": "Photo Background",
+          "type": "color"
+        },
+        {
+          "prop": "videoBackgroundColor",
+          "label": "Video Background",
+          "type": "color"
+        },
+        {
+          "prop": "activeDotColor",
+          "label": "Active Dot Color",
+          "type": "color"
+        },
+        {
+          "prop": "inactiveDotColor",
+          "label": "Dot Color",
+          "type": "color"
+        },
+        {
+          "prop": "controlBackgroundColor",
+          "label": "Button Background",
+          "type": "color"
+        },
+        {
+          "prop": "controlBorderColor",
+          "label": "Button Border",
+          "type": "color"
+        },
+        {
+          "prop": "controlIconColor",
+          "label": "Control Icon Color",
+          "help": "The photo slider's own buttons.",
+          "type": "color"
+        },
+        {
+          "prop": "accentColor",
+          "label": "Accent Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionButtonColor",
+          "label": "Button Color",
+          "help": "The share and favorite buttons.",
+          "type": "color"
+        },
+        {
+          "prop": "actionIconColor",
+          "label": "Button Icon Color",
+          "type": "color"
+        },
+        {
+          "prop": "actionButtonSize",
+          "label": "Button Size",
+          "type": "slider",
+          "min": 32,
+          "max": 56,
+          "help": "32–56",
+          "advanced": true
+        },
+        {
+          "prop": "favoriteSavedIcon",
+          "label": "Saved Icon",
+          "help": "On a product that is a favorite.",
+          "type": "icon"
+        },
+        {
+          "prop": "favoriteNotSavedIcon",
+          "label": "Not Saved Icon",
+          "help": "On a product that isn't a favorite yet.",
+          "type": "icon"
+        },
+        {
+          "prop": "badgeImage",
+          "label": "Badge Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "A picture behind the badge's words. Empty: a pill in the badge color."
+        },
+        {
+          "prop": "badgeColor",
+          "label": "Badge Color",
+          "help": "Without a picture.",
+          "type": "color"
+        },
+        {
+          "prop": "badgeTextColor",
+          "label": "Badge Text Color",
+          "type": "color"
+        },
+        {
+          "prop": "badgeIcon",
+          "label": "Badge Icon",
+          "type": "icon"
+        }
+      ]
+    },
+    "zoom": {
+      "label": "Photo Gallery",
+      "settings": [
+        {
+          "prop": "showZoomThumbnails",
+          "label": "Show Thumbnail Bar",
+          "type": "boolean"
+        },
+        {
+          "prop": "showZoomCounter",
+          "label": "Show Photo Counter",
+          "type": "boolean"
+        },
+        {
+          "prop": "zoomThumbnailSize",
+          "label": "Thumbnail Size",
+          "type": "slider",
+          "min": 40,
+          "max": 80,
+          "help": "40–80",
+          "advanced": true
+        },
+        {
+          "prop": "maxZoom",
+          "label": "Maximum Zoom",
+          "type": "slider",
+          "min": 2,
+          "max": 6,
+          "help": "2–6",
+          "advanced": true
+        }
+      ],
+      "style": [
+        {
+          "prop": "zoomBackgroundColor",
+          "label": "Background",
+          "type": "color"
+        },
+        {
+          "prop": "zoomActiveThumbnailColor",
+          "label": "Chosen Thumbnail",
+          "type": "color"
+        }
+      ]
+    },
+    "a11y": {
+      "label": "Screen Reader Labels",
+      "settings": [
+        {
+          "prop": "zoomLabel",
+          "label": "Zoom Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "tapToZoomLabel",
+          "label": "Tap to Zoom",
+          "help": "A photo without alt text.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "tapToZoomWithAltTextLabel",
+          "label": "Tap to Zoom, Named",
+          "help": "A photo with alt text. {altText} is the photo's alt text.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "goToMediaLabel",
+          "label": "Dot",
+          "help": "{number} is which photo or video.",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "muteLabel",
+          "label": "Mute Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "unmuteLabel",
+          "label": "Unmute Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "playLabel",
+          "label": "Play Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "pauseLabel",
+          "label": "Pause Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "fullscreenLabel",
+          "label": "Fullscreen Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "shareLabel",
+          "label": "Share Button",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "addFavoriteLabel",
+          "label": "Add to Favorites",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "removeFavoriteLabel",
+          "label": "Remove Favorite",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        },
+        {
+          "prop": "zoomCloseLabel",
+          "label": "Gallery Close",
+          "type": "text",
+          "maxLength": 30,
+          "advanced": true
+        },
+        {
+          "prop": "zoomPhotoLabel",
+          "label": "Gallery Photo Word",
+          "help": "{photo} below.",
+          "type": "text",
+          "maxLength": 20,
+          "advanced": true
+        },
+        {
+          "prop": "zoomPhotoNumberLabel",
+          "label": "Gallery Photo",
+          "help": "{photo}, {number} is which, {count} is how many.",
+          "type": "text",
+          "maxLength": 40,
+          "advanced": true
+        }
+      ]
+    }
+  }
+}

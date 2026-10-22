@@ -34,13 +34,15 @@
  * - `liveSelling.streams.destinationFor`: a `jest.fn` that answers "the live player" with no record,
  *   so a Live screen stays; a test sets another answer with `mockResolvedValue`.
  * - `refreshStreamRecords`: does nothing.
+ * - `useFeaturedClip`: the clip a test sets with `setTestFeaturedClip` (none by default), and
+ *   `isCopyOfClip`, the package's own (`dist/clips`), for the product page's gallery (0.15.3).
  *
  * Anything else imported from the package is `undefined` here; a test that needs more adds it.
  */
 import { jest } from "@jest/globals";
 import { createElement, type ReactNode } from "react";
 import { View, type ViewStyle } from "react-native";
-import type { LiveSession } from "@tiledev/sdk-apptile-live-selling";
+import type { ClipItem, LiveSession } from "@tiledev/sdk-apptile-live-selling";
 
 export function LiveVideoTarget({
   active,
@@ -117,6 +119,17 @@ export const { isHiddenShow, isHiddenFrom, withoutHiddenShows, REHEARSALS } = je
 export const { toProductGid } = jest.requireActual<Pick<LiveSellingPackage, "toProductGid">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/client",
 );
+export const { isCopyOfClip } = jest.requireActual<Pick<LiveSellingPackage, "isCopyOfClip">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/clips",
+);
+
+/** The product's featured clip, as a test sets it: none until `setTestFeaturedClip`. */
+let testFeaturedClip: ClipItem | null = null;
+export function setTestFeaturedClip(clip: ClipItem | null): void {
+  testFeaturedClip = clip;
+}
+/** `useFeaturedClip`: the test's clip for any product, never loading. */
+export const useFeaturedClip = jest.fn((productId: string | null | undefined) => ({ clip: productId ? testFeaturedClip : null, loading: false }));
 
 /**
  * `useLiveShow`, the package's rule over the session the test reads: the package's `useLiveSession` as

@@ -1,4 +1,5 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
+import { useFeaturedClip } from "@tiledev/sdk-apptile-live-selling";
 import {
   CARD_IMAGE,
   cardImageUrl,
@@ -19,14 +20,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PdpOverlayControls01,
   ProductDescription01,
-  ProductMediaSlider01,
+  ProductGalleryWithLiveClip01,
   ProductPageBottomBar01,
   ProductRecommendations01,
   ProductTitle01,
   VariantSelector01,
   type PdpOverlayControls01Props,
   type ProductDescription01Props,
-  type ProductMediaSlider01Props,
+  type ProductGalleryWithLiveClip01Props,
   type ProductPageBottomBar01Props,
   type ProductRecommendations01Props,
   type ProductTitle01Props,
@@ -56,6 +57,11 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * first (the shopper then taps again). The video players, the description and the photo gallery start
  * after the push animation, not in the first frame; the bottom bar's "Success!" sheet mounts the first
  * time it opens.
+ *
+ * The gallery leads with the clip the merchant featured for the product in a live show
+ * (sdk-apptile-live-selling's `useFeaturedClip`, ProductGalleryWithLiveClip01), playing only its cut;
+ * Shopify's copy of it isn't shown twice (decided 2026-10-23, Head of Engineering: "Featured clip from
+ * gateway", "ProductGalleryWithLiveClip"). A product without one shows its own media.
  */
 export default function Product() {
   const insets = useSafeAreaInsets();
@@ -120,8 +126,9 @@ export default function Product() {
     },
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
+  const featured = useFeaturedClip(displayedProduct?.id);
 
-  const slider = useLLGroup<Partial<ProductMediaSlider01Props>>(["product", "tile1"]);
+  const slider = useLLGroup<Partial<ProductGalleryWithLiveClip01Props>>(["product", "tile1"]);
   const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
   const picker = useLLGroup<Partial<VariantSelector01Props>>(["product", "tile3"]);
   const description = useLLGroup<Partial<ProductDescription01Props>>(["product", "tile4"]);
@@ -200,10 +207,11 @@ export default function Product() {
         contentContainerStyle={[styles.scrollBody, { paddingTop: insets.top }]}
         showsVerticalScrollIndicator={false}
       >
-        <ProductMediaSlider01
+        <ProductGalleryWithLiveClip01
           llPath="product.tile1"
           {...slider}
           media={productPage.media.items}
+          liveClip={featured.clip}
           initialIndex={productPage.media.initialIndex}
           // Each variant picked shows its photo (sdk-shopify 0.14's selection; "On every pick", 2026-10-12).
           pickedIndex={selection.mediaIndex}

@@ -74,6 +74,7 @@ export { default as ProductCarousel01, type ProductCarousel01Props } from "./Pro
 export { default as ProductDescription01, type ProductDescription01Props } from "./ProductDescription01";
 export { default as ProductGrid01, type ProductGrid01Props } from "./ProductGrid01";
 export { default as ProductGridSection01, type ProductGridSection01Props } from "./ProductGridSection01";
+export { default as ProductGalleryWithLiveClip01, type ProductGalleryWithLiveClip01Props } from "./ProductGalleryWithLiveClip01";
 export { default as ProductMediaSlider01, type ProductMediaSlider01Props } from "./ProductMediaSlider01";
 export { default as ProductPageBottomBar01, type ProductPageBottomBar01Props } from "./ProductPageBottomBar01";
 export { default as ProductPhotoStrip01, type ProductPhotoStrip01Props } from "./ProductPhotoStrip01";
