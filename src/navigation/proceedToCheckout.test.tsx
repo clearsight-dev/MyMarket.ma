@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent, within } from "@testing-library/react-native";
 import { createNavigationContainerRef, createStaticNavigation, type NavigationState } from "@react-navigation/native";
+import type { LiveSession, LiveStream } from "@tiledev/sdk-apptile-live-selling";
 import type { CheckoutOutcomes, CheckoutPreparation, Product, ProductPageAdd } from "@tiledev/sdk-shopify";
 import type { ReactNode } from "react";
 import { renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
+import { setTestLiveSession, type TestLiveSession } from "@/test/stand-ins/liveSelling";
 import { RootStack } from "./index";
 
 // ENG-954, "Checkout doesn't do anything" (Amore 13.0.4 build 207, Android): on a Replay, the variant page's
@@ -13,21 +15,41 @@ import { RootStack } from "./index";
 // variant page as App.tsx's `LIVE_ROUTES.openVariantPage` does, and Checkout, the Cart's tabs say which they are.
 // Until the fix, a ready cart left the stack as it was (the show, the page): the page opened Checkout, then its
 // own `goBack` closed the route on top, which by then was Checkout, in the same moment, so nothing was seen.
+//
+// Over a live show, Checkout and View Cart shrink the show into the in-app bubble first, as the Live header's
+// cart does (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). The app's live session is the
+// test's (src/test/stand-ins/liveSelling.ts): a show on air in every test, so the ones that mustn't shrink it
+// (a Replay's page, the product page, a page opened elsewhere) are seen not to.
 
 // Jest lets a mock factory read only names that start with "mock".
 
-/** A screen of the app replaced by a stand-in: what `draw` makes of the route's params and the navigation. */
-function mockScreen(draw: (props: { nav: { navigate: (name: string, params?: object) => void }; params: Record<string, unknown> }) => ReactNode) {
-  const { createElement } = jest.requireActual<typeof import("react")>("react");
-  const { useNavigation, useRoute } = jest.requireActual<typeof import("@react-navigation/native")>("@react-navigation/native");
+/**
+ * A screen of the app replaced by a stand-in: what `draw` makes of the route's params and the navigation,
+ * and `onArrival` each time the screen comes on show (React Navigation's focus).
+ */
+function mockScreen(
+  draw: (props: { nav: { navigate: (name: string, params?: object) => void }; params: Record<string, unknown> }) => ReactNode,
+  onArrival?: () => void,
+) {
+  const { createElement, useCallback } = jest.requireActual<typeof import("react")>("react");
+  const { useFocusEffect, useNavigation, useRoute } = jest.requireActual<typeof import("@react-navigation/native")>("@react-navigation/native");
   return {
     __esModule: true,
     default: function StandIn() {
       const nav = useNavigation<{ navigate: (name: string, params?: object) => void }>();
       const params = (useRoute().params ?? {}) as Record<string, unknown>;
+      useFocusEffect(useCallback(() => onArrival?.(), []));
       return createElement(jest.requireActual<typeof import("react-native")>("react-native").View, null, draw({ nav, params }));
     },
   };
+}
+
+/**
+ * The Live screen's arrival (sdk-apptile-live-selling's `useLivePage`): the screen shows the picture again,
+ * ending the bubble. So a page that let the Live screen come on show for a moment would take the bubble down.
+ */
+function mockLiveScreenArrives() {
+  jest.requireActual<typeof import("@/test/stand-ins/liveSelling")>("@/test/stand-ins/liveSelling").useLiveSession().actions.exitPip();
 }
 
 /** Words on a stand-in screen. */
@@ -36,7 +58,10 @@ function mockWords(words: string) {
   return createElement(jest.requireActual<typeof import("react-native")>("react-native").Text, { key: words }, words);
 }
 
-/** A product on a show: a tap opens the variant page over it, with the show's credit (App.tsx `LIVE_ROUTES.openVariantPage`). */
+/**
+ * A product on a show: a tap opens the variant page over it, with the show's credit (App.tsx
+ * `LIVE_ROUTES.openVariantPage`); with no credit, as a product card's quick add opens it.
+ */
 function mockShowProduct(nav: { navigate: (name: string, params?: object) => void }, credit: object) {
   const { createElement } = jest.requireActual<typeof import("react")>("react");
   const { Pressable } = jest.requireActual<typeof import("react-native")>("react-native");
@@ -54,15 +79,20 @@ jest.mock("@/screens/Replay", () =>
   ]),
 );
 jest.mock("@/screens/Live", () =>
-  mockScreen(({ nav }) => [
-    mockWords("The show on air"),
-    mockShowProduct(nav, {
-      lineAttributes: [{ key: "_stream_id", value: "stream-1" }],
-      addedFromShow: { streamType: "live-stream", streamId: "stream-1" },
-      announceToLiveRoom: { lotNumber: "104" },
-    }),
-  ]),
+  mockScreen(
+    ({ nav }) => [
+      mockWords("The show on air"),
+      mockShowProduct(nav, {
+        lineAttributes: [{ key: "_stream_id", value: "stream-1" }],
+        addedFromShow: { streamType: "live-stream", streamId: "stream-1" },
+        announceToLiveRoom: { lotNumber: "104" },
+      }),
+    ],
+    mockLiveScreenArrives,
+  ),
 );
+// A collection's grid: a card's quick add opens the variant page with the handle alone, no show's credit.
+jest.mock("@/screens/Collection", () => mockScreen(({ nav }) => [mockWords("A collection's grid"), mockShowProduct(nav, {})]));
 jest.mock("@/screens/Checkout", () => mockScreen(() => mockWords("Shopify's checkout")));
 // The Cart's first tab: "expired" raises its bar's "Expired items" dialog (CartItems.test.tsx).
 jest.mock("@/screens/CartItems", () =>
@@ -134,6 +164,8 @@ const mockLightRoseSparklet = {
 
 /** What the page on screen gave `useProductPage`: its `onAdded` opens "Success!". */
 let mockPageOptions: { onAdded?: (result: unknown, added: ProductPageAdd) => void } = {};
+/** What the bar offers: Add to Cart (`buy`), or View Cart once the cart holds every unit (`allInCart`). */
+let mockPurchaseMode: "buy" | "allInCart" = "buy";
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   // The SDK's page for the product, its add one that lands: the page then hears `onAdded`, as from the SDK.
@@ -150,7 +182,16 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       error: null,
       selection: { variant, known: true, label: "Default Title", lowStock: false, optionStates: [], setOption: () => undefined, price: { price: variant.price, compareAtPrice: null }, mediaIndex: null, pickCount: 0 },
       cart: { add, adding: false, inCart: 0, canAddMore: true },
-      purchase: { mode: "buy", inCartCount: 0, updating: false, add, preorder: add, increase: add, removeOne: async () => undefined, joinWaitlist: async () => undefined },
+      purchase: {
+        mode: mockPurchaseMode,
+        inCartCount: mockPurchaseMode === "allInCart" ? 1 : 0,
+        updating: false,
+        add,
+        preorder: add,
+        increase: add,
+        removeOne: async () => undefined,
+        joinWaitlist: async () => undefined,
+      },
       media: { items: [], initialIndex: 0, firstImageUrl: null, previewImageUrl: null },
       description: { blocks: [] },
       recommendations: { products: [], loading: false },
@@ -184,6 +225,7 @@ async function openApp(route: { name: string; params: object }) {
 const REPLAY = { name: "Replay", params: { feedId: "replay-1" } };
 const LIVE = { name: "Live", params: { streamId: "stream-1" } };
 const PRODUCT_PAGE = { name: "Product", params: { handle: "light-rose-sparklet" } };
+const COLLECTION = { name: "Collection", params: { handle: "new-arrivals" } };
 
 /** The root stack's routes. */
 const rootRoutes = () => navigation.getRootState()?.routes ?? [];
@@ -251,34 +293,163 @@ async function proceedToCheckout(user: ReturnType<typeof userEvent.setup>) {
   await waitForFrame();
 }
 
+/** On the show, the product opens the variant page, whose bar (the cart holding every unit) offers View Cart; a tap on it. */
+async function viewCartFromTheVariantPage(user: ReturnType<typeof userEvent.setup>) {
+  mockPurchaseMode = "allInCart";
+  await user.press(screen.getByRole("button", { name: "Light Rose Sparklet" }));
+  await waitForFrame();
+  expect(routeNames().at(-1)).toBe("VariantSelector");
+  await user.press(screen.getByRole("button", { name: "View Cart" }));
+  await waitForFrame();
+}
+
+/** The live show on air (`stream-1`): the room the app's one live session is in, as while the Live screen plays it. */
+const SHOW_ON_AIR = { streamingId: "stream-1", title: "Thursday's live show", status: "live", isAuction: false, thumbnailUrl: null } as LiveStream;
+
+/** The app's live session this test. */
+let liveSession: TestLiveSession;
+/** Each time something shrank the live show into the bubble: the stack's routes at that moment. */
+let shrunkOver: string[][] = [];
+
+/**
+ * The app's live session in `stream-1`'s room, where `status` says (playing unless a test says otherwise), the
+ * picture not in the bubble. Its `enterPip` puts the picture in the bubble (`pipMode` `inapp`) and notes the
+ * stack it was called over; `exitPip` takes it out.
+ */
+function showOnAir(status: LiveSession["status"] = "playing") {
+  liveSession = setTestLiveSession({ status, stream: SHOW_ON_AIR, pipMode: "none" });
+  liveSession.actions.enterPip.mockImplementation(() => {
+    shrunkOver.push(routeNames());
+    liveSession.pipMode = "inapp";
+  });
+  liveSession.actions.exitPip.mockImplementation(() => {
+    liveSession.pipMode = "none";
+  });
+}
+
+/** The live show's bubble is up: the session's picture is in the app's bubble, where the SDK's `LiveBubble` draws it (liveBubble.test.tsx). */
+const bubbleUp = () => liveSession.pipMode === "inapp";
+
 beforeEach(() => {
   mockPageOptions = {};
+  mockPurchaseMode = "buy";
   mockPrepare = async () => "ready";
+  shrunkOver = [];
+  showOnAir();
 });
 
-describe.each([
-  ["a Replay", REPLAY, "The recorded show"],
-  ["a live show", LIVE, "The show on air"],
-])("Proceed to Checkout on the variant page over %s", (_show, showRoute, showWords) => {
-  test("checkout ready: the sheet and the page close, and Checkout opens over the show; back returns to the show", async () => {
+describe("Proceed to Checkout and View Cart on the variant page over a Replay: as before, a live show on air not shrunk", () => {
+  test("checkout ready: the sheet and the page close, and Checkout opens over the Replay; back returns to it", async () => {
     const user = userEvent.setup();
-    await openApp(showRoute);
+    await openApp(REPLAY);
     await addFromTheVariantPage(user);
     await proceedToCheckout(user);
-    expect(routeNames()).toEqual([showRoute.name, "Checkout"]);
+    expect(routeNames()).toEqual(["Replay", "Checkout"]);
     expect(onTop("ios")).toBe("Checkout");
     expect(onTop("android")).toBe("Checkout");
     // The card it is everywhere else, not a modal over the sheet.
     expect(nativeScreens().at(-1)).toEqual({ name: "Checkout", presentation: "push" });
     expect(screen.getByText("Shopify's checkout")).toBeOnTheScreen();
     expect(screen.queryByRole("header", { name: "Success!", includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(shrunkOver).toEqual([]);
+    expect(bubbleUp()).toBe(false);
     await act(async () => navigation.goBack());
     await waitForFrame();
-    expect(routeNames()).toEqual([showRoute.name]);
-    expect(screen.getByText(showWords)).toBeOnTheScreen();
+    expect(routeNames()).toEqual(["Replay"]);
+    expect(screen.getByText("The recorded show")).toBeOnTheScreen();
   });
 
-  test("a reservation that ran out: Success! closes and the Cart opens over the page, saying so; back returns to the page", async () => {
+  test("View Cart: the page closes and the Cart opens over the Replay", async () => {
+    const user = userEvent.setup();
+    await openApp(REPLAY);
+    await viewCartFromTheVariantPage(user);
+    expect(routeNames()).toEqual(["Replay", "Cart"]);
+    expect(onTop("ios")).toBe("Cart");
+    expect(onTop("android")).toBe("Cart");
+    expect(screen.getByText("The cart's lines")).toBeOnTheScreen();
+    expect(shrunkOver).toEqual([]);
+    expect(bubbleUp()).toBe(false);
+  });
+});
+
+describe('Over a live show, Checkout and View Cart shrink the show into the bubble first (decided 2026-10-22, Head of Engineering: "Shrink into the bubble")', () => {
+  test("checkout ready: the show shrinks while the page is still on top, then Checkout opens over the show with the bubble up; back returns to the show", async () => {
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await addFromTheVariantPage(user);
+    await proceedToCheckout(user);
+    // Shrunk once, over the page, before Checkout opened: the bubble is up as Checkout comes.
+    expect(shrunkOver).toEqual([["Live", "VariantSelector"]]);
+    expect(routeNames()).toEqual(["Live", "Checkout"]);
+    expect(onTop("ios")).toBe("Checkout");
+    expect(onTop("android")).toBe("Checkout");
+    expect(nativeScreens().at(-1)).toEqual({ name: "Checkout", presentation: "push" });
+    expect(screen.getByText("Shopify's checkout")).toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: "Success!", includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(bubbleUp()).toBe(true);
+    // Back from Checkout: the Live screen, whose arrival takes the picture back from the bubble.
+    await act(async () => navigation.goBack());
+    await waitForFrame();
+    expect(routeNames()).toEqual(["Live"]);
+    expect(screen.getByText("The show on air")).toBeOnTheScreen();
+    expect(bubbleUp()).toBe(false);
+  });
+
+  test("View Cart: the show shrinks while the page is still on top, then the page closes and the Cart opens with the bubble up", async () => {
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await viewCartFromTheVariantPage(user);
+    expect(shrunkOver).toEqual([["Live", "VariantSelector"]]);
+    expect(routeNames()).toEqual(["Live", "Cart"]);
+    expect(onTop("ios")).toBe("Cart");
+    expect(onTop("android")).toBe("Cart");
+    // The card it is from the Live header's cart, not a modal.
+    expect(nativeScreens().at(-1)).toEqual({ name: "Cart", presentation: "push" });
+    expect(screen.getByText("The cart's lines")).toBeOnTheScreen();
+    // The Live screen never came on show between the page closing and the Cart opening, so the bubble stayed.
+    expect(bubbleUp()).toBe(true);
+  });
+
+  test("waiting for its host (camera off), the show shrinks too, as the Live header's cart does", async () => {
+    showOnAir("waitingForHost");
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await addFromTheVariantPage(user);
+    await proceedToCheckout(user);
+    expect(shrunkOver).toEqual([["Live", "VariantSelector"]]);
+    expect(routeNames()).toEqual(["Live", "Checkout"]);
+    expect(bubbleUp()).toBe(true);
+  });
+
+  test.each(["connecting", "ended"] as const)("a show %s has no bubble: nothing shrinks, and Checkout opens over it as before", async (status) => {
+    showOnAir(status);
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await addFromTheVariantPage(user);
+    await proceedToCheckout(user);
+    expect(shrunkOver).toEqual([]);
+    expect(routeNames()).toEqual(["Live", "Checkout"]);
+    expect(onTop("ios")).toBe("Checkout");
+    expect(onTop("android")).toBe("Checkout");
+    expect(bubbleUp()).toBe(false);
+  });
+
+  test.each(["connecting", "ended"] as const)("a show %s has no bubble: nothing shrinks, and View Cart opens the Cart as before", async (status) => {
+    showOnAir(status);
+    const user = userEvent.setup();
+    await openApp(LIVE);
+    await viewCartFromTheVariantPage(user);
+    expect(shrunkOver).toEqual([]);
+    expect(routeNames()).toEqual(["Live", "Cart"]);
+    expect(bubbleUp()).toBe(false);
+  });
+});
+
+describe.each([
+  ["a Replay", REPLAY, "The recorded show"],
+  ["a live show", LIVE, "The show on air"],
+])("Proceed to Checkout on the variant page over %s, nothing shrunk", (_show, showRoute, showWords) => {
+  test('a reservation that ran out: Success! closes and the Cart opens over the page, saying so; back returns to the page (decided 2026-10-22: "Keep it over the sheet")', async () => {
     mockPrepare = async () => "lapsedHold";
     const user = userEvent.setup();
     await openApp(showRoute);
@@ -291,6 +462,7 @@ describe.each([
     expect(nativeScreens().at(-1)).toEqual({ name: "Cart", presentation: "modal" });
     expect(screen.getByText("Reservation expired")).toBeOnTheScreen();
     expect(screen.queryByRole("header", { name: "Success!", includeHiddenElements: true })).not.toBeOnTheScreen();
+    expect(shrunkOver).toEqual([]);
     await act(async () => navigation.goBack());
     await waitForFrame();
     expect(routeNames()).toEqual([showRoute.name, "VariantSelector"]);
@@ -306,24 +478,46 @@ describe.each([
     expect(routeNames()).toEqual([showRoute.name, "VariantSelector"]);
     expect(within(successSheet()).getByText("Couldn't open checkout. Try again.")).toBeOnTheScreen();
     expect(within(successSheet()).getByRole("button", { name: "Proceed to Checkout" })).toBeEnabled();
+    expect(shrunkOver).toEqual([]);
   });
-});
 
-describe("Proceed to Checkout on the variant page, the sheet closed meanwhile", () => {
   test("closed while the cart was getting ready: nothing opens, and the show stays", async () => {
     let finishPreparing: (answer: CheckoutPreparation) => void = () => undefined;
     mockPrepare = () => new Promise((resolve) => (finishPreparing = resolve));
     const user = userEvent.setup();
-    await openApp(REPLAY);
+    await openApp(showRoute);
     await addFromTheVariantPage(user);
     await proceedToCheckout(user);
     await user.press(within(successSheet()).getByRole("button", { name: "Close" }));
     await waitForFrame();
-    expect(routeNames()).toEqual(["Replay"]);
+    expect(routeNames()).toEqual([showRoute.name]);
     await act(async () => finishPreparing("ready"));
     await waitForFrame();
-    expect(routeNames()).toEqual(["Replay"]);
-    expect(screen.getByText("The recorded show")).toBeOnTheScreen();
+    expect(routeNames()).toEqual([showRoute.name]);
+    expect(screen.getByText(showWords)).toBeOnTheScreen();
+    expect(shrunkOver).toEqual([]);
+    expect(bubbleUp()).toBe(false);
+  });
+});
+
+describe("The variant page opened elsewhere (a collection card's quick add: the handle alone), a live show on air", () => {
+  test("checkout ready: Checkout takes the page's place; the show isn't shrunk", async () => {
+    const user = userEvent.setup();
+    await openApp(COLLECTION);
+    await addFromTheVariantPage(user);
+    await proceedToCheckout(user);
+    expect(routeNames()).toEqual(["Collection", "Checkout"]);
+    expect(shrunkOver).toEqual([]);
+    expect(bubbleUp()).toBe(false);
+  });
+
+  test("View Cart: the page closes and the Cart opens; the show isn't shrunk", async () => {
+    const user = userEvent.setup();
+    await openApp(COLLECTION);
+    await viewCartFromTheVariantPage(user);
+    expect(routeNames()).toEqual(["Collection", "Cart"]);
+    expect(shrunkOver).toEqual([]);
+    expect(bubbleUp()).toBe(false);
   });
 });
 
@@ -344,6 +538,8 @@ describe("Proceed to Checkout on the product page", () => {
     expect(onTop("ios")).toBe("Checkout");
     expect(onTop("android")).toBe("Checkout");
     expect(screen.getByText("Shopify's checkout")).toBeOnTheScreen();
+    // A live show on air isn't the product page's to shrink.
+    expect(shrunkOver).toEqual([]);
     await act(async () => navigation.goBack());
     await waitForFrame();
     expect(routeNames()).toEqual(["Product"]);

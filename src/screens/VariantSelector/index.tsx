@@ -1,6 +1,6 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import { waitlistSubscriptionEvent, type AddedFromShow } from "@tiledev/sdk-analytics-core";
-import { reportShowAdd, type LiveRoomAnnouncement } from "@tiledev/sdk-apptile-live-selling";
+import { reportShowAdd, useLiveSession, useLiveShow, type LiveRoomAnnouncement } from "@tiledev/sdk-apptile-live-selling";
 import {
   type AttributionSource,
   CARD_IMAGE,
@@ -85,6 +85,10 @@ type VariantSelectorRoute = RouteProp<
  *   **Proceed to Checkout**, once the cart is ready, closes it too: Checkout takes the page's place, over
  *   the screen it was opened from (ENG-954); sent to the cart instead, the Cart opens over the page, which
  *   stays under it. **View Cart** and **joining the waitlist** close the page; View Cart then opens the cart.
+ * - **Over a live show** (the Live screen's credit, `addedFromShow` a live stream), Checkout and View Cart
+ *   first shrink the show into the in-app bubble, as the Live header's cart does, so it plays on over them
+ *   (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). Only a show on air shrinks; one
+ *   joining or ended has no bubble, and the page goes on as without it. A Replay's page doesn't shrink.
  * - A product that can't be read shows the load error, whose button closes the page.
  * - **The photo strip** waits for the full product (the preview has no gallery); a tap on a photo opens
  *   the full-screen gallery on it, inside the strip, so the page stays the route on top and a Live or
@@ -151,16 +155,31 @@ export default function VariantSelector() {
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   // The recommendations' stars, as on the product page and Search's row (ENG-944).
   const wishlist = useWishlist();
+  // The live show under the page, when the Live screen opened it: its credit names the show. Checkout and
+  // View Cart shrink it into the bubble before they open, so it plays on over them, as the Live header's
+  // cart does (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). The header's rule: only a
+  // show on air (playing, or waiting for its host) shrinks; one joining or ended has no bubble, and the page
+  // goes on as before. Shrunk first, then the page opens, so the bubble is up as Checkout or the Cart comes.
+  const liveShowId = addedFromShow?.streamType === "live-stream" ? addedFromShow.streamId : null;
+  const liveShow = useLiveShow(liveShowId);
+  const liveSession = useLiveSession();
+  const shrinkLiveShow = () => {
+    if (liveShowId && liveShow.onAir && liveShow.capabilities.canPip) liveSession.actions.enterPip();
+  };
   // "Success!"'s Proceed to Checkout. Ready: "Success!" closes and Checkout takes the page's place, over the
   // screen the page was opened from (a Replay, a live show), so back from Checkout returns there. In one
   // step (ENG-954): opening Checkout and then closing the page closed Checkout, as the page's `goBack` takes
   // whatever is on top, and the shopper saw nothing happen. Only while the page is still on top: closed
-  // while the cart was getting ready, nothing opens (a replace then would take the show's place). Sent to
-  // the cart instead: "Success!" closes and the Cart opens over the page, which stays under it.
+  // while the cart was getting ready, nothing opens and nothing shrinks (a replace then would take the
+  // show's place). Sent to the cart instead (a lapsed hold): "Success!" closes and the Cart opens over the
+  // page, which stays under it, the show not shrunk (decided 2026-10-22, Head of Engineering: "Keep it over
+  // the sheet").
   const checkout = useCheckout({
     onReady: () => {
       setSuccessSheetVisible(false);
-      if (nav.isFocused()) nav.dispatch(StackActions.replace("Checkout"));
+      if (!nav.isFocused()) return;
+      shrinkLiveShow();
+      nav.dispatch(StackActions.replace("Checkout"));
     },
     onLapsedHold: () => {
       nav.navigate("Cart", { screen: "CartItems", params: { expired: true } });
@@ -251,6 +270,7 @@ export default function VariantSelector() {
         onIncrease={purchase.increase}
         onDecrease={purchase.removeOne}
         onViewCart={() => {
+          shrinkLiveShow();
           close();
           nav.navigate("Cart");
         }}
