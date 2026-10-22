@@ -84,7 +84,7 @@ export const fixtures = {
     borderColor: "#D4A373",
     spacing: { marginTop: 0, paddingBottom: 24 },
   },
-  themeColours: { title: "SHOP ALL:", items: fourCards, titleColor: "colors.primary", borderColor: "colors.border" },
+  themeColours: { title: "SHOP ALL:", items: fourCards, titleColor: "colors.primary", borderColor: "#E2E2E2" },
 
   // What a bad publish could send.
   badLiveLayerValues: {
@@ -112,15 +112,15 @@ export const fixtures = {
     subtitle: "Discover skin-loving formulas and cult favourites that deliver results",
     items: [cards.tops, cards.dresses, cards.layers],
     layout: "bento",
-    borderColor: "colors.border",
+    borderColor: "#E2E2E2",
   },
   // Each name on a coloured bar across its photo's foot.
-  nameOnBar: { items: departments, nameOnBar: true, borderColor: "colors.border" },
+  nameOnBar: { items: departments, nameOnBar: true, borderColor: "#E2E2E2" },
   // The names at the cards' left, under whole photos on a light grey ground with no corners (the old
   // Collection/Product Grid as collections).
-  namesAtLeft: { items: fourCards, labelAlign: "left", cardColor: "#F5F5F5", borderColor: "colors.border" },
+  namesAtLeft: { items: fourCards, labelAlign: "left", cardColor: "#F5F5F5", borderColor: "#E2E2E2" },
   // Bento blocks, each name at the left over its photo's foot (the old Products & Collections Bento Boxes).
-  bentoNamesAtLeft: { title: "Shop by Category", items: sixCards, layout: "bento", namePlacement: "overPhoto", labelAlign: "left", borderColor: "colors.border" },
+  bentoNamesAtLeft: { title: "Shop by Category", items: sixCards, layout: "bento", namePlacement: "overPhoto", labelAlign: "left", borderColor: "#E2E2E2" },
   // What a bad publish could send: an alignment off the list is centred.
   badLabelAlign: { items: fourCards, labelAlign: "right" as unknown as "left" },
   // A line under the heading: three to a row.
@@ -129,7 +129,7 @@ export const fixtures = {
     subtitle: "Discover handpicked products for every skin, style, and self-care ritual",
     items: sixCards,
     columns: 3,
-    borderColor: "colors.border",
+    borderColor: "#E2E2E2",
   },
 
   // States of the new options the tests check.
@@ -186,7 +186,7 @@ export const fixtures = {
     title: "SHOP BY COLLECTION",
     items: [cards.tops, cards.dresses, cards.cardigans, cards.neutrals],
     layout: "list",
-    borderColor: "colors.border",
+    borderColor: "#E2E2E2",
     titleTypography: { fontSize: 18, fontWeight: "700", letterSpacing: 2 },
   },
   // The list in plain words (the old Nested Collection).
@@ -194,7 +194,7 @@ export const fixtures = {
     title: "Collections",
     items: [cards.cardigans, pick("new-arrivals", "New Arrivals", "https://cdn.example.com/collections/new-arrivals.jpg"), pick("best-sellers", "Best Seller", "https://cdn.example.com/collections/best-sellers.jpg")],
     layout: "list",
-    borderColor: "colors.border",
+    borderColor: "#E2E2E2",
     labelTypography: { fontSize: 15, fontWeight: "400", letterSpacing: 0, textTransform: "none" },
   },
   // A row of rounded square cards, the names under them (the old Collections Carousel 03).
@@ -244,7 +244,7 @@ export const fixtures = {
     rowPhotoShape: "portrait",
     hideNames: true,
     cardRadius: 8,
-    backgroundColor: "colors.text",
+    backgroundColor: "colors.onBackground",
     titleColor: "colors.background",
   },
   // Large landscape cards, the next one peeking in, under a heading on a pill (the old Collections Slideshow 01).
@@ -302,7 +302,7 @@ export const fixtures = {
     columns: 3,
     namePlacement: "overPhoto",
     cardRadius: 14,
-    borderColor: "colors.border",
+    borderColor: "#E2E2E2",
   },
   // A dark section, the cards without a visible outline (the old Smart Collections Grid 03).
   gridOnDark: {
@@ -387,4 +387,29 @@ export const fixtures = {
   listNoNames: { items: [cards.tops, cards.dresses], layout: "list", hideNames: true },
   badHideNames: { items: fourCards, hideNames: "yes" as unknown as boolean },
   badRowShapeAndPlace: { items: fourCards, layout: "row", rowPhotoShape: "star" as "circle", rowNamePlacement: "onBar" as "onPill" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "SHOP ALL:",
+    subtitle: "Shop the edit",
+    items: fourCards,
+    titleColor: "#12",
+    subtitleColor: "grey-ish",
+    labelColor: "  ",
+    borderColor: 7 as unknown as string,
+    cardColor: "colors.",
+    backgroundColor: "#GGGGGG",
+  },
+  // The same on a heading pill and name bars: the theme's primary behind, its onPrimary on it.
+  badColoursOnPillAndBar: {
+    title: "SHOP ALL:",
+    titleOnPill: true,
+    items: departments,
+    nameOnBar: true,
+    titleColor: "ink",
+    titlePillColor: "brand",
+    nameBarColor: "#1234567",
+    labelColor: "white-ish",
+  },
+  // The same on name pills: the theme's onBackground at 29%, its background on it.
+  badColoursOnNamePills: { items: fourCards, namePlacement: "onPill", pillColor: "smoke", labelColor: "#12" },
 } satisfies Record<string, CollectionsGrid01Props>;

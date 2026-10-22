@@ -144,7 +144,7 @@ describe("SuggestionPills01, the pills' look and the chosen pill", () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  test("by default the chosen pill is filled in the text colour with words and icon in the background colour", async () => {
+  test("by default the chosen pill is filled in the theme's onBackground with words and icon in its background", async () => {
     await renderTile(<SuggestionPills01 {...fixtures.chosenByDefault} />);
     const chosen = screen.getByLabelText("Tops");
     expect(chosen).toBeSelected();
@@ -313,5 +313,30 @@ describe("SuggestionPills01's section colour (2026-10-19)", () => {
     expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
     await renderTile(<SuggestionPills01 {...fixtures.byCategory} backgroundColor="transparent" />);
     expect(fillOf(drawnByTile()[0] as HostElement)).toBeUndefined();
+  });
+});
+
+describe("SuggestionPills01's colours", () => {
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.ownColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByRole("header", { name: "Shop by category" })).toHaveStyle({ color: colors.primary.light });
+    expect(pill("T-Shirts")).toHaveStyle({ backgroundColor: "#FFF8E1", borderColor: "rgba(0,0,0,0.3)" });
+    expect(screen.getByText("T-Shirts")).toHaveStyle({ color: "#37474F" });
+    expect(screen.getAllByTestId("icon:trending-up")[1]).toHaveProp("color", colors.accent.light);
+    expect(screen.getByLabelText("Tops")).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.primary.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<SuggestionPills01 {...fixtures.badColours} />);
+    expect(StyleSheet.flatten((drawnByTile()[0] as HostElement).props.style)?.backgroundColor).toBeUndefined();
+    expect(screen.getByRole("header", { name: "Shop by category" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(styleOf(pill("T-Shirts")).backgroundColor).toBeUndefined();
+    expect(pill("T-Shirts")).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2" });
+    expect(screen.getByText("T-Shirts")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getAllByTestId("icon:trending-up")[1]).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByLabelText("Tops")).toHaveStyle({ backgroundColor: colors.onBackground.light, borderColor: colors.onBackground.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.background.light });
   });
 });

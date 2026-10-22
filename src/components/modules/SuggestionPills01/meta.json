@@ -24,7 +24,7 @@
         "pillBorderWidth": "0",
         "pillCornerRadius": 0,
         "pillGap": 0,
-        "pillBorderColor": "colors.border",
+        "pillBorderColor": "#E2E2E2",
         "backgroundColor": "transparent",
         "titleTypography": {},
         "labelTypography": {},
@@ -41,7 +41,7 @@
         "pillBorderWidth": "1",
         "pillCornerRadius": 16,
         "pillGap": 8,
-        "pillBorderColor": "colors.border",
+        "pillBorderColor": "#E2E2E2",
         "backgroundColor": "transparent",
         "titleTypography": {},
         "labelTypography": {},
@@ -58,7 +58,7 @@
         "pillBorderWidth": "1",
         "pillCornerRadius": 24,
         "pillGap": 8,
-        "pillBorderColor": "colors.text",
+        "pillBorderColor": "colors.onBackground",
         "backgroundColor": "transparent",
         "titleTypography": {
           "textTransform": "uppercase",
@@ -80,8 +80,8 @@
         "pillBorderWidth": "0",
         "pillCornerRadius": 0,
         "pillGap": 8,
-        "pillBorderColor": "colors.border",
-        "backgroundColor": "colors.surface",
+        "pillBorderColor": "#E2E2E2",
+        "backgroundColor": "#F1F1F1",
         "titleTypography": {
           "fontSize": 15
         },
@@ -107,8 +107,8 @@
         "pillBorderWidth": "0",
         "pillCornerRadius": 0,
         "pillGap": 12,
-        "pillBorderColor": "colors.border",
-        "backgroundColor": "colors.surface",
+        "pillBorderColor": "#E2E2E2",
+        "backgroundColor": "#F1F1F1",
         "titleTypography": {
           "fontSize": 15
         },

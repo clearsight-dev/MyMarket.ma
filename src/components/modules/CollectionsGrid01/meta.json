@@ -16,7 +16,7 @@
       "label": "Grid",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3967e1ae-26a0-4c7f-b20b-ce5b3ccdec52/original.jpg",
       "values": {
-        "borderColor": "colors.text",
+        "borderColor": "colors.onBackground",
         "titleTypography": {}
       }
     },
@@ -25,7 +25,7 @@
       "label": "Row",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/924dbe12-8818-4244-bf12-2c0344593f31/original.jpg",
       "values": {
-        "borderColor": "colors.text",
+        "borderColor": "colors.onBackground",
         "titleTypography": {}
       }
     },
@@ -34,7 +34,7 @@
       "label": "Staggered",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/846d742a-9b3f-4380-a5a5-5d0e4b78a156/original.jpg",
       "values": {
-        "borderColor": "colors.text",
+        "borderColor": "colors.onBackground",
         "titleTypography": {}
       }
     },
@@ -43,7 +43,7 @@
       "label": "Bento",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/de133d02-3a7f-4e6a-8d64-fff72daad7be/original.jpg",
       "values": {
-        "borderColor": "colors.border",
+        "borderColor": "#E2E2E2",
         "titleTypography": {}
       }
     },
@@ -52,7 +52,7 @@
       "label": "List",
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/337bda7a-b91f-4929-99a6-ce5b8380eddd/original.jpg",
       "values": {
-        "borderColor": "colors.border",
+        "borderColor": "#E2E2E2",
         "titleTypography": {
           "fontSize": 18,
           "fontWeight": "700",

@@ -283,7 +283,7 @@ describe("CollectionsGrid01's bento", () => {
 });
 
 describe("CollectionsGrid01's name on a bar", () => {
-  test("the name on a bar across the photo's foot, in the brand colour with its words in the colour on it", async () => {
+  test("the name on a bar across the photo's foot, in the theme's primary with its words in its onPrimary", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.nameOnBar} />);
     const name = screen.getByText("Matching Sets");
     expect(name).toHaveStyle({ color: colors.onPrimary.light, paddingVertical: 6, textAlign: "center" });
@@ -335,7 +335,7 @@ describe("CollectionsGrid01's names at the left (2026-10-20)", () => {
 });
 
 describe("CollectionsGrid01's line under the heading", () => {
-  test("centred under the heading in a muted colour, the heading's room below moved under it", async () => {
+  test("centred under the heading in grey, the heading's room below moved under it", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.subtitle} />);
     expect(screen.getByRole("header", { name: "Beauty, Your Way" })).toHaveStyle({ paddingBottom: 4, textAlign: "center" });
     expect(screen.getByText("Discover handpicked products for every skin, style, and self-care ritual")).toHaveStyle({
@@ -631,7 +631,7 @@ describe("CollectionsGrid01's photo shapes and name places in the grid", () => {
 });
 
 describe("CollectionsGrid01's heading on a pill", () => {
-  test("centred over the grid on a pill in the brand colour, its words in the colour on it, the line under it as before", async () => {
+  test("centred over the grid on a pill in the theme's primary, its words in its onPrimary, the line under it as before", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.headingOnPill} />);
     const heading = screen.getByRole("header", { name: "SHOP ALL:" });
     expect(heading).toHaveStyle({ color: colors.onPrimary.light, fontSize: 16 });
@@ -708,5 +708,32 @@ describe("CollectionsGrid01 without names (2026-10-19)", () => {
     expect(screen.getByText("Tops")).toBeOnTheScreen();
     await renderTile(<CollectionsGrid01 {...fixtures.list} />);
     expect(card("Tops")).not.toHaveStyle({ justifyContent: "space-between" });
+  });
+});
+
+describe("CollectionsGrid01's colours, a bad publish", () => {
+  test("every colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: "SHOP ALL:" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Shop the edit")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onBackground.light });
+    expect(frameOf("Tops")).toHaveStyle({ borderColor: colors.onBackground.light });
+    expect(StyleSheet.flatten(frameOf("Tops").props.style).backgroundColor).toBeUndefined();
+    expect(StyleSheet.flatten((drawnByTile()[0] as HostElement).props.style).backgroundColor).toBeUndefined();
+  });
+
+  test("on a heading pill and name bars: the theme's primary behind, its onPrimary on it", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.badColoursOnPillAndBar} />);
+    const heading = screen.getByRole("header", { name: "SHOP ALL:" });
+    expect(heading).toHaveStyle({ color: colors.onPrimary.light });
+    expect(heading.parent as HostElement).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Matching Sets")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Matching Sets").parent as HostElement).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("on name pills: the theme's onBackground at 29%, its background on it", async () => {
+    await renderTile(<CollectionsGrid01 {...fixtures.badColoursOnNamePills} />);
+    expect(screen.getByText("Tops").parent as HostElement).toHaveStyle({ backgroundColor: withAlpha(colors.onBackground.light, 0.29) });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.background.light });
   });
 });

@@ -37,15 +37,15 @@ export interface SuggestionPills01Props {
   /** Default: on. */
   showIcon?: TBoolean;
 
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Over the default: heading, size 17.5, semibold. */
   titleTypography?: TTypography;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   labelColor?: TColor;
   /** Over the default: body, size 17. */
   labelTypography?: TTypography;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
   /** Padding and margin of the section. Default: 16 above. */
   spacing?: TSpacing;
@@ -53,7 +53,7 @@ export interface SuggestionPills01Props {
   backgroundColor?: TColor;
   /** Each pill's fill. Default: none. */
   pillColor?: TColor;
-  /** Each pill's outline, when it has one. Default: "colors.border". */
+  /** Each pill's outline, when it has one. Default: light grey, #E2E2E2. */
   pillBorderColor?: TColor;
   /** Each pill's outline: `0` (none, the default), `hairline` (one pixel) or `1` (1pt). */
   pillBorderWidth?: TEnum<"0" | "hairline" | "1">;
@@ -63,9 +63,9 @@ export interface SuggestionPills01Props {
   pillSpacing?: TSpacing;
   /** Between the pills, 0–16 (default 0). */
   pillGap?: TNumber;
-  /** The chosen pill's fill and outline. Default: "colors.text". */
+  /** The chosen pill's fill and outline. Default: the theme's onBackground. */
   selectedPillColor?: TColor;
-  /** The chosen pill's words and icon. Default: "colors.background". */
+  /** The chosen pill's words and icon. Default: the theme's background. */
   selectedLabelColor?: TColor;
 
   /** The collection on screen, by its handle: its pill is drawn chosen, and isn't a link. Default: none. */
@@ -137,21 +137,21 @@ export default function SuggestionPills01({
   items = [],
   icon = DEFAULTS.icon,
   showIcon = true,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  labelColor = "colors.text",
+  labelColor,
   labelTypography,
-  iconColor = "colors.text",
+  iconColor,
   spacing,
   backgroundColor,
   pillColor,
-  pillBorderColor = "colors.border",
+  pillBorderColor,
   pillBorderWidth = "0",
   pillCornerRadius,
   pillSpacing,
   pillGap,
-  selectedPillColor = "colors.text",
-  selectedLabelColor = "colors.background",
+  selectedPillColor,
+  selectedLabelColor,
   selectedHandle,
   onPress,
   onOpenProduct,
@@ -172,17 +172,17 @@ export default function SuggestionPills01({
   const headingShown = showTitle && typeof title === "string" && !!title.trim();
   const iconName = (typeof icon === "string" && icon.trim() ? icon.trim() : DEFAULTS.icon) as keyof typeof Ionicons.glyphMap;
   const colors = {
-    title: getThemeValue(titleColor),
-    label: getThemeValue(labelColor),
-    icon: getThemeValue(iconColor),
-    // An emptied fill is none.
-    pill: typeof pillColor === "string" && pillColor.trim() ? getThemeValue(pillColor) : undefined,
-    // An emptied fill is none, and so is "transparent", a layout's way of saying none.
-    section: typeof backgroundColor === "string" && backgroundColor.trim() && backgroundColor.trim() !== "transparent" ? getThemeValue(backgroundColor) : undefined,
-    pillBorder: getThemeValue(pillBorderColor),
-    selectedPill: getThemeValue(selectedPillColor),
-    selectedLabel: getThemeValue(selectedLabelColor),
+    title: getThemeValue(titleColor, "colors.onBackground"),
+    label: getThemeValue(labelColor, "colors.onBackground"),
+    icon: getThemeValue(iconColor, "colors.onBackground"),
+    pill: getThemeValue(pillColor),
+    section: getThemeValue(backgroundColor),
+    pillBorder: getThemeValue(pillBorderColor, "#E2E2E2"),
+    selectedPill: getThemeValue(selectedPillColor, "colors.onBackground"),
+    selectedLabel: getThemeValue(selectedLabelColor, "colors.background"),
   };
+  // "transparent", a layout's way of saying none, is none.
+  const sectionFill = colors.section === "transparent" ? undefined : colors.section;
   const chosenHandle = typeof selectedHandle === "string" ? selectedHandle.trim() : "";
   const borderWidth = PILL_BORDER_WIDTHS[String(pillBorderWidth)] ?? 0;
   // The columns' layouts wrap; anything else (the row's layouts, a bad publish included) is the row.
@@ -251,7 +251,7 @@ export default function SuggestionPills01({
   };
 
   return (
-    <View style={[spacingStyle(spacing, SPACING), colors.section ? { backgroundColor: colors.section } : null]}>
+    <View style={[spacingStyle(spacing, SPACING), sectionFill ? { backgroundColor: sectionFill } : null]}>
       {headingShown ? (
         <Text
           allowFontScaling={fontScaling}

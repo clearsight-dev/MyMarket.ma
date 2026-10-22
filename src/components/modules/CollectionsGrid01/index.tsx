@@ -67,7 +67,7 @@ export interface CollectionsGrid01Props {
    * Default: off.
    */
   nameOnBar?: TBoolean;
-  /** The bar behind the name. Default: "colors.primary". */
+  /** The bar behind the name. Default: the theme's primary. */
   nameBarColor?: TColor;
   /** The photo's width in the list, 48–160 (default 120): a square at the line's left. */
   besidePhotoWidth?: TNumber;
@@ -77,7 +77,7 @@ export interface CollectionsGrid01Props {
   arrowIcon?: TText;
   /** The heading's words on a rounded patch of colour. Default: off. */
   titleOnPill?: TBoolean;
-  /** The patch behind the heading. Default: "colors.primary" (the heading's words then default to "colors.onPrimary"). */
+  /** The patch behind the heading. Default: the theme's primary (the heading's words then default to its onPrimary). */
   titlePillColor?: TColor;
   /** Each card's fill: behind its name, and round a whole photo. Default: none. */
   cardColor?: TColor;
@@ -86,11 +86,11 @@ export interface CollectionsGrid01Props {
   /** The whole section's fill, inside its spacing's margins. Default: none. */
   backgroundColor?: TColor;
 
-  /** Default: "colors.text" ("colors.onPrimary" on a pill). */
+  /** Default: the theme's onBackground (its onPrimary on a pill). */
   titleColor?: TColor;
   /** Over the default: heading, size 16, semibold, centred (in the row: size 18, at the left). */
   titleTypography?: TTypography;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   subtitleColor?: TColor;
   /** Over the default: body, size 13, centred (in the row: at the left). */
   subtitleTypography?: TTypography;
@@ -99,16 +99,16 @@ export interface CollectionsGrid01Props {
    * across its foot: `center` (the default) or `left`. Not on a pill, nor in the row or the list.
    */
   labelAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text"; on a pill "colors.background", on a bar "colors.onPrimary". */
+  /** Default: the theme's onBackground; on a pill its background, on a bar its onPrimary. */
   labelColor?: TColor;
   /**
    * Over the default: body, size 11.9, capitals spaced 1 apart; on a pill size 12, as written; in the
    * row size 14, as written; in the list size 14, semibold capitals spaced 1 apart.
    */
   labelTypography?: TTypography;
-  /** The pill behind a name. Default: "colors.text" at 29%, so the photo shows through. */
+  /** The pill behind a name. Default: the theme's onBackground at 29%, so the photo shows through. */
   pillColor?: TColor;
-  /** The hairline round each card (not round a circle, nor in the row). Default: "colors.text". */
+  /** The hairline round each card (not round a circle, nor in the row). Default: the theme's onBackground. */
   borderColor?: TColor;
   /** Padding and margin of the grid. Default: 10 above, 7 below (the row: 16 above, below and at the left). */
   spacing?: TSpacing;
@@ -238,7 +238,7 @@ export default function CollectionsGrid01({
   rowNamePlacement = "onPill",
   hideNames = false,
   nameOnBar = false,
-  nameBarColor = "colors.primary",
+  nameBarColor,
   besidePhotoWidth,
   showArrow = true,
   arrowIcon = DEFAULTS.arrowIcon,
@@ -249,13 +249,13 @@ export default function CollectionsGrid01({
   backgroundColor,
   titleColor,
   titleTypography,
-  subtitleColor = "colors.muted",
+  subtitleColor,
   subtitleTypography,
   labelAlign = "center",
   labelColor,
   labelTypography,
   pillColor,
-  borderColor = "colors.text",
+  borderColor,
   spacing,
   onPress,
 }: CollectionsGrid01Props) {
@@ -301,20 +301,19 @@ export default function CollectionsGrid01({
   const perRow = columnCount(columns);
   const corners = numberInRange(cardRadius, 0, 24, 0);
   const sectionSpacing = spacingStyle(spacing, inRow ? ROW_SPACING : SPACING);
-  // An emptied colour is none.
-  const colorOrNone = (color: unknown) => (typeof color === "string" && color.trim() ? getThemeValue(color) : undefined);
   const colors = {
-    title: getThemeValue(titleColor ?? (headingOnPill ? "colors.onPrimary" : "colors.text")),
-    titlePill: getThemeValue(titlePillColor ?? "colors.primary"),
-    subtitle: getThemeValue(subtitleColor),
-    label: getThemeValue(labelColor ?? (placement === "onPill" ? "colors.background" : placement === "onBar" ? "colors.onPrimary" : "colors.text")),
-    border: getThemeValue(borderColor),
-    placeholder: getThemeValue("colors.surface"),
-    pill: pillColor ? getThemeValue(pillColor) : withAlpha(getThemeValue("colors.text"), 0.29),
-    nameBar: getThemeValue(nameBarColor),
+    title: getThemeValue(titleColor, headingOnPill ? "colors.onPrimary" : "colors.onBackground"),
+    titlePill: getThemeValue(titlePillColor, "colors.primary"),
+    subtitle: getThemeValue(subtitleColor, "#707070"),
+    label: getThemeValue(labelColor, placement === "onPill" ? "colors.background" : placement === "onBar" ? "colors.onPrimary" : "colors.onBackground"),
+    border: getThemeValue(borderColor, "colors.onBackground"),
+    placeholder: "#F1F1F1",
+    pill: getThemeValue(pillColor, withAlpha(getThemeValue("colors.onBackground"), 0.29)),
+    nameBar: getThemeValue(nameBarColor, "colors.primary"),
     strip: withAlpha(getThemeValue("colors.background"), STRIP_OPACITY),
-    card: colorOrNone(cardColor),
-    section: colorOrNone(backgroundColor),
+    // None unless the PM sets one.
+    card: getThemeValue(cardColor),
+    section: getThemeValue(backgroundColor),
   };
 
   const headingWords = headingShown ? (
