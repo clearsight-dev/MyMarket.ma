@@ -46,6 +46,16 @@ export const fixtures = {
     spacing: { paddingTop: 4, paddingLeft: 24 },
   },
   sizeInWords: { items: threeCircles, circleSize: "140" as unknown as number },
+  // The PM's colours as the theme's.
+  themeColours: { title: "Our Edits", items: threeCircles, titleColor: "colors.primary", labelColor: "colors.onAccent", pillColor: "colors.accent" },
+  // What a bad publish could send to the colours: a hex cut short, words, a number.
+  badColours: {
+    title: "Our Edits",
+    items: threeCircles,
+    titleColor: "#12",
+    labelColor: "grey-ish",
+    pillColor: 7 as unknown as string,
+  },
 
   // What a bad publish could send.
   badLiveLayerValues: {

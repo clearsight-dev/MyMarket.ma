@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { useState } from "react";
+import { StyleSheet } from "react-native";
 import { THEME } from "@/core/providers";
 import { renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
@@ -207,9 +208,55 @@ describe("SearchHeader01, the placeholder's colour (§6.2 rule 17)", () => {
     expect(searchField()).toHaveStyle({ color: THEME.colors.onBackground.light });
   });
 
-  test("unset, both keep today's muted colour", async () => {
+  test("unset, both are grey", async () => {
     await renderTile(<SearchHeader01 {...fixtures.typed} />);
     expect(searchField()).toHaveProp("placeholderTextColor", "#707070");
     expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", "#707070");
+  });
+});
+
+describe("SearchHeader01's colours", () => {
+  const { colors } = THEME;
+  const header = () => searchField().parent?.parent?.parent;
+  const cart = () => screen.getByRole("button", { name: "Cart, 2" });
+  const badge = () => screen.getByText("2").parent;
+
+  test("by default: the theme's background, grey outlines, no fill, words and icons in the theme's onBackground, the badge the theme's primary", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.withCart} value="linen dress" />);
+    expect(header()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(searchField().parent).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(StyleSheet.flatten(searchField().parent?.props.style).backgroundColor).toBeUndefined();
+    expect(searchField()).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(cart()).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(badge()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.ownColours} />);
+    expect(header()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(searchField().parent).toHaveStyle({ borderColor: colors.onPrimary.light, backgroundColor: "#FFF8E1" });
+    expect(searchField()).toHaveStyle({ color: "#37474F" });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onPrimary.light);
+    expect(cart()).toHaveStyle({ borderColor: "rgba(255,255,255,0.5)" });
+    expect(badge()).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex of no colour, words, a blank, a number", async () => {
+    await renderTile(<SearchHeader01 {...fixtures.badColours} />);
+    expect(header()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(searchField().parent).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(StyleSheet.flatten(searchField().parent?.props.style).backgroundColor).toBeUndefined();
+    expect(searchField()).toHaveStyle({ color: colors.onBackground.light });
+    expect(searchField()).toHaveProp("placeholderTextColor", "#707070");
+    expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", "#707070");
+    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(cart()).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(badge()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

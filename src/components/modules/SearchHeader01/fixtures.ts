@@ -43,4 +43,31 @@ export const fixtures = {
   badCloseButton: { closeButton: "cross" as unknown as "cancelWord" },
   // The placeholder and the clear ✕ in the PM's own colour (§6.2 rule 17).
   ownPlaceholderColor: { value: "linen dress", placeholderColor: "#101010" },
+  // The PM's colours: the six theme colours, and colours written out.
+  ownColours: {
+    value: "linen dress",
+    cartCount: 2,
+    backgroundColor: "colors.primary",
+    fieldBorderColor: "colors.onPrimary",
+    fieldColor: "#FFF8E1",
+    textColor: "#37474F",
+    iconColor: "colors.onPrimary",
+    buttonBorderColor: "rgba(255,255,255,0.5)",
+    badgeColor: "colors.accent",
+    badgeTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    value: "linen dress",
+    cartCount: 2,
+    backgroundColor: "#12",
+    fieldBorderColor: "grey-ish",
+    fieldColor: "  ",
+    textColor: "",
+    placeholderColor: 7 as unknown as string,
+    iconColor: "colors.",
+    buttonBorderColor: "#GGGGGG",
+    badgeColor: "red-ish",
+    badgeTextColor: "white-ish",
+  },
 } satisfies Record<string, SearchHeader01Props>;

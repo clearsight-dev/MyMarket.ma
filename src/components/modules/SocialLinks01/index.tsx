@@ -13,7 +13,7 @@ export interface SocialLinks01Props {
   showTitle?: TBoolean;
   /** Default: left. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Over the default: heading, size 16, semibold. */
   titleTypography?: TTypography;
@@ -45,9 +45,9 @@ export interface SocialLinks01Props {
   gap?: TNumber;
   /** 16–48 (default 28). */
   iconSize?: TNumber;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
-  /** The band behind the icons. Default: "colors.surface". */
+  /** The band behind the icons. Default: soft grey, #F1F1F1. */
   bandColor?: TColor;
   /** Each icon's name for screen readers; `{network}` is the network's name. Default: "{network}". */
   linkAccessibilityLabel?: TText;
@@ -149,7 +149,7 @@ export default function SocialLinks01({
   title = DEFAULTS.title,
   showTitle = true,
   titleAlign = "left",
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
   facebookUrl,
   xUrl,
@@ -169,8 +169,8 @@ export default function SocialLinks01({
   align = "spread",
   gap,
   iconSize,
-  iconColor = "colors.text",
-  bandColor = "colors.surface",
+  iconColor,
+  bandColor,
   linkAccessibilityLabel = DEFAULTS.linkAccessibilityLabel,
   spacing,
   onPressUrl,
@@ -216,7 +216,7 @@ export default function SocialLinks01({
           style={[
             styles.heading,
             titleAlign === "center" ? styles.centred : null,
-            { color: getThemeValue(titleColor) },
+            { color: getThemeValue(titleColor, "colors.onBackground") },
             text("heading", { size: 16, weight: "600" }, titleTypography),
           ]}
         >
@@ -228,7 +228,7 @@ export default function SocialLinks01({
         style={[
           styles.band,
           {
-            backgroundColor: getThemeValue(bandColor),
+            backgroundColor: getThemeValue(bandColor, "#F1F1F1"),
             justifyContent: together ? JUSTIFY[align] : JUSTIFY.spread,
             columnGap: together ? numberInRange(gap, 8, 48, DEFAULTS.gap) : 0,
           },
@@ -243,7 +243,7 @@ export default function SocialLinks01({
             onPress={() => onPressUrl?.(page)}
             style={({ pressed }) => pressed && styles.pressed}
           >
-            <Ionicons name={icon} size={size} color={getThemeValue(iconColor)} />
+            <Ionicons name={icon} size={size} color={getThemeValue(iconColor, "colors.onBackground")} />
           </Pressable>
         ))}
       </View>

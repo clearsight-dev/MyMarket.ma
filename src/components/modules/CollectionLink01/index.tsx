@@ -14,11 +14,11 @@ export interface CollectionLink01Props {
   /** Default: on. */
   showDivider?: TBoolean;
 
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   textColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   chevronColor?: TColor;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
   /** None by default: the screen's background shows through. */
   backgroundColor?: TColor;
@@ -72,9 +72,9 @@ export default function CollectionLink01({
   collectionHandle = DEFAULTS.collectionHandle,
   showChevron = false,
   showDivider = true,
-  textColor = "colors.text",
-  chevronColor = "colors.text",
-  dividerColor = "colors.border",
+  textColor,
+  chevronColor,
+  dividerColor,
   backgroundColor,
   titleTypography,
   titleMaxLines,
@@ -87,10 +87,10 @@ export default function CollectionLink01({
   if (typeof title !== "string" || !title.trim() || !handle) return <EmptyTilePlaceholder tileName="CollectionLink01" height={52} message="Add its words and collection in the dashboard" />;
 
   const colors = {
-    text: getThemeValue(textColor),
-    chevron: getThemeValue(chevronColor),
-    divider: getThemeValue(dividerColor),
-    background: backgroundColor ? getThemeValue(backgroundColor) : undefined,
+    text: getThemeValue(textColor, "colors.onBackground"),
+    chevron: getThemeValue(chevronColor, "colors.onBackground"),
+    divider: getThemeValue(dividerColor, "#E2E2E2"),
+    background: getThemeValue(backgroundColor),
   };
 
   return (

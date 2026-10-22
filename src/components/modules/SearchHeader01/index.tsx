@@ -29,15 +29,23 @@ export interface SearchHeader01Props {
   /** The magnifier at the start of the field. Default: on. */
   showFieldIcon?: TBoolean;
 
+  /** Default: the theme's background. */
   backgroundColor?: TColor;
+  /** Default: grey, #D4D4D4. */
   fieldBorderColor?: TColor;
+  /** The field's fill. Default: none. */
   fieldColor?: TColor;
+  /** The typed words and the Cancel word. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** The field's placeholder words and its clear ✕. Default: "colors.muted". */
+  /** The field's placeholder words and its clear ✕. Default: grey, #707070. */
   placeholderColor?: TColor;
+  /** Back, the magnifier and the cart. Default: the theme's onBackground. */
   iconColor?: TColor;
+  /** The cart button's outline. Default: grey, #D4D4D4. */
   buttonBorderColor?: TColor;
+  /** Default: the theme's primary. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
   /** The cart button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the cart. */
   cartIcon?: TText;
@@ -108,15 +116,15 @@ export default function SearchHeader01({
   closeButton = "backArrow",
   cancelLabel,
   showFieldIcon = true,
-  backgroundColor = "colors.background",
-  fieldBorderColor = "colors.control",
+  backgroundColor,
+  fieldBorderColor,
   fieldColor,
-  textColor = "colors.text",
-  placeholderColor = "colors.muted",
-  iconColor = "colors.text",
-  buttonBorderColor = "colors.control",
-  badgeColor = "colors.primary",
-  badgeTextColor = "colors.onPrimary",
+  textColor,
+  placeholderColor,
+  iconColor,
+  buttonBorderColor,
+  badgeColor,
+  badgeTextColor,
   cartIcon = DEFAULTS.cartIcon,
   inputTypography,
   fieldHeight,
@@ -128,18 +136,18 @@ export default function SearchHeader01({
 }: SearchHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = {
-    icon: getThemeValue(iconColor),
-    secondaryText: getThemeValue(placeholderColor),
+    icon: getThemeValue(iconColor, "colors.onBackground"),
+    secondaryText: getThemeValue(placeholderColor, "#707070"),
   };
   const count = Math.max(0, Math.floor(Number(cartCount) || 0));
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
   // Anything but "cancelWord" (a bad publish included) is the arrow.
   const cancelWordShown = closeButton === "cancelWord";
   const cancelWords = typeof cancelLabel === "string" && cancelLabel.trim() ? cancelLabel.trim() : DEFAULTS.cancelLabel;
-  const textStyle = [{ color: getThemeValue(textColor) }, text("body", { size: 15 }, inputTypography)];
+  const textStyle = [{ color: getThemeValue(textColor, "colors.onBackground") }, text("body", { size: 15 }, inputTypography)];
 
   return (
-    <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor) }}>
+    <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor, "colors.background") }}>
       <View style={[styles.row, spacingStyle(spacing, SPACING)]}>
         {cancelWordShown ? null : (
           <Pressable
@@ -157,8 +165,8 @@ export default function SearchHeader01({
             styles.field,
             {
               height: clamp(fieldHeight, 32, 56, 40),
-              borderColor: getThemeValue(fieldBorderColor),
-              backgroundColor: fieldColor ? getThemeValue(fieldColor) : undefined,
+              borderColor: getThemeValue(fieldBorderColor, "#D4D4D4"),
+              backgroundColor: getThemeValue(fieldColor),
             },
           ]}
         >
@@ -209,12 +217,12 @@ export default function SearchHeader01({
             accessibilityLabel={count > 0 ? `${cartLabel}, ${count}` : cartLabel}
             hitSlop={8}
             onPress={onPressCart}
-            style={({ pressed }) => [styles.cart, { borderColor: getThemeValue(buttonBorderColor) }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.cart, { borderColor: getThemeValue(buttonBorderColor, "#D4D4D4") }, pressed && styles.pressed]}
           >
             <Ionicons name={cartIconName} size={20} color={colors.icon} />
             {count > 0 ? (
-              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
-                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("body", { size: 10, weight: "700" })]}>
+              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor, "colors.primary") }]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor, "colors.onPrimary") }, text("body", { size: 10, weight: "700" })]}>
                   {count > 99 ? "99+" : String(count)}
                 </Text>
               </View>

@@ -16,6 +16,7 @@ describe("SocialLinks01", () => {
   test("each network's logo, spread evenly across a grey band under a heading at the left, in the tile's order", async () => {
     await renderTile(<SocialLinks01 {...fixtures.spreadOnBand} />);
     expect(screen.getByRole("header", { name: "Follow Us" })).not.toHaveStyle({ textAlign: "center" });
+    expect(screen.getByRole("header", { name: "Follow Us" })).toHaveStyle({ color: colors.onBackground.light });
     expect(linkNames()).toEqual(["Facebook", "X", "Instagram", "YouTube", "TikTok", "Discord"]);
     for (const logo of ["logo-facebook", "logo-x", "logo-instagram", "logo-youtube", "logo-tiktok", "logo-discord"]) {
       expect(screen.getByTestId(`icon:${logo}`)).toHaveProp("size", 28);
@@ -97,6 +98,20 @@ describe("SocialLinks01", () => {
   test("draws nothing without a network that has a link", async () => {
     await renderTile(<SocialLinks01 {...fixtures.noLinks} />);
     expect(drawnByTile()).toEqual([]);
+  });
+
+  test("the PM's colours written out", async () => {
+    await renderTile(<SocialLinks01 {...fixtures.ownColours} />);
+    expect(screen.getByRole("header", { name: "Follow Us" })).toHaveStyle({ color: "#6C5444" });
+    expect(screen.getByTestId("icon:logo-x")).toHaveProp("color", "rgba(0,0,0,0.7)");
+    expect(band()).toHaveStyle({ backgroundColor: "#FFF8E1" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank", async () => {
+    await renderTile(<SocialLinks01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: "Follow Us" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:logo-x")).toHaveProp("color", colors.onBackground.light);
+    expect(band()).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 
   test("bad Live Layer values fall back to the defaults", async () => {

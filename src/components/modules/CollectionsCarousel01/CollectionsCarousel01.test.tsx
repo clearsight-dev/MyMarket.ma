@@ -99,6 +99,20 @@ describe("CollectionsCarousel01", () => {
     expect(circle("Featured")).toHaveStyle({ width: 140 });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<CollectionsCarousel01 {...fixtures.themeColours} />);
+    expect(screen.getByRole("header", { name: "Our Edits" })).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Featured")).toHaveStyle({ color: colors.onAccent.light });
+    expect(pillOf("Featured")).toHaveStyle({ backgroundColor: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a number", async () => {
+    await renderTile(<CollectionsCarousel01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: "Our Edits" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Featured")).toHaveStyle({ color: colors.background.light });
+    expect(pillOf("Featured")).toHaveStyle({ backgroundColor: withAlpha(colors.onBackground.light, 0.29) });
+  });
+
   test("keeps the circles 80–160 wide, and the default when a bad publish sends words", async () => {
     await renderTile(<CollectionsCarousel01 {...fixtures.sizeTooSmall} />);
     expect(circle("Featured")).toHaveStyle({ width: 80 });

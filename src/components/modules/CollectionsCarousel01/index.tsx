@@ -21,15 +21,15 @@ export interface CollectionsCarousel01Props {
   /** Each circle's width, 80–160 (default 125). */
   circleSize?: TNumber;
 
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Over the default: heading, size 18, semibold. */
   titleTypography?: TTypography;
-  /** The words on a circle. Default: "colors.background". */
+  /** The words on a circle. Default: the theme's background. */
   labelColor?: TColor;
   /** Over the default: body, size 12. */
   labelTypography?: TTypography;
-  /** The pill behind the words. Default: "colors.text" at 29%, so the photo shows through. */
+  /** The pill behind the words. Default: the theme's onBackground at 29%, so the photo shows through. */
   pillColor?: TColor;
   /** Padding and margin of the row. Default: 16 above, below and at the left. */
   spacing?: TSpacing;
@@ -76,9 +76,9 @@ export default function CollectionsCarousel01({
   showTitle = true,
   items = [],
   circleSize,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  labelColor = "colors.background",
+  labelColor,
   labelTypography,
   pillColor,
   spacing,
@@ -96,10 +96,10 @@ export default function CollectionsCarousel01({
   const headingShown = showTitle && typeof title === "string" && !!title.trim();
   const size = circleWidth(circleSize);
   const colors = {
-    title: getThemeValue(titleColor),
-    label: getThemeValue(labelColor),
-    pill: pillColor ? getThemeValue(pillColor) : withAlpha(getThemeValue("colors.text"), 0.29),
-    placeholder: getThemeValue("colors.surface"),
+    title: getThemeValue(titleColor, "colors.onBackground"),
+    label: getThemeValue(labelColor, "colors.background"),
+    pill: getThemeValue(pillColor, withAlpha(getThemeValue("colors.onBackground"), 0.29)),
+    placeholder: "#F1F1F1",
   };
 
   return (

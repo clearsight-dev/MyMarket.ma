@@ -83,6 +83,15 @@ describe("CollectionLink01", () => {
     expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", "#707070");
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<CollectionLink01 {...fixtures.badColours} />);
+    const link = screen.getByRole("link", { name: "New Arrivals" });
+    expect(screen.getByText("New Arrivals")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.onBackground.light);
+    expect(link).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(StyleSheet.flatten(link.props.style).backgroundColor).toBeUndefined();
+  });
+
   test("renders nothing without a title", async () => {
     await renderTile(<CollectionLink01 {...fixtures.noTitle} />);
     expect(drawnByTile()).toHaveLength(0);

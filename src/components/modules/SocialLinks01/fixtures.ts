@@ -65,6 +65,11 @@ export const fixtures = {
   // Nothing to show: no network with a link.
   noLinks: { title: "Follow Us" },
 
+  // The PM's colours written out.
+  ownColours: { title: "Follow Us", ...PAGES, titleColor: "#6C5444", iconColor: "rgba(0,0,0,0.7)", bandColor: "#FFF8E1" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank.
+  badColours: { title: "Follow Us", ...PAGES, titleColor: "#12", iconColor: "grey-ish", bandColor: "  " },
+
   // What a bad publish could send: links that aren't https or aren't words, spaces round a good one,
   // an empty screen-reader label, words where numbers go, an alignment it doesn't have, bad spacing.
   badLinks: {

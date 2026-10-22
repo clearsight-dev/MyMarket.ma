@@ -29,7 +29,9 @@ export const fixtures = {
     backgroundColor: "#FFF8E1",
     titleTypography: { fontSize: 22, fontWeight: "700" },
   },
-  themeColours: { ...newArrivals, showChevron: true, textColor: "colors.primary", chevronColor: "colors.muted" },
+  themeColours: { ...newArrivals, showChevron: true, textColor: "colors.primary", chevronColor: "#707070" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number.
+  badColours: { ...newArrivals, showChevron: true, textColor: "#12", chevronColor: "grey-ish", dividerColor: "  ", backgroundColor: 7 as unknown as string },
 
   // Nothing to show: no title, or no collection to open.
   noTitle: { title: "", collectionHandle: "new-arrivals" },
