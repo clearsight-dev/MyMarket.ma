@@ -20,6 +20,9 @@
     "tops.tile1.cardRadius": "ENG-940: every product card framed: a faint line, 8 corners",
     "shoesAndMore.tile1.showCardBorder": "ENG-940: every product card framed: a faint line, 8 corners",
     "shoesAndMore.tile1.cardRadius": "ENG-940: every product card framed: a faint line, 8 corners",
+    "waitlist.tile2.showCardBorder": "ENG-940: every product card framed, the Waitlist's too: a faint line, 8 corners",
+    "waitlist.tile2.cardRadius": "ENG-940: every product card framed, the Waitlist's too: a faint line, 8 corners",
+    "waitlist.tile2.showFavorites": "ENG-940: one card look: the plain star on the Waitlist's cards (the tile's default, written out)",
     "shop.tile38.borderColor": "ENG-940: the Shop tab's SHOP ALL tiles in the product cards' frame: faint #E4E3E3",
     "shop.tile38.cardRadius": "ENG-940: the Shop tab's SHOP ALL tiles in the product cards' frame: 8 corners",
     "product.tile9.showFavorites": "ENG-940: a favourite star on You May Also Like's cards",
@@ -38,6 +41,7 @@
   "remove": {
     "product.tile3.accentColor": "ENG-940: the black chips reverted: the chosen option takes the brand colour",
     "variantSelector.tile2.chipRadius": "ENG-940: 8 Oct's square option boxes reverted",
+    "variantSelector.tile2.chipHeight": "ENG-940: 8 Oct's square option boxes reverted (their height came with them)",
     "variantSelector.tile2.selectedStyle": "ENG-940: 8 Oct's outlined choice reverted: filled in the brand colour",
     "variantSelector.tile2.accentColor": "ENG-940: 8 Oct's black reverted: the brand colour",
     "variantSelector.tile4.buttonColor": "ENG-940: 8 Oct's black button reverted: the brand colour",
@@ -57,6 +61,19 @@
     "itemsYouWon.tile2.iconSize": "ENG-955: the Cart's empty-state look shows",
     "itemsYouWon.tile2.iconColor": "ENG-955: the Cart's empty-state look shows",
     "itemsYouWon.tile2.circleColor": "ENG-955: the Cart's empty-state look shows",
-    "itemsYouWon.tile2.buttonRadius": "ENG-955: the Cart's empty-state look shows"
+    "itemsYouWon.tile2.buttonRadius": "ENG-955: the Cart's empty-state look shows",
+    "homeLayout.tile1.title": "ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today)",
+    "shop.tile1.title": "ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today)",
+    "favorites.tile1.title": "ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today)",
+    "waitlist.tile1.title": "ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today)",
+    "liveHub.tile1.title": "ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today)",
+    "live.tile3.hostName": "ARCHITECTURE §7.4: the host's name is app.json's store name, never published (the screen gives it; same words today)",
+    "replay.tile5.hostName": "ARCHITECTURE §7.4: the host's name is app.json's store name, never published (the screen gives it; same words today)",
+    "account.tile12.url": "ARCHITECTURE §7.4: app.json's privacy policy link, never published (the screen gives it; the same link today)",
+    "account.tile13.url": "ARCHITECTURE §7.4: app.json's contact page link, never published (the screen gives it; the same link today)",
+    "account.tile14.url": "ARCHITECTURE §7.4: app.json's shipping policy link, never published (the screen gives it; the same link today)",
+    "account.tile15.url": "ARCHITECTURE §7.4: app.json's refund policy link, never published (the screen gives it; the same link today)",
+    "account.tile16.url": "ARCHITECTURE §7.4: app.json's rewards link, never published (the screen gives it; empty there too, so the row stays hidden)",
+    "homeLayout.tile4.url": "ARCHITECTURE §7.4: app.json's rewards link, never published (the screen gives it; empty there too, so the bubble stays hidden)"
   }
 }

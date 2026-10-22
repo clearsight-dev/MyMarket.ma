@@ -4,18 +4,18 @@
 
 | | Changed | Removed | Added | In all |
 |---|---|---|---|---|
-| **dev** (version 3) | 9 | 23 | 405 | 437 |
-| **prod** (version 1) | 16 | 45 | 314 | 375 |
+| **dev** (version 3) | 9 | 37 | 408 | 454 |
+| **prod** (version 1) | 16 | 59 | 317 | 392 |
 
-Both end with the same 613 values. The launch check on each result gives one warning, the one it gives today: no logo is published (TASKS, "Publish Amore's Live Layer", step 1). No value names a colour outside the six.
+Both end with the same 602 values, which are the store's file's (`live-layer/store-content.json`), but for the order of keys inside its lists. The launch check on each result gives one warning, the one it gives today: no logo is published (TASKS, "Publish Amore's Live Layer", step 1). No value names a colour outside the six.
 
 ## What it does
 
 Decided 2026-10-22 by the Head of Engineering: **the six colours, keeping Amore's look**, and **ENG-940's looks** for Amore. For one environment, `scripts/live-layer-republish.mjs` (scripts/lib/republish.mjs):
 
 1. **The six colours.** Every published value naming an old colour becomes the colour it had in Amore's published theme (`colors.control` → `#D6D5D5`), `colors.text` becomes `colors.onBackground`, and the theme keeps only the six: its `text` (`#1C1714`) moves to `onBackground`, the other 22 slots go.
-2. **Removes** the 22 keys `live-layer/republish-2026-10-22.json` lists under `remove`: 8 Oct's overnight looks and Items You Won's old look and words.
-3. **Sets** the 33 keys it lists under `set` to `live-layer/store-content.json`'s values, over what is published: ENG-940's looks.
+2. **Removes** the 36 keys `live-layer/republish-2026-10-22.json` lists under `remove`: 8 Oct's overnight looks, Items You Won's old look and words, and the published copies of app.json's words (ARCHITECTURE §7.4).
+3. **Sets** the 36 keys it lists under `set` to `live-layer/store-content.json`'s values, over what is published: ENG-940's looks.
 4. **Fills** every other key of `live-layer/store-content.json` that nothing is published under: Amore's colours where a tile's new default differs (below), and on dev everything prod has and dev doesn't (the theme, the blog and article pages, the pre-order words).
 
 Every other published value stays as it is.
@@ -51,13 +51,14 @@ git add src/config/liveLayerSnapshot.json && git commit -m "Live Layer snapshot:
 
 **In the preview:**
 - Amore's brown and warm ink (dev publishes no theme today: this publishes Amore's).
-- Every product card in portrait 3:4 inside a faint frame with 8 corners. Recommended for you (Search) and You May Also Like (the product page, the variant page) show a star.
+- Every product card in portrait 3:4 inside a faint frame with 8 corners, the Waitlist's too. Recommended for you (Search) and You May Also Like (the product page, the variant page) show a star, as the grids and the Waitlist do.
 - Shop's SHOP ALL tiles in the same frame.
 - The product page's buttons over the photo are white with dark icons.
-- The chosen option is a brown filled chip, rounded, on the product page and the variant page.
+- The chosen option is a brown filled chip, rounded and of the tile's own height, on the product page and the variant page.
 - The variant page's button is brown, rounded and in sentence case ("Add to Bag", not "ADD TO BAG").
 - The Account rows' lines are faint and full width.
 - Items You Won's two empty states say "Your wins" / "No wins yet" in the Cart's look, with the trophy.
+- The store's name in the headers and as the live and replay host, and the Account's policy links, are as before (from app.json now, not the Live Layer).
 
 ### Prod: together with the update that carries main's code
 
@@ -85,17 +86,17 @@ Between steps 2 and 3, and until a tester's phone takes the update, build 207 sh
 
 ## What changed in `live-layer/store-content.json`
 
-From 294 values to 600: **315 added, 8 changed, 9 taken out.** Tile instances with values: from 95 to 143.
+From 294 values to 602: **318 added, 8 changed, 10 taken out.** Tile instances with values: from 95 to 143.
 
 - **Amore's look, kept: 287 values on 125 instances**, each Amore's own colour on a field whose tile now defaults to the base's (the table below): 157 `#777472` (`muted`, base `#707070`), 66 `#E4E3E3` (`border`, base `#E2E2E2`), 39 `#D6D5D5` (`control`, base `#D4D4D4`), 12 `rgba(28,23,20,0.45)` (`scrim`, base `rgba(17,17,17,0.45)`), 5 `#EDEAE9` (`brandSoft`, base `#E2E2E2`), 4 `#EDECEC` (`hairline`, base `#ECECEC`), 2 `#1C1714` (`success`, base `#111111`), 1 `#BBB9B8` (`dotInactive`, base `#B8B8B8`), 1 `#605D5A` (`logout`, base `#585858`). Each field's old name was read from its tile's code before the six colours (`136701bc`), and only where the new default is the base's colour for that name and Amore's differs. The other old names (`surface`, `elevated`, `destructive`, `backdrop`) have the same colour in both. `text`, `icon`, `emptyIcon` and `videoIcon` are `colors.onBackground` now, which Amore publishes as `#1C1714`. Left out: `ProductMediaSlider01`'s `videoCaptionColor` (grey only below a video; Amore's caption is over it, in its own white) and the three headings that show no count (`storeCredit.tile4`, `liveHub.tile2`, `liveHub.tile4`: no `countColor` field).
-- **ENG-940: 25 added, 8 changed, 9 taken out.**
-  - Added: `app.productPhotos.aspectRatio` `"3:4"`; `showCardBorder` `true` and `cardRadius` `8` on the nine product grids (`home.tile2`, `search.tile3`, `favorites.tile2`, `collection.tile2`, and `mostPopular`, `sale`, `activewear`, `tops`, `shoesAndMore` `.tile1`); `shop.tile38` `borderColor` `"#E4E3E3"` and `cardRadius` `8`; `showFavorites` `true` on `product.tile9`, `search.tile8` and `variantSelector.tile9`; `product.tile5.iconColor` `"colors.onBackground"`.
+- **ENG-940: 28 added, 8 changed, 10 taken out.**
+  - Added: `app.productPhotos.aspectRatio` `"3:4"`; `showCardBorder` `true` and `cardRadius` `8` on the nine product grids (`home.tile2`, `search.tile3`, `favorites.tile2`, `collection.tile2`, and `mostPopular`, `sale`, `activewear`, `tops`, `shoesAndMore` `.tile1`); `shop.tile38` `borderColor` `"#E4E3E3"` and `cardRadius` `8`; `showFavorites` `true` on `product.tile9`, `search.tile8` and `variantSelector.tile9`; `product.tile5.iconColor` `"colors.onBackground"`; the Waitlist's cards (`waitlist.tile2`) `showCardBorder` `true`, `cardRadius` `8` and `showFavorites` `true` (its plain star, the tile's default, written out).
   - Changed: the seven Account rows' `dividerColor` (`account.tile8`, `tile10`, `tile12`–`16`), `"colors.onBackground"` → `"#E4E3E3"`; `product.tile5.scrimColor`, `"colors.onBackground"` → `"colors.background"`.
-  - Taken out: `product.tile3.accentColor`; `variantSelector.tile2` `chipRadius`, `selectedStyle` and `accentColor`; `variantSelector.tile4` `buttonColor`, `buttonTextColor`, `buttonRadius` and `labelTypography` (`textTransform` `"uppercase"` and `letterSpacing` `0.5`).
+  - Taken out: `product.tile3.accentColor`; `variantSelector.tile2` `chipRadius`, `chipHeight` (44, set with the square boxes), `selectedStyle` and `accentColor`; `variantSelector.tile4` `buttonColor`, `buttonTextColor`, `buttonRadius` and `labelTypography` (`textTransform` `"uppercase"` and `letterSpacing` `0.5`).
   - Already right: the recommendations rows (`ProductRecommendations01`) are framed with 8 corners by default; their frame's colour is in the kept look (`cardBorderColor` `#E4E3E3`). "Full width" Account lines need nothing: each row's line is its own bottom edge, with the padding inside.
 - **`home.tile5`**, the grid of collections a PM dropped on Home in the dashboard (2026-10-21), was published but not in the file. Its 3 values are in the file now, as published: `items`, `layout` `"row"`, and `borderColor` as `"colors.onBackground"` (and its empty `titleTypography`).
 
-`live-layer/republish-2026-10-22.json` is the list of what to set (33 keys) and remove (22), each with why.
+`live-layer/republish-2026-10-22.json` is the list of what to set (36 keys) and remove (36), each with why. Besides ENG-940's and ENG-955's keys it removes the published copies of app.json's words (below, "Decided").
 
 ## Amore's look kept, tile by tile
 
@@ -251,7 +252,7 @@ These were an old name in the code, with no Live Layer field, so no value can br
 | `ProductPhotoStrip01`: `variantSelector.tile8` | the other photos' dots | `#D4D4D4` | `#D6D5D5` |
 | `CollectionHeader01` (`home.tile4`, the five tabs' `.tile2`, `collection.tile3`), `SearchResultsHeader01` (`search.tile4`), `WaitlistHeader01` (`waitlist.tile6`) | the per-row switch's idle marks; the filter sheet's tick boxes; the sort sheet's grabber | `#D4D4D4` | `#D6D5D5` |
 | | the filter and sort sheets' lines | `#E2E2E2` | `#E4E3E3` |
-| `WaitlistGrid01`: `waitlist.tile2` | the cards' lines; the Success sheet's line | `#E2E2E2` | `#E4E3E3` |
+| `WaitlistGrid01`: `waitlist.tile2` | the card's frame (ENG-940 asks `#E4E3E3`); the Success sheet's line | `#E2E2E2` | `#E4E3E3` |
 | | the error, "no match" and Success sheet's grey words | `#707070` | `#777472` |
 | | the auction flag, the video badge | `#111111` | `#1C1714` |
 | `AccountProfile01`: `account.tile2` | Edit Profile: grey words; the switch's off track; the lines | `#707070`; `#D4D4D4`; `#E2E2E2` | `#777472`; `#D6D5D5`; `#E4E3E3` |
@@ -272,16 +273,25 @@ These were an old name in the code, with no Live Layer field, so no value can br
 | | the tab bar's idle tabs; the product page's "couldn't load" words | `#707070` | `#777472` |
 | | the live and replay bubbles' chips | `rgba(17,17,17,0.45)` | `rgba(28,23,20,0.45)` |
 
-## Kept as published: to decide
+## Decided after the first draft (2026-10-22)
 
-1. **`variantSelector.tile2.chipHeight` `44`**: set on 8 Oct with the square boxes (one commit: `chipRadius` 0 and `chipHeight` 44). Kept, as only the black, the capitals and the square corners were named. Take it out too?
-2. **`variantSelector.tile2.soldOutStyle` `"crossedOut"`**: kept, as asked.
-3. **`variantSelector.tile4.showPriceDivider` `false`**: from before 8 Oct (the sheet's footer has no line over the button). Kept.
-4. **The variant page's other 8 Oct looks**: the photo strip (`variantSelector.tile8`: 2:3 photos 180 wide, square corners, dots) and the title (`variantSelector.tile1`: size 16, regular, no photo). Neither is black or in capitals, so both are kept. The app's 3:4 doesn't reach the strip: it isn't a product card.
-5. **Published values the file leaves to app.json**: `"Amore Fashion"` as `shop.tile1`, `liveHub.tile1`, `waitlist.tile1`, `favorites.tile1` and `homeLayout.tile1` `.title`, and as `live.tile3` and `replay.tile5` `.hostName`; the policy pages as `account.tile12`–`15` `.url`, with `""` at `account.tile16.url` and `homeLayout.tile4.url`. ARCHITECTURE §7.4 says these are never published, since a published copy stops app.json taking effect. Today they say the same as app.json, so nothing shows. Take them out in this republish?
-6. **`ProductGrid01`'s frame colour**: there is no field for it, so it is `#E2E2E2`, not ENG-940's `#E4E3E3`. If the product-tile work adds a field (a `cardBorderColor`), set it to `"#E4E3E3"` on the nine grids in `store-content.json` and list it under `set`.
-7. **Other product cards**: the Waitlist's cards (`waitlist.tile2`) and the live and replay shop sheets take the 3:4 photos (the app setting reaches them), but no frame or star: they weren't on the list.
-8. **The logo**: none is hosted, so the launch check warns on both results, as it does today (TASKS, "Publish Amore's Live Layer", step 1).
+1. **`variantSelector.tile2.chipHeight` `44`: removed.** It came with 8 Oct's square boxes (one commit set `chipRadius` 0 and `chipHeight` 44), and the decision was to revert all of them.
+2. **`variantSelector.tile2.soldOutStyle` `"crossedOut"`: kept**, as asked.
+3. **`variantSelector.tile4.showPriceDivider` `false`: kept.** It dates from before 8 Oct: the sheet's footer has no line over the button.
+4. **The variant page's other 8 Oct looks: kept.** These are the photo strip (`variantSelector.tile8`: 2:3 photos 180 wide, square corners, dots) and the title (`variantSelector.tile1`: size 16, regular, no photo). Neither is black or in capitals. The app's 3:4 doesn't reach the strip: it isn't a product card.
+5. **The published copies of app.json's words: removed** (ARCHITECTURE §7.4: never published, as a published copy stops app.json taking effect). Each screen gives app.json's value where nothing is published, so nothing changes on screen:
+
+   | Key | Published | Where nothing is published |
+   |---|---|---|
+   | `homeLayout.tile1`, `shop.tile1`, `favorites.tile1`, `waitlist.tile1`, `liveHub.tile1` `.title` | `"Amore Fashion"` | the screen's `STORE_NAME`, `APP_INFO.name` (app.json's `name`, "Amore Fashion") |
+   | `live.tile3.hostName`, `replay.tile5.hostName` | `"Amore Fashion"` | the screen's `STORE_AS_HOST`, `APP_INFO.name` |
+   | `account.tile12`–`15` `.url` | the privacy, contact, shipping and refund pages | `APP_INFO.brand.privacyPolicyUrl`, `contactUrl`, `shippingPolicyUrl`, `refundPolicyUrl` (the same links) |
+   | `account.tile16.url`, `homeLayout.tile4.url` | `""` | `APP_INFO.brand.rewardsUrl`, `""` too: the "WIN A CAR!" row and the rewards bubble stay hidden |
+
+   Every one of them has app.json's value to fall back on, so none is kept.
+6. **`ProductGrid01`'s frame colour: left.** The grids' frame is `#E2E2E2` in code with no field, and so is the Waitlist's cards'. A field and its `set` entries come after the product tiles' code is merged.
+7. **The Waitlist's cards: framed, with the star** (one card look for every product card): `waitlist.tile2` `showCardBorder` `true`, `cardRadius` `8`, `showFavorites` `true`. The live and replay shop sheets' product rows are left alone: they are a different design.
+8. **The logo**: nothing to do here. The launch check warns on both results, as it does today (TASKS, "Publish Amore's Live Layer", step 1).
 
 ## The plans, key by key
 
@@ -291,7 +301,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 
 **dev:** version 3 is published (live-layer/ed7b925eae1a0a72d76fb0ed/dev/default/default/config-3.json)
 
-437 value(s): 9 changed, 23 removed, 405 added.
+454 value(s): 9 changed, 37 removed, 408 added.
 
 #### Changed (9)
 
@@ -307,11 +317,24 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `account.tile16.dividerColor` | `"colors.text"` | `"#E4E3E3"` | ENG-940: the Account rows' lines faint (#E4E3E3), not black |
 | `product.tile5.scrimColor` | `"colors.text"` | `"colors.background"` | ENG-940: white buttons over the product photo (the black circles reverted) |
 
-#### Removed (23)
+#### Removed (37)
 
 | Key | Now | After | Why |
 |---|---|---|---|
+| `live.tile3.hostName` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: the host's name is app.json's store name, never published (the screen gives it; same words today) |
+| `shop.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `replay.tile5.hostName` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: the host's name is app.json's store name, never published (the screen gives it; same words today) |
+| `account.tile12.url` | `"https://skandi-apparel.apptile.io/policies/privacy-policy"` |  | ARCHITECTURE §7.4: app.json's privacy policy link, never published (the screen gives it; the same link today) |
+| `account.tile13.url` | `"https://skandi-apparel.apptile.io/pages/contact"` |  | ARCHITECTURE §7.4: app.json's contact page link, never published (the screen gives it; the same link today) |
+| `account.tile14.url` | `"https://skandi-apparel.apptile.io/policies/shipping-policy"` |  | ARCHITECTURE §7.4: app.json's shipping policy link, never published (the screen gives it; the same link today) |
+| `account.tile15.url` | `"https://skandi-apparel.apptile.io/policies/refund-policy"` |  | ARCHITECTURE §7.4: app.json's refund policy link, never published (the screen gives it; the same link today) |
+| `account.tile16.url` | `""` |  | ARCHITECTURE §7.4: app.json's rewards link, never published (the screen gives it; empty there too, so the row stays hidden) |
+| `liveHub.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
 | `product.tile3.accentColor` | `"colors.text"` |  | ENG-940: the black chips reverted: the chosen option takes the brand colour |
+| `waitlist.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `favorites.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `homeLayout.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `homeLayout.tile4.url` | `""` |  | ARCHITECTURE §7.4: app.json's rewards link, never published (the screen gives it; empty there too, so the bubble stays hidden) |
 | `itemsYouWon.tile1.title` | `""` |  | ENG-955: Items You Won's own words show, as the Cart's |
 | `itemsYouWon.tile1.message` | `"Sign in to see the items you've won."` |  | ENG-955: Items You Won's own words show, as the Cart's |
 | `itemsYouWon.tile1.iconSize` | `48` |  | ENG-955: the Cart's empty-state look shows |
@@ -326,6 +349,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `itemsYouWon.tile2.actionLabel` | `"Continue Shopping"` |  | ENG-955: Items You Won's own words show, as the Cart's |
 | `itemsYouWon.tile2.circleColor` | `"transparent"` |  | ENG-955: the Cart's empty-state look shows |
 | `itemsYouWon.tile2.buttonRadius` | `24` |  | ENG-955: the Cart's empty-state look shows |
+| `variantSelector.tile2.chipHeight` | `44` |  | ENG-940: 8 Oct's square option boxes reverted (their height came with them) |
 | `variantSelector.tile2.chipRadius` | `0` |  | ENG-940: 8 Oct's square option boxes reverted |
 | `variantSelector.tile2.accentColor` | `"colors.text"` |  | ENG-940: 8 Oct's black reverted: the brand colour |
 | `variantSelector.tile2.selectedStyle` | `"outlined"` |  | ENG-940: 8 Oct's outlined choice reverted: filled in the brand colour |
@@ -335,7 +359,7 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `variantSelector.tile4.labelTypography.letterSpacing` | `0.5` |  | ENG-940: 8 Oct's capitals reverted (ADD TO BAG, spaced 0.5): as written |
 | `variantSelector.tile4.labelTypography.textTransform` | `"uppercase"` |  | ENG-940: 8 Oct's capitals reverted (ADD TO BAG, spaced 0.5): as written |
 
-#### Added (405)
+#### Added (408)
 
 | Key | Now | After | Why |
 |---|---|---|---|
@@ -351,10 +375,6 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `home.tile4.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `home.tile4.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `home.tile5.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `live.tile1.coverColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
-| `live.tile4.sheetPlaceholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `live.tile11.emptyMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `live.tile17.placeholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `sale.tile1.showCardBorder` |  | `true` | ENG-940: every product card framed: a faint line, 8 corners |
 | `sale.tile1.cardRadius` |  | `8` | ENG-940: every product card framed: a faint line, 8 corners |
 | `sale.tile1.soldOutButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -392,13 +412,13 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `order.tile5.detailsColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `order.tile5.dividerColor` |  | `"#EDECEC"` | the store's file: nothing is published here yet |
 | `replay.tile4.cardColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
-| `replay.tile5.bubbleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
-| `replay.tile5.toggleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `replay.tile6.barColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `replay.tile6.soldOutButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `replay.tile7.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `replay.tile2.buttonColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `replay.tile3.buttonColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `replay.tile5.bubbleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `replay.tile5.toggleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `search.tile2.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `search.tile5.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `search.tile7.pillBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
@@ -432,12 +452,12 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `account.tile17.color` |  | `"#605D5A"` | the store's file: nothing is published here yet |
 | `account.tile17.confirmMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `account.tile18.textColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `liveHub.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
-| `liveHub.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `liveHub.tile2.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `liveHub.tile4.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `liveHub.tile6.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `liveHub.tile7.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `liveHub.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `liveHub.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `liveHub.tile3.pillColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `liveHub.tile3.watchPillColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `liveHub.tile5.timeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -467,14 +487,17 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `checkout.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `checkout.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `checkout.tile2.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `waitlist.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
-| `waitlist.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `waitlist.tile4.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `waitlist.tile2.showCardBorder` |  | `true` | ENG-940: every product card framed, the Waitlist's too: a faint line, 8 corners |
+| `waitlist.tile2.cardRadius` |  | `8` | ENG-940: every product card framed, the Waitlist's too: a faint line, 8 corners |
+| `waitlist.tile2.showFavorites` |  | `true` | ENG-940: one card look: the plain star on the Waitlist's cards (the tile's default, written out) |
 | `waitlist.tile2.preorderLabel` |  | `"Preauthorize Now"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.detailsColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.inCartButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.plainFlagTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.removeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `waitlist.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `waitlist.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `waitlist.tile6.countColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile6.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `cartItems.tile1.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -496,8 +519,6 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `cartItems.tile5.discountColor` |  | `"#1C1714"` | the store's file: nothing is published here yet |
 | `cartItems.tile5.footnoteColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `cartItems.tile5.expiredMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `favorites.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
-| `favorites.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `favorites.tile3.countColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile3.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile4.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -508,6 +529,8 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `favorites.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `favorites.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `favorites.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `activewear.tile1.showCardBorder` |  | `true` | ENG-940: every product card framed: a faint line, 8 corners |
 | `activewear.tile1.cardRadius` |  | `8` | ENG-940: every product card framed: a faint line, 8 corners |
 | `activewear.tile1.soldOutButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -732,6 +755,10 @@ These are the dry runs' own output (`--markdown`). "Now" is what is published, a
 | `clips.tile9.showPip` |  | `false` | the store's file: nothing is published here yet |
 | `clips.tile9.buttonColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `clips.tile10.controlColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `live.tile1.coverColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `live.tile4.sheetPlaceholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `live.tile11.emptyMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `live.tile17.placeholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `webPage.tile1.showCart` |  | `false` | the store's file: nothing is published here yet |
 | `webPage.tile1.showDivider` |  | `true` | the store's file: nothing is published here yet |
 | `webPage.tile1.secureBadgeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -752,7 +779,7 @@ Launch check on the result: 1 warning(s):
 
 **prod:** version 1 is published (live-layer/ed7b925eae1a0a72d76fb0ed/prod/default/default/config-1.json)
 
-375 value(s): 16 changed, 45 removed, 314 added.
+392 value(s): 16 changed, 59 removed, 317 added.
 
 #### Changed (16)
 
@@ -775,11 +802,24 @@ Launch check on the result: 1 warning(s):
 | `blogs.tile4.iconColor` | `"colors.control"` | `"#D6D5D5"` | six colours: colors.control written out, the store's own colour for it |
 | `blogs.tile5.iconColor` | `"colors.control"` | `"#D6D5D5"` | six colours: colors.control written out, the store's own colour for it |
 
-#### Removed (45)
+#### Removed (59)
 
 | Key | Now | After | Why |
 |---|---|---|---|
+| `live.tile3.hostName` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: the host's name is app.json's store name, never published (the screen gives it; same words today) |
+| `shop.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `replay.tile5.hostName` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: the host's name is app.json's store name, never published (the screen gives it; same words today) |
+| `account.tile12.url` | `"https://skandi-apparel.apptile.io/policies/privacy-policy"` |  | ARCHITECTURE §7.4: app.json's privacy policy link, never published (the screen gives it; the same link today) |
+| `account.tile13.url` | `"https://skandi-apparel.apptile.io/pages/contact"` |  | ARCHITECTURE §7.4: app.json's contact page link, never published (the screen gives it; the same link today) |
+| `account.tile14.url` | `"https://skandi-apparel.apptile.io/policies/shipping-policy"` |  | ARCHITECTURE §7.4: app.json's shipping policy link, never published (the screen gives it; the same link today) |
+| `account.tile15.url` | `"https://skandi-apparel.apptile.io/policies/refund-policy"` |  | ARCHITECTURE §7.4: app.json's refund policy link, never published (the screen gives it; the same link today) |
+| `account.tile16.url` | `""` |  | ARCHITECTURE §7.4: app.json's rewards link, never published (the screen gives it; empty there too, so the row stays hidden) |
+| `liveHub.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
 | `product.tile3.accentColor` | `"colors.text"` |  | ENG-940: the black chips reverted: the chosen option takes the brand colour |
+| `waitlist.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `favorites.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `homeLayout.tile1.title` | `"Amore Fashion"` |  | ARCHITECTURE §7.4: app.json's store name, never published (the screen gives it; same words today) |
+| `homeLayout.tile4.url` | `""` |  | ARCHITECTURE §7.4: app.json's rewards link, never published (the screen gives it; empty there too, so the bubble stays hidden) |
 | `itemsYouWon.tile1.title` | `""` |  | ENG-955: Items You Won's own words show, as the Cart's |
 | `itemsYouWon.tile1.message` | `"Sign in to see the items you've won."` |  | ENG-955: Items You Won's own words show, as the Cart's |
 | `itemsYouWon.tile1.iconSize` | `48` |  | ENG-955: the Cart's empty-state look shows |
@@ -794,6 +834,7 @@ Launch check on the result: 1 warning(s):
 | `itemsYouWon.tile2.actionLabel` | `"Continue Shopping"` |  | ENG-955: Items You Won's own words show, as the Cart's |
 | `itemsYouWon.tile2.circleColor` | `"transparent"` |  | ENG-955: the Cart's empty-state look shows |
 | `itemsYouWon.tile2.buttonRadius` | `24` |  | ENG-955: the Cart's empty-state look shows |
+| `variantSelector.tile2.chipHeight` | `44` |  | ENG-940: 8 Oct's square option boxes reverted (their height came with them) |
 | `variantSelector.tile2.chipRadius` | `0` |  | ENG-940: 8 Oct's square option boxes reverted |
 | `variantSelector.tile2.accentColor` | `"colors.text"` |  | ENG-940: 8 Oct's black reverted: the brand colour |
 | `variantSelector.tile2.selectedStyle` | `"outlined"` |  | ENG-940: 8 Oct's outlined choice reverted: filled in the brand colour |
@@ -825,7 +866,7 @@ Launch check on the result: 1 warning(s):
 | `app.theme.colors.overlay` | `"#1C1714"` |  | six colours: the theme keeps only the six |
 | `app.theme.colors.videoIcon` | `"#1C1714"` |  | six colours: the theme keeps only the six |
 
-#### Added (314)
+#### Added (317)
 
 | Key | Now | After | Why |
 |---|---|---|---|
@@ -841,10 +882,6 @@ Launch check on the result: 1 warning(s):
 | `home.tile4.toolbarButtonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `home.tile4.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `home.tile5.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `live.tile1.coverColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
-| `live.tile4.sheetPlaceholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `live.tile11.emptyMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `live.tile17.placeholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `sale.tile1.showCardBorder` |  | `true` | ENG-940: every product card framed: a faint line, 8 corners |
 | `sale.tile1.cardRadius` |  | `8` | ENG-940: every product card framed: a faint line, 8 corners |
 | `sale.tile1.soldOutButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -882,13 +919,13 @@ Launch check on the result: 1 warning(s):
 | `order.tile5.detailsColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `order.tile5.dividerColor` |  | `"#EDECEC"` | the store's file: nothing is published here yet |
 | `replay.tile4.cardColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
-| `replay.tile5.bubbleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
-| `replay.tile5.toggleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `replay.tile6.barColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `replay.tile6.soldOutButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `replay.tile7.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `replay.tile2.buttonColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `replay.tile3.buttonColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `replay.tile5.bubbleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `replay.tile5.toggleColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `search.tile2.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `search.tile5.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `search.tile7.pillBorderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
@@ -922,12 +959,12 @@ Launch check on the result: 1 warning(s):
 | `account.tile17.color` |  | `"#605D5A"` | the store's file: nothing is published here yet |
 | `account.tile17.confirmMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `account.tile18.textColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `liveHub.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
-| `liveHub.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `liveHub.tile2.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `liveHub.tile4.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `liveHub.tile6.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `liveHub.tile7.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `liveHub.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `liveHub.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `liveHub.tile3.pillColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `liveHub.tile3.watchPillColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
 | `liveHub.tile5.timeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -956,13 +993,16 @@ Launch check on the result: 1 warning(s):
 | `checkout.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `checkout.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `checkout.tile2.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `waitlist.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
-| `waitlist.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `waitlist.tile4.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `waitlist.tile2.showCardBorder` |  | `true` | ENG-940: every product card framed, the Waitlist's too: a faint line, 8 corners |
+| `waitlist.tile2.cardRadius` |  | `8` | ENG-940: every product card framed, the Waitlist's too: a faint line, 8 corners |
+| `waitlist.tile2.showFavorites` |  | `true` | ENG-940: one card look: the plain star on the Waitlist's cards (the tile's default, written out) |
 | `waitlist.tile2.detailsColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.inCartButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.plainFlagTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile2.removeColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `waitlist.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `waitlist.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `waitlist.tile6.countColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `waitlist.tile6.filterSheetHintColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `cartItems.tile1.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -984,8 +1024,6 @@ Launch check on the result: 1 warning(s):
 | `cartItems.tile5.discountColor` |  | `"#1C1714"` | the store's file: nothing is published here yet |
 | `cartItems.tile5.footnoteColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `cartItems.tile5.expiredMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
-| `favorites.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
-| `favorites.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `favorites.tile3.countColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile3.subtitleColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile4.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -996,6 +1034,8 @@ Launch check on the result: 1 warning(s):
 | `favorites.tile2.compareAtPriceColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `favorites.tile2.soldOutBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `favorites.tile2.stockBadgeColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `favorites.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
+| `favorites.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `activewear.tile1.showCardBorder` |  | `true` | ENG-940: every product card framed: a faint line, 8 corners |
 | `activewear.tile1.cardRadius` |  | `8` | ENG-940: every product card framed: a faint line, 8 corners |
 | `activewear.tile1.soldOutButtonTextColor` |  | `"#777472"` | the store's file: nothing is published here yet |
@@ -1137,6 +1177,10 @@ Launch check on the result: 1 warning(s):
 | `webPage.tile1.buttonBorderColor` |  | `"#D6D5D5"` | the store's file: nothing is published here yet |
 | `webPage.tile1.borderColor` |  | `"#E4E3E3"` | the store's file: nothing is published here yet |
 | `webPage.tile2.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `live.tile1.coverColor` |  | `"rgba(28,23,20,0.45)"` | the store's file: nothing is published here yet |
+| `live.tile4.sheetPlaceholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `live.tile11.emptyMessageColor` |  | `"#777472"` | the store's file: nothing is published here yet |
+| `live.tile17.placeholderColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `orderConfirmed.tile1.circleColor` |  | `"#EDEAE9"` | the store's file: nothing is published here yet |
 | `orderConfirmed.tile1.orderNumberColor` |  | `"#777472"` | the store's file: nothing is published here yet |
 | `orderConfirmed.tile1.messageColor` |  | `"#777472"` | the store's file: nothing is published here yet |

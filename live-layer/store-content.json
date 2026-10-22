@@ -1120,7 +1120,6 @@
       }
     },
     "tile2": {
-      "chipHeight": 44,
       "soldOutStyle": "crossedOut",
       "chipBorderColor": "#D6D5D5",
       "countColor": "#777472"
@@ -1167,7 +1166,10 @@
       "detailsColor": "#777472",
       "inCartButtonTextColor": "#777472",
       "plainFlagTextColor": "#777472",
-      "removeColor": "#777472"
+      "removeColor": "#777472",
+      "showCardBorder": true,
+      "cardRadius": 8,
+      "showFavorites": true
     },
     "tile1": {
       "borderColor": "#E4E3E3",
