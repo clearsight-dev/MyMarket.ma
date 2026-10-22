@@ -64,6 +64,16 @@ const recommended = [products.wrapTop, products.onSale, products.firstImageOnly,
 const quickAddCards = [products.wrapTop, products.soldOut, products.onSale];
 
 /** Props for each state the tile can be in: what its tests render. */
+/** Every part of the section that takes a colour: View All, a sale and a sold-out card, the favourites and both badges. */
+const everyColourPart = {
+  products: [products.wrapTop, products.onSale, products.soldOut],
+  showViewAll: true,
+  onPressViewAll: () => undefined,
+  showFavorites: true,
+  showSoldOutBadge: true,
+  showSaleBadge: true,
+} satisfies ProductRecommendations01Props;
+
 export const fixtures = {
   recommendations: { products: recommended },
   headingHidden: { products: recommended, showTitle: false },
@@ -226,4 +236,53 @@ export const fixtures = {
   newNumbersTooBig: { products: recommended, showViewAll: true, onPressViewAll: () => undefined, gap: 99, maxProducts: 99, viewAllBorderWidth: 9, viewAllCornerRadius: 99 },
   newNumbersTooSmall: { products: recommended, gap: 0, showViewAll: true, onPressViewAll: () => undefined, viewAllBorderWidth: -1, viewAllCornerRadius: -4 },
   noCardsAsked: { products: recommended, maxProducts: 0 },
+
+  // Every part that takes a colour: the heading, View All, a sale and a sold-out card, the favourites, Add to Cart.
+  everyColourPart: { ...everyColourPart },
+  // The PM's colours as the theme's six, each where it differs from the tile's own.
+  themeColours: {
+    ...everyColourPart,
+    titleColor: "colors.background",
+    viewAllColor: "colors.background",
+    viewAllBorderColor: "colors.onPrimary",
+    cardColor: "colors.primary",
+    cardBorderColor: "colors.accent",
+    imageBackgroundColor: "colors.onBackground",
+    productTitleColor: "colors.onPrimary",
+    priceColor: "colors.onAccent",
+    compareAtPriceColor: "colors.background",
+    favoriteColor: "colors.onPrimary",
+    favoriteBackgroundColor: "colors.accent",
+    soldOutBadgeColor: "colors.primary",
+    soldOutBadgeTextColor: "colors.onPrimary",
+    saleBadgeColor: "colors.background",
+    saleBadgeTextColor: "colors.onBackground",
+    quickAddColor: "colors.background",
+    quickAddTextColor: "colors.background",
+    soldOutButtonColor: "colors.primary",
+    soldOutButtonTextColor: "colors.onPrimary",
+  },
+  // What a bad publish could send to every colour: hexes cut short or of no colour, words, blanks, a number, a name cut short.
+  badColours: {
+    ...everyColourPart,
+    titleColor: "#12",
+    viewAllColor: "grey-ish",
+    viewAllBorderColor: "  ",
+    cardColor: 7 as unknown as string,
+    cardBorderColor: "colors.",
+    imageBackgroundColor: "#GGGGGG",
+    productTitleColor: "",
+    priceColor: "#12",
+    compareAtPriceColor: "grey-ish",
+    favoriteColor: "  ",
+    favoriteBackgroundColor: 7 as unknown as string,
+    soldOutBadgeColor: "colors.",
+    soldOutBadgeTextColor: "#GGGGGG",
+    saleBadgeColor: "",
+    saleBadgeTextColor: "#12",
+    quickAddColor: "grey-ish",
+    quickAddTextColor: "  ",
+    soldOutButtonColor: 7 as unknown as string,
+    soldOutButtonTextColor: "colors.",
+  },
 } satisfies Record<string, ProductRecommendations01Props>;

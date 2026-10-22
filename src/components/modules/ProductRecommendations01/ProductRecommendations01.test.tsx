@@ -508,3 +508,111 @@ describe("ProductRecommendations01's Add to Cart style", () => {
     expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(3);
   });
 });
+
+describe("ProductRecommendations01's colours", () => {
+  /** The colour each part of the section is drawn in. */
+  interface Look {
+    heading: string;
+    viewAllWords: string;
+    viewAllOutline: string;
+    card: string;
+    cardOutline: string;
+    photo: string;
+    name: string;
+    price: string;
+    oldPrice: string;
+    favorite: string;
+    favoriteCircle: string;
+    soldOutBadge: string;
+    soldOutBadgeWords: string;
+    saleBadge: string;
+    saleBadgeWords: string;
+    addToCart: string;
+    addToCartWords: string;
+    soldOutButton: string;
+    soldOutButtonWords: string;
+  }
+
+  async function expectEveryPart(props: (typeof fixtures)["everyColourPart"], look: Look) {
+    // The badges with Add to Cart off: its button on a sold-out product says Sold out too.
+    await renderTile(<ProductRecommendations01 {...props} showQuickAdd={false} />);
+    expect(screen.getByRole("header", { name: "You May Also Like" })).toHaveStyle({ color: look.heading });
+    expect(screen.getByRole("button", { name: "View All: You May Also Like" })).toHaveStyle({ borderColor: look.viewAllOutline });
+    expect(screen.getByText("View All")).toHaveStyle({ color: look.viewAllWords });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: look.card, borderColor: look.cardOutline });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: look.photo });
+    expect(screen.getByText("Sage Linen Wrap Top")).toHaveStyle({ color: look.name });
+    expect(screen.getAllByText("$42.99")[0]).toHaveStyle({ color: look.price });
+    expect(screen.getByText("$48.00")).toHaveStyle({ color: look.oldPrice });
+    const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(favorite).toHaveStyle({ backgroundColor: look.favoriteCircle });
+    expect(favorite.children[0]).toHaveProp("color", look.favorite);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: look.soldOutBadgeWords });
+    expect(soldOut.parent).toHaveStyle({ backgroundColor: look.soldOutBadge });
+    const saving = screen.getByText("Save $13.01");
+    expect(saving).toHaveStyle({ color: look.saleBadgeWords });
+    expect(saving.parent).toHaveStyle({ backgroundColor: look.saleBadge });
+    // Add to Cart, and the disabled button on the sold-out product.
+    await renderTile(<ProductRecommendations01 {...props} showSoldOutBadge={false} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ borderColor: look.addToCart });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: look.addToCartWords });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: look.soldOutButton });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: look.soldOutButtonWords });
+  }
+
+  /** The tile's own colours: one of the six where that is the role, else the base's colour written out. */
+  const tileOwn: Look = {
+    heading: colors.onBackground.light,
+    viewAllWords: colors.onBackground.light,
+    viewAllOutline: colors.onBackground.light,
+    card: "#FFFFFF",
+    cardOutline: "#E2E2E2",
+    photo: "#F1F1F1",
+    name: colors.onBackground.light,
+    price: colors.onBackground.light,
+    oldPrice: "#707070",
+    favorite: colors.primary.light,
+    favoriteCircle: "#FFFFFF",
+    soldOutBadge: "#E2E2E2",
+    soldOutBadgeWords: colors.onBackground.light,
+    saleBadge: colors.primary.light,
+    saleBadgeWords: colors.onPrimary.light,
+    addToCart: colors.primary.light,
+    addToCartWords: colors.primary.light,
+    soldOutButton: "#D4D4D4",
+    soldOutButtonWords: "#707070",
+  };
+
+  test("by default every part is drawn in the tile's own colours", async () => {
+    await expectEveryPart(fixtures.everyColourPart, tileOwn);
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await expectEveryPart(fixtures.themeColours, {
+      heading: colors.background.light,
+      viewAllWords: colors.background.light,
+      viewAllOutline: colors.onPrimary.light,
+      card: colors.primary.light,
+      cardOutline: colors.accent.light,
+      photo: colors.onBackground.light,
+      name: colors.onPrimary.light,
+      price: colors.onAccent.light,
+      oldPrice: colors.background.light,
+      favorite: colors.onPrimary.light,
+      favoriteCircle: colors.accent.light,
+      soldOutBadge: colors.primary.light,
+      soldOutBadgeWords: colors.onPrimary.light,
+      saleBadge: colors.background.light,
+      saleBadgeWords: colors.onBackground.light,
+      addToCart: colors.background.light,
+      addToCartWords: colors.background.light,
+      soldOutButton: colors.primary.light,
+      soldOutButtonWords: colors.onPrimary.light,
+    });
+  });
+
+  test("a bad publish of a colour draws the tile's own: hexes cut short or of no colour, words, blanks, a number, a name cut short", async () => {
+    await expectEveryPart(fixtures.badColours, tileOwn);
+  });
+});

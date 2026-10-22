@@ -36,9 +36,9 @@ export interface ProductRecommendations01Props {
   viewAllLabel?: TText;
   /** For screen readers: View All. `{viewAllLabel}` becomes its words and `{title}` the heading. */
   viewAllAccessibilityLabel?: TText;
-  /** The colour of View All's words. Default: "colors.text". */
+  /** The colour of View All's words. Default: the theme's onBackground. */
   viewAllColor?: TColor;
-  /** The colour of View All's outline. Default: "colors.text". */
+  /** The colour of View All's outline. Default: the theme's onBackground. */
   viewAllBorderColor?: TColor;
   /** View All's outline, 0–2. Default: 1. */
   viewAllBorderWidth?: TNumber;
@@ -56,24 +56,24 @@ export interface ProductRecommendations01Props {
   addFavoriteLabel?: TText;
   /** For screen readers: the icon on a favourite. */
   removeFavoriteLabel?: TText;
-  /** The favourite icon's colour. Default: "colors.primary". */
+  /** The favourite icon's colour. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle behind the favourite icon. Default: "colors.elevated". */
+  /** The circle behind the favourite icon. Default: white, #FFFFFF. */
   favoriteBackgroundColor?: TColor;
 
   /** A badge at the photo's top left on a product that can't be bought, in `soldOutLabel`'s words. Default: off. */
   showSoldOutBadge?: TBoolean;
-  /** Default: "colors.border". */
+  /** The sold-out badge. Default: light grey, #E2E2E2. */
   soldOutBadgeColor?: TColor;
-  /** Default: "colors.text". */
+  /** The sold-out badge's words. Default: the theme's onBackground. */
   soldOutBadgeTextColor?: TColor;
   /** A badge at the photo's top left on a product on sale, with what it saves. Default: off. */
   showSaleBadge?: TBoolean;
   /** The sale badge's words: `{amount}` becomes the saving. Default: "Save {amount}". */
   saleBadgeLabel?: TText;
-  /** Default: "colors.primary". */
+  /** The sale badge. Default: the theme's primary. */
   saleBadgeColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** The sale badge's words. Default: the theme's onPrimary. */
   saleBadgeTextColor?: TColor;
   /** Both badges' font and size. */
   badgeTypography?: TTypography;
@@ -85,16 +85,16 @@ export interface ProductRecommendations01Props {
    * square-cornered plate as wide as the card, with no icon.
    */
   quickAddButton?: TEnum<"outlined" | "filled">;
-  /** The button's colour: its outline, or its plate when filled. Default: "colors.primary". */
+  /** The button's colour: its outline, or its plate when filled. Default: the theme's primary. */
   quickAddColor?: TColor;
-  /** The button's words and icon. Default: "colors.primary", or "colors.onPrimary" when filled. */
+  /** The button's words and icon. Default: the theme's primary, or its onPrimary when filled. */
   quickAddTextColor?: TColor;
   /**
    * The disabled button's colour on a product that can't be bought: its outline, or its plate when
-   * filled. Default: "colors.control".
+   * filled. Default: grey, #D4D4D4.
    */
   soldOutButtonColor?: TColor;
-  /** The disabled button's words and icon. Default: "colors.muted". */
+  /** The disabled button's words and icon. Default: grey, #707070. */
   soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /**
@@ -122,7 +122,7 @@ export interface ProductRecommendations01Props {
   /** Gap between cards, 4–24. Default: 12. */
   gap?: TNumber;
   imageAspectRatio?: TAspectRatio;
-  /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
+  /** The ground behind each photo (seen round a whole photo). Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
@@ -132,8 +132,9 @@ export interface ProductRecommendations01Props {
   /** Card corner radius, 0–16. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
+  /** The card's fill. Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** The card's outline. Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
   /** Padding inside the card, round the photo and the name and price. Default: none. */
   cardSpacing?: TSpacing;
@@ -143,12 +144,15 @@ export interface ProductRecommendations01Props {
   textGap?: TNumber;
   /** Where the name and price sit across the card: `left` (default) or `center`. */
   textAlign?: TEnum<"left" | "center">;
+  /** The heading's words. Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: the theme's onBackground. */
   productTitleColor?: TColor;
   productTitleTypography?: TTypography;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  /** The price before the sale, struck through beside the price. Default: grey, #707070. */
   compareAtPriceColor?: TColor;
   priceTypography?: TTypography;
 }
@@ -488,7 +492,7 @@ export default function ProductRecommendations01({
   maxProducts,
   gap,
   imageAspectRatio = "1:1",
-  imageBackgroundColor = "colors.surface",
+  imageBackgroundColor,
   imageFit = "cover",
   titleLines = "2",
   showCompareAtPrice = true,
@@ -539,22 +543,22 @@ export default function ProductRecommendations01({
       showSaleBadge: showSaleBadge === true,
       saleBadgeLabel: (typeof saleBadgeLabel === "string" && saleBadgeLabel) || DEFAULTS.saleBadgeLabel,
       colors: {
-        card: getThemeValue(cardColor ?? "colors.elevated"),
-        border: getThemeValue(cardBorderColor ?? "colors.border"),
-        lightBackground: getThemeValue(imageBackgroundColor),
-        title: getThemeValue(productTitleColor ?? "colors.text"),
-        price: getThemeValue(priceColor ?? "colors.text"),
-        compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
-        quickAdd: getThemeValue(quickAddColor ?? "colors.primary"),
-        quickAddText: getThemeValue(quickAddTextColor ?? (filled ? "colors.onPrimary" : "colors.primary")),
-        soldOutButton: getThemeValue(soldOutButtonColor ?? "colors.control"),
-        soldOutButtonText: getThemeValue(soldOutButtonTextColor ?? "colors.muted"),
-        soldOutBadge: getThemeValue(soldOutBadgeColor ?? "colors.border"),
-        soldOutBadgeText: getThemeValue(soldOutBadgeTextColor ?? "colors.text"),
-        saleBadge: getThemeValue(saleBadgeColor ?? "colors.primary"),
-        saleBadgeText: getThemeValue(saleBadgeTextColor ?? "colors.onPrimary"),
-        favorite: getThemeValue(favoriteColor ?? "colors.primary"),
-        favoriteBackground: getThemeValue(favoriteBackgroundColor ?? "colors.elevated"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        lightBackground: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        title: getThemeValue(productTitleColor, "colors.onBackground"),
+        price: getThemeValue(priceColor, "colors.onBackground"),
+        compareAtPrice: getThemeValue(compareAtPriceColor, "#707070"),
+        quickAdd: getThemeValue(quickAddColor, "colors.primary"),
+        quickAddText: getThemeValue(quickAddTextColor, filled ? "colors.onPrimary" : "colors.primary"),
+        soldOutButton: getThemeValue(soldOutButtonColor, "#D4D4D4"),
+        soldOutButtonText: getThemeValue(soldOutButtonTextColor, "#707070"),
+        soldOutBadge: getThemeValue(soldOutBadgeColor, "#E2E2E2"),
+        soldOutBadgeText: getThemeValue(soldOutBadgeTextColor, "colors.onBackground"),
+        saleBadge: getThemeValue(saleBadgeColor, "colors.primary"),
+        saleBadgeText: getThemeValue(saleBadgeTextColor, "colors.onPrimary"),
+        favorite: getThemeValue(favoriteColor, "colors.primary"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor, "#FFFFFF"),
       },
       productTitleTypography,
       priceTypography,
@@ -643,7 +647,7 @@ export default function ProductRecommendations01({
       accessibilityRole="header"
       style={[
         viewAllShown ? styles.headingBesideViewAll : styles.heading,
-        { color: getThemeValue(titleColor ?? "colors.text") },
+        { color: getThemeValue(titleColor, "colors.onBackground") },
         text("heading", { size: 17.5, weight: "600" }, titleTypography),
       ]}
     >
@@ -668,7 +672,7 @@ export default function ProductRecommendations01({
             style={({ pressed }) => [
               styles.viewAll,
               {
-                borderColor: getThemeValue(viewAllBorderColor ?? "colors.text"),
+                borderColor: getThemeValue(viewAllBorderColor, "colors.onBackground"),
                 borderWidth: clamp(viewAllBorderWidth, 0, 2, 1),
                 borderRadius: clamp(viewAllCornerRadius, 0, 20, 0),
               },
@@ -678,7 +682,7 @@ export default function ProductRecommendations01({
             <Text
               allowFontScaling={fontScaling}
               numberOfLines={1}
-              style={[{ color: getThemeValue(viewAllColor ?? "colors.text") }, text("body", { size: 12.25, weight: "600" }, viewAllTypography)]}
+              style={[{ color: getThemeValue(viewAllColor, "colors.onBackground") }, text("body", { size: 12.25, weight: "600" }, viewAllTypography)]}
             >
               {viewAllWords}
             </Text>
