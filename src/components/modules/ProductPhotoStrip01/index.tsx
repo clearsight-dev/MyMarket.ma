@@ -102,14 +102,19 @@ const LOADING_CARDS = 3;
 const MOST_DOTS = 10;
 
 /**
- * Which dots are drawn, first to last: every one up to ten; past that, the ten round the marked photo,
- * so its dot is always in view, the window stopping at either end. The end dot of a window with more
- * photos past it is drawn smaller, a sign there are more.
+ * Where the window of dots starts: every dot up to ten; past that, ten, and the marked dot moves along
+ * them while the window stays put. The window slides only to keep the marked dot off an end dot with
+ * more photos past it, so there is always one more dot ahead to go to (ENG-948, 2026-10-22: the window
+ * slid on every swipe with the marked dot held in its middle, so the dot never seemed to move;
+ * Instagram's dots, from the ticket's recording). The end dot of a window with more photos past it is
+ * drawn smaller, a sign there are more.
  */
-function dotsInView(count: number, marked: number): { first: number; last: number } {
-  if (count <= MOST_DOTS) return { first: 0, last: count - 1 };
-  const first = Math.min(count - MOST_DOTS, Math.max(0, marked - Math.floor(MOST_DOTS / 2)));
-  return { first, last: first + MOST_DOTS - 1 };
+function dotWindowStart(count: number, marked: number, previousStart: number): number {
+  if (count <= MOST_DOTS) return 0;
+  let start = previousStart;
+  if (marked > start + MOST_DOTS - 2) start = marked - (MOST_DOTS - 2);
+  if (marked < start + 1) start = marked - 1;
+  return Math.min(count - MOST_DOTS, Math.max(0, start));
 }
 
 /** Between two cards. */
@@ -273,6 +278,8 @@ export default function ProductPhotoStrip01({
   const [liftedPhotoId, setLiftedPhotoId] = useState<string | null>(null);
   // The photo the dots mark: the one at the strip's start, or the last once the strip is at its end.
   const [markedPhoto, setMarkedPhoto] = useState(0);
+  // Where the window of dots started at the last render: it moves only when the marked dot reaches its edge.
+  const [dotsStart, setDotsStart] = useState(0);
   const listRef = useRef<FlatList<StripPhoto>>(null);
   // How far the strip has scrolled, how wide it is, and where its first card sits when unscrolled
   // (window coordinates, worked out from the tapped card). With the cards' fixed size and gap, they say
@@ -290,7 +297,9 @@ export default function ProductPhotoStrip01({
 
   const showLoading = loading && photos.length === 0;
   if (photos.length === 0 && !showLoading) return null;
-  const dotWindow = dotsInView(photos.length, markedPhoto);
+  const firstDot = dotWindowStart(photos.length, markedPhoto, dotsStart);
+  if (firstDot !== dotsStart) setDotsStart(firstDot);
+  const dotWindow = { first: firstDot, last: Math.min(photos.length, firstDot + MOST_DOTS) - 1 };
 
   const width = clamp(cardWidth, 96, 240, 135);
   const look: CardLook = {

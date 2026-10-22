@@ -125,8 +125,9 @@ describe("ProductPhotoStrip01, the strip", () => {
     expect(marked()).toEqual([true, false, false]);
   });
 
-  // ENG-948 (2026-10-22, Head of Engineering: "up to 10 dots, sliding"): 14 photos drew 14 dots.
-  test("14 photos give 10 dots, and the window follows the marked photo, its end dots smaller where more lie past them", async () => {
+  // ENG-948 (2026-10-22, Head of Engineering: "up to 10 dots, sliding"): 14 photos drew 14 dots. Then (the
+  // ticket's recording): the marked dot moves along the ten, and the window slides only at its edge.
+  test("14 photos give 10 dots: the marked dot moves along them, the window sliding only at its edge, its end dots smaller where more lie past them", async () => {
     await renderTile(<ProductPhotoStrip01 {...fixtures.fourteenWideWithDots} />);
     await stripIsLaidOut();
     const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");
@@ -141,16 +142,27 @@ describe("ProductPhotoStrip01, the strip", () => {
     expect(marked()).toEqual(tenWith(0));
     expect(sizes()).toEqual([6, 6, 6, 6, 6, 6, 6, 6, 6, 4]);
 
-    // At the ninth photo (175 + 10 a card): the window moves on, the marked dot in its middle, both ends smaller.
+    // At the ninth photo (175 + 10 a card): the window stays, the marked dot has moved to the ninth dot,
+    // one ahead of it still to go.
     await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 8 * 185, y: 0 } } });
     expect(dots()).toHaveLength(10);
-    expect(marked()).toEqual(tenWith(5));
+    expect(marked()).toEqual(tenWith(8));
+    expect(sizes()).toEqual([6, 6, 6, 6, 6, 6, 6, 6, 6, 4]);
+
+    // The tenth: the window slides on by one, the marked dot still the ninth, both ends smaller.
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 9 * 185, y: 0 } } });
+    expect(marked()).toEqual(tenWith(8));
     expect(sizes()).toEqual([4, 6, 6, 6, 6, 6, 6, 6, 6, 4]);
 
     // At the end (14 × 175 + 13 × 10 = 2580 wide, in 358: the end is at 2222): the last ten, the last marked.
     await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 2222, y: 0 } } });
     expect(dots()).toHaveLength(10);
     expect(marked()).toEqual(tenWith(9));
+    expect(sizes()).toEqual([4, 6, 6, 6, 6, 6, 6, 6, 6, 6]);
+
+    // Back a few: the window stays where it is and the marked dot moves back along it.
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 9 * 185, y: 0 } } });
+    expect(marked()).toEqual(tenWith(5));
     expect(sizes()).toEqual([4, 6, 6, 6, 6, 6, 6, 6, 6, 6]);
 
     // Back to the start; a swipe still stops on a photo.
