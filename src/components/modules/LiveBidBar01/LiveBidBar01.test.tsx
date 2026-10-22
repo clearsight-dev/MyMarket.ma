@@ -1,10 +1,11 @@
-import { describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
-import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
+import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import { typedAmount } from "./BidSheets";
 import LiveBidBar01, { clockWords } from "./index";
+import { Platform } from "react-native";
 
 const slide = (amount = "$50.00") => screen.getByRole("button", { name: `Slide to bid ${amount}` });
 const custom = (amount = "$50.00") => screen.getByRole("button", { name: `Enter a custom bid of ${amount} or more` });
@@ -371,5 +372,39 @@ describe("LiveBidBar01", () => {
     expect(slide()).toHaveStyle({ backgroundColor: "#00FF26" });
     expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: THEME.colors.onBackground.light });
     expect(drawnByTile()[0]).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
+  });
+});
+
+describe("LiveBidBar01, its custom bid over the keyboard (ENG-942)", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("on Android, the sheet's bottom padding follows the keyboard and is back to 0 once it closes", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const keyboard = fakeKeyboard();
+    const user = userEvent.setup();
+    await renderTile(<LiveBidBar01 {...fixtures.justOpened} />);
+    await user.press(custom("$20.00"));
+    await layOutKeyboardRoom();
+    expect(keyboardRoomPadding()).toBe(0);
+    await keyboard.up(300);
+    // React Native's height leaves out the navigation bar under the keyboard: the safe area's 34 goes back on.
+    expect(keyboardRoomPadding()).toBe(300 + 34);
+    // Android says it went with the visible area's height, which left KeyboardAvoidingView a gap: none now.
+    await keyboard.down();
+    expect(keyboardRoomPadding()).toBe(0);
+  });
+
+  test("on iOS, KeyboardAvoidingView lifts it by what the keyboard covers, as before", async () => {
+    const keyboard = fakeKeyboard();
+    const user = userEvent.setup();
+    await renderTile(<LiveBidBar01 {...fixtures.justOpened} />);
+    await user.press(custom("$20.00"));
+    await layOutKeyboardRoom();
+    await keyboard.up(336);
+    expect(keyboardRoomPadding()).toBe(336);
+    await keyboard.down();
+    expect(keyboardRoomPadding()).toBe(0);
   });
 });

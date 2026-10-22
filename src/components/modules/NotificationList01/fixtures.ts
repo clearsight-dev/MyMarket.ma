@@ -1,5 +1,6 @@
 import type { SentNotification } from "@tiledev/sdk-tile-notification";
 import type { TSpacing } from "@tiledev/types";
+import { APP_INFO } from "@/core/providers";
 import type { NotificationList01Props } from "./index";
 
 const MINUTE = 60_000;
@@ -188,8 +189,6 @@ export const fixtures = {
     notifications: sent,
     canOpen: opensWhenLinked,
     groupByDay: true,
-    showImagePlaceholder: true,
-    placeholderIconColor: "colors.accent",
     titleColor: "colors.primary",
     bodyColor: "colors.accent",
     timeColor: "colors.accent",
@@ -202,8 +201,6 @@ export const fixtures = {
     notifications: sent,
     canOpen: opensWhenLinked,
     groupByDay: true,
-    showImagePlaceholder: true,
-    placeholderIconColor: "#12",
     titleColor: "grey-ish",
     bodyColor: "  ",
     timeColor: 7 as unknown as string,
@@ -242,18 +239,23 @@ export const fixtures = {
   // A bad publish where the switch takes true or false: one list.
   byDayNotABoolean: { notifications: overDays, groupByDay: "yes" as unknown as boolean },
 
-  // A box with an icon where a notification has no image.
-  withPlaceholder: { notifications: sent, canOpen: opensWhenLinked, showImagePlaceholder: true },
-  placeholderRestyled: {
+  // As the screen draws it: the app's own icon where a notification has no image (on by default).
+  withAppIcon: { notifications: sent, canOpen: opensWhenLinked, appIcon: APP_INFO.icon },
+  // The PM's own picture in its place, in a bigger, round image box.
+  placeholderPicked: {
     notifications: sent,
-    showImagePlaceholder: true,
-    placeholderIcon: "pricetag-outline",
-    placeholderIconColor: "#A94D62",
+    appIcon: APP_INFO.icon,
+    placeholderImage: "https://cdn.example.com/notifications/store-mark.png",
     imageSize: 72,
     imageRadius: 36,
   },
-  placeholderUnknownIcon: { notifications: sent, showImagePlaceholder: true, placeholderIcon: "not-an-icon" },
-  placeholderWithoutImages: { notifications: sent, showImagePlaceholder: true, showImages: false },
+  // Pictures that can't be drawn: not https, and not words. The app's icon stays.
+  placeholderNotHttps: { notifications: sent, appIcon: APP_INFO.icon, placeholderImage: "http://cdn.example.com/notifications/store-mark.png" },
+  placeholderNotWords: { notifications: sent, appIcon: APP_INFO.icon, placeholderImage: 7 as unknown as string },
+  placeholderOff: { notifications: sent, appIcon: APP_INFO.icon, showImagePlaceholder: false },
+  // A bad publish where the switch takes true or false: it stays on.
+  placeholderNotABoolean: { notifications: sent, appIcon: APP_INFO.icon, showImagePlaceholder: "no" as unknown as boolean },
+  placeholderWithoutImages: { notifications: sent, appIcon: APP_INFO.icon, showImages: false },
 
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.

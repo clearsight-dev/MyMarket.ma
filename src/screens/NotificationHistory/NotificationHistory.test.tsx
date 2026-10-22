@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import type { NotificationHistoryPage, SentNotification } from "@tiledev/sdk-tile-notification";
+import { APP_INFO } from "@/core/providers";
 import { renderTile } from "@/test/renderTile";
 import NotificationHistory from "./index";
 
@@ -61,6 +62,13 @@ describe("notification history, on sdk-tile-notification's useNotificationHistor
     await user.press(screen.getByRole("button", { name: /New arrivals/ }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Collection", { handle: "new" });
     expect(screen.queryByRole("button", { name: /Hello/ })).not.toBeOnTheScreen();
+  });
+
+  test("a push with no image shows the app's own icon in its place (ENG-949)", async () => {
+    await renderTile(<NotificationHistory />);
+    const placeholders = screen.getAllByTestId("notification-placeholder");
+    expect(placeholders).toHaveLength(2);
+    for (const placeholder of placeholders) expect(placeholder).toHaveProp("source", APP_INFO.icon);
   });
 
   test("nothing sent yet: the empty state", async () => {

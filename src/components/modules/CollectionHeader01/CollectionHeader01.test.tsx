@@ -1,7 +1,7 @@
-import { describe, expect, jest, test } from "@jest/globals";
+import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
-import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
+import { Platform, StyleSheet } from "react-native";
+import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
 import { fixtures, inputs } from "./fixtures";
 import CollectionHeader01 from "./index";
@@ -1080,5 +1080,39 @@ describe("CollectionHeader01's colours", () => {
     expect(sheetBackdrop("sort-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
     expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+});
+
+describe("CollectionHeader01, its filter sheet over the keyboard (ENG-942)", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("on Android, the sheet's bottom padding follows the keyboard and is back to 0 once it closes", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const keyboard = fakeKeyboard();
+    const user = userEvent.setup();
+    await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await openFilterSheet(user);
+    await layOutKeyboardRoom();
+    expect(keyboardRoomPadding()).toBe(0);
+    await keyboard.up(300);
+    // React Native's height leaves out the navigation bar under the keyboard: the safe area's 34 goes back on.
+    expect(keyboardRoomPadding()).toBe(300 + 34);
+    // Android says it went with the visible area's height, which left KeyboardAvoidingView a gap: none now.
+    await keyboard.down();
+    expect(keyboardRoomPadding()).toBe(0);
+  });
+
+  test("on iOS, KeyboardAvoidingView lifts it by what the keyboard covers, as before", async () => {
+    const keyboard = fakeKeyboard();
+    const user = userEvent.setup();
+    await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
+    await openFilterSheet(user);
+    await layOutKeyboardRoom();
+    await keyboard.up(336);
+    expect(keyboardRoomPadding()).toBe(336);
+    await keyboard.down();
+    expect(keyboardRoomPadding()).toBe(0);
   });
 });

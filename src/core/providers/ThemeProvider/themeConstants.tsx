@@ -17,8 +17,8 @@ export type ColourName = (typeof COLOUR_NAMES)[number];
 /**
  * The base's neutral look: monochrome ink (decided 2026-10-19, ENG-928, Head of Engineering). Every store's
  * own colours are its Live Layer's, laid over these: primary and accent from the Theme panel
- * (`brand.colors`), the other four from the Settings panel's Theme Colours (`app.theme.colors`,
- * docs/ARCHITECTURE.md §7.3). So a store with nothing published looks finished but unbranded, and no
+ * (`brand.colors`), the other four from `app.theme.colors`, which the dashboard's own Theme UI writes
+ * (not a group of the Live Layer schema since 2026-10-22; docs/ARCHITECTURE.md §7.3). So a store with nothing published looks finished but unbranded, and no
  * store's colours live in the code. The type is the system font.
  *
  * Each colour stays a `{ light, dark }` pair: the dashboard reads this file and skips a colour written any

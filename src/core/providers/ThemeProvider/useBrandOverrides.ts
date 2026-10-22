@@ -59,7 +59,8 @@ const isColourName = (name: string): name is ColourName => (COLOUR_NAMES as read
 /**
  * The Live Layer brand theme: token overrides (`app.theme`, then `brand` on top) and a font-face
  * resolver. The base's `THEME` is neutral (monochrome ink), so a store's colours are all here: the Theme
- * panel's primary and accent (`brand.colors`) and the Settings panel's Theme Colours (`app.theme.colors`).
+ * panel's primary and accent (`brand.colors`) and the other four (`app.theme.colors`), which the dashboard's
+ * own Theme UI writes (not a group of the Live Layer schema since 2026-10-22).
  * Only the six colours are read (2026-10-22): a published colour of any other name (`muted`, `border`, …,
  * from before) is left out. A brand bare hex becomes `{ light }` so the base dark value survives; anything
  * that isn't a colour is left out, so the slot keeps the base's.

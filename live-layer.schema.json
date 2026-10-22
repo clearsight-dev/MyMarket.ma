@@ -238,45 +238,6 @@
   },
   {
     "type": "app",
-    "category": "Theme",
-    "id": "app.theme.colors",
-    "label": "Theme Colours",
-    "screens": [
-      "App"
-    ],
-    "fields": [
-      {
-        "id": "app.theme.colors.background",
-        "label": "Page",
-        "type": "color",
-        "help": "Behind every screen. Leave empty for the app's own.",
-        "advanced": false
-      },
-      {
-        "id": "app.theme.colors.onBackground",
-        "label": "Text",
-        "type": "color",
-        "help": "Words and icons on the page. Leave empty for the app's own.",
-        "advanced": false
-      },
-      {
-        "id": "app.theme.colors.onPrimary",
-        "label": "Text on Primary",
-        "type": "color",
-        "help": "Words and icons on the Theme panel's Primary colour: a button, a badge. Leave empty for the app's own.",
-        "advanced": false
-      },
-      {
-        "id": "app.theme.colors.onAccent",
-        "label": "Text on Accent",
-        "type": "color",
-        "help": "Words and icons on the Theme panel's Accent colour. Leave empty for the app's own.",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "app",
     "category": "Alerts & Toasts",
     "id": "app.toast",
     "label": "Toast Style",
@@ -29525,9 +29486,15 @@
     ],
     "fields": [
       {
-        "id": "notificationHistory.tile3.placeholderIcon",
-        "label": "Placeholder Icon",
-        "type": "icon",
+        "id": "notificationHistory.tile3.placeholderImage",
+        "label": "Placeholder Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "In place of a missing image. Empty: the app's icon.",
+        "showWhen": {
+          "notificationHistory.tile3.showImages": true,
+          "notificationHistory.tile3.showImagePlaceholder": true
+        },
         "advanced": false
       }
     ]
@@ -29545,13 +29512,15 @@
         "id": "notificationHistory.tile3.showImages",
         "label": "Show Images",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
         "id": "notificationHistory.tile3.showImagePlaceholder",
         "label": "Show Placeholder",
-        "help": "When a notification has no image.",
+        "help": "A picture where a notification has no image.",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -29627,12 +29596,6 @@
         "max": 48,
         "help": "0–48",
         "advanced": true
-      },
-      {
-        "id": "notificationHistory.tile3.placeholderIconColor",
-        "label": "Placeholder Color",
-        "type": "color",
-        "advanced": false
       },
       {
         "id": "notificationHistory.tile3.separatorColor",
@@ -37343,19 +37306,6 @@
       {
         "id": "replay.tile1.spinnerColor",
         "label": "Loading Spinner",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "replay.tile1.playBadgeColor",
-        "label": "Paused Mark",
-        "help": "The play mark while paused.",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "replay.tile1.playBadgeIconColor",
-        "label": "Mark Icon Color",
         "type": "color",
         "advanced": false
       }

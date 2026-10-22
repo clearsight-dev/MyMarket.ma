@@ -6,6 +6,12 @@ import { fixtures } from "./fixtures";
 import ReplayPlayer01 from "./index";
 import { THEME } from "@/core/providers";
 
+/**
+ * What the Replay screen passes while the shopper has paused the show: sdk-apptile-live-selling's
+ * `useReplayPage().player` still says `paused` (its 0.15 play mark), which the tile no longer draws.
+ */
+const pausedByTheScreen = { ...fixtures.playing, paused: true };
+
 /** Every host element of a type on screen. */
 function allOfType(type: string): HostElement[] {
   const found: HostElement[] = [];
@@ -62,8 +68,6 @@ describe("ReplayPlayer01", () => {
     const videoArea = screen.getByTestId("replay-video");
     expect(videoArea).toContainElement(video);
     expect(videoArea).toContainElement(screen.getByRole("button", { name: "Pause or play the recording" }));
-    // Playing: no play mark.
-    expect(screen.queryByTestId("replay-play-badge")).not.toBeOnTheScreen();
   });
 
   test("keeps the poster over the video, with a spinner, until the video has its first picture", async () => {
@@ -86,33 +90,32 @@ describe("ReplayPlayer01", () => {
     expect(root()).toHaveStyle({ backgroundColor: "#000000" });
   });
 
-  test("a tap on the video pauses or plays, as the clips reel's, and screen readers hear what it does", async () => {
+  test("a tap on the video is the screen's, and screen readers hear what it does", async () => {
     const onTapVideo = jest.fn();
     const user = userEvent.setup();
     const { rerender } = await renderTile(<ReplayPlayer01 {...fixtures.playing} onTapVideo={onTapVideo} />);
     await user.press(screen.getByRole("button", { name: "Pause or play the recording" }));
     expect(onTapVideo).toHaveBeenCalledTimes(1);
-    // Paused: the same tap plays it again, from anywhere on the picture, the play mark included.
-    await rerender(<ReplayPlayer01 {...fixtures.paused} onTapVideo={onTapVideo} />);
-    await user.press(screen.getByTestId("replay-play-badge"));
+    // Paused: the same tap, from anywhere on the picture.
+    await rerender(<ReplayPlayer01 {...pausedByTheScreen} onTapVideo={onTapVideo} />);
+    await user.press(videoButton());
     expect(onTapVideo).toHaveBeenCalledTimes(2);
     // One control, whatever the state: the controls' Pause and Play is the other, by its own words.
     expect(screen.getAllByRole("button").map((button) => button.props.accessibilityLabel)).toEqual(["Pause or play the recording"]);
   });
 
-  test("paused, the clips reel's play mark sits in the middle of the picture, in the reel's look", async () => {
-    await renderTile(<ReplayPlayer01 {...fixtures.paused} />);
-    const badge = screen.getByTestId("replay-play-badge");
-    expect(videoButton()).toContainElement(badge);
-    expect(videoButton()).toHaveStyle({ alignItems: "center", justifyContent: "center" });
-    expect(badge).toHaveStyle({ width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(17,17,17,0.45)" });
-    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+  test("paused, nothing is drawn in the middle of the picture: the controls' Play is the only play button (ENG-953)", async () => {
+    await renderTile(<ReplayPlayer01 {...pausedByTheScreen} />);
+    // The tap's area is empty: no play mark, no icon, playing or paused.
+    expect(videoButton().children).toHaveLength(0);
+    expect(screen.queryByTestId("icon:play")).not.toBeOnTheScreen();
+    expect(screen.getByTestId("video")).toBeOnTheScreen();
+    expect(spinners()).toHaveLength(0);
   });
 
-  test("paused while a skip loads: the spinner shows, not the play mark over it", async () => {
-    await renderTile(<ReplayPlayer01 {...fixtures.pausedAndLoading} />);
+  test("while a skip loads: the spinner over the picture", async () => {
+    await renderTile(<ReplayPlayer01 {...fixtures.loadingASkip} />);
     expect(spinners()).toHaveLength(1);
-    expect(screen.queryByTestId("replay-play-badge")).not.toBeOnTheScreen();
   });
 
   test("the shows above and below wait at the screen's edges as posters, ready to slide in", async () => {
@@ -201,9 +204,6 @@ describe("ReplayPlayer01", () => {
     await renderTile(<ReplayPlayer01 {...fixtures.restyled} />);
     expect(root()).toHaveStyle({ backgroundColor: "#202020" });
     expect(spinners()[0]).toHaveProp("color", THEME.colors.primary.light);
-    await renderTile(<ReplayPlayer01 {...fixtures.restyledPaused} />);
-    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
-    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#101010");
   });
 
   test("a bad publish still renders: a word for the swipe switch leaves swiping on, a bad colour keeps the default", async () => {
@@ -211,15 +211,11 @@ describe("ReplayPlayer01", () => {
     expect(screen.getByTestId("video")).toBeOnTheScreen();
     expect(videoButton().props.accessibilityActions).toEqual([{ name: "next", label: "Next show" }]);
     expect(root()).toHaveStyle({ backgroundColor: "#000000" });
-    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
-    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
   });
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a name cut short", async () => {
     await renderTile(<ReplayPlayer01 {...fixtures.badColours} />);
     expect(root()).toHaveStyle({ backgroundColor: "#000000" });
-    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
-    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
     await renderTile(<ReplayPlayer01 {...fixtures.badSpinnerColour} />);
     expect(spinners()[0]).toHaveProp("color", "#FFFFFF");
   });

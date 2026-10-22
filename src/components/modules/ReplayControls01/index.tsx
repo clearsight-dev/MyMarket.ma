@@ -20,7 +20,8 @@ export interface ReplayControls01Props {
   llPath?: string;
   /**
    * Shown now. Turning false fades the controls out (at once with reduce motion); hidden, they take no
-   * touches and screen readers skip them.
+   * touches and screen readers skip them. **While the show isn't playing they stay up whatever this says**
+   * (ENG-953, 2026-10-22): a paused show has no play mark in the middle, so its controls are its Play.
    */
   visible?: boolean;
   /** Where the recording is, in milliseconds. While the shopper drags, the screen passes the drag back here. */
@@ -178,7 +179,8 @@ export default function ReplayControls01({
 }: ReplayControls01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
-  const shown = visible !== false;
+  // Paused, they stay up: the bottom Play is the only one (ENG-953, "Bottom controls only").
+  const shown = visible !== false || !playing;
 
   // Fades only when the screen shows or hides them: at once with reduce motion.
   const opacity = useRef(new Animated.Value(shown ? 1 : 0)).current;

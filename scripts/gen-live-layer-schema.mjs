@@ -421,21 +421,9 @@ const APP_GROUPS = [
       },
     ],
   },
-  {
-    // Read by src/core/providers/ThemeProvider/useBrandOverrides.ts: each a colour laid over the base's
-    // neutral THEME (monochrome ink). The theme has six colours (decided 2026-10-22, Head of Engineering,
-    // docs/ARCHITECTURE.md §7.3.1); primary and accent aren't here: they are the Theme panel's
-    // (`brand.colors`), which wins over this group. Any other colour is a hex in the tile's own field.
-    category: "Theme",
-    id: "app.theme.colors",
-    label: "Theme Colours",
-    fields: [
-      ["background", "Page", "Behind every screen."],
-      ["onBackground", "Text", "Words and icons on the page."],
-      ["onPrimary", "Text on Primary", "Words and icons on the Theme panel's Primary colour: a button, a badge."],
-      ["onAccent", "Text on Accent", "Words and icons on the Theme panel's Accent colour."],
-    ].map(([slot, label, help]) => ({ id: `app.theme.colors.${slot}`, label, type: "color", help: `${help} Leave empty for the app's own.` })),
-  },
+  // No "Theme Colours" group (`app.theme.colors`): decided 2026-10-22, Head of Engineering, "Don't expose in
+  // live layer schema; it's added via a UI into live layer." The dashboard's own Theme UI writes the four
+  // colours there, and the app reads them as before (useBrandOverrides.ts, docs/ARCHITECTURE.md §7.3.1).
   {
     category: "Alerts & Toasts",
     id: "app.toast",

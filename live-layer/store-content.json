@@ -315,24 +315,10 @@
   },
   "itemsYouWon": {
     "tile1": {
-      "icon": "trophy-outline",
-      "title": "",
-      "message": "Sign in to see the items you've won.",
-      "actionLabel": "Sign In",
-      "circleColor": "transparent",
-      "iconColor": "#D6D5D5",
-      "iconSize": 48,
-      "buttonRadius": 24
+      "icon": "trophy-outline"
     },
     "tile2": {
-      "icon": "trophy-outline",
-      "title": "",
-      "message": "There are currently no items you've won!",
-      "actionLabel": "Continue Shopping",
-      "circleColor": "transparent",
-      "iconColor": "#D6D5D5",
-      "iconSize": 48,
-      "buttonRadius": 24
+      "icon": "trophy-outline"
     }
   },
   "live": {},
