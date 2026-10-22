@@ -332,3 +332,22 @@ describe("ReplayShopBar01: links the host added", () => {
     expect(screen.getByRole("button", { name: "Gold Hoops, $45.00" })).toBeOnTheScreen();
   });
 });
+
+describe("ReplayShopBar01, a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", () => {
+  test("the bar, the sheet, the cards, their badge, stars, Add to Cart and Sold out", async () => {
+    await renderTile(<ReplayShopBar01 {...fixtures.badColours} />);
+    expect(bar()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByText("Shop this show")).toHaveStyle({ color: "#FFFFFF" });
+    await openSheet();
+    const title = screen.getByRole("header", { name: "All Products" });
+    expect(title).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(title.parent?.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("ON SCREEN").parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("ON SCREEN")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("$24.00")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(within(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).getByText("Add to Cart")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(within(screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" })).getByText("Sold out")).toHaveStyle({ color: "#707070" });
+    expect(within(screen.getByRole("button", { name: "Remove from favorites" })).getByTestId("icon:star")).toHaveProp("color", THEME.colors.primary.light);
+  });
+});

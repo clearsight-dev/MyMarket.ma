@@ -72,6 +72,23 @@ export const fixtures = {
   adding: { products: tagged, showQuickAdd: true, addingProductIds: [products.cardigan.id] },
   // The sold-out button's words in the PM's own colour (§6.2 rule 17), spread over another state's props.
   ownTextColors: { soldOutButtonTextColor: "#101010" },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    products: tagged,
+    onScreenProductId: products.tee.id,
+    favoriteIds: [products.cardigan.id],
+    showQuickAdd: true,
+    barColor: "#12",
+    barTextColor: "white-ish",
+    sheetColor: "",
+    sheetTitleColor: "  ",
+    badgeColor: 7 as unknown as string,
+    badgeTextColor: "colors.",
+    productTitleColor: "#12",
+    priceColor: "grey-ish",
+    accentColor: "",
+    soldOutButtonTextColor: "  ",
+  },
   noFavorites: { products: tagged, showFavorites: false },
   relabelled: {
     products: tagged,

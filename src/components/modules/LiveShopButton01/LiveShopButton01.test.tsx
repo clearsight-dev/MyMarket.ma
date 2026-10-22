@@ -593,3 +593,26 @@ describe("LiveShopButton01: links the host added", () => {
     expect(pictures[0]).toHaveProp("source", { uri: "https://cdn.example.com/hoops.jpg" });
   });
 });
+
+describe("LiveShopButton01, a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", () => {
+  test("the button, the sheet, the cards, their badges, lots, stars and Add to Cart", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.badColours} />);
+    expect(shopButton()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("Shop")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    await openSheet();
+    const title = screen.getByRole("header", { name: "All Products" });
+    expect(title).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(title.parent?.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("104").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("104")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("$24.00")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).toHaveStyle({ borderColor: THEME.colors.primary.light });
+    expect(within(screen.getByRole("button", { name: "Remove from favorites" })).getAllByTestId("icon:star")[1]).toHaveProp("color", THEME.colors.accent.light);
+    await renderTile(<LiveShopButton01 {...fixtures.badEmptyMessageColour} />);
+    await openSheet();
+    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: "#707070" });
+  });
+});
