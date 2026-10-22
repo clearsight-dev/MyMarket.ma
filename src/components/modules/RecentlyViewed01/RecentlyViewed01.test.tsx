@@ -1,6 +1,6 @@
 import { Dimensions } from "react-native";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { screen, userEvent } from "@testing-library/react-native";
+import { screen, userEvent, within } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile } from "@/test/renderTile";
 import { fixtures, products } from "./fixtures";
@@ -412,5 +412,86 @@ describe("RecentlyViewed01 on a bad publish", () => {
     expect(screen.getByText("Satin Wrap Midi Dress")).not.toHaveStyle({ textAlign: "center" });
     expect(photoOf("Satin Wrap Midi Dress, $100.00")).toHaveProp("resizeMode", "cover");
     expect(photoOf("Satin Wrap Midi Dress, $100.00")).not.toHaveStyle({ borderRadius: 9999 });
+  });
+});
+
+describe("RecentlyViewed01's colours", () => {
+  /** The colour each part of the section is drawn in. */
+  interface Look {
+    heading: string;
+    card: string;
+    cardOutline: string;
+    photo: string;
+    name: string;
+    price: string;
+    oldPrice: string;
+    favorite: string;
+    favoriteCircle: string;
+    addToCart: string;
+    addToCartWords: string;
+    soldOutButton: string;
+    soldOutButtonWords: string;
+  }
+
+  async function expectEveryPart(props: (typeof fixtures)["everyColourPart"], look: Look) {
+    await renderTile(<RecentlyViewed01 {...props} />);
+    expect(screen.getByRole("header", { name: "Recently Viewed" })).toHaveStyle({ color: look.heading });
+    expect(cardOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ backgroundColor: look.card, borderColor: look.cardOutline });
+    expect(photoOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ backgroundColor: look.photo });
+    expect(screen.getByText("Satin Wrap Midi Dress")).toHaveStyle({ color: look.name });
+    expect(screen.getAllByText("$100.00")[0]).toHaveStyle({ color: look.price });
+    // The slip dress's $100.00 struck through beside its $80.00.
+    expect(screen.getByText("$80.00").parent).toContainElement(screen.getAllByText("$100.00")[1]);
+    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ color: look.oldPrice });
+    const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(favorite).toHaveStyle({ backgroundColor: look.favoriteCircle });
+    expect(within(favorite).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
+    expect(screen.getByRole("button", { name: "Add to Cart, Satin Wrap Midi Dress" })).toHaveStyle({ borderColor: look.addToCart });
+    expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: look.addToCartWords });
+    expect(screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" })).toHaveStyle({ borderColor: look.soldOutButton });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: look.soldOutButtonWords });
+  }
+
+  /** The tile's own colours: one of the six where that is the role, else the base's colour written out. */
+  const tileOwn: Look = {
+    heading: colors.onBackground.light,
+    card: "#FFFFFF",
+    cardOutline: "#E2E2E2",
+    photo: "#F1F1F1",
+    name: colors.onBackground.light,
+    price: colors.onBackground.light,
+    oldPrice: "#707070",
+    favorite: colors.primary.light,
+    favoriteCircle: "#FFFFFF",
+    addToCart: colors.primary.light,
+    addToCartWords: colors.primary.light,
+    soldOutButton: "#D4D4D4",
+    soldOutButtonWords: "#707070",
+  };
+
+  test("by default every part is drawn in the tile's own colours", async () => {
+    await expectEveryPart(fixtures.everyColourPart, tileOwn);
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await expectEveryPart(fixtures.themeColours, {
+      heading: colors.background.light,
+      card: colors.primary.light,
+      cardOutline: colors.accent.light,
+      photo: colors.onBackground.light,
+      name: colors.onPrimary.light,
+      price: colors.onAccent.light,
+      oldPrice: colors.background.light,
+      favorite: colors.onPrimary.light,
+      favoriteCircle: colors.accent.light,
+      addToCart: colors.background.light,
+      addToCartWords: colors.background.light,
+      soldOutButton: colors.primary.light,
+      soldOutButtonWords: colors.onPrimary.light,
+    });
+  });
+
+  test("a bad publish of a colour draws the tile's own: hexes cut short or of no colour, words, blanks, a number, a name cut short", async () => {
+    await expectEveryPart(fixtures.badColours, tileOwn);
   });
 });

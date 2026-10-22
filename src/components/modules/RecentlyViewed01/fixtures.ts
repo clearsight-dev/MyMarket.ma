@@ -62,6 +62,15 @@ const quickAddCards = [products.wrapDress, products.shirtDress, products.slipDre
 /** More than the section ever shows. */
 export const fourteenProducts = Array.from({ length: 14 }, (_, index) => product(100 + index, `Cotton Tee No. ${index + 1}`, "42.99"));
 
+/** Every part of the section that takes a colour: a card outlined, an old price, the favourites, an outlined Add to Cart and Sold out. */
+const everyColourPart = {
+  products: [products.wrapDress, products.slipDress, products.shirtDress],
+  showCardBorder: true,
+  showFavorites: true,
+  showQuickAdd: true,
+  quickAddButton: "outlined",
+} satisfies RecentlyViewed01Props;
+
 /** Props for each state the tile can be in: what its tests render, and the Store's preview pictures. */
 export const fixtures = {
   // The old Recently Viewed Items tile: five small cards across, a tall photo on a grey ground, the name
@@ -241,5 +250,42 @@ export const fixtures = {
     showCardBorder: "yes" as unknown as boolean,
     showFavorites: "yes" as unknown as boolean,
     title: 7 as unknown as string,
+  },
+
+  // Every part that takes a colour: the heading, the card's outline, an old price, the favourites, Add to Cart and Sold out.
+  everyColourPart: { ...everyColourPart },
+  // The PM's colours as the theme's six, each where it differs from the tile's own.
+  themeColours: {
+    ...everyColourPart,
+    titleColor: "colors.background",
+    cardColor: "colors.primary",
+    cardBorderColor: "colors.accent",
+    imageBackgroundColor: "colors.onBackground",
+    productTitleColor: "colors.onPrimary",
+    priceColor: "colors.onAccent",
+    compareAtPriceColor: "colors.background",
+    favoriteColor: "colors.onPrimary",
+    favoriteBackgroundColor: "colors.accent",
+    quickAddColor: "colors.background",
+    quickAddTextColor: "colors.background",
+    soldOutButtonColor: "colors.primary",
+    soldOutButtonTextColor: "colors.onPrimary",
+  },
+  // What a bad publish could send to every colour: hexes cut short or of no colour, words, blanks, a number, a name cut short.
+  badColours: {
+    ...everyColourPart,
+    titleColor: "#12",
+    cardColor: "grey-ish",
+    cardBorderColor: "  ",
+    imageBackgroundColor: 7 as unknown as string,
+    productTitleColor: "colors.",
+    priceColor: "#GGGGGG",
+    compareAtPriceColor: "",
+    favoriteColor: "#12",
+    favoriteBackgroundColor: "grey-ish",
+    quickAddColor: "  ",
+    quickAddTextColor: 7 as unknown as string,
+    soldOutButtonColor: "colors.",
+    soldOutButtonTextColor: "#GGGGGG",
   },
 } satisfies Record<string, RecentlyViewed01Props>;

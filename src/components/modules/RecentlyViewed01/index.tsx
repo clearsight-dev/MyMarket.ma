@@ -43,9 +43,9 @@ export interface RecentlyViewed01Props {
   addFavoriteLabel?: TText;
   /** For screen readers: the icon on a favourite. */
   removeFavoriteLabel?: TText;
-  /** The favourite icon's colour. Default: "colors.primary". */
+  /** The favourite icon's colour. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle behind the favourite icon. Default: "colors.elevated". */
+  /** The circle behind the favourite icon. Default: white, #FFFFFF. */
   favoriteBackgroundColor?: TColor;
 
   /** An Add to Cart button on each card (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
@@ -56,13 +56,13 @@ export interface RecentlyViewed01Props {
    * price; `filled`, a square-cornered plate across the card's foot, with no icon.
    */
   quickAddButton?: TEnum<"outlined" | "filled" | "plusOnPhoto">;
-  /** The button's colour: its outline, or its plate when filled or a +. Default: "colors.primary". */
+  /** The button's colour: its outline, or its plate when filled or a +. Default: the theme's primary. */
   quickAddColor?: TColor;
-  /** The button's words and icon. Default: "colors.primary" when outlined, else "colors.onPrimary". */
+  /** The button's words and icon. Default: the theme's primary when outlined, else its onPrimary. */
   quickAddTextColor?: TColor;
-  /** The disabled button's colour on a product that can't be bought: its outline, or its plate. Default: "colors.control". */
+  /** The disabled button's colour on a product that can't be bought: its outline, or its plate. Default: grey, #D4D4D4. */
   soldOutButtonColor?: TColor;
-  /** The disabled button's words and icon. Default: "colors.muted". */
+  /** The disabled button's words and icon. Default: grey, #707070. */
   soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /**
@@ -82,7 +82,7 @@ export interface RecentlyViewed01Props {
   showTitle?: TBoolean;
   /** Where the heading sits: `left` (the default) or `center`. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** Hides the section (it hides itself while there is nothing to show). */
@@ -96,7 +96,7 @@ export interface RecentlyViewed01Props {
 
   /** The photo's shape. Default: "5:7", a tall portrait. */
   imageAspectRatio?: TAspectRatio;
-  /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
+  /** The ground behind each photo (seen round a whole photo). Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
@@ -115,9 +115,9 @@ export interface RecentlyViewed01Props {
   cardRadius?: TNumber;
   /** Default: off. */
   showCardBorder?: TBoolean;
-  /** Default: "colors.elevated". */
+  /** The card's fill. Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** The card's outline, when shown. Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
   /** Padding inside the card, round the photo, the name and price, and a filled Add to Cart. Default: none. */
   cardSpacing?: TSpacing;
@@ -127,12 +127,12 @@ export interface RecentlyViewed01Props {
   textGap?: TNumber;
   /** Where the name and price sit across the card: `left` (the default) or `center`. */
   textAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   productTitleColor?: TColor;
   productTitleTypography?: TTypography;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  /** The price before the sale, struck through beside the price. Default: grey, #707070. */
   compareAtPriceColor?: TColor;
   priceTypography?: TTypography;
 }
@@ -490,7 +490,7 @@ export default function RecentlyViewed01({
   cardWidthFraction,
   gap,
   imageAspectRatio = "5:7",
-  imageBackgroundColor = "colors.surface",
+  imageBackgroundColor,
   imageFit = "cover",
   photoShape = "rectangle",
   titleLines = "2",
@@ -546,18 +546,18 @@ export default function RecentlyViewed01({
       showCompareAt: showCompareAtPrice !== false,
       quickAddButton: buttonKind,
       colors: {
-        card: getThemeValue(cardColor ?? "colors.elevated"),
-        border: getThemeValue(cardBorderColor ?? "colors.border"),
-        lightBackground: getThemeValue(imageBackgroundColor),
-        title: getThemeValue(productTitleColor ?? "colors.text"),
-        price: getThemeValue(priceColor ?? "colors.text"),
-        compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
-        quickAdd: getThemeValue(quickAddColor ?? "colors.primary"),
-        quickAddText: getThemeValue(quickAddTextColor ?? (buttonKind === "outlined" ? "colors.primary" : "colors.onPrimary")),
-        soldOutButton: getThemeValue(soldOutButtonColor ?? "colors.control"),
-        soldOutButtonText: getThemeValue(soldOutButtonTextColor ?? "colors.muted"),
-        favorite: getThemeValue(favoriteColor ?? "colors.primary"),
-        favoriteBackground: getThemeValue(favoriteBackgroundColor ?? "colors.elevated"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        lightBackground: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        title: getThemeValue(productTitleColor, "colors.onBackground"),
+        price: getThemeValue(priceColor, "colors.onBackground"),
+        compareAtPrice: getThemeValue(compareAtPriceColor, "#707070"),
+        quickAdd: getThemeValue(quickAddColor, "colors.primary"),
+        quickAddText: getThemeValue(quickAddTextColor, buttonKind === "outlined" ? "colors.primary" : "colors.onPrimary"),
+        soldOutButton: getThemeValue(soldOutButtonColor, "#D4D4D4"),
+        soldOutButtonText: getThemeValue(soldOutButtonTextColor, "#707070"),
+        favorite: getThemeValue(favoriteColor, "colors.primary"),
+        favoriteBackground: getThemeValue(favoriteBackgroundColor, "#FFFFFF"),
       },
       productTitleTypography,
       priceTypography,
@@ -691,7 +691,7 @@ export default function RecentlyViewed01({
             styles.heading,
             // Anything but "center" (a bad publish included) is left.
             titleAlign === "center" && styles.centred,
-            { color: getThemeValue(titleColor ?? "colors.text") },
+            { color: getThemeValue(titleColor, "colors.onBackground") },
             text("heading", { size: 15, weight: "500" }, titleTypography),
           ]}
         >
