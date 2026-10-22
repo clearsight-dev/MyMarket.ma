@@ -264,6 +264,65 @@ describe("Common Buttons", () => {
   });
 });
 
+// Decided 2026-10-22, Head of Engineering: a product card's Add to Cart fields show only while the tile's
+// "Show Add to Cart" is on. It is on while unset (rule 15), so it says `"default": true`, as its code does.
+describe("Add to Cart's card fields show only while Show Add to Cart is on (2026-10-22)", () => {
+  const CARD_TILES = [
+    "ProductGrid01",
+    "ProductRecommendations01",
+    "RecentlyViewed01",
+    "ProductCarousel01",
+    "ProductTabs01",
+    "ProductGridSection01",
+    "LiveShopButton01",
+    "ReplayShopBar01",
+  ];
+  /** Each field of a tile's record by prop. */
+  const fieldsOf = (tile) =>
+    new Map(
+      Object.values(readTileMeta(tile).liveLayer).flatMap((section) =>
+        ["basic", "settings", "style"].flatMap((group) => (section[group] ?? []).map((field) => [field.prop, { section, field }])),
+      ),
+    );
+
+  test("Show Add to Cart is on while unset, in the record as in the code", () => {
+    for (const tile of CARD_TILES) {
+      assert.equal(fieldsOf(tile).get("showQuickAdd").field.default, true, tile);
+      assert.deepEqual(codeDefaultsOf(tile).get("showQuickAdd"), { value: true }, tile);
+    }
+  });
+
+  test("its style, colours, sold-out words and screen-reader words follow it", () => {
+    const behindIt = {
+      ProductGrid01: ["quickAddStyle", "quickAddBarColor", "quickAddBarTextColor", "soldOutButtonTextColor", "addToCartAccessibilityLabel", "addingLabel"],
+      RecentlyViewed01: ["quickAddButton", "quickAddColor", "quickAddTextColor", "soldOutButtonColor", "soldOutButtonTextColor", "soldOutLabel", "addToCartAccessibilityLabel", "addingLabel"],
+      LiveShopButton01: ["soldOutLabel", "auctionLabel", "addToCartAccessibilityLabel", "addingLabel"],
+      ReplayShopBar01: ["soldOutLabel", "auctionLabel", "soldOutButtonTextColor", "addToCartAccessibilityLabel", "addingLabel"],
+    };
+    for (const tile of ["ProductRecommendations01", "ProductCarousel01", "ProductTabs01", "ProductGridSection01"]) {
+      behindIt[tile] = ["quickAddButton", "quickAddColor", "quickAddTextColor", "soldOutButtonColor", "soldOutButtonTextColor", "addToCartAccessibilityLabel", "addingLabel"];
+    }
+    for (const [tile, props] of Object.entries(behindIt)) {
+      const fields = fieldsOf(tile);
+      for (const prop of props) assert.deepEqual(effectiveShowWhen(fields.get(prop).section, fields.get(prop).field), { showQuickAdd: true }, `${tile}.${prop}`);
+    }
+  });
+
+  test("what stays shown: the words and icon the Common Buttons fill, and sold-out words a badge shares", () => {
+    for (const tile of CARD_TILES) {
+      const fields = fieldsOf(tile);
+      for (const prop of ["addToCartLabel", "cartIcon"]) {
+        assert.equal(effectiveShowWhen(fields.get(prop).section, fields.get(prop).field), null, `${tile}.${prop}: the panel can't see the app-wide value`);
+      }
+    }
+    // The sold-out badge says the same words: "either of two" can't be said, so they stay shown.
+    for (const tile of ["ProductGrid01", "ProductRecommendations01", "ProductCarousel01", "ProductTabs01", "ProductGridSection01"]) {
+      const { section, field } = fieldsOf(tile).get("soldOutLabel");
+      assert.equal(effectiveShowWhen(section, field), null, tile);
+    }
+  });
+});
+
 describe("default", () => {
   test("differs from the tile's code", () => {
     assertRefused(problemsAfter("CollectionsGrid01", (_, field) => (field("layout").default = "row")), /"row", but CollectionsGrid01's code uses "grid" when "layout" is unset/);

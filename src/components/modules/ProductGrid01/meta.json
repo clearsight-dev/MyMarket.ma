@@ -420,7 +420,8 @@
         {
           "prop": "showQuickAdd",
           "label": "Show Add to Cart",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "quickAddStyle",
@@ -436,24 +437,36 @@
               "value": "button",
               "label": "Under Price"
             }
-          ]
+          ],
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ],
       "style": [
         {
           "prop": "quickAddBarColor",
           "label": "Bar Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "quickAddBarTextColor",
           "label": "Bar Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "soldOutButtonTextColor",
           "label": "Sold Out Text",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "cartIcon",
@@ -560,7 +573,10 @@
           "help": "{addToCartLabel} is its word, {title} is the product.",
           "type": "text",
           "maxLength": 60,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "addingLabel",
@@ -568,7 +584,10 @@
           "help": "Read while an add goes through.",
           "type": "text",
           "maxLength": 40,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "colorsAccessibilityLabel",

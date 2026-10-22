@@ -865,7 +865,8 @@
         {
           "prop": "showQuickAdd",
           "label": "Show Add to Cart",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "quickAddButton",
@@ -885,7 +886,10 @@
               "label": "+ on Photo"
             }
           ],
-          "help": "Outlined: with the cart icon. Filled: across the card. + on Photo: a small + on the photo."
+          "help": "Outlined: with the cart icon. Filled: across the card. + on Photo: a small + on the photo.",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ],
       "style": [
@@ -898,23 +902,35 @@
           "prop": "quickAddColor",
           "label": "Button Color",
           "type": "color",
-          "help": "Outline, or fill."
+          "help": "Outline, or fill.",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "quickAddTextColor",
           "label": "Button Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "soldOutButtonColor",
           "label": "Sold Out Color",
           "type": "color",
-          "help": "Outline, or fill."
+          "help": "Outline, or fill.",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "soldOutButtonTextColor",
           "label": "Sold Out Text",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ]
     },
@@ -949,7 +965,10 @@
           "type": "text",
           "help": "{addToCartLabel} is its word, {title} is the product.",
           "maxLength": 60,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "addingLabel",
@@ -957,7 +976,10 @@
           "type": "text",
           "help": "Read while an add goes through.",
           "maxLength": 40,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "addFavoriteLabel",

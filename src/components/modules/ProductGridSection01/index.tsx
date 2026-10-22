@@ -314,12 +314,14 @@ export default function ProductGridSection01({
   showSoldOutBadge = false,
   showSaleBadge = false,
   showLowStockBadge = false,
+  // On when unset (rule 15, since 2026-10-22): the panel shows the Add to Cart fields while it is on.
+  showQuickAdd = true,
   // The rest are the card's own fields, passed on as the PM set them.
   ...cardFields
 }: ProductGridSection01Props) {
   // In the grid, the list and the staggered grid a card fills its place: no width of its own.
   const cards = useProductCards(
-    { ...cardFields, photoPlacement, showPrice, showArrow, showCardBorder, textAlign, showRating, showFavorites, showSoldOutBadge, showSaleBadge, showLowStockBadge },
+    { ...cardFields, photoPlacement, showPrice, showArrow, showCardBorder, textAlign, showRating, showFavorites, showSoldOutBadge, showSaleBadge, showLowStockBadge, showQuickAdd },
     undefined,
   );
   const productsBeingAdded = useMemo(() => new Set(addingProductIds), [addingProductIds]);

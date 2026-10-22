@@ -2595,6 +2595,7 @@
         "id": "home.tile2.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -2612,6 +2613,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "home.tile2.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -2629,18 +2633,27 @@
         "id": "home.tile2.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "home.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "home.tile2.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "home.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "home.tile2.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "home.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -2779,7 +2792,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "home.tile2.showQuickAdd": true
+        }
       },
       {
         "id": "home.tile2.addingLabel",
@@ -2787,7 +2803,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "home.tile2.showQuickAdd": true
+        }
       },
       {
         "id": "home.tile2.colorsAccessibilityLabel",
@@ -4593,6 +4612,7 @@
         "id": "mostPopular.tile1.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -4610,6 +4630,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "mostPopular.tile1.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -4627,18 +4650,27 @@
         "id": "mostPopular.tile1.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "mostPopular.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "mostPopular.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "mostPopular.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "mostPopular.tile1.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "mostPopular.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -4777,7 +4809,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "mostPopular.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "mostPopular.tile1.addingLabel",
@@ -4785,7 +4820,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "mostPopular.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "mostPopular.tile1.colorsAccessibilityLabel",
@@ -6032,6 +6070,7 @@
         "id": "sale.tile1.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -6049,6 +6088,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "sale.tile1.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -6066,18 +6108,27 @@
         "id": "sale.tile1.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "sale.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "sale.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "sale.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "sale.tile1.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "sale.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -6216,7 +6267,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "sale.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "sale.tile1.addingLabel",
@@ -6224,7 +6278,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "sale.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "sale.tile1.colorsAccessibilityLabel",
@@ -7471,6 +7528,7 @@
         "id": "activewear.tile1.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -7488,6 +7546,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "activewear.tile1.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -7505,18 +7566,27 @@
         "id": "activewear.tile1.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "activewear.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "activewear.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "activewear.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "activewear.tile1.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "activewear.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -7655,7 +7725,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "activewear.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "activewear.tile1.addingLabel",
@@ -7663,7 +7736,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "activewear.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "activewear.tile1.colorsAccessibilityLabel",
@@ -8910,6 +8986,7 @@
         "id": "tops.tile1.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -8927,6 +9004,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "tops.tile1.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -8944,18 +9024,27 @@
         "id": "tops.tile1.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "tops.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "tops.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "tops.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "tops.tile1.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "tops.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -9094,7 +9183,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "tops.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "tops.tile1.addingLabel",
@@ -9102,7 +9194,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "tops.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "tops.tile1.colorsAccessibilityLabel",
@@ -10349,6 +10444,7 @@
         "id": "shoesAndMore.tile1.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -10366,6 +10462,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "shoesAndMore.tile1.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -10383,18 +10482,27 @@
         "id": "shoesAndMore.tile1.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "shoesAndMore.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "shoesAndMore.tile1.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "shoesAndMore.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "shoesAndMore.tile1.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "shoesAndMore.tile1.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -10533,7 +10641,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "shoesAndMore.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "shoesAndMore.tile1.addingLabel",
@@ -10541,7 +10652,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "shoesAndMore.tile1.showQuickAdd": true
+        }
       },
       {
         "id": "shoesAndMore.tile1.colorsAccessibilityLabel",
@@ -14064,6 +14178,7 @@
         "id": "product.tile9.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -14081,6 +14196,9 @@
             "label": "Filled"
           }
         ],
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -14105,12 +14223,18 @@
         "label": "Button Color",
         "help": "Outline, or fill.",
         "type": "color",
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "product.tile9.quickAddTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -14118,12 +14242,18 @@
         "label": "Sold Out Color",
         "help": "Outline, or fill.",
         "type": "color",
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "product.tile9.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -14143,7 +14273,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        }
       },
       {
         "id": "product.tile9.addingLabel",
@@ -14151,7 +14284,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "product.tile9.showQuickAdd": true
+        }
       },
       {
         "id": "product.tile9.addFavoriteLabel",
@@ -16138,6 +16274,7 @@
         "id": "search.tile3.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -16155,6 +16292,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "search.tile3.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -16172,18 +16312,27 @@
         "id": "search.tile3.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "search.tile3.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "search.tile3.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "search.tile3.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "search.tile3.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "search.tile3.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -16322,7 +16471,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "search.tile3.showQuickAdd": true
+        }
       },
       {
         "id": "search.tile3.addingLabel",
@@ -16330,7 +16482,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "search.tile3.showQuickAdd": true
+        }
       },
       {
         "id": "search.tile3.colorsAccessibilityLabel",
@@ -18201,6 +18356,7 @@
         "id": "search.tile8.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -18218,6 +18374,9 @@
             "label": "Filled"
           }
         ],
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -18242,12 +18401,18 @@
         "label": "Button Color",
         "help": "Outline, or fill.",
         "type": "color",
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "search.tile8.quickAddTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -18255,12 +18420,18 @@
         "label": "Sold Out Color",
         "help": "Outline, or fill.",
         "type": "color",
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "search.tile8.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -18280,7 +18451,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        }
       },
       {
         "id": "search.tile8.addingLabel",
@@ -18288,7 +18462,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "search.tile8.showQuickAdd": true
+        }
       },
       {
         "id": "search.tile8.addFavoriteLabel",
@@ -30724,6 +30901,7 @@
         "id": "favorites.tile2.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -30741,6 +30919,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "favorites.tile2.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -30758,18 +30939,27 @@
         "id": "favorites.tile2.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "favorites.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "favorites.tile2.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "favorites.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "favorites.tile2.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "favorites.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -30908,7 +31098,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "favorites.tile2.showQuickAdd": true
+        }
       },
       {
         "id": "favorites.tile2.addingLabel",
@@ -30916,7 +31109,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "favorites.tile2.showQuickAdd": true
+        }
       },
       {
         "id": "favorites.tile2.colorsAccessibilityLabel",
@@ -34697,6 +34893,7 @@
         "id": "collection.tile2.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -34714,6 +34911,9 @@
             "label": "Under Price"
           }
         ],
+        "showWhen": {
+          "collection.tile2.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -34731,18 +34931,27 @@
         "id": "collection.tile2.quickAddBarColor",
         "label": "Bar Color",
         "type": "color",
+        "showWhen": {
+          "collection.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "collection.tile2.quickAddBarTextColor",
         "label": "Bar Text Color",
         "type": "color",
+        "showWhen": {
+          "collection.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "collection.tile2.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "collection.tile2.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -34881,7 +35090,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "collection.tile2.showQuickAdd": true
+        }
       },
       {
         "id": "collection.tile2.addingLabel",
@@ -34889,7 +35101,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "collection.tile2.showQuickAdd": true
+        }
       },
       {
         "id": "collection.tile2.colorsAccessibilityLabel",
@@ -38242,6 +38457,9 @@
         "label": "Sold Out Button",
         "type": "text",
         "maxLength": 30,
+        "showWhen": {
+          "replay.tile6.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -38250,6 +38468,9 @@
         "help": "The button on a product in an auction.",
         "type": "text",
         "maxLength": 30,
+        "showWhen": {
+          "replay.tile6.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -38267,6 +38488,7 @@
         "id": "replay.tile6.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       }
     ]
@@ -38290,6 +38512,9 @@
         "id": "replay.tile6.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "replay.tile6.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -38332,14 +38557,20 @@
         "help": "{addToCartLabel}, {title}.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "replay.tile6.showQuickAdd": true
+        }
       },
       {
         "id": "replay.tile6.addingLabel",
         "label": "Adding Spinner",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "replay.tile6.showQuickAdd": true
+        }
       }
     ]
   },
@@ -46671,6 +46902,9 @@
         "label": "Sold Out Button",
         "type": "text",
         "maxLength": 30,
+        "showWhen": {
+          "live.tile11.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -46679,6 +46913,9 @@
         "help": "The button on a product in an auction.",
         "type": "text",
         "maxLength": 30,
+        "showWhen": {
+          "live.tile11.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -46696,6 +46933,7 @@
         "id": "live.tile11.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       }
     ]
@@ -46770,14 +47008,20 @@
         "help": "{addToCartLabel}, {title}.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "live.tile11.showQuickAdd": true
+        }
       },
       {
         "id": "live.tile11.addingLabel",
         "label": "Adding Spinner",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "live.tile11.showQuickAdd": true
+        }
       }
     ]
   },
@@ -50754,6 +50998,7 @@
         "id": "variantSelector.tile9.showQuickAdd",
         "label": "Show Add to Cart",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -50771,6 +51016,9 @@
             "label": "Filled"
           }
         ],
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -50795,12 +51043,18 @@
         "label": "Button Color",
         "help": "Outline, or fill.",
         "type": "color",
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "variantSelector.tile9.quickAddTextColor",
         "label": "Button Text Color",
         "type": "color",
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        },
         "advanced": false
       },
       {
@@ -50808,12 +51062,18 @@
         "label": "Sold Out Color",
         "help": "Outline, or fill.",
         "type": "color",
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        },
         "advanced": false
       },
       {
         "id": "variantSelector.tile9.soldOutButtonTextColor",
         "label": "Sold Out Text",
         "type": "color",
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        },
         "advanced": false
       }
     ]
@@ -50833,7 +51093,10 @@
         "help": "{addToCartLabel} is its word, {title} is the product.",
         "type": "text",
         "maxLength": 60,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        }
       },
       {
         "id": "variantSelector.tile9.addingLabel",
@@ -50841,7 +51104,10 @@
         "help": "Read while an add goes through.",
         "type": "text",
         "maxLength": 40,
-        "advanced": true
+        "advanced": true,
+        "showWhen": {
+          "variantSelector.tile9.showQuickAdd": true
+        }
       },
       {
         "id": "variantSelector.tile9.addFavoriteLabel",

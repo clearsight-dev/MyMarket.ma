@@ -384,7 +384,8 @@
         {
           "prop": "showQuickAdd",
           "label": "Show Add to Cart",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "quickAddButton",
@@ -400,7 +401,10 @@
               "value": "filled",
               "label": "Filled"
             }
-          ]
+          ],
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ],
       "style": [
@@ -413,23 +417,35 @@
           "prop": "quickAddColor",
           "label": "Button Color",
           "help": "Outline, or fill.",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "quickAddTextColor",
           "label": "Button Text Color",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "soldOutButtonColor",
           "label": "Sold Out Color",
           "help": "Outline, or fill.",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "soldOutButtonTextColor",
           "label": "Sold Out Text",
-          "type": "color"
+          "type": "color",
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ]
     },
@@ -442,7 +458,10 @@
           "help": "{addToCartLabel} is its word, {title} is the product.",
           "type": "text",
           "maxLength": 60,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "addingLabel",
@@ -450,7 +469,10 @@
           "help": "Read while an add goes through.",
           "type": "text",
           "maxLength": 40,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "addFavoriteLabel",

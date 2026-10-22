@@ -357,6 +357,8 @@ export default function ProductTabs01({
   showSoldOutBadge = false,
   showSaleBadge = false,
   showLowStockBadge = false,
+  // On when unset (rule 15, since 2026-10-22): the panel shows the Add to Cart fields while it is on.
+  showQuickAdd = true,
   // The rest are the card's own fields, passed on as the PM set them.
   ...cardFields
 }: ProductTabs01Props) {
@@ -366,7 +368,7 @@ export default function ProductTabs01({
   const inGrid = layout === "grid";
   // In the row a card is a share of the screen wide; in the grid it fills its cell.
   const cards = useProductCards(
-    { ...cardFields, photoPlacement, showPrice, showArrow, showCardBorder, textAlign, showRating, showFavorites, showSoldOutBadge, showSaleBadge, showLowStockBadge },
+    { ...cardFields, photoPlacement, showPrice, showArrow, showCardBorder, textAlign, showRating, showFavorites, showSoldOutBadge, showSaleBadge, showLowStockBadge, showQuickAdd },
     inGrid ? undefined : Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42)),
   );
   const productsBeingAdded = useMemo(() => new Set(addingProductIds), [addingProductIds]);

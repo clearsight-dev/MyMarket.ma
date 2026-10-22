@@ -232,21 +232,28 @@
           "prop": "soldOutLabel",
           "label": "Sold Out Button",
           "type": "text",
-          "maxLength": 30
+          "maxLength": 30,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "auctionLabel",
           "label": "Auction Button",
           "help": "The button on a product in an auction.",
           "type": "text",
-          "maxLength": 30
+          "maxLength": 30,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showQuickAdd",
           "label": "Show Add to Cart",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         }
       ],
       "style": [
@@ -304,14 +311,20 @@
           "help": "{addToCartLabel}, {title}.",
           "type": "text",
           "maxLength": 60,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         },
         {
           "prop": "addingLabel",
           "label": "Adding Spinner",
           "type": "text",
           "maxLength": 40,
-          "advanced": true
+          "advanced": true,
+          "showWhen": {
+            "showQuickAdd": true
+          }
         }
       ]
     },
