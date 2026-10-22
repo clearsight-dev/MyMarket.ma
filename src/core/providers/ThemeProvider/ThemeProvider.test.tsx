@@ -79,7 +79,7 @@ describe("the theme", () => {
     expect(colors.onPrimary).toBe(THEME.colors.onPrimary.light);
   });
 
-  test("a published colour of any other name is left out: the theme stays six (the 20 names dropped on 2026-10-22)", async () => {
+  test("a published colour of any other name is left out: the theme stays six (the 21 names dropped on 2026-10-22, and text, renamed)", async () => {
     published = {
       app: { theme: { colors: { text: "#1C1714", muted: "#777472", border: "#E4E3E3", onPrimary: "#FFFFFE" } } },
       brand: { colors: { surface: "#F4EFEA", accent: "#A94D62" } },
