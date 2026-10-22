@@ -156,7 +156,7 @@ function SheetFrame({
         accessible={false}
         importantForAccessibility="no"
         onPress={onClose}
-        style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
       />
       <View accessibilityViewIsModal style={[panelStyle, { backgroundColor: getThemeValue("colors.background") }]}>
         {children}
@@ -264,7 +264,7 @@ function CustomBidSheet({
   })();
   const buttonWords = isLeading ? words.customBidLeadingLabel : hasAmount && valid ? `${words.bidLabel} ${money(amount)}` : words.bidLabel;
 
-  const ink = getThemeValue("colors.text");
+  const ink = getThemeValue("colors.onBackground");
   const sheetFill = getThemeValue("colors.background");
   const amountShown = highestBid > 0 ? money(highestBid) : showStartingBidFirst && nextBid > 0 ? money(nextBid) : words.yetToBidLabel;
 
@@ -400,7 +400,7 @@ function CustomBidSheet({
 function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onCloseStep }: BidSheetsProps & { visible: boolean }) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
-  const ink = getThemeValue("colors.text");
+  const ink = getThemeValue("colors.onBackground");
   const paragraphs = words.termsText.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
   return (
     <SheetFrame
@@ -418,9 +418,9 @@ function TermsSheet({ visible, reduceMotion, words, look, onAcceptTerms, onClose
           accessibilityLabel={words.termsCloseLabel}
           hitSlop={CLOSE_REACH}
           onPress={onCloseStep}
-          style={({ pressed }) => [styles.termsClose, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.termsClose, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
         >
-          <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+          <Ionicons name="close" size={18} color="#707070" />
         </Pressable>
       </View>
       <ScrollView style={styles.termsBody} contentContainerStyle={styles.termsBodyContent} showsVerticalScrollIndicator={false}>
@@ -466,7 +466,7 @@ function UnpaidWinsSheet({ visible, reduceMotion, words, look, onSeeWins, onClos
       <View style={[styles.well, { backgroundColor: withAlpha(look.button, 0.12) }]}>
         <Ionicons name="cart-outline" size={56} color={look.button} />
       </View>
-      <Text allowFontScaling={fontScaling} style={[styles.unpaidMessage, { color: getThemeValue("colors.text") }, text("body", { size: 16, lineHeight: 24 })]}>
+      <Text allowFontScaling={fontScaling} style={[styles.unpaidMessage, { color: getThemeValue("colors.onBackground") }, text("body", { size: 16, lineHeight: 24 })]}>
         {words.unpaidWinsMessage}
       </Text>
       <View style={styles.unpaidActions}>
@@ -505,7 +505,7 @@ function VariantSheet({ reduceMotion, words, look, product, onChooseVariant, onC
   const { getThemeValue, text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
   const selection = useVariantSelection(product);
-  const ink = getThemeValue("colors.text");
+  const ink = getThemeValue("colors.onBackground");
   const sheetFill = getThemeValue("colors.background");
   const chosen = selection.variant;
   const canConfirm = !!chosen && !selection.unavailable;

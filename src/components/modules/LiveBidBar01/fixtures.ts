@@ -129,6 +129,22 @@ export const fixtures = {
   outlined: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "transparent", outlineColor: "colors.accent" },
   // The outline cleared: none.
   outlineCleared: { highestBid: 45, nextBid: 50, closesAt: inAMinute(), trackColor: "#00000099", outlineColor: "" },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    highestBid: 45,
+    nextBid: 50,
+    closesAt: inAMinute(),
+    accentColor: "#12",
+    trackColor: "dark-ish",
+    outlineColor: "",
+    trackTextColor: "  ",
+    slideTextColor: 7 as unknown as string,
+    clockColor: "colors.",
+    clockTextColor: "white-ish",
+    sheetButtonColor: "#12",
+    sheetButtonTextColor: "",
+  },
+  badBiddingWarColour: { highestBid: 80, nextBid: 85, extended: true, extendedSeconds: 30, closesAt: inAMinute(), biddingWarColor: "red-ish" },
   // What a bad publish could send: words where words go are numbers, colours aren't colours, spacing is broken.
   badLiveLayerValues: {
     highestBid: 45,

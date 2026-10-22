@@ -298,6 +298,20 @@ describe("LiveNowCard01, a summary, a button and product photos", () => {
     expect(rest.parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light, marginLeft: -10 });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<LiveNowCard01 {...fixtures.badColours} />);
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(pillOf("1.2k")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByText("Fall Boutique Haul")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("Watch Now")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByText("Watch Now").parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(productPhotos()[0].parent).toHaveStyle({ borderColor: THEME.colors.primary.light });
+    await renderTile(<LiveNowCard01 {...fixtures.badBannerColours} />);
+    expect(screen.getByText("Sunday Restock")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(pillOf("Watch Now")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+  });
+
   test("the PM's photo count and ring, kept to 1–5; without a button the photos sit at the foot alone", async () => {
     await renderTile(<LiveNowCard01 {...fixtures.twoPhotos} />);
     expect(productPhotos()).toHaveLength(2);

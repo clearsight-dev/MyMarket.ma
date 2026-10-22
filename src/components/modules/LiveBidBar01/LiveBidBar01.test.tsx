@@ -345,6 +345,25 @@ describe("LiveBidBar01", () => {
     expect(screen.getByText(/^\+ 00h : 00m : (30|29)s$/)).toHaveStyle({ color: "#FFFFFF" });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LiveBidBar01 {...fixtures.badColours} />);
+    expect(screen.getByText("$45.00")).toHaveStyle({ color: "#00FF26" });
+    expect(slide()).toHaveStyle({ backgroundColor: "#00FF26" });
+    expect(screen.getByText("Bid $50.00")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("Custom")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText(/^00h : 0[01]m : \d\ds$/).parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText(/^00h : 0[01]m : \d\ds$/)).toHaveStyle({ color: "#FFFFFF" });
+    await user.press(custom());
+    await user.press(screen.getByRole("button", { name: "Bid $55.00" }));
+    // The chosen pick and the sheet's bid button.
+    for (const button of screen.getAllByRole("button", { name: "Bid $55.00" })) expect(button).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    for (const words of screen.getAllByText(/\$55\.00/)) expect(words).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    await renderTile(<LiveBidBar01 {...fixtures.badBiddingWarColour} closesAt={Date.now() + 29_950} />);
+    expect(screen.getByText(/^\+ 00h : 00m : (30|29)s$/).parent).toHaveStyle({ backgroundColor: "#FF5050" });
+  });
+
   test("a bad publish still draws the bar", async () => {
     await renderTile(<LiveBidBar01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getByText("Bid $50.00")).toBeOnTheScreen();
