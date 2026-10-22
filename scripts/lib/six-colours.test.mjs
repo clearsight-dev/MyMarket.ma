@@ -6,7 +6,10 @@
  *   npm run test:checks
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, test } from "node:test";
+import { ROOT } from "./ast.mjs";
 import { checkSixColours, oldColourNamesIn, sixColourProblems, toSixColours } from "./six-colours.mjs";
 
 test("the app as it is passes: no colour is named outside the six, in the tiles or anywhere else checked", () => {
