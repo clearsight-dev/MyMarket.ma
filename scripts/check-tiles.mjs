@@ -31,8 +31,7 @@
  * - Tests: `fixtures.ts` and `<Tile>.test.tsx` beside the tile (§12). A test file isn't held to the
  *   import rules: it is never part of the app.
  * - Rule 19: a colour names one of the six theme colours or is written out: no `colors.<other name>` in
- *   the tiles (every file), the rest of src/, App.tsx or live-layer/store-content.json, but in the tiles
- *   still being converted, each as many times as scripts/lib/old-colour-names-allowed.json says
+ *   the tiles (every file), the rest of src/, App.tsx or live-layer/store-content.json
  *   (scripts/lib/six-colours.mjs, 2026-10-22).
  *
  *   node scripts/check-tiles.mjs     exits 1 with every problem listed
@@ -214,9 +213,7 @@ for (const tile of tiles) {
 for (const file of filesIn(CONTRACT)) checkNoAny(parse(file));
 // Code the Common Buttons reader can't follow: it would miss a prop they fill.
 for (const problem of readCommonButtons().problems) report.problems.push(`${problem} (scripts/lib/common-buttons.mjs)`);
-// Rule 19: the six colours, with the tiles still being converted listed.
-const sixColours = checkSixColours();
-report.problems.push(...sixColours.problems);
-if (sixColours.summary) console.log(sixColours.summary);
+// Rule 19: no colour named outside the six theme colours.
+report.problems.push(...checkSixColours().problems);
 
 report.exit("check-tiles");

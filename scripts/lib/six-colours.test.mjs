@@ -1,17 +1,15 @@
 /**
  * The six-colours check (scripts/lib/six-colours.mjs, docs/ARCHITECTURE.md §6.2 rule 19): what it finds
- * in code and in JSON, and how the list of tiles still being converted only shrinks.
+ * in code and in JSON, and that every colour named outside the six fails it; and how a store's published
+ * values are rewritten to the six (toSixColours).
  *
  *   npm run test:checks
  */
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
 import { describe, test } from "node:test";
-import { ROOT } from "./ast.mjs";
-import { OLD_COLOUR_NAMES, OLD_COLOUR_NAMES_FILE, checkSixColours, oldColourNamesIn, sixColourProblems, toSixColours } from "./six-colours.mjs";
+import { checkSixColours, oldColourNamesIn, sixColourProblems, toSixColours } from "./six-colours.mjs";
 
-test("the app as it is passes: every old colour name is in a tile on the list, with its count", () => {
+test("the app as it is passes: no colour is named outside the six, in the tiles or anywhere else checked", () => {
   assert.deepEqual(checkSixColours().problems, []);
 });
 
@@ -43,66 +41,24 @@ describe("finding old colour names", () => {
   });
 });
 
-describe("the list of tiles still being converted", () => {
+describe("every colour named outside the six fails", () => {
   const use = (file, name = "muted") => ({ file, line: 1, name });
-  const found = (tiles, elsewhere = []) => ({ tiles: new Map(Object.entries(tiles)), elsewhere });
-  const tileUses = (count) => Array.from({ length: count }, () => use("src/components/modules/MenuLink01/index.tsx"));
 
-  test("a listed tile with as many old names as its count passes, and is reported", () => {
-    const result = sixColourProblems({ found: found({ MenuLink01: tileUses(3) }), allowance: { MenuLink01: 3 }, oldNamesFileExists: true });
-    assert.deepEqual(result.problems, []);
-    assert.deepEqual([...result.stillToConvert], [["MenuLink01", 3]]);
-  });
-
-  test("a tile not on the list fails at each old name", () => {
-    const { problems } = sixColourProblems({ found: found({ MenuLink01: tileUses(2) }), allowance: {}, oldNamesFileExists: false });
-    assert.equal(problems.length, 2);
+  test("in a tile, a screen, the core or the store's values, at each use: no tile is allowed one", () => {
+    const problems = sixColourProblems([
+      use("src/components/modules/MenuLink01/index.tsx"),
+      use("src/components/modules/MenuLink01/meta.json", "border"),
+      use("src/screens/Order/index.tsx", "surface"),
+      use("live-layer/store-content.json", "control"),
+    ]);
+    assert.equal(problems.length, 4);
     assert.match(problems[0], /^src\/components\/modules\/MenuLink01\/index\.tsx:1 {2}"colors\.muted": not one of the six theme colours/);
+    assert.match(problems[3], /^live-layer\/store-content\.json:1 {2}"colors\.control": .*docs\/six-colours-recipe\.md/);
   });
 
-  test("more old names than the count fails: convert them, never add one", () => {
-    const { problems } = sixColourProblems({ found: found({ MenuLink01: tileUses(4) }), allowance: { MenuLink01: 3 }, oldNamesFileExists: true });
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /names old colours 4 times, but .* allows 3: convert them, never add one/);
+  test("none found, none fails", () => {
+    assert.deepEqual(sixColourProblems([]), []);
   });
-
-  test("fewer than the count fails until the count is lowered, and none until the tile is taken off", () => {
-    const fewer = sixColourProblems({ found: found({ MenuLink01: tileUses(1) }), allowance: { MenuLink01: 3 }, oldNamesFileExists: true });
-    assert.match(fewer.problems[0], /names old colours 1 times now: lower its count .* to 1/);
-    const none = sixColourProblems({ found: found({ MenuLink01: [] }), allowance: { MenuLink01: 3 }, oldNamesFileExists: true });
-    assert.deepEqual(none.problems.length, 1);
-    assert.match(none.problems[0], /"MenuLink01" names no old colour now: take it off the list/);
-  });
-
-  test("a count that isn't a whole number of 1 or more, or a name that isn't a tile, fails", () => {
-    const { problems } = sixColourProblems({ found: found({}), allowance: { MenuLink01: 0, NotATile01: 2 }, oldNamesFileExists: true });
-    assert.match(problems[0], /"MenuLink01": 0: a count of 1 or more/);
-    assert.match(problems[1], /"NotATile01" names no old colour now \(or isn't a tile\): take it off the list/);
-  });
-
-  test("outside the tiles nothing is listed: a screen, the core or the store's values fail at each old name", () => {
-    const { problems } = sixColourProblems({
-      found: found({}, [use("src/screens/Order/index.tsx", "surface"), use("live-layer/store-content.json", "control")]),
-      allowance: { },
-      oldNamesFileExists: false,
-    });
-    assert.equal(problems.length, 2);
-    assert.match(problems[1], /^live-layer\/store-content\.json:1 {2}"colors\.control"/);
-  });
-
-  test("with the list empty, the old names' colours (oldColourNames.ts) must go too", () => {
-    const { problems } = sixColourProblems({ found: found({}), allowance: {}, oldNamesFileExists: true });
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /oldColourNames\.ts {2}every tile is converted: delete it/);
-    assert.deepEqual(sixColourProblems({ found: found({}), allowance: {}, oldNamesFileExists: false }).problems, []);
-  });
-});
-
-test("the dropped names' colours are the same here as in the app's oldColourNames.ts, while it is there", () => {
-  const file = path.join(ROOT, OLD_COLOUR_NAMES_FILE);
-  if (!fs.existsSync(file)) return;
-  const inApp = Object.fromEntries([...fs.readFileSync(file, "utf8").matchAll(/^\s+(\w+): "([^"]+)",$/gm)].map((match) => [match[1], match[2]]));
-  assert.deepEqual(inApp, OLD_COLOUR_NAMES);
 });
 
 describe("a store's published values with the six colours (toSixColours)", () => {

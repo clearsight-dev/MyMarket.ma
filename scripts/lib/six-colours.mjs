@@ -7,14 +7,12 @@
  * Checked by scripts/check-tiles.mjs everywhere a colour is written: every file of every tile (its code,
  * fixtures, tests, `meta.json` and `wiring.json`), the rest of `src/` (screens, navigation, core, tests)
  * and `App.tsx`, and the store's own published values (`live-layer/store-content.json`). Not checked: the
- * theme itself (src/core/providers/ThemeProvider, which names the old ones to drop them) and the bundled
- * snapshot (src/config/liveLayerSnapshot.json, a copy of what is published: the launch check warns there).
+ * theme itself (src/core/providers/ThemeProvider, whose tests name old ones to show they draw nothing) and
+ * the bundled snapshot (src/config/liveLayerSnapshot.json, a copy of what is published: the launch check
+ * warns there).
  *
- * While the tiles are converted (docs/six-colours-recipe.md), a tile listed in
- * scripts/lib/old-colour-names-allowed.json may still name old colours, exactly as many times as its count
- * says: more fails (convert them, don't add), and fewer fails too, until its count is lowered or it is taken
- * off the list, so the list only shrinks. Once the list is empty, src/core/providers/ThemeProvider/
- * oldColourNames.ts, which keeps those tiles drawing as before, must go too.
+ * Every tile was converted on 2026-10-22 (docs/six-colours-recipe.md), so no use is allowed anywhere: the
+ * list of tiles still being converted, and the app's stand-in that drew the old names meanwhile, are gone.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,8 +21,9 @@ import { ROOT } from "./ast.mjs";
 export const COLOUR_NAMES = ["primary", "accent", "background", "onPrimary", "onAccent", "onBackground"];
 /**
  * What each dropped name becomes: `text` its new name, every other the colour it had in the base (the
- * table in docs/six-colours-recipe.md). A tile's default and a store's published value use these, the
- * store's own theme's colour first where it published one (`toSixColours`).
+ * table in docs/six-colours-recipe.md). The tiles' defaults were written from it; a store's published
+ * values are rewritten with it, the store's own theme's colour first where it published one
+ * (`toSixColours`, scripts/live-layer-six-colours.mjs).
  */
 export const OLD_COLOUR_NAMES = {
   text: "colors.onBackground",
@@ -50,10 +49,7 @@ export const OLD_COLOUR_NAMES = {
   overlay: "#111111",
   videoIcon: "colors.onBackground",
 };
-export const ALLOWANCE_FILE = "scripts/lib/old-colour-names-allowed.json";
-export const OLD_COLOUR_NAMES_FILE = "src/core/providers/ThemeProvider/oldColourNames.ts";
-const MODULES = "src/components/modules";
-/** Where the old names may stay: the theme, which drops them, and the bundled copy of what is published. */
+/** Where an old name may still be written: the theme, whose code and tests name one to say it is no colour, and the bundled copy of what is published. */
 const NOT_CHECKED = ["src/core/providers/ThemeProvider/", "src/config/liveLayerSnapshot.json"];
 const STORE_CONTENT = "live-layer/store-content.json";
 
@@ -98,82 +94,24 @@ function filesUnder(dir) {
   });
 }
 
-/**
- * The old colour names in the app, by where they are: `tiles` (tile → [{ file, line, name }]) for the
- * tiles, `elsewhere` ([{ file, line, name }]) for everything else that is checked.
- */
+/** Every colour named outside the six in the files that are checked, as `{ file, line, name }`. */
 export function findOldColourNames() {
-  const tiles = new Map();
-  const elsewhere = [];
   const files = [...filesUnder("src"), "App.tsx", STORE_CONTENT].filter(
     (file) => fs.existsSync(path.join(ROOT, file)) && !NOT_CHECKED.some((skipped) => file.startsWith(skipped)),
   );
-  for (const file of files) {
-    const uses = oldColourNamesIn(fs.readFileSync(path.join(ROOT, file), "utf8"), file).map((use) => ({ file, ...use }));
-    const tile = file.startsWith(`${MODULES}/`) ? file.split("/")[3] : null;
-    if (tile && file.split("/").length > 4) {
-      if (!tiles.has(tile)) tiles.set(tile, []);
-      tiles.get(tile).push(...uses);
-    } else elsewhere.push(...uses);
-  }
-  return { tiles, elsewhere };
-}
-
-/** The tiles allowed to still name old colours, each with how many times (tile → count); empty without the file. */
-export function readAllowance() {
-  const file = path.join(ROOT, ALLOWANCE_FILE);
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  return files.flatMap((file) => oldColourNamesIn(fs.readFileSync(path.join(ROOT, file), "utf8"), file).map((use) => ({ file, ...use })));
 }
 
 const RULE = `not one of the six theme colours (${COLOUR_NAMES.join(", ")}): write the colour out, the old name's colour from docs/six-colours-recipe.md (§6.2 rule 19)`;
 
-/**
- * What the check reports: `problems` (each fails it) and `stillToConvert` (the listed tiles, tile →
- * count, which pass). `found` is findOldColourNames()'s answer; `allowance` the list; `oldNamesFileExists`
- * whether oldColourNames.ts is still there.
- */
-export function sixColourProblems({ found, allowance, oldNamesFileExists }) {
-  const problems = [];
-  const stillToConvert = new Map();
-  for (const { file, line, name } of found.elsewhere) problems.push(`${file}:${line}  "colors.${name}": ${RULE}`);
-  for (const [tile, uses] of found.tiles) {
-    if (uses.length === 0) continue;
-    if (!(tile in allowance)) {
-      for (const { file, line, name } of uses) problems.push(`${file}:${line}  "colors.${name}": ${RULE}`);
-      continue;
-    }
-    const allowed = allowance[tile];
-    if (uses.length > allowed) {
-      problems.push(`${MODULES}/${tile}  names old colours ${uses.length} times, but ${ALLOWANCE_FILE} allows ${allowed}: convert them, never add one (docs/six-colours-recipe.md)`);
-    } else if (uses.length < allowed) {
-      problems.push(`${MODULES}/${tile}  names old colours ${uses.length} times now: lower its count in ${ALLOWANCE_FILE} to ${uses.length}, so the list only shrinks`);
-    } else stillToConvert.set(tile, allowed);
-  }
-  for (const [tile, allowed] of Object.entries(allowance)) {
-    const left = found.tiles.get(tile)?.length ?? 0;
-    if (!Number.isInteger(allowed) || allowed < 1) problems.push(`${ALLOWANCE_FILE}  "${tile}": ${JSON.stringify(allowed)}: a count of 1 or more`);
-    else if (left === 0) {
-      problems.push(`${ALLOWANCE_FILE}  "${tile}" names no old colour now${found.tiles.has(tile) ? "" : " (or isn't a tile)"}: take it off the list`);
-    }
-  }
-  if (Object.keys(allowance).length === 0 && oldNamesFileExists) {
-    problems.push(`${OLD_COLOUR_NAMES_FILE}  every tile is converted: delete it and its use in themeTokens.ts, and ${ALLOWANCE_FILE} (docs/six-colours-recipe.md, "The last batch")`);
-  }
-  return { problems, stillToConvert };
+/** What the check reports for the uses found (findOldColourNames()'s answer): each one fails it. */
+export function sixColourProblems(found) {
+  return found.map(({ file, line, name }) => `${file}:${line}  "colors.${name}": ${RULE}`);
 }
 
-/** The check as check-tiles runs it: problems, and one line on what is left to convert. */
+/** The check as check-tiles runs it: a problem for each colour named outside the six. */
 export function checkSixColours() {
-  const result = sixColourProblems({
-    found: findOldColourNames(),
-    allowance: readAllowance(),
-    oldNamesFileExists: fs.existsSync(path.join(ROOT, OLD_COLOUR_NAMES_FILE)),
-  });
-  const uses = [...result.stillToConvert.values()].reduce((sum, count) => sum + count, 0);
-  const summary = result.stillToConvert.size
-    ? `six colours: ${result.stillToConvert.size} tiles still name old colours (${uses} uses), as ${ALLOWANCE_FILE} allows while they are converted (docs/six-colours-recipe.md)`
-    : null;
-  return { ...result, summary };
+  return { problems: sixColourProblems(findOldColourNames()) };
 }
 
 const WRITTEN_COLOUR = /^(#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%]+\))$/i;
