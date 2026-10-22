@@ -237,45 +237,6 @@
   },
   {
     "type": "app",
-    "category": "Theme",
-    "id": "app.theme.colors",
-    "label": "Theme Colours",
-    "screens": [
-      "App"
-    ],
-    "fields": [
-      {
-        "id": "app.theme.colors.background",
-        "label": "Page",
-        "type": "color",
-        "help": "Behind every screen. Leave empty for the app's own.",
-        "advanced": false
-      },
-      {
-        "id": "app.theme.colors.onBackground",
-        "label": "Text",
-        "type": "color",
-        "help": "Words and icons on the page. Leave empty for the app's own.",
-        "advanced": false
-      },
-      {
-        "id": "app.theme.colors.onPrimary",
-        "label": "Text on Primary",
-        "type": "color",
-        "help": "Words and icons on the Theme panel's Primary colour: a button, a badge. Leave empty for the app's own.",
-        "advanced": false
-      },
-      {
-        "id": "app.theme.colors.onAccent",
-        "label": "Text on Accent",
-        "type": "color",
-        "help": "Words and icons on the Theme panel's Accent colour. Leave empty for the app's own.",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "app",
     "category": "Alerts & Toasts",
     "id": "app.toast",
     "label": "Toast Style",

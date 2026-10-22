@@ -141,3 +141,10 @@ describe("a store's published values with the six colours (toSixColours)", () =>
     assert.deepEqual(toSixColours(null).config, {});
   });
 });
+
+test("the schema offers no theme colours: the dashboard's own Theme UI writes app.theme.colors (2026-10-22)", () => {
+  // Head of Engineering: "Don't expose in live layer schema; it's added via a UI into live layer."
+  const schema = JSON.parse(fs.readFileSync(path.join(ROOT, "live-layer.schema.json"), "utf8"));
+  const themeIds = schema.flatMap((group) => [group.id, ...(group.fields ?? []).map((field) => field.id)]).filter((id) => id.startsWith("app.theme"));
+  assert.deepEqual(themeIds, []);
+});

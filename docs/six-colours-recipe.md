@@ -2,7 +2,7 @@
 
 **Decided 2026-10-22, Head of Engineering:** "It should always have 6 colors: primary, accent, background and onPrimary, onAccent, onBackground. If a color is other than these 6, it ideally comes from the Live Layer directly as a hex rather than colors.muted or something." Old names: "drop old names". How it works is in [ARCHITECTURE.md §7.3.1](ARCHITECTURE.md#731-six-colours-decided-2026-10-22-head-of-engineering) and §6.2 rule 19. This page is the recipe a batch follows for each tile, so every tile comes out the same.
 
-Done already (branch `six-colours`): the theme, `getThemeValue(value, fallback)`, the Settings panel, the check, Amore's published values, the app's own screens and bars, every test's read of a dropped colour (`THEME.colors.muted.light` became `"#707070"`, `THEME.colors.text.light` became `THEME.colors.onBackground.light`), and three tiles as the pattern: `MenuLink01`, `EmptyState01`, `CartOrderNote01` (commit "MenuLink01, EmptyState01, CartOrderNote01: the six colours").
+Done already (branch `six-colours`): the theme, `getThemeValue(value, fallback)`, the Settings panel (its Theme Colours group then; since 2026-10-22 not in the schema at all, Head of Engineering: "Don't expose in live layer schema; it's added via a UI into live layer." The dashboard's own Theme UI writes `app.theme.colors`, which the app reads as before), the check, Amore's published values, the app's own screens and bars, every test's read of a dropped colour (`THEME.colors.muted.light` became `"#707070"`, `THEME.colors.text.light` became `THEME.colors.onBackground.light`), and three tiles as the pattern: `MenuLink01`, `EmptyState01`, `CartOrderNote01` (commit "MenuLink01, EmptyState01, CartOrderNote01: the six colours").
 
 ## What each old name becomes
 

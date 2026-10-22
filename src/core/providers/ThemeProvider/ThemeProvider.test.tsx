@@ -5,8 +5,8 @@ import { LiveLayerProvider } from "../LiveLayerProvider";
 import { COLOUR_NAMES, THEME } from "./themeConstants";
 import { ThemeProvider, useTheme } from ".";
 
-// The theme a store's app draws with: the base's six colours (monochrome ink), its Live Layer's Theme
-// Colours (`app.theme.colors`) over them, and the Theme panel's primary and accent (`brand.colors`) on top
+// The theme a store's app draws with: the base's six colours (monochrome ink), its Live Layer's theme
+// colours (`app.theme.colors`, which the dashboard's Theme UI writes) over them, and the Theme panel's primary and accent (`brand.colors`) on top
 // (2026-10-19, ENG-928; six colours since 2026-10-22). The Live Layer is answered here by a stand-in for
 // `fetch`.
 
@@ -64,7 +64,7 @@ describe("the theme", () => {
     });
   });
 
-  test("a store's Theme Colours lay over it, and the Theme panel's primary and accent win", async () => {
+  test("a store's theme colours (app.theme.colors) lay over it, and the Theme panel's primary and accent win", async () => {
     published = {
       app: { theme: { colors: { background: "#FAF7F2", onBackground: "#1C1714", onAccent: "#FFF8E1", primary: "#000000" } } },
       brand: { colors: { primary: "#6C5444", accent: "#A94D62" } },
