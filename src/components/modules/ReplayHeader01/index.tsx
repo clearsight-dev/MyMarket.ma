@@ -46,13 +46,16 @@ export interface ReplayHeader01Props {
   /** An Ionicons name: the cart button's icon. None, or one Ionicons doesn't have: the cart. */
   cartIcon?: TText;
 
-  /** The round buttons' fill. */
+  /** The round buttons' fill. Default: see-through dark, rgba(17,17,17,0.45). */
   buttonColor?: TColor;
+  /** Default: white, #FFFFFF. */
   iconColor?: TColor;
+  /** Default: white, #FFFFFF. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The cart count's badge. */
+  /** The cart count's badge. Default: the theme's primary. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
   /** Button size, 32–48. */
   buttonSize?: TNumber;
@@ -107,9 +110,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-
 /**
  * The bar over a recording: close, the show's title, the sound on or off, picture-in-picture and the
  * cart with its count. It sits on the video, so each button is a round chip of its own, and the cart
@@ -141,20 +141,20 @@ export default function ReplayHeader01({
   closeIcon = DEFAULTS.closeIcon,
   pipIcon,
   cartIcon = DEFAULTS.cartIcon,
-  buttonColor = "colors.scrim",
-  iconColor = "#FFFFFF",
-  titleColor = "#FFFFFF",
+  buttonColor,
+  iconColor,
+  titleColor,
   titleTypography,
-  badgeColor = "colors.primary",
-  badgeTextColor = "colors.onPrimary",
+  badgeColor,
+  badgeTextColor,
   buttonSize,
   spacing,
 }: ReplayHeader01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible) return null;
   const size = clamp(buttonSize, 32, 48, 36);
-  const chip = { width: size, height: size, borderRadius: size / 2, backgroundColor: getThemeValue(colorOr(buttonColor, "colors.scrim")) };
-  const icon = getThemeValue(colorOr(iconColor, "#FFFFFF"));
+  const chip = { width: size, height: size, borderRadius: size / 2, backgroundColor: getThemeValue(buttonColor, "rgba(17,17,17,0.45)") };
+  const icon = getThemeValue(iconColor, "#FFFFFF");
   const closeIconName = ionicon(closeIcon) ?? DEFAULTS.closeIcon;
   const pipIconName = ionicon(pipIcon);
   const cartIconName = ionicon(cartIcon) ?? DEFAULTS.cartIcon;
@@ -182,7 +182,7 @@ export default function ReplayHeader01({
             allowFontScaling={fontScaling}
             accessibilityRole="header"
             numberOfLines={1}
-            style={[{ color: getThemeValue(colorOr(titleColor, "#FFFFFF")) }, text("body", { size: 15, weight: "600" }, titleTypography)]}
+            style={[{ color: getThemeValue(titleColor, "#FFFFFF") }, text("body", { size: 15, weight: "600" }, titleTypography)]}
           >
             {shownTitle}
           </Text>
@@ -228,10 +228,10 @@ export default function ReplayHeader01({
           <Ionicons name={cartIconName} size={Math.round(size * 0.55)} color={icon} />
           {/* SettingsHeader01's badge, on the chip's corner. */}
           {count > 0 ? (
-            <View style={[styles.badge, { backgroundColor: getThemeValue(colorOr(badgeColor, "colors.primary")) }]}>
+            <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor, "colors.primary") }]}>
               <Text
                 allowFontScaling={fontScaling}
-                style={[{ color: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")) }, text("body", { size: 10, weight: "700" })]}
+                style={[{ color: getThemeValue(badgeTextColor, "colors.onPrimary") }, text("body", { size: 10, weight: "700" })]}
               >
                 {count > 99 ? "99+" : String(count)}
               </Text>

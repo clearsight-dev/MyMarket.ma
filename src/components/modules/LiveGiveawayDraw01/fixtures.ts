@@ -36,4 +36,6 @@ export const fixtures = {
     showConfetti: "yes" as unknown as boolean,
   },
   confettiAsWords: { draw, confettiCount: "lots" as unknown as number },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank.
+  badColours: { draw, cardColor: "#12", nameColor: "cream-ish", headerColor: "  " },
 } satisfies Record<string, LiveGiveawayDraw01Props>;

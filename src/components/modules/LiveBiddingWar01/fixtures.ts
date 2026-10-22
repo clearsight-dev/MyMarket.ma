@@ -13,4 +13,6 @@ export const fixtures = {
   wordsCleared: { active: true, title: "", subtitle: "", announcement: "" },
   // What a bad publish could send: numbers where words go, colours that aren't colours.
   badLiveLayerValues: { active: true, title: 4 as unknown as string, titleColor: false as unknown as string, subtitleColor: 9 as unknown as string },
+  // What a bad publish could send to the colours: a hex cut short, words.
+  badColours: { active: true, titleColor: "#12", subtitleColor: "gold-ish" },
 } satisfies Record<string, LiveBiddingWar01Props>;

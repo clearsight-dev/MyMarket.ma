@@ -56,6 +56,16 @@ export const fixtures = {
     trackColor: 3 as unknown as string,
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    positionMs: 3 * MINUTE,
+    durationMs: 45 * MINUTE,
+    buttonColor: "#12",
+    iconColor: "white-ish",
+    trackColor: "  ",
+    trackBackgroundColor: 7 as unknown as string,
+    timeColor: "colors.",
+  },
   skipTooLong: { positionMs: 3 * MINUTE, durationMs: 45 * MINUTE, skipSeconds: 600 },
   // What a bad feed or player could send: a position past the end, a length that isn't one.
   badTimes: { positionMs: 99 * MINUTE, durationMs: Number.NaN },

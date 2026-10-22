@@ -54,6 +54,16 @@ export const fixtures = {
     spacing: { paddingTop: 16, paddingLeft: 20 } as TSpacing,
   },
   // What a bad publish could send: words where numbers go, numbers out of range, icons the app can't draw.
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "09/10 - Thursday, Live Show",
+    cartCount: 5,
+    buttonColor: "#12",
+    iconColor: "white-ish",
+    titleColor: "  ",
+    badgeColor: 7 as unknown as string,
+    badgeTextColor: "colors.",
+  },
   badLiveLayerValues: {
     title: "09/10 - Thursday, Live Show",
     cartCount: 5,

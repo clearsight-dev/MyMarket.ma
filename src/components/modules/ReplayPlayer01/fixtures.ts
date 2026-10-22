@@ -52,6 +52,9 @@ export const fixtures = {
   restyled: { show: null, backgroundColor: "#202020", spinnerColor: "colors.primary" },
   restyledPaused: { show: septemberTenth, player, videoReady: true, paused: true, playBadgeColor: "colors.primary", playBadgeIconColor: "#101010" },
   // What a bad publish could send: words where an on/off switch goes, and colours that aren't colours.
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a name cut short.
+  badColours: { show: septemberTenth, player, videoReady: true, paused: true, backgroundColor: "#12", spinnerColor: "white-ish", playBadgeColor: "  ", playBadgeIconColor: "colors." },
+  badSpinnerColour: { show: null, spinnerColor: "#12" },
   badLiveLayerValues: {
     show: septemberTenth,
     nextShow: septemberNinth,

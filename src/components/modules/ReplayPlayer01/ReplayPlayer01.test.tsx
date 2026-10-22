@@ -214,4 +214,13 @@ describe("ReplayPlayer01", () => {
     expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a name cut short", async () => {
+    await renderTile(<ReplayPlayer01 {...fixtures.badColours} />);
+    expect(root()).toHaveStyle({ backgroundColor: "#000000" });
+    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+    await renderTile(<ReplayPlayer01 {...fixtures.badSpinnerColour} />);
+    expect(spinners()[0]).toHaveProp("color", "#FFFFFF");
+  });
 });
