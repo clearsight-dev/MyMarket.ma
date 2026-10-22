@@ -49,6 +49,7 @@ import {
   ThemeProvider,
   ToastHost,
   useAnalytics,
+  useAppSettings,
   useLL,
   useShopifyAlerts,
 } from "@/core/providers";
@@ -282,6 +283,10 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
   // Every collection's page size (sdk-shopify's `useCollectionPage`); a value that isn't a number keeps the SDK's 12.
   const perPage = Number(useLL<number | string>(PRODUCTS_PER_PAGE_PATH));
   const productsPerPage = Number.isFinite(perPage) ? Math.min(24, Math.max(6, Math.round(perPage))) : undefined;
+  // Common Buttons' "Quick Add": what a card's Add to Cart does, not whether it shows (decided
+  // 2026-10-22, Head of Engineering). On (the default), one variant goes straight into the cart; off, every
+  // tap opens the variant page. sdk-shopify 0.22 applies it to every quick add, the live shows' included.
+  const app = useAppSettings();
   // Reads the hold duration now, so the first add-to-cart doesn't wait for it.
   useEffect(() => cartHold.prime(), []);
   return (
@@ -312,6 +317,7 @@ function ShopifyWithAlerts({ children }: { children: ReactNode }) {
       linkTags={linkTags}
       productsPerPage={productsPerPage}
       gridColumnsStorageKey={GRID_COLUMNS_KEY}
+      quickAddStraightToCart={app.buttons.allowQuickAdd ?? true}
     >
       {children}
     </ShopifyProvider>

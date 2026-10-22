@@ -56,7 +56,7 @@ const PICTURES = {
   LiveNowCard01: { fixture: "banner" },
   LiveSalesRail01: { fixture: "liveAndReplays" },
   MenuAccordion01: { fixture: "cards", byLayout: { linksOutlined: "linksOutlined", linksFilled: "linksFilled" }, withProps: { accordionStartsOpen: true } },
-  // The product sections: Add to Cart on (the app's Allow Quick Add), so each design's button shows; four
+  // The product sections: Add to Cart on (each card's default since 2026-10-22), so each design's button shows; four
   // products in the grids, so a grid fits the square.
   ProductCarousel01: { fixture: "cards", byLayout: { overPicture: "overPicture" }, withProps: { showQuickAdd: true } },
   ProductDescription01: { fixture: "paragraphsAndBullets" },

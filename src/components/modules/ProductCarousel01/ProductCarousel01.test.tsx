@@ -540,14 +540,15 @@ describe("ProductCarousel01's favourite icon", () => {
 
 describe("ProductCarousel01's badges", () => {
   test("are off by default", async () => {
-    await renderTile(<ProductCarousel01 products={[products.onSale, products.soldOut, products.lastFew]} />);
+    // Add to Cart off in the badge tests: its button says Sold out too.
+    await renderTile(<ProductCarousel01 products={[products.onSale, products.soldOut, products.lastFew]} showQuickAdd={false} />);
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
     expect(screen.queryByText("Low stock")).not.toBeOnTheScreen();
   });
 
   test("Sold out on a product that can't be bought and the saving on one on sale, at the photo's top left", async () => {
-    await renderTile(<ProductCarousel01 {...fixtures.listingLook} />);
+    await renderTile(<ProductCarousel01 {...fixtures.listingLook} showQuickAdd={false} />);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: colors.onBackground.light });
     expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: "#E2E2E2" });
@@ -558,11 +559,11 @@ describe("ProductCarousel01's badges", () => {
   });
 
   test("take the PM's words, colours and size; one at most, Sold out first", async () => {
-    await renderTile(<ProductCarousel01 {...fixtures.ownBadges} />);
+    await renderTile(<ProductCarousel01 {...fixtures.ownBadges} showQuickAdd={false} />);
     expect(screen.getByText("$13.01 off")).toHaveStyle({ color: "#F1F8E9", fontSize: 14 });
     expect(screen.getByText("$13.01 off").parent).toHaveStyle({ backgroundColor: "#2E7D32" });
     expect(screen.getByText("Sold out").parent).toHaveStyle({ backgroundColor: "#424242" });
-    await renderTile(<ProductCarousel01 {...fixtures.soldOutBeatsSaving} />);
+    await renderTile(<ProductCarousel01 {...fixtures.soldOutBeatsSaving} showQuickAdd={false} />);
     expect(screen.getByText("Sold out")).toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
   });
@@ -575,7 +576,7 @@ describe("ProductCarousel01's badges", () => {
   });
 
   test("at the photo's bottom right, on a layer the photo's size; over a + there; on the photo beside the words", async () => {
-    await renderTile(<ProductCarousel01 {...fixtures.badgeBottomRight} />);
+    await renderTile(<ProductCarousel01 {...fixtures.badgeBottomRight} showQuickAdd={false} />);
     const saving = screen.getByText("Save $13.01").parent;
     expect(saving).toHaveStyle({ position: "absolute", right: 6, bottom: 6 });
     expect(saving?.parent).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0, aspectRatio: 1 });
@@ -587,7 +588,7 @@ describe("ProductCarousel01's badges", () => {
   });
 
   test("beside the price, on its line after the old price; with the price hidden, on that line alone", async () => {
-    await renderTile(<ProductCarousel01 {...fixtures.badgeBesidePrice} />);
+    await renderTile(<ProductCarousel01 {...fixtures.badgeBesidePrice} showQuickAdd={false} />);
     const saving = screen.getByText("Save $13.01").parent;
     expect(saving).not.toHaveStyle({ position: "absolute" });
     expect(saving).toHaveStyle({ backgroundColor: colors.primary.light, paddingHorizontal: 6 });
@@ -614,7 +615,7 @@ describe("ProductCarousel01's badges", () => {
     expect(screen.getAllByText("LOW STOCK")).toHaveLength(2);
     expect(screen.getAllByText("LOW STOCK")[0]).toHaveStyle({ color: "#F7B6C2" });
     expect(screen.getAllByText("LOW STOCK")[0].parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
-    await renderTile(<ProductCarousel01 {...fixtures.lowStockBeatsSaving} />);
+    await renderTile(<ProductCarousel01 {...fixtures.lowStockBeatsSaving} showQuickAdd={false} />);
     expect(screen.getByText("Low stock")).toBeOnTheScreen();
     expect(screen.getByText("Sold out")).toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
@@ -693,8 +694,11 @@ describe("ProductCarousel01's star ratings", () => {
 });
 
 describe("ProductCarousel01's Add to Cart button (Quick Add)", () => {
-  test("is off by default: no button, and the cards keep their own height", async () => {
+  test("is on by default; with the PM's Show Add to Cart off, no button, and the cards keep their own height", async () => {
+    // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
     await renderTile(<ProductCarousel01 {...fixtures.row} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toBeEnabled();
+    await renderTile(<ProductCarousel01 {...fixtures.row} showQuickAdd={false} />);
     expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
     expect(cardOf("Sage Linen Wrap Top, $42.99")).not.toHaveStyle({ flexGrow: 1 });
   });

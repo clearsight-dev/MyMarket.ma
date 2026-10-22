@@ -428,7 +428,8 @@ export function useProductCards(fields: ProductCardFields, width: number | undef
   ]);
   const quickAdd = useMemo<QuickAddOptions>(
     () => ({
-      show: showQuickAdd === true,
+      // On unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
+      show: (showQuickAdd ?? true) === true,
       // A label the PM cleared falls back to its default: the button and spinner always have a name.
       addToCartLabel: wordsOr(addToCartLabel, CARD_DEFAULTS.addToCartLabel),
       addToCartAccessibilityLabel: wordsOr(addToCartAccessibilityLabel, CARD_DEFAULTS.addToCartAccessibilityLabel),

@@ -112,7 +112,7 @@ export interface LiveShopButton01Props {
   imageAspectRatio?: TAspectRatio;
   /** How a card's photo fills its shape: `contain` (the default) shows it whole; `cover` fills it, cropping the edges. */
   imageFit?: TEnum<"cover" | "contain">;
-  /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
+  /** An Add to Cart button under each card's price (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
   showQuickAdd?: TBoolean;
   addToCartLabel?: TText;
   /** For screen readers: the Add to Cart button. `{addToCartLabel}` and `{title}` become its words. */
@@ -686,7 +686,8 @@ export default function LiveShopButton01({
   showLotNumbers = true,
   imageAspectRatio = "1:1",
   imageFit = "contain",
-  showQuickAdd = false,
+  // On every card unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
+  showQuickAdd = true,
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,

@@ -197,8 +197,12 @@ describe("LiveShopButton01", () => {
     expect(onQuickAdd).toHaveBeenCalledWith(products.tee);
   });
 
-  test("Quick Add is off unless the app turns it on; a product being added shows a labelled spinner", async () => {
+  test("Add to Cart is on unless the PM turns it off; a product being added shows a labelled spinner", async () => {
+    // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    expect(screen.getByRole("button", { name: "Add to Cart, Everyday Crew Tee" })).toBeEnabled();
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} showQuickAdd={false} />);
     await openSheet();
     expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
     await renderTile(<LiveShopButton01 {...fixtures.adding} />);

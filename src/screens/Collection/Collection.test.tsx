@@ -98,7 +98,7 @@ describe("the Collection page, on sdk-shopify's useCollectionPage", () => {
   test("a card opens its product; the star is the wishlist's", async () => {
     const user = userEvent.setup();
     await renderTile(<Collection />);
-    await user.press(screen.getAllByRole("button", { name: /Flutter Sleeve Blouse/ })[0]);
+    await user.press(screen.getAllByRole("button", { name: /^Flutter Sleeve Blouse/ })[0]);
     expect(mockNav.navigate).toHaveBeenCalledWith("Product", { handle: "flutter-sleeve-blouse" });
   });
 

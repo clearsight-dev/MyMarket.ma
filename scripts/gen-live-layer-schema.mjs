@@ -371,8 +371,10 @@ const APP_GROUPS = [
     ],
   },
   {
-    // Read by src/core/hooks/useCommonButtons.ts, passed to each tile as a default its own field can
-    // override (useLLGroup's appSettings). Decided 2026-10-04, Head of Engineering.
+    // Read by useAppSettings() (src/core/providers/LiveLayerProvider.tsx), passed to each tile as a default its
+    // own field can override (useLLGroup's appSettings). Decided 2026-10-04, Head of Engineering. Quick Add
+    // fills no tile's field: it goes to App.tsx's ShopifyProvider (`quickAddStraightToCart`) and decides what
+    // a card's Add to Cart does, not whether it shows (decided 2026-10-22, Head of Engineering).
     category: "Common Buttons",
     id: "app.buttons",
     label: "Common Buttons",
@@ -384,7 +386,13 @@ const APP_GROUPS = [
       { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
       { id: "app.buttons.wishlistSavedIcon", label: "Saved Icon", type: "icon", help: "A favorite's icon: the star on cards and the product page, and the Favorites tab while it's open." },
       { id: "app.buttons.wishlistNotSavedIcon", label: "Not Saved Icon", type: "icon", help: "The star on a product not saved yet, the Favorites tab while it's closed, and the headers' Favorites buttons." },
-      { id: "app.buttons.allowQuickAdd", label: "Allow Quick Add", type: "boolean", help: "Add to Cart on every product card: a bar across its photo, or a button under its price." },
+      {
+        id: "app.buttons.allowQuickAdd",
+        label: "Quick Add",
+        type: "boolean",
+        default: true,
+        help: "On: a product with one size goes straight into the cart; one with more opens its options. Off: Add to Cart always opens the product's options.",
+      },
     ],
   },
   {
@@ -464,7 +472,7 @@ const APP_GROUPS = [
   {
     category: "Alerts & Toasts",
     id: "settings.alerts.wishlist",
-    label: "Wishlist Alerts",
+    label: "Favorites Alerts",
     fields: [
       alert("wishlist", "added", "Added"),
       alert("wishlist", "removed", "Removed"),

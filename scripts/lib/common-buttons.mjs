@@ -1,7 +1,7 @@
 /**
  * Which tile props the app's Settings panel values fill (docs/ARCHITECTURE.md §7.7): the app-wide words,
- * icons, Quick Add switch and photo shape (Common Buttons and Product Photos) that `useAppSettings()` reads
- * from the Live Layer, and that a screen or a tile's wiring passes, under the tile's own prop names, as
+ * icons and photo shape (Common Buttons and Product Photos) that `useAppSettings()` reads from the Live
+ * Layer, and that a screen or a tile's wiring passes, under the tile's own prop names, as
  * `useLLGroup`'s third argument: `useLLGroup(path, defaults, { cartIcon: app.buttons.cartIcon })`. The PM
  * panel shows one tile instance's own values and can't see these, so a field they fill must never hide,
  * nor decide whether another field hides (`showWhen`, scripts/lib/tile-meta.mjs).

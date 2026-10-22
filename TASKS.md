@@ -136,7 +136,7 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
   4. Account shows its headings and the four links; Notifications and Accessibility show their switches.
   5. The old Amore app (13.0.0) on the same phone: unchanged, except the header's logo once `brand.logo` is published.
 - [ ] **Listing redesign: questions** (built overnight 2026-10-08 under "don't ask, implement; questions after"; ARCHITECTURE "Product listings today" marks each call **(overnight)**). One answer each:
-  1. **Add to Cart bar:** it shows only with Common Buttons' "Allow Quick Add to Cart" on (rule 15), and the recording has it on every card. Turn the setting on for Amore, or make the bar always show on grids?
+  1. **Add to Cart bar:** it shows only with Common Buttons' "Allow Quick Add to Cart" on (rule 15), and the recording has it on every card. Turn the setting on for Amore, or make the bar always show on grids? **Answered 2026-10-22** (Head of Engineering): it shows on every product card by default, and the setting (now "Quick Add") decides what a tap does: on, a one-size product goes straight into the cart; off, every tap opens the variant page (rule 15, §7.7).
   2. **Card title:** the recording's two lines (a style name, then the rest in grey) need a short name Shopify doesn't have. One title line as now, or split on " - " ("LOT #226" / "Flutter Sleeve Tie-Front Blouse")?
   3. **Colour circles:** a colour the phone knows by name is filled with it, any other shows its variant's photo. Keep, or always the photo, or set Shopify swatches on the store? And should tapping a circle show that colour's photo?
   4. **Products per row:** one remembered choice for every grid with the switch (collections, Home tabs, search). Per screen instead? Favorites has no switch: add one?
@@ -147,7 +147,7 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
   9. **Not changed:** the Waitlist cards, "You May Also Like" rails, and the Live and Replay shop sheets keep their own cards. Redesign them too?
   10. **Product Photos:** cart and order lines don't follow it (read "in cart" as "in card"). Should they? And should Amore set a value now (the cards differ today: Collection whole photos, the rest filled; Replay 4:5)?
 - [ ] **Listing redesign on the phones** (2026-10-08; checked in the web preview the same night: the bar, the switch at 1/2/3, the chips, the filter and sort sheets, search, the Add to Bag sheet):
-  1. **Cards:** swipe a card's photos sideways (the dots follow; the grid still scrolls up and down); a tap opens the product; with "Allow Quick Add to Cart" on, the Add to Bag bar adds or opens the sheet.
+  1. **Cards:** swipe a card's photos sideways (the dots follow; the grid still scrolls up and down); a tap opens the product; the Add to Bag bar is on every card: with Quick Add on (the default) it adds a one-size product and opens the sheet for one with sizes; with Quick Add off it always opens the sheet (2026-10-22).
   2. **Rows:** at 1, 2 and 3 per row, no empty space between rows (the web preview's captures showed stale row heights after resizing; its own layout was tight). The choice is kept after the app restarts.
   3. **Chips:** apply two filters and a price; each chip's ✕ takes off one; the row scrolls and fades at its ends.
   4. **Sheets:** the filter sheet's sections and the price fields above the keyboard; the sort sheet applies only on Apply.
@@ -432,7 +432,7 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
   4. **Back:** Android's back goes back inside the page, then leaves; the header's back does the same.
   5. **Offline:** in flight mode, "You're offline…" with Retry; Retry with the connection back loads the page.
 - [ ] **Where the toast sits** (2026-10-19, ENG-695; docs/ARCHITECTURE.md §6.3, `ToastHost`), on a Face ID iPhone and on an Android phone with gesture navigation, then with three-button navigation (Settings › System › Navigation mode); an iPad too, as the app supports tablets:
-  1. **A tab screen** (Home or Shop): tap a product card's star: "Saved to your wishlist" sits just above the tab bar, not on it.
+  1. **A tab screen** (Home or Shop): tap a product card's star: "Saved to your favorites" (sdk-shopify 0.22.0's words) sits just above the tab bar, not on it.
   2. **Live, typing:** tap the comment box, and with the keyboard up tap the product card's star: the toast sits just above the comment box, over the chat, never behind the keyboard or on the box. Put the keyboard away and tap the star again: just above the comment row (with three buttons too, where it used to cover the row's top).
   3. **Cart, the order note:** type in the note, and with the keyboard up tap a line's bin: "Product removed from the Cart" shows above the keyboard.
   4. **A keyboard in a page that closes:** signed out on Live, bid, sign in with Shopify (type the code), finish: the sign-in toast is at its usual place, not a keyboard's height up (the Live screen's bottom group once stayed up after this page's keyboard, "Live chat today").

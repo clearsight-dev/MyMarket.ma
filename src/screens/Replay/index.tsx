@@ -64,7 +64,6 @@ export default function Replay() {
   const shopBar = useLLGroup<ReplayShopBar01Props>(["replay", "tile6"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
-    showQuickAdd: app.buttons.allowQuickAdd,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,

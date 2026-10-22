@@ -178,7 +178,7 @@ describe("the variant page's \"You May Also Like\"", () => {
     await renderTile(<VariantSelector />);
     await act(async () => undefined);
     expect(mockOptions.recommendations).toMatchObject({ enabled: true });
-    await user.press(screen.getByRole("button", { name: /Linen Shirt/ }));
+    await user.press(screen.getByRole("button", { name: /^Linen Shirt/ }));
     expect(mockNav.dispatch).toHaveBeenCalledWith(StackActions.replace("Product", { handle: "linen-shirt" }));
   });
 });

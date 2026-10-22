@@ -48,7 +48,7 @@ export interface RecentlyViewed01Props {
   /** The circle behind the favourite icon. Default: "colors.elevated". */
   favoriteBackgroundColor?: TColor;
 
-  /** An Add to Cart button on each card (the app's "Allow Quick Add to Cart" setting). */
+  /** An Add to Cart button on each card (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
   showQuickAdd?: TBoolean;
   /**
    * How Add to Cart is drawn: `plusOnPhoto` (the default, as the cards are small), a small round + at the
@@ -468,7 +468,8 @@ export default function RecentlyViewed01({
   removeFavoriteLabel = DEFAULTS.removeFavoriteLabel,
   favoriteColor,
   favoriteBackgroundColor,
-  showQuickAdd = false,
+  // On every card unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
+  showQuickAdd = true,
   quickAddButton = "plusOnPhoto",
   quickAddColor,
   quickAddTextColor,

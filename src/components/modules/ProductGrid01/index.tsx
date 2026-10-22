@@ -45,7 +45,7 @@ export interface ProductGrid01Props {
   favoriteSavedIcon?: TText;
   /** An Ionicons name: the star on a product that isn't a favourite yet. */
   favoriteNotSavedIcon?: TText;
-  /** Add to Cart on each card (the app's "Allow Quick Add to Cart" setting). */
+  /** Add to Cart on each card (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
   showQuickAdd?: TBoolean;
   /**
    * How Add to Cart is drawn: `bar`, a dark bar across the foot of the photo (the default since
@@ -747,7 +747,8 @@ export default function ProductGrid01({
   loadingMoreLabel = DEFAULTS.loadingMoreLabel,
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
-  showQuickAdd = false,
+  // On every card unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
+  showQuickAdd = true,
   quickAddStyle = "bar",
   quickAddBarColor = "colors.text",
   quickAddBarTextColor = "colors.background",

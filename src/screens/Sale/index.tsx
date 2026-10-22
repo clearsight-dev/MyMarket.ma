@@ -18,7 +18,6 @@ export default function Sale() {
   const grid = useLLGroup<ProductGrid01Props>(["sale", "tile1"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
-    showQuickAdd: app.buttons.allowQuickAdd,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,

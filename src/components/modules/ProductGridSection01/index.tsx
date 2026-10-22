@@ -204,7 +204,7 @@ export interface ProductGridSection01Props {
   /** Every badge's font and size. */
   badgeTypography?: TTypography;
 
-  /** An Add to Cart button on each card (the app's "Allow Quick Add to Cart" setting). */
+  /** An Add to Cart button on each card (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
   showQuickAdd?: TBoolean;
   /**
    * How Add to Cart is drawn: `outlined` (the default), a rounded outline with the cart icon; `filled`, a

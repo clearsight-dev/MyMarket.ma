@@ -75,7 +75,7 @@ export interface ReplayShopBar01Props {
   imageAspectRatio?: TAspectRatio;
   /** How a card's photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
-  /** An Add to Cart button under each card's price (the app's "Allow Quick Add to Cart" setting). */
+  /** An Add to Cart button under each card's price (on unless the PM turns it off; what a tap does is the app's Quick Add setting). */
   showQuickAdd?: TBoolean;
   addToCartLabel?: TText;
   /** For screen readers: the Add to Cart button. `{addToCartLabel}` and `{title}` become its words. */
@@ -380,7 +380,8 @@ export default function ReplayShopBar01({
   showFavorites = true,
   imageAspectRatio = "4:5",
   imageFit = "cover",
-  showQuickAdd = false,
+  // On every card unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
+  showQuickAdd = true,
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,

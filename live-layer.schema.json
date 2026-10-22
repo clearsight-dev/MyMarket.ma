@@ -193,9 +193,10 @@
       },
       {
         "id": "app.buttons.allowQuickAdd",
-        "label": "Allow Quick Add",
+        "label": "Quick Add",
         "type": "boolean",
-        "help": "Add to Cart on every product card: a bar across its photo, or a button under its price.",
+        "default": true,
+        "help": "On: a product with one size goes straight into the cart; one with more opens its options. Off: Add to Cart always opens the product's options.",
         "advanced": false
       }
     ]
@@ -379,7 +380,7 @@
     "type": "app",
     "category": "Alerts & Toasts",
     "id": "settings.alerts.wishlist",
-    "label": "Wishlist Alerts",
+    "label": "Favorites Alerts",
     "screens": [
       "App"
     ],

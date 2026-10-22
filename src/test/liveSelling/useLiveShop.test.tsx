@@ -38,10 +38,14 @@ const mockToggleFavorite = jest.fn();
 let mockCustomerEmail: string | null = null;
 /** The shop's own currency, which a link lot's price is in (the SDK gives a link none). */
 let mockShopCurrency: string | null = "USD";
-// The cart's add, inside the SDK too: its `useQuickAdd` (0.15) reads the provider's module, not the root.
+/** The app's Quick Add setting, as App.tsx gives it to `ShopifyProvider` (`quickAddStraightToCart`, sdk-shopify 0.22). */
+let mockQuickAddStraightToCart = true;
+// The cart's add and the app's Quick Add setting, inside the SDK too: its `useQuickAdd` (0.15) reads the
+// provider's module, not the root.
 jest.mock("../../../node_modules/@tiledev/sdk-shopify/dist/react/ShopifyProvider", () => ({
   ...jest.requireActual<Record<string, unknown>>("../../../node_modules/@tiledev/sdk-shopify/dist/react/ShopifyProvider"),
   useCart: () => ({ addLine: mockAddLine }),
+  useShopify: () => ({ quickAddStraightToCart: mockQuickAddStraightToCart }),
 }));
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
@@ -143,6 +147,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockCustomerEmail = null;
   mockShopCurrency = "USD";
+  mockQuickAddStraightToCart = true;
   mockAddLine.mockResolvedValue({ ok: true });
 });
 
@@ -240,6 +245,15 @@ describe("the Live screen's shop", () => {
     await act(async () => shop().shopButton.onQuickAdd(cardigan));
     expect(mockAddLine).not.toHaveBeenCalled();
     expect(routes.openVariantPage).toHaveBeenCalledWith({ ...TEE_PAGE, handle: "brushed-knit-cardigan", announceToLiveRoom: { lotNumber: "101" } }, mockNav);
+  });
+
+  test("with the app's Quick Add off, a one-size product opens the variant page too, with the credit (2026-10-22)", async () => {
+    mockQuickAddStraightToCart = false;
+    const shop = await renderShop();
+    await act(async () => shop().shopButton.onQuickAdd(tee));
+    expect(mockAddLine).not.toHaveBeenCalled();
+    expect(mockAnnounce).not.toHaveBeenCalled();
+    expect(routes.openVariantPage).toHaveBeenCalledWith(TEE_PAGE, mockNav);
   });
 
   test("the room's chips: sales with their lot numbers, adds by first name, never an email", async () => {

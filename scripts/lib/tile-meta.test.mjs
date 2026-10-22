@@ -238,11 +238,8 @@ describe("Common Buttons", () => {
 
   test("a field they fill decides nothing", () => {
     assertRefused(
-      problemsAfter("ProductCarousel01", (_, field) => {
-        field("showQuickAdd").default = false;
-        field("quickAddColor").showWhen = { showQuickAdd: true };
-      }),
-      /names "showQuickAdd", which the app's Common Buttons fill \(useAppSettings\(\)\.buttons\.allowQuickAdd\)/,
+      problemsAfter("ProductCarousel01", (_, field) => (field("imageBackgroundColor").showWhen = { imageFit: "contain" })),
+      /names "imageFit", which the app's Common Buttons fill \(useAppSettings\(\)\.productPhotos\.fit\)/,
     );
   });
 
@@ -251,8 +248,10 @@ describe("Common Buttons", () => {
     assert.deepEqual(problems, []);
     assert.deepEqual([...bundles.get("productPhotos.aspectRatio")], ["imageAspectRatio"]);
     for (const tile of ["ProductCarousel01", "ProductGridSection01", "ProductTabs01"]) {
-      assert.deepEqual([...propsByTile.get(tile).get("showQuickAdd")], ["buttons.allowQuickAdd"], `${tile}'s wiring takes the Quick Add switch`);
+      assert.deepEqual([...propsByTile.get(tile).get("imageFit")], ["productPhotos.fit"], `${tile}'s wiring takes the photos' fit`);
     }
+    // Allow Quick Add decides what Add to Cart does, not whether it shows (2026-10-22): it fills no tile's prop.
+    assert.equal(bundles.get("buttons.allowQuickAdd"), undefined, "Allow Quick Add fills no tile's showQuickAdd");
     assert.ok(propsByTile.get("StoreHeader01").has("cartIcon"), "the screens pass the cart icon to StoreHeader01");
     assert.deepEqual([...propsByTile.get("StoreHeader01").get("wishlistIcon")], ["buttons.wishlistNotSavedIcon"], "the store header's Favorites button takes the wishlist icon");
     assert.ok(propsByTile.get("SettingsHeader01").has("favoritesIcon"), "SettingsHeader01's Favorites button takes the wishlist icon");
