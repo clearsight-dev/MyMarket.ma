@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Dimensions } from "react-native";
+import { AccessibilityInfo, Dimensions, StyleSheet } from "react-native";
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { THEME } from "@/core/providers";
@@ -153,6 +153,25 @@ describe("BlogSection01", () => {
     expect(page).toHaveStyle({ width: 358, paddingHorizontal: 16 });
     await fireEvent(screen.getByTestId("blog-section-slides"), "momentumScrollEnd", { nativeEvent: { contentOffset: { x: 716, y: 0 } } });
     expect(markedDot()).toBe(2);
+  });
+
+  // ENG-948 (2026-10-22, Head of Engineering: "up to 10 dots, sliding"): up to 12 articles drew 12 dots.
+  test("12 articles give 10 dots, and the window follows the current article, its end dots smaller where more lie past them", async () => {
+    await renderTile(<BlogSection01 {...fixtures.slideshow} articles={fourteenArticles} articleCount={12} />);
+    await fireEvent(drawnByTile()[0] as HostElement, "layout", { nativeEvent: { layout: { width: 358, height: 400 } } });
+    const sizes = () => dots().map((dot) => StyleSheet.flatten(dot.props.style).width);
+    expect(dots()).toHaveLength(10);
+    expect(markedDot()).toBe(0);
+    expect(sizes()).toEqual([7, 7, 7, 7, 7, 7, 7, 7, 7, 4]);
+    // The eighth article: the window moves on, the current dot in its middle, both ends smaller.
+    await fireEvent(screen.getByTestId("blog-section-slides"), "momentumScrollEnd", { nativeEvent: { contentOffset: { x: 7 * 358, y: 0 } } });
+    expect(dots()).toHaveLength(10);
+    expect(markedDot()).toBe(5);
+    expect(sizes()).toEqual([4, 7, 7, 7, 7, 7, 7, 7, 7, 7]);
+    // The last: the last ten, the last marked.
+    await fireEvent(screen.getByTestId("blog-section-slides"), "momentumScrollEnd", { nativeEvent: { contentOffset: { x: 11 * 358, y: 0 } } });
+    expect(markedDot()).toBe(9);
+    expect(sizes()).toEqual([4, 7, 7, 7, 7, 7, 7, 7, 7, 7]);
   });
 
   test("one article in a slideshow has no dots; the PM can turn them off", async () => {

@@ -142,7 +142,7 @@ export interface BlogSection01Props {
 
   /** The slideshow's dark fade over the photo's lower half, its darkness at the foot, 0–1. Default: 0.5. */
   scrimOpacity?: TNumber;
-  /** The slideshow's dot per article, the current one marked. Default: on. */
+  /** The slideshow's dot per article, the current one marked; at most 10, round the current one. Default: on. */
   showDots?: TBoolean;
   /** Default: light grey, #E2E2E2. */
   dotColor?: TColor;
@@ -170,6 +170,22 @@ const DEFAULTS = {
 /** The fewest and the most articles the section shows (and the screen reads). */
 const FEWEST_ARTICLES = 1;
 const MOST_ARTICLES = 12;
+/**
+ * The slideshow's most dots (ENG-948, decided 2026-10-22, Head of Engineering: "up to 10 dots, sliding"):
+ * with more articles (up to 12), ten round the current one.
+ */
+const MOST_DOTS = 10;
+
+/**
+ * Which dots are drawn, first to last: every one up to ten; past that, the ten round the current article,
+ * so its dot is always in view, the window stopping at either end. The end dot of a window with more
+ * articles past it is drawn smaller, a sign there are more.
+ */
+function dotsInView(count: number, current: number): { first: number; last: number } {
+  if (count <= MOST_DOTS) return { first: 0, last: count - 1 };
+  const first = Math.min(count - MOST_DOTS, Math.max(0, current - Math.floor(MOST_DOTS / 2)));
+  return { first, last: first + MOST_DOTS - 1 };
+}
 const SPACING: TSpacing = { marginTop: 24 };
 /** Round the words: under a photo, beside it, and on a plate or over a photo. */
 const TEXT_SPACING_UNDER: TSpacing = { paddingTop: 10 };
@@ -665,6 +681,7 @@ export default function BlogSection01({
     // One article a page, the section's width (its room at the sides inside the page). At most 12: a
     // FlatList that pages (FlashList is for lists over 15).
     const dotOn = Math.min(currentSlide, shownArticles.length - 1);
+    const dotWindow = dotsInView(shownArticles.length, dotOn);
     const currentDot = getThemeValue(activeDotColor, "colors.onBackground");
     const otherDot = getThemeValue(dotColor, "#E2E2E2");
     const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -715,16 +732,21 @@ export default function BlogSection01({
         />
         {showDots !== false && shownArticles.length > 1 ? (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.dots}>
-            {shownArticles.map((article, index) => (
-              <View
-                key={article.id}
-                testID={index === dotOn ? "blog-section-current-dot" : "blog-section-dot"}
-                style={[
-                  styles.dot,
-                  { backgroundColor: index === dotOn ? currentDot : otherDot },
-                ]}
-              />
-            ))}
+            {shownArticles.slice(dotWindow.first, dotWindow.last + 1).map((article, offset) => {
+              const index = dotWindow.first + offset;
+              const morePastIt = (index === dotWindow.first && index > 0) || (index === dotWindow.last && index < shownArticles.length - 1);
+              return (
+                <View
+                  key={article.id}
+                  testID={index === dotOn ? "blog-section-current-dot" : "blog-section-dot"}
+                  style={[
+                    styles.dot,
+                    morePastIt && styles.dotAtEdge,
+                    { backgroundColor: index === dotOn ? currentDot : otherDot },
+                  ]}
+                />
+              );
+            })}
           </View>
         ) : null}
       </View>
@@ -801,5 +823,7 @@ const styles = StyleSheet.create({
   buttonCentred: { alignSelf: "center" },
   dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, paddingTop: 12 },
   dot: { width: 7, height: 7, borderRadius: 4 },
+  // The end dot with more articles past it: smaller (the row centres it).
+  dotAtEdge: { width: 4, height: 4, borderRadius: 2 },
   pressed: { opacity: 0.85 },
 });

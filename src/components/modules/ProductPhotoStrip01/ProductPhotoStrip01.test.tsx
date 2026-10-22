@@ -125,6 +125,46 @@ describe("ProductPhotoStrip01, the strip", () => {
     expect(marked()).toEqual([true, false, false]);
   });
 
+  // ENG-948 (2026-10-22, Head of Engineering: "up to 10 dots, sliding"): 14 photos drew 14 dots.
+  test("14 photos give 10 dots, and the window follows the marked photo, its end dots smaller where more lie past them", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fourteenWideWithDots} />);
+    await stripIsLaidOut();
+    const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");
+    const dots = () => screen.getAllByTestId("strip-dot").map((dot) => StyleSheet.flatten(dot.props.style));
+    const markedColor = colors.onBackground.light;
+    const marked = () => dots().map((dot) => dot.backgroundColor === markedColor);
+    const sizes = () => dots().map((dot) => dot.width);
+    const tenWith = (position: number) => Array.from({ length: 10 }, (_, index) => index === position);
+
+    // Unscrolled: the first ten, the first marked; more past the tenth, so it is smaller.
+    expect(dots()).toHaveLength(10);
+    expect(marked()).toEqual(tenWith(0));
+    expect(sizes()).toEqual([6, 6, 6, 6, 6, 6, 6, 6, 6, 4]);
+
+    // At the ninth photo (175 + 10 a card): the window moves on, the marked dot in its middle, both ends smaller.
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 8 * 185, y: 0 } } });
+    expect(dots()).toHaveLength(10);
+    expect(marked()).toEqual(tenWith(5));
+    expect(sizes()).toEqual([4, 6, 6, 6, 6, 6, 6, 6, 6, 4]);
+
+    // At the end (14 × 175 + 13 × 10 = 2580 wide, in 358: the end is at 2222): the last ten, the last marked.
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 2222, y: 0 } } });
+    expect(dots()).toHaveLength(10);
+    expect(marked()).toEqual(tenWith(9));
+    expect(sizes()).toEqual([4, 6, 6, 6, 6, 6, 6, 6, 6, 6]);
+
+    // Back to the start; a swipe still stops on a photo.
+    await fireEvent.scroll(scroller, { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+    expect(marked()).toEqual(tenWith(0));
+    expect(scroller.props.snapToInterval).toBe(185);
+  });
+
+  test("ten photos or fewer: a dot each, none smaller", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.tenWideWithDots} />);
+    const sizes = screen.getAllByTestId("strip-dot").map((dot) => StyleSheet.flatten(dot.props.style).width);
+    expect(sizes).toEqual(Array.from({ length: 10 }, () => 6));
+  });
+
   test("too few photos to fill the strip sit at its left, or centred when the PM asks", async () => {
     const rowOf = () => {
       const [scroller] = screen.container.queryAll((element) => element.type === "RCTScrollView");

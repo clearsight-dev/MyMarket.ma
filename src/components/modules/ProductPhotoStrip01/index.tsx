@@ -52,7 +52,8 @@ export interface ProductPhotoStrip01Props {
   align?: TEnum<"left" | "center">;
   /**
    * A dot per photo under the strip, the photo at the strip's start marked (the last one once the strip
-   * is scrolled to its end); with it, a swipe stops on a photo. Off by default.
+   * is scrolled to its end); with it, a swipe stops on a photo. At most 10 dots: with more photos, ten
+   * round the marked one (ENG-948). Off by default.
    */
   showDots?: TBoolean;
   /** Card corner radius, 0–24. */
@@ -94,6 +95,22 @@ const DEFAULTS = {
 
 /** How many plain cards hold the strip's place while it loads. */
 const LOADING_CARDS = 3;
+/**
+ * At most this many dots (ENG-948, decided 2026-10-22, Head of Engineering: "up to 10 dots, sliding"):
+ * a product with 14 photos drew 14, which could run past a narrow sheet.
+ */
+const MOST_DOTS = 10;
+
+/**
+ * Which dots are drawn, first to last: every one up to ten; past that, the ten round the marked photo,
+ * so its dot is always in view, the window stopping at either end. The end dot of a window with more
+ * photos past it is drawn smaller, a sign there are more.
+ */
+function dotsInView(count: number, marked: number): { first: number; last: number } {
+  if (count <= MOST_DOTS) return { first: 0, last: count - 1 };
+  const first = Math.min(count - MOST_DOTS, Math.max(0, marked - Math.floor(MOST_DOTS / 2)));
+  return { first, last: first + MOST_DOTS - 1 };
+}
 
 /** Between two cards. */
 const CARD_GAP = 10;
@@ -273,6 +290,7 @@ export default function ProductPhotoStrip01({
 
   const showLoading = loading && photos.length === 0;
   if (photos.length === 0 && !showLoading) return null;
+  const dotWindow = dotsInView(photos.length, markedPhoto);
 
   const width = clamp(cardWidth, 96, 240, 135);
   const look: CardLook = {
@@ -399,13 +417,21 @@ export default function ProductPhotoStrip01({
       )}
       {showDots && !showLoading && photos.length > 1 ? (
         <View pointerEvents="none" style={styles.dots}>
-          {photos.map((photo, index) => (
-            <View
-              key={photo.id}
-              testID="strip-dot"
-              style={[styles.dot, { backgroundColor: index === markedPhoto ? getThemeValue("colors.onBackground") : "#D4D4D4" }]}
-            />
-          ))}
+          {photos.slice(dotWindow.first, dotWindow.last + 1).map((photo, offset) => {
+            const index = dotWindow.first + offset;
+            const morePastIt = (index === dotWindow.first && index > 0) || (index === dotWindow.last && index < photos.length - 1);
+            return (
+              <View
+                key={photo.id}
+                testID="strip-dot"
+                style={[
+                  styles.dot,
+                  morePastIt && styles.dotAtEdge,
+                  { backgroundColor: index === markedPhoto ? getThemeValue("colors.onBackground") : "#D4D4D4" },
+                ]}
+              />
+            );
+          })}
         </View>
       ) : null}
 
@@ -442,5 +468,7 @@ const styles = StyleSheet.create({
   centred: { flexGrow: 1, justifyContent: "center" },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6, paddingTop: 10 },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  // The end dot with more photos past it: smaller, centred on the line of dots.
+  dotAtEdge: { width: 4, height: 4, borderRadius: 2, alignSelf: "center" },
   hidden: { opacity: 0 },
 });

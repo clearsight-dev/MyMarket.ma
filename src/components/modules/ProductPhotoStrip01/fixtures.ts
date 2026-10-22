@@ -126,6 +126,20 @@ export const fixtures = {
   tooWide: { ...withInsets([strip.front, strip.back]), cardWidth: 999, cardRadius: 999 },
   tallWithDots: { ...withInsets([strip.front, strip.back]), imageAspectRatio: "2:3", cardWidth: 180, cardRadius: 0, showDots: true },
   // Three wide photos with dots: the strip can't scroll the last one to its start (2026-10-16).
+  // A product with 14 photos (ENG-948): ten dots at most, the window moving with the marked photo.
+  fourteenWideWithDots: {
+    ...withInsets(Array.from({ length: 14 }, (_, number) => still(`photo-${number + 1}`))),
+    imageAspectRatio: "2:3" as const,
+    cardWidth: 175,
+    showDots: true,
+  },
+  // Exactly ten: a dot each, none smaller.
+  tenWideWithDots: {
+    ...withInsets(Array.from({ length: 10 }, (_, number) => still(`photo-${number + 1}`))),
+    imageAspectRatio: "2:3" as const,
+    cardWidth: 175,
+    showDots: true,
+  },
   threeWideWithDots: { ...withInsets([strip.front, strip.back, strip.detail]), imageAspectRatio: "2:3", cardWidth: 175, showDots: true },
   // One photo, centred when the PM asks (2026-10-16); left by default.
   onePhotoCentred: { ...withInsets([strip.front]), align: "center" as const },
