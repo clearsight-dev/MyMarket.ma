@@ -742,6 +742,10 @@ function plainValue(expression, constants, depth = 0) {
  * What the tile uses for each prop left unset: the defaults written in its component's props
  * (`layout = "row"`, `emptyLabel = DEFAULTS.emptyLabel`), read with the TypeScript compiler. prop →
  * `{ value }`, or `{ code }` when the default isn't a plain value. A prop without one isn't in the map.
+ *
+ * A colour's default is the second argument where the tile draws it, `getThemeValue(dividerColor,
+ * "#E2E2E2")` (§6.2 rule 19, 2026-10-22): read for a prop with no default in its props, when every such
+ * call gives the same plain value (different ones are `{ code }`).
  */
 export function codeDefaultsOf(tile) {
   const sourceFile = parse(`${MODULES}/${tile}/index.tsx`);
@@ -756,11 +760,37 @@ export function codeDefaultsOf(tile) {
   const props = component?.parameters[0]?.name;
   const defaults = new Map();
   if (!props || !ts.isObjectBindingPattern(props)) return defaults;
+  /** A prop with no default in the props, by the name the component reads it with. */
+  const withoutDefault = new Map();
   for (const element of props.elements) {
-    if (element.dotDotDotToken || !element.initializer) continue;
+    if (element.dotDotDotToken) continue;
     const prop = (element.propertyName ?? element.name).getText(sourceFile);
+    if (!element.initializer) {
+      if (ts.isIdentifier(element.name)) withoutDefault.set(element.name.text, prop);
+      continue;
+    }
     const value = plainValue(element.initializer, constants);
     defaults.set(prop, value === NOT_PLAIN ? { code: element.initializer.getText(sourceFile) } : { value });
+  }
+  // `getThemeValue(<prop>, <default>)`: a colour's default where the tile draws it.
+  const colourDefaults = new Map();
+  const visit = (node) => {
+    if (ts.isCallExpression(node) && node.arguments.length === 2) {
+      const callee = ts.isPropertyAccessExpression(node.expression) ? node.expression.name : node.expression;
+      const [value, fallback] = node.arguments;
+      if (ts.isIdentifier(callee) && callee.text === "getThemeValue" && ts.isIdentifier(value) && withoutDefault.has(value.text)) {
+        const prop = withoutDefault.get(value.text);
+        const plain = plainValue(fallback, constants);
+        if (!colourDefaults.has(prop)) colourDefaults.set(prop, []);
+        colourDefaults.get(prop).push(plain === NOT_PLAIN ? { code: node.getText(sourceFile) } : { value: plain });
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (component.body) visit(component.body);
+  for (const [prop, found] of colourDefaults) {
+    const values = new Set(found.map((one) => ("value" in one ? one.value : NOT_PLAIN)));
+    defaults.set(prop, values.size === 1 && !values.has(NOT_PLAIN) ? found[0] : { code: found.find((one) => "code" in one)?.code ?? found.map((one) => JSON.stringify(one.value)).join(" or ") });
   }
   return defaults;
 }

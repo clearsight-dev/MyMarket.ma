@@ -40,4 +40,20 @@ describe("launchWarnings", () => {
     assert.match(warnings[2], /^home\.tile2\.collectionHandle/);
     assert.match(warnings[3], /^shop\.tile38\.items/);
   });
+
+  test("a value naming a colour dropped on 2026-10-22, and a theme colour of another name: each warned", () => {
+    const config = {
+      brand: { logo: { uri: "https://cdn.example.com/logo.png" }, colors: { primary: "#6C5444", secondary: "#A94D62" } },
+      app: { theme: { colors: { background: "#FFFFFF", text: "#1C1714", muted: "#777472" } } },
+      home: { tile2: { collectionHandle: "new-arrivals", dividerColor: "colors.text", cardColor: "colors.surface", titleColor: "colors.onBackground" } },
+      shop: { tile38: { items: [{ type: "collection", handle: "tops", title: "Tops" }] } },
+    };
+    assert.deepEqual(launchWarnings(schema, config).warnings, [
+      "brand.colors.secondary: the theme has six colours now, so this one is ignored",
+      "app.theme.colors.text: the theme's text colour is onBackground now; publish it as app.theme.colors.onBackground",
+      "app.theme.colors.muted: the theme has six colours now, so this one is ignored",
+      'home.tile2.dividerColor: "colors.text" is no colour now, so the tile draws its own default; publish "colors.onBackground" (docs/six-colours-recipe.md)',
+      'home.tile2.cardColor: "colors.surface" is no colour now, so the tile draws its own default; publish its colour written out (docs/six-colours-recipe.md)',
+    ]);
+  });
 });
