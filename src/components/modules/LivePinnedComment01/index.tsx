@@ -16,8 +16,11 @@ export interface LivePinnedComment01Props {
   /** The pin before the words. */
   showIcon?: TBoolean;
 
+  /** Default: the theme's onBackground. */
   backgroundColor?: TColor;
+  /** Default: the theme's background. */
   textColor?: TColor;
+  /** Default: the theme's background. */
   iconColor?: TColor;
   textTypography?: TTypography;
   /** Padding and margin. Default: 12 at the sides. */
@@ -53,9 +56,6 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-
 /**
  * The comment the host or a moderator pinned for the room, as a banner over the chat: two lines at most, with a pin. The SDK keeps it current (pinned,
  * replaced, unpinned, re-read after a reconnect) and drops it once the show has ended. A screen reader
@@ -68,9 +68,9 @@ export default function LivePinnedComment01({
   pinnedComment = null,
   pinnedLabel,
   showIcon = true,
-  backgroundColor = "colors.text",
-  textColor = "colors.background",
-  iconColor = "colors.background",
+  backgroundColor,
+  textColor,
+  iconColor,
   textTypography,
   spacing,
 }: LivePinnedComment01Props) {
@@ -82,14 +82,14 @@ export default function LivePinnedComment01({
     <View
       accessible
       accessibilityLabel={`${textOr(pinnedLabel, DEFAULTS.pinnedLabel)}: ${words}`}
-      style={[styles.banner, spacingStyle(spacing, SPACING), { backgroundColor: getThemeValue(colorOr(backgroundColor, "colors.text")) }]}
+      style={[styles.banner, spacingStyle(spacing, SPACING), { backgroundColor: getThemeValue(backgroundColor, "colors.onBackground") }]}
     >
-      {showIcon !== false ? <Ionicons name="pin" size={14} color={getThemeValue(colorOr(iconColor, "colors.background"))} style={styles.icon} /> : null}
+      {showIcon !== false ? <Ionicons name="pin" size={14} color={getThemeValue(iconColor, "colors.background")} style={styles.icon} /> : null}
       {/* Two lines: a longer pin would push the chat down the video. */}
       <Text
         allowFontScaling={fontScaling}
         numberOfLines={2}
-        style={[styles.words, { color: getThemeValue(colorOr(textColor, "colors.background")) }, text("body", { size: 14, lineHeight: 19 }, textTypography)]}
+        style={[styles.words, { color: getThemeValue(textColor, "colors.background") }, text("body", { size: 14, lineHeight: 19 }, textTypography)]}
       >
         {words}
       </Text>

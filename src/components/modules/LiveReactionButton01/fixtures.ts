@@ -50,7 +50,7 @@ export const fixtures = {
   },
   restyled: {
     ...reactions,
-    buttonColor: "colors.scrim",
+    buttonColor: "rgba(17,17,17,0.45)",
     openButtonColor: "colors.primary",
     iconColor: "colors.accent",
     openIcon: "heart",
@@ -78,4 +78,6 @@ export const fixtures = {
     trayColor: "",
     spacing: { marginLeft: "x" } as unknown as TSpacing,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a name cut short.
+  badColours: { ...reactions, buttonColor: "#12", openButtonColor: "white-ish", iconColor: "  ", trayColor: "colors." },
 } satisfies Record<string, LiveReactionButton01Props>;

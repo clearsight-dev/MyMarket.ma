@@ -62,4 +62,11 @@ describe("LivePinnedComment01", () => {
     expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, marginLeft: 12, marginRight: 12 });
     expect(screen.getByText(/^Use code/)).toHaveStyle({ color: THEME.colors.background.light });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank", async () => {
+    await renderTile(<LivePinnedComment01 {...fixtures.badColours} />);
+    expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText(/^Use code/)).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByTestId("icon:pin")).toHaveProp("color", THEME.colors.background.light);
+  });
 });

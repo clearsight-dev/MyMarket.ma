@@ -24,9 +24,11 @@ export interface LiveSoldChips01Props {
   /** The count before the product's name on a sale without a lot number. `{quantity}` becomes how many. */
   countLabel?: TText;
 
+  /** Default: the theme's onBackground. */
   chipColor?: TColor;
+  /** Default: the theme's background. */
   textColor?: TColor;
-  /** The count on a sale without a lot number. */
+  /** The count on a sale without a lot number. Default: the theme's background. */
   countColor?: TColor;
   textTypography?: TTypography;
   /** Padding and margin around the chips. Default: 12 at the sides. */
@@ -59,8 +61,6 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const fill = (template: string, words: Record<string, string>) =>
@@ -78,16 +78,16 @@ export default function LiveSoldChips01({
   chips = [],
   soldWithLotLabel = DEFAULTS.soldWithLotLabel,
   countLabel = DEFAULTS.countLabel,
-  chipColor = "colors.text",
-  textColor = "colors.background",
-  countColor = "colors.background",
+  chipColor,
+  textColor,
+  countColor,
   textTypography,
   spacing,
 }: LiveSoldChips01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible || chips.length === 0) return null;
-  const chipFill = getThemeValue(colorOr(chipColor, "colors.text"));
-  const ink = getThemeValue(colorOr(textColor, "colors.background"));
+  const chipFill = getThemeValue(chipColor, "colors.onBackground");
+  const ink = getThemeValue(textColor, "colors.background");
   // The product's name held back, so the count reads first.
   const nameInk = withAlpha(ink, 0.75);
   const words = text("body", { size: 13, weight: "600" }, textTypography);
@@ -102,7 +102,7 @@ export default function LiveSoldChips01({
             </Text>
           ) : (
             <>
-              <Text allowFontScaling={fontScaling} style={[styles.count, { color: getThemeValue(colorOr(countColor, "colors.background")) }, words, styles.bold]}>
+              <Text allowFontScaling={fontScaling} style={[styles.count, { color: getThemeValue(countColor, "colors.background") }, words, styles.bold]}>
                 {fill(wordsOr(countLabel, DEFAULTS.countLabel), { quantity: String(chip.quantity) })}
               </Text>
               <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.name, { color: nameInk }, words]}>

@@ -27,4 +27,12 @@ export const fixtures = {
     ringColor: false as unknown as string,
     discColor: 7 as unknown as string,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a name cut short.
+  badColours: {
+    winner: { key: "104|Jane|45", name: "Jane", amount: "$45.00", isYou: false },
+    ringColor: "#12",
+    discColor: "white-ish",
+    initialColor: "  ",
+    captionColor: "colors.",
+  },
 } satisfies Record<string, LiveAuctionWin01Props>;

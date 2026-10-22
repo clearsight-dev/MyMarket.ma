@@ -63,4 +63,12 @@ describe("LiveSoldChips01", () => {
     expect(screen.getByText("Sold 104").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(stack()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank", async () => {
+    await renderTile(<LiveSoldChips01 {...fixtures.badColours} />);
+    expect(screen.getByText("Sold 104").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("Sold 104")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("2 SOLD")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: `${THEME.colors.background.light}bf` });
+  });
 });

@@ -157,6 +157,16 @@ describe("LiveReactionButton01", () => {
     expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: "#00000099" });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a name cut short", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LiveReactionButton01 {...fixtures.badColours} />);
+    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: "transparent" });
+    expect(screen.getByTestId("icon:happy-outline")).toHaveProp("color", THEME.colors.background.light);
+    await user.press(screen.getByRole("button", { name: "Reactions" }));
+    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: `${THEME.colors.background.light}38` });
+    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.onBackground.light}8c` });
+  });
+
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     const user = userEvent.setup();
     await renderTile(<LiveReactionButton01 {...fixtures.badLiveLayerValues} />);

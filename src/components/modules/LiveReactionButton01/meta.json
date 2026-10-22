@@ -78,7 +78,7 @@
         {
           "prop": "trayColor",
           "label": "Tray Background",
-          "help": "Empty: the page's ink at 55%.",
+          "help": "Empty: the words' colour at 55%.",
           "type": "color"
         },
         {

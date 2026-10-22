@@ -1,6 +1,7 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
-import { drawnByTile, renderTile, waitForFrame } from "@/test/renderTile";
+import { THEME } from "@/core/providers";
+import { drawnByTile, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
 import type { TestVideoPlayer } from "@/test/stand-ins/expoVideo";
 import { clips, fixtures } from "./fixtures";
 import ClipReel01, { type ClipReel01Props, type ClipReelItem } from "./index";
@@ -365,5 +366,51 @@ describe("ClipReel01, with no clips to show", () => {
     await renderTile(<ClipReel01 {...fixtures.errorRelabelled} />);
     expect(screen.getByText("The videos didn't load")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Try again" })).toBeOnTheScreen();
+  });
+});
+
+describe("ClipReel01's colours", () => {
+  const { colors } = THEME;
+  /** A clip's product bar: around its title and price. */
+  const productBarOf = (title: string) => screen.getByText(title).parent?.parent as HostElement;
+
+  test("by default: white on see-through dark over a black page, the product bar edged in white at 30%, Buy in the theme's primary", async () => {
+    await showReel(fixtures.reel);
+    const page = within(pageOf(clips.cutFromShow));
+    expect(pageOf(clips.cutFromShow)).toHaveStyle({ backgroundColor: "#000000" });
+    expect(page.getByRole("button", { name: "Share" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(page.getByTestId("icon:share-social-outline")).toHaveProp("color", "#FFFFFF");
+    expect(productBarOf("Velvet Holiday Dress")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", borderColor: "rgba(255,255,255,0.3)" });
+    expect(page.getByText("Velvet Holiday Dress")).toHaveStyle({ color: "#FFFFFF" });
+    expect(page.getByRole("button", { name: "Buy Velvet Holiday Dress" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(page.getByText("Buy")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("with no clips: a grey message on the theme's background", async () => {
+    await renderTile(<ClipReel01 {...fixtures.empty} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("No clips yet.")).toHaveStyle({ color: "#707070" });
+  });
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await showReel(fixtures.ownColours);
+    const page = within(pageOf(clips.cutFromShow));
+    expect(pageOf(clips.cutFromShow)).toHaveStyle({ backgroundColor: "#1C1714" });
+    expect(page.getByRole("button", { name: "Share" })).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(page.getByTestId("icon:share-social-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(productBarOf("Velvet Holiday Dress")).toHaveStyle({ borderColor: "#FFFFFF" });
+    expect(page.getByRole("button", { name: "Buy Velvet Holiday Dress" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(page.getByText("Buy")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await showReel(fixtures.badColours);
+    const page = within(pageOf(clips.cutFromShow));
+    expect(pageOf(clips.cutFromShow)).toHaveStyle({ backgroundColor: "#000000" });
+    expect(page.getByRole("button", { name: "Share" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(page.getByTestId("icon:share-social-outline")).toHaveProp("color", "#FFFFFF");
+    expect(productBarOf("Velvet Holiday Dress")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", borderColor: "rgba(255,255,255,0.3)" });
+    expect(page.getByRole("button", { name: "Buy Velvet Holiday Dress" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(page.getByText("Buy")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

@@ -86,4 +86,11 @@ describe("LiveAuctionWin01", () => {
     expect(words("won the auction for $45.00")).toBeOnTheScreen();
     expect(words("J").parent).toHaveStyle({ borderColor: "#EBAE06" });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a name cut short", async () => {
+    await renderTile(<LiveAuctionWin01 {...fixtures.badColours} />);
+    expect(words("J").parent).toHaveStyle({ borderColor: "#EBAE06" });
+    expect(words("J")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(words("Jane")).toHaveStyle({ color: THEME.colors.background.light });
+  });
 });
