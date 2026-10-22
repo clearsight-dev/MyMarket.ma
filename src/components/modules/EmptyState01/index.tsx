@@ -67,7 +67,10 @@ export interface EmptyState01Props {
   buttonColor?: TColor;
   /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
-  /** Button corner radius, 0–24. */
+  /**
+   * Button corner radius, 0–24. Default: a pill (23, half the button's 46 height), like the app's other buttons
+   * (ENG-955, 2026-10-22: "Only the button should be pill shaped like the rest of the app"; it was 8).
+   */
   buttonRadius?: TNumber;
   /** Padding and margin. Default: 24 at the sides; at the top, 64 above and 24 below. */
   spacing?: TSpacing;
@@ -201,7 +204,7 @@ export default function EmptyState01({
           onPress={onAction}
           style={({ pressed }) => [
             styles.button,
-            { backgroundColor: getThemeValue(buttonColor, "colors.primary"), borderRadius: clamp(buttonRadius, 0, 24, 8) },
+            { backgroundColor: getThemeValue(buttonColor, "colors.primary"), borderRadius: clamp(buttonRadius, 0, 24, 23) },
             pressed && styles.pressed,
           ]}
         >

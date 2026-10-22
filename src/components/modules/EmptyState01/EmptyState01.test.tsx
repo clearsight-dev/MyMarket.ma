@@ -47,7 +47,7 @@ describe("EmptyState01", () => {
     await renderTile(<EmptyState01 {...fixtures.favoritesEmpty} />);
     expect(screen.getByText("There's nothing in your favorites.")).toHaveStyle({ fontSize: 17.5, fontWeight: "700" });
     expect(circleAround("cube-outline")).toHaveStyle({ width: 134, height: 134, borderRadius: 67 });
-    expect(screen.getByRole("button", { name: "Explore Products" })).toHaveStyle({ borderRadius: 8 });
+    expect(screen.getByRole("button", { name: "Explore Products" })).toHaveStyle({ borderRadius: 23 });
   });
 
   test("the search prompt: its own icon, a bigger circle and the large title style", async () => {

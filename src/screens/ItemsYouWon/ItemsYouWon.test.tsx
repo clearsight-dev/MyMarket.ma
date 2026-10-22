@@ -135,6 +135,6 @@ describe("Items You Won's empty states look like the Cart's (ENG-955)", () => {
     expect(trophy).toHaveProp("color", THEME.colors.onBackground.light);
     expect(trophy.parent).toHaveStyle({ width: 134, height: 134, borderRadius: 67, backgroundColor: "#F1F1F1" });
     expect(screen.getByRole("header", { name: title })).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: THEME.colors.onBackground.light });
-    expect(screen.getByRole("button", { name: button })).toHaveStyle({ borderRadius: 8, backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByRole("button", { name: button })).toHaveStyle({ borderRadius: 23, backgroundColor: THEME.colors.primary.light });
   });
 });
