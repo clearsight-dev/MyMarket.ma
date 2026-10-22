@@ -102,6 +102,14 @@ const cards = [products.santa, products.onSale, products.withVideo, products.inA
 /** One that can be bought, one sold out, one in an auction, and one more that can be bought. */
 const quickAddCards = [products.santa, products.soldOut, products.inAuction, products.onSale];
 
+/** Every part of a card that takes a colour: a sale, a sold-out, a video, an auction, a line under the name, both badges. */
+const everyColourPart = {
+  products: [products.santa, products.onSale, products.withVideo, products.inAuction, products.soldOut, products.withFit],
+  subtitleMetafield: "custom.fit",
+  showSoldOutBadge: true,
+  showSaleBadge: true,
+} satisfies ProductGrid01Props;
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   cards: { products: cards, favoriteIds: [products.onSale.id] },
@@ -225,7 +233,7 @@ export const fixtures = {
   listingLook: {
     products: [products.withFit, products.onSale, products.soldOut, products.inAuction],
     textAlign: "center",
-    photoBackgroundColor: "colors.elevated",
+    photoBackgroundColor: "#FFFFFF",
     subtitleMetafield: "custom.fit",
     subtitleColor: "colors.accent",
     showSoldOutBadge: true,
@@ -287,5 +295,53 @@ export const fixtures = {
     showStockBadge: true,
     outOfStockBadgeLabel: "",
     unavailableBadgeLabel: "",
+  },
+
+  // Every part that takes a colour: a sale, a sold-out, a video, an auction and a line under the name; Add to Cart's bar.
+  everyColourPart: { ...everyColourPart },
+  // The PM's colours as the theme's six, each where it differs from the tile's own.
+  themeColours: {
+    ...everyColourPart,
+    cardColor: "colors.primary",
+    photoBackgroundColor: "colors.onBackground",
+    productTitleColor: "colors.onPrimary",
+    priceColor: "colors.onAccent",
+    compareAtPriceColor: "colors.background",
+    subtitleColor: "colors.onPrimary",
+    favoriteColor: "colors.onPrimary",
+    soldOutBadgeColor: "colors.primary",
+    soldOutBadgeTextColor: "colors.onPrimary",
+    saleBadgeColor: "colors.background",
+    saleBadgeTextColor: "colors.onBackground",
+    stockBadgeColor: "colors.accent",
+    stockBadgeTextColor: "colors.onAccent",
+    quickAddBarColor: "colors.background",
+    quickAddBarTextColor: "colors.onBackground",
+    soldOutButtonTextColor: "colors.onPrimary",
+    accentColor: "colors.background",
+    retryTextColor: "colors.onBackground",
+  },
+  // What a bad publish could send to every colour: hexes cut short or of no colour, words, blanks, a number, a name cut short.
+  badColours: {
+    ...everyColourPart,
+    cardColor: "#12",
+    photoBackgroundColor: "grey-ish",
+    productTitleColor: "  ",
+    priceColor: 7 as unknown as string,
+    compareAtPriceColor: "colors.",
+    subtitleColor: "#GGGGGG",
+    favoriteColor: "",
+    favoriteFillColor: "#12",
+    soldOutBadgeColor: "grey-ish",
+    soldOutBadgeTextColor: "  ",
+    saleBadgeColor: 7 as unknown as string,
+    saleBadgeTextColor: "colors.",
+    stockBadgeColor: "#GGGGGG",
+    stockBadgeTextColor: "",
+    quickAddBarColor: "#12",
+    quickAddBarTextColor: "grey-ish",
+    soldOutButtonTextColor: "  ",
+    accentColor: 7 as unknown as string,
+    retryTextColor: "colors.",
   },
 } satisfies Record<string, ProductGrid01Props>;

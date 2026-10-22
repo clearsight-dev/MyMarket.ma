@@ -748,3 +748,130 @@ describe("ProductGrid01, every fill's words have a field of their own (§6.2 rul
     expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.background.light, opacity: 0.6 });
   });
 });
+
+describe("ProductGrid01's colours", () => {
+  /** The colour each part of a card is drawn in. */
+  interface Look {
+    card: string;
+    photo: string;
+    name: string;
+    price: string;
+    oldPrice: string;
+    line: string;
+    favorite: string;
+    soldOutBadge: string;
+    soldOutBadgeWords: string;
+    saleBadge: string;
+    saleBadgeWords: string;
+    stockBadge: string;
+    stockBadgeWords: string;
+    bar: string;
+    barWords: string;
+    accent: string;
+    soldOutButtonWords: string;
+    retryWords: string;
+  }
+
+  async function expectEveryPart(props: (typeof fixtures)["everyColourPart"], look: Look) {
+    // The badges with Add to Cart off: its bar says Sold out and Being Auctioned too.
+    await renderTile(<ProductGrid01 {...props} showQuickAdd={false} />);
+    expect(screen.getByRole("imagebutton", { name: "Vintage Santa" }).parent?.parent).toHaveStyle({ backgroundColor: look.card });
+    expect(screen.getByRole("imagebutton", { name: "Vintage Santa" }).children[0]).toHaveStyle({ backgroundColor: look.photo });
+    expect(screen.getByText("Vintage Santa")).toHaveStyle({ color: look.name });
+    expect(screen.getAllByText("$42.99")[0]).toHaveStyle({ color: look.price });
+    expect(screen.getByText("$19.99")).toHaveStyle({ color: look.oldPrice });
+    expect(screen.getByText("One Size")).toHaveStyle({ color: look.line });
+    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    expect(within(star).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
+    const soldOut = screen.getByText("Sold out");
+    expect(soldOut).toHaveStyle({ color: look.soldOutBadgeWords });
+    expect(soldOut.parent).toHaveStyle({ backgroundColor: look.soldOutBadge });
+    const saving = screen.getByText("Save $7.00");
+    expect(saving).toHaveStyle({ color: look.saleBadgeWords });
+    expect(saving.parent).toHaveStyle({ backgroundColor: look.saleBadge });
+    // The auction's flag and the video's badge have no field: dark (#111111) with words and icon in the theme's onPrimary.
+    const flag = screen.getByText("Being Auctioned");
+    expect(flag).toHaveStyle({ color: colors.onPrimary.light });
+    expect(flag.parent).toHaveStyle({ backgroundColor: "#111111" });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByTestId("icon:play").parent).toHaveStyle({ backgroundColor: "#111111" });
+    // The stock badge, in the sold-out badge's place.
+    await renderTile(<ProductGrid01 {...props} showQuickAdd={false} showStockBadge />);
+    const outOfStock = screen.getByText("Out of Stock");
+    expect(outOfStock).toHaveStyle({ color: look.stockBadgeWords });
+    expect(outOfStock.parent).toHaveStyle({ backgroundColor: look.stockBadge });
+    // Add to Cart as a bar across the photo.
+    await renderTile(<ProductGrid01 {...props} />);
+    const bar = screen.getByRole("button", { name: "Add to Cart, Vintage Santa" });
+    expect(bar).toHaveStyle({ backgroundColor: look.bar });
+    expect(within(bar).getByText("Add to Cart")).toHaveStyle({ color: look.barWords });
+    // ...and as a button under the price: the accent's outline and words, Sold out's words, its outline grey (no field).
+    await renderTile(<ProductGrid01 {...props} quickAddStyle="button" />);
+    const button = screen.getByRole("button", { name: "Add to Cart, Vintage Santa" });
+    expect(button).toHaveStyle({ borderColor: look.accent });
+    expect(within(button).getByText("Add to Cart")).toHaveStyle({ color: look.accent });
+    const soldOutButton = screen.getByRole("button", { name: "Sold out, Brass Candlestick" });
+    expect(soldOutButton).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(within(soldOutButton).getByText("Sold out")).toHaveStyle({ color: look.soldOutButtonWords });
+    // Retry, on the accent's fill.
+    await renderTile(<ProductGrid01 {...props} products={[]} error />);
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: look.accent });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: look.retryWords });
+  }
+
+  /** The tile's own colours: one of the six where that is the role, else the base's colour written out. */
+  const tileOwn: Look = {
+    card: colors.background.light,
+    photo: "#F1F1F1",
+    name: colors.onBackground.light,
+    price: colors.onBackground.light,
+    oldPrice: "#707070",
+    line: "#707070",
+    favorite: colors.primary.light,
+    soldOutBadge: "#E2E2E2",
+    soldOutBadgeWords: colors.onBackground.light,
+    saleBadge: colors.primary.light,
+    saleBadgeWords: colors.onPrimary.light,
+    stockBadge: "#E2E2E2",
+    stockBadgeWords: colors.onBackground.light,
+    bar: colors.onBackground.light,
+    barWords: colors.background.light,
+    accent: colors.primary.light,
+    soldOutButtonWords: "#707070",
+    retryWords: colors.onPrimary.light,
+  };
+
+  test("by default every part is drawn in the tile's own colours", async () => {
+    await expectEveryPart(fixtures.everyColourPart, tileOwn);
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await expectEveryPart(fixtures.themeColours, {
+      card: colors.primary.light,
+      photo: colors.onBackground.light,
+      name: colors.onPrimary.light,
+      price: colors.onAccent.light,
+      oldPrice: colors.background.light,
+      line: colors.onPrimary.light,
+      favorite: colors.onPrimary.light,
+      soldOutBadge: colors.primary.light,
+      soldOutBadgeWords: colors.onPrimary.light,
+      saleBadge: colors.background.light,
+      saleBadgeWords: colors.onBackground.light,
+      stockBadge: colors.accent.light,
+      stockBadgeWords: colors.onAccent.light,
+      bar: colors.background.light,
+      barWords: colors.onBackground.light,
+      accent: colors.background.light,
+      soldOutButtonWords: colors.onPrimary.light,
+      retryWords: colors.onBackground.light,
+    });
+  });
+
+  test("a bad publish of a colour draws the tile's own: hexes cut short or of no colour, words, blanks, a number, a name cut short", async () => {
+    await expectEveryPart(fixtures.badColours, tileOwn);
+    // A fill for the star that is no colour draws none: only the favourite's outline.
+    await renderTile(<ProductGrid01 {...fixtures.badColours} showQuickAdd={false} />);
+    expect(screen.queryAllByTestId("icon:star")).toHaveLength(0);
+  });
+});

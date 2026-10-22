@@ -52,11 +52,11 @@ export interface ProductGrid01Props {
    * 2026-10-08), or `button`, an outlined button under the price, with the cart icon.
    */
   quickAddStyle?: TEnum<"bar" | "button">;
-  /** The bar's color. Default: "colors.text". */
+  /** The bar's color. Default: the theme's onBackground. */
   quickAddBarColor?: TColor;
-  /** The bar's words. Default: "colors.background". */
+  /** The bar's words. Default: the theme's background. */
   quickAddBarTextColor?: TColor;
-  /** The disabled button's words and icon. Default: "colors.muted". */
+  /** The disabled button's words and icon. Default: grey, #707070. */
   soldOutButtonTextColor?: TColor;
   addToCartLabel?: TText;
   /**
@@ -118,6 +118,7 @@ export interface ProductGrid01Props {
   /** Card corner radius, 0–16. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
+  /** The card's fill. Default: the theme's background. */
   cardColor?: TColor;
   /**
    * Padding round the product name and price, inside the card. Default: 8 at the sides and the bottom,
@@ -128,7 +129,7 @@ export interface ProductGrid01Props {
   textGap?: TNumber;
   /** Where the name, the line under it and the price sit across the card: `left` (default) or `center`. */
   textAlign?: TEnum<"left" | "center">;
-  /** The colour behind a photo, seen round one shown whole (`contain`) and while it loads. Default: "colors.surface". */
+  /** The colour behind a photo, seen round one shown whole (`contain`) and while it loads. Default: soft grey, #F1F1F1. */
   photoBackgroundColor?: TColor;
   /**
    * A line between the name and the price: a product metafield, `namespace.key`, which the app fetches
@@ -136,7 +137,7 @@ export interface ProductGrid01Props {
    * it: no line, and no room kept for one.
    */
   subtitleMetafield?: TText;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   subtitleColor?: TColor;
   subtitleTypography?: TTypography;
   /**
@@ -144,17 +145,17 @@ export interface ProductGrid01Props {
    * `showStockBadge` on, that badge draws instead. Default: off.
    */
   showSoldOutBadge?: TBoolean;
-  /** Default: "colors.border". */
+  /** The sold-out badge. Default: light grey, #E2E2E2. */
   soldOutBadgeColor?: TColor;
-  /** Default: "colors.text". */
+  /** The sold-out badge's words. Default: the theme's onBackground. */
   soldOutBadgeTextColor?: TColor;
   /** A badge at the photo's top left on a product on sale, with what it saves. Default: off. */
   showSaleBadge?: TBoolean;
   /** The sale badge's words: `{amount}` becomes the saving. Default: "Save {amount}". */
   saleBadgeLabel?: TText;
-  /** Default: "colors.primary". */
+  /** The sale badge. Default: the theme's primary. */
   saleBadgeColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** The sale badge's words. Default: the theme's onPrimary. */
   saleBadgeTextColor?: TColor;
   /**
    * A badge at the photo's top left saying a product can't be had: `outOfStockBadgeLabel` on one that
@@ -166,14 +167,14 @@ export interface ProductGrid01Props {
   outOfStockBadgeLabel?: TText;
   /** The stock badge's words, and the Add to Cart button's, on a product the screen marks unavailable. Default: "Unavailable". */
   unavailableBadgeLabel?: TText;
-  /** Default: "colors.border". */
+  /** The stock badge. Default: light grey, #E2E2E2. */
   stockBadgeColor?: TColor;
-  /** Default: "colors.text". */
+  /** The stock badge's words. Default: the theme's onBackground. */
   stockBadgeTextColor?: TColor;
   /** No price on a product carrying `flagTag` (one being auctioned). Default: off. */
   hidePriceWhenFlagged?: TBoolean;
   /**
-   * The favourite icon's colour. Default: "colors.primary". Until 2026-10-19 it was `accentColor`'s,
+   * The favourite icon's colour. Default: the theme's primary. Until 2026-10-19 it was `accentColor`'s,
    * which fills Retry and rings Add to Cart: an icon never takes another role's field (§6.2 rule 17).
    */
   favoriteColor?: TColor;
@@ -183,12 +184,15 @@ export interface ProductGrid01Props {
    * no fill.
    */
   favoriteFillColor?: TColor;
+  /** Spinners, Retry's fill, Add to Cart's outline and words. Default: the theme's primary. */
   accentColor?: TColor;
-  /** Retry's words, on the accent's fill. Default: "colors.onPrimary". */
+  /** Retry's words, on the accent's fill. Default: the theme's onPrimary. */
   retryTextColor?: TColor;
+  /** The product's name, and the dot of the photo on screen. Default: the theme's onBackground. */
   productTitleColor?: TColor;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  /** The price before the sale, struck through beside the price. Default: grey, #707070. */
   compareAtPriceColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -750,9 +754,9 @@ export default function ProductGrid01({
   // On every card unless the PM turns it off (§6.2 rule 15); what a tap does is the app's "Quick Add".
   showQuickAdd = true,
   quickAddStyle = "bar",
-  quickAddBarColor = "colors.text",
-  quickAddBarTextColor = "colors.background",
-  soldOutButtonTextColor = "colors.muted",
+  quickAddBarColor,
+  quickAddBarTextColor,
+  soldOutButtonTextColor,
   addToCartLabel = DEFAULTS.addToCartLabel,
   addToCartAccessibilityLabel = DEFAULTS.addToCartAccessibilityLabel,
   soldOutLabel = DEFAULTS.soldOutLabel,
@@ -782,34 +786,34 @@ export default function ProductGrid01({
   // The 2026-10-08 card: no border or corners, on the page's own color (a fashion store's listing).
   cardRadius = 0,
   showCardBorder = false,
-  cardColor = "colors.background",
+  cardColor,
   textSpacing,
   textGap = 6,
   favoriteFillColor,
   textAlign = "left",
-  photoBackgroundColor = "colors.surface",
+  photoBackgroundColor,
   subtitleMetafield = "",
-  subtitleColor = "colors.muted",
+  subtitleColor,
   subtitleTypography,
   showSoldOutBadge = false,
-  soldOutBadgeColor = "colors.border",
-  soldOutBadgeTextColor = "colors.text",
+  soldOutBadgeColor,
+  soldOutBadgeTextColor,
   showSaleBadge = false,
   saleBadgeLabel = DEFAULTS.saleBadgeLabel,
-  saleBadgeColor = "colors.primary",
-  saleBadgeTextColor = "colors.onPrimary",
+  saleBadgeColor,
+  saleBadgeTextColor,
   hidePriceWhenFlagged = false,
   showStockBadge = false,
   outOfStockBadgeLabel = DEFAULTS.outOfStockBadgeLabel,
   unavailableBadgeLabel = DEFAULTS.unavailableBadgeLabel,
-  stockBadgeColor = "colors.border",
-  stockBadgeTextColor = "colors.text",
+  stockBadgeColor,
+  stockBadgeTextColor,
   favoriteColor,
-  accentColor = "colors.primary",
-  retryTextColor = "colors.onPrimary",
-  productTitleColor = "colors.text",
-  priceColor = "colors.text",
-  compareAtPriceColor = "colors.muted",
+  accentColor,
+  retryTextColor,
+  productTitleColor,
+  priceColor,
+  compareAtPriceColor,
   productTitleTypography,
   priceTypography,
   onPressProduct,
@@ -825,35 +829,36 @@ export default function ProductGrid01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = useMemo<CardColors>(
     () => ({
-      card: getThemeValue(cardColor),
-      border: getThemeValue("colors.border"),
-      lightBackground: getThemeValue("colors.surface"),
-      title: getThemeValue(productTitleColor),
-      price: getThemeValue(priceColor),
-      compareAtPrice: getThemeValue(compareAtPriceColor),
-      secondaryText: getThemeValue("colors.muted"),
-      primary: getThemeValue(accentColor),
-      warning: getThemeValue("colors.warning"),
-      overlay: getThemeValue("colors.overlay"),
+      // Each colour field's default where it is drawn: a bad publish of one draws it too (§6.2 rule 19).
+      card: getThemeValue(cardColor, "colors.background"),
+      // The colours no field sets, written out.
+      border: "#E2E2E2",
+      lightBackground: "#F1F1F1",
+      title: getThemeValue(productTitleColor, "colors.onBackground"),
+      price: getThemeValue(priceColor, "colors.onBackground"),
+      compareAtPrice: getThemeValue(compareAtPriceColor, "#707070"),
+      secondaryText: "#707070",
+      primary: getThemeValue(accentColor, "colors.primary"),
+      warning: "#111111",
+      overlay: "#111111",
       textOnPrimary: getThemeValue("colors.onPrimary"),
-      disabledBorder: getThemeValue("colors.control"),
-      soldOutButtonText: getThemeValue(soldOutButtonTextColor),
-      bar: getThemeValue(quickAddBarColor),
-      barText: getThemeValue(quickAddBarTextColor),
-      otherDots: getThemeValue("colors.control"),
-      // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
-      favoriteFill: typeof favoriteFillColor === "string" && favoriteFillColor.trim() !== "" ? getThemeValue(favoriteFillColor) : "",
-      photoBackground: getThemeValue(photoBackgroundColor),
-      subtitle: getThemeValue(subtitleColor),
-      soldOutBadge: getThemeValue(soldOutBadgeColor),
-      soldOutBadgeText: getThemeValue(soldOutBadgeTextColor),
-      saleBadge: getThemeValue(saleBadgeColor),
-      saleBadgeText: getThemeValue(saleBadgeTextColor),
-      // Only a colour the PM set; otherwise the accent, as before.
+      disabledBorder: "#D4D4D4",
+      soldOutButtonText: getThemeValue(soldOutButtonTextColor, "#707070"),
+      bar: getThemeValue(quickAddBarColor, "colors.onBackground"),
+      barText: getThemeValue(quickAddBarTextColor, "colors.background"),
+      otherDots: "#D4D4D4",
+      // Only a colour the PM set: anything else (empty, a bad publish that is no colour) is no fill.
+      favoriteFill: getThemeValue(favoriteFillColor),
+      photoBackground: getThemeValue(photoBackgroundColor, "#F1F1F1"),
+      subtitle: getThemeValue(subtitleColor, "#707070"),
+      soldOutBadge: getThemeValue(soldOutBadgeColor, "#E2E2E2"),
+      soldOutBadgeText: getThemeValue(soldOutBadgeTextColor, "colors.onBackground"),
+      saleBadge: getThemeValue(saleBadgeColor, "colors.primary"),
+      saleBadgeText: getThemeValue(saleBadgeTextColor, "colors.onPrimary"),
       // Its own field, else the theme's brand colour (`accentColor`'s own default), never `accentColor`'s value.
-      favorite: getThemeValue(typeof favoriteColor === "string" && favoriteColor.trim() !== "" ? favoriteColor : "colors.primary"),
-      stockBadge: getThemeValue(stockBadgeColor),
-      stockBadgeText: getThemeValue(stockBadgeTextColor),
+      favorite: getThemeValue(favoriteColor, "colors.primary"),
+      stockBadge: getThemeValue(stockBadgeColor, "#E2E2E2"),
+      stockBadgeText: getThemeValue(stockBadgeTextColor, "colors.onBackground"),
     }),
     [getThemeValue, cardColor, productTitleColor, priceColor, compareAtPriceColor, accentColor, soldOutButtonTextColor, quickAddBarColor, quickAddBarTextColor, favoriteFillColor,
       photoBackgroundColor, subtitleColor, soldOutBadgeColor, soldOutBadgeTextColor, saleBadgeColor, saleBadgeTextColor, favoriteColor,
@@ -1021,7 +1026,7 @@ export default function ProductGrid01({
         onPress={onRetry}
         style={({ pressed }) => [styles.retry, { backgroundColor: colors.primary }, pressed && styles.pressed]}
       >
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryLabel}</Text>
       </Pressable>
     </View>
   ) : emptyLabel ? (
