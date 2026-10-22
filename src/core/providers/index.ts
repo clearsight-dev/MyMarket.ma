@@ -21,12 +21,14 @@ export {
 } from "./LiveLayerProvider";
 export { EmptyTilePlaceholder } from "./EmptyTilePlaceholder";
 export {
+  COLOUR_NAMES,
   THEME,
   ThemeProvider,
   useBrandLogo,
   useTheme,
   withAlpha,
   type BrandPayload,
+  type ColourName,
   type Dual,
   type Mode,
   type ResolvedTheme,

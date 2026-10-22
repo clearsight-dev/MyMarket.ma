@@ -76,7 +76,7 @@ describe("ReplayGrid01", () => {
     expect(cellOf(SWEATERS)).toHaveStyle({ paddingLeft: 16, paddingRight: 6, paddingBottom: 12 });
     expect(cellOf(HOLIDAY)).toHaveStyle({ paddingLeft: 6, paddingRight: 16, paddingBottom: 12 });
     expect(cellOf(JEWELRY)).toHaveStyle({ paddingLeft: 16, paddingRight: 6 });
-    expect(posterOf(SWEATERS)).toHaveStyle({ aspectRatio: 1 / 1.43, borderRadius: 10, backgroundColor: THEME.colors.surface.light });
+    expect(posterOf(SWEATERS)).toHaveStyle({ aspectRatio: 1 / 1.43, borderRadius: 10, backgroundColor: "#F1F1F1" });
   });
 
   test("a card opens its recording", async () => {
@@ -210,9 +210,9 @@ describe("ReplayGrid01", () => {
 
   test("draws in its default look: ink titles, muted times, a washed views pill", async () => {
     await renderTile(<ReplayGrid01 {...fixtures.shows} />);
-    expect(screen.getByText("Cozy Sweater Try-On")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
-    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12 });
-    expect(screen.getByText("1.2k").parent).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByText("Cozy Sweater Try-On")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14 });
+    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: "#707070", fontSize: 12 });
+    expect(screen.getByText("1.2k").parent).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByText("1.2k")).toHaveStyle({ color: "#FFFFFF" });
   });
 
@@ -262,7 +262,7 @@ describe("ReplayGrid01, dates", () => {
     expect(screen.getByText("23 Sep 2026, 03:44 pm")).toBeOnTheScreen();
     expect(screen.getByText("05 Jan 2026, 09:07 am")).toBeOnTheScreen();
     expect(screen.getByText("31 Dec 2026, 12:30 am")).toBeOnTheScreen();
-    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByText("23 Sep 2026, 03:44 pm")).toHaveStyle({ color: "#707070" });
     expect(cardNames()).toEqual([
       "Replay: Wednesday Live Show, 23 Sep 2026, 03:44 pm, 40 views",
       "Replay: New Year Restock, 05 Jan 2026, 09:07 am, 12 views",

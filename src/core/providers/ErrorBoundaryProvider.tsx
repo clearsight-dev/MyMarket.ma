@@ -3,8 +3,9 @@ import { THEME } from "./ThemeProvider/themeConstants";
 
 const colors = {
   background: THEME.colors.background.light,
-  text: THEME.colors.text.light,
-  muted: THEME.colors.muted.light,
+  text: THEME.colors.onBackground.light,
+  // Secondary words: grey, as every tile's.
+  muted: "#707070",
   primary: THEME.colors.primary.light,
   onPrimary: THEME.colors.onPrimary.light,
 };

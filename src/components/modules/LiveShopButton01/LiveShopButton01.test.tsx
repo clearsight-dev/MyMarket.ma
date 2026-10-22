@@ -59,7 +59,7 @@ describe("LiveShopButton01", () => {
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
     let user = await openSheet();
     for (const lot of ["101", "104", "107"]) expect(screen.getByText(lot)).toBeOnTheScreen();
-    expect(screen.getByText("104").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, bottom: 5.25, left: 5.25 });
+    expect(screen.getByText("104").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999, bottom: 5.25, left: 5.25 });
     expect(screen.getByText("104")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 11, fontWeight: "700" });
     expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Ribbed Midi Skirt, $58.00" })).toBeOnTheScreen();
@@ -76,21 +76,21 @@ describe("LiveShopButton01", () => {
     await openSheet();
     expect(screen.getAllByText("LIVE")).toHaveLength(1);
     const featured = screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, lot 101, LIVE" });
-    expect(featured.parent).toHaveStyle({ borderWidth: 2, borderColor: THEME.colors.text.light });
-    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent).toHaveStyle({ borderWidth: 1, borderColor: THEME.colors.border.light });
+    expect(featured.parent).toHaveStyle({ borderWidth: 2, borderColor: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2" });
     // The flag: ink, with a light dot and word.
-    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999 });
+    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999 });
     expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 10, fontWeight: "700" });
   });
 
   test("the look: a white Shop pill, 44 tall; cards with the photo shown whole and an opaque star", async () => {
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
     expect(shopButton()).toHaveStyle({ height: 44, borderRadius: 9999, paddingHorizontal: 14, gap: 6, backgroundColor: THEME.colors.background.light });
-    expect(screen.getByText("Shop")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15, fontWeight: "600" });
-    expect(screen.getByTestId("icon:bag-handle-outline")).toHaveProp("color", THEME.colors.text.light);
+    expect(screen.getByText("Shop")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 15, fontWeight: "600" });
+    expect(screen.getByTestId("icon:bag-handle-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     await openSheet();
     const card = screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent as HostElement;
-    expect(card).toHaveStyle({ borderRadius: 8, overflow: "hidden", backgroundColor: THEME.colors.elevated.light });
+    expect(card).toHaveStyle({ borderRadius: 8, overflow: "hidden", backgroundColor: "#FFFFFF" });
     const photo = allOfType("Image").find((image) => (image.props.source as { uri: string }).uri.includes("product-8059433648443"));
     expect(photo).toHaveProp("resizeMode", "contain");
     expect(photo?.parent).toHaveStyle({ aspectRatio: 1, backgroundColor: THEME.colors.background.light });
@@ -98,7 +98,7 @@ describe("LiveShopButton01", () => {
     const star = screen.getByRole("button", { name: "Remove from favorites" });
     expect(star).toHaveStyle({ top: 0, right: 0, width: 36, height: 36 });
     const [fill, outline] = within(star).getAllByTestId("icon:star");
-    expect(fill).toHaveProp("color", THEME.colors.elevated.light);
+    expect(fill).toHaveProp("color", "#FFFFFF");
     expect(outline).toHaveProp("color", THEME.colors.accent.light);
     expect(within(screen.getAllByRole("button", { name: "Add to favorites" })[0]).getByTestId("icon:star-outline")).toHaveProp("color", THEME.colors.accent.light);
     // 44 to a finger, inside the card: it reaches only down and left.
@@ -234,10 +234,10 @@ describe("LiveShopButton01", () => {
     expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: "#101010" });
     await renderTile(<LiveShopButton01 {...fixtures.nothingYet} />);
     user = await openSheet();
-    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: "#707070" });
     await renderTile(<LiveShopButton01 {...fixtures.auctionNoLots} />);
     await user.press(shopButton());
-    expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByText("No lots added to this auction yet.")).toHaveStyle({ color: "#707070" });
   });
 
   test("hidden by the screen: no button", async () => {
@@ -334,7 +334,7 @@ describe("LiveShopButton01", () => {
       // A lot the host hasn't priced has no starting bid.
       expect(screen.getByLabelText("Silk Scarf, Upcoming")).toBeOnTheScreen();
       const row = screen.getByLabelText("Leather Tote, Starting Bid: $40.00, Bidding Live");
-      expect(row).toHaveStyle({ borderWidth: 1, borderRadius: 6, minHeight: 100, borderColor: THEME.colors.text.light });
+      expect(row).toHaveStyle({ borderWidth: 1, borderRadius: 6, minHeight: 100, borderColor: THEME.colors.onBackground.light });
       expect(screen.getByText("Leather Tote")).toHaveStyle({ fontSize: 15, fontWeight: "600" });
       expect(screen.getByRole("header", { name: "All Products" })).toHaveStyle({ fontSize: 20, fontWeight: "700" });
     });
@@ -344,9 +344,9 @@ describe("LiveShopButton01", () => {
       await openSheet();
       await waitForFrame();
       const live = screen.getByText("Bidding Live", { includeHiddenElements: true });
-      expect(live).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15, fontWeight: "600" });
-      expect(screen.getByText("Bidding Closed", { includeHiddenElements: true })).toHaveStyle({ color: withAlpha(THEME.colors.text.light, 0.62) });
-      expect(screen.getAllByText("Upcoming", { includeHiddenElements: true })[0]).toHaveStyle({ color: withAlpha(THEME.colors.text.light, 0.45) });
+      expect(live).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 15, fontWeight: "600" });
+      expect(screen.getByText("Bidding Closed", { includeHiddenElements: true })).toHaveStyle({ color: withAlpha(THEME.colors.onBackground.light, 0.62) });
+      expect(screen.getAllByText("Upcoming", { includeHiddenElements: true })[0]).toHaveStyle({ color: withAlpha(THEME.colors.onBackground.light, 0.45) });
       expect(screen.getAllByTestId("icon:gavel", { includeHiddenElements: true })).toHaveLength(1);
     });
 

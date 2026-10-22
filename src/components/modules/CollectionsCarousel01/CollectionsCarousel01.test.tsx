@@ -31,7 +31,7 @@ describe("CollectionsCarousel01", () => {
       fontSize: 18,
       fontWeight: "600",
       lineHeight: 27,
-      color: colors.text.light,
+      color: colors.onBackground.light,
     });
     expect(allOfType("RCTScrollView")[0]).toHaveProp("horizontal", true);
     expect(circleNames()).toEqual(["Featured", "Most Popular", "Active Sets"]);
@@ -40,7 +40,7 @@ describe("CollectionsCarousel01", () => {
     expect(photoOf("Most Popular")).toHaveProp("resizeMode", "cover");
     expect(screen.getByText("Most Popular")).toHaveStyle({ fontSize: 12, lineHeight: 18, color: colors.background.light, textAlign: "center" });
     expect(screen.getByText("Most Popular")).toHaveProp("numberOfLines", 2);
-    expect(pillOf("Most Popular")).toHaveStyle({ backgroundColor: withAlpha(colors.text.light, 0.29), borderRadius: 50 });
+    expect(pillOf("Most Popular")).toHaveStyle({ backgroundColor: withAlpha(colors.onBackground.light, 0.29), borderRadius: 50 });
   });
 
   test("a tap reports the circle's collection, for the screen to open", async () => {
@@ -62,7 +62,7 @@ describe("CollectionsCarousel01", () => {
   test("a circle with no photo keeps its name on a plain circle", async () => {
     await renderTile(<CollectionsCarousel01 {...fixtures.noPhoto} />);
     expect(photoOf("New Arrivals")).toBeUndefined();
-    expect(circle("New Arrivals")).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(circle("New Arrivals")).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("New Arrivals")).toBeOnTheScreen();
   });
 

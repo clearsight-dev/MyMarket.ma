@@ -148,7 +148,7 @@ describe("UpcomingAuctionsRail01", () => {
     expect(screen.getByText("Auction lot")).toBeOnTheScreen();
     expect(photos()).toHaveLength(0);
     const photoBox = cardButton("Auction lot, Starts in 02:00:00").children[0] as HostElement;
-    expect(photoBox).toHaveStyle({ backgroundColor: THEME.colors.surface.light, aspectRatio: 1 });
+    expect(photoBox).toHaveStyle({ backgroundColor: "#F1F1F1", aspectRatio: 1 });
   });
 
   test("shows at most 15 lots, or the PM's number, kept to 3–15", async () => {
@@ -165,12 +165,12 @@ describe("UpcomingAuctionsRail01", () => {
     const render = jest.spyOn(FlatList.prototype, "render");
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.everything} />);
     const heading = screen.getByRole("header");
-    expect(heading).toHaveStyle({ color: THEME.colors.text.light, fontSize: 18, fontWeight: "700" });
+    expect(heading).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 18, fontWeight: "700" });
     expect(heading.parent).toHaveStyle({ paddingTop: 26, paddingRight: 16, paddingBottom: 21, paddingLeft: 16 });
-    expect(screen.getByText("View All")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
+    expect(screen.getByText("View All")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14 });
     expect(screen.getByRole("button", { name: "View All: Upcoming Auctions" })).toHaveStyle({
       borderWidth: 1,
-      borderColor: THEME.colors.text.light,
+      borderColor: THEME.colors.onBackground.light,
       backgroundColor: THEME.colors.background.light,
     });
     const card = cardBox("Gold Hoop Earrings, Starts in 01:02:03");
@@ -183,7 +183,7 @@ describe("UpcomingAuctionsRail01", () => {
       borderColor: THEME.colors.background.light,
     });
     expect(photos()[0].parent).toHaveStyle({ aspectRatio: 1 });
-    expect(screen.getByText("Gold Hoop Earrings")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14, textAlign: "center" });
+    expect(screen.getByText("Gold Hoop Earrings")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, textAlign: "center" });
     const strip = screen.getByText("01:02:03").parent as HostElement;
     expect(strip).toHaveStyle({ backgroundColor: THEME.colors.accent.light, padding: 8, marginTop: 10 });
     expect(screen.getByText("01:02:03")).toHaveStyle({ color: "#FFFFFF", fontSize: 12 });

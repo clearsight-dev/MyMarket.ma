@@ -384,7 +384,7 @@ describe("LiveCommentBox01", () => {
 
   test("the look: a dark box with light words, Send's arrow inside it, 44 to a finger; Save in the brand's colour", async () => {
     await renderBox(fixtures.needsAName);
-    expect(field().parent).toHaveStyle({ height: 44, borderRadius: 9999, paddingLeft: 16, backgroundColor: THEME.colors.text.light });
+    expect(field().parent).toHaveStyle({ height: 44, borderRadius: 9999, paddingLeft: 16, backgroundColor: THEME.colors.onBackground.light });
     expect(field()).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15 });
     expect(field()).toHaveProp("placeholderTextColor", `${THEME.colors.background.light}a6`);
     const send = screen.getByRole("button", { name: "Send comment" });
@@ -415,15 +415,15 @@ describe("LiveCommentBox01", () => {
     await renderBox(fixtures.needsAName);
     await fireEvent.changeText(field(), "Hello");
     await fireEvent(field(), "submitEditing");
-    expect(screen.getByRole("header", { name: "Commenting As:" })).toHaveStyle({ color: THEME.colors.text.light });
-    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ color: THEME.colors.text.light });
-    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
+    expect(screen.getByRole("header", { name: "Commenting As:" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#707070");
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderBox(fixtures.badLiveLayerValues);
     expect(field()).toHaveProp("placeholder", "Add a Comment ...");
-    expect(field().parent).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(field().parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(field()).toHaveStyle({ color: THEME.colors.background.light });
     // The broken spacing is dropped side by side: the box keeps no margin at all.
     expect(StyleSheet.flatten((drawnByTile()[0] as HostElement).props.style)).toEqual({ flexGrow: 1, flexShrink: 1 });

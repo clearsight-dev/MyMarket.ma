@@ -58,7 +58,7 @@ describe("OrderStatus01, the card", () => {
   test("a confirmed order: its name over the day it was placed, the status in a badge with a tick, and under a line what it means", async () => {
     await renderTile(<OrderStatus01 {...fixtures.confirmed} />);
     expect(card()).toHaveStyle({
-      backgroundColor: THEME.colors.elevated.light,
+      backgroundColor: "#FFFFFF",
       borderRadius: 16,
       paddingTop: 16,
       paddingLeft: 16,
@@ -66,21 +66,21 @@ describe("OrderStatus01, the card", () => {
       marginRight: 16,
       marginBottom: 12,
     });
-    expect(screen.getByText("Order #1043")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 20, fontWeight: "700" });
-    expect(screen.getByText("Placed Jul 23, 2026")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 13, marginTop: 2 });
+    expect(screen.getByText("Order #1043")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 20, fontWeight: "700" });
+    expect(screen.getByText("Placed Jul 23, 2026")).toHaveStyle({ color: "#707070", fontSize: 13, marginTop: 2 });
     const badge = screen.getByText("Confirmed").parent;
-    expect(badge).toHaveStyle({ backgroundColor: THEME.colors.brandSoft.light, borderRadius: 999, paddingHorizontal: 10 });
-    expect(screen.getByText("Confirmed")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 12.25, fontWeight: "700" });
-    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", THEME.colors.text.light);
+    expect(badge).toHaveStyle({ backgroundColor: "#E2E2E2", borderRadius: 999, paddingHorizontal: 10 });
+    expect(screen.getByText("Confirmed")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 12.25, fontWeight: "700" });
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", THEME.colors.onBackground.light);
     expect(screen.getByTestId("icon:checkmark")).toHaveProp("size", 16);
     expect(screen.getByText(CONFIRMED_CAPTION)).toHaveStyle({
-      color: THEME.colors.text.light,
+      color: THEME.colors.onBackground.light,
       fontSize: 14,
       lineHeight: 20,
       marginTop: 14,
       paddingTop: 14,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: THEME.colors.hairline.light,
+      borderTopColor: "#ECECEC",
     });
   });
 
@@ -105,7 +105,7 @@ describe("OrderStatus01, the card", () => {
   test("a cancelled order swaps the tick for a cross in the destructive colour, and says when", async () => {
     await renderTile(<OrderStatus01 {...fixtures.cancelled} />);
     expect(screen.queryByTestId("icon:checkmark")).not.toBeOnTheScreen();
-    expect(screen.getByTestId("icon:close-circle-outline")).toHaveProp("color", THEME.colors.destructive.light);
+    expect(screen.getByTestId("icon:close-circle-outline")).toHaveProp("color", "#B3261E");
     expect(screen.getByRole("header", { name: "Order #1043, Placed Jul 23, 2026, Cancelled" })).toBeOnTheScreen();
     expect(screen.getByText(CANCELLED_CAPTION)).toBeOnTheScreen();
   });
@@ -260,7 +260,7 @@ describe("OrderStatus01, while the order loads or fails", () => {
     expect(screen.getAllByRole("progressbar")).toHaveLength(1);
     const spinner = screen.getByRole("progressbar", { name: "Loading your order" });
     expect(spinner).toHaveProp("color", THEME.colors.primary.light);
-    expect(spinner.parent).toHaveStyle({ backgroundColor: THEME.colors.elevated.light, borderRadius: 16 });
+    expect(spinner.parent).toHaveStyle({ backgroundColor: "#FFFFFF", borderRadius: 16 });
     expect(screen.queryByText("Confirmed")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "View on Shopify" })).not.toBeOnTheScreen();
   });
@@ -277,7 +277,7 @@ describe("OrderStatus01, while the order loads or fails", () => {
     const onRetry = jest.fn();
     const user = userEvent.setup();
     await renderTile(<OrderStatus01 {...fixtures.error} onRetry={onRetry} />);
-    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 14 });
+    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: "#707070", fontSize: 14 });
     expect(announce).toHaveBeenCalledWith("Couldn't load this order");
     expect(screen.queryByText("Confirmed")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "View on Shopify" })).not.toBeOnTheScreen();
@@ -301,7 +301,7 @@ describe("OrderStatus01, while the order loads or fails", () => {
     expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: "#202020" });
     expect(screen.getByText("Retry")).toHaveStyle({ color: "#101010" });
     await renderTile(<OrderStatus01 {...fixtures.error} />);
-    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: "#707070" });
     expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
@@ -318,8 +318,8 @@ describe("OrderStatus01, View on Shopify", () => {
   test("shows the link in production's tracking row, only when there's a page to open", async () => {
     await renderTile(<OrderStatus01 {...fixtures.fulfilled} />);
     const link = screen.getByRole("button", { name: "View on Shopify" });
-    expect(link).toHaveStyle({ backgroundColor: THEME.colors.brandSoft.light, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 });
-    expect(screen.getByText("View on Shopify")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
+    expect(link).toHaveStyle({ backgroundColor: "#E2E2E2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 });
+    expect(screen.getByText("View on Shopify")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14 });
     expect(screen.getByTestId("icon:open-outline")).toHaveProp("color", THEME.colors.primary.light);
     expect(findShopifyPage()).toBeUndefined();
     await renderTile(<OrderStatus01 {...fixtures.withoutStatusPage} />);
@@ -393,9 +393,9 @@ describe("OrderStatus01, View on Shopify", () => {
     const user = userEvent.setup();
     await renderTile(<OrderStatus01 {...fixtures.fulfilled} />);
     const page = await openShopifyPage(user);
-    expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: THEME.colors.text.light });
+    expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: THEME.colors.onBackground.light });
     await act(async () => (webView().props.onError as (event: unknown) => void)({ nativeEvent: {} }));
-    expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: "#707070" });
     expect(page.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 

@@ -77,7 +77,7 @@ describe("LiveProductCard01", () => {
     await renderTile(<LiveProductCard01 {...fixtures.featured} />);
     const chip = chipWords("104").parent as HostElement;
     expect(chip).toHaveStyle({ backgroundColor: THEME.colors.background.light, borderRadius: 9999 });
-    expect(chipWords("104")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 11, fontWeight: "700" });
+    expect(chipWords("104")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 11, fontWeight: "700" });
     // The screen reader hears the lot as well as the product.
     expect(buyButton("Buy Brushed Knit Cardigan, $58.00, lot 104")).toBeOnTheScreen();
     await renderTile(<LiveProductCard01 {...fixtures.lotNumberOff} />);
@@ -154,7 +154,7 @@ describe("LiveProductCard01", () => {
     expect(screen.getByTestId("icon:star")).toHaveProp("color", THEME.colors.accent.light);
     await renderTile(<LiveProductCard01 {...fixtures.featured} />);
     expect(starButton()).toHaveProp("accessibilityState", { selected: false });
-    expect(screen.getByTestId("icon:star-outline")).toHaveProp("color", THEME.colors.text.light);
+    expect(screen.getByTestId("icon:star-outline")).toHaveProp("color", THEME.colors.onBackground.light);
   });
 
   test("a lot without a number yet has no chip, and the card doesn't name one", async () => {
@@ -204,7 +204,7 @@ describe("LiveProductCard01", () => {
     await renderTile(<LiveProductCard01 {...fixtures.betweenLots} />);
     expect(screen.getByText("Waiting for the next lot…")).toBeOnTheScreen();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(card()).toHaveStyle({ paddingVertical: 16, backgroundColor: THEME.colors.text.light });
+    expect(card()).toHaveStyle({ paddingVertical: 16, backgroundColor: THEME.colors.onBackground.light });
   });
 
   test("nothing featured on a live show, or hidden by the screen: no card", async () => {
@@ -262,7 +262,7 @@ describe("LiveProductCard01", () => {
 
   test("the look in one row, 72 points tall: a dark card, a light 56-point photo well, the brand's Buy bar, light 28-point squares for the star and share", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.featured} />);
-    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 16, padding: 8, marginLeft: 12, marginRight: 12 });
+    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 16, padding: 8, marginLeft: 12, marginRight: 12 });
     expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, lineHeight: 16, fontWeight: "600" });
     expect(screen.getByText("Brushed Knit Cardigan")).toHaveProp("numberOfLines", 2);
     expect(screen.getByText("$58.00")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, fontWeight: "700" });
@@ -287,7 +287,7 @@ describe("LiveProductCard01", () => {
     }
     expect(screen.getByTestId("icon:star-outline")).toHaveProp("size", 16);
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("size", 16);
-    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.text.light);
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     // No divider: the card is one row.
     for (const element of [card(), cardButton(), rightColumn()]) expect(styleOf(element).borderTopWidth).toBeUndefined();
   });
@@ -328,13 +328,13 @@ describe("LiveProductCard01", () => {
     expect(chipWords("104")).toHaveStyle({ color: "#1C1714" });
     expect(chipWords("104").parent).toHaveStyle({ backgroundColor: "#F5C451" });
     expect(screen.getByTestId("icon:star")).toHaveProp("color", "#F599B3");
-    expect(squareOf(starButton("Remove from favorites"))).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(squareOf(starButton("Remove from favorites"))).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", "#2E7D32");
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.badLiveLayerValues} />);
-    expect(card()).toHaveStyle({ borderRadius: 16, marginLeft: 12, marginBottom: 6, padding: 8, backgroundColor: THEME.colors.text.light });
+    expect(card()).toHaveStyle({ borderRadius: 16, marginLeft: 12, marginBottom: 6, padding: 8, backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:share-outline")).toBeOnTheScreen();
     expect(squareOf(starButton())).toHaveStyle({ backgroundColor: THEME.colors.background.light });
@@ -356,7 +356,7 @@ describe("LiveProductCard01", () => {
       expect(screen.queryByText("Starting Bid: $20.00", { includeHiddenElements: true })).not.toBeOnTheScreen();
       expect(screen.queryByText("$58.00", { includeHiddenElements: true })).not.toBeOnTheScreen();
       // The state: under the star (alone at the top: no share on an auction), on the card's bottom edge.
-      expect(chipWords("Bidding Live")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 11, fontWeight: "700" });
+      expect(chipWords("Bidding Live")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 11, fontWeight: "700" });
       expect(screen.getByTestId("icon:gavel", { includeHiddenElements: true })).toBeOnTheScreen();
       expect(rightColumn().children).toEqual([topRow(), chipsButton("Bidding Live")]);
       expect(topRow().children).toEqual([starButton()]);
@@ -368,7 +368,7 @@ describe("LiveProductCard01", () => {
       expect(chipRow).toHaveStyle({ marginTop: 8, marginLeft: 12, marginRight: 12 });
       expect(screen.getByText("Jane")).toHaveStyle({ color: "#00FF26", fontSize: 14, fontWeight: "700" });
       expect(screen.getByText("is winning!")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, fontWeight: "400" });
-      expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 4 });
+      expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 4 });
       expect(images().some((image) => String(image.props.source?.uri).startsWith("data:image/png"))).toBe(true);
       // Still no Buy: a lot is bid on.
       expect(screen.queryByText("Buy")).not.toBeOnTheScreen();

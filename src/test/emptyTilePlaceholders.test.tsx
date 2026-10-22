@@ -26,7 +26,7 @@ describe("EmptyTilePlaceholder", () => {
   test("on the dev Live Layer: a dashed outline at the tile's height, its name and what to do", async () => {
     await renderTile(<EmptyTilePlaceholder tileName="CollectionsGrid01" height={360} />, { liveLayerEnvironment: "dev" });
     const placeholder = screen.getByLabelText("CollectionsGrid01: Add items in the dashboard");
-    expect(placeholder).toHaveStyle({ minHeight: 360, borderStyle: "dashed", borderWidth: 1.5, borderColor: THEME.colors.muted.light });
+    expect(placeholder).toHaveStyle({ minHeight: 360, borderStyle: "dashed", borderWidth: 1.5, borderColor: "#707070" });
     expect(screen.getByText("CollectionsGrid01")).toBeOnTheScreen();
     expect(screen.getByText("Add items in the dashboard")).toBeOnTheScreen();
   });

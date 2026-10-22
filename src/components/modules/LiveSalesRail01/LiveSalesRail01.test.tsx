@@ -246,7 +246,7 @@ describe("LiveSalesRail01, words under the photo", () => {
     expect(screen.queryByText("Replay")).not.toBeOnTheScreen();
     expect(screen.queryByText("1.2k")).not.toBeOnTheScreen();
     expect(screen.getByText("Cozy Sweater Try-On")).toHaveProp("numberOfLines", 2);
-    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: "#707070" });
     expect(cardNames()).toEqual([
       "Replay: Cozy Sweater Try-On, 1 hour ago",
       "Replay: Holiday Dresses Preview, 3 days ago",
@@ -332,11 +332,11 @@ describe("LiveSalesRail01, the heading's line and link", () => {
     await renderTile(<LiveSalesRail01 {...fixtures.subtitleAndAction} onPressAction={onPressAction} />);
     expect(screen.getByRole("header", { name: "Past Streams" })).toBeOnTheScreen();
     expect(screen.getByText("Watch a sale back and shop everything the host held up.")).toHaveStyle({
-      color: THEME.colors.muted.light,
+      color: "#707070",
       fontSize: 13,
     });
     const link = screen.getByRole("button", { name: "See all: Past Streams" });
-    expect(screen.getByText("See all")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 16, fontWeight: "600" });
+    expect(screen.getByText("See all")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 16, fontWeight: "600" });
     await user.press(link);
     expect(onPressAction).toHaveBeenCalledTimes(1);
   });

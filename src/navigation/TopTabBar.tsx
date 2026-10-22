@@ -50,7 +50,7 @@ export function TopTabBar({
   descriptors,
   navigation,
   equalWidths = false,
-  activeColor = "colors.primary",
+  activeColor,
   labelOf,
   bordered = true,
   tabSidePadding,
@@ -66,7 +66,7 @@ export function TopTabBar({
     bordered?: boolean;
   }) {
   const { theme, font, fontScaling, getThemeValue } = useTheme();
-  const active = getThemeValue(activeColor);
+  const active = getThemeValue(activeColor, "colors.primary");
   const scroll = useRef<ScrollView>(null);
   const offsets = useRef<Record<string, number>>({});
   const activeKey = state.routes[state.index]?.key;
@@ -87,7 +87,7 @@ export function TopTabBar({
       accessibilityRole="tablist"
       style={[
         bordered && { borderBottomWidth: bottomLineWidth },
-        { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border },
+        { backgroundColor: theme.colors.background, borderBottomColor: "#E2E2E2" },
       ]}
     >
       <TabRow equalWidths={equalWidths} scroll={scroll} sidePadding={stripSidePadding}>
@@ -118,7 +118,7 @@ export function TopTabBar({
                 style={[
                   styles.label,
                   equalWidths && styles.centredLabel,
-                  { color: focused ? active : theme.colors.text },
+                  { color: focused ? active : theme.colors.onBackground },
                   font("subheading", focused ? "600" : "500"),
                 ]}
               >

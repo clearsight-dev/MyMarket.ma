@@ -1,4 +1,5 @@
-import type { Dual, Mode } from "./themeConstants";
+import { OLD_COLOUR_NAMES } from "./oldColourNames";
+import { COLOUR_NAMES, type ColourName, type Dual, type Mode } from "./themeConstants";
 
 /** A partial token tree published through the Live Layer (brand theme). */
 export interface ThemeOverrides {
@@ -41,28 +42,44 @@ function pickMode(value: unknown, mode: Mode): unknown {
 }
 
 /**
- * A token path (`"colors.primary"`) resolves to its value for the mode; anything else
- * (`"#3DBEA0"`, `"rgba(…)"`, `undefined`) passes through. The first segment decides:
- * a path into a group the theme has answers `undefined` for a missing slot, so a
- * `?? fallback` at the call site still works.
+ * A colour written out: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)`, `rgba(…)` or `transparent`.
+ * What a colour value may hold besides one of the six names (docs/ARCHITECTURE.md §7.3.1).
  */
-export function lookupThemeValue(tokens: unknown, input: unknown, mode: Mode): unknown {
-  if (typeof input !== "string" || !isObject(tokens) || input.includes("#")) return input;
-  const [group, ...rest] = input.split(".");
-  if (!hasOwn(tokens, group)) return input;
-  let node: unknown = tokens[group];
-  for (const key of rest) {
-    if (!isObject(node) || !hasOwn(node, key)) return undefined;
-    node = node[key];
-  }
-  return pickMode(node, mode);
+export const WRITTEN_COLOUR = /^(#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\([\d\s.,%]+\)|transparent)$/i;
+
+const isColourName = (name: string): name is ColourName => (COLOUR_NAMES as readonly string[]).includes(name);
+
+/**
+ * The colour a value draws, or undefined when it is none: one of the six names (`"colors.primary"`) is
+ * the theme's colour; a colour written out is itself; anything else (unset, blank, words, a name the
+ * theme doesn't have) is no colour. `colors` holds the six, for the active mode.
+ */
+function colourOf(colors: Record<ColourName, string>, value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (WRITTEN_COLOUR.test(trimmed)) return trimmed;
+  if (!trimmed.startsWith("colors.")) return undefined;
+  const name = trimmed.slice("colors.".length);
+  if (isColourName(name)) return colors[name];
+  // TEMPORARY, until the last tile is converted (oldColourNames.ts says how it goes).
+  return hasOwn(OLD_COLOUR_NAMES, name) ? colourOf(colors, OLD_COLOUR_NAMES[name]) : undefined;
 }
 
-/** The token tree with every colour collapsed to the active mode. */
+/**
+ * What `getThemeValue(value, fallback)` draws: the value's colour, else the fallback's (a tile's own
+ * default, given the same way: one of the six names or a colour written out), else undefined, which
+ * draws nothing there. A published value that is no colour, an old name like `"colors.muted"` among
+ * them, draws the tile's default.
+ */
+export function resolveColour(colors: Record<ColourName, string>, value: unknown, fallback?: string): string | undefined {
+  return colourOf(colors, value) ?? colourOf(colors, fallback);
+}
+
+/** The token tree with its six colours collapsed to the active mode; a colour of any other name is left out. */
 export function resolveTokens<T>(tokens: T, mode: Mode): T {
   if (!isObject(tokens) || !isObject(tokens.colors)) return tokens;
   const colors: Record<string, unknown> = {};
-  for (const [name, slot] of Object.entries(tokens.colors)) colors[name] = pickMode(slot, mode);
+  for (const name of COLOUR_NAMES) colors[name] = pickMode(tokens.colors[name], mode);
   return { ...tokens, colors } as T;
 }
 

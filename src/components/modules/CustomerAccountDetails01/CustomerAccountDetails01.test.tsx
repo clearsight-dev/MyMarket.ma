@@ -106,7 +106,7 @@ describe("CustomerAccountDetails01", () => {
     await renderTile(<CustomerAccountDetails01 {...fixtures.withStoreCredit} />);
     for (const name of ["Order History", "Store Credit, $19.75"]) {
       const row = screen.getByRole("button", { name });
-      expect(row).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: colors.border.light, borderRadius: 0 });
+      expect(row).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: "#E2E2E2", borderRadius: 0 });
       expect(styleOf(row).borderWidth).toBeUndefined();
       expect(styleOf(row).backgroundColor).toBeUndefined();
     }
@@ -120,7 +120,7 @@ describe("CustomerAccountDetails01", () => {
     await renderTile(<CustomerAccountDetails01 {...fixtures.outlinedRows} onPressRow={onPressRow} />);
     for (const name of ["Order History", "Store Credit, $19.75"]) {
       const row = screen.getByRole("button", { name });
-      expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, backgroundColor: colors.surface.light, borderRadius: 8 });
+      expect(row).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2", backgroundColor: "#F1F1F1", borderRadius: 8 });
       expect(styleOf(row).borderBottomWidth).toBeUndefined();
     }
     expect(screen.queryByTestId("icon:cube-outline")).not.toBeOnTheScreen();

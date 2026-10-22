@@ -14,11 +14,11 @@ const pillNames = () => screen.getAllByRole("link").map((link) => link.props.acc
 describe("SuggestionPills01", () => {
   test("draws its pills in a sideways row under its heading, each an icon then its words on one line", async () => {
     await renderTile(<SuggestionPills01 {...fixtures.byCategory} />);
-    expect(screen.getByRole("header", { name: "Shop by category" })).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.text.light });
+    expect(screen.getByRole("header", { name: "Shop by category" })).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.onBackground.light });
     expect(pillNames()).toEqual(["Tops", "T-Shirts", "Shoes & Accessories"]);
     expect(screen.getAllByTestId("icon:trending-up")).toHaveLength(3);
     expect(screen.getAllByTestId("icon:trending-up")[0]).toHaveProp("size", 16);
-    expect(screen.getByText("T-Shirts")).toHaveStyle({ fontSize: 17, color: colors.text.light });
+    expect(screen.getByText("T-Shirts")).toHaveStyle({ fontSize: 17, color: colors.onBackground.light });
     expect(screen.getByText("T-Shirts")).toHaveProp("numberOfLines", 1);
     expect(pill("T-Shirts")).toHaveStyle({ maxWidth: Math.round(Dimensions.get("window").width * 0.72), gap: 4 });
   });
@@ -112,7 +112,7 @@ describe("SuggestionPills01, the pills' look and the chosen pill", () => {
     const tops = pill("Tops");
     expect(tops).toHaveStyle({
       backgroundColor: colors.background.light,
-      borderColor: colors.border.light,
+      borderColor: "#E2E2E2",
       borderWidth: 1,
       borderRadius: 24,
       paddingTop: 6,
@@ -139,7 +139,7 @@ describe("SuggestionPills01, the pills' look and the chosen pill", () => {
     // Its outline is the fill's colour, so it is the size of the others.
     expect(chosen).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.primary.light, borderWidth: 1, borderRadius: 24 });
     expect(screen.getByText("T-Shirts")).toHaveStyle({ color: colors.onPrimary.light });
-    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onBackground.light });
     await user.press(screen.getByText("T-Shirts"));
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -148,10 +148,10 @@ describe("SuggestionPills01, the pills' look and the chosen pill", () => {
     await renderTile(<SuggestionPills01 {...fixtures.chosenByDefault} />);
     const chosen = screen.getByLabelText("Tops");
     expect(chosen).toBeSelected();
-    expect(chosen).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(chosen).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(screen.getByText("Tops")).toHaveStyle({ color: colors.background.light });
     expect(screen.getAllByTestId("icon:trending-up")[0]).toHaveProp("color", colors.background.light);
-    expect(screen.getAllByTestId("icon:trending-up")[1]).toHaveProp("color", colors.text.light);
+    expect(screen.getAllByTestId("icon:trending-up")[1]).toHaveProp("color", colors.onBackground.light);
     expect(pillNames()).toEqual(["T-Shirts", "Shoes & Accessories"]);
   });
 
@@ -183,7 +183,7 @@ describe("SuggestionPills01's product pills", () => {
       "Turtleneck Dress",
       "Pleated Midi Skirt",
     ]);
-    expect(screen.getByRole("link", { name: "Turtleneck Dress" })).toHaveStyle({ borderWidth: 1, borderRadius: 24, borderColor: colors.text.light });
+    expect(screen.getByRole("link", { name: "Turtleneck Dress" })).toHaveStyle({ borderWidth: 1, borderRadius: 24, borderColor: colors.onBackground.light });
     expect(screen.queryByTestId("icon:trending-up")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
     await user.press(screen.getByRole("link", { name: "Turtleneck Dress" }));
@@ -261,7 +261,7 @@ describe("SuggestionPills01 in columns", () => {
     expect(pill("Tops").parent as HostElement).toHaveStyle({ width: `${100 / 3}%`, paddingRight: 8 });
     expect(pill("Tops")).toHaveStyle({ borderWidth: 1, borderRadius: 16 });
     expect(screen.queryByRole("link", { name: "Cardigans" })).not.toBeOnTheScreen();
-    expect(screen.getByLabelText("Cardigans")).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(screen.getByLabelText("Cardigans")).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect((screen.getByLabelText("Cardigans").parent as HostElement)).toHaveStyle({ width: `${100 / 3}%` });
   });
 
@@ -296,12 +296,12 @@ describe("SuggestionPills01's section colour (2026-10-19)", () => {
   test("a block of colour behind the heading and the pills, inside the section's margins, in columns or the row", async () => {
     await renderTile(<SuggestionPills01 {...fixtures.trendingBlockInColumns} />);
     const section = drawnByTile()[0] as HostElement;
-    expect(section).toHaveStyle({ backgroundColor: colors.surface.light, marginLeft: 16, marginRight: 16, paddingTop: 16 });
+    expect(section).toHaveStyle({ backgroundColor: "#F1F1F1", marginLeft: 16, marginRight: 16, paddingTop: 16 });
     expect(screen.getByRole("header", { name: "Trending Now" }).parent).toBe(section);
     expect(screen.getAllByRole("link")).toHaveLength(4);
 
     await renderTile(<SuggestionPills01 {...fixtures.trendingBlockInRow} />);
-    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByRole("header", { name: "Trending Now" }).parent).toBe(drawnByTile()[0] as HostElement);
   });
 

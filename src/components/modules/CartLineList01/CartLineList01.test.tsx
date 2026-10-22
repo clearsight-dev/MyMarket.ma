@@ -62,25 +62,25 @@ describe("CartLineList01", () => {
       paddingBottom: 16,
       paddingLeft: 16,
       borderBottomWidth: 1,
-      borderBottomColor: colors.border.light,
+      borderBottomColor: "#E2E2E2",
     });
     expect(photoOf(DRESS)).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/0688/products/blush-wrap.jpg?width=288" });
-    expect(photoOf(DRESS).parent).toHaveStyle({ width: 96, height: 96, borderRadius: 8, backgroundColor: colors.surface.light });
-    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ fontSize: 12.25, lineHeight: 17.5, color: colors.text.light });
+    expect(photoOf(DRESS).parent).toHaveStyle({ width: 96, height: 96, borderRadius: 8, backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ fontSize: 12.25, lineHeight: 17.5, color: colors.onBackground.light });
     expect(screen.getByText("Blush Wrap Dress")).toHaveProp("numberOfLines", 2);
-    expect(screen.getByText("Size S")).toHaveStyle({ fontSize: 10.5, color: colors.muted.light });
-    expect(screen.getByText("$29.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "700", color: colors.text.light });
+    expect(screen.getByText("Size S")).toHaveStyle({ fontSize: 10.5, color: "#707070" });
+    expect(screen.getByText("$29.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "700", color: colors.onBackground.light });
     expect(screen.getByText("2")).toHaveStyle({ fontSize: 14 });
     const minus = screen.getByRole("button", { name: "Decrease quantity of Blush Wrap Dress" });
     const plus = screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" });
     for (const stepper of [minus, plus]) {
-      expect(stepper).toHaveStyle({ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: colors.control.light });
+      expect(stepper).toHaveStyle({ width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: "#D4D4D4" });
     }
     expect(screen.getByTestId("icon:remove")).toHaveProp("size", 16);
     expect(screen.getByTestId("icon:add")).toHaveProp("size", 16);
     expect(screen.getByRole("button", { name: "Remove Blush Wrap Dress" })).toHaveStyle({ marginLeft: "auto" });
     expect(screen.getByTestId("icon:trash-outline")).toHaveProp("size", 18);
-    expect(screen.getByTestId("icon:trash-outline")).toHaveProp("color", colors.muted.light);
+    expect(screen.getByTestId("icon:trash-outline")).toHaveProp("color", "#707070");
   });
 
   test("leaves the size out for Shopify's Default Title and for a line with none, and asks for a photo the SDK sized as it is", async () => {
@@ -191,10 +191,10 @@ describe("CartLineList01", () => {
     await renderTile(<CartLineList01 {...fixtures.lines} />);
     const pill = screen.getByText("Pre-order · $0.00 today");
     expect(pill).toHaveStyle({ fontSize: 9.625, fontWeight: "700", letterSpacing: 0.3, color: colors.primary.light });
-    expect(pill.parent).toHaveStyle({ backgroundColor: colors.brandSoft.light, borderRadius: 9999, alignSelf: "flex-start" });
+    expect(pill.parent).toHaveStyle({ backgroundColor: "#E2E2E2", borderRadius: 9999, alignSelf: "flex-start" });
     expect(pill.parent).toContainElement(screen.getByTestId("icon:time-outline"));
     expect(screen.getByTestId("icon:time-outline")).toHaveProp("color", colors.primary.light);
-    expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ fontSize: 10.5, color: colors.muted.light });
+    expect(screen.getByText("Pay $18.00 when it ships")).toHaveStyle({ fontSize: 10.5, color: "#707070" });
     expect(link(MUG)).toContainElement(pill);
     // Only the pre-order has one.
     expect(screen.getAllByText(/^Pre-order · /)).toHaveLength(1);
@@ -240,7 +240,7 @@ describe("CartLineList01", () => {
 
   test("a reservation that has already ended says so, in the muted colour", async () => {
     await renderTile(<CartLineList01 {...fixtures.reservationEnded} />);
-    expect(screen.getByText("Reservation expired")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Reservation expired")).toHaveStyle({ color: "#707070" });
     expect(link("Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1, Reservation expired")).toBeOnTheScreen();
     expect(screen.queryByText(/Reserved till/)).not.toBeOnTheScreen();
   });
@@ -307,8 +307,8 @@ describe("CartLineList01", () => {
 
   test("a prize card takes its colours from the Live Layer", async () => {
     await renderTile(<CartLineList01 {...fixtures.prizeRestyled} />);
-    expect(link(PRIZE)).toHaveStyle({ backgroundColor: colors.surface.light, borderColor: colors.primary.light });
-    expect(screen.getByText("$32.99")).toHaveStyle({ color: colors.muted.light });
+    expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F1F1F1", borderColor: colors.primary.light });
+    expect(screen.getByText("$32.99")).toHaveStyle({ color: "#707070" });
   });
 
   test("draws the tiles in its children under the last line", async () => {
@@ -481,7 +481,7 @@ describe("CartLineList01, left on screen while a reservation runs out", () => {
       jest.advanceTimersByTime(1_000);
     });
     await waitForFrame();
-    expect(screen.getByText("Reservation expired")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Reservation expired")).toHaveStyle({ color: "#707070" });
     expect(screen.queryByText(/Reserved till/)).not.toBeOnTheScreen();
     expect(link("Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1, Reservation expired")).toHaveProp("accessibilityLiveRegion", "polite");
     expect(link(DRESS)).toBeOnTheScreen();
@@ -580,7 +580,7 @@ describe("CartLineList01, cards and line options", () => {
     expect(rowOf(DRESS)).toHaveStyle({
       flexDirection: "row",
       gap: 12,
-      backgroundColor: colors.elevated.light,
+      backgroundColor: "#FFFFFF",
       borderRadius: 4,
       paddingTop: 16,
       paddingRight: 16,
@@ -598,7 +598,7 @@ describe("CartLineList01, cards and line options", () => {
 
   test("cards in the PM's colour, corners, padding and gap", async () => {
     await renderTile(<CartLineList01 {...fixtures.cardsRestyled} />);
-    expect(rowOf(DRESS)).toHaveStyle({ backgroundColor: colors.surface.light, borderRadius: 10, paddingTop: 12, paddingLeft: 12 });
+    expect(rowOf(DRESS)).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 10, paddingTop: 12, paddingLeft: 12 });
     expect(rowOf(DRESS).parent).toHaveStyle({ paddingTop: 16, paddingLeft: 16 });
     expect(rowOf(BOW_CLIPS).parent).toHaveStyle({ paddingTop: 20, paddingBottom: 16 });
   });
@@ -608,7 +608,7 @@ describe("CartLineList01, cards and line options", () => {
     expect(photoOf(DRESS_TOTAL).parent).toHaveStyle({ width: 90, height: 126, backgroundColor: "#FFFFFF" });
     expect(photoOf(DRESS_TOTAL)).toHaveProp("resizeMode", "contain");
     const size = screen.getByText("S");
-    expect(size).toHaveStyle({ textAlign: "right", maxWidth: "45%", flexShrink: 0, color: colors.muted.light });
+    expect(size).toHaveStyle({ textAlign: "right", maxWidth: "45%", flexShrink: 0, color: "#707070" });
     expect(size).toHaveProp("numberOfLines", 1);
     expect(size.parent).toHaveStyle({ flexDirection: "row" });
     expect(size.parent).toContainElement(screen.getByText("Blush Wrap Dress"));
@@ -625,11 +625,11 @@ describe("CartLineList01, cards and line options", () => {
     const plus = screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" });
     expect(minus).toHaveTextContent("−");
     expect(plus).toHaveTextContent("+");
-    expect(minus.parent).toHaveStyle({ flexDirection: "row", borderWidth: 1, borderRadius: 8, borderColor: colors.control.light });
+    expect(minus.parent).toHaveStyle({ flexDirection: "row", borderWidth: 1, borderRadius: 8, borderColor: "#D4D4D4" });
     expect(minus.parent).toContainElement(plus);
     expect(minus).toHaveStyle({ paddingHorizontal: 14, paddingVertical: 6 });
     expect(minus).not.toHaveStyle({ borderWidth: 1 });
-    expect(screen.getAllByText("−")[0]).toHaveStyle({ fontSize: 18, lineHeight: 24, color: colors.text.light });
+    expect(screen.getAllByText("−")[0]).toHaveStyle({ fontSize: 18, lineHeight: 24, color: colors.onBackground.light });
     expect(screen.getByText("2")).toHaveStyle({ fontSize: 12, lineHeight: 24, fontWeight: "600" });
     expect(screen.getByText("2").parent).toHaveStyle({ minWidth: 34 });
     expect(screen.queryByTestId("icon:remove")).not.toBeOnTheScreen();
@@ -651,14 +651,14 @@ describe("CartLineList01, cards and line options", () => {
     expect(link("Velvet Bow Clip, $36.00, Sold out, Quantity 3")).toContainElement(soldOut);
     expect(screen.getAllByText("Sold out")).toHaveLength(1);
     await renderTile(<CartLineList01 {...fixtures.soldOutWordsCleared} />);
-    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.destructive.light });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#B3261E" });
   });
 
   test("off by default: rows with dividers, square photos cropped on the surface colour, the size under the title, one unit's price, round buttons, no sold-out words", async () => {
     await renderTile(<CartLineList01 {...fixtures.soldOutLine} />);
     expect(rowOf(DRESS)).toHaveStyle({ borderBottomWidth: 1, paddingTop: 16 });
-    expect(rowOf(DRESS)).not.toHaveStyle({ backgroundColor: colors.elevated.light });
-    expect(photoOf(DRESS).parent).toHaveStyle({ width: 96, height: 96, backgroundColor: colors.surface.light });
+    expect(rowOf(DRESS)).not.toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(photoOf(DRESS).parent).toHaveStyle({ width: 96, height: 96, backgroundColor: "#F1F1F1" });
     expect(photoOf(DRESS)).toHaveProp("resizeMode", "cover");
     expect(screen.getByText("Size S").parent).not.toHaveStyle({ flexDirection: "row" });
     expect(screen.getByText("$12.00")).toBeOnTheScreen();

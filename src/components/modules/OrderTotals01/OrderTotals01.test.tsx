@@ -48,26 +48,26 @@ describe("OrderTotals01", () => {
   test("in production's sizes: 14 for the rows, the total 17.5 bold with the currency small and muted", async () => {
     await renderTile(<OrderTotals01 {...fixtures.everyRow} />);
     for (const words of ["Subtotal · 3 items", "$106.00", "Order discount", "-$10.00", "Shipping", "Tax", "Refunded", "-$5.00"]) {
-      expect(screen.getByText(words)).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
+      expect(screen.getByText(words)).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14 });
     }
-    expect(screen.getByText("Total")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 17.5, fontWeight: "700" });
-    expect(screen.getByText("$106.43")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 17.5, fontWeight: "700" });
-    expect(screen.getByText("USD")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
+    expect(screen.getByText("Total")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 17.5, fontWeight: "700" });
+    expect(screen.getByText("$106.43")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 17.5, fontWeight: "700" });
+    expect(screen.getByText("USD")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
     expect(screen.getByText("USD").parent).toHaveStyle({ flexDirection: "row", alignItems: "baseline", gap: 6 });
     expect(screen.getByLabelText("Shipping, $6.95")).toHaveStyle({ paddingVertical: 6 });
   });
 
   test("a line above the rows, in the theme's hairline colour", async () => {
     await renderTile(<OrderTotals01 {...fixtures.everyRow} />);
-    expect(block()).toHaveStyle({ borderTopWidth: 1, borderTopColor: THEME.colors.hairline.light, paddingTop: 10 });
+    expect(block()).toHaveStyle({ borderTopWidth: 1, borderTopColor: "#ECECEC", paddingTop: 10 });
   });
 
   test("the discount's codes sit under it, each with a tag", async () => {
     await renderTile(<OrderTotals01 {...fixtures.everyRow} />);
-    expect(screen.getByText("FALL10")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
+    expect(screen.getByText("FALL10")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
     expect(screen.getByText("VIP")).toBeOnTheScreen();
     expect(screen.getAllByTestId("icon:pricetag-outline")).toHaveLength(2);
-    expect(screen.getAllByTestId("icon:pricetag-outline")[0]).toHaveProp("color", THEME.colors.muted.light);
+    expect(screen.getAllByTestId("icon:pricetag-outline")[0]).toHaveProp("color", "#707070");
     expect(screen.getAllByTestId("icon:pricetag-outline")[0]).toHaveProp("size", 14);
   });
 
@@ -116,7 +116,7 @@ describe("OrderTotals01", () => {
   test("carries on from the order's lines as the bottom of production's card", async () => {
     await renderTile(<OrderTotals01 {...fixtures.everyRow} />);
     expect(card()).toHaveStyle({
-      backgroundColor: THEME.colors.elevated.light,
+      backgroundColor: "#FFFFFF",
       paddingLeft: 16,
       paddingRight: 16,
       paddingBottom: 16,
@@ -205,7 +205,7 @@ describe("OrderTotals01", () => {
   test("the code beside the total is the total's own currency", async () => {
     await renderTile(<OrderTotals01 {...fixtures.inCanadianDollars} />);
     expect(spokenRows().at(-1)).toBe("Total, CAD, $106.43");
-    expect(screen.getByText("CAD")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
+    expect(screen.getByText("CAD")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
   });
 
   test("the money is written the shop's way, grouped as it groups it", async () => {

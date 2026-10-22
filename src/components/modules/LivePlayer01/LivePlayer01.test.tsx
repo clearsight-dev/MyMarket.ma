@@ -49,7 +49,7 @@ describe("LivePlayer01", () => {
     expect(screen.getByText("Waiting for the host to present")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:videocam-off-outline")).toBeOnTheScreen();
     // The pill in the ink at 55%, over a 45% wash.
-    expect(screen.getByText("Waiting for the host to present").parent).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}8c`, borderRadius: 999 });
+    expect(screen.getByText("Waiting for the host to present").parent).toHaveStyle({ backgroundColor: `${THEME.colors.onBackground.light}8c`, borderRadius: 999 });
     expect(screen.getByText("Waiting for the host to present")).toHaveStyle({ fontSize: 15, fontWeight: "600" });
     expect(spinners()).toHaveLength(0);
     expect(video()).toHaveProp("active", true);
@@ -96,20 +96,20 @@ describe("LivePlayer01", () => {
   test("a show without a poster draws the background, never a broken image", async () => {
     await renderTile(<LivePlayer01 {...fixtures.noPoster} />);
     expect(allOfType("Image")).toHaveLength(0);
-    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByRole("header", { name: "The live show has ended" })).toBeOnTheScreen();
   });
 
   test("the look: the ink behind it all, scrims top and bottom, the covers' words", async () => {
     await renderTile(<LivePlayer01 {...fixtures.ended} />);
-    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByRole("header", { name: "The live show has ended" })).toHaveStyle({ fontSize: 24, lineHeight: 30, fontWeight: "700", color: THEME.colors.background.light });
     expect(screen.getByText("Watch it back from the Live tab and shop everything the host held up.")).toHaveStyle({ fontSize: 14, marginTop: 4 });
     const [top, bottom] = scrims();
     expect(top.props.style).toMatchObject({ top: 0, height: 130 });
-    expect(top).toHaveProp("colors", asSent([`${THEME.colors.text.light}8c`, `${THEME.colors.text.light}00`]));
+    expect(top).toHaveProp("colors", asSent([`${THEME.colors.onBackground.light}8c`, `${THEME.colors.onBackground.light}00`]));
     expect(bottom.props.style).toMatchObject({ bottom: 0, height: 220 });
-    expect(bottom).toHaveProp("colors", asSent([`${THEME.colors.text.light}00`, `${THEME.colors.text.light}8c`]));
+    expect(bottom).toHaveProp("colors", asSent([`${THEME.colors.onBackground.light}00`, `${THEME.colors.onBackground.light}8c`]));
     // They take no taps: the controls over them do.
     expect(top).toHaveProp("pointerEvents", "none");
     await renderTile(<LivePlayer01 {...fixtures.noScrims} />);
@@ -172,21 +172,21 @@ describe("LivePlayer01", () => {
     expect(scrims()[0]).toHaveProp("colors", asSent(["#00000099", "#00000000"]));
     const wash = allOfType("View").find((view) => {
       const style = [view.props.style].flat(3) as { backgroundColor?: string }[];
-      return style.some((part) => part?.backgroundColor === THEME.colors.backdrop.light);
+      return style.some((part) => part?.backgroundColor === "rgba(0,0,0,0.2)");
     });
     expect(wash).toBeDefined();
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LivePlayer01 {...fixtures.badLiveLayerValues} />);
-    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByRole("header", { name: "The live show has ended" })).toHaveStyle({ color: THEME.colors.background.light });
     // Not a switch's value: the scrims stay, in the default shade.
-    expect(scrims()[0]).toHaveProp("colors", asSent([`${THEME.colors.text.light}8c`, `${THEME.colors.text.light}00`]));
+    expect(scrims()[0]).toHaveProp("colors", asSent([`${THEME.colors.onBackground.light}8c`, `${THEME.colors.onBackground.light}00`]));
     expect(screen.getByText("Watch it back from the Live tab and shop everything the host held up.")).toBeOnTheScreen();
     const wash = allOfType("View").find((view) => {
       const style = [view.props.style].flat(3) as { backgroundColor?: string }[];
-      return style.some((part) => part?.backgroundColor === THEME.colors.scrim.light);
+      return style.some((part) => part?.backgroundColor === "rgba(17,17,17,0.45)");
     });
     expect(wash).toBeDefined();
   });

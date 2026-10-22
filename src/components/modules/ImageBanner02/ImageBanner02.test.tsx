@@ -33,8 +33,8 @@ describe("ImageBanner02, circles", () => {
     expect(secondPicture()).toHaveProp("source", { uri: fixtures.circles.secondImageUrl });
     expect(secondPicture()).toHaveStyle({ width: 193, height: 193, borderRadius: 96.5, left: 0, top: 158 });
     // The words in the circle of colour at the upper left, centred.
-    expect(wordsCircle()).toHaveStyle({ width: 143, height: 143, left: 14, top: 11, backgroundColor: colors.brandSoft.light });
-    expect(screen.getByText("Pet Food")).toHaveStyle({ fontSize: 20, fontWeight: "700", textAlign: "center", color: colors.text.light });
+    expect(wordsCircle()).toHaveStyle({ width: 143, height: 143, left: 14, top: 11, backgroundColor: "#E2E2E2" });
+    expect(screen.getByText("Pet Food")).toHaveStyle({ fontSize: 20, fontWeight: "700", textAlign: "center", color: colors.onBackground.light });
     expect(screen.getByText("upto 60% off")).toHaveStyle({ fontSize: 15, textAlign: "center", marginTop: 4 });
     // The arrow button between the pictures, on top.
     expect(arrowButton()).toHaveStyle({ width: 64, height: 64, left: 161, top: 222, backgroundColor: colors.primary.light });
@@ -79,7 +79,7 @@ describe("ImageBanner02, circles", () => {
     await renderTile(<ImageBanner02 {...fixtures.onePicture} />);
     expect(firstPicture()).toHaveProp("source", { uri: fixtures.onePicture.imageUrl });
     expect(secondPicture().props.source).toBeUndefined();
-    expect(secondPicture()).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(secondPicture()).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 });
 
@@ -142,7 +142,7 @@ describe("ImageBanner02 on a bad publish", () => {
     const onPress = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ImageBanner02 {...fixtures.badLiveLayerValues} onPress={onPress} onPressUrl={jest.fn()} />);
-    expect(wordsCircle()).toHaveStyle({ backgroundColor: colors.brandSoft.light });
+    expect(wordsCircle()).toHaveStyle({ backgroundColor: "#E2E2E2" });
     expect(arrowButton()).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByTestId("icon:arrow-forward")).toBeOnTheScreen();
     // An insecure page is none: the collection opens.

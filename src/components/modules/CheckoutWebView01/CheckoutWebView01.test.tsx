@@ -146,7 +146,7 @@ describe("CheckoutWebView01, an empty cart", () => {
   test("with no checkout, says the cart is empty in production's words, centred, and shows no web view", async () => {
     await renderTile(<CheckoutWebView01 {...fixtures.emptyCart} />);
     const message = screen.getByText(EMPTY);
-    expect(message).toHaveStyle({ fontSize: 14, color: THEME.colors.muted.light, textAlign: "center" });
+    expect(message).toHaveStyle({ fontSize: 14, color: "#707070", textAlign: "center" });
     expect(message.parent).toHaveStyle({ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 });
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     expect(spinners()).toHaveLength(0);
@@ -173,7 +173,7 @@ describe("CheckoutWebView01, when the checkout can't load", () => {
     await renderTile(<CheckoutWebView01 {...fixtures.open} />);
     const firstPage = checkoutPage();
     await pageFails("onError");
-    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 14 });
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: "#707070", fontSize: 14 });
     expect(announce).toHaveBeenCalledWith(ERROR);
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     const retry = screen.getByRole("button", { name: "Retry" });
@@ -384,7 +384,7 @@ describe("CheckoutWebView01, on web (the Tile preview)", () => {
     const user = userEvent.setup();
     await renderTile(<CheckoutWebView01 {...fixtures.open} />);
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
-    expect(screen.getByText(PREVIEW)).toHaveStyle({ color: THEME.colors.muted.light, textAlign: "center" });
+    expect(screen.getByText(PREVIEW)).toHaveStyle({ color: "#707070", textAlign: "center" });
     const open = screen.getByRole("button", { name: "Open Checkout" });
     expect(open).toHaveStyle({ backgroundColor: THEME.colors.primary.light, borderRadius: 8 });
     await user.press(open);

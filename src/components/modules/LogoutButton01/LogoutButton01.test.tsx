@@ -197,7 +197,7 @@ describe("LogoutButton01", () => {
     const dialog = await openConfirmation(user);
     expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     await rerender(<LogoutButton01 {...fixtures.confirmationWarningColors} />);
-    expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.destructive.light });
+    expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: "#B3261E" });
   });
 
   test("the confirmation's title, message and Confirm's words and spinner take the PM's colours (§6.2 rule 17)", async () => {
@@ -208,7 +208,7 @@ describe("LogoutButton01", () => {
     expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: "#202020" });
     expect(dialog.getByText("Logout")).toHaveStyle({ color: "#303030" });
     // Cancel's words keep their own colour.
-    expect(dialog.getByText("Cancel")).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(dialog.getByText("Cancel")).toHaveStyle({ color: "#707070" });
     await rerender(<LogoutButton01 {...fixtures.loggingOut} {...fixtures.ownTextColors} />);
     expect(spinners()[0]).toHaveProp("color", "#303030");
   });
@@ -217,8 +217,8 @@ describe("LogoutButton01", () => {
     const user = userEvent.setup();
     const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
     const dialog = await openConfirmation(user);
-    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.text.light });
-    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: "#707070" });
     expect(dialog.getByText("Logout")).toHaveStyle({ color: THEME.colors.onPrimary.light });
     await rerender(<LogoutButton01 {...fixtures.loggingOut} />);
     expect(spinners()[0]).toHaveProp("color", THEME.colors.onPrimary.light);

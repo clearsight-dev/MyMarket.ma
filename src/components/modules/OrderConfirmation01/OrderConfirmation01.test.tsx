@@ -18,12 +18,12 @@ const circleAround = (iconName: string) => screen.getByTestId(`icon:${iconName}`
 describe("OrderConfirmation01", () => {
   test("a signed-in shopper's order: production's tick, thank-you, number, message and button", async () => {
     await renderTile(<OrderConfirmation01 {...fixtures.signedIn} />);
-    expect(circleAround("checkmark-circle")).toHaveStyle({ width: 134, height: 134, borderRadius: 67, backgroundColor: THEME.colors.brandSoft.light });
+    expect(circleAround("checkmark-circle")).toHaveStyle({ width: 134, height: 134, borderRadius: 67, backgroundColor: "#E2E2E2" });
     expect(screen.getByTestId("icon:checkmark-circle")).toHaveProp("size", 82);
     expect(screen.getByTestId("icon:checkmark-circle")).toHaveProp("color", THEME.colors.primary.light);
-    expect(screen.getByRole("header", { name: TITLE })).toHaveStyle({ fontSize: 17.5, fontWeight: "700", marginTop: 24, textAlign: "center", color: THEME.colors.text.light });
-    expect(screen.getByText("Order #1042")).toHaveStyle({ fontSize: 14, fontWeight: "600", marginTop: 6, color: THEME.colors.muted.light });
-    expect(screen.getByText(WITH_EMAIL)).toHaveStyle({ fontSize: 14, lineHeight: 22, marginTop: 10, textAlign: "center", color: THEME.colors.muted.light });
+    expect(screen.getByRole("header", { name: TITLE })).toHaveStyle({ fontSize: 17.5, fontWeight: "700", marginTop: 24, textAlign: "center", color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Order #1042")).toHaveStyle({ fontSize: 14, fontWeight: "600", marginTop: 6, color: "#707070" });
+    expect(screen.getByText(WITH_EMAIL)).toHaveStyle({ fontSize: 14, lineHeight: 22, marginTop: 10, textAlign: "center", color: "#707070" });
     expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({
       marginTop: 28,
       height: 46,
@@ -208,7 +208,7 @@ describe("OrderConfirmation01, a celebration", () => {
     const user = userEvent.setup();
     await renderTile(<OrderConfirmation01 {...fixtures.celebration} onViewOrders={onViewOrders} onContinue={onContinue} />);
     const link = screen.getByRole("link", { name: "View Orders" });
-    expect(screen.getByText("View Orders")).toHaveStyle({ textDecorationLine: "underline", fontSize: 14, color: THEME.colors.text.light });
+    expect(screen.getByText("View Orders")).toHaveStyle({ textDecorationLine: "underline", fontSize: 14, color: THEME.colors.onBackground.light });
     const drawn = drawnInColumn();
     expect(drawn.indexOf(link)).toBe(drawn.indexOf(screen.getByRole("button", { name: "Continue Shopping" })) - 1);
     await user.press(link);

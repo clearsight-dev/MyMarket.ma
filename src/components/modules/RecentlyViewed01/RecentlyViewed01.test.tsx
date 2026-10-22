@@ -34,22 +34,22 @@ describe("RecentlyViewed01", () => {
   test("the old Recently Viewed Items look: the heading at the left, then five small cards across, a card per product", async () => {
     await renderTile(<RecentlyViewed01 {...fixtures.default} />);
     const heading = screen.getByRole("header", { name: "Recently Viewed" });
-    expect(heading).toHaveStyle({ paddingHorizontal: 16, paddingBottom: 12, fontSize: 15, fontWeight: "500", color: colors.text.light });
+    expect(heading).toHaveStyle({ paddingHorizontal: 16, paddingBottom: 12, fontSize: 15, fontWeight: "500", color: colors.onBackground.light });
     expect(heading).not.toHaveStyle({ textAlign: "center" });
     expect(productCards()).toHaveLength(5);
     expect(screen.getByRole("button", { name: "Satin Wrap Midi Dress, $100.00" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Blue Poplin Shirt Dress, $100.00" })).toBeOnTheScreen();
     // 0.17 of the screen, 8 apart, none after the last; no border, square corners, the page's colour.
-    expect(cardOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ width: cardWidthAt(0.17), borderWidth: 0, borderRadius: 0, backgroundColor: colors.elevated.light });
+    expect(cardOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ width: cardWidthAt(0.17), borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" });
     expect(holderOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ paddingRight: 8 });
     expect(holderOf("Linen Shift Dress, $100.00")).not.toHaveStyle({ paddingRight: 8 });
     // A tall photo on the grey ground, the name and price under it in line with its left edge.
-    expect(photoOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ width: "100%", aspectRatio: 5 / 7, backgroundColor: colors.surface.light });
+    expect(photoOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ width: "100%", aspectRatio: 5 / 7, backgroundColor: "#F1F1F1" });
     expect(photoOf("Satin Wrap Midi Dress, $100.00")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/product-21_660x.jpg" });
     expect(wordsOf("Satin Wrap Midi Dress")).toHaveStyle({ paddingTop: 8, paddingRight: 0, paddingBottom: 0, paddingLeft: 0, gap: 2 });
     expect(screen.getByText("Satin Wrap Midi Dress")).toHaveProp("numberOfLines", 2);
-    expect(screen.getByText("Satin Wrap Midi Dress")).toHaveStyle({ fontSize: 12, fontWeight: "500", color: colors.text.light });
-    expect(screen.getAllByText("$100.00")[0]).toHaveStyle({ fontSize: 12, fontWeight: "400", color: colors.text.light });
+    expect(screen.getByText("Satin Wrap Midi Dress")).toHaveStyle({ fontSize: 12, fontWeight: "500", color: colors.onBackground.light });
+    expect(screen.getAllByText("$100.00")[0]).toHaveStyle({ fontSize: 12, fontWeight: "400", color: colors.onBackground.light });
     // 24 above the section.
     expect(drawnByTile()[0]).toHaveStyle({ marginTop: 24 });
   });
@@ -72,7 +72,7 @@ describe("RecentlyViewed01", () => {
     await renderTile(<RecentlyViewed01 {...fixtures.default} />);
     expect(screen.getByText("$80.00")).toBeOnTheScreen();
     expect(screen.getAllByText("$100.00")).toHaveLength(5);
-    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ textDecorationLine: "line-through", color: colors.muted.light });
+    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ textDecorationLine: "line-through", color: "#707070" });
     await renderTile(<RecentlyViewed01 {...fixtures.compareAtHidden} />);
     expect(screen.getAllByText("$100.00")).toHaveLength(4);
     await renderTile(<RecentlyViewed01 {...fixtures.priceHidden} />);
@@ -85,14 +85,14 @@ describe("RecentlyViewed01", () => {
     await renderTile(<RecentlyViewed01 {...fixtures.default} {...fixtures.ownTextColors} />);
     expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
     await renderTile(<RecentlyViewed01 {...fixtures.default} />);
-    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ color: "#707070" });
   });
 
   test("draws the product's first image when it has no featured one, and the grey shape with neither", async () => {
     await renderTile(<RecentlyViewed01 {...fixtures.photoFallbacks} />);
     expect(photoOf("Pleated Midi Skirt, $64.50")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/skirt-front_660x.jpg" });
     expect(photoOf("Mystery Gift Box, $42.99")).not.toHaveProp("source");
-    expect(photoOf("Mystery Gift Box, $42.99")).toHaveStyle({ aspectRatio: 5 / 7, backgroundColor: colors.surface.light });
+    expect(photoOf("Mystery Gift Box, $42.99")).toHaveStyle({ aspectRatio: 5 / 7, backgroundColor: "#F1F1F1" });
   });
 });
 
@@ -199,7 +199,7 @@ describe("RecentlyViewed01's Add to Cart (Quick Add)", () => {
     await renderTile(<RecentlyViewed01 {...fixtures.quickAdd} onQuickAdd={onQuickAdd} />);
     const soldOut = screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" });
     expect(soldOut).toBeDisabled();
-    expect(soldOut).toHaveStyle({ backgroundColor: colors.control.light });
+    expect(soldOut).toHaveStyle({ backgroundColor: "#D4D4D4" });
     await user.press(soldOut);
     expect(onQuickAdd).not.toHaveBeenCalled();
   });
@@ -218,13 +218,13 @@ describe("RecentlyViewed01's Add to Cart (Quick Add)", () => {
     const user = userEvent.setup();
     await renderTile(<RecentlyViewed01 {...fixtures.quickAddOutlined} onQuickAdd={onQuickAdd} />);
     const button = screen.getByRole("button", { name: "Add to Cart, Satin Wrap Midi Dress" });
-    expect(button).toHaveStyle({ height: 40, marginTop: "auto", borderWidth: 1, borderRadius: 20, borderColor: colors.primary.light, backgroundColor: colors.elevated.light });
+    expect(button).toHaveStyle({ height: 40, marginTop: "auto", borderWidth: 1, borderRadius: 20, borderColor: colors.primary.light, backgroundColor: "#FFFFFF" });
     expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: colors.primary.light });
     expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(3);
     expect(cardOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ flexGrow: 1 });
     expect(insideAnotherControl(button)).toBe(false);
-    expect(screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" })).toHaveStyle({ borderColor: colors.control.light });
-    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#707070" });
     await user.press(button);
     expect(onQuickAdd).toHaveBeenCalledWith(products.wrapDress);
   });
@@ -299,7 +299,7 @@ describe("RecentlyViewed01's favourite icon", () => {
     const favorite = screen.getByRole("button", { name: "Remove from favorites" });
     expect(favorite).toBeSelected();
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
-    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: colors.elevated.light });
+    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
     expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
     expect(insideAnotherControl(favorite)).toBe(false);
     await user.press(favorite);

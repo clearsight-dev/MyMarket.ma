@@ -61,7 +61,7 @@ describe("LiveGiveawayDraw01", () => {
     const { onDone } = await renderDraw(fixtures.drawn);
     const wash = drawnByTile()[0] as HostElement;
     expect(wash).toHaveProp("pointerEvents", "none");
-    expect(wash).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}bf` });
+    expect(wash).toHaveStyle({ backgroundColor: `${THEME.colors.onBackground.light}bf` });
     expect(screen.getByText("SELECTING WINNER")).toBeOnTheScreen();
     // At least 60 rows, every entrant among them, ending on the winner.
     expect(strip().length).toBeGreaterThanOrEqual(60);

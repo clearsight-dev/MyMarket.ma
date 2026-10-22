@@ -54,13 +54,13 @@ describe("StoreCreditLedger01", () => {
     await renderTile(<StoreCreditLedger01 {...fixtures.lines} />);
     const headings = screen.getAllByRole("header");
     expect(headings.map((heading) => heading.props.children)).toEqual(["October 2026", "September 2026"]);
-    expect(headings[0]).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12, fontWeight: "700", textTransform: "uppercase", paddingTop: 4 });
+    expect(headings[0]).toHaveStyle({ color: "#707070", fontSize: 12, fontWeight: "700", textTransform: "uppercase", paddingTop: 4 });
     expect(headings[1]).toHaveStyle({ paddingTop: 20 });
     expect(screen.getAllByLabelText(/, [+-]\$/).map((element) => element.props.accessibilityLabel)).toEqual([BONUS, SPENT, LIVE_SHOW, EXPIRED]);
-    expect(screen.getByText("Welcome bonus")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14, fontWeight: "500" });
-    expect(screen.getByText("Oct 5")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
+    expect(screen.getByText("Welcome bonus")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, fontWeight: "500" });
+    expect(screen.getByText("Oct 5")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
     expect(screen.getByText("Oct 2 · Order #1043")).toBeOnTheScreen();
-    expect(screen.getByTestId("icon:gift-outline")).toHaveProp("color", THEME.colors.text.light);
+    expect(screen.getByTestId("icon:gift-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     expect(screen.getByTestId("icon:pricetag-outline")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:videocam-outline")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:time-outline")).toBeOnTheScreen();
@@ -69,7 +69,7 @@ describe("StoreCreditLedger01", () => {
   test("money in is '+' in the credit colour, money out '-' in the debit colour: the sign says it as well as the colour", async () => {
     await renderTile(<StoreCreditLedger01 {...fixtures.lines} />);
     expect(screen.getByText("+$5.00")).toHaveStyle({ color: THEME.colors.primary.light, fontSize: 14, fontWeight: "700" });
-    expect(screen.getByText("-$3.00")).toHaveStyle({ color: THEME.colors.text.light, fontWeight: "700" });
+    expect(screen.getByText("-$3.00")).toHaveStyle({ color: THEME.colors.onBackground.light, fontWeight: "700" });
   });
 
   test("every kind has its own words and icon", async () => {
@@ -175,7 +175,7 @@ describe("StoreCreditLedger01", () => {
     const user = userEvent.setup();
     await renderTile(<StoreCreditLedger01 {...fixtures.error} onRetry={onRetry} />);
     const alert = screen.getByRole("alert", { name: ERROR });
-    expect(alert).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 14 });
+    expect(alert).toHaveStyle({ color: "#707070", fontSize: 14 });
     expect(alert).toHaveProp("accessibilityLiveRegion", "polite");
     expect(announce).toHaveBeenCalledWith(ERROR);
     const retry = screen.getByRole("button", { name: "Retry" });
@@ -213,7 +213,7 @@ describe("StoreCreditLedger01", () => {
     const user = userEvent.setup();
     await renderTile(<StoreCreditLedger01 {...fixtures.empty} />);
     expect(screen.getByRole("header", { name: "No activity yet" })).toHaveStyle({ fontSize: 16, fontWeight: "600" });
-    expect(screen.getByText(/Credit you earn from orders and live shows/)).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByText(/Credit you earn from orders and live shows/)).toHaveStyle({ color: "#707070" });
     expect(screen.getByTestId("icon:wallet-outline")).toBeOnTheScreen();
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
     expect(spinners()).toHaveLength(0);
@@ -270,7 +270,7 @@ describe("StoreCreditLedger01", () => {
   test("a hairline in the theme's border colour runs under every line", async () => {
     await renderTile(<StoreCreditLedger01 {...fixtures.lines} />);
     for (const name of [BONUS, SPENT, LIVE_SHOW, EXPIRED]) {
-      expect(line(name)).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: THEME.colors.border.light, paddingTop: 14, paddingLeft: 16 });
+      expect(line(name)).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#E2E2E2", paddingTop: 14, paddingLeft: 16 });
     }
   });
 

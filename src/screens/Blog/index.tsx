@@ -10,7 +10,7 @@ import {
   type EmptyState01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLLGroup } from "@/core/providers";
 
 type BlogRoute = RouteProp<{ Blog: { blogHandle?: string } }, "Blog">;
 
@@ -46,7 +46,6 @@ const FAILED: EmptyState01Props = {
  * came from, or Home from a link.
  */
 export default function Blog() {
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { blogHandle } = useRoute<BlogRoute>().params ?? {};
@@ -72,7 +71,7 @@ export default function Blog() {
   const failed = useLLGroup(["blog", "tile6"], FAILED);
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>
+    <View style={[styles.root, { backgroundColor: "#FFFFFF" }]}>
       <SettingsHeader01
         llPath="blog.tile1"
         {...header}

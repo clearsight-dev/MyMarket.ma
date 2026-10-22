@@ -12,7 +12,7 @@ export default function Placeholder() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   return (
     <SafeAreaView testID={`placeholder-${route.name}`} style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <Text allowFontScaling={fontScaling} style={[styles.name, { color: theme.colors.muted }, font("body")]}>{route.name}</Text>
+      <Text allowFontScaling={fontScaling} style={[styles.name, { color: "#707070" }, font("body")]}>{route.name}</Text>
       {navigation.canGoBack() ? (
         <Pressable accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.back}>
           <Text allowFontScaling={fontScaling} style={{ color: theme.colors.primary }}>Back</Text>

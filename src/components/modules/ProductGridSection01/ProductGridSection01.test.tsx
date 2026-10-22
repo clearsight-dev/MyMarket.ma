@@ -197,7 +197,7 @@ describe("ProductGridSection01's layouts and the old catalog's grids", () => {
     const lowStock = screen.getAllByText("LOW STOCK");
     expect(lowStock).toHaveLength(2);
     expect(lowStock[0]).toHaveStyle({ color: "#F7B6C2" });
-    expect(lowStock[0].parent).toHaveStyle({ position: "absolute", right: 6, bottom: 6, backgroundColor: colors.elevated.light });
+    expect(lowStock[0].parent).toHaveStyle({ position: "absolute", right: 6, bottom: 6, backgroundColor: "#FFFFFF" });
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(4);
     expect(screen.getByText("$52.99")).toHaveStyle({ textDecorationLine: "line-through" });
   });

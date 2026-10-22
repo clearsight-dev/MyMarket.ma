@@ -149,7 +149,7 @@ describe("ClipsRail01, loading", () => {
     const placeholders = screen.getByRole("progressbar", { name: "Loading clips" });
     expect(placeholders.children).toHaveLength(3);
     for (const card of placeholders.children) {
-      expect(card).toHaveStyle({ width: 250, height: 417, borderRadius: 16, backgroundColor: THEME.colors.surface.light });
+      expect(card).toHaveStyle({ width: 250, height: 417, borderRadius: 16, backgroundColor: "#F1F1F1" });
     }
     expect(placeholders).toHaveStyle({ gap: 12, paddingLeft: 16, paddingRight: 16 });
     expect(screen.queryAllByRole("button")).toHaveLength(0);
@@ -232,13 +232,13 @@ describe("ClipsRail01, look", () => {
   test("by default: 64% of the screen wide, 3:5, rounded 16; the product card and button in the theme's colours", async () => {
     await renderTile(<ClipsRail01 {...fixtures.rail} />);
     const width = Math.round(SCREEN_WIDTH * 0.64);
-    expect(cardOf(DRESS_POSTER)).toHaveStyle({ width, height: Math.round(width / 0.6), borderRadius: 16, backgroundColor: THEME.colors.surface.light });
-    expect(screen.getByRole("header", { name: "Shop the Clips" })).toHaveStyle({ color: THEME.colors.text.light, fontSize: 17.5, fontWeight: "600" });
+    expect(cardOf(DRESS_POSTER)).toHaveStyle({ width, height: Math.round(width / 0.6), borderRadius: 16, backgroundColor: "#F1F1F1" });
+    expect(screen.getByRole("header", { name: "Shop the Clips" })).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 17.5, fontWeight: "600" });
     const name = screen.getByText("Velvet Holiday Dress");
     expect(name).toHaveStyle({ color: "#FFFFFF" });
     expect(name).toHaveProp("numberOfLines", 2);
     const productCard = name.parent?.parent;
-    expect(productCard).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, borderColor: "rgba(255,255,255,0.3)", borderRadius: 8 });
+    expect(productCard).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", borderColor: "rgba(255,255,255,0.3)", borderRadius: 8 });
     expect(screen.getByRole("button", { name: ADD_DRESS })).toHaveStyle({ backgroundColor: THEME.colors.primary.light, borderRadius: 8 });
     expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });

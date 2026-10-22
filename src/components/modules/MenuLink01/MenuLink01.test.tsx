@@ -57,7 +57,7 @@ describe("MenuLink01", () => {
   test("by default the row is divided: a line under it only, no fill, square corners", async () => {
     await renderTile(<MenuLink01 {...fixtures.policyPage} />);
     const link = screen.getByRole("link", { name: "App Policy" });
-    expect(link).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: colors.border.light, borderRadius: 0 });
+    expect(link).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: "#E2E2E2", borderRadius: 0 });
     expect(styleOf(link).borderWidth).toBeUndefined();
     expect(styleOf(link).backgroundColor).toBeUndefined();
   });
@@ -67,7 +67,7 @@ describe("MenuLink01", () => {
     const user = userEvent.setup();
     await renderTile(<MenuLink01 {...fixtures.outlinedRow} onPress={onPress} />);
     const link = screen.getByRole("link", { name: "App Policy" });
-    expect(link).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, backgroundColor: colors.surface.light, borderRadius: 8 });
+    expect(link).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2", backgroundColor: "#F1F1F1", borderRadius: 8 });
     expect(styleOf(link).borderBottomWidth).toBeUndefined();
     await user.press(link);
     expect(onPress).toHaveBeenCalledWith("https://www.example.com/policies/privacy-policy");

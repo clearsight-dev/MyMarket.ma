@@ -19,7 +19,7 @@ describe("LiveSoldChips01", () => {
 
   test("the look: dark pills, the count bold in the light colour, the product's name at 75%", async () => {
     await renderTile(<LiveSoldChips01 {...fixtures.sales} />);
-    expect(screen.getByText("2 SOLD").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, maxWidth: "75%", paddingHorizontal: 12, paddingVertical: 6 });
+    expect(screen.getByText("2 SOLD").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999, maxWidth: "75%", paddingHorizontal: 12, paddingVertical: 6 });
     expect(screen.getByText("2 SOLD")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, fontWeight: "700" });
     expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: `${THEME.colors.background.light}bf`, fontSize: 13, fontWeight: "600" });
     expect(screen.getByText("Sold 104")).toHaveStyle({ color: THEME.colors.background.light, fontWeight: "700" });
@@ -60,7 +60,7 @@ describe("LiveSoldChips01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveSoldChips01 {...fixtures.badLiveLayerValues} />);
-    expect(screen.getByText("Sold 104").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(screen.getByText("Sold 104").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(stack()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
 });

@@ -29,10 +29,10 @@ describe("CollectionsGrid01", () => {
   test("draws its cards two to a row under a centred heading, each a whole photo over its name in spaced capitals", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.shopAll} />);
     const heading = screen.getByRole("header", { name: "SHOP ALL:" });
-    expect(heading).toHaveStyle({ fontSize: 16, fontWeight: "600", textAlign: "center", color: colors.text.light });
+    expect(heading).toHaveStyle({ fontSize: 16, fontWeight: "600", textAlign: "center", color: colors.onBackground.light });
     expect(cardNames()).toEqual(["Dresses", "Tops", "Shoes + Accessories", "Sale"]);
     expect(card("Tops")).toHaveStyle({ width: "50%", padding: 3.5 });
-    expect(frameOf("Tops")).toHaveStyle({ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.text.light });
+    expect(frameOf("Tops")).toHaveStyle({ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.onBackground.light });
     expect(photoOf("Tops")).toHaveProp("source", { uri: "https://cdn.example.com/collections/tops.jpg" });
     expect(photoOf("Tops")).toHaveProp("resizeMode", "contain");
     expect(photoOf("Tops")).toHaveStyle({ width: "100%", aspectRatio: 1 });
@@ -41,7 +41,7 @@ describe("CollectionsGrid01", () => {
       letterSpacing: 1,
       textTransform: "uppercase",
       textAlign: "center",
-      color: colors.text.light,
+      color: colors.onBackground.light,
     });
     expect(screen.getByText("Shoes + Accessories")).toHaveProp("numberOfLines", 2);
   });
@@ -75,7 +75,7 @@ describe("CollectionsGrid01", () => {
     await renderTile(<CollectionsGrid01 {...fixtures.noPhoto} />);
     expect(photoOf("New Arrivals")).toBeUndefined();
     const square = frameOf("New Arrivals").children[0] as HostElement;
-    expect(square).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(square).toHaveStyle({ aspectRatio: 1, backgroundColor: "#F1F1F1" });
     expect(screen.getByText("New Arrivals")).toBeOnTheScreen();
   });
 
@@ -115,7 +115,7 @@ describe("CollectionsGrid01", () => {
   test("a colour can be one of the theme's", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.themeColours} />);
     expect(screen.getByRole("header", { name: "SHOP ALL:" })).toHaveStyle({ color: colors.primary.light });
-    expect(frameOf("Tops")).toHaveStyle({ borderColor: colors.border.light });
+    expect(frameOf("Tops")).toHaveStyle({ borderColor: "#E2E2E2" });
   });
 
   test("still draws every card when a bad publish sends words and out-of-range numbers", async () => {
@@ -164,18 +164,18 @@ describe("CollectionsGrid01's row of circles (CollectionsCarousel01's look)", ()
       fontWeight: "600",
       lineHeight: 27,
       marginBottom: 8,
-      color: colors.text.light,
+      color: colors.onBackground.light,
     });
     expect(screen.getByRole("header", { name: "Shop by Collections" })).not.toHaveStyle({ textAlign: "center" });
     expect(allOfType("RCTScrollView")[0]).toHaveProp("horizontal", true);
     expect(cardNames()).toEqual(["Tops", "Cardigans", "Dresses", "Matching Sets", "Layers", "Sale"]);
-    expect(card("Dresses")).toHaveStyle({ width: 125, height: 125, borderRadius: 62.5, marginRight: 16, backgroundColor: colors.surface.light });
+    expect(card("Dresses")).toHaveStyle({ width: 125, height: 125, borderRadius: 62.5, marginRight: 16, backgroundColor: "#F1F1F1" });
     expect(photoOf("Dresses")).toHaveProp("source", { uri: "https://cdn.example.com/collections/dresses.jpg" });
     expect(photoOf("Dresses")).toHaveProp("resizeMode", "cover");
     expect(screen.getByText("Dresses")).toHaveStyle({ fontSize: 12, lineHeight: 18, color: colors.background.light, textAlign: "center" });
     expect(screen.getByText("Dresses")).not.toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByText("Dresses")).toHaveProp("numberOfLines", 2);
-    expect(pillOf("Dresses")).toHaveStyle({ backgroundColor: withAlpha(colors.text.light, 0.29), borderRadius: 50 });
+    expect(pillOf("Dresses")).toHaveStyle({ backgroundColor: withAlpha(colors.onBackground.light, 0.29), borderRadius: 50 });
     expect(drawnByTile()[0] as HostElement).toHaveStyle({ paddingTop: 16, paddingBottom: 16, paddingLeft: 16 });
   });
 
@@ -208,7 +208,7 @@ describe("CollectionsGrid01's row of circles (CollectionsCarousel01's look)", ()
   test("a line under its heading at the left; the circles keep their pill with a bar asked for; a circle with no photo is plain", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.rowWithSubtitleAndBar} />);
     expect(screen.getByRole("header", { name: "Shop by Collections" })).toHaveStyle({ marginBottom: 2 });
-    expect(screen.getByText("Fresh picks every week")).toHaveStyle({ marginBottom: 8, fontSize: 13, color: colors.muted.light });
+    expect(screen.getByText("Fresh picks every week")).toHaveStyle({ marginBottom: 8, fontSize: 13, color: "#707070" });
     expect(screen.getByText("Fresh picks every week")).not.toHaveStyle({ textAlign: "center" });
     expect(pillOf("Dresses")).toHaveStyle({ borderRadius: 50 });
     expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.background.light });
@@ -308,7 +308,7 @@ describe("CollectionsGrid01's name on a bar", () => {
   test("off by default: the name under the photo, in ink", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.shopAll} />);
     expect(screen.getByText("Tops").parent).toBe(frameOf("Tops"));
-    expect(screen.getByText("Tops")).toHaveStyle({ paddingVertical: 12.6, color: colors.text.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ paddingVertical: 12.6, color: colors.onBackground.light });
   });
 });
 
@@ -343,7 +343,7 @@ describe("CollectionsGrid01's line under the heading", () => {
       paddingHorizontal: 14,
       paddingBottom: 10.5,
       fontSize: 13,
-      color: colors.muted.light,
+      color: "#707070",
     });
     expect(card("Tops")).toHaveStyle({ width: `${100 / 3}%` });
   });
@@ -390,15 +390,15 @@ describe("CollectionsGrid01's list", () => {
     await renderTile(<CollectionsGrid01 {...fixtures.list} onPress={onPress} />);
     expect(screen.getByRole("header", { name: "SHOP BY COLLECTION" })).toHaveStyle({ textAlign: "center" });
     expect(cardNames()).toEqual(["Tops", "Dresses", "Cardigans", "Neutrals"]);
-    expect(card("Tops")).toHaveStyle({ flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border.light });
+    expect(card("Tops")).toHaveStyle({ flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: "#E2E2E2" });
     expect(card("Tops").parent as HostElement).toHaveStyle({ gap: 10, paddingHorizontal: 10.5 });
     expect(photoOf("Tops")).toHaveStyle({ width: 120, aspectRatio: 1 });
     expect(photoOf("Tops")).toHaveProp("resizeMode", "cover");
-    expect(screen.getByText("Tops")).toHaveStyle({ flex: 1, fontSize: 14, textTransform: "uppercase", letterSpacing: 1, color: colors.text.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ flex: 1, fontSize: 14, textTransform: "uppercase", letterSpacing: 1, color: colors.onBackground.light });
     const arrows = screen.getAllByTestId("icon:arrow-forward");
     expect(arrows).toHaveLength(4);
     expect(card("Neutrals")).toContainElement(arrows[3]);
-    expect(arrows[0]).toHaveProp("color", colors.text.light);
+    expect(arrows[0]).toHaveProp("color", colors.onBackground.light);
     await user.press(card("Cardigans"));
     expect(onPress).toHaveBeenCalledWith("cardigans");
   });
@@ -415,7 +415,7 @@ describe("CollectionsGrid01's list", () => {
     expect(screen.getByText("Tops")).toHaveStyle({ color: "#6D4C41" });
     // A collection with no photo: a plain square of the same width.
     expect(photoOf("New Arrivals")).toBeUndefined();
-    expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ width: 80, aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ width: 80, aspectRatio: 1, backgroundColor: "#F1F1F1" });
   });
 
   test("a bad publish keeps the arrow and the photo's width, and holds the corners to 24", async () => {
@@ -430,7 +430,7 @@ describe("CollectionsGrid01's list", () => {
   test("ignores the older bar switch: the name stays beside the photo, in ink", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.oldBarSwitchInList} />);
     expect(footBars(screen.container)).toHaveLength(0);
-    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onBackground.light });
   });
 });
 
@@ -441,7 +441,7 @@ describe("CollectionsGrid01's row in other shapes", () => {
     expect(card("Dresses")).toHaveStyle({ width: Math.round(390 * 0.4), marginRight: 12 });
     expect(photoBoxOf("Dresses")).toHaveStyle({ width: "100%", aspectRatio: 1, borderRadius: 12, overflow: "hidden" });
     expect(photoOf("Dresses")).toHaveProp("resizeMode", "cover");
-    expect(screen.getByText("Dresses")).toHaveStyle({ paddingTop: 8, fontSize: 14, color: colors.text.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ paddingTop: 8, fontSize: 14, color: colors.onBackground.light });
     expect(screen.getByText("Dresses")).not.toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByText("Dresses")).not.toHaveStyle({ textAlign: "center" });
     expect(screen.getByText("Dresses").parent).toBe(card("Dresses"));
@@ -454,7 +454,7 @@ describe("CollectionsGrid01's row in other shapes", () => {
     expect(strip).toHaveStyle({ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: withAlpha(colors.background.light, 0.7) });
     expect(photoBoxOf("Layers")).toContainElement(strip);
     expect(screen.getByText("Layers")).toHaveProp("numberOfLines", 1);
-    expect(screen.getByText("Layers")).toHaveStyle({ color: colors.text.light, fontSize: 14 });
+    expect(screen.getByText("Layers")).toHaveStyle({ color: colors.onBackground.light, fontSize: 14 });
     await renderTile(<CollectionsGrid01 {...fixtures.rowOfPortraitCards} />);
     expect(photoBoxOf("Dresses")).toHaveStyle({ aspectRatio: 2 / 3 });
   });
@@ -481,8 +481,8 @@ describe("CollectionsGrid01's row in other shapes", () => {
   test("the circles with their names under them or over their foot; a circle with no photo is plain", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.rowCirclesNamesUnder} />);
     expect(card("Dresses")).toHaveStyle({ width: 125, marginRight: 16 });
-    expect(photoBoxOf("Dresses")).toHaveStyle({ aspectRatio: 1, borderRadius: 62.5, backgroundColor: colors.surface.light });
-    expect(screen.getByText("Dresses")).toHaveStyle({ textAlign: "center", paddingTop: 6, fontSize: 12, color: colors.text.light });
+    expect(photoBoxOf("Dresses")).toHaveStyle({ aspectRatio: 1, borderRadius: 62.5, backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Dresses")).toHaveStyle({ textAlign: "center", paddingTop: 6, fontSize: 12, color: colors.onBackground.light });
     expect(photoOf("New Arrivals")).toBeUndefined();
     expect(screen.getByText("New Arrivals")).toBeOnTheScreen();
     await renderTile(<CollectionsGrid01 {...fixtures.rowCirclesNamesOver} />);
@@ -496,10 +496,10 @@ describe("CollectionsGrid01's row in other shapes", () => {
     const user = userEvent.setup();
     await renderTile(<CollectionsGrid01 {...fixtures.rowSquaresOnPills} onPress={onPress} />);
     const pill = screen.getByText("Dresses").parent as HostElement;
-    expect(pill).toHaveStyle({ backgroundColor: withAlpha(colors.text.light, 0.29), borderRadius: 50 });
+    expect(pill).toHaveStyle({ backgroundColor: withAlpha(colors.onBackground.light, 0.29), borderRadius: 50 });
     expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.background.light });
     expect(photoBoxOf("Dresses")).toContainElement(pill);
-    expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(card("New Arrivals").children[0] as HostElement).toHaveStyle({ aspectRatio: 1, backgroundColor: "#F1F1F1" });
     await user.press(card("New Arrivals"));
     expect(onPress).toHaveBeenCalledWith("new-arrivals");
     await renderTile(<CollectionsGrid01 {...fixtures.rowSquaresOnCards} />);
@@ -519,7 +519,7 @@ describe("CollectionsGrid01's row in other shapes", () => {
   test("ignores the older bar switch, and a shape or place off its list is the circle with its pill", async () => {
     await renderTile(<CollectionsGrid01 {...fixtures.oldBarSwitchInRow} />);
     expect(footBars(screen.container)).toHaveLength(0);
-    expect(screen.getByText("Tops")).toHaveStyle({ paddingTop: 8, color: colors.text.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ paddingTop: 8, color: colors.onBackground.light });
     await renderTile(<CollectionsGrid01 {...fixtures.badRowShapeAndPlace} />);
     expect(card("Dresses")).toHaveStyle({ width: 125, height: 125, borderRadius: 62.5 });
     expect(screen.getByText("Dresses").parent as HostElement).toHaveStyle({ borderRadius: 50 });
@@ -533,7 +533,7 @@ describe("CollectionsGrid01's photo shapes and name places in the grid", () => {
     expect(frameOf("Bath Care")).toHaveStyle({ borderWidth: 0, borderRadius: 9999, overflow: "hidden" });
     expect(photoOf("Bath Care")).toHaveProp("resizeMode", "cover");
     const pill = screen.getByText("Bath Care").parent as HostElement;
-    expect(pill).toHaveStyle({ backgroundColor: withAlpha(colors.text.light, 0.29), borderRadius: 50 });
+    expect(pill).toHaveStyle({ backgroundColor: withAlpha(colors.onBackground.light, 0.29), borderRadius: 50 });
     expect(pill.parent?.parent as HostElement).toHaveStyle({ position: "absolute", alignItems: "center", justifyContent: "center" });
     expect(screen.getByText("Bath Care")).toHaveStyle({ color: colors.background.light, fontSize: 12 });
     expect(frameOf("Bath Care")).toContainElement(pill);
@@ -587,7 +587,7 @@ describe("CollectionsGrid01's photo shapes and name places in the grid", () => {
     expect(frameOf("Hair Care")).toHaveStyle({ borderRadius: 14, overflow: "hidden" });
     const strip = screen.getByText("Hair Care").parent as HostElement;
     expect(strip).toHaveStyle({ position: "absolute", bottom: 0, backgroundColor: withAlpha(colors.background.light, 0.7) });
-    expect(screen.getByText("Hair Care")).toHaveStyle({ color: colors.text.light, paddingVertical: 6 });
+    expect(screen.getByText("Hair Care")).toHaveStyle({ color: colors.onBackground.light, paddingVertical: 6 });
     expect(photoOf("Hair Care")).toHaveProp("resizeMode", "contain");
   });
 
@@ -616,7 +616,7 @@ describe("CollectionsGrid01's photo shapes and name places in the grid", () => {
     expect(frameOf("Tops")).not.toHaveStyle({ borderTopLeftRadius: 90.5 });
     expect(photoOf("Tops")).toHaveProp("resizeMode", "contain");
     expect(screen.getByText("Tops").parent).toBe(frameOf("Tops"));
-    expect(screen.getByRole("header", { name: "SHOP ALL:" })).toHaveStyle({ paddingHorizontal: 14, color: colors.text.light });
+    expect(screen.getByRole("header", { name: "SHOP ALL:" })).toHaveStyle({ paddingHorizontal: 14, color: colors.onBackground.light });
   });
 
   test("off by default: no fill behind the cards or the section, and an emptied colour is none", async () => {
@@ -659,7 +659,7 @@ describe("CollectionsGrid01 without names (2026-10-19)", () => {
     await renderTile(<CollectionsGrid01 {...fixtures.rowOnDarkNoNames} onPress={onPress} />);
     expect(wordsDrawn()).toEqual(["Showcase"]);
     expect(screen.getByRole("header", { name: "Showcase" })).toHaveStyle({ color: colors.background.light });
-    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(cardNames()).toEqual(["Cardigans", "Tops", "Dresses", "Layers"]);
     expect(photoOf("Tops").parent).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 8 });
     await user.press(card("Dresses"));

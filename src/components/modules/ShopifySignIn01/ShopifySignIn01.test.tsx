@@ -245,12 +245,12 @@ describe("ShopifySignIn01, the words on its page have fields of their own (§6.2
     const { colors } = THEME;
     const { onCallback, storeUnreachable } = finishSigningInLater();
     await renderTile(<ShopifySignIn01 {...fixtures.open} onCallback={onCallback} />);
-    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colors.onBackground.light });
     const spinnerWhileLoading = pageLoadingSpinner();
     await askToLoad(callbackUrl);
     expect(screen.getByRole("progressbar", { name: "Signing you in" })).toHaveProp("color", colors.primary.light);
     await act(async () => storeUnreachable());
-    expect(screen.getByRole("alert", { name: NETWORK_ERROR })).toHaveStyle({ color: colors.destructive.light });
+    expect(screen.getByRole("alert", { name: NETWORK_ERROR })).toHaveStyle({ color: "#B3261E" });
     await renderTile(spinnerWhileLoading);
     expect(screen.getByRole("progressbar", { name: "Loading sign-in" })).toHaveProp("color", colors.primary.light);
   });
@@ -264,7 +264,7 @@ describe("ShopifySignIn01, the words on its page have fields of their own (§6.2
     expect(screen.getByText(preview)).toHaveStyle({ color: "#404040" });
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     await renderTile(<PreviewPage {...fixtures.open} />);
-    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: THEME.colors.text.light });
-    expect(screen.getByText(preview)).toHaveStyle({ color: THEME.colors.muted.light });
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText(preview)).toHaveStyle({ color: "#707070" });
   });
 });

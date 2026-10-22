@@ -202,7 +202,7 @@ describe("SettingToggle01", () => {
         backgroundColor: THEME.colors.primary.light,
         borderRadius: 8,
       });
-      expect(opened.getByText(QUESTION).parent).toHaveStyle({ borderRadius: 16, backgroundColor: THEME.colors.elevated.light });
+      expect(opened.getByText(QUESTION).parent).toHaveStyle({ borderRadius: 16, backgroundColor: "#FFFFFF" });
     });
 
     test("the question and Confirm's words and spinner take the PM's colours (§6.2 rule 17)", async () => {
@@ -212,7 +212,7 @@ describe("SettingToggle01", () => {
       expect(opened.getByText(QUESTION)).toHaveStyle({ color: "#101010" });
       expect(opened.getByText("Disable General Notifications")).toHaveStyle({ color: "#202020" });
       // Cancel's words keep their own colour.
-      expect(opened.getByText("Cancel")).toHaveStyle({ color: THEME.colors.muted.light });
+      expect(opened.getByText("Cancel")).toHaveStyle({ color: "#707070" });
       await rerender(<SettingToggle01 {...fixtures.ownTextColors} turningOff />);
       expect(within(dialog()).getByRole("progressbar", { name: "Turning off" })).toHaveProp("color", "#202020");
     });
@@ -221,7 +221,7 @@ describe("SettingToggle01", () => {
       const { rerender } = await renderTile(<SettingToggle01 {...fixtures.notificationsOn} />);
       await flipSwitch(false);
       const opened = within(dialog());
-      expect(opened.getByText(QUESTION)).toHaveStyle({ color: THEME.colors.text.light });
+      expect(opened.getByText(QUESTION)).toHaveStyle({ color: THEME.colors.onBackground.light });
       expect(opened.getByText("Disable General Notifications")).toHaveStyle({ color: THEME.colors.onPrimary.light });
       await rerender(<SettingToggle01 {...fixtures.notificationsTurningOff} />);
       expect(within(dialog()).getByRole("progressbar", { name: "Turning off" })).toHaveProp("color", THEME.colors.onPrimary.light);
@@ -268,13 +268,13 @@ describe("SettingToggle01", () => {
     await renderTile(<SettingToggle01 {...fixtures.fontSizeOn} />);
     let fontSwitch = screen.getByRole("switch", { name: "Dynamic Font Size" });
     expect(fontSwitch.props.onTintColor).toBe(THEME.colors.primary.light);
-    expect(fontSwitch.props.tintColor).toBe(THEME.colors.control.light);
-    expect(screen.getByText("Dynamic Font Size")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 17.5, fontWeight: "600" });
+    expect(fontSwitch.props.tintColor).toBe("#D4D4D4");
+    expect(screen.getByText("Dynamic Font Size")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 17.5, fontWeight: "600" });
 
     await renderTile(<SettingToggle01 {...fixtures.pmColors} />);
     fontSwitch = screen.getByRole("switch", { name: "General" });
     expect(fontSwitch.props.onTintColor).toBe("#123456");
-    expect(fontSwitch.props.tintColor).toBe(THEME.colors.border.light);
+    expect(fontSwitch.props.tintColor).toBe("#E2E2E2");
     expect(screen.getByText("General")).toHaveStyle({ color: THEME.colors.primary.light });
   });
 

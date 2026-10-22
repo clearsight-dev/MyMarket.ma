@@ -129,7 +129,7 @@ describe("ReplayComments01", () => {
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<ReplayComments01 {...fixtures.badLiveLayerValues} />);
     expect(scrollers()[0]).toHaveStyle({ maxHeight: Math.round(844 * 0.22) });
-    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
 
@@ -153,14 +153,14 @@ describe("ReplayComments01, the host's comments set apart", () => {
 
   test("off by default: the host's comments are drawn like everyone's, on the left", async () => {
     await renderTile(<ReplayComments01 {...fixtures.talking} />);
-    expect(hostComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
-    expect(shopperComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+    expect(hostComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", alignSelf: "flex-start" });
+    expect(shopperComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", alignSelf: "flex-start" });
   });
 
   test("the host's comments in their own colour on the right, everyone else's as before", async () => {
     await renderTile(<ReplayComments01 {...fixtures.hostSetApart} />);
     expect(hostComment()).toHaveStyle({ backgroundColor: THEME.colors.accent.light, alignSelf: "flex-end" });
-    expect(shopperComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+    expect(shopperComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", alignSelf: "flex-start" });
   });
 
   test("a cleared host colour takes everyone's", async () => {
@@ -170,6 +170,6 @@ describe("ReplayComments01, the host's comments set apart", () => {
 
   test("a bad publish still renders: everyone's colour, and \"yes\" isn't on", async () => {
     await renderTile(<ReplayComments01 {...fixtures.hostBadValues} />);
-    expect(hostComment()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light, alignSelf: "flex-start" });
+    expect(hostComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", alignSelf: "flex-start" });
   });
 });

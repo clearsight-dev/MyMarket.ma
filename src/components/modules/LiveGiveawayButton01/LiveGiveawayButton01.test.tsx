@@ -122,7 +122,7 @@ describe("LiveGiveawayButton01", () => {
     expect(screen.getByText("Price:")).toBeOnTheScreen();
     expect(screen.getByText("$22.00")).toHaveStyle({ textDecorationLine: "line-through", fontSize: 13 });
     expect(screen.getByText("FREE")).toHaveStyle({ fontSize: 15, fontWeight: "700" });
-    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: THEME.colors.surface.light, borderRadius: 8 });
+    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 8 });
     expect(screen.getByRole("header", { name: "About this prize" })).toBeOnTheScreen();
     expect(screen.getByText(/A breezy blouse/)).toBeOnTheScreen();
     expect(screen.getByTestId("icon:people-outline")).toBeOnTheScreen();
@@ -236,7 +236,7 @@ describe("LiveGiveawayButton01", () => {
     await renderGiveaway(fixtures.accountNameNotSaved);
     const message = screen.getByText("Couldn't save your name. Try again.");
     expect(message).toHaveProp("accessibilityRole", "alert");
-    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(message).toHaveStyle({ color: "#B3261E" });
     expect(announce).toHaveBeenCalledWith("Couldn't save your name. Try again.");
     await fireEvent.changeText(screen.getByLabelText("First name"), "Jane");
     expect(enterButton()).toBeEnabled();
@@ -264,7 +264,7 @@ describe("LiveGiveawayButton01", () => {
     await fireEvent.changeText(field, "Moderator");
     const message = screen.getByText("That name is kept for the show's team. Choose another.");
     expect(message).toHaveProp("accessibilityRole", "alert");
-    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(message).toHaveStyle({ color: "#B3261E" });
     expect(announce).toHaveBeenCalledWith("That name is kept for the show's team. Choose another.");
     expect(enterButton()).toBeDisabled();
     await fireEvent(field, "submitEditing");
@@ -317,7 +317,7 @@ describe("LiveGiveawayButton01", () => {
     await renderGiveaway(fixtures.failed);
     const message = screen.getByText("Couldn't enter the giveaway. Try again.");
     expect(message).toHaveProp("accessibilityRole", "alert");
-    expect(message).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(message).toHaveStyle({ color: "#B3261E" });
     expect(announce).toHaveBeenCalledWith("Couldn't enter the giveaway. Try again.");
     expect(enterButton()).toBeEnabled();
   });
@@ -401,14 +401,14 @@ describe("LiveGiveawayButton01", () => {
 
   test("takes its look from the Live Layer, theme tokens included", async () => {
     await renderGiveaway(fixtures.restyled);
-    expect(pill()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(pill()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(within(pill()).getByText("GIVEAWAY")).toHaveStyle({ color: "#FFF8E1" });
     expect(root()).toHaveStyle({ marginTop: 4, marginLeft: 8 });
-    expect(sheetPanel()).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(sheetPanel()).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("Navy / XL")).toHaveStyle({ color: THEME.colors.primary.light });
     expect(enterButton()).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
     expect(within(enterButton()).getByText("Enter Giveaway")).toHaveStyle({ color: "#FFF8E1" });
-    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: THEME.colors.brandSoft.light });
+    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
   });
 
   test("the name's placeholder and the entry-failed message take the PM's colours; by default muted and destructive (§6.2 rule 17)", async () => {
@@ -417,9 +417,9 @@ describe("LiveGiveawayButton01", () => {
     await renderGiveaway({ ...fixtures.failed, ...fixtures.ownTextColors });
     expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: "#202020" });
     await renderGiveaway(fixtures.askForName);
-    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#707070");
     await renderGiveaway(fixtures.failed);
-    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: THEME.colors.destructive.light });
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: "#B3261E" });
   });
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
@@ -428,7 +428,7 @@ describe("LiveGiveawayButton01", () => {
     expect(root()).toHaveStyle({ marginTop: 10 });
     expect(root()).not.toHaveStyle({ marginLeft: -1 });
     expect(enterButton()).toBeOnTheScreen();
-    expect(screen.getByText("Navy / XL")).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByText("Navy / XL")).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(screen.getByRole("header", { name: "About this prize" })).toBeOnTheScreen();
   });
 });

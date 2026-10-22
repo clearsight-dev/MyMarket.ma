@@ -371,7 +371,7 @@ describe("PasswordSignIn01, the words on its fills have fields of their own (§6
 
   test("by default they keep today's: ink, muted, the destructive red, and the words for the brand colour", async () => {
     const { colors } = THEME;
-    await expectWordsIn({ text: colors.text.light, hint: colors.muted.light, error: colors.destructive.light, onButton: colors.onPrimary.light });
+    await expectWordsIn({ text: colors.onBackground.light, hint: "#707070", error: "#B3261E", onButton: colors.onPrimary.light });
   });
 });
 

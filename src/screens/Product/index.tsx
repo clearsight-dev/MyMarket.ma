@@ -166,7 +166,7 @@ export default function Product() {
   if (!displayedProduct && (productPage.notFound || productPage.error)) {
     return (
       <View style={[styles.centered, { backgroundColor: getThemeValue("colors.background") }]}>
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>{COPY.errorLabel}</Text>
+        <Text allowFontScaling={fontScaling} style={[{ color: "#707070" }, text("body", { size: 14 })]}>{COPY.errorLabel}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={COPY.backLabel}

@@ -167,8 +167,8 @@ describe("ReplayShopBar01", () => {
     await renderTile(<ReplayShopBar01 {...fixtures.quickAdd} />);
     await openSheet();
     const soldOut = screen.getByRole("button", { name: "Sold out, Ribbed Midi Skirt" });
-    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: THEME.colors.muted.light });
-    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", THEME.colors.muted.light);
+    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: "#707070" });
+    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", "#707070");
   });
 
   test("the stars can be turned off; a product with no photo keeps its place", async () => {
@@ -239,7 +239,7 @@ describe("ReplayShopBar01", () => {
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<ReplayShopBar01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getByTestId("icon:bag-handle-outline")).toBeOnTheScreen();
-    expect(bar()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(bar()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
     await openSheet();
     expect(screen.getByRole("header", { name: "All Products" }).parent?.parent).toHaveStyle({ height: "52%" });

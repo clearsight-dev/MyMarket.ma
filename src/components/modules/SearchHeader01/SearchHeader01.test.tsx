@@ -187,7 +187,7 @@ describe("SearchHeader01, a Cancel word and the magnifier", () => {
   test("the PM's own words, last in the row without the cart", async () => {
     await renderTile(<SearchHeader01 {...fixtures.cancelWordOwnWords} />);
     expect(rowNames()).toEqual(["field", "Done"]);
-    expect(screen.getByText("Done")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 15 });
+    expect(screen.getByText("Done")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 15 });
   });
 
   test("cleared words say Cancel, and a choice that doesn't exist is the back arrow", async () => {
@@ -204,12 +204,12 @@ describe("SearchHeader01, the placeholder's colour (§6.2 rule 17)", () => {
     await renderTile(<SearchHeader01 {...fixtures.ownPlaceholderColor} />);
     expect(searchField()).toHaveProp("placeholderTextColor", "#101010");
     expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", "#101010");
-    expect(searchField()).toHaveStyle({ color: THEME.colors.text.light });
+    expect(searchField()).toHaveStyle({ color: THEME.colors.onBackground.light });
   });
 
   test("unset, both keep today's muted colour", async () => {
     await renderTile(<SearchHeader01 {...fixtures.typed} />);
-    expect(searchField()).toHaveProp("placeholderTextColor", THEME.colors.muted.light);
-    expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", THEME.colors.muted.light);
+    expect(searchField()).toHaveProp("placeholderTextColor", "#707070");
+    expect(screen.getByTestId("icon:close-circle")).toHaveProp("color", "#707070");
   });
 });

@@ -29,13 +29,13 @@ export function EmptyTilePlaceholder({ tileName, height = DEFAULT_HEIGHT, messag
   return (
     <View
       accessibilityLabel={`${tileName}: ${message}`}
-      // The muted ink, not the border colour: on the soft panel a light dash disappears.
-      style={[styles.outline, { minHeight: height, borderColor: theme.colors.muted, backgroundColor: theme.colors.surface }]}
+      // A grey dash on a soft grey panel: the secondary words' grey, as a lighter line disappears on the panel.
+      style={[styles.outline, { minHeight: height, borderColor: "#707070", backgroundColor: "#F1F1F1" }]}
     >
-      <Text allowFontScaling={fontScaling} style={[{ color: theme.colors.text }, text("body", { size: 13, weight: "600" })]}>
+      <Text allowFontScaling={fontScaling} style={[{ color: theme.colors.onBackground }, text("body", { size: 13, weight: "600" })]}>
         {tileName}
       </Text>
-      <Text allowFontScaling={fontScaling} style={[{ color: theme.colors.muted }, text("body", { size: 12 })]}>
+      <Text allowFontScaling={fontScaling} style={[{ color: "#707070" }, text("body", { size: 12 })]}>
         {message}
       </Text>
     </View>

@@ -44,7 +44,7 @@ describe("LiveHeader01", () => {
 
   test("the look: a plain back arrow, LIVE dark and the clock light in one pill, dark round buttons, a light cart", async () => {
     await renderTile(<LiveHeader01 {...fixtures.withCart} startedAt={startedAgo(TWELVE_MINUTES)} />);
-    const ink = THEME.colors.text.light;
+    const ink = THEME.colors.onBackground.light;
     const light = THEME.colors.background.light;
     // Back is the arrow alone: no circle.
     expect(styleOf(button("Minimise live stream")).backgroundColor).toBeUndefined();
@@ -139,7 +139,7 @@ describe("LiveHeader01", () => {
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     await renderTile(<LiveHeader01 {...fixtures.liveOnly} />);
     expect(screen.queryByText(ANY_CLOCK)).not.toBeOnTheScreen();
-    expect(pillOf("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(pillOf("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
   });
 
   test("renders nothing when the screen hides it", async () => {
@@ -190,7 +190,7 @@ describe("LiveHeader01", () => {
     expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", "#FFF8E1");
     expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: "#B3261E" });
     expect(screen.getByText("LIVE")).toHaveStyle({ color: "#FFF8E1" });
-    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("00:12:23")).toHaveStyle({ color: "#2E7D32" });
     expect(pillOf("48")).toHaveStyle({ backgroundColor: "#00000099" });
     expect(screen.getByText("48")).toHaveStyle({ color: "#FFF8E1" });
@@ -203,7 +203,7 @@ describe("LiveHeader01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveHeader01 {...fixtures.badLiveLayerValues} startedAt={startedAgo(TWELVE_MINUTES)} />);
-    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: THEME.colors.text.light });
+    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: THEME.colors.onBackground.light });
     expect(button("Cart, 5")).toHaveStyle({ width: 36, height: 36 });
     expect(screen.getByTestId("icon:arrow-back")).toBeOnTheScreen();
     // Not a switch's value: the button stays.
@@ -211,7 +211,7 @@ describe("LiveHeader01", () => {
     expect(screen.getByTestId("icon:picture-in-picture-alt")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
     expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light });
-    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     expect(badgeOf(button("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(header()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, marginBottom: 6 });
@@ -414,7 +414,7 @@ describe("LiveHeader01, the cart hold's timer under the cart button (ENG-691)", 
     expect(buttons).toBe(row());
     expect(pieces()).toHaveLength(5);
     expect(timer).toBe(holdTimer());
-    expect(timer).toHaveStyle({ alignSelf: "flex-end", minWidth: 36, backgroundColor: THEME.colors.text.light, borderRadius: 9999 });
+    expect(timer).toHaveStyle({ alignSelf: "flex-end", minWidth: 36, backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999 });
     expect(screen.getByText("8:48")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] });
     // Not a button: the cart beside it is the one control.
     expect(screen.getAllByRole("button").map((control) => control.props.accessibilityLabel)).toEqual([
@@ -485,7 +485,7 @@ describe("LiveHeader01, the cart hold's timer under the cart button (ENG-691)", 
   test("a bad publish still shows it with the defaults: words for the minutes keep 10, a negative number is held to 1", async () => {
     await renderTile(<LiveHeader01 {...fixtures.holdTimerBadValues} holdEndTimes={[Number.NaN, "soon" as unknown as number, holdEndsIn(EIGHT_MINUTES)]} />);
     // Ends that aren't times are left out; the switch that isn't one leaves it on.
-    expect(screen.getByLabelText("Cart reservation ends in 8:48")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(screen.getByLabelText("Cart reservation ends in 8:48")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("8:48")).toHaveStyle({ color: THEME.colors.background.light });
     await renderTile(<LiveHeader01 {...fixtures.holdTimerBadValues} holdEndTimes={[holdEndsIn(10 * MINUTE + 5_000)]} />);
     expect(holdTimer()).toBeNull();

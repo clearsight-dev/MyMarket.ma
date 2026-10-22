@@ -1,7 +1,7 @@
 import { useBrandFonts } from "@tiledev/tile-fonts";
 import { useCallback, useMemo } from "react";
 import { useLL } from "../LiveLayerProvider";
-import type { Dual } from "./themeConstants";
+import { COLOUR_NAMES, type ColourName, type Dual } from "./themeConstants";
 import type { ThemeOverrides } from "./themeTokens";
 
 /** What the dashboard's Brand panel publishes under `brand`. */
@@ -54,12 +54,15 @@ function themeColour(value: unknown): string | Partial<Dual> | undefined {
   return pair.light || pair.dark ? pair : undefined;
 }
 
+const isColourName = (name: string): name is ColourName => (COLOUR_NAMES as readonly string[]).includes(name);
+
 /**
  * The Live Layer brand theme: token overrides (`app.theme`, then `brand` on top) and a font-face
  * resolver. The base's `THEME` is neutral (monochrome ink), so a store's colours are all here: the Theme
  * panel's primary and accent (`brand.colors`) and the Settings panel's Theme Colours (`app.theme.colors`).
- * A brand bare hex becomes `{ light }` so the base dark value survives; anything that isn't a colour is
- * left out, so the slot keeps the base's.
+ * Only the six colours are read (2026-10-22): a published colour of any other name (`muted`, `border`, …,
+ * from before) is left out. A brand bare hex becomes `{ light }` so the base dark value survives; anything
+ * that isn't a colour is left out, so the slot keeps the base's.
  */
 export function useBrand(): Brand {
   const brand = useLL<BrandPayload>(BRAND);
@@ -70,11 +73,11 @@ export function useBrand(): Brand {
     if (!brand && !appTheme) return undefined;
     const colors: Record<string, string | Partial<Dual>> = {};
     for (const [slot, value] of Object.entries(appTheme?.colors ?? {})) {
-      const colour = themeColour(value);
+      const colour = isColourName(slot) ? themeColour(value) : undefined;
       if (colour) colors[slot] = colour;
     }
     for (const [slot, value] of Object.entries(brand?.colors ?? {})) {
-      const colour = themeColour(value);
+      const colour = isColourName(slot) ? themeColour(value) : undefined;
       if (colour) colors[slot] = typeof colour === "string" ? { light: colour } : colour;
     }
     // Typography families stay as published; `font()` turns them into loaded faces.

@@ -3,7 +3,7 @@ import type { TTypography } from "@tiledev/types";
 import type { TextStyle } from "react-native";
 import { readFontScaling, saveFontScaling } from "./fontScaling";
 import { THEME, type Mode, type ResolvedTheme } from "./themeConstants";
-import { applyThemeOverrides, lookupThemeValue, resolveTokens, type ThemeOverrides } from "./themeTokens";
+import { applyThemeOverrides, resolveColour, resolveTokens, type ThemeOverrides } from "./themeTokens";
 import { useBrand, type TypographySlot } from "./useBrandOverrides";
 
 type FontWeight = NonNullable<TextStyle["fontWeight"]>;
@@ -26,8 +26,15 @@ const TRANSFORMS = new Set(["none", "uppercase", "lowercase", "capitalize"]);
 
 interface ThemeContextValue {
   mode: Mode;
-  /** Token path or literal in, resolved value out. Wrap every colour before it reaches a style. */
-  getThemeValue: <T = string>(input?: string) => T;
+  /**
+   * The colour to draw for a colour value: one of the theme's six (`"colors.primary"`) or a colour written
+   * out (`"#E2E2E2"`, `"rgba(0,0,0,0.2)"`). Anything else (unset, blank, words, an old name like
+   * `"colors.muted"`) draws `fallback`, the tile's own default given the same way; with no fallback,
+   * nothing (undefined). Wrap every colour before it reaches a style: `getThemeValue(dividerColor,
+   * "#E2E2E2")` (docs/ARCHITECTURE.md §7.3.1). Until the last tile is converted, the old names still draw
+   * the base's colour (oldColourNames.ts).
+   */
+  getThemeValue: (value?: unknown, fallback?: string) => string;
   /** The token tree, colours collapsed to the active mode. */
   theme: ResolvedTheme;
   /**
@@ -72,10 +79,13 @@ export function ThemeProvider({ children, mode = "light", overrides }: ThemeProv
     [brand, overrides],
   );
 
-  // A token's value, typed by the caller: colours (the default) are strings; ask for `<number>` etc.
+  // The six colours for the mode.
+  const colors = useMemo(() => (resolveTokens(tokens, mode) as unknown as ResolvedTheme).colors, [tokens, mode]);
+  // Typed a string for the styles it goes into; it is undefined when neither value is a colour, which a
+  // style draws as nothing.
   const getThemeValue = useCallback(
-    <T = string,>(input?: string): T => lookupThemeValue(tokens, input, mode) as T,
-    [tokens, mode],
+    (value?: unknown, fallback?: string): string => resolveColour(colors, value, fallback) as string,
+    [colors],
   );
 
   const font = useCallback(
@@ -139,9 +149,9 @@ export function ThemeProvider({ children, mode = "light", overrides }: ThemeProv
       text,
       fontScaling,
       setFontScaling,
-      theme: resolveTokens(tokens, mode) as unknown as ResolvedTheme,
+      theme: { ...tokens, colors } as unknown as ResolvedTheme,
     }),
-    [mode, getThemeValue, font, text, fontScaling, setFontScaling, tokens],
+    [mode, getThemeValue, font, text, fontScaling, setFontScaling, tokens, colors],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
@@ -155,5 +165,5 @@ export function useTheme(): ThemeContextValue {
 
 export { useBrandLogo, type BrandPayload, type TypographySlot } from "./useBrandOverrides";
 export type { TextBase as ThemeTextBase, TextOverride as ThemeTextOverride };
-export { THEME, type Dual, type Mode, type ResolvedTheme, type ThemeTokens } from "./themeConstants";
+export { COLOUR_NAMES, THEME, type ColourName, type Dual, type Mode, type ResolvedTheme, type ThemeTokens } from "./themeConstants";
 export { withAlpha, type ThemeOverrides } from "./themeTokens";

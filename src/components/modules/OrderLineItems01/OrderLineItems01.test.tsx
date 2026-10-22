@@ -42,10 +42,10 @@ const badge = (name: string) => {
 describe("OrderLineItems01", () => {
   test("shows each line's photo, title, variant, price of one and total, in production's sizes", async () => {
     await renderTile(<OrderLineItems01 {...fixtures.lines} />);
-    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
-    expect(screen.getByText("S / Blush")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25, marginTop: 2 });
-    expect(screen.getByText("$29.00/ea")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25, marginTop: 2 });
-    expect(screen.getByText("$58.00")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14 });
+    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14 });
+    expect(screen.getByText("S / Blush")).toHaveStyle({ color: "#707070", fontSize: 12.25, marginTop: 2 });
+    expect(screen.getByText("$29.00/ea")).toHaveStyle({ color: "#707070", fontSize: 12.25, marginTop: 2 });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14 });
     expect(line(DRESS)).toHaveStyle({ flexDirection: "row", gap: 14 });
   });
 
@@ -60,7 +60,7 @@ describe("OrderLineItems01", () => {
     expect(photoFrame(DRESS)).toHaveStyle({ width: 64, height: 64 });
     const [dressPhoto] = allOfType("Image", line(DRESS));
     expect(dressPhoto).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/0688/products/blush-wrap.jpg?width=192" });
-    expect(dressPhoto.parent).toHaveStyle({ borderRadius: 12, overflow: "hidden", backgroundColor: THEME.colors.surface.light });
+    expect(dressPhoto.parent).toHaveStyle({ borderRadius: 12, overflow: "hidden", backgroundColor: "#F1F1F1" });
     // Already sized by the SDK: used as it is.
     expect(allOfType("Image", line(EARRINGS))[0]).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/0688/products/pearl-drop_660x.jpg" });
   });
@@ -68,7 +68,7 @@ describe("OrderLineItems01", () => {
   test("a line without a photo shows the placeholder icon", async () => {
     await renderTile(<OrderLineItems01 {...fixtures.lines} />);
     expect(allOfType("Image", line(GIFT_CARD))).toHaveLength(0);
-    expect(screen.getByTestId("icon:image-outline")).toHaveProp("color", THEME.colors.dotInactive.light);
+    expect(screen.getByTestId("icon:image-outline")).toHaveProp("color", "#B8B8B8");
     expect(screen.getAllByTestId("icon:image-outline")).toHaveLength(1);
   });
 
@@ -82,8 +82,8 @@ describe("OrderLineItems01", () => {
       minWidth: 22,
       borderRadius: 11,
       borderWidth: 2,
-      borderColor: THEME.colors.elevated.light,
-      backgroundColor: THEME.colors.text.light,
+      borderColor: "#FFFFFF",
+      backgroundColor: THEME.colors.onBackground.light,
     });
     expect(badge(DRESS)).toHaveTextContent("2");
     expect(badge(EARRINGS)).toHaveTextContent("12");
@@ -102,7 +102,7 @@ describe("OrderLineItems01", () => {
   test("sits in production's card: the theme's raised colour, 16 inside, rounded on top for the totals below", async () => {
     await renderTile(<OrderLineItems01 {...fixtures.lines} />);
     expect(card()).toHaveStyle({
-      backgroundColor: THEME.colors.elevated.light,
+      backgroundColor: "#FFFFFF",
       paddingTop: 16,
       paddingBottom: 16,
       paddingLeft: 16,

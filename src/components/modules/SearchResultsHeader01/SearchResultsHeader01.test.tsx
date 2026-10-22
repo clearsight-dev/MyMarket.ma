@@ -330,12 +330,12 @@ describe("SearchResultsHeader01, the words on the sheets have fields of their ow
     const user = userEvent.setup();
     await renderTile(<SearchResultsHeader01 {...fixtures.filterSheetNothingPicked} />);
     await openFilterSheet(user);
-    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
-    expect(screen.getByText("(3)")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("(3)")).toHaveStyle({ color: "#707070" });
     expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<SearchResultsHeader01 {...fixtures.sortedHighToLow} />);
     await openSortSheet(user);
-    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

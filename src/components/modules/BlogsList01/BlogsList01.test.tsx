@@ -46,18 +46,18 @@ describe("BlogsList01", () => {
   test("each blog's name, then its newest articles in a sideways row of tall cards, the date and title under a rounded photo", async () => {
     await renderTile(<BlogsList01 {...fixtures.default} />);
     expect(blogNames()).toEqual(["Journal", "Lookbook", "Care Guides"]);
-    expect(screen.getByRole("header", { name: "Journal" })).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.text.light });
+    expect(screen.getByRole("header", { name: "Journal" })).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.onBackground.light });
     expect(articleCards()).toHaveLength(6);
     // 0.7 of the screen, no border, square corners, on the page's colour, the gap after each but the last.
-    expect(cardOf(FALL_EDIT)).toHaveStyle({ width: cardWidthAt(0.7), borderWidth: 0, borderRadius: 0, backgroundColor: colors.elevated.light });
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ width: cardWidthAt(0.7), borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" });
     expect(cardOf(FALL_EDIT).parent).toHaveStyle({ paddingRight: 12 });
     expect(cardOf("Summer Notes, July 3, 2026").parent).not.toHaveStyle({ paddingRight: 12 });
     // A 4:5 photo, rounded 12, the article's own.
-    expect(photoOf(FALL_EDIT)).toHaveStyle({ width: "100%", aspectRatio: 4 / 5, borderRadius: 12, backgroundColor: colors.surface.light });
+    expect(photoOf(FALL_EDIT)).toHaveStyle({ width: "100%", aspectRatio: 4 / 5, borderRadius: 12, backgroundColor: "#F1F1F1" });
     expect(photoOf(FALL_EDIT)).toHaveProp("source", { uri: articles.fallEdit.image?.url });
     // The day, muted, over the title; no first words on a row's card.
-    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: colors.muted.light, fontSize: 13 });
-    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.text.light, fontSize: 16 });
+    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: "#707070", fontSize: 13 });
+    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.onBackground.light, fontSize: 16 });
     expect(screen.getByText(articles.fallEdit.title)).toHaveProp("numberOfLines", 2);
     expect(screen.getByText(articles.fallEdit.title).parent).toHaveStyle({ paddingTop: 10, gap: 6 });
     // 24 above each blog; no See All without somewhere for it to go.
@@ -93,11 +93,11 @@ describe("BlogsList01", () => {
 
   test("framed square cards, centred words, an outlined rounded See All", async () => {
     await renderTile(<BlogsList01 {...fixtures.framedCards} onPressBlog={jest.fn()} />);
-    expect(cardOf(FALL_EDIT)).toHaveStyle({ width: cardWidthAt(0.55), borderWidth: 1, borderRadius: 12, borderColor: colors.border.light });
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ width: cardWidthAt(0.55), borderWidth: 1, borderRadius: 12, borderColor: "#E2E2E2" });
     expect(photoOf(FALL_EDIT)).toHaveStyle({ aspectRatio: 1, borderRadius: 0 });
     expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ textAlign: "center" });
     expect(screen.getByRole("header", { name: "Journal" })).toHaveStyle({ textTransform: "uppercase", letterSpacing: 1 });
-    expect(screen.getByRole("button", { name: "See All: Journal" })).toHaveStyle({ borderWidth: 1, borderRadius: 8, borderColor: colors.text.light });
+    expect(screen.getByRole("button", { name: "See All: Journal" })).toHaveStyle({ borderWidth: 1, borderRadius: 8, borderColor: colors.onBackground.light });
   });
 
   test("a blog without a post is left out; with none, nothing is drawn", async () => {
@@ -122,7 +122,7 @@ describe("BlogsList01", () => {
 
   test("an article without a photo keeps the photo's place; one without a readable date leaves the date out", async () => {
     await renderTile(<BlogsList01 {...fixtures.missingPhotoAndDate} />);
-    expect(photoOf("New Store Hours, January 8, 2026")).toHaveStyle({ aspectRatio: 4 / 5, backgroundColor: colors.surface.light });
+    expect(photoOf("New Store Hours, January 8, 2026")).toHaveStyle({ aspectRatio: 4 / 5, backgroundColor: "#F1F1F1" });
     expect(photoOf("New Store Hours, January 8, 2026").type).toBe("View");
     expect(cardOf("Behind the Scenes")).toBeOnTheScreen();
     expect(screen.queryByText(/not a date|Invalid Date/)).not.toBeOnTheScreen();

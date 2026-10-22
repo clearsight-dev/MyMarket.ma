@@ -36,10 +36,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     <SafeAreaView
       edges={["bottom"]}
       style={{
-        // The raised ground (cards, headers): the page's own colour in this app, white over a grey page in others.
-        backgroundColor: theme.colors.elevated,
+        // The page's own colour, under a light grey line.
+        backgroundColor: theme.colors.background,
         borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: theme.colors.border,
+        borderTopColor: "#E2E2E2",
       }}
     >
       <View accessibilityRole="tablist" style={styles.row}>
@@ -47,7 +47,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const focused = state.index === index;
           const tab: TabIcons = tabs[route.name] ?? { label: route.name, idle: "ellipse-outline", active: "ellipse" };
           // Amore's active tab is ink, not the brand colour (decided 2026-10-05, Head of Engineering).
-          const color = focused ? theme.colors.text : theme.colors.muted;
+          const color = focused ? theme.colors.onBackground : "#707070";
           const onPress = () => {
             const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);

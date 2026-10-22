@@ -11,13 +11,13 @@ const card = () => drawnByTile()[0] as HostElement;
 describe("NoticeCard01", () => {
   test("shows its icon, title, message and link on a soft rounded panel", async () => {
     await renderTile(<NoticeCard01 {...fixtures.pushOff} />);
-    expect(card()).toHaveStyle({ backgroundColor: colors.surface.light, borderRadius: 12, padding: 16, marginTop: 20, marginLeft: 16, marginRight: 16 });
+    expect(card()).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 12, padding: 16, marginTop: 20, marginLeft: 16, marginRight: 16 });
     expect(screen.getByTestId("icon:notifications-off-outline")).toHaveProp("size", 22);
-    expect(screen.getByText("Notifications are off for this app")).toHaveStyle({ fontSize: 16, fontWeight: "600", color: colors.text.light });
+    expect(screen.getByText("Notifications are off for this app")).toHaveStyle({ fontSize: 16, fontWeight: "600", color: colors.onBackground.light });
     expect(screen.getByText("You turned them off in your device settings, so we can't switch them back on from here.")).toHaveStyle({
       fontSize: 15,
       lineHeight: 23,
-      color: colors.muted.light,
+      color: "#707070",
     });
     expect(screen.getByText("Open Settings →")).toHaveStyle({ fontSize: 15, fontWeight: "600", color: colors.primary.light });
   });

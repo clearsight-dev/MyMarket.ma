@@ -237,7 +237,7 @@ describe("AccountProfile01, the card layout", () => {
     const card = screen.getByRole("button", { name: "Sarah Mitchell, sarah.mitchell@example.com, Edit Profile" });
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.queryByText("Edit Profile")).not.toBeOnTheScreen();
-    expect(card).toHaveStyle({ flexDirection: "row", padding: 18, backgroundColor: colors.surface.light });
+    expect(card).toHaveStyle({ flexDirection: "row", padding: 18, backgroundColor: "#F1F1F1" });
     expect(card.parent).toHaveStyle({ marginTop: -48, paddingHorizontal: 20 });
     expect(card).toHaveTextContent("Sarah Mitchellsarah.mitchell@example.com");
 
@@ -247,11 +247,11 @@ describe("AccountProfile01, the card layout", () => {
       width: "13%",
       aspectRatio: 1,
       borderWidth: 1,
-      backgroundColor: colors.text.light,
-      borderColor: colors.border.light,
+      backgroundColor: colors.onBackground.light,
+      borderColor: "#E2E2E2",
     });
-    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.text.light, fontWeight: "700" });
-    expect(screen.getByText("sarah.mitchell@example.com")).toHaveStyle({ color: colors.muted.light, fontSize: 14 });
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.onBackground.light, fontWeight: "700" });
+    expect(screen.getByText("sarah.mitchell@example.com")).toHaveStyle({ color: "#707070", fontSize: 14 });
 
     await user.press(card);
     expect(within(sheet()).getByRole("header", { name: "Edit Profile" })).toBeOnTheScreen();
@@ -264,7 +264,7 @@ describe("AccountProfile01, the card layout", () => {
     await renderTile(<AccountProfile01 {...fixtures.cardSignedOut} onPressSignIn={onPressSignIn} />);
     const card = screen.getByRole("button", { name: "Sign In" });
     expect(card).toHaveTextContent("You are not signed in.Sign In");
-    expect(screen.getByText("Sign In")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Sign In")).toHaveStyle({ color: "#707070" });
     expect(spinners()).toHaveLength(0);
     await user.press(card);
     expect(onPressSignIn).toHaveBeenCalledTimes(1);
@@ -301,7 +301,7 @@ describe("AccountProfile01, the card layout", () => {
     await renderTile(<AccountProfile01 {...fixtures.cardSignInFailed} />);
     const message = screen.getByText("Couldn't reach the store. Check your connection and try again.");
     expect(message).toHaveProp("accessibilityLiveRegion", "polite");
-    expect(message).toHaveStyle({ marginTop: 8, color: colors.destructive.light });
+    expect(message).toHaveStyle({ marginTop: 8, color: "#B3261E" });
     expect(screen.getByRole("button", { name: "Sign In" })).toBeEnabled();
     for (const drawn of textsDrawn()) expect(drawn).toHaveProp("allowFontScaling", false);
   });
@@ -370,7 +370,7 @@ describe("AccountProfile01, the card's shadow (2026-10-19)", () => {
 
   test("a soft shadow under the rounded card, in the theme's text colour (the old Profile Banner 01)", async () => {
     await renderTile(<AccountProfile01 {...fixtures.cardRoundedWithShadow} />);
-    expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({ ...SHADOW, shadowColor: colors.text.light, borderRadius: 12 });
+    expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({ ...SHADOW, shadowColor: colors.onBackground.light, borderRadius: 12 });
     await renderTile(<AccountProfile01 {...fixtures.cardWithShadowSignedIn} onSaveProfile={saveProfile()} />);
     expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle(SHADOW);
   });
@@ -402,9 +402,9 @@ describe("AccountProfile01, the banner layout", () => {
     expect(greeting).toHaveStyle({ position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", paddingHorizontal: 20 });
     expect(greeting).toContainElement(screen.getByTestId("icon:person"));
     // No card behind the words.
-    expect(greeting).not.toHaveStyle({ backgroundColor: colors.surface.light });
-    expect(screen.getByTestId("icon:person").parent).toHaveStyle({ backgroundColor: "transparent", borderColor: colors.text.light });
-    expect(screen.getByText("Login")).toHaveStyle({ color: colors.muted.light });
+    expect(greeting).not.toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:person").parent).toHaveStyle({ backgroundColor: "transparent", borderColor: colors.onBackground.light });
+    expect(screen.getByText("Login")).toHaveStyle({ color: "#707070" });
     await user.press(banner);
     expect(onPressSignIn).toHaveBeenCalledTimes(1);
   });
@@ -414,7 +414,7 @@ describe("AccountProfile01, the banner layout", () => {
     await renderTile(<AccountProfile01 {...fixtures.bannerSignedIn} onSaveProfile={saveProfile()} />);
     const banner = screen.getByRole("button", { name: "Sarah Mitchell, sarah.mitchell@example.com, Edit Profile" });
     expect(banner).toContainElement(pictures()[0]);
-    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.text.light, fontWeight: "700" });
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.onBackground.light, fontWeight: "700" });
     await user.press(banner);
     expect(within(sheet()).getByRole("header", { name: "Edit Profile" })).toBeOnTheScreen();
   });
@@ -444,7 +444,7 @@ describe("AccountProfile01, the banner layout", () => {
     await renderTile(<AccountProfile01 {...fixtures.bannerSignInFailed} />);
     const message = screen.getByText("Couldn't reach the store. Check your connection and try again.");
     expect(message).toHaveProp("accessibilityLiveRegion", "polite");
-    expect(message).toHaveStyle({ marginTop: 8, paddingHorizontal: 20, color: colors.destructive.light });
+    expect(message).toHaveStyle({ marginTop: 8, paddingHorizontal: 20, color: "#B3261E" });
     expect(screen.getByRole("button", { name: "Sign In" })).not.toContainElement(message);
 
     await renderTile(<AccountProfile01 {...fixtures.bannerWithoutPicture} />);
@@ -494,23 +494,23 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(person.props).toMatchObject({ size: 26, color: colors.primary.light });
     expect(editProfile.getByTestId("icon:mail-outline").props).toMatchObject({ size: 26, color: colors.primary.light });
     // Last Name has no icon; its box keeps the 44 gutter so the boxes line up.
-    expect(editProfile.getByLabelText("Last Name").parent).toHaveStyle({ marginLeft: 44, borderRadius: 8, borderColor: colors.border.light });
-    expect(editProfile.getByText("First Name")).toHaveStyle({ fontSize: 10.5, color: colors.muted.light });
-    expect(editProfile.getByLabelText("First Name")).toHaveStyle({ fontSize: 14, color: colors.text.light });
+    expect(editProfile.getByLabelText("Last Name").parent).toHaveStyle({ marginLeft: 44, borderRadius: 8, borderColor: "#E2E2E2" });
+    expect(editProfile.getByText("First Name")).toHaveStyle({ fontSize: 10.5, color: "#707070" });
+    expect(editProfile.getByLabelText("First Name")).toHaveStyle({ fontSize: 14, color: colors.onBackground.light });
 
     const email = editProfile.getByLabelText("Email");
-    expect(email.parent).toHaveStyle({ backgroundColor: colors.surface.light, paddingHorizontal: 14, paddingVertical: 8 });
-    expect(email).toHaveStyle({ color: colors.muted.light });
+    expect(email.parent).toHaveStyle({ backgroundColor: "#F1F1F1", paddingHorizontal: 14, paddingVertical: 8 });
+    expect(email).toHaveStyle({ color: "#707070" });
 
     const consent = editProfile.getByText(CONSENT);
     expect(consent).toHaveStyle({ fontSize: 14, lineHeight: 22 });
-    expect(consent.parent).toHaveStyle({ backgroundColor: colors.surface.light, borderRadius: 8, padding: 16 });
+    expect(consent.parent).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 8, padding: 16 });
     // The switch's track: `primary` when on, `control` when off (iOS's names for trackColor).
-    expect(editProfile.getByRole("switch", { name: CONSENT }).props).toMatchObject({ onTintColor: colors.primary.light, tintColor: colors.control.light });
+    expect(editProfile.getByRole("switch", { name: CONSENT }).props).toMatchObject({ onTintColor: colors.primary.light, tintColor: "#D4D4D4" });
 
     const update = editProfile.getByRole("button", { name: "Update Profile" });
-    expect(update).toHaveStyle({ backgroundColor: colors.surface.light, height: 52, borderRadius: 8 });
-    expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: colors.muted.light });
+    expect(update).toHaveStyle({ backgroundColor: "#F1F1F1", height: 52, borderRadius: 8 });
+    expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: "#707070" });
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
     expect(update).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: colors.onPrimary.light });
@@ -711,7 +711,7 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     expect(findSheet()).toBeDefined();
     const error = editProfile.getByRole("alert", { name: "Couldn't update your profile. Try again." });
     expect(error).toHaveProp("accessibilityLiveRegion", "polite");
-    expect(error).toHaveStyle({ color: THEME.colors.destructive.light, fontSize: 12.25 });
+    expect(error).toHaveStyle({ color: "#B3261E", fontSize: 12.25 });
     expect(announce).toHaveBeenCalledWith("Couldn't update your profile. Try again.");
     // The edits stay, and Update Profile is back to try again.
     expect(editProfile.getByLabelText("First Name")).toHaveDisplayValue("Sara");
@@ -906,7 +906,7 @@ describe("AccountProfile01, the words on the Edit Profile sheet have fields of t
     expect(editProfile.getByText("First Name")).toHaveStyle({ color: "#202020" });
     expect(editProfile.getByLabelText("Email")).toHaveStyle({ color: "#202020" });
     // The consent card has a fill of its own (the theme's surface): its words keep the theme's ink.
-    expect(editProfile.getByText(CONSENT)).toHaveStyle({ color: colors.text.light });
+    expect(editProfile.getByText(CONSENT)).toHaveStyle({ color: colors.onBackground.light });
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
     expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: "#404040" });
     await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
@@ -920,9 +920,9 @@ describe("AccountProfile01, the words on the Edit Profile sheet have fields of t
     const user = userEvent.setup();
     await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);
     const editProfile = await openSheet(user);
-    expect(editProfile.getByRole("header", { name: "Edit Profile" })).toHaveStyle({ color: colors.text.light });
-    expect(editProfile.getByRole("header", { name: "Information" })).toHaveStyle({ color: colors.text.light });
-    expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", colors.control.light);
+    expect(editProfile.getByRole("header", { name: "Edit Profile" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(editProfile.getByRole("header", { name: "Information" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", "#D4D4D4");
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
     await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
     expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);

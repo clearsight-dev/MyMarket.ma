@@ -163,7 +163,7 @@ describe("EmptyState01, a loading spinner (2026-10-19)", () => {
     await renderTile(<EmptyState01 {...fixtures.spinnerAbovePicture} />);
     const block = drawnByTile()[0] as HostElement;
     const spinner = screen.getByRole("progressbar", { name: "Loading" });
-    expect(spinner).toHaveProp("color", colors.text.light);
+    expect(spinner).toHaveProp("color", colors.onBackground.light);
     expect(spinner).toHaveStyle({ marginBottom: 16 });
     expect(block.children[0]).toBe(spinner);
     expect(block.children[1]).toBe(pictures()[0]);

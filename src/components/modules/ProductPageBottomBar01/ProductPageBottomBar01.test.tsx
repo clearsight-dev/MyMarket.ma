@@ -428,10 +428,10 @@ describe("ProductPageBottomBar01, every fill's words have a field of their own (
 
   test("by default they keep today's: muted, and ink for the title", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
-    expect(screen.getByText("$72.00")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("$72.00")).toHaveStyle({ color: "#707070" });
     await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} />);
-    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: colors.text.light });
-    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: "#707070" });
   });
 
   test("in an auction: the details and their ?", async () => {
@@ -485,7 +485,7 @@ describe("ProductPageBottomBar01, a filled button", () => {
 describe("ProductPageBottomBar01, the selection words' colour", () => {
   test("ink by default; the PM's colour when set, so they read on a dark bar", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.buy} />);
-    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: THEME.colors.onBackground.light });
     await renderTile(<ProductPageBottomBar01 {...fixtures.buy} backgroundColor="#030303" selectionColor="#FFFFFF" />);
     expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: "#FFFFFF" });
   });
@@ -761,10 +761,10 @@ describe("ProductPageBottomBar01, one button's Sold out colours", () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.noSuchCombination} />);
     const button = screen.getByRole("button", { name: "Sold out" });
     expect(button).toBeDisabled();
-    expect(button).toHaveStyle({ backgroundColor: colors.surface.light, borderColor: colors.control.light });
+    expect(button).toHaveStyle({ backgroundColor: "#F1F1F1", borderColor: "#D4D4D4" });
     expect(button).not.toHaveStyle({ backgroundColor: colors.primary.light });
-    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
-    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.muted.light);
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", "#707070");
   });
 });
 
@@ -773,7 +773,7 @@ describe("ProductPageBottomBar01, the auction notice's layout and colours", () =
     await renderTile(<ProductPageBottomBar01 {...fixtures.auctionMessageOnly} />);
     const message = screen.getByText("This product is currently unavailable as it is part of an active auction.");
     expect(message).toHaveStyle({ textAlign: "center", fontSize: 13, color: colors.accent.light });
-    expect(message.parent).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(message.parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.queryByText("This item is being auctioned")).not.toBeOnTheScreen();
     expect(screen.queryByTestId("icon:hammer-outline")).not.toBeOnTheScreen();
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
@@ -786,7 +786,7 @@ describe("ProductPageBottomBar01, the auction notice's layout and colours", () =
 
   test("the title's line takes the notice's colours too: the band, the gavel and the title", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.auctionOwnColors} />);
-    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: colors.accent.light });
     expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.accent.light);
   });
@@ -794,8 +794,8 @@ describe("ProductPageBottomBar01, the auction notice's layout and colours", () =
   test("by default: the bar's background and the text colour; a bad layout is the title with its ?", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.auction} />);
     expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
-    expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: colors.text.light });
-    expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.text.light);
+    expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.onBackground.light);
     await renderTile(<ProductPageBottomBar01 {...fixtures.badBlockedLayout} />);
     expect(screen.getByRole("button", { name: "More about this auction" })).toBeOnTheScreen();
   });
@@ -847,8 +847,8 @@ describe("ProductPageBottomBar01, the Notify Me sheet", () => {
 
   test("by default the sheet is the raised colour and the sign-in button the brand colour with its words; the bar's ring colour doesn't reach it", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} />);
-    expect(sheetOf("Sign in to get notified")).toHaveStyle({ backgroundColor: colors.elevated.light });
-    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toHaveStyle({ color: colors.text.light });
+    expect(sheetOf("Sign in to get notified")).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByRole("header", { name: "Sign in to get notified" })).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("Sign in")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} accentColor="colors.accent" />);
@@ -861,7 +861,7 @@ describe("ProductPageBottomBar01, the Notify Me sheet", () => {
     expect(screen.getByText("Sign in to hear when it's back.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({ backgroundColor: colors.accent.light });
     expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
-    expect(sheetOf("Log in to get notified")).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(sheetOf("Log in to get notified")).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 
   test("emptied words keep their defaults", async () => {

@@ -282,8 +282,8 @@ describe("WaitlistHeader01, the words on the sheet have fields of their own (§6
   test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
     const user = userEvent.setup();
     await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
-    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
-    expect(screen.getByText("(2)")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("(2)")).toHaveStyle({ color: "#707070" });
     await open(user, "Status (2)");
     await user.press(screen.getByRole("checkbox", { name: "Ready for you (3)" }));
     expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onPrimary.light);

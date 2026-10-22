@@ -133,7 +133,7 @@ describe("ImageBanner01, words over the picture", () => {
     await renderTile(<ImageBanner01 {...fixtures.thinStrip} onPress={onPress} />);
     expect(picture()).toHaveStyle({ aspectRatio: 8 });
     const heading = screen.getByText("SALE 30% OFF!");
-    expect(heading).toHaveStyle({ color: colors.text.light, textAlign: "center" });
+    expect(heading).toHaveStyle({ color: colors.onBackground.light, textAlign: "center" });
     expect(heading.parent).toHaveStyle({ position: "absolute", top: 0, bottom: 0, justifyContent: "center", alignItems: "center" });
     expect(shade()).toBeUndefined();
     await user.press(screen.getByRole("link", { name: "SALE 30% OFF!" }));
@@ -162,7 +162,7 @@ describe("ImageBanner01, words over the picture", () => {
     expect(screen.getByText("Made to order").props.numberOfLines).toBe(2);
     expect(screen.getByText("Tell us what you have in mind")).toHaveStyle({ marginTop: 4 });
     const plate = screen.getByText("SUBMIT A REQUEST").parent;
-    expect(plate).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: colors.border.light, marginTop: 10 });
+    expect(plate).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: "#E2E2E2", marginTop: 10 });
     expect(shade()).toHaveProp("colors", shadeColors(1));
     expect(shade()).toHaveProp("locations", [0, 1]);
     await user.press(screen.getByRole("link", { name: "Made to order" }));
@@ -183,9 +183,9 @@ describe("ImageBanner01, words beside the picture", () => {
     const user = userEvent.setup();
     await renderTile(<ImageBanner01 {...fixtures.wordsBeside} onPress={onPress} />);
     const heading = screen.getByText("ADD A CHARM");
-    expect(heading).toHaveStyle({ color: colors.text.light });
+    expect(heading).toHaveStyle({ color: colors.onBackground.light });
     const row = heading.parent?.parent;
-    expect(row).toHaveStyle({ flexDirection: "row-reverse", backgroundColor: colors.surface.light });
+    expect(row).toHaveStyle({ flexDirection: "row-reverse", backgroundColor: "#F1F1F1" });
     expect(heading.parent).toHaveStyle({ paddingRight: 16, alignItems: "flex-start" });
     expect(screen.getByText("Explore").parent).toHaveStyle({ backgroundColor: colors.accent.light, borderRadius: 4, alignSelf: "stretch" });
     expect(screen.getAllByRole("link")).toHaveLength(1);
@@ -232,7 +232,7 @@ describe("ImageBanner01, words above the picture", () => {
       paddingLeft: 16,
     });
     const heading = screen.getByText("30% OFF + CODES!");
-    expect(heading).toHaveStyle({ textAlign: "center", color: colors.text.light, fontWeight: "700" });
+    expect(heading).toHaveStyle({ textAlign: "center", color: colors.onBackground.light, fontWeight: "700" });
     expect(screen.getByText("Weekend pop-up sale, Friday to Sunday")).toHaveStyle({ textAlign: "center", marginTop: 10 });
     // The words first, 16 above the picture, then the picture: nothing over it.
     const words = heading.parent as HostElement;
@@ -279,7 +279,7 @@ describe("ImageBanner01, a card border", () => {
     await renderTile(<ImageBanner01 {...fixtures.cardAroundPicture} />);
     expect(screen.getByRole("image")).toHaveStyle({
       borderWidth: 2,
-      borderColor: colors.border.light,
+      borderColor: "#E2E2E2",
       paddingTop: 8,
       paddingBottom: 8,
       marginLeft: 12,
@@ -289,14 +289,14 @@ describe("ImageBanner01, a card border", () => {
   test("round the words beside the picture", async () => {
     await renderTile(<ImageBanner01 {...fixtures.cardAroundWordsBeside} />);
     const row = screen.getByText("ADD A CHARM").parent?.parent as HostElement;
-    expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.text.light, flexDirection: "row" });
+    expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.onBackground.light, flexDirection: "row" });
   });
 
   test("a bad publish: a width in words is no card, one too wide is held to 4, a cleared colour is the theme's", async () => {
     await renderTile(<ImageBanner01 {...fixtures.cardWidthInWords} />);
     expect(StyleSheet.flatten(screen.getByRole("image").props.style).borderWidth).toBeUndefined();
     await renderTile(<ImageBanner01 {...fixtures.cardTooWide} />);
-    expect(screen.getByRole("image")).toHaveStyle({ borderWidth: 4, borderColor: colors.border.light });
+    expect(screen.getByRole("image")).toHaveStyle({ borderWidth: 4, borderColor: "#E2E2E2" });
   });
 });
 
@@ -367,18 +367,18 @@ describe("ImageBanner01, words under the picture", () => {
     const user = userEvent.setup();
     await renderTile(<ImageBanner01 {...fixtures.wordsBelow} onOpenProduct={onOpenProduct} />);
     const card = screen.getByRole("link", { name: "VITAMIN C SERUM" });
-    expect(card).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, paddingTop: 16, marginTop: 16 });
+    expect(card).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2", paddingTop: 16, marginTop: 16 });
     expect(card.children[0]).toBe(picture());
     expect(picture()).toHaveStyle({ aspectRatio: 1, borderRadius: 0 });
     const words = card.children[1] as HostElement;
     expect(words).toHaveStyle({ paddingTop: 16, alignItems: "center" });
     expect(StyleSheet.flatten(words.props.style).backgroundColor).toBeUndefined();
-    expect(screen.getByText("VITAMIN C SERUM")).toHaveStyle({ textAlign: "center", color: colors.text.light, letterSpacing: 2, fontSize: 18 });
+    expect(screen.getByText("VITAMIN C SERUM")).toHaveStyle({ textAlign: "center", color: colors.onBackground.light, letterSpacing: 2, fontSize: 18 });
     expect(screen.getByText("Daily exfoliating serum for combination skin")).toHaveStyle({ textAlign: "center", marginTop: 4 });
     expect(screen.getByText("Buy Now").parent).toHaveStyle({
       backgroundColor: colors.background.light,
       borderWidth: 1,
-      borderColor: colors.text.light,
+      borderColor: colors.onBackground.light,
       alignSelf: "center",
       marginTop: 10,
     });
@@ -391,14 +391,14 @@ describe("ImageBanner01, words under the picture", () => {
     const shown = await renderTile(<ImageBanner01 {...fixtures.wordsBelowOnColour} onPress={jest.fn()} />);
     const card = screen.getByRole("link", { name: "The Linen Edit" });
     const box = card.children[1] as HostElement;
-    expect(box).toHaveStyle({ backgroundColor: colors.surface.light, paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16, alignItems: "flex-start" });
+    expect(box).toHaveStyle({ backgroundColor: "#F1F1F1", paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16, alignItems: "flex-start" });
     expect(screen.getByText("The Linen Edit")).not.toHaveStyle({ textAlign: "center" });
     await shown.rerender(<ImageBanner01 {...fixtures.wordsBelowOnColour} cornerRadius={12} onPress={jest.fn()} />);
     const piece = screen.getByRole("link", { name: "The Linen Edit" }).children[0] as HostElement;
     expect(piece).toHaveStyle({ borderRadius: 12, overflow: "hidden" });
     expect(piece.children[0]).toBe(picture());
     expect(picture()).toHaveStyle({ borderRadius: 0 });
-    expect(piece.children[1]).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(piece.children[1]).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 
   test("risen over the picture's foot: a card in from its sides on its colour, the page's without one", async () => {
@@ -410,7 +410,7 @@ describe("ImageBanner01, words under the picture", () => {
       marginRight: 16,
       paddingTop: 12,
       paddingLeft: 16,
-      backgroundColor: colors.brandSoft.light,
+      backgroundColor: "#E2E2E2",
       borderRadius: 0,
       alignItems: "center",
     });
@@ -452,7 +452,7 @@ describe("ImageBanner01, the button beside the words", () => {
     expect(row).toHaveStyle({ flexDirection: "row", alignItems: "center", alignSelf: "stretch" });
     const plate = screen.getByText("Shop now").parent as HostElement;
     expect(row.children[1]).toBe(plate);
-    expect(plate).toHaveStyle({ marginLeft: 10, alignSelf: "center", borderRadius: 6, borderColor: colors.border.light });
+    expect(plate).toHaveStyle({ marginLeft: 10, alignSelf: "center", borderRadius: 6, borderColor: "#E2E2E2" });
     expect(StyleSheet.flatten(plate.props.style).marginTop).toBeUndefined();
     expect(row.parent).toHaveStyle({ backgroundColor: "#EEF6FA" });
   });
@@ -507,7 +507,7 @@ describe("ImageBanner01, a logo tag", () => {
     expect(banner.parent?.parent).toBe(frame);
     expect(logo.parent?.parent).toBe(banner.parent);
     expect(logo).toHaveStyle({ width: 60 });
-    expect(logo.parent).toHaveStyle({ top: 0, right: 0, backgroundColor: colors.text.light });
+    expect(logo.parent).toHaveStyle({ top: 0, right: 0, backgroundColor: colors.onBackground.light });
   });
 
   test("never drawn before its shape is known, nor at all without one", async () => {

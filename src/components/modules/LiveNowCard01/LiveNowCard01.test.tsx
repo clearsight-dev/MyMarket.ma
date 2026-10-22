@@ -93,7 +93,7 @@ describe("LiveNowCard01", () => {
     expect(allOfType("Image")).toHaveLength(0);
     expect(screen.queryByTestId("icon:shopping-outline")).not.toBeOnTheScreen();
     expect(card()).toHaveProp("accessibilityLabel", "Live now: Live now");
-    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(card()).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 
   test("a show with no products lined up yet says 0 Products", async () => {
@@ -168,9 +168,9 @@ describe("LiveNowCard01", () => {
 
   test("draws in its default look: an ink LIVE pill, washed pills, white words, rounded and inset 16 at the sides", async () => {
     await renderTile(<LiveNowCard01 {...fixtures.everything} />);
-    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 999 });
-    expect(pillOf("1.2k")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
-    expect(pillOf("AUCTION")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 999 });
+    expect(pillOf("1.2k")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(pillOf("AUCTION")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByText("Fall Boutique Haul")).toHaveStyle({ color: "#FFFFFF", fontSize: 17, fontWeight: "600" });
     expect(card()).toHaveStyle({ borderRadius: 16, aspectRatio: 1.28 });
     expect(card().parent).toHaveStyle({ paddingLeft: 16, paddingRight: 16, paddingBottom: 8 });
@@ -321,7 +321,7 @@ describe("LiveNowCard01, a summary, a button and product photos", () => {
   test("the LIVE pill says the PM's auction words on an auction show, and LIVE on any other", async () => {
     await renderTile(<LiveNowCard01 {...fixtures.auctionLiveWords} />);
     expect(screen.getByText("LIVE AUCTION")).toBeOnTheScreen();
-    expect(pillOf("LIVE AUCTION")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(pillOf("LIVE AUCTION")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     await renderTile(<LiveNowCard01 {...fixtures.restockLiveWords} />);
     expect(screen.getByText("LIVE")).toBeOnTheScreen();
     expect(screen.queryByText("LIVE AUCTION")).not.toBeOnTheScreen();
@@ -374,7 +374,7 @@ describe("LiveNowCard01, a title template, square pills and the banner", () => {
     const user = userEvent.setup();
     await renderTile(<LiveNowCard01 {...fixtures.banner} onPress={onPress} />);
     const title = screen.getByText("Now Live:Sunday Restock");
-    expect(title).toHaveStyle({ color: THEME.colors.text.light });
+    expect(title).toHaveStyle({ color: THEME.colors.onBackground.light });
     // The words first, then the poster, in the one button.
     const words = title.parent as HostElement;
     expect(words).toHaveStyle({ marginBottom: 8 });
@@ -412,7 +412,7 @@ describe("LiveNowCard01, a title template, square pills and the banner", () => {
     await renderTile(<LiveNowCard01 {...fixtures.bannerWithTheFoot} />);
     const summary = screen.getByText("8 Products  •  bids from $10.00  •  Tap to bid");
     expect(summary.parent).toBe(screen.getByText("Fall Boutique Haul").parent);
-    expect(summary).toHaveStyle({ color: THEME.colors.text.light });
+    expect(summary).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(screen.getByText("12 minutes ago")).toBeOnTheScreen();
     expect(screen.queryByText("Watch Now")).not.toBeOnTheScreen();
     // The poster is the one picture.

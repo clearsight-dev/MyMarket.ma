@@ -33,7 +33,7 @@ describe("LivePinnedComment01", () => {
 
   test("drawn as the chat's lines are: a dark bubble with light words at 14 on 19", async () => {
     await renderTile(<LivePinnedComment01 {...fixtures.pinned} />);
-    expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginLeft: 12, marginRight: 12 });
+    expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginLeft: 12, marginRight: 12 });
     expect(screen.getByText(/^Use code/)).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, lineHeight: 19 });
     expect(screen.getByTestId("icon:pin")).toHaveProp("color", THEME.colors.background.light);
   });
@@ -59,7 +59,7 @@ describe("LivePinnedComment01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LivePinnedComment01 {...fixtures.badLiveLayerValues} />);
-    expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.text.light, marginLeft: 12, marginRight: 12 });
+    expect(banner()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, marginLeft: 12, marginRight: 12 });
     expect(screen.getByText(/^Use code/)).toHaveStyle({ color: THEME.colors.background.light });
   });
 });

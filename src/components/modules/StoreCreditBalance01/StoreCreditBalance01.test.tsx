@@ -32,11 +32,11 @@ describe("StoreCreditBalance01", () => {
     await renderTile(<StoreCreditBalance01 {...fixtures.balance} />);
     const { colors } = THEME;
     expect(card()).toHaveTextContent(`${LABEL}$12.50`);
-    expect(screen.getByText(LABEL)).toHaveStyle({ fontSize: 12.25, color: colors.muted.light });
-    expect(screen.getByText("$12.50")).toHaveStyle({ fontSize: 35, fontWeight: "700", color: colors.text.light });
+    expect(screen.getByText(LABEL)).toHaveStyle({ fontSize: 12.25, color: "#707070" });
+    expect(screen.getByText("$12.50")).toHaveStyle({ fontSize: 35, fontWeight: "700", color: colors.onBackground.light });
     expect(card()).toHaveStyle({
-      backgroundColor: colors.surface.light,
-      borderColor: colors.border.light,
+      backgroundColor: "#F1F1F1",
+      borderColor: "#E2E2E2",
       borderWidth: 1,
       borderRadius: 16,
       alignItems: "center",
@@ -75,7 +75,7 @@ describe("StoreCreditBalance01", () => {
     await renderTile(<StoreCreditBalance01 {...fixtures.loadFailed} />);
     const error = screen.getByRole("alert", { name: ERROR });
     expect(error).toHaveProp("accessibilityLiveRegion", "polite");
-    expect(error).toHaveStyle({ fontSize: 12.25, color: THEME.colors.muted.light });
+    expect(error).toHaveStyle({ fontSize: 12.25, color: "#707070" });
     expect(announce).toHaveBeenCalledWith(ERROR);
     expect(card()).toHaveTextContent(`${LABEL}${ERROR}`);
     expect(spinners()).toHaveLength(0);

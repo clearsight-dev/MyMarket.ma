@@ -39,25 +39,25 @@ describe("RepeatOrders01", () => {
   test("the old Repeat Orders look: the heading centred in capitals over bordered cards, each with Buy Again at its foot", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.default} />);
     const heading = screen.getByRole("header", { name: "Your Trusted Picks" });
-    expect(heading).toHaveStyle({ textAlign: "center", textTransform: "uppercase", fontSize: 16, fontWeight: "700", paddingHorizontal: 16, paddingBottom: 16, color: colors.text.light });
+    expect(heading).toHaveStyle({ textAlign: "center", textTransform: "uppercase", fontSize: 16, fontWeight: "700", paddingHorizontal: 16, paddingBottom: 16, color: colors.onBackground.light });
     expect(productCards()).toHaveLength(5);
     expect(buyAgainButtons()).toHaveLength(5);
     // Half the screen, 16 apart, none after the last; a border, slightly round corners.
-    expect(cardOf(ESSENCE)).toHaveStyle({ width: cardWidthAt(0.5), borderWidth: 1, borderRadius: 6, borderColor: colors.border.light, backgroundColor: colors.elevated.light, flexGrow: 1 });
+    expect(cardOf(ESSENCE)).toHaveStyle({ width: cardWidthAt(0.5), borderWidth: 1, borderRadius: 6, borderColor: "#E2E2E2", backgroundColor: "#FFFFFF", flexGrow: 1 });
     expect(holderOf(ESSENCE)).toHaveStyle({ paddingRight: 16 });
     expect(holderOf("Green Tea Seed Hydrating Mist, $18.00")).not.toHaveStyle({ paddingRight: 16 });
     // 10 round the photo and words; a square photo on the grey ground.
     expect(screen.getByRole("button", { name: ESSENCE })).toHaveStyle({ paddingTop: 10, paddingRight: 10, paddingBottom: 10, paddingLeft: 10 });
-    expect(photoOf(ESSENCE)).toHaveStyle({ width: "100%", aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(photoOf(ESSENCE)).toHaveStyle({ width: "100%", aspectRatio: 1, backgroundColor: "#F1F1F1" });
     expect(photoOf(ESSENCE)).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/product-31_660x.jpg" });
     expect(wordsOf("Vegan Blackberry Complex Cream Essence")).toHaveStyle({ paddingTop: 8, paddingRight: 0, paddingBottom: 0, paddingLeft: 0, gap: 4 });
     expect(screen.getByText("Vegan Blackberry Complex Cream Essence")).toHaveProp("numberOfLines", 2);
-    expect(screen.getByText("Vegan Blackberry Complex Cream Essence")).toHaveStyle({ fontSize: 14, fontWeight: "400", color: colors.text.light });
-    expect(screen.getByText("$29.50")).toHaveStyle({ fontSize: 15, fontWeight: "700", color: colors.text.light });
-    expect(screen.getByText("$35.40")).toHaveStyle({ fontSize: 13, textDecorationLine: "line-through", color: colors.muted.light });
+    expect(screen.getByText("Vegan Blackberry Complex Cream Essence")).toHaveStyle({ fontSize: 14, fontWeight: "400", color: colors.onBackground.light });
+    expect(screen.getByText("$29.50")).toHaveStyle({ fontSize: 15, fontWeight: "700", color: colors.onBackground.light });
+    expect(screen.getByText("$35.40")).toHaveStyle({ fontSize: 13, textDecorationLine: "line-through", color: "#707070" });
     // Buy Again: an ink plate as wide as the photo, at the card's foot, so a row's buttons line up.
     const buyAgain = screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" });
-    expect(buyAgain).toHaveStyle({ height: 40, marginTop: "auto", marginLeft: 10, marginRight: 10, marginBottom: 10, borderRadius: 4, borderWidth: 0, backgroundColor: colors.text.light });
+    expect(buyAgain).toHaveStyle({ height: 40, marginTop: "auto", marginLeft: 10, marginRight: 10, marginBottom: 10, borderRadius: 4, borderWidth: 0, backgroundColor: colors.onBackground.light });
     expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: colors.onPrimary.light, fontSize: 14, fontWeight: "500" });
     expect(insideAnotherControl(buyAgain)).toBe(false);
     expect(drawnByTile()[0]).toHaveStyle({ marginTop: 24 });
@@ -110,14 +110,14 @@ describe("RepeatOrders01", () => {
     await renderTile(<RepeatOrders01 {...fixtures.default} {...fixtures.ownTextColors} />);
     expect(screen.getByText("$35.40")).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
     await renderTile(<RepeatOrders01 {...fixtures.default} />);
-    expect(screen.getByText("$35.40")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("$35.40")).toHaveStyle({ color: "#707070" });
   });
 
   test("draws the product's first image when it has no featured one, and the grey square with neither", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.photoFallbacks} />);
     expect(photoOf("Bamboo Face Cloth, $9.00")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/cloth-front_660x.jpg" });
     expect(photoOf("Mystery Gift Box, $42.99")).not.toHaveProp("source");
-    expect(photoOf("Mystery Gift Box, $42.99")).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(photoOf("Mystery Gift Box, $42.99")).toHaveStyle({ aspectRatio: 1, backgroundColor: "#F1F1F1" });
   });
 });
 
@@ -207,7 +207,7 @@ describe("RepeatOrders01's Buy Again", () => {
 
   test("outlined: an outline in the button's colour on the card's colour; the words their own field, never the outline's (§6.2 rule 17)", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.outlinedInOwnColor} />);
-    expect(screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" })).toHaveStyle({ borderWidth: 1, borderColor: "#2E7D32", backgroundColor: colors.elevated.light });
+    expect(screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" })).toHaveStyle({ borderWidth: 1, borderColor: "#2E7D32", backgroundColor: "#FFFFFF" });
     expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: colors.primary.light });
     await renderTile(<RepeatOrders01 {...fixtures.outlinedInOwnColors} />);
     expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: "#1B5E20" });
@@ -250,7 +250,7 @@ describe("RepeatOrders01's size bought", () => {
   test("the variant bought under the name, in the text colour; none for one with no size, or a size gone or unknown", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.variantBought} />);
     const size = screen.getByText("140ml");
-    expect(size).toHaveStyle({ fontSize: 13, fontWeight: "400", color: colors.text.light });
+    expect(size).toHaveStyle({ fontSize: 13, fontWeight: "400", color: colors.onBackground.light });
     expect(size).toHaveProp("numberOfLines", 1);
     // Between the name and the price, in the words' column.
     expect(size.parent).toBe(wordsOf("Vegan Blackberry Complex Cream Essence"));
@@ -287,13 +287,13 @@ describe("RepeatOrders01's looks, from values only", () => {
     await renderTile(<RepeatOrders01 {...fixtures.outlinedButton} />);
     const heading = screen.getByRole("header", { name: "Order Again" });
     expect(heading).not.toHaveStyle({ textAlign: "center" });
-    expect(cardOf(ESSENCE)).toHaveStyle({ width: cardWidthAt(0.42), borderWidth: 0, borderRadius: 12, backgroundColor: colors.surface.light });
+    expect(cardOf(ESSENCE)).toHaveStyle({ width: cardWidthAt(0.42), borderWidth: 0, borderRadius: 12, backgroundColor: "#F1F1F1" });
     expect(photoOf(ESSENCE)).toHaveStyle({ aspectRatio: 4 / 5, backgroundColor: colors.background.light });
     expect(screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" })).toHaveStyle({
       borderWidth: 1,
       borderRadius: 20,
       borderColor: colors.primary.light,
-      backgroundColor: colors.surface.light,
+      backgroundColor: "#F1F1F1",
     });
     expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: colors.primary.light });
   });

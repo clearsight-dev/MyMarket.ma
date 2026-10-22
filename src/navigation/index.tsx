@@ -56,7 +56,7 @@ import { TopTabBar } from "./TopTabBar";
  */
 const HomeTopTabs = createMaterialTopTabNavigator({
   // Ink for the active tab, as Amore's strip (the Cart's keeps the brand colour).
-  tabBar: (props) => <TopTabBar {...props} activeColor="colors.text" />,
+  tabBar: (props) => <TopTabBar {...props} activeColor="colors.onBackground" />,
   screenOptions: { swipeEnabled: false, lazy: true },
   screens: {
     Home: { screen: Home, options: { title: "Featured" } },

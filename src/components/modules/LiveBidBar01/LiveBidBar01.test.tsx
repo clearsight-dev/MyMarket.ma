@@ -19,10 +19,10 @@ describe("LiveBidBar01", () => {
     expect(screen.getByText("$20.00")).toHaveStyle({ color: "#00FF26", fontSize: 15, fontWeight: "700" });
     // 01m : 02s, or a second less on a slow machine: the bar keeps the real clock.
     expect(screen.getByText(/^00h : 01m : 0[12]s$/)).toHaveStyle({ color: "#FFFFFF", fontSize: 13, fontWeight: "600" });
-    expect(screen.getByText(/^00h : 01m : 0[12]s$/).parent).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 4 });
+    expect(screen.getByText(/^00h : 01m : 0[12]s$/).parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 4 });
     expect(screen.getByText("Bid $20.00")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 15, fontWeight: "600" });
     expect(slide("$20.00")).toHaveStyle({ backgroundColor: "#00FF26", width: "70%", borderRadius: 9999 });
-    expect(custom("$20.00")).toHaveStyle({ height: 44, borderRadius: 9999, backgroundColor: THEME.colors.text.light });
+    expect(custom("$20.00")).toHaveStyle({ height: 44, borderRadius: 9999, backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("Custom")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15, fontWeight: "600" });
     // Three chevrons point the way.
     expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(3);
@@ -198,9 +198,9 @@ describe("LiveBidBar01", () => {
     expect(screen.getAllByRole("button", { name: /close/i, includeHiddenElements: true })).toHaveLength(1);
     const close = screen.getByRole("button", { name: "Close without accepting" });
     expect(insideAnotherControl(close)).toBe(false);
-    expect(close).toHaveStyle({ width: 32, height: 32, borderRadius: 16, backgroundColor: THEME.colors.surface.light });
+    expect(close).toHaveStyle({ width: 32, height: 32, borderRadius: 16, backgroundColor: "#F1F1F1" });
     expect(screen.getByTestId("icon:close")).toHaveProp("size", 18);
-    expect(screen.getByTestId("icon:close")).toHaveProp("color", THEME.colors.muted.light);
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#707070");
     expect(hiddenFromScreenReaders(sheetBackdrop("bid-sheet-backdrop"))).toBe(true);
     await user.press(close);
     await user.press(sheetBackdrop("bid-sheet-backdrop"));
@@ -318,8 +318,8 @@ describe("LiveBidBar01", () => {
 
   test("by default the Custom button and the track have no outline: a see-through border over their own fill (§6.2 rule 17)", async () => {
     await renderTile(<LiveBidBar01 {...fixtures.bidding} closesAt={Date.now() + 60_000} />);
-    expect(custom()).toHaveStyle({ borderWidth: 1, borderColor: "transparent", backgroundColor: THEME.colors.text.light });
-    expect(slide().parent?.parent).toHaveStyle({ borderWidth: 1, borderColor: "transparent", backgroundColor: THEME.colors.text.light });
+    expect(custom()).toHaveStyle({ borderWidth: 1, borderColor: "transparent", backgroundColor: THEME.colors.onBackground.light });
+    expect(slide().parent?.parent).toHaveStyle({ borderWidth: 1, borderColor: "transparent", backgroundColor: THEME.colors.onBackground.light });
   });
 
   test("the PM's outline round a see-through Custom button and track; cleared, no outline over the background", async () => {
@@ -350,7 +350,7 @@ describe("LiveBidBar01", () => {
     expect(screen.getByText("Bid $50.00")).toBeOnTheScreen();
     expect(screen.getByText("Custom")).toBeOnTheScreen();
     expect(slide()).toHaveStyle({ backgroundColor: "#00FF26" });
-    expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: THEME.colors.text.light });
+    expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: THEME.colors.onBackground.light });
     expect(drawnByTile()[0]).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
 });

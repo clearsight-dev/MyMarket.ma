@@ -1009,15 +1009,15 @@ describe("CollectionHeader01, the words on the sheets have fields of their own (
     const user = userEvent.setup();
     await renderTile(<CollectionHeader01 {...fixtures.filterSheetNothingPicked} />);
     await openFilterSheet(user);
-    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.onBackground.light });
     await user.press(screen.getByRole("button", { name: "Product type (3)" }));
-    expect(screen.getByText("(8)")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("(8)")).toHaveStyle({ color: "#707070" });
     await user.press(screen.getByRole("checkbox", { name: "Dresses (12)" }));
     expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onPrimary.light);
     expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<CollectionHeader01 {...fixtures.sortedLowToHigh} />);
     await openSortSheet(user);
-    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Recommended")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Apply")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

@@ -53,7 +53,7 @@ describe("ProductRecommendations01", () => {
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} {...fixtures.ownTextColors} />);
     expect(screen.getByText("$48.00")).toHaveStyle({ textDecorationLine: "line-through", color: "#101010" });
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
-    expect(screen.getByText("$48.00")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("$48.00")).toHaveStyle({ color: "#707070" });
   });
 
   test("draws the product's photo, its first image when it has no featured one, and a blank square with neither", async () => {
@@ -241,7 +241,7 @@ describe("ProductRecommendations01's product photos", () => {
 describe("ProductRecommendations01, a 5:7 photo and its ground", () => {
   test("the surface colour behind the photo by default; the PM's shape and colour when set", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.ownCardShape} />);
-    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ backgroundColor: "#F1F1F1" });
     await renderTile(<ProductRecommendations01 {...fixtures.ownCardShape} imageAspectRatio="5:7" imageBackgroundColor="#FFFFFF" />);
     expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 5 / 7, backgroundColor: "#FFFFFF" });
   });
@@ -284,8 +284,8 @@ describe("ProductRecommendations01's View All", () => {
     const row = screen.getByRole("header", { name: "You May Also Like" }).parent;
     expect(row).toHaveStyle({ flexDirection: "row", paddingHorizontal: 16, paddingBottom: 12 });
     expect(row).toContainElement(viewAll);
-    expect(viewAll).toHaveStyle({ marginLeft: "auto", borderWidth: 1, borderRadius: 0, borderColor: colors.text.light });
-    expect(screen.getByText("View All")).toHaveStyle({ color: colors.text.light });
+    expect(viewAll).toHaveStyle({ marginLeft: "auto", borderWidth: 1, borderRadius: 0, borderColor: colors.onBackground.light });
+    expect(screen.getByText("View All")).toHaveStyle({ color: colors.onBackground.light });
     await user.press(viewAll);
     expect(onPressViewAll).toHaveBeenCalledTimes(1);
   });
@@ -331,7 +331,7 @@ describe("ProductRecommendations01's favourite icon", () => {
     const favorite = screen.getByRole("button", { name: "Remove from favorites" });
     expect(favorite).toBeSelected();
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
-    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: colors.elevated.light });
+    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
     expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
     expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(2);
     expect(insideAnotherControl(favorite)).toBe(false);
@@ -359,8 +359,8 @@ describe("ProductRecommendations01's badges", () => {
   test("Sold out on a product that can't be bought and the saving on one on sale, at the photo's top left", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.listingLook} />);
     const soldOut = screen.getByText("Sold out");
-    expect(soldOut).toHaveStyle({ color: colors.text.light });
-    expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: colors.border.light });
+    expect(soldOut).toHaveStyle({ color: colors.onBackground.light });
+    expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: "#E2E2E2" });
     // $48.00 less $34.99.
     const saving = screen.getByText("Save $13.01");
     expect(saving).toHaveStyle({ color: colors.onPrimary.light });
@@ -423,7 +423,7 @@ describe("ProductRecommendations01's card options", () => {
 
   test("the card's border in the theme's border colour by default, or the PM's", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
-    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: colors.border.light });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: "#E2E2E2" });
     await renderTile(<ProductRecommendations01 {...fixtures.ownCardLook} />);
     expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: "#D7CCC8" });
   });
@@ -462,11 +462,11 @@ describe("ProductRecommendations01's Add to Cart style", () => {
       borderRadius: 20,
       marginHorizontal: 8,
       borderColor: colors.primary.light,
-      backgroundColor: colors.elevated.light,
+      backgroundColor: "#FFFFFF",
     });
     expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: colors.primary.light });
-    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: colors.control.light });
-    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#707070" });
     expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(3);
   });
 
@@ -480,7 +480,7 @@ describe("ProductRecommendations01's Add to Cart style", () => {
       backgroundColor: colors.primary.light,
     });
     expect(screen.getByText("Add to Cart")).toHaveStyle({ color: colors.onPrimary.light });
-    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ backgroundColor: colors.control.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ backgroundColor: "#D4D4D4" });
     expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
     const spinner = screen.getByRole("progressbar", { name: "Adding to cart" });
     expect(spinner).toHaveProp("color", colors.onPrimary.light);

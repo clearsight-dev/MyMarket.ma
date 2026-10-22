@@ -56,7 +56,7 @@ export function CartTabBar({
 
   const backButton = (
     <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-      <Ionicons name="chevron-back" size={24} color={theme.colors.text} />
+      <Ionicons name="chevron-back" size={24} color={theme.colors.onBackground} />
     </Pressable>
   );
 
@@ -69,7 +69,7 @@ export function CartTabBar({
             allowFontScaling={fontScaling}
             accessibilityRole="header"
             numberOfLines={1}
-            style={[styles.title, { color: theme.colors.text }, font("subheading", "600")]}
+            style={[styles.title, { color: theme.colors.onBackground }, font("subheading", "600")]}
           >
             {withCount(title)}
           </Text>
@@ -83,7 +83,7 @@ export function CartTabBar({
     <View
       style={[
         styles.bar,
-        { paddingTop: insets.top, borderBottomWidth: bottomLineWidth, backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border },
+        { paddingTop: insets.top, borderBottomWidth: bottomLineWidth, backgroundColor: theme.colors.background, borderBottomColor: "#E2E2E2" },
       ]}
     >
       {backButton}

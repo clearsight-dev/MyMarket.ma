@@ -51,7 +51,7 @@ describe("ListHeader01", () => {
     await renderTile(<ListHeader01 {...fixtures.withSubtitle} />);
     const title = screen.getByRole("header", { name: "Shop Past lives" });
     const line = screen.getByText(PAST_SHOWS_LINE);
-    expect(line).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 13 });
+    expect(line).toHaveStyle({ color: "#707070", fontSize: 13 });
     // One heading: the title's row and the line share the spaced box, the line under the row.
     const heading = title.parent?.parent;
     expect(line.parent).toBe(heading);

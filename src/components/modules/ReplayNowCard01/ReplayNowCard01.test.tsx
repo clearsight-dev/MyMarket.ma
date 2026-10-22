@@ -112,7 +112,7 @@ describe("ReplayNowCard01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<ReplayNowCard01 {...fixtures.badLiveLayerValues} />);
-    expect(card()).toHaveStyle({ borderRadius: 14, marginLeft: 12, marginBottom: 6, backgroundColor: THEME.colors.scrim.light });
+    expect(card()).toHaveStyle({ borderRadius: 14, marginLeft: 12, marginBottom: 6, backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
   });
 

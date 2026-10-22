@@ -14,7 +14,7 @@ import {
   type SettingsHeader01Props,
   type TextBlock01Props,
 } from "@/components/modules";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLLGroup } from "@/core/providers";
 
 type ArticleRoute = RouteProp<{ Article: { blogHandle?: string; articleHandle?: string } }, "Article">;
 
@@ -44,7 +44,6 @@ const FAILED: EmptyState01Props = {
  * where the shopper came from, or Home from a link.
  */
 export default function Article() {
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { blogHandle, articleHandle } = useRoute<ArticleRoute>().params ?? {};
@@ -69,7 +68,7 @@ export default function Article() {
   const failed = useLLGroup(["article", "tile7"], FAILED);
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>
+    <View style={[styles.root, { backgroundColor: "#FFFFFF" }]}>
       <SettingsHeader01
         llPath="article.tile1"
         {...header}

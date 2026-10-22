@@ -53,10 +53,10 @@ describe("NotificationList01", () => {
     expect(imageIn(LIVE_SHOW)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/live-show.jpg" });
     expect(imageIn(LIVE_SHOW)).toHaveStyle({ width: 56, height: 56, borderRadius: 8 });
     expect(imageIn(DISCOUNT_CODE)).toBeUndefined();
-    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14, fontWeight: "600" });
-    expect(screen.getByText("Code: FALL")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
+    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, fontWeight: "600" });
+    expect(screen.getByText("Code: FALL")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
     expect(screen.getByText("Code: FALL")).toHaveProp("numberOfLines", 3);
-    expect(screen.getByText("14 days ago")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 10.5 });
+    expect(screen.getByText("14 days ago")).toHaveStyle({ color: "#707070", fontSize: 10.5 });
     const order = [LIVE_SHOW, NEW_ARRIVALS, DISCOUNT_CODE].map((name) => allOfType("Text").indexOf(allOfType("Text", row(name))[0]));
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
@@ -68,7 +68,7 @@ describe("NotificationList01", () => {
       paddingTop: 12,
       paddingBottom: 12,
       borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: THEME.colors.hairline.light,
+      borderBottomColor: "#ECECEC",
     });
     expect(insideSeparator(NEW_ARRIVALS)).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth });
     expect(insideSeparator(DISCOUNT_CODE)).toHaveStyle({ borderBottomWidth: 0 });
@@ -393,7 +393,7 @@ describe("NotificationList01, by day", () => {
       paddingRight: 16,
       paddingBottom: 4,
       paddingLeft: 16,
-      color: THEME.colors.text.light,
+      color: THEME.colors.onBackground.light,
       fontSize: 15,
       fontWeight: "700",
     });
@@ -457,10 +457,10 @@ describe("NotificationList01, image placeholder", () => {
     await renderTile(<NotificationList01 {...fixtures.withPlaceholder} />);
     // The box where the image would be: first in the row, before the words.
     const box = insideSeparator(DISCOUNT_CODE).children[0] as HostElement;
-    expect(box).toHaveStyle({ width: 56, height: 56, borderRadius: 8, backgroundColor: THEME.colors.surface.light });
+    expect(box).toHaveStyle({ width: 56, height: 56, borderRadius: 8, backgroundColor: "#F1F1F1" });
     const icon = allOfType("View", box).find((element) => element.props.testID === "icon:image-outline");
     expect(icon).toHaveProp("size", 28);
-    expect(icon).toHaveProp("color", THEME.colors.muted.light);
+    expect(icon).toHaveProp("color", "#707070");
     // A notification with an image keeps it, with no icon.
     expect(imageIn(LIVE_SHOW)).toBeDefined();
     expect(screen.getAllByTestId("icon:image-outline")).toHaveLength(1);

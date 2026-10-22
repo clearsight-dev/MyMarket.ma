@@ -39,9 +39,9 @@ describe("TextBlock01", () => {
   test("a heading screen readers know as one, the line under it and the paragraph, left, in the text colour", async () => {
     await renderTile(<TextBlock01 {...fixtures.words} />);
     const heading = screen.getByRole("header", { name: "Made with care" });
-    expect(heading).toHaveStyle({ color: colors.text.light, textAlign: "left", fontSize: 18, fontWeight: "700", lineHeight: 27 });
-    expect(screen.getByText("for every day")).toHaveStyle({ color: colors.text.light, textAlign: "left", fontSize: 18, fontWeight: "700", lineHeight: 27 });
-    expect(screen.getByText(fixtures.words.body)).toHaveStyle({ color: colors.text.light, textAlign: "left", fontSize: 14, lineHeight: 20 });
+    expect(heading).toHaveStyle({ color: colors.onBackground.light, textAlign: "left", fontSize: 18, fontWeight: "700", lineHeight: 27 });
+    expect(screen.getByText("for every day")).toHaveStyle({ color: colors.onBackground.light, textAlign: "left", fontSize: 18, fontWeight: "700", lineHeight: 27 });
+    expect(screen.getByText(fixtures.words.body)).toHaveStyle({ color: colors.onBackground.light, textAlign: "left", fontSize: 14, lineHeight: 20 });
     expect(screen.getAllByRole("header")).toHaveLength(1);
     expect(block()).toHaveStyle({ gap: 4, paddingTop: 16, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 });
     expect(screen.queryByRole("image")).not.toBeOnTheScreen();
@@ -143,7 +143,7 @@ describe("TextBlock01, a bad publish", () => {
   test("words in the numbers, an unknown alignment, an empty colour and a number for words: the defaults, nothing broken", async () => {
     await renderTile(<TextBlock01 {...fixtures.badLiveLayerValues} />);
     const heading = screen.getByRole("header", { name: "Made with care" });
-    expect(heading).toHaveStyle({ textAlign: "left", color: colors.text.light });
+    expect(heading).toHaveStyle({ textAlign: "left", color: colors.onBackground.light });
     expect(screen.queryByText("42")).not.toBeOnTheScreen();
     expect(logo()).toHaveStyle({ width: 200, height: 50 });
     const blockStyle = StyleSheet.flatten(block().props.style);

@@ -43,8 +43,8 @@ describe("AuctionWinsList01", () => {
   test("production's banner: the heading and the line under it, centred", async () => {
     await renderTile(<AuctionWinsList01 {...fixtures.won} />);
     const heading = screen.getByRole("header", { name: "🏆 ITEMS YOU WON 🏆" });
-    expect(heading).toHaveStyle({ fontSize: 15.75, fontWeight: "700", color: colors.text.light, textAlign: "center" });
-    expect(screen.getByText("Claim it before they're gone")).toHaveStyle({ fontSize: 14, fontWeight: "500", color: colors.muted.light, marginTop: 8 });
+    expect(heading).toHaveStyle({ fontSize: 15.75, fontWeight: "700", color: colors.onBackground.light, textAlign: "center" });
+    expect(screen.getByText("Claim it before they're gone")).toHaveStyle({ fontSize: 14, fontWeight: "500", color: "#707070", marginTop: 8 });
     expect(heading.parent).toHaveStyle({ alignItems: "center", paddingTop: 24, paddingBottom: 16 });
     // Above the first item.
     const texts = allOfType("Text");
@@ -53,14 +53,14 @@ describe("AuctionWinsList01", () => {
 
   test("each item as a cart row: photo, title, variant and the winning bid, with a divider", async () => {
     await renderTile(<AuctionWinsList01 {...fixtures.won} />);
-    expect(row(SANTA)).toHaveStyle({ flexDirection: "row", gap: 12, paddingTop: 16, paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: colors.border.light });
+    expect(row(SANTA)).toHaveStyle({ flexDirection: "row", gap: 12, paddingTop: 16, paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: "#E2E2E2" });
     expect(photoOf(SANTA)).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/0688/products/santa.jpg?width=288" });
-    expect(photoOf(SANTA).parent).toHaveStyle({ width: 96, height: 96, borderRadius: 8, backgroundColor: colors.surface.light });
+    expect(photoOf(SANTA).parent).toHaveStyle({ width: 96, height: 96, borderRadius: 8, backgroundColor: "#F1F1F1" });
     const title = screen.getByText("Vintage Santa Figurine");
-    expect(title).toHaveStyle({ fontSize: 12.25, lineHeight: 17.5, fontWeight: "600", color: colors.text.light });
+    expect(title).toHaveStyle({ fontSize: 12.25, lineHeight: 17.5, fontWeight: "600", color: colors.onBackground.light });
     expect(title).toHaveProp("numberOfLines", 2);
-    expect(screen.getByText("Large")).toHaveStyle({ fontSize: 10.5, color: colors.muted.light });
-    expect(screen.getByText("Your Bid: $25.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "700", color: colors.text.light });
+    expect(screen.getByText("Large")).toHaveStyle({ fontSize: 10.5, color: "#707070" });
+    expect(screen.getByText("Your Bid: $25.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "700", color: colors.onBackground.light });
     expect(row(SANTA)).toHaveTextContent("Vintage Santa FigurineLargeYour Bid: $25.00");
   });
 

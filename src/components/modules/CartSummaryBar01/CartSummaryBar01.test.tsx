@@ -55,15 +55,15 @@ afterEach(() => {
 describe("CartSummaryBar01", () => {
   test("with nothing off: Subtotal with its ⓘ, the amount, and Checkout with the amount on it", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.subtotalOnly} />);
-    expect(bar()).toHaveStyle({ borderTopWidth: 1, borderTopColor: colors.border.light, backgroundColor: colors.background.light, paddingBottom: 16 });
-    expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 14, color: colors.muted.light });
-    expect(shown("$6.99")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.text.light });
+    expect(bar()).toHaveStyle({ borderTopWidth: 1, borderTopColor: "#E2E2E2", backgroundColor: colors.background.light, paddingBottom: 16 });
+    expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 14, color: "#707070" });
+    expect(shown("$6.99")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.onBackground.light });
     expect(payRowOf("Subtotal, $6.99")).toHaveStyle({ paddingHorizontal: 16, paddingVertical: 14 });
     expect(checkout("Checkout · $6.99")).toHaveStyle({ height: 52, borderRadius: 26, backgroundColor: colors.primary.light });
     expect(checkout()).toBeEnabled();
     expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ fontSize: 14, fontWeight: "600", color: colors.onPrimary.light });
     expect(screen.queryByText(NOTE)).not.toBeOnTheScreen();
-    expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", colors.muted.light);
+    expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", "#707070");
     expect(screen.queryByText(/Discount|Total|Store Credit/)).not.toBeOnTheScreen();
     expect(findDialog()).toBeUndefined();
   });
@@ -78,7 +78,7 @@ describe("CartSummaryBar01", () => {
     // It stands on a line with no height along the label's top, so it clears the row whatever its height
     // (a percentage left it over the row on an iPhone, 2026-10-08).
     const bubble = note.parent!;
-    expect(bubble).toHaveStyle({ position: "absolute", bottom: 10, backgroundColor: colors.text.light });
+    expect(bubble).toHaveStyle({ position: "absolute", bottom: 10, backgroundColor: colors.onBackground.light });
     expect(bubble.parent).toHaveStyle({ position: "absolute", top: 0, height: 0 });
     expect(info()).toBeExpanded();
     await fireEvent.press(info());
@@ -100,12 +100,12 @@ describe("CartSummaryBar01", () => {
   test("with a discount, the breakdown: Subtotal, the discount with its code, a hairline, Total with its ⓘ", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.discounted} />);
     expect(bar()).toHaveTextContent("Subtotal$58.00Discount (SAVE10)−$5.80Total$52.20Checkout · $52.20");
-    expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 12.25, color: colors.muted.light });
-    expect(shown("$58.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.text.light });
+    expect(screen.getByText("Subtotal")).toHaveStyle({ fontSize: 12.25, color: "#707070" });
+    expect(shown("$58.00")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.onBackground.light });
     expect(screen.getByText("Discount (SAVE10)")).toHaveProp("numberOfLines", 1);
-    expect(screen.getByText("−$5.80")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: colors.success.light });
-    expect(payRowOf("Total, $52.20")).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border.light });
-    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, color: colors.muted.light });
+    expect(screen.getByText("−$5.80")).toHaveStyle({ fontSize: 12.25, fontWeight: "600", color: "#111111" });
+    expect(payRowOf("Total, $52.20")).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E2E2" });
+    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, color: "#707070" });
     expect(shown("$52.20")).toHaveStyle({ fontSize: 17.5, fontWeight: "700" });
     expect(info()).toBeOnTheScreen();
   });
@@ -208,15 +208,15 @@ describe("CartSummaryBar01", () => {
     await renderTile(<CartSummaryBar01 {...fixtures.expired} />);
     const opened = dialog();
     const title = opened.getByRole("header", { name: "Expired items in your cart" });
-    expect(title).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.text.light });
-    expect(opened.getByText(EXPIRED_MESSAGE)).toHaveStyle({ fontSize: 14, color: colors.muted.light, textAlign: "center" });
+    expect(title).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.onBackground.light });
+    expect(opened.getByText(EXPIRED_MESSAGE)).toHaveStyle({ fontSize: 14, color: "#707070", textAlign: "center" });
     const icon = opened.getByTestId("icon:time-outline");
     expect(icon).toHaveProp("size", 26);
     expect(icon).toHaveProp("color", colors.primary.light);
-    expect(icon.parent).toHaveStyle({ backgroundColor: colors.brandSoft.light, width: 56, height: 56 });
+    expect(icon.parent).toHaveStyle({ backgroundColor: "#E2E2E2", width: 56, height: 56 });
     expect(opened.getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(opened.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
-    expect(title.parent).toHaveStyle({ backgroundColor: colors.elevated.light, borderRadius: 16 });
+    expect(title.parent).toHaveStyle({ backgroundColor: "#FFFFFF", borderRadius: 16 });
   });
 
   test("the dialog's title, message and Got it's words take the PM's colours; unset, ink, muted and the words that read on the button's fill (§6.2 rule 17)", async () => {
@@ -225,8 +225,8 @@ describe("CartSummaryBar01", () => {
     expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#202020" });
     expect(dialog().getByText("Got it")).toHaveStyle({ color: "#303030" });
     await renderTile(<CartSummaryBar01 {...fixtures.expired} />);
-    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: colors.text.light });
-    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: colors.muted.light });
+    expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#707070" });
     expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onPrimary.light });
   });
 
@@ -359,13 +359,13 @@ const detailsLink = (name = "View details") => screen.getByRole("button", { name
 describe("CartSummaryBar01, the total with details", () => {
   test("the total over View details at the left; the amount to pay at the right, the subtotal struck under it", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
-    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: colors.muted.light });
+    expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: "#707070" });
     expect(screen.getByLabelText("Total, $32.20")).toBeOnTheScreen();
     expect(screen.getByText("View details")).toHaveStyle({ fontSize: 12.25, color: colors.primary.light });
     expect(detailsLink()).toContainElement(screen.getByText("View details"));
-    expect(shown("$32.20")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.text.light });
+    expect(shown("$32.20")).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: colors.onBackground.light });
     const struck = shown("$58.00");
-    expect(struck).toHaveStyle({ textDecorationLine: "line-through", fontSize: 11, color: colors.muted.light });
+    expect(struck).toHaveStyle({ textDecorationLine: "line-through", fontSize: 11, color: "#707070" });
     expect(struck).toHaveProp("accessibilityElementsHidden", true);
     expect(struck.parent).toHaveStyle({ alignItems: "flex-end" });
     // The lines are in the sheet, not on the bar.
@@ -380,12 +380,12 @@ describe("CartSummaryBar01, the total with details", () => {
     await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
     await user.press(detailsLink());
     const opened = sheet();
-    expect(opened.getByRole("header", { name: "Bill Details" })).toHaveStyle({ fontWeight: "700", color: colors.text.light });
+    expect(opened.getByRole("header", { name: "Bill Details" })).toHaveStyle({ fontWeight: "700", color: colors.onBackground.light });
     for (const line of ["Subtotal, $58.00", "Discount (SAVE10), −$5.80", "Store Credit, −$20.00", "Total Payable, $32.20"]) {
       expect(opened.getByLabelText(line)).toHaveProp("accessible", true);
     }
-    expect(opened.getByText("−$5.80")).toHaveStyle({ color: colors.success.light });
-    expect(opened.getByText("Total Payable")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: colors.text.light });
+    expect(opened.getByText("−$5.80")).toHaveStyle({ color: "#111111" });
+    expect(opened.getByText("Total Payable")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: colors.onBackground.light });
     expect(opened.getByText("$32.20")).toHaveStyle({ fontWeight: "700" });
     expect(opened.queryByLabelText(/^Total, /)).not.toBeOnTheScreen();
     expect(insideAnotherControl(opened.getByRole("button", { name: "Close bill details" }))).toBe(false);
@@ -459,7 +459,7 @@ describe("CartSummaryBar01, checkout held back", () => {
     expect(onCheckout).not.toHaveBeenCalled();
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("Please customize your items to checkout");
-    expect(alert).toHaveStyle({ color: colors.destructive.light, textAlign: "center", marginTop: 8, fontSize: 14 });
+    expect(alert).toHaveStyle({ color: "#B3261E", textAlign: "center", marginTop: 8, fontSize: 14 });
     expect(alert).toHaveProp("accessibilityLiveRegion", "polite");
     expect(alert.parent).toContainElement(checkout());
     expect(announce).toHaveBeenCalledWith("Please customize your items to checkout");
@@ -469,7 +469,7 @@ describe("CartSummaryBar01, checkout held back", () => {
     await renderTile(<CartSummaryBar01 {...fixtures.blockedPmColors} />);
     expect(checkout()).toHaveStyle({ backgroundColor: "#E0E0E0" });
     expect(checkout()).not.toHaveStyle({ opacity: 0.6 });
-    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByRole("alert")).toHaveStyle({ color: colors.accent.light });
     await renderTile(<CartSummaryBar01 {...fixtures.disabledPmFill} />);
     expect(checkout()).toBeDisabled();

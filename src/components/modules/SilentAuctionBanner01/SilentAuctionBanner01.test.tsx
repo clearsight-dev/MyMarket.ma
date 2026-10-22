@@ -81,7 +81,7 @@ describe("SilentAuctionBanner01, a round with bidding open", () => {
     await renderTile(<SilentAuctionBanner01 {...fixtures.bareRound} />);
     expect(screen.getByText("Silent Auction")).toBeOnTheScreen();
     expect(allOfType("Image")).toHaveLength(0);
-    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.surface.light });
+    expect(card()).toHaveStyle({ backgroundColor: "#F1F1F1" });
     // No lots and no bids: the nudge alone.
     expect(card()).toHaveProp("accessibilityLabel", "Silent auction: Silent Auction, LIVE, tap and make one yours");
   });

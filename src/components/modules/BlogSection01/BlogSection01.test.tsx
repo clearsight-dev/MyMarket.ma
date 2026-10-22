@@ -46,18 +46,18 @@ describe("BlogSection01", () => {
   test("the old Blogs Carousel 02 look: the heading at the left, then a sideways row of tall cards, the date and title under a rounded photo", async () => {
     await renderTile(<BlogSection01 {...fixtures.default} />);
     const heading = screen.getByRole("header", { name: "From Our Blog" });
-    expect(heading).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.text.light });
+    expect(heading).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.onBackground.light });
     expect(heading).not.toHaveStyle({ textAlign: "center" });
     expect(articleCards()).toHaveLength(4);
     // 0.7 of the screen, no border, square corners, on the page's colour.
-    expect(cardOf(NOURISHING)).toHaveStyle({ width: cardWidthAt(0.7), borderWidth: 0, borderRadius: 0, backgroundColor: colors.elevated.light });
+    expect(cardOf(NOURISHING)).toHaveStyle({ width: cardWidthAt(0.7), borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" });
     expect(cardOf(NOURISHING).parent).toHaveStyle({ paddingRight: 12 });
     // A 4:5 photo, rounded 12, the article's own.
-    expect(photoOf(NOURISHING)).toHaveStyle({ width: "100%", aspectRatio: 4 / 5, borderRadius: 12, backgroundColor: colors.surface.light });
+    expect(photoOf(NOURISHING)).toHaveStyle({ width: "100%", aspectRatio: 4 / 5, borderRadius: 12, backgroundColor: "#F1F1F1" });
     expect(photoOf(NOURISHING)).toHaveProp("source", { uri: articles.nourishing.image?.url });
     // The day, muted, over the title, under the photo.
-    expect(screen.getByText("June 14, 2026")).toHaveStyle({ color: colors.muted.light, fontSize: 13 });
-    expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ color: colors.text.light, fontSize: 16 });
+    expect(screen.getByText("June 14, 2026")).toHaveStyle({ color: "#707070", fontSize: 13 });
+    expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ color: colors.onBackground.light, fontSize: 16 });
     expect(screen.getByText(articles.nourishing.title)).toHaveProp("numberOfLines", 2);
     expect(wordsOf(articles.nourishing.title)).toHaveStyle({ paddingTop: 10, gap: 6 });
     // No button unless the PM turns it on, and 24 above the section.
@@ -92,7 +92,7 @@ describe("BlogSection01", () => {
     await renderTile(<BlogSection01 {...fixtures.rowPhotoBeside} onPressViewAll={() => undefined} />);
     expect(screen.getByRole("header", { name: "Trending Reads" })).toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByRole("button", { name: "View All: Trending Reads" })).toHaveStyle({ borderWidth: 1, borderRadius: 8 });
-    expect(cardOf(NOURISHING)).toHaveStyle({ width: cardWidthAt(0.8), flexDirection: "row", borderWidth: 1, borderRadius: 12, borderColor: colors.border.light });
+    expect(cardOf(NOURISHING)).toHaveStyle({ width: cardWidthAt(0.8), flexDirection: "row", borderWidth: 1, borderRadius: 12, borderColor: "#E2E2E2" });
     expect(photoOf(NOURISHING)).toHaveStyle({ width: 130, aspectRatio: 3 / 4, borderRadius: 0 });
     // The words take the rest of the card, padded from the photo.
     expect(wordsOf(articles.nourishing.title)).toHaveStyle({ paddingTop: 12, paddingRight: 12, paddingBottom: 12, paddingLeft: 16 });
@@ -102,20 +102,20 @@ describe("BlogSection01", () => {
   test("the old Blog List 01 look: a card per line, the title and a See More word link on a plate over the photo's foot, under a centred heading and its line", async () => {
     await renderTile(<BlogSection01 {...fixtures.listWordsOverPhoto} />);
     expect(screen.getByRole("header", { name: "From Our Blogs" })).toHaveStyle({ textAlign: "center" });
-    expect(screen.getByText("Read what's happening")).toHaveStyle({ textAlign: "center", color: colors.muted.light });
+    expect(screen.getByText("Read what's happening")).toHaveStyle({ textAlign: "center", color: "#707070" });
     // The list fills the section's width, 24 between the lines.
     expect(cardOf(NOURISHING)).not.toHaveStyle({ width: cardWidthAt(0.7) });
     expect(cardOf(NOURISHING).parent).toHaveStyle({ gap: 24, paddingHorizontal: 16 });
     expect(photoOf(NOURISHING)).toHaveStyle({ width: "100%", aspectRatio: 4 / 3, borderRadius: 0 });
     // The plate: in from the photo's sides and up from its foot, on the page's colour, the words centred.
     const plate = wordsOf(articles.nourishing.title).parent as HostElement;
-    expect(plate).toHaveStyle({ position: "absolute", left: 16, right: 16, bottom: 16, backgroundColor: colors.elevated.light });
+    expect(plate).toHaveStyle({ position: "absolute", left: 16, right: 16, bottom: 16, backgroundColor: "#FFFFFF" });
     expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ textAlign: "center" });
     expect(screen.getByText(articles.nourishing.title)).toHaveProp("numberOfLines", 1);
     expect(screen.queryByText("June 14, 2026")).not.toBeOnTheScreen();
     // See More: a word link, part of the card's link, not a control of its own.
     expect(screen.getAllByText("See More")).toHaveLength(2);
-    expect(screen.getAllByText("See More")[0]).toHaveStyle({ color: colors.text.light });
+    expect(screen.getAllByText("See More")[0]).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getAllByText("See More")[0].parent).toHaveStyle({ backgroundColor: "transparent" });
     expect(screen.queryByRole("button", { name: "See More" })).not.toBeOnTheScreen();
   });
@@ -141,7 +141,7 @@ describe("BlogSection01", () => {
     expect(screen.getAllByText("Explore")[0].parent).toHaveStyle({ backgroundColor: "#5b3424", alignSelf: "center" });
     expect(dots()).toHaveLength(3);
     expect(markedDot()).toBe(0);
-    expect(screen.getByTestId("blog-section-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(screen.getByTestId("blog-section-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.onBackground.light });
     await user.press(screen.getByRole("button", { name: GLOW }));
     expect(onPressArticle).toHaveBeenCalledWith(articles.glow);
   });
@@ -175,7 +175,7 @@ describe("BlogSection01", () => {
     await renderTile(<BlogSection01 {...fixtures.missingPhotoAndDate} />);
     const noPhoto = photoOf("New Store Hours, January 8, 2026");
     expect(noPhoto.type).toBe("View");
-    expect(noPhoto).toHaveStyle({ aspectRatio: 4 / 5, backgroundColor: colors.surface.light });
+    expect(noPhoto).toHaveStyle({ aspectRatio: 4 / 5, backgroundColor: "#F1F1F1" });
     expect(screen.getByRole("button", { name: "Behind the Scenes" })).toBeOnTheScreen();
     expect(screen.queryByText(/Invalid/)).not.toBeOnTheScreen();
   });

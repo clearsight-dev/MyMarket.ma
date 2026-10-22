@@ -80,7 +80,7 @@ describe("ProductCarousel01", () => {
 
   test("strikes the compare-at price through on a product that's on sale, in the PM's colour; the PM can hide it", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.row} />);
-    expect(screen.getByText("$48.00")).toHaveStyle({ textDecorationLine: "line-through", color: colors.muted.light });
+    expect(screen.getByText("$48.00")).toHaveStyle({ textDecorationLine: "line-through", color: "#707070" });
     await renderTile(<ProductCarousel01 {...fixtures.row} {...fixtures.ownTextColors} />);
     expect(screen.getByText("$48.00")).toHaveStyle({ color: "#101010" });
     await renderTile(<ProductCarousel01 {...fixtures.compareAtHidden} />);
@@ -93,7 +93,7 @@ describe("ProductCarousel01", () => {
     expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/product-11_660x.jpg" });
     expect(photoOf("Pearl Drop Earrings, $42.99")).toHaveProp("source", { uri: "https://cdn.shopify.com/s/files/1/earrings-front_660x.jpg" });
     expect(photoOf("Mystery Gift Box, $42.99")).not.toHaveProp("source");
-    expect(photoOf("Mystery Gift Box, $42.99")).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(photoOf("Mystery Gift Box, $42.99")).toHaveStyle({ aspectRatio: 1, backgroundColor: "#F1F1F1" });
   });
 
   test("renders nothing when the PM hides it (even while it fails), for an empty collection, or with none chosen", async () => {
@@ -145,7 +145,7 @@ describe("ProductCarousel01 while loading, and on an error", () => {
     const user = userEvent.setup();
     await renderTile(<ProductCarousel01 {...fixtures.error} onRetry={onRetry} />);
     expect(screen.getByRole("header", { name: "Featured Products" })).toBeOnTheScreen();
-    expect(screen.getByRole("alert", { name: "Couldn't load products" })).toHaveStyle({ color: colors.muted.light, fontSize: 14, textAlign: "center" });
+    expect(screen.getByRole("alert", { name: "Couldn't load products" })).toHaveStyle({ color: "#707070", fontSize: 14, textAlign: "center" });
     expect(announce).toHaveBeenCalledWith("Couldn't load products");
     const retry = screen.getByRole("button", { name: "Retry" });
     expect(retry).toHaveStyle({ backgroundColor: colors.primary.light, borderRadius: 8 });
@@ -177,7 +177,7 @@ describe("ProductCarousel01 while loading, and on an error", () => {
 describe("ProductCarousel01's heading", () => {
   test("the PM's heading, none when hidden, and never an empty one", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.ownHeading} />);
-    expect(screen.getByRole("header", { name: "Summer Edit" })).toHaveStyle({ color: colors.text.light, paddingHorizontal: 16 });
+    expect(screen.getByRole("header", { name: "Summer Edit" })).toHaveStyle({ color: colors.onBackground.light, paddingHorizontal: 16 });
     await renderTile(<ProductCarousel01 {...fixtures.headingHidden} />);
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
     expect(productCards()).toHaveLength(4);
@@ -217,7 +217,7 @@ describe("ProductCarousel01's View All", () => {
     const row = screen.getByRole("header", { name: "Featured Products" }).parent;
     expect(row).toHaveStyle({ flexDirection: "row", paddingHorizontal: 16, paddingBottom: 12 });
     expect(row).toContainElement(viewAll);
-    expect(viewAll).toHaveStyle({ marginLeft: "auto", borderWidth: 1, borderRadius: 0, borderColor: colors.text.light });
+    expect(viewAll).toHaveStyle({ marginLeft: "auto", borderWidth: 1, borderRadius: 0, borderColor: colors.onBackground.light });
   });
 
   test("takes the PM's words, screen-reader words, colours, border, corners and size", async () => {
@@ -327,7 +327,7 @@ describe("ProductCarousel01's cards", () => {
 
   test("the card's border in the theme's border colour by default, or the PM's; no room inside by default, the PM's moves the badge and icon", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.row} />);
-    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: colors.border.light, backgroundColor: colors.elevated.light });
+    expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: "#E2E2E2", backgroundColor: "#FFFFFF" });
     expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).not.toHaveStyle({ paddingTop: 6 });
     await renderTile(<ProductCarousel01 {...fixtures.ownCardLook} />);
     expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: "#D7CCC8" });
@@ -364,7 +364,7 @@ describe("ProductCarousel01's cards", () => {
       right: 8,
       bottom: 8,
       borderRadius: 0,
-      backgroundColor: colors.text.light,
+      backgroundColor: colors.onBackground.light,
     });
   });
 
@@ -464,7 +464,7 @@ describe("ProductCarousel01's favourite icon", () => {
     const favorite = screen.getByRole("button", { name: "Remove from favorites" });
     expect(favorite).toBeSelected();
     expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
-    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: colors.elevated.light });
+    expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
     expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
     expect(insideAnotherControl(favorite)).toBe(false);
     await user.press(favorite);
@@ -484,7 +484,7 @@ describe("ProductCarousel01's favourite icon", () => {
     const user = userEvent.setup();
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideName} onToggleFavorite={onToggleFavorite} />);
     const saved = screen.getByRole("button", { name: "Remove from favorites" });
-    expect(saved).toHaveStyle({ alignSelf: "flex-end", width: 34, height: 34, marginRight: 8, backgroundColor: colors.surface.light });
+    expect(saved).toHaveStyle({ alignSelf: "flex-end", width: 34, height: 34, marginRight: 8, backgroundColor: "#F1F1F1" });
     expect(saved.parent).toHaveStyle({ paddingTop: "125%" });
     expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingRight: 48 });
     expect(insideAnotherControl(saved)).toBe(false);
@@ -504,7 +504,7 @@ describe("ProductCarousel01's favourite icon", () => {
     const button = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
     const saved = screen.getByRole("button", { name: "Remove from favorites" });
     expect(button).toHaveStyle({ flex: 1, marginTop: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 1, borderRadius: 20 });
-    expect(saved).toHaveStyle({ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface.light });
+    expect(saved).toHaveStyle({ width: 40, height: 40, borderRadius: 20, backgroundColor: "#F1F1F1" });
     expect(saved).not.toHaveStyle({ position: "absolute" });
     expect(button.parent).toHaveStyle({ flexDirection: "row", marginTop: "auto", gap: 8, marginHorizontal: 8, marginBottom: 8 });
     expect(button.parent).toContainElement(saved);
@@ -549,8 +549,8 @@ describe("ProductCarousel01's badges", () => {
   test("Sold out on a product that can't be bought and the saving on one on sale, at the photo's top left", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.listingLook} />);
     const soldOut = screen.getByText("Sold out");
-    expect(soldOut).toHaveStyle({ color: colors.text.light });
-    expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: colors.border.light });
+    expect(soldOut).toHaveStyle({ color: colors.onBackground.light });
+    expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: "#E2E2E2" });
     // $48.00 less $34.99.
     const saving = screen.getByText("Save $13.01");
     expect(saving).toHaveStyle({ color: colors.onPrimary.light });
@@ -604,8 +604,8 @@ describe("ProductCarousel01's badges", () => {
     await renderTile(<ProductCarousel01 {...fixtures.lowStock} />);
     const lowStock = screen.getAllByText("Low stock");
     expect(lowStock).toHaveLength(1);
-    expect(lowStock[0]).toHaveStyle({ color: colors.destructive.light });
-    expect(lowStock[0].parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: colors.elevated.light });
+    expect(lowStock[0]).toHaveStyle({ color: "#B3261E" });
+    expect(lowStock[0].parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: "#FFFFFF" });
     expect(screen.getByRole("button", { name: "Linen Bucket Hat, $26.50" }).parent).toContainElement(lowStock[0]);
   });
 
@@ -659,8 +659,8 @@ describe("ProductCarousel01's star ratings", () => {
     expect(screen.getAllByTestId("product-rating")).toHaveLength(2);
     expect(within(fourPointSix).getAllByTestId("icon:star-outline")).toHaveLength(5);
     expect(filledWidths(fourPointSix)).toEqual([12, 12, 12, 12, expect.closeTo(7.2, 5)]);
-    expect(within(fourPointSix).getAllByTestId("icon:star")[0]).toHaveProp("color", colors.text.light);
-    expect(within(fourPointSix).getByText("(12)")).toHaveStyle({ color: colors.muted.light });
+    expect(within(fourPointSix).getAllByTestId("icon:star")[0]).toHaveProp("color", colors.onBackground.light);
+    expect(within(fourPointSix).getByText("(12)")).toHaveStyle({ color: "#707070" });
     expect(screen.getByRole("button", { name: "Cotton Market Bag, $42.99, Rated 4.6 out of 5" })).toContainElement(fourPointSix);
     // 7 of 10 is 3.5 stars; with no count the words say nothing.
     expect(filledWidths(threePointFive)).toEqual([12, 12, 12, 6]);
@@ -762,10 +762,10 @@ describe("ProductCarousel01's Add to Cart button (Quick Add)", () => {
       marginHorizontal: 8,
       marginTop: "auto",
       borderColor: colors.primary.light,
-      backgroundColor: colors.elevated.light,
+      backgroundColor: "#FFFFFF",
     });
-    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: colors.control.light });
-    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#707070" });
     await renderTile(<ProductCarousel01 {...fixtures.ownQuickAddColors} />);
     expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ borderColor: "#3E2723" });
     expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: "#5D4037" });
@@ -789,11 +789,11 @@ describe("ProductCarousel01's Add to Cart button (Quick Add)", () => {
     const user = userEvent.setup();
     await renderTile(<ProductCarousel01 {...fixtures.plusOnPhoto} onQuickAdd={onQuickAdd} />);
     const plus = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
-    expect(plus).toHaveStyle({ position: "absolute", right: 8, bottom: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.text.light });
+    expect(plus).toHaveStyle({ position: "absolute", right: 8, bottom: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.onBackground.light });
     expect(plus.parent).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0, aspectRatio: 4 / 5 });
     expect(insideAnotherControl(plus)).toBe(false);
     expect(cardOf("Sage Linen Wrap Top, $42.99")).not.toHaveStyle({ flexGrow: 1 });
-    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ backgroundColor: colors.control.light });
+    expect(screen.getByRole("button", { name: "Sold out, Velvet Hair Bow" })).toHaveStyle({ backgroundColor: "#D4D4D4" });
     await user.press(plus);
     expect(onQuickAdd).toHaveBeenCalledWith(products.wrapTop);
     await renderTile(<ProductCarousel01 {...fixtures.plusOnPhotoAdding} />);
@@ -810,7 +810,7 @@ describe("ProductCarousel01's looks, from values only", () => {
     await renderTile(<ProductCarousel01 {...fixtures.ribbonRailLook} />);
     expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: cardWidthAt(0.46), borderWidth: 0, backgroundColor: colors.background.light });
     expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 5 / 7 });
-    expect(screen.getByText("Save $13.01").parent).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(screen.getByText("Save $13.01").parent).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(screen.getByText("Out of Stock").parent).toHaveStyle({ backgroundColor: "#00000014" });
     expect(screen.getByTestId("icon:heart")).toHaveProp("color", colors.accent.light);
     expect(screen.queryByRole("button", { name: /Add to Cart|Out of Stock,/ })).not.toBeOnTheScreen();
@@ -820,7 +820,7 @@ describe("ProductCarousel01's looks, from values only", () => {
     await renderTile(<ProductCarousel01 {...fixtures.discountCarousel} />);
     expect(screen.getByText("Save 27%").parent).toHaveStyle({ right: 6, bottom: 6, backgroundColor: colors.background.light });
     const saved = screen.getByRole("button", { name: "Remove from favorites" });
-    expect(saved).toHaveStyle({ width: 40, borderRadius: 0, backgroundColor: colors.surface.light });
+    expect(saved).toHaveStyle({ width: 40, borderRadius: 0, backgroundColor: "#F1F1F1" });
     expect(saved.parent).toContainElement(screen.getByRole("button", { name: "Add to Cart, Gilded Oval Mirror" }));
   });
 

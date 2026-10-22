@@ -38,23 +38,23 @@ export function SheetPage({ onClose, closeLabel, children }: SheetPageProps) {
         accessible={false}
         importantForAccessibility="no"
         onPress={onClose}
-        style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
       />
-      <View accessibilityViewIsModal style={[styles.panel, { backgroundColor: getThemeValue("colors.elevated") }]}>
+      <View accessibilityViewIsModal style={[styles.panel, { backgroundColor: "#FFFFFF" }]}>
         <View style={styles.topRow}>
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={[styles.grabber, { backgroundColor: getThemeValue("colors.border") }]}
+            style={[styles.grabber, { backgroundColor: "#E2E2E2" }]}
           />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={closeLabel}
             hitSlop={10}
             onPress={onClose}
-            style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
           >
-            <Ionicons name="close" size={19} color={getThemeValue("colors.text")} />
+            <Ionicons name="close" size={19} color={getThemeValue("colors.onBackground")} />
           </Pressable>
         </View>
         {children}

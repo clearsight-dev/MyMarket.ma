@@ -426,7 +426,7 @@ describe("ProductGrid01", () => {
     test("framed: a 1-point border in the theme's border colour with rounded corners round each card", async () => {
       await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
       for (const title of ["Vintage Santa", "Linen Dress", "Cotton Tee"]) {
-        expect(cardOf(title)).toHaveStyle({ borderWidth: 1, borderRadius: 8, borderColor: colors.border.light });
+        expect(cardOf(title)).toHaveStyle({ borderWidth: 1, borderRadius: 8, borderColor: "#E2E2E2" });
       }
     });
 
@@ -434,7 +434,7 @@ describe("ProductGrid01", () => {
       await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
       const photo = screen.getByRole("imagebutton", { name: "Linen Dress" }).children[0];
       expect(photo).toHaveProp("resizeMode", "contain");
-      expect(photo).toHaveStyle({ aspectRatio: 1, backgroundColor: colors.surface.light });
+      expect(photo).toHaveStyle({ aspectRatio: 1, backgroundColor: "#F1F1F1" });
       // A photo each, none hidden for swiping.
       expect(screen.getAllByRole("imagebutton", { includeHiddenElements: true })).toHaveLength(4);
       expect(screen.queryByLabelText(/colors:/)).not.toBeOnTheScreen();
@@ -570,8 +570,8 @@ describe("ProductGrid01, a listing card's look", () => {
   test("a Sold Out badge on a product that can't be bought, and a saving badge on one on sale", async () => {
     await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
     const soldOut = screen.getByText("Sold out");
-    expect(soldOut).toHaveStyle({ color: colors.text.light });
-    expect(soldOut.parent).toHaveStyle({ backgroundColor: colors.border.light, position: "absolute", left: 6, top: 6 });
+    expect(soldOut).toHaveStyle({ color: colors.onBackground.light });
+    expect(soldOut.parent).toHaveStyle({ backgroundColor: "#E2E2E2", position: "absolute", left: 6, top: 6 });
     const saving = screen.getByText("Save $7.00");
     expect(saving).toHaveStyle({ color: colors.onPrimary.light });
     expect(saving.parent).toHaveStyle({ backgroundColor: colors.primary.light });
@@ -595,7 +595,7 @@ describe("ProductGrid01, a listing card's look", () => {
 
   test("the colour behind the photo, and the favourite icon's own colour (the spinners keep the accent)", async () => {
     await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
-    expect(filledWith(colors.elevated.light).length).toBeGreaterThanOrEqual(4);
+    expect(filledWith("#FFFFFF").length).toBeGreaterThanOrEqual(4);
     const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
     expect(drawsIn(star, colors.accent.light)).toBe(true);
   });
@@ -605,7 +605,7 @@ describe("ProductGrid01, a listing card's look", () => {
     expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
     expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
-    expect(filledWith(colors.surface.light).length).toBeGreaterThanOrEqual(2);
+    expect(filledWith("#F1F1F1").length).toBeGreaterThanOrEqual(2);
     const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
     expect(drawsIn(star, colors.primary.light)).toBe(true);
   });
@@ -729,11 +729,11 @@ describe("ProductGrid01, every fill's words have a field of their own (§6.2 rul
     expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
     expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.primary.light });
     await renderTile(<ProductGrid01 {...fixtures.cards} />);
-    expect(screen.getByText("$19.99")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText("$19.99")).toHaveStyle({ color: "#707070" });
     await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} />);
     const soldOut = screen.getByRole("button", { name: "Sold out, Brass Candlestick" });
-    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: colors.muted.light });
-    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", colors.muted.light);
+    expect(within(soldOut).getByText("Sold out")).toHaveStyle({ color: "#707070" });
+    expect(within(soldOut).getByTestId("icon:cart-outline")).toHaveProp("color", "#707070");
   });
 
   test("the bar's sold-out words stay the bar's words, faded: the field is the button's", async () => {

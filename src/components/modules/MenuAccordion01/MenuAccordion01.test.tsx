@@ -86,23 +86,23 @@ describe("MenuAccordion01", () => {
   test("outlined: a rounded border round the whole group and a line under the open heading", async () => {
     await renderTile(<MenuAccordion01 {...fixtures.linksOutlined} />);
     expect(headingButton("Help & Policies")).toHaveProp("accessibilityState", { expanded: true });
-    expect(box()).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, borderRadius: 8 });
-    expect(group()).toHaveStyle({ borderTopWidth: 1, borderTopColor: colors.border.light });
+    expect(box()).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2", borderRadius: 8 });
+    expect(group()).toHaveStyle({ borderTopWidth: 1, borderTopColor: "#E2E2E2" });
     expect(styleOf(groupClip()).height).toBeUndefined();
   });
 
   test("by default the group is divided: a line under it, no fill, square corners, no icon", async () => {
     await renderTile(<MenuAccordion01 {...fixtures.closed} />);
-    expect(box()).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: colors.border.light, borderRadius: 0 });
+    expect(box()).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: "#E2E2E2", borderRadius: 0 });
     expect(styleOf(box()).backgroundColor).toBeUndefined();
     expect(styleOf(box()).borderWidth).toBeUndefined();
     expect(screen.queryByTestId("icon:list-outline")).not.toBeOnTheScreen();
-    expect(screen.getByText("Help & Policies")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Help & Policies")).toHaveStyle({ color: colors.onBackground.light });
   });
 
   test("filled: the group on a fill, its rows without arrows", async () => {
     await renderTile(<MenuAccordion01 {...fixtures.linksFilled} />);
-    expect(box()).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(box()).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getAllByRole("link")).toHaveLength(3);
     expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
     // The heading's own arrow stays.
@@ -125,7 +125,7 @@ describe("MenuAccordion01", () => {
     await renderTile(<MenuAccordion01 {...fixtures.cards} onPress={onPress} />);
     expect(pictures().map((image) => image.props.source.uri)).toEqual(fixtures.cards.items.map((item) => item.imageUrl));
     // 0.2 of the 390-wide phone.
-    expect(pictures()[0]).toHaveStyle({ width: 78, aspectRatio: 1, borderRadius: 8, backgroundColor: colors.surface.light });
+    expect(pictures()[0]).toHaveStyle({ width: 78, aspectRatio: 1, borderRadius: 8, backgroundColor: "#F1F1F1" });
     expect(screen.getByText("Skirts")).toBeOnTheScreen();
     expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
     await user.press(screen.getByRole("link", { name: "Shoes" }));

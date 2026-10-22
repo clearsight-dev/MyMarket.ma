@@ -59,15 +59,15 @@ describe("ArticleGrid01", () => {
     // 16 from the screen's edges, 24 under each row, 16 above the first.
     expect(cellOf(FALL_EDIT)).toHaveStyle({ paddingLeft: 16, paddingRight: 16, paddingTop: 16, paddingBottom: 24 });
     expect(cellOf(LINEN)).toHaveStyle({ paddingLeft: 16, paddingRight: 16, paddingTop: 0, paddingBottom: 24 });
-    expect(cardOf(FALL_EDIT)).toHaveStyle({ borderWidth: 0, borderRadius: 0, backgroundColor: colors.elevated.light });
-    expect(photoOf(FALL_EDIT)).toHaveStyle({ width: "100%", aspectRatio: 3 / 2, borderRadius: 12, backgroundColor: colors.surface.light });
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" });
+    expect(photoOf(FALL_EDIT)).toHaveStyle({ width: "100%", aspectRatio: 3 / 2, borderRadius: 12, backgroundColor: "#F1F1F1" });
     expect(photoOf(FALL_EDIT)).toHaveProp("source", { uri: articles.fallEdit.image?.url });
-    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: colors.muted.light, fontSize: 13 });
-    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.text.light, fontSize: 16 });
+    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: "#707070", fontSize: 13 });
+    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.onBackground.light, fontSize: 16 });
     expect(screen.getByText(articles.fallEdit.title)).toHaveProp("numberOfLines", 2);
     // The excerpt the merchant wrote, on one line of words however it was typed; else the article's words.
     const excerpt = screen.getByText(articles.fallEdit.excerpt ?? "");
-    expect(excerpt).toHaveStyle({ color: colors.muted.light, fontSize: 14 });
+    expect(excerpt).toHaveStyle({ color: "#707070", fontSize: 14 });
     expect(excerpt).toHaveProp("numberOfLines", 2);
     expect(screen.getByText("Wash it cold, dry it flat, and let the creases be.")).toBeOnTheScreen();
     expect(screen.getByText(articles.summer.content)).toBeOnTheScreen();
@@ -97,7 +97,7 @@ describe("ArticleGrid01", () => {
 
   test("framed cards: a border, rounded corners, the words inside the frame", async () => {
     await renderTile(<ArticleGrid01 {...fixtures.framedCards} />);
-    expect(cardOf(FALL_EDIT)).toHaveStyle({ borderWidth: 1, borderRadius: 16, borderColor: colors.border.light });
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ borderWidth: 1, borderRadius: 16, borderColor: "#E2E2E2" });
     expect(photoOf(FALL_EDIT)).toHaveStyle({ borderRadius: 0 });
     expect(screen.getByText(articles.fallEdit.title).parent).toHaveStyle({ paddingTop: 12, paddingRight: 16, paddingBottom: 16, paddingLeft: 16 });
   });
@@ -132,7 +132,7 @@ describe("ArticleGrid01", () => {
 
   test("an article without a photo keeps the photo's place; one without a readable date or words leaves them out", async () => {
     await renderTile(<ArticleGrid01 {...fixtures.missingPhotoAndDate} />);
-    expect(photoOf("New Store Hours, January 8, 2026")).toHaveStyle({ aspectRatio: 3 / 2, backgroundColor: colors.surface.light });
+    expect(photoOf("New Store Hours, January 8, 2026")).toHaveStyle({ aspectRatio: 3 / 2, backgroundColor: "#F1F1F1" });
     expect(photoOf("New Store Hours, January 8, 2026").type).toBe("View");
     expect(cardOf("Behind the Scenes")).toBeOnTheScreen();
     // Its words: the title alone.

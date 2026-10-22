@@ -134,7 +134,7 @@ describe("LiveReactionButton01", () => {
     await user.press(reactionButton);
     expect(screen.getByTestId("icon:happy")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: `${THEME.colors.background.light}38` });
-    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}8c`, width: 44, borderRadius: 22 });
+    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.onBackground.light}8c`, width: 44, borderRadius: 22 });
   });
 
   test("the open disc doesn't follow the icon's colour: it has its own field (§6.2 rule 17)", async () => {
@@ -148,7 +148,7 @@ describe("LiveReactionButton01", () => {
   test("takes its look from the Live Layer, theme tokens included", async () => {
     const user = userEvent.setup();
     await renderTile(<LiveReactionButton01 {...fixtures.restyled} />);
-    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:happy-outline")).toHaveProp("color", THEME.colors.accent.light);
     expect(drawnByTile()[0]).toHaveStyle({ marginLeft: 6 });
     await user.press(screen.getByRole("button", { name: "Reactions" }));
@@ -164,7 +164,7 @@ describe("LiveReactionButton01", () => {
     await user.press(screen.getByRole("button", { name: "Reactions" }));
     expect(screen.getByTestId("icon:happy")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reactions" })).toHaveStyle({ backgroundColor: `${THEME.colors.background.light}38` });
-    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.text.light}8c` });
+    expect(screen.getByRole("button", { name: "Fire" }).parent).toHaveStyle({ backgroundColor: `${THEME.colors.onBackground.light}8c` });
     // A number for an emoji: that slot's default emoji, not a missing reaction.
     expect(screen.getByRole("button", { name: "Heart eyes" })).toBeOnTheScreen();
     expect(screen.getByText("😍")).toBeOnTheScreen();

@@ -172,7 +172,7 @@ describe("WebPage01, the page and its loading bar", () => {
     const { track, line } = loadingBar();
     expect(track).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0, height: 3 });
     expect(track).toHaveProp("pointerEvents", "none");
-    expect(line).toHaveStyle({ height: 3, width: "10%", backgroundColor: THEME.colors.text.light });
+    expect(line).toHaveStyle({ height: 3, width: "10%", backgroundColor: THEME.colors.onBackground.light });
     // No cover and no spinner in the bar's style: the page shows as it draws.
     expect(spinners()).toHaveLength(0);
     expect(webPage()).toHaveProp("importantForAccessibility", "auto");
@@ -522,7 +522,7 @@ describe("WebPage01, when the page can't load", () => {
     const firstPage = webPage();
     await pageReports({ url: missingPageUrl, canGoBack: true });
     await webViewSays("onHttpError", { url: missingPageUrl, statusCode: 404, description: "Not Found" });
-    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 14, textAlign: "center" });
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: "#707070", fontSize: 14, textAlign: "center" });
     expect(announce).toHaveBeenCalledWith(ERROR);
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     // Nothing behind the message to go back to, and no title of its own.
@@ -653,7 +653,7 @@ describe("WebPage01, on web (the Tile preview)", () => {
     await renderTile(<WebPage01 {...fixtures.hiddenSelectors} />);
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
     expect(screen.queryByRole("progressbar")).not.toBeOnTheScreen();
-    expect(screen.getByText(PREVIEW)).toHaveStyle({ color: THEME.colors.muted.light, textAlign: "center" });
+    expect(screen.getByText(PREVIEW)).toHaveStyle({ color: "#707070", textAlign: "center" });
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
     const open = screen.getByRole("button", { name: "Open Page" });
     expect(open).toHaveStyle({ backgroundColor: THEME.colors.primary.light, borderRadius: 8 });

@@ -53,13 +53,13 @@ describe("OrderList01", () => {
 
   test("shows each order's number, date, status, total and arrow, in production's sizes and the order given", async () => {
     await renderTile(<OrderList01 {...fixtures.orders} />);
-    expect(screen.getByText("#1004")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14, fontWeight: "600" });
-    expect(screen.getByText("Sep 28, 2026")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 12.25 });
-    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 10.5 });
-    expect(screen.getByText("$79.90")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 14, fontWeight: "600" });
+    expect(screen.getByText("#1004")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, fontWeight: "600" });
+    expect(screen.getByText("Sep 28, 2026")).toHaveStyle({ color: "#707070", fontSize: 12.25 });
+    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: "#707070", fontSize: 10.5 });
+    expect(screen.getByText("$79.90")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 14, fontWeight: "600" });
     for (const status of ["Partially fulfilled", "Confirmed", "Cancelled"]) expect(screen.getByText(status)).toBeOnTheScreen();
     expect(screen.getAllByTestId("icon:chevron-forward")).toHaveLength(4);
-    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", THEME.colors.text.light);
+    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", THEME.colors.onBackground.light);
     expect(row(FULFILLED)).toHaveStyle({ paddingTop: 18, paddingBottom: 18, paddingLeft: 16, paddingRight: 16 });
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual([FULFILLED, PARTLY_SENT, CONFIRMED, CANCELLED]);
@@ -78,7 +78,7 @@ describe("OrderList01", () => {
   test("a line in the theme's border colour runs under every row, the last one too, as in production", async () => {
     await renderTile(<OrderList01 {...fixtures.orders} />);
     for (const name of [FULFILLED, PARTLY_SENT, CONFIRMED, CANCELLED]) {
-      expect(row(name)).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: THEME.colors.border.light });
+      expect(row(name)).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: "#E2E2E2" });
     }
   });
 
@@ -165,7 +165,7 @@ describe("OrderList01", () => {
     const user = userEvent.setup();
     await renderTile(<OrderList01 {...fixtures.error} onRetry={onRetry} />);
     const alert = screen.getByRole("alert", { name: ERROR });
-    expect(alert).toHaveStyle({ color: THEME.colors.muted.light, fontSize: 14 });
+    expect(alert).toHaveStyle({ color: "#707070", fontSize: 14 });
     expect(alert.parent).toHaveStyle({ flex: 1, alignItems: "center", justifyContent: "center" });
     expect(announce).toHaveBeenCalledWith(ERROR);
     const retry = screen.getByRole("button", { name: "Retry" });
@@ -265,9 +265,9 @@ describe("OrderList01", () => {
     const card = row("Order ID: #1004, Sep 28, 2026, Fulfilled, Total: $79.90");
     expect(card).toHaveStyle({
       borderWidth: 1,
-      borderColor: THEME.colors.border.light,
+      borderColor: "#E2E2E2",
       borderRadius: 12,
-      backgroundColor: THEME.colors.elevated.light,
+      backgroundColor: "#FFFFFF",
       paddingTop: 12,
       paddingLeft: 12,
       marginTop: 8,
@@ -279,8 +279,8 @@ describe("OrderList01", () => {
     expect(allOfType("Text", card)).toHaveLength(4);
 
     const status = screen.getByText("Fulfilled");
-    expect(status).toHaveStyle({ textTransform: "uppercase", color: THEME.colors.text.light, fontSize: 12 });
-    expect(status.parent).toHaveStyle({ backgroundColor: THEME.colors.surface.light, borderRadius: 4 });
+    expect(status).toHaveStyle({ textTransform: "uppercase", color: THEME.colors.onBackground.light, fontSize: 12 });
+    expect(status.parent).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 4 });
     const top = status.parent?.parent;
     expect(top).toHaveStyle({ flexDirection: "row" });
     const chevron = allOfType("View", card).find((view) => view.props.testID === "icon:chevron-forward");

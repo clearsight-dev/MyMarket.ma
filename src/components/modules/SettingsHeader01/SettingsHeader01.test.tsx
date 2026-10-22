@@ -154,8 +154,8 @@ describe("SettingsHeader01", () => {
     expect(badge).toHaveStyle({ flexDirection: "row", gap: 6, paddingRight: 8 });
     expect(badge).toContainElement(screen.getByTestId("icon:lock-closed"));
     expect(screen.getByTestId("icon:lock-closed")).toHaveProp("size", 14);
-    expect(screen.getByTestId("icon:lock-closed")).toHaveProp("color", THEME.colors.muted.light);
-    expect(screen.getByText("Secure")).toHaveStyle({ fontSize: 10.5, color: THEME.colors.muted.light });
+    expect(screen.getByTestId("icon:lock-closed")).toHaveProp("color", "#707070");
+    expect(screen.getByText("Secure")).toHaveStyle({ fontSize: 10.5, color: "#707070" });
     expect(screen.queryByRole("button", { name: /Cart/ })).not.toBeOnTheScreen();
   });
 
@@ -296,7 +296,7 @@ describe("SettingsHeader01, the search button", () => {
     const search = screen.getByRole("button", { name: "Search" });
     expect(search).toContainElement(screen.getByTestId("icon:search-outline"));
     expect(screen.getByTestId("icon:search-outline")).toHaveProp("size", 24);
-    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", THEME.colors.icon.light);
+    expect(screen.getByTestId("icon:search-outline")).toHaveProp("color", "#111111");
     expect(search).toHaveStyle({ marginLeft: "auto" });
     expect(search).not.toHaveStyle({ marginRight: 4 });
     expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 60, right: 60 });

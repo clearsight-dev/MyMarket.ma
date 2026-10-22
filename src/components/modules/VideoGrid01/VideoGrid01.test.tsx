@@ -62,7 +62,7 @@ afterEach(() => {
 describe("VideoGrid01, the cards", () => {
   test("a heading, then a sideways row of portrait cards, each a poster with a play button and its caption", async () => {
     await renderTile(<VideoGrid01 {...fixtures.row} />);
-    expect(section()).toHaveStyle({ backgroundColor: colors.text.light, paddingTop: 16, paddingBottom: 16 });
+    expect(section()).toHaveStyle({ backgroundColor: colors.onBackground.light, paddingTop: 16, paddingBottom: 16 });
     expect(screen.getByRole("header", { name: "Showcase" })).toHaveStyle({
       textAlign: "center",
       color: colors.background.light,
@@ -80,8 +80,8 @@ describe("VideoGrid01, the cards", () => {
     expect(card.parent).toHaveStyle({ paddingRight: 12 });
     expect(screen.getByRole("button", { name: "Play: Inside the studio" }).parent?.props.style).toBeFalsy();
     const frame = pictures()[0].parent as HostElement;
-    expect(frame).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 12, overflow: "hidden", backgroundColor: colors.surface.light });
-    expect(screen.getByText("The leather edit, on set")).toHaveStyle({ color: colors.muted.light, marginTop: 8, fontSize: 14 });
+    expect(frame).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 12, overflow: "hidden", backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("The leather edit, on set")).toHaveStyle({ color: "#707070", marginTop: 8, fontSize: 14 });
     expect(screen.getByText("The leather edit, on set").props.numberOfLines).toBe(2);
   });
 
@@ -100,7 +100,7 @@ describe("VideoGrid01, the cards", () => {
   test("the play button: a disc in the scrim colour with a white triangle", async () => {
     await renderTile(<VideoGrid01 {...fixtures.oneVideo} />);
     expect(playButtons()[0]).toHaveProp("color", "#FFFFFF");
-    expect(playButtons()[0].parent).toHaveStyle({ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.scrim.light });
+    expect(playButtons()[0].parent).toHaveStyle({ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(17,17,17,0.45)" });
   });
 
   test("the PM's width, gap, corners, colours, font, spacing and screen-reader words", async () => {
@@ -109,7 +109,7 @@ describe("VideoGrid01, the cards", () => {
     expect(card).toHaveStyle({ width: 234 });
     expect(card.parent).toHaveStyle({ paddingRight: 20 });
     expect(pictures()[0].parent).toHaveStyle({ borderRadius: 0 });
-    expect(playButtons()[0]).toHaveProp("color", colors.text.light);
+    expect(playButtons()[0]).toHaveProp("color", colors.onBackground.light);
     expect(playButtons()[0].parent).toHaveStyle({ backgroundColor: colors.background.light });
     expect(screen.getByText("Inside the studio")).toHaveStyle({ fontSize: 16 });
     expect(section()).toHaveStyle({ marginTop: 24, paddingTop: 0, paddingBottom: 16 });
@@ -238,7 +238,7 @@ describe("VideoGrid01, a bad publish", () => {
     expect(screen.getByRole("button", { name: "Play: A day in my life, shooting, BTS and more" })).toHaveStyle({ width: 351 });
     expect(pictures()[0].parent).toHaveStyle({ aspectRatio: 2 / 3, borderRadius: 0 });
     expect(screen.getByText("Inside the studio").props.numberOfLines).toBe(3);
-    expect(playButtons()[0].parent).toHaveStyle({ backgroundColor: colors.scrim.light });
+    expect(playButtons()[0].parent).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     const sectionStyle = StyleSheet.flatten(section().props.style);
     expect(sectionStyle.backgroundColor).toBeUndefined();
     expect(sectionStyle.paddingTop).toBe(16);

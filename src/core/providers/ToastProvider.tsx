@@ -153,10 +153,8 @@ export function ToastHost() {
 
   if (!toast) return null;
   const colors = {
-    buttonFill: getThemeValue(
-    toast.kind === "error" ? settings.errorColor ?? "#B42318" : settings.backgroundColor ?? "#1F2937",
-  ),
-    text: getThemeValue(settings.textColor ?? "#FFFFFF"),
+    buttonFill: toast.kind === "error" ? getThemeValue(settings.errorColor, "#B42318") : getThemeValue(settings.backgroundColor, "#1F2937"),
+    text: getThemeValue(settings.textColor, "#FFFFFF"),
   };
   return (
     <View pointerEvents="none" style={[styles.wrap, { bottom: toastPlace(keyboardHeight, bottomSafeArea) }]}>

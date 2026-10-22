@@ -57,7 +57,7 @@ describe("VideoBanner01, the video", () => {
     expect(video()).toHaveProp("nativeControls", false);
     const frame = screen.getByRole("image", { name: "MADE IN OUR WORKSHOP" });
     expect(video().parent).toBe(frame);
-    expect(frame).toHaveStyle({ aspectRatio: 16 / 9, alignSelf: "stretch", overflow: "hidden", backgroundColor: colors.surface.light });
+    expect(frame).toHaveStyle({ aspectRatio: 16 / 9, alignSelf: "stretch", overflow: "hidden", backgroundColor: "#F1F1F1" });
   });
 
   test("its poster covers it until its first frame", async () => {
@@ -123,7 +123,7 @@ describe("VideoBanner01, the caption and the button", () => {
     const onPress = jest.fn();
     const user = userEvent.setup();
     await renderTile(<VideoBanner01 {...fixtures.banner} onPress={onPress} />);
-    expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ color: colors.text.light, textAlign: "center", fontSize: 18, lineHeight: 27 });
+    expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ color: colors.onBackground.light, textAlign: "center", fontSize: 18, lineHeight: 27 });
     const button = screen.getByRole("link", { name: "SHOP NOW" });
     // No outline unless the PM sets one: a see-through border over the fill (§6.2 rule 17).
     expect(button).toHaveStyle({
@@ -155,10 +155,10 @@ describe("VideoBanner01, the caption and the button", () => {
     expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ color: colors.accent.light });
     expect(screen.getByRole("link", { name: "SHOP NOW" })).toHaveStyle({
       backgroundColor: colors.accent.light,
-      borderColor: colors.border.light,
+      borderColor: "#E2E2E2",
       borderRadius: 8,
     });
-    expect(screen.getByText("SHOP NOW")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("SHOP NOW")).toHaveStyle({ color: colors.onBackground.light });
     expect(banner()).toHaveStyle({ gap: 24, marginTop: 8, paddingTop: 16 });
   });
 
@@ -264,11 +264,11 @@ describe("VideoBanner01, a heading above the video", () => {
     const shown = await renderTile(<VideoBanner01 {...fixtures.headingAbove} onPress={jest.fn()} />);
     const heading = screen.getByRole("header", { name: "Dress To Impress" });
     expect(banner().children[0]).toBe(heading);
-    expect(heading).toHaveStyle({ color: colors.text.light, fontSize: 20, letterSpacing: 1, alignSelf: "stretch" });
+    expect(heading).toHaveStyle({ color: colors.onBackground.light, fontSize: 20, letterSpacing: 1, alignSelf: "stretch" });
     expect(StyleSheet.flatten(heading.props.style).textAlign).toBeUndefined();
     // The video under it, then the caption and the outlined button, the gap between each.
     expect(banner().children[1]).toBe(screen.getByRole("button", { name: "Play: Check out our collab with your favourite stars" }));
-    expect(screen.getByRole("link", { name: "Have a look" })).toHaveStyle({ backgroundColor: colors.background.light, borderColor: colors.text.light });
+    expect(screen.getByRole("link", { name: "Have a look" })).toHaveStyle({ backgroundColor: colors.background.light, borderColor: colors.onBackground.light });
     await shown.rerender(<VideoBanner01 {...fixtures.headingAbove} titleAlign="center" onPress={jest.fn()} />);
     expect(screen.getByRole("header", { name: "Dress To Impress" })).toHaveStyle({ textAlign: "center" });
   });
@@ -286,7 +286,7 @@ describe("VideoBanner01, tap to play", () => {
     const user = userEvent.setup();
     await renderTile(<VideoBanner01 {...fixtures.tapToPlay} />);
     expect(player().playing).toBe(false);
-    expect(playDisc()).toHaveStyle({ width: 56, height: 56, borderRadius: 28, backgroundColor: THEME.colors.scrim.light });
+    expect(playDisc()).toHaveStyle({ width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
     expect(screen.queryByRole("image")).not.toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Play: Video" }));
@@ -355,7 +355,7 @@ describe("VideoBanner01, tap to play", () => {
       />,
     );
     expect(playDisc()).toHaveStyle({ backgroundColor: colors.background.light });
-    expect(screen.getByTestId("icon:play")).toHaveProp("color", colors.text.light);
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", colors.onBackground.light);
     expect(screen.getByRole("button", { name: "Watch Inside the workshop" })).toBeOnTheScreen();
   });
 
@@ -374,9 +374,9 @@ describe("VideoBanner01, the caption box and its line", () => {
     const line = screen.getByText("Expert beauty tips, trends, and essentials to elevate your routine");
     const box = caption.parent as HostElement;
     expect(line.parent).toBe(box);
-    expect(box).toHaveStyle({ backgroundColor: colors.surface.light, paddingVertical: 12, paddingHorizontal: 16 });
-    expect(caption).toHaveStyle({ textAlign: "left", fontSize: 14, color: colors.text.light });
-    expect(line).toHaveStyle({ textAlign: "left", marginTop: 4, fontSize: 13, color: colors.muted.light });
+    expect(box).toHaveStyle({ backgroundColor: "#F1F1F1", paddingVertical: 12, paddingHorizontal: 16 });
+    expect(caption).toHaveStyle({ textAlign: "left", fontSize: 14, color: colors.onBackground.light });
+    expect(line).toHaveStyle({ textAlign: "left", marginTop: 4, fontSize: 13, color: "#707070" });
     // The video and the box are one piece in the banner, the box right under the video.
     const group = box.parent as HostElement;
     expect(group.parent).toBe(banner());
@@ -399,7 +399,7 @@ describe("VideoBanner01, the caption box and its line", () => {
 describe("VideoBanner01, the banner's ground and corners", () => {
   test("a dark section: the ground behind it all, the heading in the PM's colour, the video's corners rounded", async () => {
     await renderTile(<VideoBanner01 {...fixtures.darkGallery} />);
-    expect(banner()).toHaveStyle({ backgroundColor: colors.text.light, paddingTop: 20, paddingBottom: 24 });
+    expect(banner()).toHaveStyle({ backgroundColor: colors.onBackground.light, paddingTop: 20, paddingBottom: 24 });
     expect(screen.getByRole("header", { name: "Gallery" })).toHaveStyle({ color: colors.background.light, fontSize: 22 });
     expect(video().parent).toHaveStyle({ borderRadius: 16, overflow: "hidden" });
   });
@@ -435,7 +435,7 @@ describe("VideoBanner01, a picture beside the video", () => {
     const group = row.parent as HostElement;
     expect(group).toHaveStyle({ borderRadius: 12, overflow: "hidden" });
     expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ textAlign: "center" });
-    expect(screen.getByText("MADE IN OUR WORKSHOP").parent).toHaveStyle({ backgroundColor: colors.brandSoft.light });
+    expect(screen.getByText("MADE IN OUR WORKSHOP").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
   });
 });
 
@@ -465,7 +465,7 @@ describe("VideoBanner01, a bad publish of the options", () => {
     expect(frame.parent).toBe(banner());
     expect(StyleSheet.flatten(frame.props.style).borderRadius).toBeUndefined();
     expect(StyleSheet.flatten(banner().props.style).backgroundColor).toBeUndefined();
-    expect(playDisc()).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(playDisc()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     // "yes" for the box is no box: the caption under the video, centred.
     expect(screen.getByText("MADE IN OUR WORKSHOP").parent).toBe(banner());
     expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ textAlign: "center" });

@@ -19,22 +19,22 @@ describe("CollectionGroups01", () => {
   test("the old Grouped Collection Grid: a tab per group across the top, the first open, its cards two to a line", async () => {
     await renderTile(<CollectionGroups01 {...fixtures.twoGroups} />);
     expect(screen.getByTestId("collection-groups-tabs")).toHaveStyle({ flexDirection: "row", borderRadius: 4, overflow: "hidden", marginBottom: 20 });
-    expect(tab("Women")).toHaveStyle({ flex: 1, minHeight: 44, backgroundColor: colors.text.light });
+    expect(tab("Women")).toHaveStyle({ flex: 1, minHeight: 44, backgroundColor: colors.onBackground.light });
     expect(tab("Women")).toBeSelected();
-    expect(tab("Men")).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(tab("Men")).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(tab("Men")).not.toBeSelected();
     expect(screen.getByText("Women")).toHaveStyle({ color: colors.background.light, fontSize: 14, fontWeight: "700", textTransform: "uppercase" });
-    expect(screen.getByText("Men")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Men")).toHaveStyle({ color: colors.onBackground.light });
     expect(cardNames()).toEqual(["Skin Care", "Bath Care", "Lip Care", "Kuoca"]);
     // Two to a line, 12 apart: each cell half the row with 6 round it, the row 6 out on every side.
     expect(cellOf("Skin Care")).toHaveStyle({ width: "50%", padding: 6 });
     expect(cellOf("Skin Care").parent as HostElement).toHaveStyle({ flexDirection: "row", flexWrap: "wrap", margin: -6 });
     // A square photo at the card's left, the name beside it, in a hairline frame.
-    expect(card("Skin Care")).toHaveStyle({ flexDirection: "row", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border.light, borderRadius: 4, backgroundColor: colors.background.light });
+    expect(card("Skin Care")).toHaveStyle({ flexDirection: "row", borderWidth: StyleSheet.hairlineWidth, borderColor: "#E2E2E2", borderRadius: 4, backgroundColor: colors.background.light });
     const photo = card("Skin Care").children[0] as HostElement;
     expect(photo).toHaveProp("source", { uri: "https://cdn.example.com/collections/skin-care.jpg" });
     expect(photo).toHaveStyle({ width: 56, aspectRatio: 1 });
-    expect(screen.getByText("Skin Care")).toHaveStyle({ fontSize: 14, color: colors.text.light, paddingHorizontal: 12 });
+    expect(screen.getByText("Skin Care")).toHaveStyle({ fontSize: 14, color: colors.onBackground.light, paddingHorizontal: 12 });
     expect(screen.getByText("Skin Care")).toHaveProp("numberOfLines", 2);
     expect(drawnByTile()[0]).toHaveStyle({ paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 });
   });
@@ -87,7 +87,7 @@ describe("CollectionGroups01", () => {
     expect(cardNames()).toEqual(["New In"]);
     const square = card("New In").children[0] as HostElement;
     expect(square.props.source).toBeUndefined();
-    expect(square).toHaveStyle({ width: 56, aspectRatio: 1, backgroundColor: colors.surface.light });
+    expect(square).toHaveStyle({ width: 56, aspectRatio: 1, backgroundColor: "#F1F1F1" });
   });
 
   test("the PM's look: tabs, cards, names and spacing", async () => {
@@ -126,7 +126,7 @@ describe("CollectionGroups01 on a bad publish", () => {
     expect(cellOf("Collection 1")).toHaveStyle({ width: "50%", padding: 12 });
     expect(card("Collection 1")).toHaveStyle({ borderRadius: 0, backgroundColor: colors.background.light });
     expect(card("Collection 1").children[0] as HostElement).toHaveStyle({ width: 56 });
-    expect(screen.getByText("Collection 1")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Collection 1")).toHaveStyle({ color: colors.onBackground.light });
     const frame = styleOf(drawnByTile()[0] as HostElement);
     expect(frame.paddingBottom).toBe(6);
     expect(frame.paddingLeft).toBe(16);

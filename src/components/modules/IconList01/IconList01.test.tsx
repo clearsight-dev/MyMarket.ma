@@ -17,12 +17,12 @@ const points = () => screen.getAllByLabelText(/./).filter((element) => element.p
 describe("IconList01", () => {
   test("numbered pills side by side under a centred heading: each its number, words and icon, on the soft brand colour", async () => {
     await renderTile(<IconList01 {...fixtures.promisePills} />);
-    expect(screen.getByRole("header", { name: "OUR PROMISE" })).toHaveStyle({ textAlign: "center", color: colors.text.light, letterSpacing: 2 });
+    expect(screen.getByRole("header", { name: "OUR PROMISE" })).toHaveStyle({ textAlign: "center", color: colors.onBackground.light, letterSpacing: 2 });
     expect(points().map((point) => point.props.accessibilityLabel)).toEqual(["1, 100% Guarantee", "2, Full Transparency", "3, Easy returns & exchange"]);
     expect(screen.getByText("2")).toHaveStyle({ color: colors.primary.light });
     expect(screen.getByTestId("icon:shield-checkmark-outline")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:swap-horizontal-outline")).toBeOnTheScreen();
-    expect(points()[0]).toHaveStyle({ backgroundColor: colors.brandSoft.light, borderRadius: 999, paddingTop: 24 });
+    expect(points()[0]).toHaveStyle({ backgroundColor: "#E2E2E2", borderRadius: 999, paddingTop: 24 });
   });
 
   test("three cards to a line share the row's width, less the gaps", async () => {
@@ -53,7 +53,7 @@ describe("IconList01", () => {
 
   test("a list on pills: each line on the PM's colour with round ends, its number before the words", async () => {
     await renderTile(<IconList01 {...fixtures.listOnPills} />);
-    expect(points()[1]).toHaveStyle({ backgroundColor: colors.surface.light, borderRadius: 999, paddingLeft: 16 });
+    expect(points()[1]).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 999, paddingLeft: 16 });
     expect(points()[1].props.accessibilityLabel).toBe("2, Full Transparency");
   });
 

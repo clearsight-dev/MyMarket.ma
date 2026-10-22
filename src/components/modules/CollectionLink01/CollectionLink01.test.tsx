@@ -13,9 +13,9 @@ describe("CollectionLink01", () => {
     await renderTile(<CollectionLink01 {...fixtures.newArrivals} />);
     const link = screen.getByRole("link", { name: "New Arrivals" });
     const title = screen.getByText("New Arrivals");
-    expect(title).toHaveStyle({ fontSize: 18, color: colors.text.light });
+    expect(title).toHaveStyle({ fontSize: 18, color: colors.onBackground.light });
     expect(title).toHaveProp("numberOfLines", 2);
-    expect(link).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border.light });
+    expect(link).toHaveStyle({ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#E2E2E2" });
     expect(StyleSheet.flatten(link.props.style).backgroundColor).toBeUndefined();
     expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
   });
@@ -40,7 +40,7 @@ describe("CollectionLink01", () => {
     await renderTile(<CollectionLink01 {...fixtures.withArrow} />);
     const arrow = screen.getByTestId("icon:chevron-forward");
     expect(arrow).toHaveProp("size", 22);
-    expect(arrow).toHaveProp("color", colors.text.light);
+    expect(arrow).toHaveProp("color", colors.onBackground.light);
     expect(screen.getByRole("link", { name: "New Arrivals" })).toHaveStyle({ gap: 12 });
   });
 
@@ -80,7 +80,7 @@ describe("CollectionLink01", () => {
   test("a colour can be one of the theme's", async () => {
     await renderTile(<CollectionLink01 {...fixtures.themeColours} />);
     expect(screen.getByText("New Arrivals")).toHaveStyle({ color: colors.primary.light });
-    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.muted.light);
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", "#707070");
   });
 
   test("renders nothing without a title", async () => {
@@ -114,10 +114,10 @@ describe("CollectionLink01, a bad publish", () => {
     await renderTile(<CollectionLink01 {...fixtures.badLiveLayerValues} onPress={onPress} />);
     const link = screen.getByRole("link", { name: "Sale" });
     const title = screen.getByText("Sale");
-    expect(title).toHaveStyle({ color: colors.text.light, fontSize: 18 });
+    expect(title).toHaveStyle({ color: colors.onBackground.light, fontSize: 18 });
     expect(title).toHaveProp("numberOfLines", 2);
-    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.text.light);
-    expect(link).toHaveStyle({ borderBottomColor: colors.border.light, paddingTop: 22, paddingLeft: 16, marginBottom: 6 });
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.onBackground.light);
+    expect(link).toHaveStyle({ borderBottomColor: "#E2E2E2", paddingTop: 22, paddingLeft: 16, marginBottom: 6 });
     expect(StyleSheet.flatten(link.props.style).backgroundColor).toBeUndefined();
     await user.press(link);
     expect(onPress).toHaveBeenCalledWith("sale");

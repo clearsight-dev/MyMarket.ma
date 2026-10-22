@@ -773,7 +773,7 @@ describe("ProductMediaSlider01, plain dots", () => {
   test("no pill behind them, lower, 7 across and 8 for the one on screen, in the PM's colours", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.plainDots} />);
     const [first, second] = dots();
-    expect(first).toHaveStyle({ width: 8, height: 8, backgroundColor: THEME.colors.text.light });
+    expect(first).toHaveStyle({ width: 8, height: 8, backgroundColor: THEME.colors.onBackground.light });
     expect(second).toHaveStyle({ width: 7, height: 7, backgroundColor: "#00000066" });
     expect(styleOf(dotsBar()).backgroundColor).toBeUndefined();
     expect(styleOf(dotsBar()).height).toBeUndefined();
@@ -784,8 +784,8 @@ describe("ProductMediaSlider01, plain dots", () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.photos} />);
     const [first, second] = dots();
     expect(first).toHaveStyle({ width: 10, backgroundColor: THEME.colors.primary.light });
-    expect(second).toHaveStyle({ width: 8, backgroundColor: THEME.colors.dotInactive.light });
-    expect(dotsBar()).toHaveStyle({ height: 32, backgroundColor: THEME.colors.elevated.light });
+    expect(second).toHaveStyle({ width: 8, backgroundColor: "#B8B8B8" });
+    expect(dotsBar()).toHaveStyle({ height: 32, backgroundColor: "#FFFFFF" });
     expect(dotsBar().parent).toHaveStyle({ bottom: 12 });
   });
 });
@@ -820,7 +820,7 @@ describe("ProductMediaSlider01, share and favourite buttons", () => {
   test("a 44 circle in white at 80%, the icons in the text colour; the star and its words follow the favourite", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
     expect(share()).toHaveStyle({ width: 44, height: 44, backgroundColor: "rgba(255,255,255,0.8)" });
-    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.text.light);
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     expect(addFavorite()).not.toBeSelected();
     expect(addFavorite()).toContainElement(screen.getByTestId("icon:star-outline"));
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} isFavorite onShare={jest.fn()} onToggleFavorite={jest.fn()} />);

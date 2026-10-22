@@ -64,9 +64,9 @@ describe("ProductTabs01", () => {
     await renderTile(<ProductTabs01 {...fixtures.grid} />);
     expect(cardRows()).toHaveLength(0);
     expect(chosenTabs()).toEqual(["Dresses"]);
-    expect(screen.getByRole("tab", { name: "Dresses" })).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(screen.getByRole("tab", { name: "Dresses" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(screen.getByRole("tab", { name: "Dresses" })).not.toHaveStyle({ borderWidth: 1 });
-    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, backgroundColor: colors.background.light });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2", backgroundColor: colors.background.light });
     expect(holderOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: "50%" });
     expect(StyleSheet.flatten(cardOf("Sage Linen Wrap Top, $42.99")?.props.style).width).toBeUndefined();
     await renderTile(<ProductTabs01 {...fixtures.gridOfThree} />);
@@ -87,9 +87,9 @@ describe("ProductTabs01", () => {
     expect(chosenTabs()).toEqual(["Denim"]);
     expect(screen.getByRole("tab", { name: "Denim" })).toHaveStyle({ backgroundColor: colors.primary.light, borderRadius: 16 });
     expect(screen.getByText("Denim")).toHaveStyle({ color: colors.onPrimary.light });
-    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ backgroundColor: colors.surface.light });
+    expect(screen.getByRole("tab", { name: "Tops" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.getByRole("tab", { name: "Tops" })).not.toHaveStyle({ borderWidth: 1 });
-    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Tops")).toHaveStyle({ color: colors.onBackground.light });
     await renderTile(<ProductTabs01 {...fixtures.chosenNotInList} />);
     expect(chosenTabs()).toEqual(["Denim"]);
   });
@@ -114,7 +114,7 @@ describe("ProductTabs01", () => {
   test("a chosen collection with no products keeps the section: the tabs, View All and a line", async () => {
     await renderTile(<ProductTabs01 {...fixtures.emptyCollection} />);
     expect(chosenTabs()).toEqual(["Jewelry"]);
-    expect(screen.getByText("No products here yet")).toHaveStyle({ color: colors.muted.light, textAlign: "center" });
+    expect(screen.getByText("No products here yet")).toHaveStyle({ color: "#707070", textAlign: "center" });
     expect(screen.getByRole("button", { name: "View All: Featured Products" })).toBeOnTheScreen();
     expect(productCards()).toHaveLength(0);
     await renderTile(<ProductTabs01 {...fixtures.emptyRelabelled} />);

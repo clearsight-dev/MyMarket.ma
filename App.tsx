@@ -51,7 +51,6 @@ import {
   useAnalytics,
   useLL,
   useShopifyAlerts,
-  useTheme,
 } from "@/core/providers";
 import type { ReactNode } from "react";
 // App-level only, so not in the barrel tiles import: they pull in OneSignal and native modules.
@@ -233,10 +232,9 @@ function LiveSelling({ children }: { children: ReactNode }) {
   );
 }
 
-/** The two bubbles, their chips in Amore's scrim (the SDK's own is a neutral grey). */
+/** The two bubbles, their chips in ink at 45% (the SDK's own is a neutral grey). */
 function Bubbles() {
-  const { getThemeValue } = useTheme();
-  const chipColor = getThemeValue("colors.scrim");
+  const chipColor = "rgba(17,17,17,0.45)";
   return (
     <>
       <ReplayBubble chipColor={chipColor} />

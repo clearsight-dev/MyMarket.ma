@@ -105,7 +105,7 @@ describe("ReplayPlayer01", () => {
     const badge = screen.getByTestId("replay-play-badge");
     expect(videoButton()).toContainElement(badge);
     expect(videoButton()).toHaveStyle({ alignItems: "center", justifyContent: "center" });
-    expect(badge).toHaveStyle({ width: 72, height: 72, borderRadius: 36, backgroundColor: THEME.colors.scrim.light });
+    expect(badge).toHaveStyle({ width: 72, height: 72, borderRadius: 36, backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
   });
 
@@ -211,7 +211,7 @@ describe("ReplayPlayer01", () => {
     expect(screen.getByTestId("video")).toBeOnTheScreen();
     expect(videoButton().props.accessibilityActions).toEqual([{ name: "next", label: "Next show" }]);
     expect(root()).toHaveStyle({ backgroundColor: "#000000" });
-    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: THEME.colors.scrim.light });
+    expect(screen.getByTestId("replay-play-badge")).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
   });
 });

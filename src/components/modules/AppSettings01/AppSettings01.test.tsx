@@ -142,7 +142,7 @@ describe("AppSettings01", () => {
     await renderTile(<AppSettings01 {...fixtures.notificationsOn} />);
     for (const name of ["Notifications, Enabled", "Accessibility"]) {
       const row = screen.getByRole("button", { name });
-      expect(row).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: colors.border.light, borderRadius: 0 });
+      expect(row).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: "#E2E2E2", borderRadius: 0 });
       expect(styleOf(row).borderWidth).toBeUndefined();
       expect(styleOf(row).backgroundColor).toBeUndefined();
     }
@@ -156,7 +156,7 @@ describe("AppSettings01", () => {
     await renderTile(<AppSettings01 {...fixtures.outlinedRows} onPressRow={onPressRow} />);
     for (const name of ["Notifications, Enabled", "Accessibility"]) {
       const row = screen.getByRole("button", { name });
-      expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.border.light, backgroundColor: colors.surface.light, borderRadius: 8 });
+      expect(row).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2", backgroundColor: "#F1F1F1", borderRadius: 8 });
       expect(styleOf(row).borderBottomWidth).toBeUndefined();
     }
     expect(screen.queryByTestId("icon:notifications-outline")).not.toBeOnTheScreen();

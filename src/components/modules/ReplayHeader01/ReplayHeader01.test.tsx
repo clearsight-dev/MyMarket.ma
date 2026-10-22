@@ -156,7 +156,7 @@ describe("ReplayHeader01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<ReplayHeader01 {...fixtures.badLiveLayerValues} />);
-    expect(closeButton()).toHaveStyle({ width: 36, height: 36, backgroundColor: THEME.colors.scrim.light });
+    expect(closeButton()).toHaveStyle({ width: 36, height: 36, backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:close")).toBeOnTheScreen();
     // Not a switch's value: the button stays.
     expect(pipButton()).toBeOnTheScreen();

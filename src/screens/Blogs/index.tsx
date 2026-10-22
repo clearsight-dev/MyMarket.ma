@@ -10,7 +10,7 @@ import {
   type EmptyState01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLLGroup } from "@/core/providers";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
@@ -37,7 +37,6 @@ const FAILED: EmptyState01Props = {
  * left out; with none at all, "No posts yet"; while reading, and when the read fails, a message.
  */
 export default function Blogs() {
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { itemCount } = useCart();
@@ -63,7 +62,7 @@ export default function Blogs() {
   const noPostsShown = nothingToList && !page.loading && !page.error;
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.elevated }]}>
+    <View style={[styles.root, { backgroundColor: "#FFFFFF" }]}>
       <SettingsHeader01 llPath="blogs.tile1" {...header} cartCount={itemCount} onBack={goBack} onPressCart={() => nav.navigate("Cart")} />
       <EmptyState01 llPath="blogs.tile3" {...loading} showSpinner visible={page.loading} />
       <EmptyState01 llPath="blogs.tile4" {...noPosts} visible={noPostsShown} onAction={goBack} />

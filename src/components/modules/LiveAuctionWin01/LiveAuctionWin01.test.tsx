@@ -13,7 +13,7 @@ const wait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout
 describe("LiveAuctionWin01", () => {
   test("someone won: their initial on the disc under the crown, their name and the winning bid, over a faint scrim, taking no touch", async () => {
     await renderTile(<LiveAuctionWin01 {...fixtures.someoneWon} />);
-    expect(words("J")).toHaveStyle({ color: THEME.colors.text.light, fontSize: 77, fontWeight: "700" });
+    expect(words("J")).toHaveStyle({ color: THEME.colors.onBackground.light, fontSize: 77, fontWeight: "700" });
     expect(words("Jane")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 22, fontWeight: "700" });
     expect(words("won the auction for $45.00")).toHaveStyle({ fontSize: 14, fontWeight: "500" });
     const layer = drawnByTile()[0];

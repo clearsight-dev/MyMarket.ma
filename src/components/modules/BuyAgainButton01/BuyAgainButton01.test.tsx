@@ -16,9 +16,9 @@ describe("BuyAgainButton01", () => {
     expect(screen.getByText("Buy again")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 14, fontWeight: "600" });
     expect(button().parent).toHaveStyle({
       flexDirection: "row",
-      backgroundColor: THEME.colors.elevated.light,
+      backgroundColor: "#FFFFFF",
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: THEME.colors.border.light,
+      borderTopColor: "#E2E2E2",
       paddingTop: 12,
       paddingLeft: 16,
       paddingRight: 16,

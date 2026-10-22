@@ -14,7 +14,7 @@ import {
   type OrderTotals01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useAppSettings, useLLGroup, useTheme } from "@/core/providers";
+import { useAppSettings, useLLGroup } from "@/core/providers";
 
 type OrderRoute = RouteProp<{ Order: { id?: string } }, "Order">;
 
@@ -35,7 +35,6 @@ const HEADER: SettingsHeader01Props = { title: "Order Details" };
  * Back returns to Order History, or there when the page opened straight from a link.
  */
 export default function Order() {
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   const { id } = useRoute<OrderRoute>().params ?? {};
@@ -55,7 +54,7 @@ export default function Order() {
   const totals = useLLGroup<Partial<OrderTotals01Props>>(["order", "tile5"]);
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.surface }]}>
+    <View style={[styles.root, { backgroundColor: "#F1F1F1" }]}>
       <SettingsHeader01
         llPath="order.tile1"
         {...header}

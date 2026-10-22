@@ -79,19 +79,19 @@ describe("LiveComments01", () => {
     expect(screen.getByText("Host")).toBeOnTheScreen();
     expect(screen.getByText("Moderator")).toBeOnTheScreen();
     // The tag's words are the theme's ink, not a store's colour written into the tile (2026-10-19).
-    expect(screen.getByText("Host")).toHaveStyle({ color: THEME.colors.text.light });
+    expect(screen.getByText("Host")).toHaveStyle({ color: THEME.colors.onBackground.light });
     // A shopper's name keeps the plain colour.
     expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light });
   });
 
   test("the look: dark bubbles at most 60% wide, the name bold over the words at 14, a dark Hide button", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
-    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.text.light, maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 });
-    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 });
+    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, lineHeight: 19, fontWeight: "700" });
     expect(screen.getByText("Hello")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, lineHeight: 19 });
     const toggle = screen.getByRole("button", { name: "Hide Comments" });
-    expect(toggle).toHaveStyle({ backgroundColor: THEME.colors.text.light, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 });
+    expect(toggle).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 });
     expect(screen.getByText("Hide Comments")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, fontWeight: "600" });
     expect(root()).toHaveStyle({ gap: 6, paddingLeft: 12, paddingRight: 12 });
     // 44 to a finger: the pill is 28 tall (6 + a 16-point line + 6), reaching 6 up and 10 down.
@@ -240,7 +240,7 @@ describe("LiveComments01", () => {
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveComments01 {...fixtures.badLiveLayerValues} />);
     expect(pane()).toHaveStyle({ height: Math.round(844 * 0.34) });
-    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
     expect(screen.getByText("Host")).toBeOnTheScreen();
     expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
@@ -293,7 +293,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
   test("off by default: the host and moderators in everyone's colour on the left, the shopper's own on the right", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
     for (const line of [hostLine(), moderatorLine(), shopperLine()]) {
-      expect(line).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+      expect(line).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
       expect(line.parent).toHaveStyle({ alignItems: "flex-start" });
     }
     expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
@@ -307,7 +307,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     }
     expect(ownLine()).toHaveStyle({ backgroundColor: "#00000038" });
     expect(ownLine().parent).toHaveStyle({ alignItems: "flex-start" });
-    expect(shopperLine()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(shopperLine()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(shopperLine().parent).toHaveStyle({ alignItems: "flex-start" });
   });
 
@@ -321,7 +321,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     await renderTile(<LiveComments01 {...fixtures.badSideValues} />);
     expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
     expect(hostLine().parent).toHaveStyle({ alignItems: "flex-start" });
-    expect(hostLine()).toHaveStyle({ backgroundColor: THEME.colors.text.light });
+    expect(hostLine()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
   });
 });
 

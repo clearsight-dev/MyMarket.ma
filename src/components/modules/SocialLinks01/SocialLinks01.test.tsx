@@ -20,8 +20,8 @@ describe("SocialLinks01", () => {
     for (const logo of ["logo-facebook", "logo-x", "logo-instagram", "logo-youtube", "logo-tiktok", "logo-discord"]) {
       expect(screen.getByTestId(`icon:${logo}`)).toHaveProp("size", 28);
     }
-    expect(screen.getByTestId("icon:logo-x")).toHaveProp("color", colors.text.light);
-    expect(band()).toHaveStyle({ backgroundColor: colors.surface.light, justifyContent: "space-evenly", columnGap: 0 });
+    expect(screen.getByTestId("icon:logo-x")).toHaveProp("color", colors.onBackground.light);
+    expect(band()).toHaveStyle({ backgroundColor: "#F1F1F1", justifyContent: "space-evenly", columnGap: 0 });
   });
 
   test("a tap reports the network's page for the screen to open", async () => {

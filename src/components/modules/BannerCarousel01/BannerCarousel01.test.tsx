@@ -50,7 +50,7 @@ describe("BannerCarousel01", () => {
     expect(screen.getByText("SHOP NOW")).toBeOnTheScreen();
     expect(slider()).toHaveProp("pagingEnabled", true);
     expect(dots()).toHaveLength(3);
-    expect(screen.getByTestId("banner-carousel-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.text.light });
+    expect(screen.getByTestId("banner-carousel-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.onBackground.light });
   });
 
   test("a tap reports the slide's page, else its collection, for the screen to open; no tap to report leaves pictures", async () => {
@@ -105,7 +105,7 @@ describe("BannerCarousel01", () => {
   test("words under the picture sit below it in the text colour, not over it", async () => {
     await renderTile(<BannerCarousel01 {...fixtures.wordsBelow} />);
     expect(screen.getAllByText("View Now")).toHaveLength(4);
-    expect(screen.getByText("Tea Tree Serum")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("Tea Tree Serum")).toHaveStyle({ color: colors.onBackground.light });
   });
 
   test("dots over the pictures sit at their foot, the current one in the colour on the brand", async () => {
@@ -190,7 +190,7 @@ describe("BannerCarousel01, arrows", () => {
     // 390 wide at 0.75: 520 tall, the 40-point arrow 240 down.
     expect(previous).toHaveStyle({ position: "absolute", left: 4, top: 240, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.background.light });
     expect(next).toHaveStyle({ right: 4, top: 240 });
-    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.text.light);
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
     expect(screen.getByTestId("icon:chevron-forward")).toBeOnTheScreen();
     // Beside the slides, never inside one.
     expect(previous.parent).toBe(slider().parent);
@@ -228,7 +228,7 @@ describe("BannerCarousel01, arrows", () => {
     await renderTile(<BannerCarousel01 {...fixtures.clearedArrowWords} />);
     expect(screen.getByRole("button", { name: "Previous slide" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Next slide" })).toBeOnTheScreen();
-    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.text.light);
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.onBackground.light);
     expect(StyleSheet.flatten(screen.getByRole("button", { name: "Next slide" }).props.style).backgroundColor).toBeUndefined();
   });
 });
@@ -241,7 +241,7 @@ describe("BannerCarousel01, dots over the top", () => {
     expect(StyleSheet.flatten(dotRow().props.style).bottom).toBeUndefined();
     expect(dotRow().parent).toBe(slider().parent);
     expect(screen.getByTestId("banner-carousel-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.onPrimary.light });
-    expect(screen.getByText("NEW IN")).toHaveStyle({ color: colors.text.light, letterSpacing: 2 });
+    expect(screen.getByText("NEW IN")).toHaveStyle({ color: colors.onBackground.light, letterSpacing: 2 });
   });
 
   test("over the pictures' foot at the right", async () => {

@@ -47,7 +47,7 @@ describe("WaitlistGrid01", () => {
     expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveStyle({ aspectRatio: 1 });
     expect(screen.getByText("Velvet Holiday Dress")).toHaveStyle({ fontSize: 14, lineHeight: 19 });
     expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ fontSize: 14, fontWeight: "600" });
-    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ fontSize: 12.5, color: colors.muted.light });
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ fontSize: 12.5, color: "#707070" });
   });
 
   test("leaves out Shopify's \"Default Title\" and a date the entry doesn't have", async () => {
@@ -128,14 +128,14 @@ describe("WaitlistGrid01", () => {
     expect(screen.getAllByText("In your cart")).toHaveLength(2);
     const greyed = screen.getByRole("button", { name: "In your cart" });
     expect(greyed).toBeDisabled();
-    expect(greyed).toHaveStyle({ height: 36, borderRadius: 18, backgroundColor: colors.surface.light });
+    expect(greyed).toHaveStyle({ height: 36, borderRadius: 18, backgroundColor: "#F1F1F1" });
     await renderTile(<WaitlistGrid01 {...fixtures.inCartColored} />);
     expect(screen.getByRole("button", { name: "In your cart" })).toHaveStyle({ backgroundColor: "#ECEFF1" });
   });
 
   test("the flags' colors: a size to buy in the brand's, the rest on the page's, Being auctioned in the product card's dark", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.auctioned} />);
-    expect(screen.getByText("Being auctioned").parent).toHaveStyle({ backgroundColor: colors.warning.light });
+    expect(screen.getByText("Being auctioned").parent).toHaveStyle({ backgroundColor: "#111111" });
     await renderTile(<WaitlistGrid01 {...fixtures.cards} />);
     expect(screen.getByText("Pre-order").parent).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("Pre-order")).toHaveStyle({ color: colors.onPrimary.light, fontSize: 10, fontWeight: "700" });
@@ -405,7 +405,7 @@ describe("WaitlistGrid01, the banded card", () => {
     expect(screen.queryByText(/ · /)).not.toBeOnTheScreen();
     const bin = screen.getByRole("button", { name: "Remove Velvet Holiday Dress from waitlist" });
     expect(bin.parent).toContainElement(screen.getByRole("button", { name: "Velvet Holiday Dress" }));
-    for (const icon of screen.getAllByTestId("icon:trash-outline")) expect(icon).toHaveProp("color", colors.destructive.light);
+    for (const icon of screen.getAllByTestId("icon:trash-outline")) expect(icon).toHaveProp("color", "#B3261E");
   });
 
   test("a 50-point band across every card's foot: Pre-order Now and Add to Cart to tap, the rest in words", async () => {
@@ -422,10 +422,10 @@ describe("WaitlistGrid01, the banded card", () => {
     expect(onAddToCart).toHaveBeenCalledWith(items.backInStock);
     const inCart = screen.getByRole("button", { name: "In your cart" });
     expect(inCart).toBeDisabled();
-    expect(inCart).toHaveStyle({ height: 50, backgroundColor: colors.surface.light });
+    expect(inCart).toHaveStyle({ height: 50, backgroundColor: "#F1F1F1" });
     // A size still waiting, and one being auctioned: the band says so, with nothing to tap.
     for (const words of ["Waiting for restock", "Being auctioned"]) {
-      expect(screen.getByText(words).parent).toHaveStyle({ height: 50, backgroundColor: colors.surface.light });
+      expect(screen.getByText(words).parent).toHaveStyle({ height: 50, backgroundColor: "#F1F1F1" });
       expect(screen.queryByRole("button", { name: words })).not.toBeOnTheScreen();
     }
   });
@@ -443,7 +443,7 @@ describe("WaitlistGrid01, the banded card", () => {
 
   test("framed: a 1-point border, corners of 16, a 4:5 photo, and a fill under the star's outline", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.banded} />);
-    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderWidth: 1, borderRadius: 16, borderColor: colors.border.light });
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ borderWidth: 1, borderRadius: 16, borderColor: "#E2E2E2" });
     expect(photoLinkOf("Velvet Holiday Dress").children[0]).toHaveStyle({ aspectRatio: 4 / 5 });
     const fill = colors.background.light;
     const notFavorites = screen.getAllByRole("button", { name: "Add to favorites" });
@@ -680,13 +680,13 @@ describe("WaitlistGrid01, every fill's words have a field of their own (§6.2 ru
     expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: "#101010" });
     expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
     // The price keeps its own.
-    expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ color: colors.onBackground.light });
     await renderTile(<WaitlistGrid01 {...fixtures.banded} {...fixtures.ownTextColors} />);
     expect(screen.getByText("Burgundy / M")).toHaveStyle({ color: "#101010" });
     expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
     await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} />);
-    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: colors.muted.light });
-    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: colors.muted.light });
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#707070" });
   });
 
   test("the Success! sheet: its heading, the line's title and price, and Proceed to Checkout's words and spinner", async () => {
@@ -702,9 +702,9 @@ describe("WaitlistGrid01, every fill's words have a field of their own (§6.2 ru
 
   test("unset, the sheet keeps today's: ink for its words, the words on the accent for Proceed to Checkout", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.successSheet} />);
-    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: colors.text.light });
-    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: colors.text.light });
-    expect(screen.getByText("$58.00")).toHaveStyle({ color: colors.text.light });
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<WaitlistGrid01 {...fixtures.successSheetCheckingOut} />);
     expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
