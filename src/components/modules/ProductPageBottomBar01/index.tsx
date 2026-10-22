@@ -332,6 +332,13 @@ const ROOM_ABOVE_SAFE_AREA = 12;
 /** The least room under the buttons in all, for a phone with no home bar: the bar's room there before ENG-572. */
 const LEAST_ROOM_UNDER_BUTTONS = 16;
 const TOP_BORDER_WIDTHS: Record<string, number> = { "1": 1, hairline: StyleSheet.hairlineWidth, "0": 0 };
+/**
+ * Every button's words on one line, shrunk until they fit, down to 70% of their size, then cut with "…"
+ * (ENG-944, decided 2026-10-22, Head of Engineering: "Shrink to fit"). A long label in a half-width
+ * button ("Login to Get Notified" beside the bell) keeps its words rather than being clipped. The web
+ * can't shrink words, so there it is cut.
+ */
+const LABEL_SHRINKS_TO_FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } as const;
 
 const SPACING_SIDES = [
   "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -599,7 +606,7 @@ export default function ProductPageBottomBar01({
         pressed && styles.pressed,
       ]}
     >
-      <Text allowFontScaling={fontScaling} style={[{ color: moreDetailsContent }, label]} numberOfLines={1}>
+      <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: moreDetailsContent }, label]} {...LABEL_SHRINKS_TO_FIT}>
         {moreDetailsWords}
       </Text>
     </Pressable>
@@ -651,7 +658,7 @@ export default function ProductPageBottomBar01({
             ]}
           >
             {(leftJoinsWaitlist || showCartIcon) && <Ionicons name={leftIcon} size={iconSize} color={leftContent} />}
-            <Text allowFontScaling={fontScaling} style={[{ color: leftContent }, label]} numberOfLines={1}>
+            <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: leftContent }, label]} {...LABEL_SHRINKS_TO_FIT}>
               {leftLabel}
             </Text>
           </Pressable>
@@ -667,7 +674,7 @@ export default function ProductPageBottomBar01({
               {adding ? (
                 <ActivityIndicator color={colors.buttonContent} />
               ) : (
-                <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]} numberOfLines={1}>
+                <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonContent }, label]} {...LABEL_SHRINKS_TO_FIT}>
                   {preorderButtonLabel}
                 </Text>
               )}
@@ -684,7 +691,7 @@ export default function ProductPageBottomBar01({
                 { borderRadius: radius, backgroundColor: getThemeValue(disabledButtonColor, "#F1F1F1"), borderColor: "#D4D4D4" },
               ]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(disabledTextColor, "#707070") }, label]} numberOfLines={1}>
+              <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: getThemeValue(disabledTextColor, "#707070") }, label]} {...LABEL_SHRINKS_TO_FIT}>
                 {disabledLabel}
               </Text>
             </View>
@@ -791,7 +798,9 @@ export default function ProductPageBottomBar01({
         ]}
       >
         {showWaitlistIcon !== false && <Ionicons name="heart-outline" size={iconSize} color={colors.buttonContent} />}
-        <Text allowFontScaling={fontScaling} style={[{ color: colors.buttonContent }, label]}>{waitlistButtonLabel}</Text>
+        <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: colors.buttonContent }, label]} {...LABEL_SHRINKS_TO_FIT}>
+          {waitlistButtonLabel}
+        </Text>
       </Pressable>
     );
     bottomBar = (
@@ -852,7 +861,9 @@ export default function ProductPageBottomBar01({
         ) : (
           <>
             {showCartIcon && <Ionicons name={cartIcon as IconName} size={iconSize} color={buttonContentColor} />}
-            <Text allowFontScaling={fontScaling} style={[{ color: buttonContentColor }, label]}>{buttonLabel}</Text>
+            <Text allowFontScaling={fontScaling} style={[styles.buttonLabel, { color: buttonContentColor }, label]} {...LABEL_SHRINKS_TO_FIT}>
+              {buttonLabel}
+            </Text>
           </>
         )}
       </Pressable>
@@ -1228,6 +1239,8 @@ const styles = StyleSheet.create({
   ctaUnderPrice: { paddingTop: 0 },
   note: { textAlign: "center" },
   cta: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1 },
+  // A button's words take the room its icon leaves, so they shrink to fit it rather than run past the edge.
+  buttonLabel: { flexShrink: 1, textAlign: "center" },
   ctaGap: { marginTop: 16 },
   twoButtons: { flexDirection: "row" },
   half: { flex: 1, paddingHorizontal: 12 },

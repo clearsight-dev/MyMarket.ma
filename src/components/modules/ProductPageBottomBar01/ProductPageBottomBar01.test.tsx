@@ -1100,3 +1100,56 @@ describe("ProductPageBottomBar01's colours", () => {
     expect(screen.getByText("More Details")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });
+
+describe("ProductPageBottomBar01, every button's words shrink to fit (ENG-944, 2026-10-22)", () => {
+  /** A button's words: one line, shrunk to fit down to 70% of their size, then cut; never clipped. */
+  function expectShrinksToFit(words: string) {
+    const label = screen.getByText(words);
+    expect(label.props.numberOfLines).toBe(1);
+    expect(label.props.adjustsFontSizeToFit).toBe(true);
+    expect(label.props.minimumFontScale).toBe(0.7);
+    // It takes the room beside its icon, so the shrinking has a width to fit.
+    expect(label).toHaveStyle({ flexShrink: 1 });
+  }
+
+  test("two buttons, signed out and out of stock: Login to Get Notified keeps its words and its bell, beside Out of Stock", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsOutOfStockSignedOut} />);
+    expectShrinksToFit("Login to Get Notified");
+    expectShrinksToFit("Out of Stock");
+    // The bell stays, inside the button.
+    const notify = screen.getByRole("button", { name: "Login to Get Notified" });
+    expect(within(notify).getByTestId("icon:notifications-outline")).toBeOnTheScreen();
+  });
+
+  test("two buttons: View Cart, Pre-order Now and Fully Reserved", async () => {
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsAllInCart} showCartIcon />);
+    expectShrinksToFit("View Cart");
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsPreorderNothingInCart} />);
+    expectShrinksToFit("Pre-order Now");
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsReserved} />);
+    expectShrinksToFit("Fully Reserved");
+  });
+
+  test("one button: Add to Cart, Sold out, View Cart, Pre-order Now, the waitlist button and More Details", async () => {
+    for (const [fixture, words] of [
+      [fixtures.buy, "Add to Cart"],
+      [fixtures.noSuchCombination, "Sold out"],
+      [fixtures.lastOneInCart, "View Cart"],
+      [fixtures.preorder, "Pre-order Now"],
+      [fixtures.outOfStock, "Add to Waitlist"],
+      [fixtures.outOfStockSignedOut, "Login to Waitlist"],
+    ] as const) {
+      await renderTile(<ProductPageBottomBar01 {...fixture} />);
+      expectShrinksToFit(words);
+    }
+    await renderTile(<ProductPageBottomBar01 {...fixtures.moreDetails} onMoreDetails={jest.fn()} />);
+    expectShrinksToFit("Add to Cart");
+    expectShrinksToFit("More Details");
+  });
+
+  test("a PM's long words stay whole: no words are dropped, only shrunk", async () => {
+    const words = "Sign in to hear when it's back";
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsOutOfStockSignedOut} loginToNotifyLabel={words} />);
+    expectShrinksToFit(words);
+  });
+});
