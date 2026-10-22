@@ -297,6 +297,31 @@ describe("NotificationList01", () => {
     expect(pullToRefresh()?.props.tintColor).toBe("#444444");
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<NotificationList01 {...fixtures.themeColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(screen.getByText("18 hours ago")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(screen.getByTestId("icon:image-outline")).toHaveProp("color", THEME.colors.accent.light);
+    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: THEME.colors.onBackground.light });
+    expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.accent.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<NotificationList01 {...fixtures.badColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("18 hours ago")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByTestId("icon:image-outline")).toHaveProp("color", "#707070");
+    expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: "#ECECEC" });
+    expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.primary.light);
+    await renderTile(<NotificationList01 {...fixtures.error} accentColor="#GGGGGG" retryTextColor="" />);
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("the PM can size and round the images and colour the separators", async () => {
     await renderTile(<NotificationList01 {...fixtures.pmImagesAndSeparators} />);
     expect(imageIn(LIVE_SHOW)).toHaveStyle({ width: 72, height: 72, borderRadius: 36 });
@@ -386,7 +411,7 @@ describe("NotificationList01, by day", () => {
     expect(screen.getAllByRole("header").map((heading) => heading.props.children)).toEqual(["Today", "Yesterday", "Past"]);
   });
 
-  test("draws the headings in their default look: 18 above, 4 below, 16 at the sides, ink, bold", async () => {
+  test("draws the headings in their default look: 18 above, 4 below, 16 at the sides, the theme's onBackground, bold", async () => {
     await renderTile(<NotificationList01 {...fixtures.byDay} />);
     expect(screen.getByRole("header", { name: "Yesterday" })).toHaveStyle({
       paddingTop: 18,

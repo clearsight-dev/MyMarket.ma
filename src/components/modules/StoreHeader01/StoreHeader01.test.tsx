@@ -218,6 +218,52 @@ describe("StoreHeader01, the outlines", () => {
   });
 });
 
+describe("StoreHeader01's colours", () => {
+  const { colors } = THEME;
+  /** The unread dot: the 8-wide view on the notifications button. */
+  const unreadDot = () => {
+    const bell = screen.getByRole("button", { name: "Notifications, 3" });
+    return bell.children.find((child) => typeof child !== "string" && StyleSheet.flatten(child.props.style)?.width === 8) as HostElement;
+  };
+
+  test("by default: white under a light grey line, icons in the theme's onBackground with grey rings, the name and badges in primary", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.counts} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: "#FFFFFF", borderBottomColor: "#E2E2E2" });
+    expect(screen.getByTestId("icon:person-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByRole("button", { name: "Account" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(colourOf(screen.getByText(storeName))).toBe(colors.primary.light);
+    expect(badgeFillOf("2")).toBe(colors.primary.light);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.themeColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.primary.light, borderBottomColor: colors.accent.light });
+    expect(screen.getByTestId("icon:person-outline")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByRole("button", { name: "Account" })).toHaveStyle({ borderColor: colors.onPrimary.light });
+    expect(colourOf(screen.getByText(storeName))).toBe(colors.onPrimary.light);
+    expect(badgeFillOf("2")).toBe(colors.accent.light);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.badColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: "#FFFFFF", borderBottomColor: "#E2E2E2" });
+    expect(screen.getByTestId("icon:person-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByRole("button", { name: "Account" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(colourOf(screen.getByText(storeName))).toBe(colors.primary.light);
+    expect(badgeFillOf("2")).toBe(colors.primary.light);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<StoreHeader01 {...fixtures.badDotColour} />);
+    expect(StyleSheet.flatten(unreadDot().props.style)).toMatchObject({ backgroundColor: colors.accent.light });
+  });
+
+  test("hidden, the status bar's room keeps the header's own white when its colour is bad", async () => {
+    await renderTile(<StoreHeader01 {...fixtures.hidden} backgroundColor="grey-ish" />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: "#FFFFFF" });
+  });
+});
+
 describe("StoreHeader01, a bad publish", () => {
   test("keeps the logo cap between 24 and 48, and shows no badge for counts that aren't counts", async () => {
     await renderTile(<StoreHeader01 {...fixtures.badLiveLayerValues} />);

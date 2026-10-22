@@ -86,7 +86,7 @@ export const fixtures = {
   default: {
     products: ordered,
     titleTypography: { textTransform: "uppercase" },
-    buyAgainColor: "colors.text",
+    buyAgainColor: "colors.onBackground",
     buyAgainTextColor: "colors.onPrimary",
   },
   // The size bought under each name (the old Repeat Orders tile's "140ml" line): the essence bought in
@@ -97,7 +97,7 @@ export const fixtures = {
     boughtVariantIds: ["gid://shopify/ProductVariant/3102", "gid://shopify/ProductVariant/3201", "gid://shopify/ProductVariant/3301", "gid://shopify/ProductVariant/3499", null],
     showVariantTitle: true,
     titleTypography: { textTransform: "uppercase" },
-    buyAgainColor: "colors.text",
+    buyAgainColor: "colors.onBackground",
     buyAgainTextColor: "colors.onPrimary",
   },
   // The sizes passed, but the PM left the line off (the default).
@@ -123,11 +123,29 @@ export const fixtures = {
     imageAspectRatio: "4:5",
     showCardBorder: false,
     cardRadius: 12,
-    cardColor: "colors.surface",
+    cardColor: "#F1F1F1",
     imageBackgroundColor: "colors.background",
     buyAgainButton: "outlined",
     buyAgainCornerRadius: 20,
   },
+
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    products: ordered,
+    boughtVariantIds: ["gid://shopify/ProductVariant/3102"],
+    showVariantTitle: true,
+    titleColor: "#12",
+    imageBackgroundColor: "grey-ish",
+    variantTitleColor: "  ",
+    cardColor: 7 as unknown as string,
+    cardBorderColor: "colors.",
+    productTitleColor: "#GGGGGG",
+    priceColor: "",
+    compareAtPriceColor: "struck",
+    buyAgainColor: "brand",
+    buyAgainTextColor: "#1",
+  },
+  badColoursOutlined: { products: ordered, buyAgainButton: "outlined", buyAgainColor: "brand", buyAgainTextColor: "#1" },
 
   // The products are being read and none are known yet.
   loading: { products: [], loading: true },

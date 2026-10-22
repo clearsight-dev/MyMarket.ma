@@ -1,5 +1,3 @@
-import type { TColor } from "@tiledev/types";
-
 /** Production's words (its Checkout screen), and the words of what's new: the error, Retry and the preview. */
 export const DEFAULTS = {
   emptyText: "Your cart is empty.",
@@ -25,9 +23,10 @@ export interface CheckoutPageProps {
   loadingLabel: string;
   errorText: string;
   retryLabel: string;
-  backgroundColor: TColor;
-  spinnerColor: TColor;
-  messageColor: TColor;
-  buttonColor: TColor;
-  buttonTextColor: TColor;
+  /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
+  backgroundColor: string;
+  spinnerColor: string;
+  messageColor: string;
+  buttonColor: string;
+  buttonTextColor: string;
 }

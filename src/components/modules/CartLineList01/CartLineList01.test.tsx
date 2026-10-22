@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, isHiddenFromAccessibility, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, isHiddenFromAccessibility, screen, userEvent, within } from "@testing-library/react-native";
 import { ScrollView, Text } from "react-native";
 import { THEME } from "@/core/providers";
 import { saveFontScaling } from "@/core/providers/ThemeProvider/fontScaling";
@@ -654,7 +654,7 @@ describe("CartLineList01, cards and line options", () => {
     expect(screen.getByText("Sold out")).toHaveStyle({ color: "#B3261E" });
   });
 
-  test("off by default: rows with dividers, square photos cropped on the surface colour, the size under the title, one unit's price, round buttons, no sold-out words", async () => {
+  test("off by default: rows with dividers, square photos cropped on soft grey, the size under the title, one unit's price, round buttons, no sold-out words", async () => {
     await renderTile(<CartLineList01 {...fixtures.soldOutLine} />);
     expect(rowOf(DRESS)).toHaveStyle({ borderBottomWidth: 1, paddingTop: 16 });
     expect(rowOf(DRESS)).not.toHaveStyle({ backgroundColor: "#FFFFFF" });
@@ -666,6 +666,44 @@ describe("CartLineList01, cards and line options", () => {
     expect(screen.getAllByTestId("icon:remove")).toHaveLength(2);
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(link(BOW_CLIPS)).toBeOnTheScreen();
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<CartLineList01 {...fixtures.themeColours} />);
+    expect(photoOf(DRESS).parent).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Size S")).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByText("$29.00")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: colors.onAccent.light });
+    expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getAllByTestId("icon:trash-outline")[0]).toHaveProp("color", colors.accent.light);
+    expect(rowOf(DRESS)).toHaveStyle({ borderBottomColor: colors.onBackground.light });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: colors.primary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<CartLineList01 {...fixtures.badColours} />);
+    expect(photoOf(DRESS).parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Size S")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("$29.00")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText(/^Reserved till /)).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF" });
+    expect(screen.getByText("$32.99")).toHaveStyle({ color: "#B6B3B2" });
+    expect(within(link(PRIZE)).getByTestId("icon:gift-outline")).toHaveProp("color", "#E0BEB0");
+    expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getAllByTestId("icon:trash-outline")[0]).toHaveProp("color", "#707070");
+    expect(rowOf(DRESS)).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: "#B3261E" });
+    await renderTile(<CartLineList01 {...fixtures.badCardAndSpinnerColours} />);
+    expect(rowOf(DRESS)).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByRole("progressbar", { name: "Updating Blush Wrap Dress" })).toHaveProp("color", colors.primary.light);
   });
 
   test("a bad publish: unknown choices are the defaults; card numbers out of range are held, words and negatives their defaults", async () => {

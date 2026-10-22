@@ -135,6 +135,26 @@ describe("StoreCreditBalance01", () => {
     expect(screen.getByText(LABEL)).toBeOnTheScreen();
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    const { colors } = THEME;
+    await renderTile(<StoreCreditBalance01 {...fixtures.themeColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.accent.light });
+    expect(screen.getByText(LABEL)).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("$12.50")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const { colors } = THEME;
+    await renderTile(<StoreCreditBalance01 {...fixtures.badColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: "#F1F1F1", borderColor: "#E2E2E2" });
+    expect(screen.getByText(LABEL)).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("$12.50")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: "#707070" });
+    await renderTile(<StoreCreditBalance01 {...fixtures.badSpinnerColour} />);
+    expect(screen.getByRole("progressbar", { name: "Loading your store credit" })).toHaveProp("color", colors.primary.light);
+  });
+
   test("a corner radius outside 0–24 is held inside it", async () => {
     await renderTile(<StoreCreditBalance01 {...fixtures.badRadiusTooLarge} />);
     expect(card()).toHaveStyle({ borderRadius: 24 });

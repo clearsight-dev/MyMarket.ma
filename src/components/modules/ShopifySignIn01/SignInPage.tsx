@@ -1,8 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
-import type { ShopifySignIn01Props } from "./index";
-import { DEFAULTS } from "./shared";
+import { DEFAULTS, type SignInPageProps } from "./shared";
 
 /**
  * Web (the Tile preview): the same page, saying sign-in opens on a device. The page's redirect goes
@@ -14,18 +13,18 @@ export default function SignInPage({
   title = DEFAULTS.title,
   closeLabel,
   unavailableText = DEFAULTS.unavailableText,
-  backgroundColor = "colors.background",
-  titleColor = "colors.text",
-  previewMessageColor = "colors.muted",
+  backgroundColor,
+  titleColor,
+  previewMessageColor,
   titleTypography,
-}: Omit<ShopifySignIn01Props, "hidden">) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+}: SignInPageProps) {
+  const { text, fontScaling } = useTheme();
   // A screen-reader label the PM emptied falls back to its default: the close button always has a name.
   const closeButtonName = closeLabel || DEFAULTS.closeLabel;
   return (
-    <View style={[styles.fill, { backgroundColor: getThemeValue(backgroundColor) }]}>
-      <View style={[styles.header, { borderBottomColor: getThemeValue("colors.border") }]}>
-        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
+    <View style={[styles.fill, { backgroundColor }]}>
+      <View style={[styles.header, { borderBottomColor: "#E2E2E2" }]}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: titleColor }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}>
           {title}
         </Text>
         <Pressable
@@ -33,12 +32,12 @@ export default function SignInPage({
           accessibilityLabel={closeButtonName}
           hitSlop={8}
           onPress={onClose}
-          style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
         >
-          <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+          <Ionicons name="close" size={18} color="#707070" />
         </Pressable>
       </View>
-      <Text allowFontScaling={fontScaling} style={[styles.note, { color: getThemeValue(previewMessageColor) }, text("body", { size: 14, lineHeight: 21 })]}>{unavailableText}</Text>
+      <Text allowFontScaling={fontScaling} style={[styles.note, { color: previewMessageColor }, text("body", { size: 14, lineHeight: 21 })]}>{unavailableText}</Text>
     </View>
   );
 }

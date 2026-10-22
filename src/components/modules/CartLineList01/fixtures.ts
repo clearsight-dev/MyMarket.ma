@@ -194,10 +194,10 @@ export const fixtures = {
   // A prize card in other colours, from the Live Layer.
   prizeRestyled: {
     lines: cartLines([lines.prizeEarrings]),
-    prizeCardColor: "colors.surface",
+    prizeCardColor: "#F1F1F1",
     prizeCardBorderColor: "colors.primary",
     prizeIconColor: "colors.accent",
-    prizeFullPriceColor: "colors.muted",
+    prizeFullPriceColor: "#707070",
   },
   // A PM who empties every word: each falls back to its default.
   wordsCleared: {
@@ -253,7 +253,7 @@ export const fixtures = {
   cardsRestyled: {
     lines: cartLines([lines.dress, lines.lastBowClips]),
     lineStyle: "cards",
-    cardColor: "colors.surface",
+    cardColor: "#F1F1F1",
     cardRadius: 10,
     cardSpacing: { paddingTop: 12, paddingRight: 12, paddingBottom: 12, paddingLeft: 12 },
     cardGap: 20,
@@ -277,6 +277,45 @@ export const fixtures = {
   // A line that sold out beside one that didn't, every line option left as it is.
   soldOutLine: { lines: cartLines([lines.dress, { ...lines.lastBowClips, soldOut: true }]) },
   soldOutWordsCleared: { lines: cartLines([{ ...lines.lastBowClips, soldOut: true }]), showSoldOut: true, soldOutLabel: "" },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    lines: cartLines([lines.dress, lines.candleAdhesive, lines.holidayMug, { ...lines.lastBowClips, soldOut: true }]),
+    showSoldOut: true,
+    imageBackgroundColor: "colors.accent",
+    titleColor: "colors.primary",
+    sizeColor: "colors.accent",
+    priceColor: "colors.primary",
+    reservationColor: "colors.accent",
+    preOrderColor: "colors.onAccent",
+    preOrderBackgroundColor: "colors.accent",
+    stepperBorderColor: "colors.primary",
+    stepperIconColor: "colors.primary",
+    removeIconColor: "colors.accent",
+    dividerColor: "colors.onBackground",
+    soldOutColor: "colors.primary",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    lines: cartLines([lines.dress, lines.candleAdhesive, lines.holidayMug, lines.prizeEarrings, { ...lines.lastBowClips, soldOut: true }]),
+    showSoldOut: true,
+    imageBackgroundColor: "#12",
+    titleColor: "grey-ish",
+    sizeColor: "  ",
+    priceColor: 7 as unknown as string,
+    reservationColor: "colors.",
+    preOrderColor: "#GGGGGG",
+    preOrderBackgroundColor: "",
+    prizeCardColor: "blush",
+    prizeCardBorderColor: "rose",
+    prizeIconColor: "#1",
+    prizeFullPriceColor: "warm grey",
+    stepperBorderColor: "ring",
+    stepperIconColor: "ink",
+    removeIconColor: "bin",
+    dividerColor: "line",
+    soldOutColor: "red-ish",
+  },
+  badCardAndSpinnerColours: { lines: cartLines([{ ...lines.dress, busy: true }]), lineStyle: "cards", cardColor: "#12", accentColor: "brand" },
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.
   badLiveLayerValues: {

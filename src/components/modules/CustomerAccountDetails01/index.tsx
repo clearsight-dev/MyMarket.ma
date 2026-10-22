@@ -35,13 +35,17 @@ export interface CustomerAccountDetails01Props {
   /** `divided` (the default): a line under each row. `outlined`: a 1pt border on all four sides. Both in `dividerColor`. */
   rowStyle?: TEnum<"divided" | "outlined">;
 
+  /** Default: the theme's onBackground. */
   textColor?: TColor;
+  /** Each row's icon and arrow. Default: the theme's onBackground. */
   iconColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
   /** Each row's fill. Default: none. */
   rowColor?: TColor;
   /** Each row's corner radius, 0–16 (default 0, square). */
   rowCornerRadius?: TNumber;
+  /** The pill's outline and words. Default: the theme's primary. */
   pillColor?: TColor;
   labelTypography?: TTypography;
   /** Padding and margin of each row. Default: 18 above and below, 16 at the sides. */
@@ -110,12 +114,12 @@ export default function CustomerAccountDetails01({
   showChevrons = true,
   showIcons = true,
   rowStyle = "divided",
-  textColor = "colors.text",
-  iconColor = "colors.text",
-  dividerColor = "colors.border",
+  textColor,
+  iconColor,
+  dividerColor,
   rowColor,
   rowCornerRadius,
-  pillColor = "colors.primary",
+  pillColor,
   labelTypography,
   rowSpacing,
   onPressRow,
@@ -126,19 +130,19 @@ export default function CustomerAccountDetails01({
   const storeCreditRowVisible = showStoreCredit && !!storeCreditLabel;
   if (!orderHistoryRowVisible && !storeCreditRowVisible) return null;
   const colors = {
-    text: getThemeValue(textColor),
-    icon: getThemeValue(iconColor),
-    pillBackground: getThemeValue(pillColor),
+    text: getThemeValue(textColor, "colors.onBackground"),
+    icon: getThemeValue(iconColor, "colors.onBackground"),
+    pillBackground: getThemeValue(pillColor, "colors.primary"),
   };
   const lineWidth = showDividers ? 1 : 0;
-  const lineColor = getThemeValue(dividerColor);
+  const lineColor = getThemeValue(dividerColor, "#E2E2E2");
   const rowLook = {
     ...spacingStyle(rowSpacing, ROW_SPACING),
     // An unknown style is `divided`.
     ...(rowStyle === "outlined"
       ? { borderWidth: lineWidth, borderColor: lineColor }
       : { borderBottomWidth: lineWidth, borderBottomColor: lineColor }),
-    backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+    backgroundColor: getThemeValue(rowColor),
     borderRadius: clamp(rowCornerRadius, 0, 16, 0),
   };
 

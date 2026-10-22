@@ -315,6 +315,22 @@ describe("RepeatOrders01 on a bad publish", () => {
     expect(tileRoot).not.toHaveStyle({ paddingLeft: -4 });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<RepeatOrders01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header")).toHaveStyle({ color: colors.onBackground.light });
+    expect(cardOf(ESSENCE)).toHaveStyle({ borderColor: "#E2E2E2", backgroundColor: "#FFFFFF" });
+    expect(photoOf(ESSENCE)).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Vegan Blackberry Complex Cream Essence")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("140ml")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("$29.50")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("$35.40")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<RepeatOrders01 {...fixtures.badColoursOutlined} />);
+    expect(screen.getByRole("button", { name: "Buy Again, Vegan Blackberry Complex Cream Essence" })).toHaveStyle({ borderColor: colors.primary.light });
+    expect(screen.getAllByText("Buy Again")[0]).toHaveStyle({ color: colors.primary.light });
+  });
+
   test("numbers stop at each slider's ends", async () => {
     await renderTile(<RepeatOrders01 {...fixtures.numbersTooBig} />);
     expect(cardOf(ESSENCE)).toHaveStyle({ width: cardWidthAt(0.6), borderRadius: 16 });

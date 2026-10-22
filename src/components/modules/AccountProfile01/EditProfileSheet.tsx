@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { Customer, ProfileChanges } from "@tiledev/sdk-shopify";
-import type { TColor, TNumber } from "@tiledev/types";
+import type { TNumber } from "@tiledev/types";
 import { useEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 import {
   AccessibilityInfo,
@@ -41,20 +41,21 @@ export interface EditProfileSheetProps {
   saveErrorText: string;
   closeLabel: string;
   savingLabel: string;
-  backgroundColor: TColor;
+  /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
+  backgroundColor: string;
   /** The title, the heading over the fields, and the typed names. */
-  textColor: TColor;
+  textColor: string;
   /** The fields' labels, and the locked email. */
-  labelColor: TColor;
+  labelColor: string;
   /** The name fields' placeholder. */
-  placeholderColor: TColor;
+  placeholderColor: string;
   /** The field icons, the consent switch when on, and Update Profile when there's something to save. */
-  accentColor: TColor;
+  accentColor: string;
   /** Update Profile's words and its saving spinner, on the accent's fill. */
-  buttonTextColor: TColor;
-  fieldBorderColor: TColor;
+  buttonTextColor: string;
+  fieldBorderColor: string;
   /** The message when the store didn't take the changes. */
-  errorColor: TColor;
+  errorColor: string;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
 }
@@ -158,14 +159,19 @@ export function EditProfileSheet({
   };
 
   const colors = {
-    accent: getThemeValue(accentColor),
-    text: getThemeValue(textColor),
-    label: getThemeValue(labelColor),
-    secondaryText: getThemeValue("colors.muted"),
-    lightBackground: getThemeValue("colors.surface"),
-    fieldBorder: getThemeValue(fieldBorderColor),
+    accent: accentColor,
+    text: textColor,
+    label: labelColor,
+    // No field sets these: the close button's grey ×, the soft grey fills, the switch's track when off,
+    // the wash behind the sheet and the footer's line.
+    secondaryText: "#707070",
+    lightBackground: "#F1F1F1",
+    switchOff: "#D4D4D4",
+    backdrop: "rgba(0,0,0,0.2)",
+    line: "#E2E2E2",
+    fieldBorder: fieldBorderColor,
   };
-  const onAccent = getThemeValue(buttonTextColor);
+  const onAccent = buttonTextColor;
   const radius = clamp(cornerRadius, 0, 24, 16);
 
   /** A labelled box with an icon in the gutter beside it, as production's ProfileField01. */
@@ -202,7 +208,7 @@ export function EditProfileSheet({
             editable={editable}
             accessibilityLabel={options.label}
             accessibilityState={{ disabled: !editable }}
-            placeholderTextColor={getThemeValue(placeholderColor)}
+            placeholderTextColor={placeholderColor}
             style={[styles.fieldInput, { color: options.locked ? colors.label : colors.text }, text("body", { size: 14 })]}
             {...options.inputProps}
           />
@@ -226,13 +232,13 @@ export function EditProfileSheet({
             importantForAccessibility="no"
             disabled={saving}
             onPress={close}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
           />
           <View
             accessibilityViewIsModal
             style={[
               styles.sheet,
-              { backgroundColor: getThemeValue(backgroundColor), borderTopLeftRadius: radius, borderTopRightRadius: radius },
+              { backgroundColor, borderTopLeftRadius: radius, borderTopRightRadius: radius },
             ]}
           >
             <View style={styles.header}>
@@ -292,8 +298,8 @@ export function EditProfileSheet({
 
               {showMarketingConsent ? (
                 <View style={[styles.consent, { backgroundColor: colors.lightBackground }]}>
-                  {/* On the consent card's own fill (the theme's surface), so the theme's ink, not the sheet's words colour. */}
-                  <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: getThemeValue("colors.text") }, text("body", { size: 14, lineHeight: 22 })]}>
+                  {/* On the consent card's own soft grey fill, so the theme's onBackground, not the sheet's words colour. */}
+                  <Text allowFontScaling={fontScaling} style={[styles.consentLabel, { color: getThemeValue("colors.onBackground") }, text("body", { size: 14, lineHeight: 22 })]}>
                     {marketingLabel}
                   </Text>
                   <Switch
@@ -302,7 +308,7 @@ export function EditProfileSheet({
                     disabled={saving}
                     accessibilityLabel={marketingLabel}
                     accessibilityState={{ checked: acceptsMarketing, disabled: saving }}
-                    trackColor={{ true: colors.accent, false: getThemeValue("colors.control") }}
+                    trackColor={{ true: colors.accent, false: colors.switchOff }}
                   />
                 </View>
               ) : null}
@@ -313,14 +319,14 @@ export function EditProfileSheet({
                   allowFontScaling={fontScaling}
                   accessibilityRole="alert"
                   accessibilityLiveRegion="polite"
-                  style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 12.25 })]}
+                  style={[styles.error, { color: errorColor }, text("body", { size: 12.25 })]}
                 >
                   {saveErrorText}
                 </Text>
               ) : null}
             </ScrollView>
 
-            <View style={[styles.footer, { borderTopColor: getThemeValue("colors.border"), paddingBottom: insets.bottom || 12 }]}>
+            <View style={[styles.footer, { borderTopColor: colors.line, paddingBottom: insets.bottom || 12 }]}>
               {/* While saving, the button gives way to its spinner: a spinner inside a button would be a
                   control inside a control, which a screen reader reads as one. */}
               {saving ? (

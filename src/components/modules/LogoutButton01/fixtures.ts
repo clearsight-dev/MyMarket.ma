@@ -24,6 +24,29 @@ export const fixtures = {
   confirmationIconHidden: { signedIn: true, showConfirmIcon: false },
   // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
   ownTextColors: { confirmTitleColor: "#101010", confirmMessageColor: "#202020", confirmButtonTextColor: "#303030" },
+  // The PM's colours as the theme's: the six names, on the button and its confirmation.
+  themeColours: {
+    signedIn: true,
+    color: "colors.primary",
+    confirmBackgroundColor: "colors.background",
+    confirmTitleColor: "colors.primary",
+    confirmMessageColor: "colors.accent",
+    confirmBackdropColor: "colors.onBackground",
+    confirmAccentColor: "colors.accent",
+    confirmButtonTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    signedIn: true,
+    color: "#12",
+    confirmBackgroundColor: "grey-ish",
+    confirmTitleColor: "  ",
+    confirmMessageColor: 7 as unknown as string,
+    confirmBackdropColor: "colors.",
+    confirmAccentColor: "#GGGGGG",
+    confirmButtonTextColor: "",
+  },
+  badColoursWarning: { signedIn: true, confirmDestructive: true, confirmAccentColor: "red-ish" },
   // What a bad publish could send: an alignment and icons that don't exist, words and negatives in
   // the spacing, and words and out-of-range numbers in the confirmation's corner radii.
   badLiveLayerValues: {

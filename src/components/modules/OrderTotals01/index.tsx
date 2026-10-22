@@ -45,14 +45,16 @@ export interface OrderTotals01Props {
   showDiscountCodes?: TBoolean;
   /** The line above the rows. */
   showDivider?: TBoolean;
-  /** Every row's label and amount. */
+  /** Every row's label and amount. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** The discount codes and the currency code. */
+  /** The discount codes and the currency code. Default: grey, #707070. */
   detailsColor?: TColor;
   totalTypography?: TTypography;
+  /** Default: a lighter grey, #ECECEC. */
   dividerColor?: TColor;
-  /** The savings line. */
+  /** The savings line. Default: the theme's primary. */
   savingsColor?: TColor;
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
   /** The card's corner radius, 0–24. */
   cardRadius?: TNumber;
@@ -143,12 +145,12 @@ export default function OrderTotals01({
   showSavings = false,
   showDiscountCodes = true,
   showDivider = true,
-  textColor = "colors.text",
-  detailsColor = "colors.muted",
+  textColor,
+  detailsColor,
   totalTypography,
-  dividerColor = "colors.hairline",
-  savingsColor = "colors.primary",
-  cardColor = "colors.elevated",
+  dividerColor,
+  savingsColor,
+  cardColor,
   cardRadius,
   roundedCorners = "bottom",
   spacing,
@@ -185,9 +187,9 @@ export default function OrderTotals01({
   if (hidden || (rows.length === 0 && !totalAmount)) return null;
 
   const colors = {
-    text: getThemeValue(textColor),
-    details: getThemeValue(detailsColor),
-    savings: getThemeValue(savingsColor),
+    text: getThemeValue(textColor, "colors.onBackground"),
+    details: getThemeValue(detailsColor, "#707070"),
+    savings: getThemeValue(savingsColor, "colors.primary"),
   };
   const money = text("body", { size: 14 });
   const totalStyle = text("body", { size: 17.5, weight: "700" }, totalTypography);
@@ -198,11 +200,11 @@ export default function OrderTotals01({
     <View
       style={[
         spacingStyle(spacing, SPACING),
-        { backgroundColor: getThemeValue(cardColor) },
+        { backgroundColor: getThemeValue(cardColor, "#FFFFFF") },
         cornerStyle(roundedCorners, clamp(cardRadius, 0, 24, 16)),
       ]}
     >
-      <View style={[styles.block, { borderTopWidth: showDivider !== false ? 1 : 0, borderTopColor: getThemeValue(dividerColor) }]}>
+      <View style={[styles.block, { borderTopWidth: showDivider !== false ? 1 : 0, borderTopColor: getThemeValue(dividerColor, "#ECECEC") }]}>
         {rows.map((row) => (
           <View key={row.key} accessible accessibilityLabel={[row.label, row.amount, ...(row.key === "discount" ? codes : [])].join(", ")} style={styles.row}>
             <View style={styles.amountRow}>

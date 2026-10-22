@@ -80,17 +80,21 @@ export interface PasswordSignIn01Props {
   showCreateAccount?: TBoolean;
   showForgotPassword?: TBoolean;
 
+  /** The panel. Default: the theme's background. */
   backgroundColor?: TColor;
-  /** The heading, what is typed and the links. Default: "colors.text". */
+  /** The heading, what is typed and the links. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** The reset hint and every field's placeholder. Default: "colors.muted". */
+  /** The reset hint and every field's placeholder. Default: grey, #707070. */
   hintColor?: TColor;
-  /** The message when the store can't be reached. Default: "colors.destructive". */
+  /** The message when the store can't be reached. Default: red, #B3261E. */
   errorColor?: TColor;
+  /** The wash behind the panel. Default: black at 20%, rgba(0,0,0,0.2). */
   backdropColor?: TColor;
+  /** The button's fill. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The button's words and spinner, on `accentColor`'s fill. Default: "colors.onPrimary". */
+  /** The button's words and spinner, on `accentColor`'s fill. Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
+  /** The fields' outline. Default: grey, #D4D4D4. */
   inputBorderColor?: TColor;
   headingTypography?: TTypography;
   /** Panel top corners, 0–24. */
@@ -163,14 +167,14 @@ function PasswordSignInPanel({
   closeLabel,
   showCreateAccount = false,
   showForgotPassword = true,
-  backgroundColor = "colors.background",
-  textColor = "colors.text",
-  hintColor = "colors.muted",
-  errorColor = "colors.destructive",
-  backdropColor = "colors.backdrop",
-  accentColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
-  inputBorderColor = "colors.control",
+  backgroundColor,
+  textColor,
+  hintColor,
+  errorColor,
+  backdropColor,
+  accentColor,
+  buttonTextColor,
+  inputBorderColor,
   headingTypography,
   borderRadius,
   controlRadius,
@@ -212,18 +216,18 @@ function PasswordSignInPanel({
   }, [offline, networkErrorText]);
 
   const colors = {
-    primary: getThemeValue(accentColor),
-    text: getThemeValue(textColor),
-    // The close button's ×, on its own grey circle.
-    secondaryText: getThemeValue("colors.muted"),
-    hint: getThemeValue(hintColor),
-    lightBackground: getThemeValue("colors.surface"),
+    primary: getThemeValue(accentColor, "colors.primary"),
+    text: getThemeValue(textColor, "colors.onBackground"),
+    // The close button's ×, on its own soft grey circle.
+    secondaryText: "#707070",
+    hint: getThemeValue(hintColor, "#707070"),
+    lightBackground: "#F1F1F1",
   };
-  const onAccent = getThemeValue(buttonTextColor);
+  const onAccent = getThemeValue(buttonTextColor, "colors.onPrimary");
   const panelRadius = clamp(borderRadius, 0, 24, 16);
   const corner = clamp(controlRadius, 0, 26, 8);
   const body = text("body", { size: 15 });
-  const input = [styles.input, { borderColor: getThemeValue(inputBorderColor), borderRadius: corner, color: colors.text }, body];
+  const input = [styles.input, { borderColor: getThemeValue(inputBorderColor, "#D4D4D4"), borderRadius: corner, color: colors.text }, body];
 
   const title = mode === "signIn" ? signInTitle : mode === "signUp" ? signUpTitle : resetTitle;
   const action = mode === "signIn" ? signInLabel : mode === "signUp" ? signUpLabel : resetLabel;
@@ -269,14 +273,14 @@ function PasswordSignInPanel({
           accessible={false}
           importantForAccessibility="no"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor) }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor, "rgba(0,0,0,0.2)") }]}
         />
         <View
           accessibilityViewIsModal
           style={[
             styles.panel,
             {
-              backgroundColor: getThemeValue(backgroundColor),
+              backgroundColor: getThemeValue(backgroundColor, "colors.background"),
               borderTopLeftRadius: panelRadius,
               borderTopRightRadius: panelRadius,
               paddingBottom: Math.max(bottomInset, 16) + 8,
@@ -365,7 +369,7 @@ function PasswordSignInPanel({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[{ color: getThemeValue(errorColor) }, text("body", { size: 13 })]}
+              style={[{ color: getThemeValue(errorColor, "#B3261E") }, text("body", { size: 13 })]}
             >
               {networkErrorText}
             </Text>

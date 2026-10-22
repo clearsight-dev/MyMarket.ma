@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import { AccessibilityInfo, BackHandler } from "react-native";
-import type { ReactElement } from "react";
+import type { ComponentType, ReactElement } from "react";
 import { showToast, THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners } from "@/test/renderTile";
 import { callbackUrl, fixtures, nextAttemptUrl, shopifyPageUrl } from "./fixtures";
 import ShopifySignIn01 from "./index";
+import * as phonePage from "./SignInPage";
+import type { SignInPageProps } from "./shared";
 
 const NETWORK_ERROR = "Couldn't reach the store. Close this and try again.";
 
@@ -241,7 +243,7 @@ describe("ShopifySignIn01, the words on its page have fields of their own (§6.2
     expect(screen.getByRole("progressbar", { name: "Loading sign-in" })).toHaveProp("color", "#303030");
   });
 
-  test("by default they keep today's: ink, the destructive red, the brand colour", async () => {
+  test("by default they keep today's: the theme's onBackground, red, the brand colour", async () => {
     const { colors } = THEME;
     const { onCallback, storeUnreachable } = finishSigningInLater();
     await renderTile(<ShopifySignIn01 {...fixtures.open} onCallback={onCallback} />);
@@ -255,16 +257,66 @@ describe("ShopifySignIn01, the words on its page have fields of their own (§6.2
     expect(screen.getByRole("progressbar", { name: "Loading sign-in" })).toHaveProp("color", colors.primary.light);
   });
 
-  test("in the web preview: the heading and the preview message take the PM's colours; by default ink and muted", async () => {
+  test("in the web preview: the heading and the preview message in the colours the tile works out; the header's line and close button its own greys", async () => {
     // The preview's page (`SignInPage.tsx`): jest picks the phone's for "./SignInPage", so it is asked for by its file.
-    const { default: PreviewPage } = jest.requireActual<{ default: typeof ShopifySignIn01 }>("./SignInPage.tsx");
+    const { default: PreviewPage } = jest.requireActual<{ default: ComponentType<SignInPageProps> }>("./SignInPage.tsx");
     const preview = "Signing in with your Shopify account opens on a phone. The preview can't receive its return to the app.";
-    await renderTile(<PreviewPage {...fixtures.open} {...fixtures.ownTextColors} />);
+    const colours = { backgroundColor: "#FFFFFF", titleColor: "#101010", errorColor: "#B3261E", spinnerColor: "#111111", previewMessageColor: "#404040" };
+    await renderTile(<PreviewPage {...fixtures.open} {...colours} />);
     expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: "#101010" });
+    expect(screen.getByRole("header", { name: "Sign In" }).parent).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(screen.getByRole("button", { name: "Close" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#707070");
     expect(screen.getByText(preview)).toHaveStyle({ color: "#404040" });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: "#FFFFFF" });
     expect(screen.queryByTestId("webview")).not.toBeOnTheScreen();
-    await renderTile(<PreviewPage {...fixtures.open} />);
-    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: THEME.colors.onBackground.light });
-    expect(screen.getByText(preview)).toHaveStyle({ color: "#707070" });
+  });
+});
+
+describe("ShopifySignIn01's colours", () => {
+  const { colors } = THEME;
+  /** The colours the tile handed its page on its last draw. */
+  const coloursHandedToThePage = (page: ReturnType<typeof jest.spyOn>) => {
+    const { backgroundColor, titleColor, errorColor, spinnerColor, previewMessageColor } = page.mock.calls.at(-1)?.[0] as SignInPageProps;
+    return { backgroundColor, titleColor, errorColor, spinnerColor, previewMessageColor };
+  };
+  const tilesOwn = () => ({
+    backgroundColor: colors.background.light,
+    titleColor: colors.onBackground.light,
+    errorColor: "#B3261E",
+    spinnerColor: colors.primary.light,
+    previewMessageColor: "#707070",
+  });
+
+  test("by default the tile hands its page its own colours: the theme's background, onBackground and primary, red and grey; the header's line and close button are greys", async () => {
+    const page = jest.spyOn(phonePage, "default");
+    await renderTile(<ShopifySignIn01 {...fixtures.open} />);
+    expect(coloursHandedToThePage(page)).toEqual(tilesOwn());
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByRole("header", { name: "Sign In" }).parent).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(screen.getByRole("button", { name: "Close" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#707070");
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    const page = jest.spyOn(phonePage, "default");
+    await renderTile(<ShopifySignIn01 {...fixtures.themeColours} />);
+    expect(coloursHandedToThePage(page)).toEqual({
+      backgroundColor: colors.primary.light,
+      titleColor: colors.onPrimary.light,
+      errorColor: colors.accent.light,
+      spinnerColor: colors.onPrimary.light,
+      previewMessageColor: colors.onPrimary.light,
+    });
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const page = jest.spyOn(phonePage, "default");
+    await renderTile(<ShopifySignIn01 {...fixtures.badColours} />);
+    expect(coloursHandedToThePage(page)).toEqual(tilesOwn());
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByRole("header", { name: "Sign In" })).toHaveStyle({ color: colors.onBackground.light });
   });
 });

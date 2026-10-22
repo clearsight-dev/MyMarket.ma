@@ -42,7 +42,7 @@ export function ExpiredDialog({
   accentColor,
   buttonTextColor,
 }: ExpiredDialogProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => onClose?.()} statusBarTranslucent>
       <View style={styles.root}>
@@ -54,10 +54,10 @@ export function ExpiredDialog({
           accessible={false}
           importantForAccessibility="no"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
         />
         <View accessibilityViewIsModal style={[styles.panel, { backgroundColor }]}>
-          <View style={[styles.circle, { backgroundColor: getThemeValue("colors.brandSoft") }]}>
+          <View style={[styles.circle, { backgroundColor: "#E2E2E2" }]}>
             <Ionicons name="time-outline" size={26} color={accentColor} />
           </View>
           {title ? (

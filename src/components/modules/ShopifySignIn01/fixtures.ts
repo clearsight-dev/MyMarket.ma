@@ -37,6 +37,24 @@ export const fixtures = {
   },
   // The words and spinners on the page in the PM's own colours (§6.2 rule 17), spread over another state's props.
   ownTextColors: { titleColor: "#101010", errorColor: "#202020", spinnerColor: "#303030", previewMessageColor: "#404040" },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    ...attempt,
+    backgroundColor: "colors.primary",
+    titleColor: "colors.onPrimary",
+    errorColor: "colors.accent",
+    spinnerColor: "colors.onPrimary",
+    previewMessageColor: "colors.onPrimary",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...attempt,
+    backgroundColor: "#12",
+    titleColor: "grey-ish",
+    errorColor: "  ",
+    spinnerColor: 7 as unknown as string,
+    previewMessageColor: "colors.",
+  },
   // The PM cleared every screen-reader label.
   emptiedScreenReaderLabels: { ...attempt, closeLabel: "", pageLoadingLabel: "", finishingSignInLabel: "" },
 } satisfies Record<string, ShopifySignIn01Props>;

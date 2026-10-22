@@ -48,8 +48,9 @@ export function BillDetailsSheet({
   bottomInset,
 }: BillDetailsSheetProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  const ink = getThemeValue("colors.text");
-  const line = getThemeValue("colors.border");
+  const ink = getThemeValue("colors.onBackground");
+  // No field sets these: the lines, the wash behind the sheet and the sheet.
+  const line = "#E2E2E2";
   const payableWords = text("body", { size: 14, weight: "700" });
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -62,11 +63,11 @@ export function BillDetailsSheet({
           accessible={false}
           importantForAccessibility="no"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
         />
         <View
           accessibilityViewIsModal
-          style={[styles.sheet, { backgroundColor: getThemeValue("colors.elevated"), paddingBottom: 16 + bottomInset }]}
+          style={[styles.sheet, { backgroundColor: "#FFFFFF", paddingBottom: 16 + bottomInset }]}
         >
           <View style={[styles.header, { borderBottomColor: line }]}>
             <Pressable

@@ -73,29 +73,33 @@ export interface NotificationList01Props {
   showImagePlaceholder?: TBoolean;
   /** The placeholder's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the default. */
   placeholderIcon?: TText;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   placeholderIconColor?: TColor;
   /** The thin line between rows. */
   showSeparators?: TBoolean;
   /** Lines of a notification's text before it's cut short, 1–6. */
   bodyLines?: TNumber;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: grey, #707070. */
   bodyColor?: TColor;
   bodyTypography?: TTypography;
+  /** Default: grey, #707070. */
   timeColor?: TColor;
   /** The image's width and height, 40–96. */
   imageSize?: TNumber;
   /** The image's corner radius, 0–48. */
   imageRadius?: TNumber;
+  /** Default: a lighter grey, #ECECEC. */
   separatorColor?: TColor;
-  /** The loading and pull-to-refresh spinners, and the Retry button. */
+  /** The loading and pull-to-refresh spinners, and the Retry button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  /** The Retry button's words, on its fill. Default: the theme's onPrimary. */
   retryTextColor?: TColor;
   /** Padding and margin of each row. Default: 12 above and below, 16 at the sides; the separator runs between the side paddings. */
   spacing?: TSpacing;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   dayHeadingColor?: TColor;
   /** Over the default: heading, size 15, bold. */
   dayHeadingTypography?: TTypography;
@@ -358,21 +362,21 @@ export default function NotificationList01({
   groupByDay = false,
   showImagePlaceholder = false,
   placeholderIcon = DEFAULTS.placeholderIcon,
-  placeholderIconColor = "colors.muted",
+  placeholderIconColor,
   showSeparators = true,
   bodyLines = 3,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  bodyColor = "colors.muted",
+  bodyColor,
   bodyTypography,
-  timeColor = "colors.muted",
+  timeColor,
   imageSize = 56,
   imageRadius = 8,
-  separatorColor = "colors.hairline",
-  accentColor = "colors.primary",
-  retryTextColor = "colors.onPrimary",
+  separatorColor,
+  accentColor,
+  retryTextColor,
   spacing,
-  dayHeadingColor = "colors.text",
+  dayHeadingColor,
   dayHeadingTypography,
   dayHeadingSpacing,
 }: NotificationList01Props) {
@@ -406,7 +410,7 @@ export default function NotificationList01({
       showImages,
       placeholder:
         showImagePlaceholder === true
-          ? { icon: iconName as keyof typeof Ionicons.glyphMap, color: getThemeValue(placeholderIconColor) }
+          ? { icon: iconName as keyof typeof Ionicons.glyphMap, color: getThemeValue(placeholderIconColor, "#707070") }
           : null,
       bodyLines: Math.round(clamp(bodyLines, 1, 6, 3)),
       imageSize: Math.round(clamp(imageSize, 40, 96, 56)),
@@ -416,11 +420,11 @@ export default function NotificationList01({
       titleTypography,
       bodyTypography,
       colors: {
-        title: getThemeValue(titleColor),
-        body: getThemeValue(bodyColor),
-        time: getThemeValue(timeColor),
-        separator: getThemeValue(separatorColor),
-        imageBackground: getThemeValue("colors.surface"),
+        title: getThemeValue(titleColor, "colors.onBackground"),
+        body: getThemeValue(bodyColor, "#707070"),
+        time: getThemeValue(timeColor, "#707070"),
+        separator: getThemeValue(separatorColor, "#ECECEC"),
+        imageBackground: "#F1F1F1",
       },
     };
   }, [showImages, showImagePlaceholder, placeholderIcon, placeholderIconColor, bodyLines, imageSize, imageRadius, spacing, titleTypography,
@@ -434,7 +438,7 @@ export default function NotificationList01({
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
 
-  const accent = getThemeValue(accentColor);
+  const accent = getThemeValue(accentColor, "colors.primary");
   if (loading && shownItems.length === 0) {
     return (
       <View style={styles.centred}>
@@ -461,7 +465,7 @@ export default function NotificationList01({
   };
   const dayHeadingStyle = [
     spacingStyle(dayHeadingSpacing, DAY_HEADING_SPACING),
-    { color: getThemeValue(dayHeadingColor) },
+    { color: getThemeValue(dayHeadingColor, "colors.onBackground") },
     text("heading", { size: 15, weight: "700" }, dayHeadingTypography),
   ];
   const renderItem: ListRenderItem<ListItem> = ({ item, index }) => {
@@ -506,7 +510,7 @@ export default function NotificationList01({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+              style={[styles.centreText, { color: "#707070" }, text("body", { size: 14 })]}
             >
               {errorWords}
             </Text>
@@ -516,7 +520,7 @@ export default function NotificationList01({
               onPress={onRetry}
               style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
             </Pressable>
           </View>
         ) : null

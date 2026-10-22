@@ -113,6 +113,20 @@ describe("BuyAgainButton01", () => {
     expect(button()).toHaveStyle({ borderRadius: 40 });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<BuyAgainButton01 {...fixtures.themeColours} />);
+    expect(button()).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(screen.getByText("Buy again")).toHaveStyle({ color: THEME.colors.onAccent.light });
+    expect(button().parent).toHaveStyle({ backgroundColor: THEME.colors.background.light, borderTopColor: THEME.colors.onBackground.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<BuyAgainButton01 {...fixtures.badColours} />);
+    expect(button()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Buy again")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(button().parent).toHaveStyle({ backgroundColor: "#FFFFFF", borderTopColor: "#E2E2E2" });
+  });
+
   test("a bad publish still draws the button, with its own words, spacing and inset for what it got wrong", async () => {
     await renderTile(<BuyAgainButton01 {...fixtures.badLiveLayerValues} />);
     expect(button()).toHaveStyle({ borderRadius: 999 });

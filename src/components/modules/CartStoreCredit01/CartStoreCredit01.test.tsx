@@ -406,6 +406,50 @@ describe("CartStoreCredit01, the PM's fields", () => {
     expect(screen.getByText("Not with a pre-order.")).toHaveStyle({ color: "#333333" });
   });
 
+  test("the PM's colours can be the theme's: the six names, the sheet's included", async () => {
+    const user = userEvent.setup();
+    await renderCredit(fixtures.themeColours);
+    expect(row()).toHaveStyle({ backgroundColor: colors.primary.light, borderTopColor: colors.accent.light });
+    expect(screen.getByText("Store Credit · $50.00 available")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("$50.00")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: colors.accent.light });
+    const amountSheet = await openSheet(user);
+    expect(amountSheet.getByRole("header")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(amountSheet.getByRole("header").parent?.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("placeholderTextColor", colors.onPrimary.light);
+    expect(amountSheet.getByRole("button", { name: "Apply to Cart" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(amountSheet.getByText("Apply to Cart")).toHaveStyle({ color: colors.onAccent.light });
+    expect(amountSheet.getByText("Only what your order uses comes off your balance.")).toHaveStyle({ color: colors.onPrimary.light });
+    await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "abc");
+    expect(amountSheet.getByText("Enter an amount, like 25.00")).toHaveStyle({ color: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const user = userEvent.setup();
+    await renderCredit(fixtures.badColours);
+    expect(row()).toHaveStyle({ backgroundColor: colors.background.light, borderTopColor: "#E2E2E2" });
+    expect(screen.getByText("Store Credit · $50.00 available")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("· $50.00 available")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("$50.00")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Apply")).toHaveStyle({ color: colors.primary.light });
+    const amountSheet = await openSheet(user);
+    expect(amountSheet.getByRole("header")).toHaveStyle({ color: colors.onBackground.light });
+    expect(amountSheet.getByRole("header").parent?.parent).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("placeholderTextColor", "#D4D4D4");
+    expect(amountSheet.getByLabelText("Amount to apply").parent).toHaveStyle({ borderColor: "#E2E2E2" });
+    expect(sheetBackdrop("store-credit-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(amountSheet.getByRole("button", { name: "Close" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(amountSheet.getByRole("button", { name: "Apply to Cart" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(amountSheet.getByText("Apply to Cart")).toHaveStyle({ color: colors.onPrimary.light });
+    await fireEvent.changeText(amountSheet.getByLabelText("Amount to apply"), "abc");
+    expect(amountSheet.getByText("Enter an amount, like 25.00")).toHaveStyle({ color: "#B3261E" });
+    expect(amountSheet.getByLabelText("Amount to apply").parent).toHaveStyle({ borderColor: "#B3261E" });
+    await renderCredit(fixtures.preOrderInBadColours);
+    expect(strip("Not with a pre-order.")).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(screen.getByTestId("icon:lock-closed-outline")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByText("Not with a pre-order.")).toHaveStyle({ color: colors.onBackground.light });
+  });
+
   test("a bad publish still draws the row: its own corners, icon, label, state and spacing for what it got wrong", async () => {
     const user = userEvent.setup();
     await renderCredit(fixtures.badLiveLayerValues);
@@ -447,7 +491,7 @@ describe("CartStoreCredit01, the words on the sheet have fields of their own (§
     expect(amountSheet.getByLabelText("Amount to apply")).toHaveProp("placeholderTextColor", "#202020");
   });
 
-  test("unset, they keep today's: ink, and the control grey for the placeholder", async () => {
+  test("unset, they keep today's: the theme's onBackground, and grey for the placeholder", async () => {
     const user = userEvent.setup();
     await renderCredit(fixtures.ready);
     const amountSheet = await openSheet(user);

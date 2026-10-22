@@ -31,6 +31,24 @@ export const fixtures = {
   emptiedCloseLabel: { closeLabel: "" },
   // The words on the panel and its button in the PM's own colours (§6.2 rule 17), spread over another state's props.
   ownTextColors: { textColor: "#101010", hintColor: "#202020", errorColor: "#303030", buttonTextColor: "#404040" },
+  // The panel's own colours as the theme's: the six names.
+  themeColours: {
+    backgroundColor: "colors.primary",
+    backdropColor: "colors.onBackground",
+    accentColor: "colors.accent",
+    inputBorderColor: "colors.onPrimary",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    backgroundColor: "#12",
+    textColor: "grey-ish",
+    hintColor: "  ",
+    errorColor: 7 as unknown as string,
+    backdropColor: "colors.",
+    accentColor: "#GGGGGG",
+    buttonTextColor: "",
+    inputBorderColor: "line",
+  },
   // What a bad publish could send: words and out-of-range numbers in the corner radii.
   badLiveLayerValues: {
     borderRadius: "round" as unknown as number,

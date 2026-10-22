@@ -169,6 +169,34 @@ describe("AppSettings01", () => {
     expect(screen.getByRole("button", { name: "Notifications, Enabled" })).toHaveStyle({ borderWidth: 0 });
   });
 
+  test("by default the words and icons are in the theme's onBackground, the status pill in its primary", async () => {
+    await renderTile(<AppSettings01 {...fixtures.notificationsOn} />);
+    expect(screen.getByText("Accessibility")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:notifications-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("Enabled")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Enabled").parent).toHaveStyle({ borderColor: colors.primary.light });
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<AppSettings01 {...fixtures.ownColours} />);
+    expect(screen.getByRole("button", { name: "Accessibility" })).toHaveStyle({ borderBottomColor: "rgba(0,0,0,0.3)", backgroundColor: colors.background.light });
+    expect(screen.getByText("Accessibility")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:notifications-outline")).toHaveProp("color", "#6C5444");
+    expect(screen.getByText("Enabled")).toHaveStyle({ color: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<AppSettings01 {...fixtures.badColours} />);
+    const row = screen.getByRole("button", { name: "Accessibility" });
+    expect(row).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(styleOf(row).backgroundColor).toBeUndefined();
+    expect(screen.getByText("Accessibility")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:notifications-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("Enabled")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Enabled").parent).toHaveStyle({ borderColor: colors.primary.light });
+  });
+
   test("a bad publish of the rows' look: an unknown style is divided, a word keeps square corners, and corners past 16 are held to 16", async () => {
     await renderTile(<AppSettings01 {...fixtures.badRowLook} />);
     expect(screen.getByRole("button", { name: "Notifications, Enabled" })).toHaveStyle({ borderBottomWidth: 1, borderRadius: 0 });

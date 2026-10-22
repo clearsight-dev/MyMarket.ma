@@ -133,6 +133,34 @@ describe("CustomerAccountDetails01", () => {
     expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderWidth: 0 });
   });
 
+  test("by default the words and icons are in the theme's onBackground, the balance's pill in its primary", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.withStoreCredit} />);
+    expect(screen.getByText("Order History")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:cube-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("$19.75")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("$19.75").parent).toHaveStyle({ borderColor: colors.primary.light });
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.ownColours} />);
+    expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderBottomColor: "rgba(0,0,0,0.3)", backgroundColor: colors.background.light });
+    expect(screen.getByText("Order History")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:cube-outline")).toHaveProp("color", "#6C5444");
+    expect(screen.getByText("$19.75")).toHaveStyle({ color: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<CustomerAccountDetails01 {...fixtures.badColours} />);
+    const row = screen.getByRole("button", { name: "Order History" });
+    expect(row).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(styleOf(row).backgroundColor).toBeUndefined();
+    expect(screen.getByText("Order History")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:cube-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("$19.75")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("$19.75").parent).toHaveStyle({ borderColor: colors.primary.light });
+  });
+
   test("a bad publish of the rows' look: an unknown style is divided, a word keeps square corners, and corners past 16 are held to 16", async () => {
     await renderTile(<CustomerAccountDetails01 {...fixtures.badRowLook} />);
     expect(screen.getByRole("button", { name: "Order History" })).toHaveStyle({ borderBottomWidth: 1, borderRadius: 0 });

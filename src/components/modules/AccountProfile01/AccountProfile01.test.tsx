@@ -505,7 +505,7 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
     const consent = editProfile.getByText(CONSENT);
     expect(consent).toHaveStyle({ fontSize: 14, lineHeight: 22 });
     expect(consent.parent).toHaveStyle({ backgroundColor: "#F1F1F1", borderRadius: 8, padding: 16 });
-    // The switch's track: `primary` when on, `control` when off (iOS's names for trackColor).
+    // The switch's track: the theme's primary when on, grey when off (iOS's names for trackColor).
     expect(editProfile.getByRole("switch", { name: CONSENT }).props).toMatchObject({ onTintColor: colors.primary.light, tintColor: "#D4D4D4" });
 
     const update = editProfile.getByRole("button", { name: "Update Profile" });
@@ -859,6 +859,68 @@ describe("AccountProfile01, the Edit Profile sheet", () => {
   });
 });
 
+describe("AccountProfile01's colours", () => {
+  test("the PM's colours can be the theme's: the six names, on the profile and its sheet", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.themeColours} onSaveProfile={saveProfile()} />);
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByRole("button", { name: "Edit Profile" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("Edit Profile")).toHaveStyle({ color: colors.onAccent.light });
+    const editProfile = await openSheet(user);
+    expect(panel()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(editProfile.getByRole("header", { name: "Edit Profile" })).toHaveStyle({ color: colors.onPrimary.light });
+    expect(editProfile.getByText("First Name")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", colors.onPrimary.light);
+    expect(editProfile.getByLabelText("Last Name").parent).toHaveStyle({ borderColor: colors.onPrimary.light });
+    expect(editProfile.getByTestId("icon:person-outline").props).toMatchObject({ color: colors.accent.light });
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    expect(editProfile.getByRole("button", { name: "Update Profile" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("the card's colours can be the theme's too", async () => {
+    await renderTile(<AccountProfile01 {...fixtures.cardInThemeColours} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:person").props).toMatchObject({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:person").parent).toHaveStyle({ backgroundColor: colors.onPrimary.light, borderColor: colors.accent.light });
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("sarah.mitchell@example.com")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const user = userEvent.setup();
+    await renderTile(<AccountProfile01 {...fixtures.badColours} onSaveProfile={saveProfile(false)} />);
+    expect(screen.getByText("Sarah Mitchell")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Edit Profile" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Edit Profile")).toHaveStyle({ color: colors.onPrimary.light });
+    const editProfile = await openSheet(user);
+    expect(panel()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(sheetBackdrop("edit-profile-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(editProfile.getByRole("header", { name: "Edit Profile" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(editProfile.getByText("First Name")).toHaveStyle({ color: "#707070" });
+    expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", "#D4D4D4");
+    expect(editProfile.getByLabelText("Last Name").parent).toHaveStyle({ borderColor: "#E2E2E2" });
+    expect(editProfile.getByTestId("icon:person-outline").props).toMatchObject({ color: colors.primary.light });
+    await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
+    expect(editProfile.getByRole("button", { name: "Update Profile" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: colors.onPrimary.light });
+    await user.press(editProfile.getByRole("button", { name: "Update Profile" }));
+    expect(editProfile.getByRole("alert")).toHaveStyle({ color: "#B3261E" });
+
+    await renderTile(<AccountProfile01 {...fixtures.cardInBadColours} onSaveProfile={saveProfile()} />);
+    expect(screen.getByRole("button", { name: /^Sarah Mitchell/ })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:person").props).toMatchObject({ color: colors.background.light });
+    expect(screen.getByTestId("icon:person").parent).toHaveStyle({ backgroundColor: colors.onBackground.light, borderColor: "#E2E2E2" });
+    expect(screen.getByText("sarah.mitchell@example.com")).toHaveStyle({ color: "#707070" });
+
+    await renderTile(<AccountProfile01 {...fixtures.signInFailedInBadColours} />);
+    expect(screen.getByText("You are not signed in.")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Sign In" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Sign In")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Couldn't reach the store. Check your connection and try again.")).toHaveStyle({ color: "#B3261E" });
+  });
+});
+
 describe("AccountProfile01, text size", () => {
   test("every Text and TextInput follows the Accessibility screen's font-size switch, off by default", async () => {
     const user = userEvent.setup();
@@ -905,7 +967,7 @@ describe("AccountProfile01, the words on the Edit Profile sheet have fields of t
     expect(editProfile.getByLabelText("First Name")).toHaveProp("placeholderTextColor", "#303030");
     expect(editProfile.getByText("First Name")).toHaveStyle({ color: "#202020" });
     expect(editProfile.getByLabelText("Email")).toHaveStyle({ color: "#202020" });
-    // The consent card has a fill of its own (the theme's surface): its words keep the theme's ink.
+    // The consent card has a fill of its own (soft grey): its words keep the theme's onBackground.
     expect(editProfile.getByText(CONSENT)).toHaveStyle({ color: colors.onBackground.light });
     await fireEvent.changeText(editProfile.getByLabelText("First Name"), "Sara");
     expect(editProfile.getByText("Update Profile")).toHaveStyle({ color: "#404040" });
@@ -915,7 +977,7 @@ describe("AccountProfile01, the words on the Edit Profile sheet have fields of t
     expect(editProfile.getByRole("alert")).toHaveStyle({ color: "#505050" });
   });
 
-  test("unset, they keep today's: ink, the control grey for the placeholder, and onPrimary for the spinner", async () => {
+  test("unset, they keep today's: the theme's onBackground, grey for the placeholder, and onPrimary for the spinner", async () => {
     const { onSaveProfile } = saveThatWaits();
     const user = userEvent.setup();
     await renderTile(<AccountProfile01 {...fixtures.withProfile} onSaveProfile={onSaveProfile} />);

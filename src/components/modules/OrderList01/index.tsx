@@ -71,27 +71,31 @@ export interface OrderList01Props {
   /** The line under each row (`rows`). */
   showDividers?: TBoolean;
   showChevron?: TBoolean;
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
+  /** Default: the theme's onBackground. */
   nameColor?: TColor;
   nameTypography?: TTypography;
-  /** The date and the status. */
+  /** The date and the status. Default: grey, #707070. */
   detailsColor?: TColor;
+  /** Default: the theme's onBackground. */
   totalColor?: TColor;
   totalTypography?: TTypography;
+  /** Default: the theme's onBackground. */
   chevronColor?: TColor;
-  /** The spinners and the Retry button. */
+  /** The spinners and the Retry button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  /** The Retry button's words, on its fill. Default: the theme's onPrimary. */
   retryTextColor?: TColor;
-  /** Default: "colors.elevated". */
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** The card's 1pt border. Default: "colors.border". */
+  /** The card's 1pt border. Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
   /** The card's corner radius, 0–24 (default 12). */
   cardRadius?: TNumber;
-  /** The pill behind the status on a card. Default: "colors.surface". */
+  /** The pill behind the status on a card. Default: soft grey, #F1F1F1. */
   statusPillColor?: TColor;
-  /** The status's words in the pill. Default: "colors.text". */
+  /** The status's words in the pill. Default: the theme's onBackground. */
   statusPillTextColor?: TColor;
   /**
    * Padding and margin of each row. Default: 18 above and below, 16 at the sides. Cards: 12 inside,
@@ -320,20 +324,20 @@ export default function OrderList01({
   totalLabel,
   showDividers = true,
   showChevron = true,
-  dividerColor = "colors.border",
-  nameColor = "colors.text",
+  dividerColor,
+  nameColor,
   nameTypography,
-  detailsColor = "colors.muted",
-  totalColor = "colors.text",
+  detailsColor,
+  totalColor,
   totalTypography,
-  chevronColor = "colors.text",
-  accentColor = "colors.primary",
-  retryTextColor = "colors.onPrimary",
-  cardColor = "colors.elevated",
-  cardBorderColor = "colors.border",
+  chevronColor,
+  accentColor,
+  retryTextColor,
+  cardColor,
+  cardBorderColor,
   cardRadius,
-  statusPillColor = "colors.surface",
-  statusPillTextColor = "colors.text",
+  statusPillColor,
+  statusPillTextColor,
   spacing,
 }: OrderList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -376,15 +380,15 @@ export default function OrderList01({
       nameTypography,
       totalTypography,
       colors: {
-        name: getThemeValue(nameColor),
-        details: getThemeValue(detailsColor),
-        total: getThemeValue(totalColor),
-        chevron: getThemeValue(chevronColor),
-        divider: getThemeValue(dividerColor),
-        card: getThemeValue(cardColor),
-        cardBorder: getThemeValue(cardBorderColor),
-        pill: getThemeValue(statusPillColor),
-        pillText: getThemeValue(statusPillTextColor),
+        name: getThemeValue(nameColor, "colors.onBackground"),
+        details: getThemeValue(detailsColor, "#707070"),
+        total: getThemeValue(totalColor, "colors.onBackground"),
+        chevron: getThemeValue(chevronColor, "colors.onBackground"),
+        divider: getThemeValue(dividerColor, "#E2E2E2"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        cardBorder: getThemeValue(cardBorderColor, "#E2E2E2"),
+        pill: getThemeValue(statusPillColor, "#F1F1F1"),
+        pillText: getThemeValue(statusPillTextColor, "colors.onBackground"),
       },
     };
   }, [rowStyle, spacing, showDividers, showChevron, cardRadius, orderLabel, totalLabel, nameTypography, totalTypography, getThemeValue, nameColor,
@@ -404,7 +408,7 @@ export default function OrderList01({
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
 
-  const accent = getThemeValue(accentColor);
+  const accent = getThemeValue(accentColor, "colors.primary");
   if (loading && rows.length === 0) {
     return (
       <View style={styles.centred}>
@@ -422,7 +426,7 @@ export default function OrderList01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+          style={[styles.centreText, { color: "#707070" }, text("body", { size: 14 })]}
         >
           {errorWords}
         </Text>
@@ -432,7 +436,7 @@ export default function OrderList01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
         </Pressable>
       </View>
     );

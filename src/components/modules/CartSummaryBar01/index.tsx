@@ -80,35 +80,37 @@ export interface CartSummaryBar01Props {
   /** Under the button while checkout is held back (`checkoutBlocked`). Empty (the default): no words. */
   blockedMessage?: TText;
 
+  /** Default: the theme's background. */
   backgroundColor?: TColor;
-  /** The line along the bar's top, and the one above the total. */
+  /** The line along the bar's top, and the one above the total. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
-  /** "Subtotal", "Discount" and "Total". */
+  /** "Subtotal", "Discount" and "Total". Default: grey, #707070. */
   labelColor?: TColor;
-  /** The amounts. */
+  /** The amounts. Default: the theme's onBackground. */
   amountColor?: TColor;
-  /** The amount taken off. */
+  /** The amount taken off. Default: ink, #111111. */
   discountColor?: TColor;
-  /** The store credit taken off. */
+  /** The store credit taken off. Default: the theme's primary. */
   creditColor?: TColor;
-  /** The ⓘ. */
+  /** The ⓘ. Default: grey, #707070. */
   footnoteColor?: TColor;
-  /** The note's bubble, and its words. */
+  /** The note's bubble (default: the theme's onBackground), and its words (default: the theme's background). */
   footnoteBubbleColor?: TColor;
   footnoteBubbleTextColor?: TColor;
-  /** The button's colour. */
+  /** The button's colour. Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /**
    * The button while it can't be pressed (`checkoutDisabled`, `checkoutBlocked`). Neither set (the
    * default): the button's own colours, dimmed. Either set: no dimming, and the one left unset is the
-   * button's own.
+   * button's own. A value that is no colour counts as unset.
    */
   disabledButtonColor?: TColor;
   disabledButtonTextColor?: TColor;
-  /** `blockedMessage`. Default: "colors.destructive". */
+  /** `blockedMessage`. Default: red, #B3261E. */
   blockedMessageColor?: TColor;
-  /** `totalWithDetails`: the link. Default: "colors.primary". */
+  /** `totalWithDetails`: the link. Default: the theme's primary. */
   detailsColor?: TColor;
   /** The amount to pay: the subtotal alone, or the total under the breakdown. */
   amountTypography?: TTypography;
@@ -117,14 +119,15 @@ export interface CartSummaryBar01Props {
   buttonRadius?: TNumber;
   /** Button height, 44–60. */
   buttonHeight?: TNumber;
+  /** The dialog's panel. Default: white, #FFFFFF. */
   expiredBackgroundColor?: TColor;
-  /** The dialog's title. Default: "colors.text". */
+  /** The dialog's title. Default: the theme's onBackground. */
   expiredTitleColor?: TColor;
-  /** The dialog's message. Default: "colors.muted". */
+  /** The dialog's message. Default: grey, #707070. */
   expiredMessageColor?: TColor;
-  /** The dialog's icon and button. */
+  /** The dialog's icon and button. Default: the theme's primary. */
   expiredAccentColor?: TColor;
-  /** The words on the dialog's button, on its fill. Default: "colors.onPrimary". */
+  /** The words on the dialog's button, on its fill. Default: the theme's onPrimary. */
   expiredButtonTextColor?: TColor;
 }
 
@@ -159,9 +162,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words ? words : fallback);
-
-/** A colour the PM set: words that aren't empty. */
-const colorSet = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
 
 /**
  * The subtotal's words with `{count}` filled in by how many items the cart holds; the default words
@@ -225,30 +225,30 @@ export default function CartSummaryBar01({
   expiredMessage,
   expiredButtonLabel,
   blockedMessage = "",
-  backgroundColor = "colors.background",
-  borderColor = "colors.border",
-  labelColor = "colors.muted",
-  amountColor = "colors.text",
-  discountColor = "colors.success",
-  creditColor = "colors.primary",
-  footnoteColor = "colors.muted",
-  footnoteBubbleColor = "colors.text",
-  footnoteBubbleTextColor = "colors.background",
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  backgroundColor,
+  borderColor,
+  labelColor,
+  amountColor,
+  discountColor,
+  creditColor,
+  footnoteColor,
+  footnoteBubbleColor,
+  footnoteBubbleTextColor,
+  buttonColor,
+  buttonTextColor,
   disabledButtonColor,
   disabledButtonTextColor,
-  blockedMessageColor = "colors.destructive",
-  detailsColor = "colors.primary",
+  blockedMessageColor,
+  detailsColor,
   amountTypography,
   buttonTypography,
   buttonRadius,
   buttonHeight,
-  expiredBackgroundColor = "colors.elevated",
-  expiredTitleColor = "colors.text",
-  expiredMessageColor = "colors.muted",
-  expiredAccentColor = "colors.primary",
-  expiredButtonTextColor = "colors.onPrimary",
+  expiredBackgroundColor,
+  expiredTitleColor,
+  expiredMessageColor,
+  expiredAccentColor,
+  expiredButtonTextColor,
 }: CartSummaryBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // The SDK's figures as the bar shows them; a bad value shows nothing rather than "$NaN".
@@ -291,25 +291,25 @@ export default function CartSummaryBar01({
       title={textOr(expiredTitle, DEFAULTS.expiredTitle)}
       message={textOr(expiredMessage, DEFAULTS.expiredMessage)}
       buttonLabel={textOr(expiredButtonLabel, DEFAULTS.expiredButtonLabel)}
-      backgroundColor={getThemeValue(expiredBackgroundColor)}
-      titleColor={getThemeValue(expiredTitleColor)}
-      messageColor={getThemeValue(expiredMessageColor)}
-      accentColor={getThemeValue(expiredAccentColor)}
-      buttonTextColor={getThemeValue(expiredButtonTextColor)}
+      backgroundColor={getThemeValue(expiredBackgroundColor, "#FFFFFF")}
+      titleColor={getThemeValue(expiredTitleColor, "colors.onBackground")}
+      messageColor={getThemeValue(expiredMessageColor, "#707070")}
+      accentColor={getThemeValue(expiredAccentColor, "colors.primary")}
+      buttonTextColor={getThemeValue(expiredButtonTextColor, "colors.onPrimary")}
     />
   );
   // A hidden bar keeps its dialog: the cart can empty while the shopper reads why checkout stopped.
   if (hidden) return dialog;
 
   const colors = {
-    border: getThemeValue(borderColor),
-    label: getThemeValue(labelColor),
-    amount: getThemeValue(amountColor),
-    discount: getThemeValue(discountColor),
-    credit: getThemeValue(creditColor),
-    footnote: getThemeValue(footnoteColor),
-    button: getThemeValue(buttonColor),
-    buttonText: getThemeValue(buttonTextColor),
+    border: getThemeValue(borderColor, "#E2E2E2"),
+    label: getThemeValue(labelColor, "#707070"),
+    amount: getThemeValue(amountColor, "colors.onBackground"),
+    discount: getThemeValue(discountColor, "#111111"),
+    credit: getThemeValue(creditColor, "colors.primary"),
+    footnote: getThemeValue(footnoteColor, "#707070"),
+    button: getThemeValue(buttonColor, "colors.primary"),
+    buttonText: getThemeValue(buttonTextColor, "colors.onPrimary"),
   };
   // A total only with what took something off: a total with nothing between it and the subtotal
   // disagrees with it for no stated reason, and a discount with no total leaves the shopper to do the sum.
@@ -331,11 +331,12 @@ export default function CartSummaryBar01({
   const lineWords = text("body", { size: 12.25 });
   // The button while it can't be pressed: the PM's colours, or the button's own dimmed.
   const buttonOff = checkoutDisabled || checkoutBlocked === true;
-  const disabledColors = buttonOff && (colorSet(disabledButtonColor) || colorSet(disabledButtonTextColor));
-  const buttonFill = disabledColors && colorSet(disabledButtonColor) ? getThemeValue(disabledButtonColor) : colors.button;
-  const buttonInk = disabledColors && colorSet(disabledButtonTextColor) ? getThemeValue(disabledButtonTextColor) : colors.buttonText;
+  // Either set to a colour (getThemeValue draws nothing for a value that is none): no dimming.
+  const disabledColors = buttonOff && (!!getThemeValue(disabledButtonColor) || !!getThemeValue(disabledButtonTextColor));
+  const buttonFill = disabledColors ? getThemeValue(disabledButtonColor, colors.button) : colors.button;
+  const buttonInk = disabledColors ? getThemeValue(disabledButtonTextColor, colors.buttonText) : colors.buttonText;
 
-  const bubbleColor = getThemeValue(footnoteBubbleColor);
+  const bubbleColor = getThemeValue(footnoteBubbleColor, "colors.onBackground");
   const tipLeft = infoIconMiddle === null ? 12 : Math.max(infoIconMiddle - TIP_SIZE / 2, 8);
 
   // The amount to pay's label with the ⓘ; the bubble stands above the label.
@@ -349,7 +350,7 @@ export default function CartSummaryBar01({
             <Text
               allowFontScaling={fontScaling}
               accessibilityLiveRegion="polite"
-              style={[{ color: getThemeValue(footnoteBubbleTextColor) }, text("body", { size: 12.25, lineHeight: 17 })]}
+              style={[{ color: getThemeValue(footnoteBubbleTextColor, "colors.background") }, text("body", { size: 12.25, lineHeight: 17 })]}
             >
               {footnoteWords}
             </Text>
@@ -405,7 +406,7 @@ export default function CartSummaryBar01({
         style={[
           styles.bar,
           {
-            backgroundColor: getThemeValue(backgroundColor),
+            backgroundColor: getThemeValue(backgroundColor, "colors.background"),
             borderTopColor: colors.border,
             paddingBottom: Math.max(clamp(bottomInset, 0, MAX_BOTTOM_INSET, 0), 16),
           },
@@ -422,7 +423,7 @@ export default function CartSummaryBar01({
                 onPress={() => setDetailsOpen(true)}
                 style={({ pressed }) => pressed && styles.pressed}
               >
-                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(detailsColor) }, text("body", { size: 12.25 })]}>
+                <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(detailsColor, "colors.primary") }, text("body", { size: 12.25 })]}>
                   {detailsWords}
                 </Text>
               </Pressable>
@@ -514,7 +515,7 @@ export default function CartSummaryBar01({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.blockedMessage, { color: getThemeValue(blockedMessageColor) }, text("body", { size: 14, lineHeight: 20 })]}
+              style={[styles.blockedMessage, { color: getThemeValue(blockedMessageColor, "#B3261E") }, text("body", { size: 14, lineHeight: 20 })]}
             >
               {blockedWords}
             </Text>

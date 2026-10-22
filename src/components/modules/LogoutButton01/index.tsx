@@ -14,6 +14,7 @@ export interface LogoutButton01Props {
   icon?: TText;
   showIcon?: TBoolean;
   align?: TEnum<"left" | "center">;
+  /** The words and the icon. Default: dark grey, #585858. */
   color?: TColor;
   labelTypography?: TTypography;
   /** Padding and margin. Default: 24 above and below, 16 at the sides. */
@@ -39,17 +40,19 @@ export interface LogoutButton01Props {
   /** An Ionicons name, in the tinted circle above the confirmation's title. An unknown name falls back to the default. */
   confirmIcon?: TText;
   showConfirmIcon?: TBoolean;
-  /** Tints the confirmation's circle and Confirm with the theme's destructive colour. */
+  /** Warning colours: Confirm and the icon red (#B3261E), the circle soft grey. */
   confirmDestructive?: TBoolean;
+  /** The confirmation's panel. Default: white, #FFFFFF. */
   confirmBackgroundColor?: TColor;
-  /** The confirmation's title. Default: "colors.text". */
+  /** The confirmation's title. Default: the theme's onBackground. */
   confirmTitleColor?: TColor;
-  /** The confirmation's message. Default: "colors.muted". */
+  /** The confirmation's message. Default: grey, #707070. */
   confirmMessageColor?: TColor;
+  /** The wash behind the confirmation. Default: black at 20%, rgba(0,0,0,0.2). */
   confirmBackdropColor?: TColor;
-  /** Confirm's fill and the icon's colour. Default: the theme's primary (destructive with `confirmDestructive`). */
+  /** Confirm's fill and the icon's colour. Default: the theme's primary (red, #B3261E, with `confirmDestructive`). */
   confirmAccentColor?: TColor;
-  /** Confirm's words, and its spinner while signing out, on its fill. Default: "colors.onPrimary". */
+  /** Confirm's words, and its spinner while signing out, on its fill. Default: the theme's onPrimary. */
   confirmButtonTextColor?: TColor;
   confirmTitleTypography?: TTypography;
   /** The confirmation's corner radius, 0–24. */
@@ -103,7 +106,7 @@ export default function LogoutButton01({
   icon = DEFAULTS.icon,
   showIcon = true,
   align = "left",
-  color = "colors.logout",
+  color,
   labelTypography,
   spacing,
   onConfirmLogout,
@@ -148,7 +151,7 @@ export default function LogoutButton01({
 
   if (!signedIn || !label) return null;
   const colors = {
-    text: getThemeValue(color),
+    text: getThemeValue(color, "#585858"),
   };
   return (
     <>
@@ -178,12 +181,12 @@ export default function LogoutButton01({
         icon={knownIcon(confirmIcon, DEFAULTS.confirmIcon)}
         showIcon={showConfirmIcon}
         destructive={confirmDestructive}
-        backgroundColor={confirmBackgroundColor}
-        titleColor={confirmTitleColor}
-        messageColor={confirmMessageColor}
-        backdropColor={confirmBackdropColor}
-        accentColor={confirmAccentColor}
-        confirmTextColor={confirmButtonTextColor}
+        backgroundColor={getThemeValue(confirmBackgroundColor, "#FFFFFF")}
+        titleColor={getThemeValue(confirmTitleColor, "colors.onBackground")}
+        messageColor={getThemeValue(confirmMessageColor, "#707070")}
+        backdropColor={getThemeValue(confirmBackdropColor, "rgba(0,0,0,0.2)")}
+        accentColor={getThemeValue(confirmAccentColor, confirmDestructive ? "#B3261E" : "colors.primary")}
+        confirmTextColor={getThemeValue(confirmButtonTextColor, "colors.onPrimary")}
         titleTypography={confirmTitleTypography}
         borderRadius={confirmRadius}
         buttonRadius={confirmButtonRadius}

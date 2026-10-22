@@ -48,9 +48,39 @@ export const fixtures = {
     cancelLabel: "",
     turningOffLabel: "",
   },
-  pmColors: { ...general, value: true, switchOnColor: "#123456", switchOffColor: "colors.border", labelColor: "colors.primary" },
+  pmColors: { ...general, value: true, switchOnColor: "#123456", switchOffColor: "#E2E2E2", labelColor: "colors.primary" },
   // Turning off asks, with the words on the dialog in the PM's own colours (§6.2 rule 17).
   ownTextColors: { ...general, value: true, confirmTurnOff: true, confirmMessageColor: "#101010", confirmButtonTextColor: "#202020" },
+  // The PM's colours as the theme's: the six names, on the setting and its dialog.
+  themeColours: {
+    ...general,
+    value: true,
+    confirmTurnOff: true,
+    labelColor: "colors.primary",
+    descriptionColor: "colors.accent",
+    switchOnColor: "colors.accent",
+    switchOffColor: "colors.onBackground",
+    confirmBackgroundColor: "colors.background",
+    confirmMessageColor: "colors.primary",
+    confirmBackdropColor: "colors.onBackground",
+    confirmAccentColor: "colors.accent",
+    confirmButtonTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...general,
+    value: true,
+    confirmTurnOff: true,
+    labelColor: "#12",
+    descriptionColor: "grey-ish",
+    switchOnColor: "  ",
+    switchOffColor: 7 as unknown as string,
+    confirmBackgroundColor: "colors.",
+    confirmMessageColor: "#GGGGGG",
+    confirmBackdropColor: "dim",
+    confirmAccentColor: "",
+    confirmButtonTextColor: "white-ish",
+  },
   // What a bad publish could send: words and negatives in the spacing, and words and out-of-range
   // numbers in the dialog's corner radii.
   badLiveLayerValues: {

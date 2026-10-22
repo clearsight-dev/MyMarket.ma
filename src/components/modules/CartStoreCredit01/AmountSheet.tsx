@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TNumber } from "@tiledev/types";
+import type { TNumber } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -42,17 +42,18 @@ export interface AmountSheetProps {
   invalidAmountText: string;
   closeLabel: string;
   applyingLabel: string;
-  backgroundColor: TColor;
+  /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
+  backgroundColor: string;
   /** The title, the currency sign and the typed amount. */
-  textColor: TColor;
+  textColor: string;
   /** The field's "0.00" while it is empty. */
-  placeholderColor: TColor;
+  placeholderColor: string;
   /** The Apply button. */
-  accentColor: TColor;
-  accentTextColor: TColor;
-  fieldBorderColor: TColor;
-  noteColor: TColor;
-  errorColor: TColor;
+  accentColor: string;
+  accentTextColor: string;
+  fieldBorderColor: string;
+  noteColor: string;
+  errorColor: string;
   /** Top corner radius, 0–24. */
   cornerRadius?: TNumber;
 }
@@ -103,7 +104,7 @@ export function AmountSheet({
   errorColor,
   cornerRadius,
 }: AmountSheetProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
   const [amount, setAmount] = useState(prefillAmount);
   // An error belongs to an Apply from this opening; one left from before isn't shown.
@@ -130,12 +131,15 @@ export function AmountSheet({
   };
 
   const colors = {
-    text: getThemeValue(textColor),
-    note: getThemeValue(noteColor),
-    accent: getThemeValue(accentColor),
-    onAccent: getThemeValue(accentTextColor),
-    fieldBorder: getThemeValue(fieldBorderColor),
-    lightBackground: getThemeValue("colors.surface"),
+    text: textColor,
+    note: noteColor,
+    accent: accentColor,
+    onAccent: accentTextColor,
+    fieldBorder: fieldBorderColor,
+    // No field sets these: the close button's and the empty button's soft grey, the wash, the footer's line.
+    lightBackground: "#F1F1F1",
+    backdrop: "rgba(0,0,0,0.2)",
+    line: "#E2E2E2",
   };
   const radius = clamp(cornerRadius, 0, 24, 16);
   const small = text("body", { size: 12.25, lineHeight: 17.5 });
@@ -155,11 +159,11 @@ export function AmountSheet({
             importantForAccessibility="no"
             disabled={applying}
             onPress={close}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
           />
           <View
             accessibilityViewIsModal
-            style={[styles.sheet, { backgroundColor: getThemeValue(backgroundColor), borderTopLeftRadius: radius, borderTopRightRadius: radius }]}
+            style={[styles.sheet, { backgroundColor, borderTopLeftRadius: radius, borderTopRightRadius: radius }]}
           >
             <View style={styles.header}>
               <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: colors.text }, text("heading", { size: 17.5, weight: "600" })]}>
@@ -189,7 +193,7 @@ export function AmountSheet({
                 <Text allowFontScaling={fontScaling} style={[{ color: colors.note }, text("body", { size: 12.25, weight: "600" })]}>
                   {fieldLabel}
                 </Text>
-                <View style={[styles.field, { borderColor: showInvalid ? getThemeValue(errorColor) : colors.fieldBorder }]}>
+                <View style={[styles.field, { borderColor: showInvalid ? errorColor : colors.fieldBorder }]}>
                   {currencySymbol ? (
                     <Text allowFontScaling={fontScaling} style={[{ color: colors.text }, text("heading", { size: 21, weight: "600" })]}>
                       {currencySymbol}
@@ -211,14 +215,14 @@ export function AmountSheet({
                     // stock "Done" toolbar above the keyboard, which broke the sheet (fixed 2026-10-08).
                     // Apply stays in view above the keyboard.
                     placeholder="0.00"
-                    placeholderTextColor={getThemeValue(placeholderColor)}
+                    placeholderTextColor={placeholderColor}
                     accessibilityLabel={fieldLabel}
                     accessibilityState={{ disabled: applying }}
                     style={[styles.input, { color: colors.text }, text("heading", { size: 21, weight: "600" })]}
                   />
                 </View>
                 {showInvalid ? (
-                  <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(errorColor) }, small]}>
+                  <Text allowFontScaling={fontScaling} style={[{ color: errorColor }, small]}>
                     {invalidAmountText}
                   </Text>
                 ) : note ? (
@@ -231,12 +235,12 @@ export function AmountSheet({
               {/* An alert to screen readers; Android also announces it as it appears (the live region). */}
               {showError ? (
                 <View style={styles.errorRow}>
-                  <Ionicons name="alert-circle-outline" size={16} color={getThemeValue(errorColor)} />
+                  <Ionicons name="alert-circle-outline" size={16} color={errorColor} />
                   <Text
                     allowFontScaling={fontScaling}
                     accessibilityRole="alert"
                     accessibilityLiveRegion="polite"
-                    style={[styles.errorText, { color: getThemeValue(errorColor) }, text("body", { size: 12.25, lineHeight: 17.5 })]}
+                    style={[styles.errorText, { color: errorColor }, text("body", { size: 12.25, lineHeight: 17.5 })]}
                   >
                     {errorText}
                   </Text>
@@ -244,7 +248,7 @@ export function AmountSheet({
               ) : null}
             </View>
 
-            <View style={[styles.footer, { borderTopColor: getThemeValue("colors.border"), paddingBottom: insets.bottom || 12 }]}>
+            <View style={[styles.footer, { borderTopColor: colors.line, paddingBottom: insets.bottom || 12 }]}>
               {/* While applying, the button gives way to its spinner: a spinner inside a button would be a
                   control inside a control, which a screen reader reads as one. */}
               {applying ? (

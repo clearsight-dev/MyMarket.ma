@@ -16,7 +16,9 @@ export interface RewardsBubble01Props {
   icon?: TText;
   /** Bubble diameter, 44–64. */
   size?: TNumber;
+  /** The bubble, and the rewards page's spinner. Default: the theme's primary. */
   backgroundColor?: TColor;
+  /** Default: the theme's onPrimary. */
   iconColor?: TColor;
   closeLabel?: TText;
   /** The rewards page's spinner, for screen readers. Empty keeps the default. */
@@ -42,8 +44,8 @@ export default function RewardsBubble01({
   titleTypography,
   icon = "gift",
   size = 52,
-  backgroundColor = "colors.primary",
-  iconColor = "colors.onPrimary",
+  backgroundColor,
+  iconColor,
   closeLabel = DEFAULTS.closeLabel,
   loadingLabel = DEFAULTS.loadingLabel,
 }: RewardsBubble01Props) {
@@ -56,7 +58,8 @@ export default function RewardsBubble01({
   const diameter = clamp(size, 44, 64, 52);
   const iconName = icon in Ionicons.glyphMap ? (icon as keyof typeof Ionicons.glyphMap) : "gift";
   const colors = {
-    text: getThemeValue("colors.text"),
+    bubble: getThemeValue(backgroundColor, "colors.primary"),
+    text: getThemeValue("colors.onBackground"),
   };
   const openRewards = () => {
     if (Platform.OS === "web") void Linking.openURL(url);
@@ -74,16 +77,16 @@ export default function RewardsBubble01({
         onPress={openRewards}
         style={({ pressed }) => [
           styles.bubble,
-          { width: diameter, height: diameter, borderRadius: diameter / 2, backgroundColor: getThemeValue(backgroundColor) },
+          { width: diameter, height: diameter, borderRadius: diameter / 2, backgroundColor: colors.bubble },
           pressed && styles.pressed,
         ]}
       >
-        <Ionicons name={iconName} size={Math.round(diameter * 0.46)} color={getThemeValue(iconColor)} />
+        <Ionicons name={iconName} size={Math.round(diameter * 0.46)} color={getThemeValue(iconColor, "colors.onPrimary")} />
       </Pressable>
 
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
         <SafeAreaView style={[styles.panel, { backgroundColor: getThemeValue("colors.background") }]}>
-          <View style={[styles.header, { borderBottomColor: getThemeValue("colors.control") }]}>
+          <View style={[styles.header, { borderBottomColor: "#D4D4D4" }]}>
             <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: colors.text }, text("heading", { size: 16.1, weight: "600" }, titleTypography)]}>
               {title}
             </Text>
@@ -103,7 +106,7 @@ export default function RewardsBubble01({
                 accessible
                 accessibilityRole="progressbar"
                 accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
-                color={getThemeValue(backgroundColor)}
+                color={colors.bubble}
                 style={StyleSheet.absoluteFill}
               />
             ) : null}

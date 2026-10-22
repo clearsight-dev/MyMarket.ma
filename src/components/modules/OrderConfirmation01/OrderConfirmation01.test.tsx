@@ -126,6 +126,19 @@ describe("OrderConfirmation01", () => {
     expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({ backgroundColor: "#707070" });
     expect(screen.getByText("Continue Shopping")).toHaveStyle({ color: "#808080" });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<OrderConfirmation01 {...fixtures.badColours} />);
+    expect(column()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(circleAround("checkmark-circle")).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(screen.getByTestId("icon:checkmark-circle")).toHaveProp("color", THEME.colors.primary.light);
+    expect(screen.getByRole("header", { name: TITLE })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Order #1042")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText(WITH_EMAIL)).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("View Orders")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Continue Shopping")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
 });
 
 describe("OrderConfirmation01, a bad publish", () => {

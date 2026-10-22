@@ -1,5 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 import { screen } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import AppVersion01 from "./index";
@@ -38,6 +39,24 @@ describe("AppVersion01", () => {
     await renderTile(<AppVersion01 {...fixtures.labelsCleared} />);
     expect(screen.getByText("6.1.1")).toBeOnTheScreen();
     expect(screen.getByText("0.0.1")).toBeOnTheScreen();
+  });
+
+  test("by default both lines are grey", async () => {
+    await renderTile(<AppVersion01 {...fixtures.versionAndReference} />);
+    expect(screen.getByText("App Ver: 6.1.1")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Ref Number: 0.0.1")).toHaveStyle({ color: "#707070" });
+  });
+
+  test("the PM's colour: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<AppVersion01 {...fixtures.themeColour} />);
+    expect(screen.getByText("App Ver: 6.1.1")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    await renderTile(<AppVersion01 {...fixtures.ownColour} />);
+    expect(screen.getByText("Ref Number: 0.0.1")).toHaveStyle({ color: "#6C5444" });
+  });
+
+  test("a bad publish of the colour draws the tile's own grey", async () => {
+    await renderTile(<AppVersion01 {...fixtures.badColours} />);
+    expect(screen.getByText("App Ver: 6.1.1")).toHaveStyle({ color: "#707070" });
   });
 
   test("keeps its own spacing for sides a bad publish got wrong, and takes the good ones", async () => {

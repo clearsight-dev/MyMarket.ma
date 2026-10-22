@@ -99,7 +99,7 @@ describe("OrderLineItems01", () => {
     expect(allOfType("Text", line(EARRINGS)).map((element) => element.children.join(""))).toEqual(["12", "Pearl Drop Earrings", "$4.00/ea", "$48.00"]);
   });
 
-  test("sits in production's card: the theme's raised colour, 16 inside, rounded on top for the totals below", async () => {
+  test("sits in production's card: white, 16 inside, rounded on top for the totals below", async () => {
     await renderTile(<OrderLineItems01 {...fixtures.lines} />);
     expect(card()).toHaveStyle({
       backgroundColor: "#FFFFFF",
@@ -153,6 +153,26 @@ describe("OrderLineItems01", () => {
     expect(allOfType("Image", line(DRESS))[0].parent).toHaveStyle({ borderRadius: 40 });
     expect(badge(DRESS)).toHaveStyle({ backgroundColor: "#444444", borderColor: "#101010" });
     expect(screen.getByText("2")).toHaveStyle({ color: "#555555" });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<OrderLineItems01 {...fixtures.themeColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("S / Blush")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(badge(DRESS)).toHaveStyle({ backgroundColor: THEME.colors.accent.light, borderColor: THEME.colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: THEME.colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<OrderLineItems01 {...fixtures.badColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("Blush Wrap Dress")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("S / Blush")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(badge(DRESS)).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderColor: "#FFFFFF" });
+    expect(screen.getByText("2")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
   test("renders nothing while hidden, or for an order with no lines", async () => {

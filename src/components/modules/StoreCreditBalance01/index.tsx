@@ -25,12 +25,17 @@ export interface StoreCreditBalance01Props {
   /** For screen readers: the spinner while the balance loads. Cleared, it falls back to the default. */
   loadingLabel?: TText;
 
+  /** The card's fill. Default: soft grey, #F1F1F1. */
   backgroundColor?: TColor;
+  /** The card's outline. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
+  /** Default: grey, #707070. */
   labelColor?: TColor;
+  /** Default: the theme's onBackground. */
   balanceColor?: TColor;
-  /** The spinner in place of the amount while the balance loads. Default: "colors.primary". */
+  /** The spinner in place of the amount while the balance loads. Default: the theme's primary. */
   spinnerColor?: TColor;
+  /** The message when the balance couldn't be loaded. Default: grey, #707070. */
   errorColor?: TColor;
   labelTypography?: TTypography;
   balanceTypography?: TTypography;
@@ -101,12 +106,12 @@ export default function StoreCreditBalance01({
   label,
   errorText,
   loadingLabel,
-  backgroundColor = "colors.surface",
-  borderColor = "colors.border",
-  labelColor = "colors.muted",
-  balanceColor = "colors.text",
-  spinnerColor = "colors.primary",
-  errorColor = "colors.muted",
+  backgroundColor,
+  borderColor,
+  labelColor,
+  balanceColor,
+  spinnerColor,
+  errorColor,
   labelTypography,
   balanceTypography,
   borderRadius,
@@ -133,13 +138,13 @@ export default function StoreCreditBalance01({
         styles.card,
         spacingStyle(spacing, SPACING),
         {
-          backgroundColor: getThemeValue(backgroundColor),
-          borderColor: getThemeValue(borderColor),
+          backgroundColor: getThemeValue(backgroundColor, "#F1F1F1"),
+          borderColor: getThemeValue(borderColor, "#E2E2E2"),
           borderRadius: clamp(borderRadius, 0, 24, 16),
         },
       ]}
     >
-      <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(labelColor) }, text("body", { size: 12.25 }, labelTypography)]}>
+      <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(labelColor, "#707070") }, text("body", { size: 12.25 }, labelTypography)]}>
         {textOr(label, DEFAULTS.label)}
       </Text>
       {loading ? (
@@ -147,13 +152,13 @@ export default function StoreCreditBalance01({
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel={textOr(loadingLabel, DEFAULTS.loadingLabel)}
-          color={getThemeValue(spinnerColor)}
+          color={getThemeValue(spinnerColor, "colors.primary")}
           style={styles.spinner}
         />
       ) : amount ? (
         <Text
           allowFontScaling={fontScaling}
-          style={[{ color: getThemeValue(balanceColor) }, text("body", { size: 35, weight: "700", lineHeight: AMOUNT_LINE }, balanceTypography)]}
+          style={[{ color: getThemeValue(balanceColor, "colors.onBackground") }, text("body", { size: 35, weight: "700", lineHeight: AMOUNT_LINE }, balanceTypography)]}
         >
           {amount}
         </Text>
@@ -166,7 +171,7 @@ export default function StoreCreditBalance01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.error, { color: getThemeValue(errorColor) }, text("body", { size: 12.25 })]}
+          style={[styles.error, { color: getThemeValue(errorColor, "#707070") }, text("body", { size: 12.25 })]}
         >
           {message}
         </Text>

@@ -38,10 +38,13 @@ export interface AccountProfile01Props {
   loadingLabel?: TText;
   showEditProfile?: TBoolean;
 
+  /** The name, or the signed-out words. Default: the theme's onBackground. */
   textColor?: TColor;
+  /** Edit Profile and Sign In, and the spinners. Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
-  /** The store-unreachable message, and the Edit Profile sheet's message when saving fails. Default: "colors.destructive". */
+  /** The store-unreachable message, and the Edit Profile sheet's message when saving fails. Default: red, #B3261E. */
   errorColor?: TColor;
   titleTypography?: TTypography;
   /** Button corner radius, 0–24. */
@@ -61,21 +64,21 @@ export interface AccountProfile01Props {
   bannerImage?: TImage;
   /** The banner's width over its height, 1–3 (default 1.8). */
   bannerAspectRatio?: TNumber;
-  /** The card's fill. Default: "colors.surface". */
+  /** The card's fill. Default: soft grey, #F1F1F1. */
   cardColor?: TColor;
   /** The card's corner radius in the card layout, 0–24. Default: 0 (square). */
   cardRadius?: TNumber;
   /** A soft shadow under the card, in the card layout. Default: off. */
   showCardShadow?: TBoolean;
-  /** The avatar's circle. Default: "colors.text". */
+  /** The avatar's circle. Default: the theme's onBackground. */
   avatarColor?: TColor;
-  /** The person icon inside the avatar. Default: "colors.background". */
+  /** The person icon inside the avatar. Default: the theme's background. */
   avatarIconColor?: TColor;
-  /** The thin ring round the avatar. Default: "colors.border". */
+  /** The thin ring round the avatar. Default: light grey, #E2E2E2. */
   avatarRingColor?: TColor;
   /** The email under the name in the card and banner layouts, signed in. Default: on. */
   showEmail?: TBoolean;
-  /** The line under the name in the card and banner layouts: the email signed in, the Sign In words signed out. Default: "colors.muted". */
+  /** The line under the name in the card and banner layouts: the email signed in, the Sign In words signed out. Default: grey, #707070. */
   emailColor?: TColor;
   emailTypography?: TTypography;
 
@@ -108,17 +111,19 @@ export interface AccountProfile01Props {
   closeLabel?: TText;
   /** For screen readers: the spinner in place of Update Profile while saving. */
   savingLabel?: TText;
+  /** Default: the theme's background. */
   editProfileSheetBackgroundColor?: TColor;
-  /** The sheet's title, the heading over the fields, and the typed names. Default: "colors.text". */
+  /** The sheet's title, the heading over the fields, and the typed names. Default: the theme's onBackground. */
   editProfileSheetTextColor?: TColor;
-  /** The fields' labels, and the locked email. Default: "colors.muted". */
+  /** The fields' labels, and the locked email. Default: grey, #707070. */
   editProfileSheetLabelColor?: TColor;
-  /** The name fields' placeholder. Default: "colors.control". */
+  /** The name fields' placeholder. Default: grey, #D4D4D4. */
   editProfileSheetPlaceholderColor?: TColor;
-  /** The field icons, the switch when on, and Update Profile when there's something to save. */
+  /** The field icons, the switch when on, and Update Profile when there's something to save. Default: the theme's primary. */
   editProfileSheetAccentColor?: TColor;
-  /** Update Profile's words and its saving spinner, on the accent's fill. Default: "colors.onPrimary". */
+  /** Update Profile's words and its saving spinner, on the accent's fill. Default: the theme's onPrimary. */
   editProfileSheetButtonTextColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   editProfileSheetFieldBorderColor?: TColor;
   /** The sheet's top corner radius, 0–24. */
   editProfileSheetCornerRadius?: TNumber;
@@ -204,23 +209,23 @@ export default function AccountProfile01({
   errorText = DEFAULTS.errorText,
   loadingLabel = DEFAULTS.loadingLabel,
   showEditProfile = true,
-  textColor = "colors.text",
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
-  errorColor = "colors.destructive",
+  textColor,
+  buttonColor,
+  buttonTextColor,
+  errorColor,
   titleTypography,
   buttonRadius,
   layout = "centred",
   bannerImage,
   bannerAspectRatio,
-  cardColor = "colors.surface",
+  cardColor,
   cardRadius,
   showCardShadow = false,
-  avatarColor = "colors.text",
-  avatarIconColor = "colors.background",
-  avatarRingColor = "colors.border",
+  avatarColor,
+  avatarIconColor,
+  avatarRingColor,
   showEmail = true,
-  emailColor = "colors.muted",
+  emailColor,
   emailTypography,
   onPressSignIn,
   onSaveProfile,
@@ -235,13 +240,13 @@ export default function AccountProfile01({
   saveErrorText,
   closeLabel,
   savingLabel,
-  editProfileSheetBackgroundColor = "colors.background",
-  editProfileSheetTextColor = "colors.text",
-  editProfileSheetLabelColor = "colors.muted",
-  editProfileSheetPlaceholderColor = "colors.control",
-  editProfileSheetAccentColor = "colors.primary",
-  editProfileSheetButtonTextColor = "colors.onPrimary",
-  editProfileSheetFieldBorderColor = "colors.border",
+  editProfileSheetBackgroundColor,
+  editProfileSheetTextColor,
+  editProfileSheetLabelColor,
+  editProfileSheetPlaceholderColor,
+  editProfileSheetAccentColor,
+  editProfileSheetButtonTextColor,
+  editProfileSheetFieldBorderColor,
   editProfileSheetCornerRadius = 16,
 }: AccountProfile01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -263,11 +268,13 @@ export default function AccountProfile01({
   }, [canEditProfile]);
 
   const colors = {
-    primary: getThemeValue(buttonColor),
+    primary: getThemeValue(buttonColor, "colors.primary"),
+    // The store-unreachable message here, and the sheet's when saving fails.
+    error: getThemeValue(errorColor, "#B3261E"),
   };
-  const onAccent = getThemeValue(buttonTextColor);
+  const onAccent = getThemeValue(buttonTextColor, "colors.onPrimary");
   const radius = clamp(buttonRadius, 0, 24, 8);
-  const titleStyle = [{ color: getThemeValue(textColor) }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)];
+  const titleStyle = [{ color: getThemeValue(textColor, "colors.onBackground") }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)];
   const label = [{ color: onAccent }, text("body", { size: 14, weight: "600" })];
   // Sign In is the only way to sign in, so a cleared label keeps the default rather than a blank button.
   const signInText = signInLabel || DEFAULTS.signInLabel;
@@ -291,14 +298,14 @@ export default function AccountProfile01({
         saveErrorText={textOr(saveErrorText, DEFAULTS.saveErrorText)}
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
-        backgroundColor={editProfileSheetBackgroundColor}
-        textColor={editProfileSheetTextColor}
-        labelColor={editProfileSheetLabelColor}
-        placeholderColor={editProfileSheetPlaceholderColor}
-        accentColor={editProfileSheetAccentColor}
-        buttonTextColor={editProfileSheetButtonTextColor}
-        fieldBorderColor={editProfileSheetFieldBorderColor}
-        errorColor={errorColor}
+        backgroundColor={getThemeValue(editProfileSheetBackgroundColor, "colors.background")}
+        textColor={getThemeValue(editProfileSheetTextColor, "colors.onBackground")}
+        labelColor={getThemeValue(editProfileSheetLabelColor, "#707070")}
+        placeholderColor={getThemeValue(editProfileSheetPlaceholderColor, "#D4D4D4")}
+        accentColor={getThemeValue(editProfileSheetAccentColor, "colors.primary")}
+        buttonTextColor={getThemeValue(editProfileSheetButtonTextColor, "colors.onPrimary")}
+        fieldBorderColor={getThemeValue(editProfileSheetFieldBorderColor, "#E2E2E2")}
+        errorColor={colors.error}
         cornerRadius={editProfileSheetCornerRadius}
       />
     ) : null;
@@ -312,7 +319,7 @@ export default function AccountProfile01({
   );
   const errorMessage = (style: object) =>
     error && errorText ? (
-      <Text allowFontScaling={fontScaling} accessibilityLiveRegion="polite" style={[style, { color: getThemeValue(errorColor) }, text("body", { size: 13 })]}>
+      <Text allowFontScaling={fontScaling} accessibilityLiveRegion="polite" style={[style, { color: colors.error }, text("body", { size: 13 })]}>
         {errorText}
       </Text>
     ) : null;
@@ -327,21 +334,21 @@ export default function AccountProfile01({
     const corners = clamp(cardRadius, 0, 24, 0);
     const cardStyle = [
       styles.card,
-      { backgroundColor: getThemeValue(cardColor) },
+      { backgroundColor: getThemeValue(cardColor, "#F1F1F1") },
       corners > 0 ? { borderRadius: corners } : null,
       // Only a PM's "on" draws the shadow (a bad publish keeps the card flat).
-      showCardShadow === true ? [CARD_SHADOW, { shadowColor: getThemeValue("colors.text") }] : null,
+      showCardShadow === true ? [CARD_SHADOW, { shadowColor: getThemeValue("colors.onBackground") }] : null,
     ];
     const avatar = (
-      <View style={[styles.avatar, { backgroundColor: getThemeValue(avatarColor), borderColor: getThemeValue(avatarRingColor) }]}>
-        <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor)} />
+      <View style={[styles.avatar, { backgroundColor: getThemeValue(avatarColor, "colors.onBackground"), borderColor: getThemeValue(avatarRingColor, "#E2E2E2") }]}>
+        <Ionicons name="person" size={26} color={getThemeValue(avatarIconColor, "colors.background")} />
       </View>
     );
     const words = (
       <View style={styles.cardWords}>
         {title ? <Text allowFontScaling={fontScaling} numberOfLines={1} style={titleStyle}>{title}</Text> : null}
         {line ? (
-          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: getThemeValue(emailColor) }, text("body", { size: 14 }, emailTypography)]}>
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: getThemeValue(emailColor, "#707070") }, text("body", { size: 14 }, emailTypography)]}>
             {line}
           </Text>
         ) : null}

@@ -34,6 +34,27 @@ export const fixtures = {
   pmLoadingLabel: { loading: true, loadingLabel: "Checking your credit" },
   // What's drawn on the card in the PM's own colours (§6.2 rule 17), spread over another state's props.
   ownTextColors: { spinnerColor: "#101010" },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    balance: usd("12.50"),
+    error: true,
+    backgroundColor: "colors.primary",
+    borderColor: "colors.accent",
+    labelColor: "colors.onPrimary",
+    balanceColor: "colors.onPrimary",
+    errorColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    balance: usd("12.50"),
+    error: true,
+    backgroundColor: "#12",
+    borderColor: "grey-ish",
+    labelColor: "  ",
+    balanceColor: 7 as unknown as string,
+    errorColor: "colors.",
+  },
+  badSpinnerColour: { loading: true, spinnerColor: "blue-ish" },
   // Words a PM cleared in the Live Layer: each falls back to its default.
   wordsCleared: { balance: usd("12.50"), error: true, label: "", errorText: "", loadingLabel: "" },
   loadingLabelCleared: { loading: true, loadingLabel: "" },

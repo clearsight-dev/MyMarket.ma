@@ -64,6 +64,24 @@ describe("NoticeCard01", () => {
     expect(screen.getByText("Open Settings →")).toHaveStyle({ color: "#A94D62" });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<NoticeCard01 {...fixtures.themeColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:notifications-off-outline")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("Notifications are off for this app")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("You turned them off in your device settings, so we can't switch them back on from here.")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Open Settings →")).toHaveStyle({ color: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<NoticeCard01 {...fixtures.badColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:notifications-off-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("Notifications are off for this app")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("You turned them off in your device settings, so we can't switch them back on from here.")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Open Settings →")).toHaveStyle({ color: colors.primary.light });
+  });
+
   test("still draws when a bad publish sends words and out-of-range numbers", async () => {
     await renderTile(<NoticeCard01 {...fixtures.badLiveLayerValues} />);
     expect(card()).toHaveStyle({ borderRadius: 12, marginTop: 20, marginLeft: 16 });

@@ -163,9 +163,9 @@ export interface CartLineList01Props {
   imageAspectRatio?: TAspectRatio;
   /** `cover` (the default) fills the shape, cropping the edges; `contain` shows the whole photo. */
   imageFit?: TEnum<"cover" | "contain">;
-  /** Behind the photo, seen round one shown whole and while it loads. Default: "colors.surface". */
+  /** Behind the photo, seen round one shown whole and while it loads. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
-  /** Cards only. Default: "colors.elevated". */
+  /** Cards only. Default: white, #FFFFFF. */
   cardColor?: TColor;
   /** Cards only: the corner radius, 0–16 (default 4). */
   cardRadius?: TNumber;
@@ -173,33 +173,38 @@ export interface CartLineList01Props {
   cardSpacing?: TSpacing;
   /** Cards only: the space between two cards, 0–24 (default 12). */
   cardGap?: TNumber;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The size line, the pre-order note and an ended reservation. */
+  /** The size line, the pre-order note and an ended reservation. Default: grey, #707070. */
   sizeColor?: TColor;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
   priceTypography?: TTypography;
-  /** "Reserved till …". */
+  /** "Reserved till …". Default: the theme's primary. */
   reservationColor?: TColor;
-  /** The pre-order pill's words and icon, and its fill. */
+  /** The pre-order pill's words and icon (default: the theme's primary), and its fill (default: light grey, #E2E2E2). */
   preOrderColor?: TColor;
   preOrderBackgroundColor?: TColor;
-  /** A giveaway prize's card: its fill and its border. */
+  /** A giveaway prize's card fill. Default: a soft blush, #F7F3F1. */
   prizeCardColor?: TColor;
+  /** A giveaway prize's card border. Default: rose, #D9BBAF. */
   prizeCardBorderColor?: TColor;
-  /** A giveaway prize's gift. */
+  /** A giveaway prize's gift. Default: a soft rose, #E0BEB0. */
   prizeIconColor?: TColor;
-  /** A giveaway prize's struck-through full price. */
+  /** A giveaway prize's struck-through full price. Default: a warm grey, #B6B3B2. */
   prizeFullPriceColor?: TColor;
-  /** The ring of `−` and `+`. */
+  /** The ring of `−` and `+`. Default: grey, #D4D4D4. */
   stepperBorderColor?: TColor;
-  /** The `−` and `+` icons and the quantity. */
+  /** The `−` and `+` icons and the quantity. Default: the theme's onBackground. */
   stepperIconColor?: TColor;
+  /** Default: grey, #707070. */
   removeIconColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
-  /** The sold-out words. Default: "colors.destructive". */
+  /** The sold-out words. Default: red, #B3261E. */
   soldOutColor?: TColor;
-  /** The spinners. */
+  /** The spinners. Default: the theme's primary. */
   accentColor?: TColor;
   /**
    * Padding and margin of each row. Default: 16 inside, all round; the divider runs along the row's foot.
@@ -826,30 +831,29 @@ export default function CartLineList01({
   imageRadius,
   imageAspectRatio = "1:1",
   imageFit = "cover",
-  imageBackgroundColor = "colors.surface",
-  cardColor = "colors.elevated",
+  imageBackgroundColor,
+  cardColor,
   cardRadius,
   cardSpacing,
   cardGap,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  sizeColor = "colors.muted",
-  priceColor = "colors.text",
+  sizeColor,
+  priceColor,
   priceTypography,
-  reservationColor = "colors.primary",
-  preOrderColor = "colors.primary",
-  preOrderBackgroundColor = "colors.brandSoft",
-  // The design the Head of Engineering sent (2026-10-05): no theme colour is these.
-  prizeCardColor = "#F7F3F1",
-  prizeCardBorderColor = "#D9BBAF",
-  prizeIconColor = "#E0BEB0",
-  prizeFullPriceColor = "#B6B3B2",
-  stepperBorderColor = "colors.control",
-  stepperIconColor = "colors.text",
-  removeIconColor = "colors.muted",
-  dividerColor = "colors.border",
-  soldOutColor = "colors.destructive",
-  accentColor = "colors.primary",
+  reservationColor,
+  preOrderColor,
+  preOrderBackgroundColor,
+  prizeCardColor,
+  prizeCardBorderColor,
+  prizeIconColor,
+  prizeFullPriceColor,
+  stepperBorderColor,
+  stepperIconColor,
+  removeIconColor,
+  dividerColor,
+  soldOutColor,
+  accentColor,
   spacing,
 }: CartLineList01Props) {
   const items = useMemo(() => viewsOf(lines), [lines]);
@@ -896,24 +900,25 @@ export default function CartLineList01({
       titleTypography,
       priceTypography,
       colors: {
-        title: getThemeValue(titleColor),
-        size: getThemeValue(sizeColor),
-        price: getThemeValue(priceColor),
-        reservation: getThemeValue(reservationColor),
-        preOrder: getThemeValue(preOrderColor),
-        preOrderBackground: getThemeValue(preOrderBackgroundColor),
-        prizeCard: getThemeValue(prizeCardColor),
-        prizeCardBorder: getThemeValue(prizeCardBorderColor),
-        prizeIcon: getThemeValue(prizeIconColor),
-        prizeFullPrice: getThemeValue(prizeFullPriceColor),
-        stepperBorder: getThemeValue(stepperBorderColor),
-        stepperIcon: getThemeValue(stepperIconColor),
-        removeIcon: getThemeValue(removeIconColor),
-        divider: getThemeValue(dividerColor),
-        imageBackground: getThemeValue(imageBackgroundColor),
-        spinner: getThemeValue(accentColor),
-        card: getThemeValue(cardColor),
-        soldOut: getThemeValue(soldOutColor),
+        title: getThemeValue(titleColor, "colors.onBackground"),
+        size: getThemeValue(sizeColor, "#707070"),
+        price: getThemeValue(priceColor, "colors.onBackground"),
+        reservation: getThemeValue(reservationColor, "colors.primary"),
+        preOrder: getThemeValue(preOrderColor, "colors.primary"),
+        preOrderBackground: getThemeValue(preOrderBackgroundColor, "#E2E2E2"),
+        // The design the Head of Engineering sent (2026-10-05): no theme colour is these.
+        prizeCard: getThemeValue(prizeCardColor, "#F7F3F1"),
+        prizeCardBorder: getThemeValue(prizeCardBorderColor, "#D9BBAF"),
+        prizeIcon: getThemeValue(prizeIconColor, "#E0BEB0"),
+        prizeFullPrice: getThemeValue(prizeFullPriceColor, "#B6B3B2"),
+        stepperBorder: getThemeValue(stepperBorderColor, "#D4D4D4"),
+        stepperIcon: getThemeValue(stepperIconColor, "colors.onBackground"),
+        removeIcon: getThemeValue(removeIconColor, "#707070"),
+        divider: getThemeValue(dividerColor, "#E2E2E2"),
+        imageBackground: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        spinner: getThemeValue(accentColor, "colors.primary"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        soldOut: getThemeValue(soldOutColor, "#B3261E"),
       },
     };
   }, [imageSize, imageRadius, showDividers, showRemoveButton, spacing, titleTypography, priceTypography, getThemeValue, titleColor, sizeColor,

@@ -314,6 +314,37 @@ describe("OrderList01", () => {
     expect(screen.getByText("Sep 28, 2026")).toHaveStyle({ color: "#7B2D26" });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<OrderList01 {...fixtures.themeColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("#1004")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByText("Sep 28, 2026")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(screen.getByText("$79.90")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", THEME.colors.accent.light);
+    expect(row(FULFILLED)).toHaveStyle({ borderBottomColor: THEME.colors.onBackground.light });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.accent.light);
+    await renderTile(<OrderList01 {...fixtures.cardsInThemeColours} />);
+    expect(row(FULFILLED)).toHaveStyle({ backgroundColor: THEME.colors.background.light, borderColor: THEME.colors.primary.light });
+    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: THEME.colors.onAccent.light });
+    expect(screen.getByText("Fulfilled").parent).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<OrderList01 {...fixtures.badColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("#1004")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Sep 28, 2026")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("$79.90")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getAllByTestId("icon:chevron-forward")[0]).toHaveProp("color", THEME.colors.onBackground.light);
+    expect(row(FULFILLED)).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.primary.light);
+    await renderTile(<OrderList01 {...fixtures.cardsInBadColours} />);
+    expect(row(FULFILLED)).toHaveStyle({ backgroundColor: "#FFFFFF", borderColor: "#E2E2E2" });
+    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Fulfilled").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    await renderTile(<OrderList01 {...fixtures.error} accentColor="#GGGGGG" retryTextColor="" />);
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("a card without a status the tile knows has the chevron alone at the top; without the chevron too, no top line", async () => {
     await renderTile(<OrderList01 {...fixtures.cardsUnknownStatus} />);
     const chevron = screen.getByTestId("icon:chevron-forward");

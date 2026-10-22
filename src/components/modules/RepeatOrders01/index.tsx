@@ -37,10 +37,10 @@ export interface RepeatOrders01Props {
   buyAgainAccessibilityLabel?: TText;
   /** How the button is drawn: `filled` (the default), a plate in its colour; `outlined`, an outline in its colour. */
   buyAgainButton?: TEnum<"filled" | "outlined">;
-  /** The button's colour: its plate, or its outline. Default: "colors.primary". */
+  /** The button's colour: its plate, or its outline. Default: the theme's primary. */
   buyAgainColor?: TColor;
   /**
-   * The button's words. Default: "colors.onPrimary" when filled; "colors.primary" when outlined (the
+   * The button's words. Default: the theme's onPrimary when filled; its primary when outlined (the
    * outline's own default). Until 2026-10-19 outlined words took `buyAgainColor`'s value: words never take
    * the outline's field (§6.2 rule 17), so a PM who sets the outline sets the words beside it.
    */
@@ -54,7 +54,7 @@ export interface RepeatOrders01Props {
   showTitle?: TBoolean;
   /** Where the heading sits: `center` (the default) or `left`. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** Hides the section (it hides itself while there is nothing to show). */
@@ -68,7 +68,7 @@ export interface RepeatOrders01Props {
 
   /** The photo's shape. Default: "1:1", square. */
   imageAspectRatio?: TAspectRatio;
-  /** The ground behind each photo (seen round a whole photo). Default: "colors.surface". */
+  /** The ground behind each photo (seen round a whole photo). Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** How a photo fills its shape: `cover` (the default) fills it, cropping the edges; `contain` shows it whole. */
   imageFit?: TEnum<"cover" | "contain">;
@@ -84,7 +84,7 @@ export interface RepeatOrders01Props {
    * product with one variant (Shopify calls it "Default Title") or whose variant is gone.
    */
   showVariantTitle?: TBoolean;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   variantTitleColor?: TColor;
   variantTitleTypography?: TTypography;
   /** The price under the name. Default: on. */
@@ -95,9 +95,9 @@ export interface RepeatOrders01Props {
   cardRadius?: TNumber;
   /** Default: on. */
   showCardBorder?: TBoolean;
-  /** Default: "colors.elevated". */
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
   /** Padding inside the card, round the photo, the name and price, and the button. Default: 10 on every side. */
   cardSpacing?: TSpacing;
@@ -107,12 +107,12 @@ export interface RepeatOrders01Props {
   textGap?: TNumber;
   /** Where the name and price sit across the card: `left` (the default) or `center`. */
   textAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   productTitleColor?: TColor;
   productTitleTypography?: TTypography;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  /** The price before the sale, struck through beside the price. Default: grey, #707070. */
   compareAtPriceColor?: TColor;
   priceTypography?: TTypography;
 }
@@ -392,7 +392,7 @@ export default function RepeatOrders01({
   cardWidthFraction,
   gap,
   imageAspectRatio = "1:1",
-  imageBackgroundColor = "colors.surface",
+  imageBackgroundColor,
   imageFit = "cover",
   photoShape = "rectangle",
   titleLines = "2",
@@ -454,16 +454,16 @@ export default function RepeatOrders01({
       buttonOutlined,
       buttonRadius: clamp(buyAgainCornerRadius, 0, 20, 4),
       colors: {
-        card: getThemeValue(cardColor ?? "colors.elevated"),
-        border: getThemeValue(cardBorderColor ?? "colors.border"),
-        lightBackground: getThemeValue(imageBackgroundColor),
-        title: getThemeValue(productTitleColor ?? "colors.text"),
-        variantTitle: getThemeValue(variantTitleColor ?? "colors.text"),
-        price: getThemeValue(priceColor ?? "colors.text"),
-        compareAtPrice: getThemeValue(compareAtPriceColor ?? "colors.muted"),
-        button: getThemeValue(buyAgainColor ?? "colors.primary"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        lightBackground: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        title: getThemeValue(productTitleColor, "colors.onBackground"),
+        variantTitle: getThemeValue(variantTitleColor, "colors.onBackground"),
+        price: getThemeValue(priceColor, "colors.onBackground"),
+        compareAtPrice: getThemeValue(compareAtPriceColor, "#707070"),
+        button: getThemeValue(buyAgainColor, "colors.primary"),
         // The words' own field, else the brand colour outlined (on the card's colour) or its ink filled.
-        buttonText: getThemeValue(buyAgainTextColor ?? (buttonOutlined ? "colors.primary" : "colors.onPrimary")),
+        buttonText: getThemeValue(buyAgainTextColor, buttonOutlined ? "colors.primary" : "colors.onPrimary"),
       },
       productTitleTypography,
       variantTitleTypography,
@@ -576,7 +576,7 @@ export default function RepeatOrders01({
             styles.heading,
             // Only "left" moves the heading off the middle; anything else (a bad publish included) is centred.
             titleAlign !== "left" && styles.centred,
-            { color: getThemeValue(titleColor ?? "colors.text") },
+            { color: getThemeValue(titleColor, "colors.onBackground") },
             text("heading", { size: 16, weight: "700" }, titleTypography),
           ]}
         >

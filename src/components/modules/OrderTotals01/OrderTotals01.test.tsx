@@ -57,7 +57,7 @@ describe("OrderTotals01", () => {
     expect(screen.getByLabelText("Shipping, $6.95")).toHaveStyle({ paddingVertical: 6 });
   });
 
-  test("a line above the rows, in the theme's hairline colour", async () => {
+  test("a line above the rows, in a lighter grey", async () => {
     await renderTile(<OrderTotals01 {...fixtures.everyRow} />);
     expect(block()).toHaveStyle({ borderTopWidth: 1, borderTopColor: "#ECECEC", paddingTop: 10 });
   });
@@ -184,6 +184,25 @@ describe("OrderTotals01", () => {
     expect(screen.getByText("TOTAL SAVINGS $10.00")).toHaveStyle({ color: "#333333" });
     expect(block()).toHaveStyle({ borderTopColor: "#444444" });
     expect(card()).toHaveStyle({ backgroundColor: "#101010", borderTopLeftRadius: 8, borderBottomLeftRadius: 0, paddingBottom: 24, marginBottom: 0 });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<OrderTotals01 {...fixtures.themeColours} />);
+    expect(screen.getByText("Shipping")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("USD")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("TOTAL SAVINGS $10.00")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(block()).toHaveStyle({ borderTopColor: THEME.colors.onPrimary.light });
+    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<OrderTotals01 {...fixtures.badColours} />);
+    expect(screen.getByText("Shipping")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("USD")).toHaveStyle({ color: "#707070" });
+    expect(screen.getAllByTestId("icon:pricetag-outline")[0]).toHaveProp("color", "#707070");
+    expect(screen.getByText("TOTAL SAVINGS $10.00")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(block()).toHaveStyle({ borderTopColor: "#ECECEC" });
+    expect(card()).toHaveStyle({ backgroundColor: "#FFFFFF" });
   });
 
   test("renders nothing while hidden, or before there's any money to show", async () => {
