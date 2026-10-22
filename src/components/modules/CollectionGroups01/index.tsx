@@ -31,22 +31,22 @@ export interface CollectionGroups01Props {
    */
   layout?: TEnum<"twoColumns" | "oneColumn">;
 
-  /** The open group's tab. Default: "colors.text". */
+  /** The open group's tab. Default: the theme's onBackground. */
   selectedTabColor?: TColor;
-  /** The open group's tab's words. Default: "colors.background". */
+  /** The open group's tab's words. Default: the theme's background. */
   selectedTabTextColor?: TColor;
-  /** The other tabs. Default: "colors.surface". */
+  /** The other tabs. Default: soft grey, #F1F1F1. */
   tabColor?: TColor;
-  /** The other tabs' words. Default: "colors.text". */
+  /** The other tabs' words. Default: the theme's onBackground. */
   tabTextColor?: TColor;
   /** Over the default: body, size 14, bold, in capitals. */
   tabTypography?: TTypography;
   /** The tab row's corners, 0–24 (default 4). */
   tabCornerRadius?: TNumber;
 
-  /** Each card's fill. Default: "colors.background". */
+  /** Each card's fill. Default: the theme's background. */
   cardColor?: TColor;
-  /** The hairline round each card. Default: "colors.border". */
+  /** The hairline round each card. Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
   /** Each card's corners, 0–16 (default 4). */
   cardRadius?: TNumber;
@@ -54,7 +54,7 @@ export interface CollectionGroups01Props {
   photoWidth?: TNumber;
   /** Between the cards, 4–24 (default 12). */
   gap?: TNumber;
-  /** The collection's name. Default: "colors.text". */
+  /** The collection's name. Default: the theme's onBackground. */
   nameColor?: TColor;
   /** Over the default: body, size 14. */
   nameTypography?: TTypography;
@@ -93,9 +93,6 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
   const asNumber = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 }
-
-/** A colour the PM set, else the fallback (an emptied colour is the fallback). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 interface CollectionCard {
   handle: string;
@@ -139,18 +136,18 @@ export default function CollectionGroups01({
   fourthGroupName,
   fourthGroupCollections,
   layout = "twoColumns",
-  selectedTabColor = "colors.text",
-  selectedTabTextColor = "colors.background",
-  tabColor = "colors.surface",
-  tabTextColor = "colors.text",
+  selectedTabColor,
+  selectedTabTextColor,
+  tabColor,
+  tabTextColor,
   tabTypography,
   tabCornerRadius,
-  cardColor = "colors.background",
-  cardBorderColor = "colors.border",
+  cardColor,
+  cardBorderColor,
   cardRadius,
   photoWidth,
   gap,
-  nameColor = "colors.text",
+  nameColor,
   nameTypography,
   spacing,
   onPress,
@@ -179,14 +176,14 @@ export default function CollectionGroups01({
   const between = numberInRange(gap, 4, 24, DEFAULTS.gap);
   const photo = numberInRange(photoWidth, 40, 120, DEFAULTS.photoWidth);
   const colors = {
-    selectedTab: getThemeValue(colorOr(selectedTabColor, "colors.text")),
-    selectedTabText: getThemeValue(colorOr(selectedTabTextColor, "colors.background")),
-    tab: getThemeValue(colorOr(tabColor, "colors.surface")),
-    tabText: getThemeValue(colorOr(tabTextColor, "colors.text")),
-    card: getThemeValue(colorOr(cardColor, "colors.background")),
-    cardBorder: getThemeValue(colorOr(cardBorderColor, "colors.border")),
-    name: getThemeValue(colorOr(nameColor, "colors.text")),
-    placeholder: getThemeValue("colors.surface"),
+    selectedTab: getThemeValue(selectedTabColor, "colors.onBackground"),
+    selectedTabText: getThemeValue(selectedTabTextColor, "colors.background"),
+    tab: getThemeValue(tabColor, "#F1F1F1"),
+    tabText: getThemeValue(tabTextColor, "colors.onBackground"),
+    card: getThemeValue(cardColor, "colors.background"),
+    cardBorder: getThemeValue(cardBorderColor, "#E2E2E2"),
+    name: getThemeValue(nameColor, "colors.onBackground"),
+    placeholder: "#F1F1F1",
   };
   const corners = numberInRange(cardRadius, 0, 16, DEFAULTS.cardRadius);
 

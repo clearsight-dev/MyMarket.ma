@@ -13,6 +13,34 @@ export const fixtures = {
   // The old Grouped Collection Grid: WOMEN and MEN tabs across the top, the open group's cards two to a
   // line, each a square photo beside the collection's name in a hairline frame.
   twoGroups: { firstGroupName: "Women", firstGroupCollections: women, secondGroupName: "Men", secondGroupCollections: men },
+  // The PM's colours as the theme's: the open tab in the brand's colour.
+  themeColours: {
+    firstGroupName: "Women",
+    firstGroupCollections: women,
+    secondGroupName: "Men",
+    secondGroupCollections: men,
+    selectedTabColor: "colors.primary",
+    selectedTabTextColor: "colors.onPrimary",
+    tabColor: "colors.background",
+    tabTextColor: "colors.accent",
+    cardColor: "colors.accent",
+    cardBorderColor: "colors.primary",
+    nameColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    firstGroupName: "Women",
+    firstGroupCollections: women,
+    secondGroupName: "Men",
+    secondGroupCollections: men,
+    selectedTabColor: "#12",
+    selectedTabTextColor: "grey-ish",
+    tabColor: "  ",
+    tabTextColor: 7 as unknown as string,
+    cardColor: "colors.",
+    cardBorderColor: "#GGGGGG",
+    nameColor: "ink",
+  },
   // A card per line.
   oneColumn: { layout: "oneColumn", firstGroupName: "Women", firstGroupCollections: women, secondGroupName: "Men", secondGroupCollections: men },
   // Four groups; the third has no name, so it is called by its number.

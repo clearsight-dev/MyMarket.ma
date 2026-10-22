@@ -39,7 +39,7 @@ export const fixtures = {
     items: COLLECTIONS.slice(0, 3),
     accordionStartsOpen: true,
     showChevron: false,
-    rowColor: "colors.surface",
+    rowColor: "#F1F1F1",
     spacing: { marginLeft: 16, marginRight: 16, marginTop: 8, marginBottom: 8 },
   },
   // A sideways row of collection cards, each a small photo over its name, in an outlined box.
@@ -62,7 +62,7 @@ export const fixtures = {
       { title: "Bath & Body", collectionHandle: "bath-body" },
     ],
     accordionStartsOpen: true,
-    rowColor: "colors.surface",
+    rowColor: "#F1F1F1",
     rowSpacing: { paddingTop: 14, paddingBottom: 14, paddingLeft: 16, paddingRight: 16 },
     showDivider: false,
   },
@@ -100,6 +100,32 @@ export const fixtures = {
     ],
   },
   closed: { title: "Help & Policies", items: POLICY_PAGES },
+  // Three collections, open, nothing coloured: the tile's own colours.
+  openCollections: { title: "Shop by Category", items: COLLECTIONS.slice(0, 3), accordionStartsOpen: true },
+  // The PM's colours: the six theme colours, and colours written out.
+  ownColours: {
+    title: "Shop by Category",
+    items: COLLECTIONS.slice(0, 3),
+    accordionStartsOpen: true,
+    titleColor: "colors.primary",
+    textColor: "#37474F",
+    iconColor: "colors.accent",
+    dividerColor: "rgba(0,0,0,0.3)",
+    rowColor: "colors.background",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "Shop by Category",
+    items: COLLECTIONS.slice(0, 3),
+    accordionStartsOpen: true,
+    titleColor: "#12",
+    textColor: "grey-ish",
+    iconColor: "  ",
+    dividerColor: 7 as unknown as string,
+    rowColor: "colors.",
+  },
+  badCardColours: { title: "Shop by Category", items: COLLECTIONS.slice(0, 3), layout: "cards", accordionStartsOpen: true, imageBackgroundColor: "#GGGGGG" },
+  badPillColour: { title: "New Arrivals", imageUrl: picture("new-arrivals"), items: POLICY_PAGES, titlePillColor: "beige-ish" },
   // A row with both a page and a collection: the page wins.
   pageAndCollection: { title: "Sale", items: [{ title: "Sale Terms", linkUrl: page("pages/sale-terms"), collectionHandle: "sale" }] },
 

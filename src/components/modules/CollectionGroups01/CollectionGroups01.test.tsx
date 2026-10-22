@@ -133,3 +133,25 @@ describe("CollectionGroups01 on a bad publish", () => {
     expect(frame.marginTop).toBeUndefined();
   });
 });
+
+describe("CollectionGroups01's colours", () => {
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<CollectionGroups01 {...fixtures.themeColours} />);
+    expect(tab("Women")).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Women")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(tab("Men")).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("Men")).toHaveStyle({ color: colors.accent.light });
+    expect(card("Skin Care")).toHaveStyle({ backgroundColor: colors.accent.light, borderColor: colors.primary.light });
+    expect(screen.getByText("Skin Care")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<CollectionGroups01 {...fixtures.badColours} />);
+    expect(tab("Women")).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(screen.getByText("Women")).toHaveStyle({ color: colors.background.light });
+    expect(tab("Men")).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Men")).toHaveStyle({ color: colors.onBackground.light });
+    expect(card("Skin Care")).toHaveStyle({ backgroundColor: colors.background.light, borderColor: "#E2E2E2" });
+    expect(screen.getByText("Skin Care")).toHaveStyle({ color: colors.onBackground.light });
+  });
+});

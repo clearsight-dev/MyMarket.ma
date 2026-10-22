@@ -267,3 +267,36 @@ describe("MenuAccordion01", () => {
     expect(styleOf(box().parent as HostElement).marginTop).toBeUndefined();
   });
 });
+
+describe("MenuAccordion01's colours", () => {
+  test("by default: words and arrows in the theme's onBackground, light grey lines", async () => {
+    await renderTile(<MenuAccordion01 {...fixtures.openCollections} />);
+    expect(screen.getByText("Shop by Category")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", colors.onBackground.light);
+    expect(box()).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(group()).toHaveStyle({ borderTopColor: "#E2E2E2" });
+  });
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<MenuAccordion01 {...fixtures.ownColours} />);
+    expect(screen.getByText("Shop by Category")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ color: "#37474F" });
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", colors.accent.light);
+    expect(box()).toHaveStyle({ borderBottomColor: "rgba(0,0,0,0.3)", backgroundColor: colors.background.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<MenuAccordion01 {...fixtures.badColours} />);
+    expect(screen.getByText("Shop by Category")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Dresses")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", colors.onBackground.light);
+    expect(box()).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(group()).toHaveStyle({ borderTopColor: "#E2E2E2" });
+    expect(styleOf(box()).backgroundColor).toBeUndefined();
+    await renderTile(<MenuAccordion01 {...fixtures.badCardColours} />);
+    expect(pictures()[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    await renderTile(<MenuAccordion01 {...fixtures.badPillColour} />);
+    expect(screen.getByText("New Arrivals").parent).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+});

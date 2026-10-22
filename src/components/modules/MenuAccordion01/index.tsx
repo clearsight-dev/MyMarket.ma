@@ -92,20 +92,20 @@ export interface MenuAccordion01Props {
   aspectRatio?: TNumber;
   /** Where the pill sits on the picture, when it replaces the heading row: `left` (the default), its lower left corner; `center`, its middle. */
   wordsAlign?: TEnum<"left" | "center">;
-  /** The pill behind the heading on the picture, when it replaces the heading row. Default: "colors.background". */
+  /** The pill behind the heading on the picture, when it replaces the heading row. Default: the theme's background. */
   titlePillColor?: TColor;
 
-  /** The heading's words. Default: "colors.text". */
+  /** The heading's words. Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Over the default: body, size 16, semibold. */
   titleTypography?: TTypography;
-  /** Each row's words and each card's name. Default: "colors.text". */
+  /** Each row's words and each card's name. Default: the theme's onBackground. */
   textColor?: TColor;
   /** Over the default: body, size 14 (a card's name: size 13). */
   labelTypography?: TTypography;
-  /** The heading's icon and every arrow. Default: "colors.text". */
+  /** The heading's icon and every arrow. Default: the theme's onBackground. */
   iconColor?: TColor;
-  /** The lines, and the outline when outlined. Default: "colors.border". */
+  /** The lines, and the outline when outlined. Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
   /** The group's fill. Default: none ("transparent", a layout's way of saying none, too). */
   rowColor?: TColor;
@@ -115,7 +115,7 @@ export interface MenuAccordion01Props {
   cardWidthFraction?: TNumber;
   /** A card picture's corner radius, 0–16 (default 8). */
   cardRadius?: TNumber;
-  /** Behind a card's picture, and in place of a missing one. Default: "colors.surface". */
+  /** Behind a card's picture, and in place of a missing one. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** Padding and margin of the plain heading row. Default: 18 above and below, 16 at the sides. */
   headingSpacing?: TSpacing;
@@ -249,18 +249,18 @@ export default function MenuAccordion01({
   picturePlacement = "replacesHeading",
   aspectRatio,
   wordsAlign = "left",
-  titlePillColor = "colors.background",
-  titleColor = "colors.text",
+  titlePillColor,
+  titleColor,
   titleTypography,
-  textColor = "colors.text",
+  textColor,
   labelTypography,
-  iconColor = "colors.text",
-  dividerColor = "colors.border",
+  iconColor,
+  dividerColor,
   rowColor,
   rowCornerRadius,
   cardWidthFraction,
   cardRadius,
-  imageBackgroundColor = "colors.surface",
+  imageBackgroundColor,
   headingSpacing,
   rowSpacing,
   spacing,
@@ -302,11 +302,13 @@ export default function MenuAccordion01({
   };
 
   const colors = {
-    title: getThemeValue(titleColor),
-    text: getThemeValue(textColor),
-    icon: getThemeValue(iconColor),
-    line: getThemeValue(dividerColor),
+    title: getThemeValue(titleColor, "colors.onBackground"),
+    text: getThemeValue(textColor, "colors.onBackground"),
+    icon: getThemeValue(iconColor, "colors.onBackground"),
+    line: getThemeValue(dividerColor, "#E2E2E2"),
   };
+  // "transparent", a layout's way of saying none, is none.
+  const rowFill = getThemeValue(rowColor);
   const lineWidth = showDivider ? 1 : 0;
   const outlined = rowStyle === "outlined";
   const picture = drawableAddress(imageUrl);
@@ -356,7 +358,7 @@ export default function MenuAccordion01({
     width: cardWidth,
     aspectRatio: 1,
     borderRadius: numberInRange(cardRadius, 0, 16, DEFAULTS.cardRadius),
-    backgroundColor: getThemeValue(imageBackgroundColor),
+    backgroundColor: getThemeValue(imageBackgroundColor, "#F1F1F1"),
   };
   const cardRow = (
     // At most 15 cards: FlatList (FlashList is for lists over 15), every card drawn at once.
@@ -403,7 +405,7 @@ export default function MenuAccordion01({
           styles.box,
           outlined ? { borderWidth: lineWidth, borderColor: colors.line } : { borderBottomWidth: lineWidth, borderBottomColor: colors.line },
           {
-            backgroundColor: typeof rowColor === "string" && rowColor.trim() && rowColor.trim() !== "transparent" ? getThemeValue(rowColor) : undefined,
+            backgroundColor: rowFill === "transparent" ? undefined : rowFill,
             borderRadius: numberInRange(rowCornerRadius, 0, 16, 0),
           },
         ]}
@@ -420,7 +422,7 @@ export default function MenuAccordion01({
             <View>
               <Image source={{ uri: pictureHeading }} resizeMode="cover" style={[styles.headingPicture, pictureShape]} />
               <View pointerEvents="none" style={[styles.overPicture, wordsAlign === "center" ? styles.overPictureCentre : styles.overPictureLeft]}>
-                <View style={[styles.pill, { backgroundColor: getThemeValue(titlePillColor) }]}>
+                <View style={[styles.pill, { backgroundColor: getThemeValue(titlePillColor, "colors.background") }]}>
                   {headingWords}
                   {arrow}
                 </View>

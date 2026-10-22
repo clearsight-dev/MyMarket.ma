@@ -72,7 +72,7 @@
           "marginBottom": 8,
           "marginLeft": 16
         },
-        "rowColor": "colors.surface",
+        "rowColor": "#F1F1F1",
         "showChevron": false
       }
     }
