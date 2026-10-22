@@ -167,7 +167,7 @@ describe("WebPage01, the page and its loading bar", () => {
     expect(screen.queryByRole("alert")).not.toBeOnTheScreen();
   });
 
-  test("a thin bar in the text colour across the top while the page loads, a tenth wide at once, over the page", async () => {
+  test("a thin bar in the theme's onBackground across the top while the page loads, a tenth wide at once, over the page", async () => {
     await renderTile(<WebPage01 {...fixtures.loadingBar} />);
     const { track, line } = loadingBar();
     expect(track).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0, height: 3 });
@@ -605,6 +605,31 @@ describe("WebPage01, the PM's look and a bad publish", () => {
     expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: "#404040" });
     expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: "#505050" });
     expect(screen.getByText("Retry")).toHaveStyle({ color: "#606060" });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<WebPage01 {...fixtures.themeColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(loadingBar().line).toHaveStyle({ backgroundColor: THEME.colors.onPrimary.light });
+    await renderTile(<WebPage01 {...fixtures.themeColours} loadingStyle="cover" />);
+    expect(screen.getByRole("progressbar", { name: LOADING })).toHaveProp("color", THEME.colors.accent.light);
+    await webViewSays("onHttpError", { statusCode: 500 });
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<WebPage01 {...fixtures.badColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(webPage()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(loadingBar().line).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    await renderTile(<WebPage01 {...fixtures.badColours} loadingStyle="cover" />);
+    expect(screen.getByRole("progressbar", { name: LOADING })).toHaveProp("color", THEME.colors.primary.light);
+    await webViewSays("onHttpError", { statusCode: 500 });
+    expect(screen.getByRole("alert", { name: ERROR })).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
   test("the bar's thickness stays within 1–6", async () => {

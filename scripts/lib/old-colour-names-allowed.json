@@ -24,7 +24,6 @@
   "IconList01": 9,
   "ImageBanner01": 26,
   "ImageBanner02": 10,
-  "ListHeader01": 4,
   "LiveAuctionWin01": 3,
   "LiveBidBar01": 11,
   "LiveBiddingWar01": 1,
@@ -45,7 +44,6 @@
   "LiveSoldChips01": 2,
   "LogoutButton01": 12,
   "MenuAccordion01": 13,
-  "MenuHeader01": 1,
   "NoticeCard01": 8,
   "NotificationList01": 10,
   "OrderConfirmation01": 6,
@@ -86,12 +84,10 @@
   "StoreCreditLedger01": 12,
   "StoreHeader01": 4,
   "SuggestionPills01": 21,
-  "TextBlock01": 3,
   "UpcomingAuctionsRail01": 9,
   "VariantSelector01": 4,
   "VideoBanner01": 21,
   "VideoGrid01": 10,
   "WaitlistGrid01": 22,
-  "WaitlistHeader01": 20,
-  "WebPage01": 2
+  "WaitlistHeader01": 20
 }

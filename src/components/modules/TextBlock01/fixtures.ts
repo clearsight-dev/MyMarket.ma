@@ -29,7 +29,7 @@ export const fixtures = {
     logo,
     logoWidth: 100,
     logoLabel: "Our shop",
-    textColor: "colors.text",
+    textColor: "colors.onBackground",
     headingTypography: { fontSize: 18, fontWeight: "700", letterSpacing: 1 },
     subheadingTypography: { fontSize: 18, fontWeight: "700", letterSpacing: 1 },
     bodyTypography: { fontSize: 14 },
@@ -38,6 +38,12 @@ export const fixtures = {
   },
   centred: { heading: "Made with care", body: paragraph, textAlign: "center", showLogo: true, logo },
   colouredAndSpaced: { heading: "Made with care", body: paragraph, textColor: "colors.accent", gap: 12, logoWidth: 160, spacing: { marginTop: 8 } },
+  // A colour written out.
+  ownColour: { heading: "Made with care", body: paragraph, textColor: "#6C5444" },
+  // What a bad publish could send to the colour: a hex cut short, words, a name cut short.
+  badColours: { heading: "Made with care", subheading: "for every day", body: paragraph, textColor: "#12" },
+  badColourWords: { heading: "Made with care", body: paragraph, textColor: "grey-ish" },
+  badColourName: { heading: "Made with care", body: paragraph, textColor: "colors." },
   headingOnly: { heading: "Made with care" },
   bodyOnly: { body: paragraph },
   noLogoLabel: { heading: "Made with care", showLogo: true, logo, logoLabel: "   " },

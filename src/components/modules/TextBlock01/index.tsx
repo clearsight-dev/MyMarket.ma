@@ -25,7 +25,7 @@ export interface TextBlock01Props {
   logoLabel?: TText;
   /** `left` (default) or `center`, for every line. */
   textAlign?: TEnum<"left" | "center">;
-  /** Every line's colour. Default: "colors.text". */
+  /** Every line's colour. Default: the theme's onBackground. */
   textColor?: TColor;
   /** Default: the heading font, 18, bold. */
   headingTypography?: TTypography;
@@ -91,9 +91,6 @@ function drawableAddress(address: unknown): string | null {
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-
 /**
  * The logo's width over its height, measured from the picture (the Theme panel's logo carries only its
  * width). Nothing until it is known, so the logo never draws at a wrong size and then jumps.
@@ -155,7 +152,7 @@ export default function TextBlock01({
 
   const centred = textAlign === "center";
   const alignment = { textAlign: centred ? ("center" as const) : ("left" as const) };
-  const ink = { color: getThemeValue(colorOr(textColor, "colors.text")) };
+  const ink = { color: getThemeValue(textColor, "colors.onBackground") };
   const width = numberInRange(logoWidth, LOGO_WIDTH.min, LOGO_WIDTH.max, LOGO_WIDTH.default);
   const headingStyle = text("heading", { size: 18, weight: "700", lineHeight: 27 }, headingTypography);
 

@@ -8,7 +8,6 @@ import type {
   WebViewOpenWindowEvent,
   WebViewProgressEvent,
 } from "react-native-webview/lib/WebViewTypes";
-import { useTheme } from "@/core/providers";
 import { PageMessage } from "./PageMessage";
 import {
   DRAWN_ENOUGH,
@@ -114,7 +113,6 @@ function PageInWebView({
   reportCanGoBack,
   onFail,
 }: PageInWebViewProps) {
-  const { getThemeValue } = useTheme();
   const pageRef = useRef<WebView>(null);
   // Whether the web view has an earlier page to go back to (Android's back goes there first).
   const canGoBackInPage = useRef(false);
@@ -241,14 +239,13 @@ function PageInWebView({
   const onError = (event: WebViewErrorEvent) => onFail(isOfflineError(event.nativeEvent) ? "offline" : "error");
   const onPageFailed = () => onFail("error");
 
-  const background = getThemeValue(backgroundColor);
   const shownProgress = progress === null ? 0 : Math.min(1, Math.max(LEAST_BAR_PROGRESS, progress));
 
   return (
     <View style={styles.fill}>
       <WebView
         ref={pageRef}
-        style={[styles.fill, { backgroundColor: background }]}
+        style={[styles.fill, { backgroundColor }]}
         source={{ uri: url }}
         // Every address comes to onShouldStartLoadWithRequest, which decides where it opens; with its
         // default list, react-native-webview would open an email or phone link itself.
@@ -274,9 +271,9 @@ function PageInWebView({
         importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
       />
       {covered ? (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: background }]}>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor }]}>
           {loadingStyle === "cover" ? (
-            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={getThemeValue(spinnerColor)} />
+            <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={spinnerColor} />
           ) : null}
         </View>
       ) : null}
@@ -289,7 +286,7 @@ function PageInWebView({
           accessibilityValue={{ min: 0, max: 100, now: Math.round(shownProgress * 100) }}
           style={[styles.barTrack, { height: barHeight }]}
         >
-          <View style={{ height: barHeight, width: `${Math.round(shownProgress * 100)}%`, backgroundColor: getThemeValue(barColor) }} />
+          <View style={{ height: barHeight, width: `${Math.round(shownProgress * 100)}%`, backgroundColor: barColor }} />
         </View>
       ) : null}
     </View>

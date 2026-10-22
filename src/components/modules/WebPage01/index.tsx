@@ -58,18 +58,19 @@ export interface WebPage01Props {
   /** For screen readers: the loading bar or spinner. */
   loadingLabel?: TText;
 
-  /** Behind the page, the cover, and the messages. */
+  /** Behind the page, the cover, and the messages. Default: the theme's background. */
   backgroundColor?: TColor;
-  /** The loading bar. Default: the text colour. */
+  /** The loading bar. Default: the theme's onBackground. */
   barColor?: TColor;
   /** The loading bar's thickness, 1–6. Default: 3. */
   barHeight?: TNumber;
-  /** The cover's spinner. */
+  /** The cover's spinner. Default: the theme's primary. */
   spinnerColor?: TColor;
-  /** The error, offline and web preview messages. */
+  /** The error, offline and web preview messages. Default: grey, #707070. */
   messageColor?: TColor;
-  /** Retry, and the web preview's button. */
+  /** Retry, and the web preview's button. Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /** Padding and margin. Default: none, so the page runs edge to edge. */
   spacing?: TSpacing;
@@ -148,21 +149,26 @@ export default function WebPage01({
   previewMessage,
   openLabel,
   loadingLabel,
-  backgroundColor = "colors.background",
-  barColor = "colors.text",
+  backgroundColor,
+  barColor,
   barHeight,
-  spinnerColor = "colors.primary",
-  messageColor = "colors.muted",
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  spinnerColor,
+  messageColor,
+  buttonColor,
+  buttonTextColor,
   spacing,
 }: WebPage01Props) {
   const { getThemeValue } = useTheme();
   if (hidden) return null;
 
   const address = httpsAddress(url);
-  const frame = [styles.fill, { backgroundColor: getThemeValue(backgroundColor) }, spacingStyle(spacing)];
-  const buttonLook = { messageColor, buttonColor, buttonTextColor };
+  const background = getThemeValue(backgroundColor, "colors.background");
+  const frame = [styles.fill, { backgroundColor: background }, spacingStyle(spacing)];
+  const buttonLook = {
+    messageColor: getThemeValue(messageColor, "#707070"),
+    buttonColor: getThemeValue(buttonColor, "colors.primary"),
+    buttonTextColor: getThemeValue(buttonTextColor, "colors.onPrimary"),
+  };
 
   // Not an https page: nothing loads, and trying again can't help, so no Retry.
   if (!address) {
@@ -204,10 +210,10 @@ export default function WebPage01({
         errorText={textOr(errorText, DEFAULTS.errorText)}
         offlineText={textOr(offlineText, DEFAULTS.offlineText)}
         retryLabel={textOr(retryLabel, DEFAULTS.retryLabel)}
-        backgroundColor={backgroundColor}
-        barColor={barColor}
+        backgroundColor={background}
+        barColor={getThemeValue(barColor, "colors.onBackground")}
         barHeight={numberIn(barHeight, 1, 6, 3)}
-        spinnerColor={spinnerColor}
+        spinnerColor={getThemeValue(spinnerColor, "colors.primary")}
         {...buttonLook}
       />
     </View>

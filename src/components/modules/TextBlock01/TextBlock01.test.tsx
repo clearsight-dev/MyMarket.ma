@@ -115,6 +115,23 @@ describe("TextBlock01", () => {
     expect(block()).toHaveStyle({ gap: 12, marginTop: 8, paddingTop: 16, paddingLeft: 16 });
   });
 
+  test("takes a colour written out", async () => {
+    await renderTile(<TextBlock01 {...fixtures.ownColour} />);
+    expect(screen.getByRole("header", { name: "Made with care" })).toHaveStyle({ color: "#6C5444" });
+    expect(screen.getByText(fixtures.ownColour.body)).toHaveStyle({ color: "#6C5444" });
+  });
+
+  test("a bad publish of the colour draws the tile's own, the theme's onBackground: a hex cut short, words, a name cut short", async () => {
+    await renderTile(<TextBlock01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: "Made with care" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("for every day")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText(fixtures.badColours.body)).toHaveStyle({ color: colors.onBackground.light });
+    await renderTile(<TextBlock01 {...fixtures.badColourWords} />);
+    expect(screen.getByRole("header", { name: "Made with care" })).toHaveStyle({ color: colors.onBackground.light });
+    await renderTile(<TextBlock01 {...fixtures.badColourName} />);
+    expect(screen.getByRole("header", { name: "Made with care" })).toHaveStyle({ color: colors.onBackground.light });
+  });
+
   test("an empty part is left out", async () => {
     await renderTile(<TextBlock01 {...fixtures.headingOnly} />);
     expect(screen.getByRole("header", { name: "Made with care" })).toBeOnTheScreen();

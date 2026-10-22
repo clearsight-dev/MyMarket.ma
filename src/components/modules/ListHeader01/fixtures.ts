@@ -36,6 +36,26 @@ export const fixtures = {
   subtitleSpaced: { title: "Shop Past lives", subtitle: PAST_SHOWS_LINE, subtitleGap: 10.5 },
   subtitleGapNotANumber: { title: "Shop Past lives", subtitle: PAST_SHOWS_LINE, subtitleGap: "wide" as unknown as number },
   subtitleGapTooLarge: { title: "Shop Past lives", subtitle: PAST_SHOWS_LINE, subtitleGap: 40 },
+  // The PM's colours: the six theme colours, and colours written out.
+  ownColours: {
+    title: "Favorites",
+    countLabel: "{count} saved",
+    count: 3,
+    subtitle: PAST_SHOWS_LINE,
+    titleColor: "colors.primary",
+    countColor: "colors.accent",
+    subtitleColor: "rgba(0,0,0,0.5)",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a number.
+  badColours: {
+    title: "Favorites",
+    countLabel: "{count} saved",
+    count: 3,
+    subtitle: PAST_SHOWS_LINE,
+    titleColor: "#12",
+    countColor: "grey-ish",
+    subtitleColor: 7 as unknown as string,
+  },
   // The screen hides it (e.g. "Live now" with no show on air).
   hiddenByScreen: { visible: false, title: "Live now", subtitle: PAST_SHOWS_LINE, count: 1 },
 } satisfies Record<string, ListHeader01Props>;

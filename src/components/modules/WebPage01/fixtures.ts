@@ -23,7 +23,7 @@ const base = { sameSiteHosts: [storeOtherDomain], onOpenOutside: (_url: string) 
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
-  // The default: the FAQ loading under a thin bar in the text colour.
+  // The default: the FAQ loading under a thin bar in the theme's onBackground.
   loadingBar: { ...base, url: faqUrl },
   // A cover with a spinner until the policy is drawn.
   spinnerCover: { ...base, url: shippingPolicyUrl, loadingStyle: "cover" },
@@ -73,6 +73,28 @@ export const fixtures = {
     buttonColor: "#505050",
     buttonTextColor: "#606060",
     spacing: { marginTop: 8, paddingLeft: 12 },
+  },
+  // The PM's colours as the theme's: a page on the brand's colour, the button in accent.
+  themeColours: {
+    ...base,
+    url: faqUrl,
+    backgroundColor: "colors.primary",
+    barColor: "colors.onPrimary",
+    spinnerColor: "colors.accent",
+    messageColor: "colors.onPrimary",
+    buttonColor: "colors.accent",
+    buttonTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...base,
+    url: faqUrl,
+    backgroundColor: "#12",
+    barColor: "grey-ish",
+    spinnerColor: "  ",
+    messageColor: "",
+    buttonColor: 7 as unknown as string,
+    buttonTextColor: "colors.",
   },
   // What a bad publish could send: numbers where words belong, a choice that isn't one, words in the
   // thickness, and words and negatives in the spacing.

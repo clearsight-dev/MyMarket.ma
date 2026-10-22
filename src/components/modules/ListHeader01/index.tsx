@@ -17,11 +17,13 @@ export interface ListHeader01Props {
   /** A line under the title, e.g. "Watch a sale back and shop everything the host held up." Empty: no line. */
   subtitle?: TText;
 
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: grey, #707070. */
   countColor?: TColor;
   countTypography?: TTypography;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   subtitleColor?: TColor;
   subtitleTypography?: TTypography;
   /** Space between the title and the line under it, 0–16 (default 4). */
@@ -69,11 +71,11 @@ export default function ListHeader01({
   countLabel = DEFAULTS.countLabel,
   showCount = true,
   subtitle = DEFAULTS.subtitle,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  countColor = "colors.muted",
+  countColor,
   countTypography,
-  subtitleColor = "colors.muted",
+  subtitleColor,
   subtitleTypography,
   subtitleGap = DEFAULTS.subtitleGap,
   spacing,
@@ -92,17 +94,17 @@ export default function ListHeader01({
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
-            style={[styles.title, { color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+            style={[styles.title, { color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
           >
             {title}
           </Text>
           {counted ? (
-            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(countColor) }, text("body", { size: 12.25 }, countTypography)]}>{counted}</Text>
+            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(countColor, "#707070") }, text("body", { size: 12.25 }, countTypography)]}>{counted}</Text>
           ) : null}
         </View>
       ) : null}
       {subtitleShown ? (
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(subtitleColor) }, text("body", { size: 13, lineHeight: 18 }, subtitleTypography)]}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(subtitleColor, "#707070") }, text("body", { size: 13, lineHeight: 18 }, subtitleTypography)]}>
           {subtitle}
         </Text>
       ) : null}

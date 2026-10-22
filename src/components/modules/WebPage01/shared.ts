@@ -1,4 +1,3 @@
-import type { TColor } from "@tiledev/types";
 
 /** The tile's words: what a shopper sees or hears when the PM has set none. */
 export const DEFAULTS = {
@@ -210,7 +209,10 @@ export function isOfflineError(error: { domain?: unknown; code?: unknown; descri
   return error.domain === "NSURLErrorDomain" && typeof error.code === "number" && IOS_OFFLINE_CODES.has(error.code);
 }
 
-/** What the tile hands its web view (WebPageView.native.tsx): the words already checked, so none is empty. */
+/**
+ * What the tile hands its web view (WebPageView.native.tsx): the words already checked, so none is empty,
+ * and the colours already worked out from the PM's (`getThemeValue`), so they are drawn as they are.
+ */
 export interface WebPageViewProps {
   /** The page, https. */
   url: string;
@@ -228,11 +230,11 @@ export interface WebPageViewProps {
   errorText: string;
   offlineText: string;
   retryLabel: string;
-  backgroundColor: TColor;
-  barColor: TColor;
+  backgroundColor: string;
+  barColor: string;
   barHeight: number;
-  spinnerColor: TColor;
-  messageColor: TColor;
-  buttonColor: TColor;
-  buttonTextColor: TColor;
+  spinnerColor: string;
+  messageColor: string;
+  buttonColor: string;
+  buttonTextColor: string;
 }

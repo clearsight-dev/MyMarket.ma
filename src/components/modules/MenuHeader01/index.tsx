@@ -6,6 +6,7 @@ export interface MenuHeader01Props {
   llPath?: string;
   title?: TText;
   align?: TEnum<"left" | "center">;
+  /** Default: the theme's onBackground. */
   textColor?: TColor;
   titleTypography?: TTypography;
   /** Padding and margin around the heading. Default: 24 above, 8 below, 16 at the sides. */
@@ -39,7 +40,7 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 export default function MenuHeader01({
   title = DEFAULTS.title,
   align = "left",
-  textColor = "colors.text",
+  textColor,
   titleTypography,
   spacing,
 }: MenuHeader01Props) {
@@ -51,7 +52,7 @@ export default function MenuHeader01({
       accessibilityRole="header"
       style={[
         spacingStyle(spacing, SPACING),
-        { color: getThemeValue(textColor), textAlign: align === "center" ? "center" : "left" },
+        { color: getThemeValue(textColor, "colors.onBackground"), textAlign: align === "center" ? "center" : "left" },
         text("subheading", { size: 15.75, weight: "700" }, titleTypography),
       ]}
     >
