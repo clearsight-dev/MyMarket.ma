@@ -57,25 +57,27 @@ export interface LiveComments01Props {
    */
   rightSide?: TEnum<"own" | "staff" | "none">;
 
-  /** Default: the theme's onBackground. */
+  /** Default: see-through black, #00000073. */
   bubbleColor?: TColor;
-  /** The shopper's own lines. Default: the theme's onBackground. */
+  /** The shopper's own lines. Default: see-through black, #00000073. */
   ownBubbleColor?: TColor;
   /** The host's and moderators' lines. Default: `bubbleColor`'s, as everyone's. */
   staffBubbleColor?: TColor;
-  /** Default: the theme's background. */
+  /** Default: white. */
   authorColor?: TColor;
-  /** Default: the theme's background. */
+  /** Default: white. */
   textColor?: TColor;
   /** The host's and moderators' names and the fill of their tag, when the tags are on. Default: gold, #F5C451. */
   staffColor?: TColor;
   /** The words on the host's and moderators' tag. Default: the theme's onBackground, dark on the gold. */
   staffTagTextColor?: TColor;
+  /** The links in the host's and moderators' lines, underlined. Default: light blue, #8EC5FF. */
+  linkColor?: TColor;
   /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. Default: green, #00FF26. */
   bidColor?: TColor;
-  /** Default: the theme's onBackground. */
+  /** Default: see-through black, #00000073. */
   toggleColor?: TColor;
-  /** Default: the theme's background. */
+  /** Default: white. */
   toggleTextColor?: TColor;
   authorTypography?: TTypography;
   textTypography?: TTypography;
@@ -101,6 +103,12 @@ const DEFAULTS = {
 const SPACING: TSpacing = { paddingRight: 12, paddingLeft: 12 };
 /** A gold bright enough to read on the video. */
 const STAFF_GOLD = "#F5C451";
+/**
+ * Freckled Poppy's look over the video (Head of Engineering, 2026-10-22, ENG-969): the bubbles and the
+ * Show/Hide button see-through black, so the show reads through them, with white words; a host's links
+ * light blue, as links read, and light enough for the dark bubble.
+ */
+const LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF", link: "#8EC5FF" } as const;
 /** A line's height before it is measured: a name and one or two lines of words, with the bubble's padding. */
 const ROW_GUESS = 54;
 /** Within this share of the pane's height from the bottom, a new line scrolls the chat to it. */
@@ -250,6 +258,7 @@ export default function LiveComments01({
   textColor,
   staffColor,
   staffTagTextColor,
+  linkColor,
   bidColor,
   toggleColor,
   toggleTextColor,
@@ -283,12 +292,13 @@ export default function LiveComments01({
   // An unknown value (a bad publish) keeps the default: the shopper's own lines on the right.
   const rightSideBelongsTo = rightSide === "staff" || rightSide === "none" ? rightSide : "own";
   const look = {
-    bubble: getThemeValue(bubbleColor, "colors.onBackground"),
-    ownBubble: getThemeValue(ownBubbleColor, "colors.onBackground"),
+    bubble: getThemeValue(bubbleColor, LOOK.seeThrough),
+    ownBubble: getThemeValue(ownBubbleColor, LOOK.seeThrough),
     // Everyone's colour unless the PM gave the host and moderators their own.
-    staffBubble: getThemeValue(staffBubbleColor, getThemeValue(bubbleColor, "colors.onBackground")),
-    author: getThemeValue(authorColor, "colors.background"),
-    words: getThemeValue(textColor, "colors.background"),
+    staffBubble: getThemeValue(staffBubbleColor, getThemeValue(bubbleColor, LOOK.seeThrough)),
+    author: getThemeValue(authorColor, LOOK.onSeeThrough),
+    words: getThemeValue(textColor, LOOK.onSeeThrough),
+    link: getThemeValue(linkColor, LOOK.link),
     staff: getThemeValue(staffColor, STAFF_GOLD),
     staffTagText: getThemeValue(staffTagTextColor, "colors.onBackground"),
     bid: getThemeValue(bidColor, BID_GREEN),
@@ -372,11 +382,11 @@ export default function LiveComments01({
               {comment.tipAmount ? ` · ${comment.tipAmount}` : ""}
             </Text>
           ) : segments ? (
-            // A host's or moderator's line with links: each underlined, a tap opens it.
+            // A host's or moderator's line with links: each light blue and underlined, a tap opens it.
             <Text allowFontScaling={fontScaling} style={[{ color: look.words }, look.wordsText]}>
               {segments.map(({ text: piece, url }, at) =>
                 url ? (
-                  <Text key={at} allowFontScaling={fontScaling} onPress={() => onOpenLink?.(url)} style={styles.link}>
+                  <Text key={at} allowFontScaling={fontScaling} onPress={() => onOpenLink?.(url)} style={[styles.link, { color: look.link }]}>
                     {piece}
                   </Text>
                 ) : (
@@ -404,7 +414,7 @@ export default function LiveComments01({
   // As tall as the lines (a guess until they are measured), up to the cap: the list needs a height to
   // know what to draw, and a pane of three lines mustn't take a quarter of the screen.
   const paneHeight = Math.min(maxHeight, contentHeight ?? lines.length * ROW_GUESS);
-  const toggleInk = getThemeValue(toggleTextColor, "colors.background");
+  const toggleInk = getThemeValue(toggleTextColor, LOOK.onSeeThrough);
   const toggleWords = hidden ? textOr(showLabel, DEFAULTS.showLabel) : textOr(hideLabel, DEFAULTS.hideLabel);
 
   return (
@@ -437,7 +447,7 @@ export default function LiveComments01({
           accessibilityState={{ expanded: !hidden }}
           hitSlop={TOGGLE_REACH}
           onPress={onToggleHidden}
-          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(toggleColor, "colors.onBackground") }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(toggleColor, LOOK.seeThrough) }, pressed && styles.pressed]}
         >
           <Ionicons name={hidden ? "chevron-up" : "chevron-down"} size={15} color={toggleInk} />
           <Text allowFontScaling={fontScaling} style={[{ color: toggleInk }, text("body", { size: 13, weight: "600" })]}>
@@ -462,6 +472,6 @@ const styles = StyleSheet.create({
   tag: { borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
   toggle: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 },
   pressed: { opacity: 0.7 },
-  // A link the host or a moderator put in the chat: the words' colour, underlined.
+  // A link the host or a moderator put in the chat: its own colour (`linkColor`), underlined.
   link: { textDecorationLine: "underline" },
 });

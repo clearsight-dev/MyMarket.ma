@@ -96,16 +96,16 @@ export interface LiveHeader01Props {
   /** An Ionicons name: the cart button's icon. None, or one Ionicons doesn't have: the cart. */
   cartIcon?: TText;
 
-  /** The round sound and picture-in-picture buttons' fill. Default: the theme's onBackground. */
+  /** The round sound and picture-in-picture buttons' fill. Default: see-through black, #00000073. */
   buttonColor?: TColor;
-  /** The back arrow, its words and the icons on the round buttons. Default: the theme's background. */
+  /** The back arrow, its words and the icons on the round buttons. Default: white. */
   iconColor?: TColor;
   backTextTypography?: TTypography;
-  /** The LIVE half of the pill. Default: the theme's onBackground. */
+  /** The LIVE half of the pill. Default: red, #F0323C. */
   liveColor?: TColor;
-  /** The viewer count's pill. Default: the theme's onBackground. */
+  /** The viewer count's pill. Default: see-through black, #00000073. */
   pillColor?: TColor;
-  /** The LIVE word, its dot and the viewer count. Default: the theme's background. */
+  /** The LIVE word, its dot and the viewer count. Default: white. */
   pillTextColor?: TColor;
   /** The clock's half of the pill. Default: the theme's background. */
   clockColor?: TColor;
@@ -163,6 +163,12 @@ const DEFAULTS = {
  * has none (its `contract-outline` reads as leaving full screen). The PM's `pipIcon` is an Ionicons name.
  */
 const PIP_MARK = "picture-in-picture-alt" as const;
+
+/**
+ * Freckled Poppy's look over the video (Head of Engineering, 2026-10-22, ENG-969): the round buttons and the
+ * viewer pill see-through black, so the show reads through them, with white on them; the LIVE half red.
+ */
+const LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF", liveRed: "#F0323C" } as const;
 
 /** The back arrow: the icon alone, no circle. */
 const BACK_SIZE = 26;
@@ -412,11 +418,11 @@ export default function LiveHeader01({
   if (!visible) return null;
   const size = clamp(buttonSize, 26, 40, DEFAULTS.buttonSize);
   const cartDiameter = clamp(cartSize, 30, 48, DEFAULTS.cartSize);
-  const chip = { width: size, height: size, borderRadius: size / 2, backgroundColor: getThemeValue(buttonColor, "colors.onBackground") };
-  const icon = getThemeValue(iconColor, "colors.background");
-  const pillInk = getThemeValue(pillTextColor, "colors.background");
+  const chip = { width: size, height: size, borderRadius: size / 2, backgroundColor: getThemeValue(buttonColor, LOOK.seeThrough) };
+  const icon = getThemeValue(iconColor, LOOK.onSeeThrough);
+  const pillInk = getThemeValue(pillTextColor, LOOK.onSeeThrough);
   const clockInk = getThemeValue(clockTextColor, "colors.onBackground");
-  const liveFill = getThemeValue(liveColor, "colors.onBackground");
+  const liveFill = getThemeValue(liveColor, LOOK.liveRed);
   const clockFill = getThemeValue(clockColor, "colors.background");
   const backIconName = ionicon(backIcon) ?? DEFAULTS.backIcon;
   const pipIconName = ionicon(pipIcon);
@@ -497,7 +503,7 @@ export default function LiveHeader01({
               <View
                 accessible
                 accessibilityLabel={textOr(watchingLabel, DEFAULTS.watchingLabel).split("{count}").join(String(viewers))}
-                style={[styles.viewers, pillCorners, { backgroundColor: getThemeValue(pillColor, "colors.onBackground") }]}
+                style={[styles.viewers, pillCorners, { backgroundColor: getThemeValue(pillColor, LOOK.seeThrough) }]}
               >
                 <Ionicons name="people" size={15} color={pillInk} />
                 <Text allowFontScaling={fontScaling} style={[{ color: pillInk }, text("body", { size: 13, weight: "500" }, pillTypography)]}>

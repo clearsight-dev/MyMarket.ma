@@ -148,9 +148,9 @@ export interface LiveShopButton01Props {
   sheetTitleColor?: TColor;
   /** The sheet's message while the host has added nothing (or no lots). Default: grey, #707070. */
   emptyMessageColor?: TColor;
-  /** Default: the theme's onBackground. */
+  /** The LIVE flag on the featured card, and that card's border. Default: red, #F0323C. */
   badgeColor?: TColor;
-  /** Default: the theme's background. */
+  /** Default: white. */
   badgeTextColor?: TColor;
   /** Default: the theme's onBackground. */
   lotColor?: TColor;
@@ -205,8 +205,17 @@ const DEFAULTS = {
 const SPACING: TSpacing = {};
 /** The star's reach past its 36-point box in the card's corner: 44 to a finger, inside the card. */
 const STAR_REACH = { top: 0, right: 0, bottom: 8, left: 8 };
-/** The sheet's close button: 26, reaching 10 (8 below, the sheet header's own room), so 44 to a finger. */
-const CLOSE_REACH = { top: 10, right: 10, bottom: 8, left: 10 };
+/**
+ * The sheet's close button: the variant page's (`SheetPage`), a 32-point grey disc, reaching 6, so 44 to a
+ * finger (ENG-969, 2026-10-22: "make it look like VS modal"; the bare 26-point ✕ sat close to the right
+ * card's star).
+ */
+const CLOSE_REACH = 6;
+/**
+ * Freckled Poppy's LIVE red (Head of Engineering, 2026-10-22, ENG-969): the featured card's flag and its
+ * heavier border, with white on the flag.
+ */
+const LIVE_LOOK = { red: "#F0323C", onRed: "#FFFFFF" } as const;
 /** No lot numbers given: one object, so the grid's cards keep their identity between renders. */
 const NO_LOT_NUMBERS: Readonly<Record<string, string>> = {};
 /** On iOS a page can only open once the sheet has gone; if it never says so, this long. */
@@ -793,13 +802,13 @@ export default function LiveShopButton01({
       accent: getThemeValue(accentColor, "colors.primary"),
       favorite: getThemeValue(favoriteColor, "colors.accent"),
       muted: "#707070",
-      badge: getThemeValue(badgeColor, "colors.onBackground"),
-      badgeText: getThemeValue(badgeTextColor, "colors.background"),
+      badge: getThemeValue(badgeColor, LIVE_LOOK.red),
+      badgeText: getThemeValue(badgeTextColor, LIVE_LOOK.onRed),
       lot: getThemeValue(lotColor, "colors.onBackground"),
       lotText: getThemeValue(lotTextColor, "colors.background"),
       border: "#E2E2E2",
       // The featured card's heavier border, in the LIVE flag's colour.
-      badgedBorder: getThemeValue(badgeColor, "colors.onBackground"),
+      badgedBorder: getThemeValue(badgeColor, LIVE_LOOK.red),
     }),
     [getThemeValue, productTitleColor, priceColor, accentColor, favoriteColor, badgeColor, badgeTextColor, lotColor, lotTextColor],
   );
@@ -952,8 +961,14 @@ export default function LiveShopButton01({
               >
                 {wordsOr(sheetTitle, DEFAULTS.sheetTitle)}
               </Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={close} hitSlop={CLOSE_REACH} onPress={() => setSheetOpen(false)} style={({ pressed }) => pressed && styles.pressed}>
-                <Ionicons name="close" size={26} color={titleInk} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={close}
+                hitSlop={CLOSE_REACH}
+                onPress={() => setSheetOpen(false)}
+                style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
+              >
+                <Ionicons name="close" size={19} color={titleInk} />
               </Pressable>
             </View>
             {Array.isArray(lots) ? (
@@ -1025,7 +1040,10 @@ const styles = StyleSheet.create({
   },
   sheetRoot: { flex: 1, justifyContent: "flex-end" },
   sheet: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
-  sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  // 16 under the title before the cards (ENG-969, 2026-10-22: "the gap b/w the heading and the products
+  // should be increased a little"; it was 8).
+  sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16 },
+  close: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 48 },
   emptyText: { textAlign: "center" },
   // The grid: 16 at the sides, 8 between the columns, 16 between the rows.

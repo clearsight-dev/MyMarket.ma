@@ -42,25 +42,28 @@ describe("LiveHeader01", () => {
     expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
   });
 
-  test("the look: a plain back arrow, LIVE dark and the clock light in one pill, dark round buttons, a light cart", async () => {
+  test("the look: a plain back arrow, LIVE red and the clock light in one pill, see-through round buttons, a light cart", async () => {
     await renderTile(<LiveHeader01 {...fixtures.withCart} startedAt={startedAgo(TWELVE_MINUTES)} />);
     const ink = THEME.colors.onBackground.light;
     const light = THEME.colors.background.light;
+    // Freckled Poppy's look over the video (ENG-969): see-through black with white on it, LIVE red.
+    const seeThrough = "#00000073";
+    const white = "#FFFFFF";
     // Back is the arrow alone: no circle.
     expect(styleOf(button("Minimise live stream")).backgroundColor).toBeUndefined();
-    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", light);
+    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", white);
     expect(screen.getByTestId("icon:arrow-back")).toHaveProp("size", 26);
     // One pill: the LIVE half inside the clock's.
-    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: ink });
-    expect(screen.getByText("LIVE")).toHaveStyle({ color: light, fontSize: 13, fontWeight: "700" });
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: "#F0323C" });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: white, fontSize: 13, fontWeight: "700" });
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: light });
     expect(pillOf("LIVE").parent).toBe(pillOf("00:12:23"));
     expect(screen.getByText("00:12:23")).toHaveStyle({ color: ink, fontSize: 13, fontWeight: "500" });
-    expect(pillOf("48")).toHaveStyle({ backgroundColor: ink });
-    expect(screen.getByText("48")).toHaveStyle({ color: light });
-    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: ink });
-    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", light);
-    expect(button("Shrink to mini player")).toHaveStyle({ width: 30, height: 30, backgroundColor: ink });
+    expect(pillOf("48")).toHaveStyle({ backgroundColor: seeThrough });
+    expect(screen.getByText("48")).toHaveStyle({ color: white });
+    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: seeThrough });
+    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", white);
+    expect(button("Shrink to mini player")).toHaveStyle({ width: 30, height: 30, backgroundColor: seeThrough });
     expect(button("Cart, 3")).toHaveStyle({ width: 36, height: 36, backgroundColor: light, marginLeft: "auto" });
     expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", ink);
     expect(badgeOf(button("Cart, 3"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
@@ -133,13 +136,13 @@ describe("LiveHeader01", () => {
     expect(screen.getAllByRole("button").map((control) => control.props.accessibilityLabel)).toEqual(["Close live stream"]);
   });
 
-  test("the clock alone is the light pill; LIVE alone is the dark one", async () => {
+  test("the clock alone is the light pill; LIVE alone is the red one", async () => {
     await renderTile(<LiveHeader01 {...fixtures.clockOnly} startedAt={startedAgo(TWELVE_MINUTES)} />);
     expect(screen.queryByText("LIVE")).not.toBeOnTheScreen();
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     await renderTile(<LiveHeader01 {...fixtures.liveOnly} />);
     expect(screen.queryByText(ANY_CLOCK)).not.toBeOnTheScreen();
-    expect(pillOf("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(pillOf("LIVE").parent).toHaveStyle({ backgroundColor: "#F0323C" });
   });
 
   test("renders nothing when the screen hides it", async () => {
@@ -203,15 +206,15 @@ describe("LiveHeader01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveHeader01 {...fixtures.badLiveLayerValues} startedAt={startedAgo(TWELVE_MINUTES)} />);
-    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: THEME.colors.onBackground.light });
+    expect(button("Mute stream")).toHaveStyle({ width: 30, height: 30, backgroundColor: "#00000073" });
     expect(button("Cart, 5")).toHaveStyle({ width: 36, height: 36 });
     expect(screen.getByTestId("icon:arrow-back")).toBeOnTheScreen();
     // Not a switch's value: the button stays.
     expect(button("Shrink to mini player")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:picture-in-picture-alt")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:cart-outline")).toBeOnTheScreen();
-    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light });
-    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: "#FFFFFF" });
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: "#F0323C" });
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     expect(badgeOf(button("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(header()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, marginBottom: 6 });
@@ -220,16 +223,18 @@ describe("LiveHeader01", () => {
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
     const ink = THEME.colors.onBackground.light;
     const light = THEME.colors.background.light;
+    const seeThrough = "#00000073";
+    const white = "#FFFFFF";
     await renderTile(<LiveHeader01 {...fixtures.badColours} startedAt={startedAgo(TWELVE_MINUTES)} holdEndTimes={[Date.now() + 8 * 60_000]} />);
-    expect(button("Mute stream")).toHaveStyle({ backgroundColor: ink });
-    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", light);
-    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", light);
-    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: ink });
-    expect(screen.getByText("LIVE")).toHaveStyle({ color: light });
+    expect(button("Mute stream")).toHaveStyle({ backgroundColor: seeThrough });
+    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", white);
+    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", white);
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: "#F0323C" });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: white });
     expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: light });
     expect(screen.getByText("00:12:23")).toHaveStyle({ color: ink });
-    expect(pillOf("48")).toHaveStyle({ backgroundColor: ink });
-    expect(screen.getByText("48")).toHaveStyle({ color: light });
+    expect(pillOf("48")).toHaveStyle({ backgroundColor: seeThrough });
+    expect(screen.getByText("48")).toHaveStyle({ color: white });
     expect(button("Cart, 5")).toHaveStyle({ backgroundColor: light });
     expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", ink);
     expect(badgeOf(button("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });

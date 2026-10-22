@@ -138,6 +138,12 @@
           "type": "color"
         },
         {
+          "prop": "linkColor",
+          "label": "Link Color",
+          "help": "Links in the host's and moderators' comments.",
+          "type": "color"
+        },
+        {
           "prop": "bidColor",
           "label": "Bids Color",
           "help": "Bid amounts and winner lines. An auction's.",

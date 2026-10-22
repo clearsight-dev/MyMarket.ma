@@ -176,7 +176,7 @@ describe("LiveProductCard01", () => {
     await renderTile(<LiveProductCard01 {...fixtures.auctionLot} onOpenProduct={onOpenProduct} />);
     expect(screen.queryByText("Buy")).not.toBeOnTheScreen();
     expect(wordsColumn().children[1]).toBe(screen.getByText("Starting Bid: $20.00"));
-    expect(screen.getByText("Starting Bid: $20.00")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, fontWeight: "700" });
+    expect(screen.getByText("Starting Bid: $20.00")).toHaveStyle({ color: "#FFFFFF", fontSize: 13, fontWeight: "700" });
     // The amount is the auction line: the price isn't shown, so it isn't read either.
     expect(screen.queryByText("$58.00", { includeHiddenElements: true })).not.toBeOnTheScreen();
     expect(screen.getAllByRole("button").map((button) => button.props.accessibilityLabel)).toEqual([
@@ -204,7 +204,7 @@ describe("LiveProductCard01", () => {
     await renderTile(<LiveProductCard01 {...fixtures.betweenLots} />);
     expect(screen.getByText("Waiting for the next lot…")).toBeOnTheScreen();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(card()).toHaveStyle({ paddingVertical: 16, backgroundColor: THEME.colors.onBackground.light });
+    expect(card()).toHaveStyle({ paddingVertical: 16, backgroundColor: "#00000073" });
   });
 
   test("nothing featured on a live show, or hidden by the screen: no card", async () => {
@@ -260,19 +260,20 @@ describe("LiveProductCard01", () => {
     expect(screen.getByText("Waiting for the next lot…")).toBeOnTheScreen();
   });
 
-  test("the look in one row, 72 points tall: a dark card, a light 56-point photo well, the brand's Buy bar, light 28-point squares for the star and share", async () => {
+  test("the look in one row, 72 points tall: a see-through card (ENG-969), a light 56-point photo well, the brand's Buy bar square on top, light 28-point squares for the star and share", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.featured} />);
-    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 16, padding: 8, marginLeft: 12, marginRight: 12 });
-    expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, lineHeight: 16, fontWeight: "600" });
+    expect(card()).toHaveStyle({ backgroundColor: "#00000073", borderRadius: 16, padding: 8, marginLeft: 12, marginRight: 12 });
+    expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: "#FFFFFF", fontSize: 13, lineHeight: 16, fontWeight: "600" });
     expect(screen.getByText("Brushed Knit Cardigan")).toHaveProp("numberOfLines", 2);
-    expect(screen.getByText("$58.00")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, fontWeight: "700" });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: "#FFFFFF", fontSize: 14, fontWeight: "700" });
     expect(screen.getByText("Buy")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 11, fontWeight: "600" });
     expect(screen.getByText("Buy").parent).toHaveStyle({
       backgroundColor: THEME.colors.primary.light,
       minHeight: 18,
       paddingVertical: 2,
       paddingHorizontal: 6,
-      borderRadius: 4,
+      borderBottomLeftRadius: 4,
+      borderBottomRightRadius: 4,
       shadowOpacity: 0.3,
       bottom: 0,
       left: 0,
@@ -334,7 +335,7 @@ describe("LiveProductCard01", () => {
 
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.badLiveLayerValues} />);
-    expect(card()).toHaveStyle({ borderRadius: 16, marginLeft: 12, marginBottom: 6, padding: 8, backgroundColor: THEME.colors.onBackground.light });
+    expect(card()).toHaveStyle({ borderRadius: 16, marginLeft: 12, marginBottom: 6, padding: 8, backgroundColor: "#00000073" });
     expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
     expect(screen.getByTestId("icon:share-outline")).toBeOnTheScreen();
     expect(squareOf(starButton())).toHaveStyle({ backgroundColor: THEME.colors.background.light });
@@ -344,8 +345,8 @@ describe("LiveProductCard01", () => {
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.badColours} />);
-    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(card()).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: "#FFFFFF" });
     expect(screen.getByText("Buy").parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(screen.getByText("Buy")).toHaveStyle({ color: THEME.colors.onPrimary.light });
     expect(chipWords("104").parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
@@ -355,8 +356,8 @@ describe("LiveProductCard01", () => {
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     await renderTile(<LiveProductCard01 {...fixtures.badAuctionColours} />);
     expect(screen.getByText("$45.00")).toHaveStyle({ color: "#00FF26" });
-    expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByText("is winning!")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByText("is winning!")).toHaveStyle({ color: "#FFFFFF" });
   });
 
   test("a corner radius out of range is held to the largest", async () => {
@@ -384,8 +385,8 @@ describe("LiveProductCard01", () => {
       expect(chipRow).toHaveProp("accessibilityLabel", "Jane is winning!");
       expect(chipRow).toHaveStyle({ marginTop: 8, marginLeft: 12, marginRight: 12 });
       expect(screen.getByText("Jane")).toHaveStyle({ color: "#00FF26", fontSize: 14, fontWeight: "700" });
-      expect(screen.getByText("is winning!")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, fontWeight: "400" });
-      expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 4 });
+      expect(screen.getByText("is winning!")).toHaveStyle({ color: "#FFFFFF", fontSize: 14, fontWeight: "400" });
+      expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: "#00000073", borderRadius: 4 });
       expect(images().some((image) => String(image.props.source?.uri).startsWith("data:image/png"))).toBe(true);
       // Still no Buy: a lot is bid on.
       expect(screen.queryByText("Buy")).not.toBeOnTheScreen();

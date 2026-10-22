@@ -45635,6 +45635,13 @@
         "advanced": false
       },
       {
+        "id": "live.tile3.linkColor",
+        "label": "Link Color",
+        "help": "Links in the host's and moderators' comments.",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "live.tile3.bidColor",
         "label": "Bids Color",
         "help": "Bid amounts and winner lines. An auction's.",

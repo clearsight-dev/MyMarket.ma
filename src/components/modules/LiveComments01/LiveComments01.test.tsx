@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
-import { AccessibilityInfo, ScrollView } from "react-native";
+import { AccessibilityInfo, ScrollView, StyleSheet } from "react-native";
 import type { LiveComment } from "@tiledev/sdk-apptile-live-selling";
 import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile, waitForFrame, type HostElement } from "@/test/renderTile";
@@ -68,7 +68,7 @@ describe("LiveComments01", () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
     expect(screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight")).toBeOnTheScreen();
     expect(screen.getByLabelText("Dana, Moderator: Please keep it kind, everyone")).toBeOnTheScreen();
-    expect(screen.getByText("Example Store")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Example Store")).toHaveStyle({ color: "#FFFFFF" });
     expect(screen.queryByText("Host")).not.toBeOnTheScreen();
     expect(screen.queryByText("Moderator")).not.toBeOnTheScreen();
   });
@@ -81,18 +81,18 @@ describe("LiveComments01", () => {
     // The tag's words are the theme's ink, not a store's colour written into the tile (2026-10-19).
     expect(screen.getByText("Host")).toHaveStyle({ color: THEME.colors.onBackground.light });
     // A shopper's name keeps the plain colour.
-    expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("sahil")).toHaveStyle({ color: "#FFFFFF" });
   });
 
-  test("the look: dark bubbles at most 60% wide, the name bold over the words at 14, a dark Hide button", async () => {
+  test("the look: see-through bubbles at most 60% wide (ENG-969), the name bold over the words at 14, a see-through Hide button", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
-    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 });
-    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, lineHeight: 19, fontWeight: "700" });
-    expect(screen.getByText("Hello")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14, lineHeight: 19 });
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: "#00000073", maxWidth: "60%", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 });
+    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByText("sahil")).toHaveStyle({ color: "#FFFFFF", fontSize: 14, lineHeight: 19, fontWeight: "700" });
+    expect(screen.getByText("Hello")).toHaveStyle({ color: "#FFFFFF", fontSize: 14, lineHeight: 19 });
     const toggle = screen.getByRole("button", { name: "Hide Comments" });
-    expect(toggle).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 });
-    expect(screen.getByText("Hide Comments")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 13, fontWeight: "600" });
+    expect(toggle).toHaveStyle({ backgroundColor: "#00000073", borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 6 });
+    expect(screen.getByText("Hide Comments")).toHaveStyle({ color: "#FFFFFF", fontSize: 13, fontWeight: "600" });
     expect(root()).toHaveStyle({ gap: 6, paddingLeft: 12, paddingRight: 12 });
     // 44 to a finger: the pill is 28 tall (6 + a 16-point line + 6), reaching 6 up and 10 down.
     const reach = toggle.props.hitSlop as { top: number; bottom: number; left: number; right: number };
@@ -240,7 +240,7 @@ describe("LiveComments01", () => {
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<LiveComments01 {...fixtures.badLiveLayerValues} />);
     expect(pane()).toHaveStyle({ height: Math.round(844 * 0.34) });
-    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: "#00000073" });
     expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
     expect(screen.getByText("Host")).toBeOnTheScreen();
     expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
@@ -248,15 +248,15 @@ describe("LiveComments01", () => {
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
     await renderTile(<LiveComments01 {...fixtures.badColours} />);
-    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light });
-    expect(screen.getByText("Hello")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight")).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByText("sahil")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("Hello")).toHaveStyle({ color: "#FFFFFF" });
     expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
     expect(screen.getByText("Host")).toHaveStyle({ color: THEME.colors.onBackground.light });
-    expect(screen.getByRole("button", { name: "Hide Comments" })).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByText("Hide Comments")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByRole("button", { name: "Hide Comments" })).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(screen.getByText("Hide Comments")).toHaveStyle({ color: "#FFFFFF" });
     await renderTile(<LiveComments01 {...fixtures.badBidColour} />);
     expect(screen.getByText("$64.00")).toHaveStyle({ color: "#00FF26" });
   });
@@ -271,10 +271,10 @@ describe("LiveComments01", () => {
       await renderTile(<LiveComments01 {...fixtures.auctionRoom} />);
       await waitForFrame();
       expect(screen.getByText("$64.00")).toHaveStyle({ color: "#00FF26" });
-      expect(screen.getByText("$64.00").parent).toHaveStyle({ color: THEME.colors.background.light });
+      expect(screen.getByText("$64.00").parent).toHaveStyle({ color: "#FFFFFF" });
       expect(screen.getByText("Congratulations!! Jane is the winner of Leather Tote")).toHaveStyle({ color: "#00FF26", fontSize: 14 });
-      expect(screen.getByText("Bid now!")).toHaveStyle({ color: THEME.colors.background.light });
-      expect(screen.getByText("I'd bid 50 on that")).toHaveStyle({ color: THEME.colors.background.light });
+      expect(screen.getByText("Bid now!")).toHaveStyle({ color: "#FFFFFF" });
+      expect(screen.getByText("I'd bid 50 on that")).toHaveStyle({ color: "#FFFFFF" });
       // A screen reader still hears the line whole.
       expect(screen.getByLabelText("Jane: Bid $64.00")).toBeOnTheScreen();
     });
@@ -282,8 +282,8 @@ describe("LiveComments01", () => {
     test("the PM can turn the green off, or choose its colour", async () => {
       await renderTile(<LiveComments01 {...fixtures.auctionAccentsOff} />);
       await waitForFrame();
-      expect(screen.getByText("Bid $64.00")).toHaveStyle({ color: THEME.colors.background.light });
-      expect(screen.getByText("Congratulations!! Jane is the winner of Leather Tote")).toHaveStyle({ color: THEME.colors.background.light });
+      expect(screen.getByText("Bid $64.00")).toHaveStyle({ color: "#FFFFFF" });
+      expect(screen.getByText("Congratulations!! Jane is the winner of Leather Tote")).toHaveStyle({ color: "#FFFFFF" });
       await renderTile(<LiveComments01 {...fixtures.auctionRestyled} />);
       await waitForFrame();
       expect(screen.getByText("$64.00")).toHaveStyle({ color: "#FFC107" });
@@ -308,7 +308,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
   test("off by default: the host and moderators in everyone's colour on the left, the shopper's own on the right", async () => {
     await renderTile(<LiveComments01 {...fixtures.talking} />);
     for (const line of [hostLine(), moderatorLine(), shopperLine()]) {
-      expect(line).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+      expect(line).toHaveStyle({ backgroundColor: "#00000073" });
       expect(line.parent).toHaveStyle({ alignItems: "flex-start" });
     }
     expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
@@ -322,7 +322,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     }
     expect(ownLine()).toHaveStyle({ backgroundColor: "#00000038" });
     expect(ownLine().parent).toHaveStyle({ alignItems: "flex-start" });
-    expect(shopperLine()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(shopperLine()).toHaveStyle({ backgroundColor: "#00000073" });
     expect(shopperLine().parent).toHaveStyle({ alignItems: "flex-start" });
   });
 
@@ -336,7 +336,7 @@ describe("LiveComments01, the host's and moderators' bubbles and whose lines sit
     await renderTile(<LiveComments01 {...fixtures.badSideValues} />);
     expect(ownLine().parent).toHaveStyle({ alignItems: "flex-end" });
     expect(hostLine().parent).toHaveStyle({ alignItems: "flex-start" });
-    expect(hostLine()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(hostLine()).toHaveStyle({ backgroundColor: "#00000073" });
   });
 });
 
@@ -351,7 +351,7 @@ describe("LiveComments01: links in the chat", () => {
   });
 
   /** A link's own words, drawn underlined and tappable, or not found. */
-  const tappableLink = (words: string) => screen.queryAllByText(words).find((element) => typeof element.props.onPress === "function" && element.props.style?.textDecorationLine === "underline");
+  const tappableLink = (words: string) => screen.queryAllByText(words).find((element) => typeof element.props.onPress === "function" && StyleSheet.flatten(element.props.style)?.textDecorationLine === "underline");
 
   test("a host's link is underlined and a tap opens it; a `www.` link opens as https", async () => {
     const onOpenLink = jest.fn();
@@ -362,6 +362,14 @@ describe("LiveComments01: links in the chat", () => {
     expect(onOpenLink).toHaveBeenLastCalledWith("https://shop.example.com/products/linen-dress");
     await fireEvent.press(tappableLink("www.example-affiliate.com/hoops") as HostElement);
     expect(onOpenLink).toHaveBeenLastCalledWith("https://www.example-affiliate.com/hoops");
+  });
+
+  test("a host's link is light blue by default, and the Live Layer's Link Color when set (ENG-969)", async () => {
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={jest.fn()} />);
+    const link = () => tappableLink("https://shop.example.com/products/linen-dress") as HostElement;
+    expect(StyleSheet.flatten(link().props.style)).toMatchObject({ color: "#8EC5FF", textDecorationLine: "underline" });
+    await renderTile(<LiveComments01 {...fixtures.links} onOpenLink={jest.fn()} linkColor="#FFD60A" />);
+    expect(StyleSheet.flatten(link().props.style)).toMatchObject({ color: "#FFD60A" });
   });
 
   test("a moderator's link opens too, without the full stop after it", async () => {

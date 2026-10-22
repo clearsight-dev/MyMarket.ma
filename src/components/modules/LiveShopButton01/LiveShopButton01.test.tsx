@@ -71,16 +71,26 @@ describe("LiveShopButton01", () => {
     expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00" })).toBeOnTheScreen();
   });
 
-  test("the product the host is featuring is marked LIVE, on the card and in its name, with a heavier border", async () => {
+  test("the sheet's header: the variant page's grey close disc, and 16 under the title before the cards (ENG-969)", async () => {
+    await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
+    await openSheet();
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close).toHaveStyle({ width: 32, height: 32, borderRadius: 16, backgroundColor: "#F1F1F1" });
+    expect(close).toHaveProp("hitSlop", 6);
+    expect(screen.getByTestId("icon:close")).toHaveProp("size", 19);
+    expect(close.parent).toHaveStyle({ paddingTop: 16, paddingBottom: 16 });
+  });
+
+  test("the product the host is featuring is marked LIVE, on the card and in its name, with a heavier border, LIVE red (ENG-969)", async () => {
     await renderTile(<LiveShopButton01 {...fixtures.onTheShow} />);
     await openSheet();
     expect(screen.getAllByText("LIVE")).toHaveLength(1);
     const featured = screen.getByRole("button", { name: "Everyday Crew Tee, $24.00, lot 101, LIVE" });
-    expect(featured.parent).toHaveStyle({ borderWidth: 2, borderColor: THEME.colors.onBackground.light });
+    expect(featured.parent).toHaveStyle({ borderWidth: 2, borderColor: "#F0323C" });
     expect(screen.getByRole("button", { name: "Brushed Knit Cardigan, $58.00, lot 104" }).parent).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2" });
     // The flag: ink, with a light dot and word.
-    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 9999 });
-    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 10, fontWeight: "700" });
+    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: "#F0323C", borderRadius: 9999 });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: "#FFFFFF", fontSize: 10, fontWeight: "700" });
   });
 
   test("the look: a white Shop pill, 44 tall; cards with the photo shown whole and an opaque star", async () => {
@@ -607,8 +617,8 @@ describe("LiveShopButton01, a bad publish of a colour draws the tile's own: a he
     const title = screen.getByRole("header", { name: "All Products" });
     expect(title).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(title.parent?.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
-    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("LIVE").parent).toHaveStyle({ backgroundColor: "#F0323C" });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: "#FFFFFF" });
     expect(screen.getByText("104").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("104")).toHaveStyle({ color: THEME.colors.background.light });
     expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: THEME.colors.onBackground.light });

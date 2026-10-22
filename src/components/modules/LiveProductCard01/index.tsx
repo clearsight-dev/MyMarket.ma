@@ -129,9 +129,9 @@ export interface LiveProductCard01Props {
   /** On an auction show: who is winning, under the card. */
   showLeader?: TBoolean;
 
-  /** Default: the theme's onBackground. */
+  /** Default: see-through black, #00000073. */
   cardColor?: TColor;
-  /** The title, the price and the auction line (all but its green amount). Default: the theme's background. */
+  /** The title, the price and the auction line (all but its green amount). Default: white. */
   textColor?: TColor;
   /** Default: the theme's primary. */
   buyStripColor?: TColor;
@@ -149,9 +149,9 @@ export interface LiveProductCard01Props {
   favoriteColor?: TColor;
   /** The highest bid and the leader's name: the bidding green. Default: green, #00FF26. */
   bidColor?: TColor;
-  /** Who is winning: the chip under the card. Default: the theme's onBackground. */
+  /** Who is winning: the chip under the card. Default: see-through black, #00000073. */
   leaderChipColor?: TColor;
-  /** Who is winning: the words after the name. Default: the theme's background. */
+  /** Who is winning: the words after the name. Default: white. */
   leaderTextColor?: TColor;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -190,6 +190,11 @@ const DEFAULTS = {
 // Engineering: "decrease the height of the product card"; it was 94).
 /** The bidding green (`AUCTION_GREEN`, #00FF26). */
 const BID_GREEN = "#00FF26";
+/**
+ * Freckled Poppy's look over the video (Head of Engineering, 2026-10-22, ENG-969): the card and the leader's
+ * chip see-through black, so the show reads through them, with white words on them.
+ */
+const LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF" } as const;
 /** The photo, square. Its height is the row's, so the card is 8 + 56 + 8 = 72 tall. */
 const PHOTO_SIZE = 56;
 /** The favourite and share squares. */
@@ -344,10 +349,10 @@ export default function LiveProductCard01({
 }: LiveProductCard01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible || (!product && !betweenLots)) return null;
-  const ink = getThemeValue(textColor, "colors.background");
+  const ink = getThemeValue(textColor, LOOK.onSeeThrough);
   const cardStyle = [
     styles.card,
-    { backgroundColor: getThemeValue(cardColor, "colors.onBackground"), borderRadius: clamp(cardRadius, 0, 24, 16) },
+    { backgroundColor: getThemeValue(cardColor, LOOK.seeThrough), borderRadius: clamp(cardRadius, 0, 24, 16) },
     spacingStyle(spacing, SPACING),
   ];
 
@@ -561,12 +566,12 @@ export default function LiveProductCard01({
       accessibilityLabel={`${leaderName} ${leaderWords}`}
       style={[styles.leaderRow, { marginLeft: sides.marginLeft, marginRight: sides.marginRight }]}
     >
-      <View style={[styles.leaderChip, { backgroundColor: getThemeValue(leaderChipColor, "colors.onBackground") }]}>
+      <View style={[styles.leaderChip, { backgroundColor: getThemeValue(leaderChipColor, LOOK.seeThrough) }]}>
         <PictureFromCode source={{ uri: FLAME_PICTURE }} resizeMode="contain" style={styles.leaderFlame} />
         <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.leaderName, { color: bid }, text("body", { size: 14, weight: "700" })]}>
           {leaderName}
         </Text>
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(leaderTextColor, "colors.background") }, text("body", { size: 14, weight: "400" })]}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(leaderTextColor, LOOK.onSeeThrough) }, text("body", { size: 14, weight: "400" })]}>
           {leaderWords}
         </Text>
       </View>
@@ -609,7 +614,8 @@ const styles = StyleSheet.create({
   cardButton: { flex: 1, flexDirection: "row", gap: ROW_GAP },
   photo: { width: PHOTO_SIZE, height: PHOTO_SIZE, borderRadius: 8, overflow: "hidden" },
   // Along the photo's bottom edge; it grows with its word rather than clip it. The shadow lifts it off
-  // a photo of any colour.
+  // a photo of any colour. Square on top, the photo's own corners below (ENG-969, 2026-10-22: "remove
+  // corner radius from buy button of the product card from top two corners").
   buyBar: {
     position: "absolute",
     bottom: 0,
@@ -618,7 +624,8 @@ const styles = StyleSheet.create({
     minHeight: 18,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderBottomLeftRadius: 4,
+    borderBottomRightRadius: 4,
     alignItems: "center",
     justifyContent: "center",
     shadowOpacity: 0.3,

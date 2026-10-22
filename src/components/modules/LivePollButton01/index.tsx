@@ -47,19 +47,19 @@ export interface LivePollButton01Props {
   /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
 
-  /** The chip's fill. Default: the theme's onBackground. */
+  /** The chip's fill. Default: see-through black, #00000073. */
   chipColor?: TColor;
-  /** The chip's words and icon. Default: the theme's background. */
+  /** The chip's words and icon. Default: white. */
   chipTextColor?: TColor;
   /** Default: the theme's background. */
   sheetColor?: TColor;
   /** The title, the question, the choices and the count. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** Each choice's row. Default: the theme's background. */
+  /** Each choice's row, the track its result bar fills. Default: warm light grey, #F2F0E8. */
   optionColor?: TColor;
   /**
    * The other choices' result bars, once voted, drawn as given (transparency, if any, in the colour:
-   * #RRGGBBAA). Default: light grey, #E8E6E6.
+   * #RRGGBBAA). Default: grey, black at 22%, #17171738.
    */
   barColor?: TColor;
   /** The shopper's own choice's result bar, once voted, drawn as given. Default: blue at 20%, #1060E033. */
@@ -93,11 +93,17 @@ const SPACING: TSpacing = { marginTop: 10, marginRight: 12 };
 const LOGO_SIZE = 50;
 /**
  * The result colours (Head of Engineering, 2026-10-05: faint grey bars didn't show the pick):
- * the shopper's own choice a light blue bar, its words and percentage blue and bold; the others a light
- * grey bar, their words in the text colour. Each colour is drawn as given, its transparency included, so
+ * the shopper's own choice a light blue bar, its words and percentage blue and bold; the others a grey
+ * bar, their words in the text colour. Each colour is drawn as given, its transparency included, so
  * what a PM picks is what shows.
+ *
+ * Every choice sits on a track (ENG-969, 2026-10-22: "bars aren't visible, after vote only the selected
+ * bar is visible"): on the sheet's own white a row had no edge before the vote, and a choice at 0% none
+ * after it. Freckled Poppy's track and grey (black at 22%), which reads on it where #E8E6E6 didn't.
  */
-const RESULT_COLORS = { pickedBar: "#1060E033", pickedText: "#1060E0", otherBar: "#E8E6E6" } as const;
+const RESULT_COLORS = { pickedBar: "#1060E033", pickedText: "#1060E0", otherBar: "#17171738", track: "#F2F0E8" } as const;
+/** Freckled Poppy's chip over the video (Head of Engineering, 2026-10-22, ENG-969): see-through black, white on it. */
+const CHIP_LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF" } as const;
 /** The sheet's close button: 32, reaching 6 more each way, so 44 to a finger. */
 const CLOSE_REACH = 6;
 
@@ -201,7 +207,7 @@ export default function LivePollButton01({
   const chipWords = wordsOr(label, DEFAULTS.label);
   const votes = wholeCount(poll.totalVotes);
   const countWords = fill(votes === 1 ? wordsOr(oneVoteLabel, DEFAULTS.oneVoteLabel) : wordsOr(voteCountLabel, DEFAULTS.voteCountLabel), { count: String(votes) });
-  const onChip = getThemeValue(chipTextColor, "colors.background");
+  const onChip = getThemeValue(chipTextColor, CHIP_LOOK.onSeeThrough);
   const ink = getThemeValue(textColor, "colors.onBackground");
   const bar = getThemeValue(barColor, RESULT_COLORS.otherBar);
   const pickedBar = getThemeValue(pickedBarColor, RESULT_COLORS.pickedBar);
@@ -218,7 +224,7 @@ export default function LivePollButton01({
         accessibilityLabel={fill(wordsOr(chipAccessibilityLabel, DEFAULTS.chipAccessibilityLabel), { label: chipWords, count: String(votes) })}
         hitSlop={6}
         onPress={onOpenSheet}
-        style={({ pressed }) => [styles.chip, { backgroundColor: getThemeValue(chipColor, "colors.onBackground") }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.chip, { backgroundColor: getThemeValue(chipColor, CHIP_LOOK.seeThrough) }, pressed && styles.pressed]}
       >
         <View style={styles.chipHead}>
           <Ionicons name="stats-chart" size={14} color={onChip} />
@@ -275,7 +281,7 @@ export default function LivePollButton01({
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} bounces={false}>
-              <View style={[styles.logo, { borderColor: ink, backgroundColor: getThemeValue(optionColor, "colors.background") }]}>
+              <View style={[styles.logo, { borderColor: ink, backgroundColor: getThemeValue(sheetColor, "colors.background") }]}>
                 {logoUrl ? (
                   <Image source={{ uri: logoUrl }} style={styles.logoImage} resizeMode="contain" transition={0} />
                 ) : (
@@ -303,7 +309,7 @@ export default function LivePollButton01({
                           : fill(wordsOr(voteForLabel, DEFAULTS.voteForLabel), { option: choice.text })
                       }
                       onPress={() => onVote?.(choice.optionId)}
-                      style={({ pressed }) => [styles.option, { backgroundColor: getThemeValue(optionColor, "colors.background") }, pressed && styles.pressed]}
+                      style={({ pressed }) => [styles.option, { backgroundColor: getThemeValue(optionColor, RESULT_COLORS.track) }, pressed && styles.pressed]}
                     >
                       {/* The share, as a bar behind the words: none before voting, so the row reads as a
                           plain choice until there is something to show. */}

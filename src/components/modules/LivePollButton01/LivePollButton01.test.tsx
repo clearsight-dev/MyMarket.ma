@@ -58,13 +58,13 @@ describe("LivePollButton01", () => {
     expect(screen.getByText("0 Votes")).toBeOnTheScreen();
   });
 
-  test("the chip: dark, 8 corners, on the right under the product card", async () => {
+  test("the chip: see-through (ENG-969), 8 corners, on the right under the product card", async () => {
     await renderPoll(fixtures.busy);
     expect(root()).toHaveStyle({ alignSelf: "flex-end", marginTop: 10, marginRight: 12 });
-    expect(chip()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 8, paddingLeft: 10, paddingRight: 16, paddingVertical: 6 });
-    expect(screen.getByText("Poll")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 16, fontWeight: "600" });
-    expect(screen.getByText("20 Votes")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 14 });
-    expect(screen.getByTestId("icon:stats-chart")).toHaveProp("color", THEME.colors.background.light);
+    expect(chip()).toHaveStyle({ backgroundColor: "#00000073", borderRadius: 8, paddingLeft: 10, paddingRight: 16, paddingVertical: 6 });
+    expect(screen.getByText("Poll")).toHaveStyle({ color: "#FFFFFF", fontSize: 16, fontWeight: "600" });
+    expect(screen.getByText("20 Votes")).toHaveStyle({ color: "#FFFFFF", fontSize: 14 });
+    expect(screen.getByTestId("icon:stats-chart")).toHaveProp("color", "#FFFFFF");
   });
 
   test("the sheet: the question beside the show's poster, a choice per row, the results hidden until a vote", async () => {
@@ -88,6 +88,12 @@ describe("LivePollButton01", () => {
     expect(screen.getAllByTestId("icon:stats-chart")).toHaveLength(2);
   });
 
+  test("every choice is a row on its own track before the vote, so it reads as a choice on the white sheet (ENG-969)", async () => {
+    await renderPoll(fixtures.sheetOpen);
+    expect(screen.getByRole("button", { name: "Vote for Fine" })).toHaveStyle({ backgroundColor: "#F2F0E8", borderRadius: 8 });
+    expect(sheetPanel()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+  });
+
   test("a choice tapped before voting is the vote", async () => {
     const user = userEvent.setup();
     const { onVote } = await renderPoll(fixtures.sheetOpen);
@@ -104,7 +110,7 @@ describe("LivePollButton01", () => {
     expect(good).toHaveProp("accessibilityState", { disabled: true, selected: true });
     expect(screen.getByRole("button", { name: "Fine, 30%" })).toHaveProp("accessibilityState", { disabled: true, selected: false });
     expect(screen.getByTestId("poll-bar-1")).toHaveStyle({ width: "60%", backgroundColor: "#1060E033" });
-    expect(screen.getByTestId("poll-bar-3")).toHaveStyle({ width: "10%", backgroundColor: "#E8E6E6" });
+    expect(screen.getByTestId("poll-bar-3")).toHaveStyle({ width: "10%", backgroundColor: "#17171738" });
     expect(screen.getByText("Good")).toHaveStyle({ fontWeight: "700", color: "#1060E0" });
     expect(screen.getByText("60%")).toHaveStyle({ color: "#1060E0" });
     expect(screen.getByText("Fine")).toHaveStyle({ fontWeight: "400", color: THEME.colors.onBackground.light });
@@ -193,7 +199,7 @@ describe("LivePollButton01", () => {
     await renderPoll(fixtures.badLiveLayerValues);
     expect(within(chip()).getByText("Poll")).toBeOnTheScreen();
     expect(within(chip()).getByText("20 Votes")).toBeOnTheScreen();
-    expect(chip()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(chip()).toHaveStyle({ backgroundColor: "#00000073" });
     expect(root()).toHaveStyle({ marginTop: 10, marginRight: 12 });
     expect(sheetPanel()).toHaveStyle({ maxHeight: "70%" });
     expect(screen.getByText("How is Poll?")).toHaveStyle({ color: THEME.colors.onBackground.light });
@@ -203,13 +209,13 @@ describe("LivePollButton01", () => {
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
     await renderPoll(fixtures.badColours);
-    expect(chip()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
-    expect(within(chip()).getByText("Poll")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(chip()).toHaveStyle({ backgroundColor: "#00000073" });
+    expect(within(chip()).getByText("Poll")).toHaveStyle({ color: "#FFFFFF" });
     expect(sheetPanel()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
     expect(screen.getByText("How is Poll?")).toHaveStyle({ color: THEME.colors.onBackground.light });
-    expect(screen.getByRole("button", { name: "Good, 60%" })).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByRole("button", { name: "Good, 60%" })).toHaveStyle({ backgroundColor: "#F2F0E8" });
     expect(screen.getByTestId("poll-bar-1")).toHaveStyle({ backgroundColor: "#1060E033" });
-    expect(screen.getByTestId("poll-bar-3")).toHaveStyle({ backgroundColor: "#E8E6E6" });
+    expect(screen.getByTestId("poll-bar-3")).toHaveStyle({ backgroundColor: "#17171738" });
     expect(screen.getByText("Good")).toHaveStyle({ color: "#1060E0" });
     expect(screen.getByText("Fine")).toHaveStyle({ color: THEME.colors.onBackground.light });
   });
