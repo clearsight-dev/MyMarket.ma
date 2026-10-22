@@ -41,7 +41,9 @@ export interface VariantSelector01Props {
   /** Where the prompt sits: `above` the chips (the default), or `inline`, at the start of their row. */
   promptPlacement?: TEnum<"above" | "inline">;
 
+  /** The chosen chip's fill, or its outline when outlined. Default: the theme's primary. */
   accentColor?: TColor;
+  /** The other chips' outline. Default: grey, #D4D4D4. */
   chipBorderColor?: TColor;
   /** Chip height, 32–56. Not used once `chipPaddingVertical` is set. */
   chipHeight?: TNumber;
@@ -51,12 +53,15 @@ export interface VariantSelector01Props {
   chipPaddingHorizontal?: TNumber;
   /** Chip corner radius, 0–28. */
   chipRadius?: TNumber;
+  /** Default: the theme's onBackground. */
   promptColor?: TColor;
   promptTypography?: TTypography;
+  /** The values' words. Default: the theme's onBackground. */
   valueColor?: TColor;
-  /** The chosen value's words on its filled chip. Default: "colors.onPrimary". */
+  /** The chosen value's words on its filled chip. Default: the theme's onPrimary. */
   selectedValueColor?: TColor;
   valueTypography?: TTypography;
+  /** The stock count under a chip. Default: grey, #707070. */
   countColor?: TColor;
   /** Behind the whole tile. Default: none, the page shows through. */
   backgroundColor?: TColor;
@@ -161,14 +166,14 @@ export default function VariantSelector01({
   const crossedOut = soldOutStyle === "crossedOut";
   const radius = clamp(chipRadius, 0, 28, 28);
   const colors = {
-    primary: getThemeValue(accentColor ?? "colors.primary"),
-    outline: getThemeValue(chipBorderColor ?? "colors.control"),
-    prompt: getThemeValue(promptColor ?? "colors.text"),
-    text: getThemeValue(valueColor ?? "colors.text"),
-    secondaryText: getThemeValue(countColor ?? "colors.muted"),
-    textOnPrimary: getThemeValue(selectedValueColor ?? "colors.onPrimary"),
-    // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is none.
-    background: typeof backgroundColor === "string" && backgroundColor.trim() !== "" ? getThemeValue(backgroundColor) : undefined,
+    primary: getThemeValue(accentColor, "colors.primary"),
+    outline: getThemeValue(chipBorderColor, "#D4D4D4"),
+    prompt: getThemeValue(promptColor, "colors.onBackground"),
+    text: getThemeValue(valueColor, "colors.onBackground"),
+    secondaryText: getThemeValue(countColor, "#707070"),
+    textOnPrimary: getThemeValue(selectedValueColor, "colors.onPrimary"),
+    // Only a colour the PM set: anything else (empty, a bad publish that is no colour) is none.
+    background: getThemeValue(backgroundColor),
   };
   // Inline, the prompt lines up with the chips: the chip's height, or its padding and 1pt border.
   const inlinePromptBox = paddingVertical == null ? { height } : { paddingVertical: paddingVertical + 1 };

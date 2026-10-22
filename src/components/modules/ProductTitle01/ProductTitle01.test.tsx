@@ -247,3 +247,56 @@ describe("ProductTitle01, turning the auction badge off", () => {
     expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
   });
 });
+
+describe("ProductTitle01's colours", () => {
+  const { colors } = THEME;
+  /** Every part that takes a colour, the auction badge and the low-stock line on. */
+  async function renderAll(props: (typeof fixtures)[keyof typeof fixtures]) {
+    await renderTile(<ProductTitle01 {...props} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
+    return {
+      title: screen.getByRole("header", { name: "Vintage Cameo Brooch" }),
+      badge: screen.getByText("This item is being auctioned"),
+      lowStock: screen.getByText("Hurry! Only a few pieces left."),
+      share: screen.getByRole("button", { name: "Share" }),
+      shareIcon: screen.getByTestId("icon:share-outline"),
+      star: screen.getByTestId("icon:star-outline"),
+      photo: photos()[0],
+    };
+  }
+
+  test("by default: the name and share in the theme's onBackground, the badge in primary and onPrimary, the star primary, low stock red, the photo on soft grey", async () => {
+    const drawn = await renderAll({ ...fixtures.auctionedAndLowStock, imageUrl: "https://cdn.shopify.com/s/files/1/dress-ivory_288x.jpg" });
+    expect(drawn.title).toHaveStyle({ color: colors.onBackground.light });
+    expect(drawn.badge).toHaveStyle({ color: colors.onPrimary.light });
+    expect(drawn.badge.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(drawn.lowStock).toHaveStyle({ color: "#B3261E" });
+    expect(drawn.share).toHaveStyle({ borderColor: colors.onBackground.light });
+    expect(drawn.shareIcon).toHaveProp("color", colors.onBackground.light);
+    expect(drawn.star).toHaveProp("color", colors.primary.light);
+    expect(drawn.photo).toHaveStyle({ backgroundColor: "#F1F1F1" });
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    const drawn = await renderAll(fixtures.themeColours);
+    expect(drawn.title).toHaveStyle({ color: colors.primary.light });
+    expect(drawn.badge).toHaveStyle({ color: colors.onBackground.light });
+    expect(drawn.badge.parent).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(drawn.lowStock).toHaveStyle({ color: colors.accent.light });
+    expect(drawn.share).toHaveStyle({ borderColor: colors.onAccent.light });
+    expect(drawn.shareIcon).toHaveProp("color", colors.onPrimary.light);
+    expect(drawn.star).toHaveProp("color", colors.onPrimary.light);
+    expect(drawn.photo).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    const drawn = await renderAll(fixtures.badColours);
+    expect(drawn.title).toHaveStyle({ color: colors.onBackground.light });
+    expect(drawn.badge).toHaveStyle({ color: colors.onPrimary.light });
+    expect(drawn.badge.parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(drawn.lowStock).toHaveStyle({ color: "#B3261E" });
+    expect(drawn.share).toHaveStyle({ borderColor: colors.onBackground.light });
+    expect(drawn.shareIcon).toHaveProp("color", colors.onBackground.light);
+    expect(drawn.star).toHaveProp("color", colors.primary.light);
+    expect(drawn.photo).toHaveStyle({ backgroundColor: "#F1F1F1" });
+  });
+});

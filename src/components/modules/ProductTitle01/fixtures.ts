@@ -79,4 +79,35 @@ export const fixtures = {
   shareSizesTooSmall: { title: "Ivory Lace Midi Dress", shareButtonSize: 4, shareIconSize: 4 },
   // What a bad publish could send to the badge's switch: words, which keep the badge.
   badAuctionBadgeSwitch: { title: "Vintage Cameo Brooch", auctioned: true, showAuctionBadge: "no" as unknown as boolean },
+
+  // The PM's colours as the theme's six.
+  themeColours: {
+    title: "Vintage Cameo Brooch",
+    imageUrl: PHOTO,
+    auctioned: true,
+    lowStock: true,
+    titleColor: "colors.primary",
+    badgeColor: "colors.background",
+    badgeTextColor: "colors.onBackground",
+    lowStockColor: "colors.accent",
+    shareIconColor: "colors.onPrimary",
+    shareBorderColor: "colors.onAccent",
+    favoriteColor: "colors.onPrimary",
+    imageBackgroundColor: "colors.primary",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    title: "Vintage Cameo Brooch",
+    imageUrl: PHOTO,
+    auctioned: true,
+    lowStock: true,
+    titleColor: "#12",
+    badgeColor: "grey-ish",
+    badgeTextColor: "  ",
+    lowStockColor: 7 as unknown as string,
+    shareIconColor: "colors.",
+    shareBorderColor: "",
+    favoriteColor: "#GGGGGG",
+    imageBackgroundColor: "red-ish",
+  },
 } satisfies Record<string, ProductTitle01Props>;

@@ -21,9 +21,13 @@ export interface FloatingCartButton01Props {
   emptyCartLabel?: TText;
   /** An Ionicons name. */
   icon?: TText;
+  /** The circle. Default: white, #FFFFFF. */
   buttonColor?: TColor;
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
+  /** The count's badge. Default: the theme's primary. */
   badgeColor?: TColor;
+  /** The count. Default: white, #FFFFFF. */
   badgeTextColor?: TColor;
 }
 
@@ -49,10 +53,10 @@ export default function FloatingCartButton01({
   cartLabelOne = DEFAULTS.cartLabelOne,
   emptyCartLabel = DEFAULTS.emptyCartLabel,
   icon = DEFAULTS.icon,
-  buttonColor = "#FFFFFF",
-  iconColor = "colors.text",
-  badgeColor = "colors.primary",
-  badgeTextColor = "#FFFFFF",
+  buttonColor,
+  iconColor,
+  badgeColor,
+  badgeTextColor,
 }: FloatingCartButton01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible) return null;
@@ -66,12 +70,12 @@ export default function FloatingCartButton01({
       accessibilityLabel={count > 0 ? withItemsLabel.replace("{count}", String(count)) : emptyCartLabel || DEFAULTS.emptyCartLabel}
       hitSlop={6}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(buttonColor) }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(buttonColor, "#FFFFFF") }, pressed && styles.pressed]}
     >
-      <Ionicons name={iconName} size={19} color={getThemeValue(iconColor)} />
+      <Ionicons name={iconName} size={19} color={getThemeValue(iconColor, "colors.onBackground")} />
       {count > 0 && (
-        <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor) }]}>
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor) }, text("caption", { size: 10, weight: "700" })]}>
+        <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor, "colors.primary") }]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(badgeTextColor, "#FFFFFF") }, text("caption", { size: 10, weight: "700" })]}>
             {count > 99 ? "99+" : count}
           </Text>
         </View>

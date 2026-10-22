@@ -23,11 +23,12 @@ export interface ProductDescription01Props {
   showAccordionIcon?: TBoolean;
   /** The accordion starts open, its description shown, when the page opens; a tap still closes it. Default: off. */
   accordionStartsOpen?: TBoolean;
+  /** The words, and the accordion's title and icons. Default: the theme's onBackground. */
   textColor?: TColor;
   bodyTypography?: TTypography;
   /** The accordion's title. */
   accordionTitleTypography?: TTypography;
-  /** The accordion's hairlines, above and below it. */
+  /** The accordion's hairlines, above and below it. Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
   /** Gap between blocks, 4–24. */
   blockGap?: TNumber;
@@ -101,7 +102,7 @@ export default function ProductDescription01({
   if (!blocks.length) return null;
 
   const colors = {
-    text: getThemeValue(textColor ?? "colors.text"),
+    text: getThemeValue(textColor, "colors.onBackground"),
   };
   const body = [{ color: colors.text }, text("body", { size: 14, lineHeight: 21 }, bodyTypography)];
   // A real bold needs the bold face by name: React Native synthesises fontWeight otherwise.
@@ -140,7 +141,7 @@ export default function ProductDescription01({
   const title = accordionTitle || DEFAULTS.accordionTitle;
   return (
     <View style={spacingStyle(spacing, SPACING)}>
-      <View style={[styles.accordion, { borderColor: getThemeValue(dividerColor ?? "colors.border") }]}>
+      <View style={[styles.accordion, { borderColor: getThemeValue(dividerColor, "#E2E2E2") }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={title}

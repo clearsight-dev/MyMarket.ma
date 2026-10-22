@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { FlatList, Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile, type HostElement } from "@/test/renderTile";
 import { cardBox, cardUrl, fixtures, plainPhoto, strip, thumbnailUrl, zoomUrl } from "./fixtures";
 import ProductPhotoStrip01 from "./index";
@@ -11,6 +12,8 @@ import ProductPhotoStrip01 from "./index";
 jest.mock("react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule", () =>
   jest.requireActual("react-native-gesture-handler/lib/commonjs/mocks/mocks"),
 );
+
+const { colors } = THEME;
 
 describe("ProductPhotoStrip01, the strip", () => {
   test("shows each photo as a portrait card that zooms when tapped, named by its alt text or by which photo it is", async () => {
@@ -139,6 +142,14 @@ describe("ProductPhotoStrip01, the strip", () => {
   test("the plain cards holding the place while the photos load are centred too", async () => {
     await renderTile(<ProductPhotoStrip01 media={[]} loading align="center" />);
     expect(screen.getByRole("progressbar", { name: "Loading photos" })).toHaveStyle({ justifyContent: "center" });
+  });
+
+  test("its colours by default: each photo on soft grey, the marked photo's dot in the theme's onBackground, the others grey", async () => {
+    await renderTile(<ProductPhotoStrip01 {...fixtures.tallWithDots} />);
+    expect(screen.getByRole("imagebutton", { name: "Ivory dress, front, tap to zoom" }).children[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    const dots = screen.getAllByTestId("strip-dot");
+    expect(dots[0]).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(dots[1]).toHaveStyle({ backgroundColor: "#D4D4D4" });
   });
 });
 
@@ -445,6 +456,32 @@ describe("ProductPhotoStrip01, the full-screen photo gallery", () => {
     expect(thumbnail("Photo 1 of 5")).toHaveStyle({ width: 56, height: 56 });
     const [backdrop] = gallery()?.children ?? [];
     expect(backdrop).toHaveStyle({ backgroundColor: "#000000" });
+  });
+
+  test("the thumbnail on screen is outlined in the theme's primary by default", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.fivePhotos} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    expect(thumbnail("Photo 2 of 5")).toHaveStyle({ borderColor: colors.primary.light });
+  });
+
+  test("the PM's colours can be the theme's: the photos' ground in primary, the backdrop the page's colour", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.themeColours} />);
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }).children[0]).toHaveStyle({ backgroundColor: colors.primary.light });
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    const [backdrop] = gallery()?.children ?? [];
+    expect(backdrop).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: the photos on soft grey, the backdrop black, the thumbnail on screen in primary", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductPhotoStrip01 {...fixtures.badColours} />);
+    expect(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }).children[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    await user.press(screen.getByRole("imagebutton", { name: "Photo 2 of 5, tap to zoom" }));
+    const [backdrop] = gallery()?.children ?? [];
+    expect(backdrop).toHaveStyle({ backgroundColor: "#000000" });
+    expect(thumbnail("Photo 2 of 5")).toHaveStyle({ borderColor: colors.primary.light });
   });
 
   test("still opens and closes, with thumbnails at their own size, when a bad publish sends words for the numbers", async () => {

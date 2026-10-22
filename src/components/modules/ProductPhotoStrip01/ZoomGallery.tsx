@@ -52,7 +52,7 @@ function Viewer({
   const [index, setIndex] = useState(startIndex);
   const size = clamp(thumbnailSize, 40, 80, 56);
   const colors = {
-    primary: getThemeValue(activeThumbnailColor ?? "colors.primary"),
+    primary: getThemeValue(activeThumbnailColor, "colors.primary"),
   };
   const many = photos.length > 1;
   const label = (photoIndex: number) => photoNumberText(photoNumberLabel, photoLabel, photoIndex + 1, photos.length);
@@ -73,7 +73,7 @@ function Viewer({
   // cover. No animation of its own, as on a device; Escape closes it.
   return (
     <Modal visible transparent animationType="none" onRequestClose={close}>
-      <View style={[styles.root, { backgroundColor: backgroundColor ? getThemeValue(backgroundColor) : BACKDROP }]}>
+      <View style={[styles.root, { backgroundColor: getThemeValue(backgroundColor, BACKDROP) }]}>
         <View style={styles.stage}>
           <Image
             source={{ uri: current.url }}

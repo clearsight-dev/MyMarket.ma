@@ -1,9 +1,12 @@
 import { describe, expect, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, insideAnotherControl, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import ProductDescription01 from "./index";
+
+const { colors } = THEME;
 
 describe("ProductDescription01", () => {
   test("shows each paragraph and bullet of the description", async () => {
@@ -101,6 +104,28 @@ describe("ProductDescription01, as an accordion", () => {
     await renderTile(<ProductDescription01 {...fixtures.accordionOwnLook} />);
     const lines = screen.getByRole("button", { name: "Details" }).parent;
     expect(lines).toHaveStyle({ borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: "#E8E8E8" });
+  });
+
+  test("its colours by default: the words and icons in the theme's onBackground, the lines light grey", async () => {
+    await renderTile(<ProductDescription01 {...fixtures.accordion} />);
+    expect(screen.getByRole("button", { name: "Description" }).parent).toHaveStyle({ borderColor: "#E2E2E2" });
+    expect(screen.getByText("Description")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:document-text-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", colors.onBackground.light);
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<ProductDescription01 {...fixtures.ownColours} />);
+    expect(screen.getByRole("button", { name: "Description" }).parent).toHaveStyle({ borderColor: colors.primary.light });
+    expect(screen.getByText("Description")).toHaveStyle({ color: "#5D4037" });
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", "#5D4037");
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words", async () => {
+    await renderTile(<ProductDescription01 {...fixtures.badColours} />);
+    expect(screen.getByRole("button", { name: "Description" }).parent).toHaveStyle({ borderColor: "#E2E2E2" });
+    expect(screen.getByText("Description")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", colors.onBackground.light);
   });
 
   test("takes the PM's title and icon", async () => {

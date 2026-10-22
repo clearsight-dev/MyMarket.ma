@@ -140,4 +140,26 @@ export const fixtures = {
     backgroundColor: "  ",
   },
   paddingBelowZero: { groups: [size], chipPaddingVertical: -3 },
+  // The PM's colours as the theme's: a bar in primary with onPrimary words, the chosen chip in the page's colour with onBackground words.
+  themeColours: {
+    groups: [color, size],
+    backgroundColor: "colors.primary",
+    accentColor: "colors.background",
+    selectedValueColor: "colors.onBackground",
+    chipBorderColor: "colors.onPrimary",
+    promptColor: "colors.onPrimary",
+    valueColor: "colors.onPrimary",
+    countColor: "colors.onPrimary",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    groups: [color, size],
+    backgroundColor: "#12",
+    accentColor: "grey-ish",
+    chipBorderColor: "  ",
+    promptColor: 7 as unknown as string,
+    valueColor: "colors.",
+    selectedValueColor: "#GGGGGG",
+    countColor: "",
+  },
 } satisfies Record<string, VariantSelector01Props>;

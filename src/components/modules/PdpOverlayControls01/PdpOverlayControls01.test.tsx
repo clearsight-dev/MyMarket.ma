@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import PdpOverlayControls01 from "./index";
+
+const { colors } = THEME;
 
 describe("PdpOverlayControls01", () => {
   test("Go back goes back", async () => {
@@ -132,5 +135,30 @@ describe("PdpOverlayControls01", () => {
   test("holds a button size past the slider's end at the largest", async () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.badButtonTooBig} />);
     expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ width: 56, height: 56 });
+  });
+
+  test("its colours by default: see-through dark circles, icons in the theme's onPrimary, the saved star and the count's badge in its primary", async () => {
+    await renderTile(<PdpOverlayControls01 {...fixtures.favorite} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<PdpOverlayControls01 {...fixtures.ownColours} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", "#C2185B");
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: "#6C5444" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<PdpOverlayControls01 {...fixtures.badColours} onToggleFavorite={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
   });
 });

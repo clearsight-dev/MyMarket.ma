@@ -1,16 +1,10 @@
 {
-  "FloatingCartButton01": 1,
-  "PdpOverlayControls01": 1,
   "ProductCarousel01": 51,
-  "ProductDescription01": 2,
   "ProductGrid01": 28,
   "ProductGridSection01": 39,
   "ProductMediaSlider01": 11,
   "ProductPageBottomBar01": 41,
-  "ProductPhotoStrip01": 3,
   "ProductRecommendations01": 24,
   "ProductTabs01": 45,
-  "ProductTitle01": 7,
-  "RecentlyViewed01": 20,
-  "VariantSelector01": 4
+  "RecentlyViewed01": 20
 }

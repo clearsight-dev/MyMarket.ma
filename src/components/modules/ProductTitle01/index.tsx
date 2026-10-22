@@ -48,15 +48,19 @@ export interface ProductTitle01Props {
   /** The star on a product that isn't a favourite yet. An Ionicons name; a name Ionicons doesn't have draws the default. */
   favoriteNotSavedIcon?: TText;
 
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** The auction badge. Default: the theme's primary. */
   badgeColor?: TColor;
+  /** The auction badge's words. Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
+  /** The low-stock line. Default: red, #B3261E. */
   lowStockColor?: TColor;
-  /** The share icon. Default: "colors.text". */
+  /** The share icon. Default: the theme's onBackground. */
   shareIconColor?: TColor;
   /**
-   * The share button's ring. Default: "colors.text", the icon's own default. Until 2026-10-19 it was
+   * The share button's ring. Default: the theme's onBackground, the icon's own default. Until 2026-10-19 it was
    * `shareIconColor`'s: a ring never takes the icon's field (§6.2 rule 17), so a PM who sets one sets both.
    */
   shareBorderColor?: TColor;
@@ -64,13 +68,13 @@ export interface ProductTitle01Props {
   shareButtonSize?: TNumber;
   /** The share icon's size, 14–28. Default 20. */
   shareIconSize?: TNumber;
-  /** The star, saved or not: it fills in rather than changing colour. */
+  /** The star, saved or not: it fills in rather than changing colour. Default: the theme's primary. */
   favoriteColor?: TColor;
   /** The photo's shape, width to height. */
   imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. */
   imageRadius?: TNumber;
-  /** Behind the photo while it loads. */
+  /** Behind the photo while it loads. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** Padding and margin. Default: 20 above (under the media's rule), 16 at the sides. */
   spacing?: TSpacing;
@@ -175,11 +179,11 @@ export default function ProductTitle01({
 }: ProductTitle01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = {
-    text: getThemeValue(titleColor ?? "colors.text"),
+    text: getThemeValue(titleColor, "colors.onBackground"),
   };
-  const shareInk = getThemeValue(shareIconColor ?? "colors.text");
+  const shareInk = getThemeValue(shareIconColor, "colors.onBackground");
   const shareSize = clamp(shareButtonSize, 32, 56, 44);
-  const shareButtonStyle = { width: shareSize, height: shareSize, borderColor: getThemeValue(shareBorderColor || "colors.text") };
+  const shareButtonStyle = { width: shareSize, height: shareSize, borderColor: getThemeValue(shareBorderColor, "colors.onBackground") };
   // The chosen variant follows the title as part of the heading, only once the title is there.
   const chosenVariant = showSelectedVariant === true && title && typeof selectedVariantLabel === "string" ? selectedVariantLabel.trim() : "";
   const photo = showImage && imageUrl ? imageUrl : null;
@@ -189,7 +193,7 @@ export default function ProductTitle01({
     width: PHOTO_WIDTH,
     height: Math.round(PHOTO_WIDTH / (aspectOf(imageAspectRatio) ?? 3 / 4)),
     borderRadius: clamp(imageRadius, 0, 24, 12),
-    backgroundColor: getThemeValue(imageBackgroundColor ?? "colors.surface"),
+    backgroundColor: getThemeValue(imageBackgroundColor, "#F1F1F1"),
   };
 
   return (
@@ -207,11 +211,11 @@ export default function ProductTitle01({
             {chosenVariant ? `${title} ${chosenVariant}` : title}
           </Text>
           {auctionBadgeShown && (
-            <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor ?? "colors.primary") }]}>
+            <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor, "colors.primary") }]}>
               <Text
                 allowFontScaling={fontScaling}
                 style={[
-                  { color: getThemeValue(badgeTextColor ?? "colors.onPrimary") },
+                  { color: getThemeValue(badgeTextColor, "colors.onPrimary") },
                   text("body", { size: 12.25, weight: "600" }),
                 ]}
               >
@@ -233,7 +237,7 @@ export default function ProductTitle01({
             <Ionicons
               name={isFavorite ? iconOr(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon) : iconOr(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon)}
               size={22}
-              color={getThemeValue(favoriteColor ?? "colors.primary")}
+              color={getThemeValue(favoriteColor, "colors.primary")}
             />
           </Pressable>
         )}
@@ -251,7 +255,7 @@ export default function ProductTitle01({
         )}
       </View>
       {showLowStock && lowStock && (
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(lowStockColor ?? "colors.destructive") }, text("body", { size: 14 })]}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(lowStockColor, "#B3261E") }, text("body", { size: 14 })]}>
           {lowStockMessage}
         </Text>
       )}

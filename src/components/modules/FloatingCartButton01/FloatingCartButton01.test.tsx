@@ -1,8 +1,11 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
+import { THEME } from "@/core/providers";
 import { drawnByTile, renderTile } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import FloatingCartButton01 from "./index";
+
+const { colors } = THEME;
 
 describe("FloatingCartButton01", () => {
   test("with an empty cart: the cart icon and no badge, read as Cart", async () => {
@@ -75,5 +78,29 @@ describe("FloatingCartButton01", () => {
     expect(screen.getByRole("button", { name: "Cart, 1 item" })).toBeOnTheScreen();
     await renderTile(<FloatingCartButton01 {...fixtures.labelsClearedEmpty} />);
     expect(screen.getByRole("button", { name: "Cart" })).toBeOnTheScreen();
+  });
+
+  test("its colours by default: a white circle, the icon in the theme's onBackground, the count white on the theme's primary", async () => {
+    await renderTile(<FloatingCartButton01 {...fixtures.someItems} />);
+    expect(screen.getByRole("button", { name: "Cart, 3 items" })).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("3")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("3").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<FloatingCartButton01 {...fixtures.ownColours} />);
+    expect(screen.getByRole("button", { name: "Cart, 3 items" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("3")).toHaveStyle({ color: "#6C5444" });
+    expect(screen.getByText("3").parent).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<FloatingCartButton01 {...fixtures.badColours} />);
+    expect(screen.getByRole("button", { name: "Cart, 3 items" })).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("3")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("3").parent).toHaveStyle({ backgroundColor: colors.primary.light });
   });
 });

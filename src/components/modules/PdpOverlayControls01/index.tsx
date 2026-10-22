@@ -37,11 +37,13 @@ export interface PdpOverlayControls01Props {
   addFavoriteLabel?: TText;
   removeFavoriteLabel?: TText;
 
-  /** Circle behind each glyph. */
+  /** Circle behind each glyph. Default: see-through dark, rgba(17,17,17,0.45). */
   scrimColor?: TColor;
+  /** The icons, and the cart's count. Default: the theme's onPrimary. */
   iconColor?: TColor;
-  /** The star once favourited. */
+  /** The star once favourited. Default: the theme's primary. */
   favoriteColor?: TColor;
+  /** The cart's count badge. Default: the theme's primary. */
   badgeColor?: TColor;
   /** Button size, 32–56. */
   buttonSize?: TNumber;
@@ -140,12 +142,12 @@ export default function PdpOverlayControls01({
   const { getThemeValue, text } = useTheme();
   const size = clamp(buttonSize, 32, 56, 40);
   const shared = {
-    scrim: getThemeValue(scrimColor ?? "colors.scrim"),
-    badgeColor: getThemeValue(badgeColor ?? "colors.primary"),
+    scrim: getThemeValue(scrimColor, "rgba(17,17,17,0.45)"),
+    badgeColor: getThemeValue(badgeColor, "colors.primary"),
     badgeText: text("caption", { size: 10, weight: "700" }),
     size,
   };
-  const onScrim = getThemeValue(iconColor ?? "colors.onPrimary");
+  const onScrim = getThemeValue(iconColor, "colors.onPrimary");
   const backIconName = (typeof backIcon === "string" && backIcon in Ionicons.glyphMap ? backIcon : DEFAULTS.backIcon) as IconName;
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
   const favoriteSavedIconName = (
@@ -168,7 +170,7 @@ export default function PdpOverlayControls01({
             label={isFavorite ? removeFavoriteLabel : addFavoriteLabel}
             accessibilityState={{ selected: isFavorite }}
             onPress={onToggleFavorite}
-            color={isFavorite ? getThemeValue(favoriteColor ?? "colors.primary") : onScrim}
+            color={isFavorite ? getThemeValue(favoriteColor, "colors.primary") : onScrim}
             {...shared}
           />
         )}

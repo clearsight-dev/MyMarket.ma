@@ -59,4 +59,8 @@ export const fixtures = {
   badAccordionIcon: { blocks: linenDress, layout: "accordion", accordionIcon: "not-an-icon" },
   // ...and words for the start-open switch, which keep it closed.
   badStartsOpen: { blocks: linenDress, layout: "accordion", accordionStartsOpen: "yes" as unknown as boolean },
+  // The PM's colours: the line in one of the theme's six, the words written out.
+  ownColours: { blocks: linenDress, layout: "accordion", textColor: "#5D4037", dividerColor: "colors.primary" },
+  // What a bad publish could send to the colours: a hex cut short, words.
+  badColours: { blocks: linenDress, layout: "accordion", textColor: "#12", dividerColor: "grey-ish" },
 } satisfies Record<string, ProductDescription01Props>;

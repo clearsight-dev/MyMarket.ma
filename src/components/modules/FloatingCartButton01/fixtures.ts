@@ -19,4 +19,8 @@ export const fixtures = {
   badCountWords: { cartCount: "seven" as unknown as number },
   badCountNegative: { cartCount: -2 },
   badCountFraction: { cartCount: 2.6 },
+  // The PM's colours: the theme's six, and colours written out.
+  ownColours: { cartCount: 3, buttonColor: "colors.primary", iconColor: "colors.onPrimary", badgeColor: "colors.background", badgeTextColor: "#6C5444" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number.
+  badColours: { cartCount: 3, buttonColor: "#12", iconColor: "grey-ish", badgeColor: "  ", badgeTextColor: 7 as unknown as string },
 } satisfies Record<string, FloatingCartButton01Props>;

@@ -42,4 +42,8 @@ export const fixtures = {
   },
   // ...and a button size past the slider's end.
   badButtonTooBig: { ...underStatusBar, cartCount: 2, buttonSize: 200 },
+  // The PM's colours: the theme's six, and colours written out.
+  ownColours: { ...underStatusBar, isFavorite: true, cartCount: 2, scrimColor: "colors.background", iconColor: "colors.onBackground", favoriteColor: "#C2185B", badgeColor: "#6C5444" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number.
+  badColours: { ...underStatusBar, isFavorite: true, cartCount: 2, scrimColor: "#12", iconColor: "grey-ish", favoriteColor: "  ", badgeColor: 7 as unknown as string },
 } satisfies Record<string, PdpOverlayControls01Props>;

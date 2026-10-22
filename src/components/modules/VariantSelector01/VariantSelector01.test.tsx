@@ -262,6 +262,37 @@ describe("VariantSelector01, the new options one at a time", () => {
     expect(screen.getByText("M")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
+  test("its colours by default: words in the theme's onBackground, the chosen chip in primary with onPrimary words, grey outlines and counts", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.chosen} />);
+    expect(screen.getByText("Size: M")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ borderColor: THEME.colors.primary.light, backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByRole("button", { name: "Size S, 4 Left" })).toHaveStyle({ borderColor: "#D4D4D4", backgroundColor: "transparent" });
+    expect(screen.getByText("S")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getAllByText("4 Left", { includeHiddenElements: true })[0]).toHaveStyle({ color: "#707070" });
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.themeColours} />);
+    expect(tileRoot()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Size: M")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("M")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Size S, 4 Left" })).toHaveStyle({ borderColor: THEME.colors.onPrimary.light });
+    expect(screen.getByText("S")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getAllByText("4 Left", { includeHiddenElements: true })[0]).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<VariantSelector01 {...fixtures.badColours} />);
+    expect(styleOf(tileRoot()).backgroundColor).toBeUndefined();
+    expect(screen.getByText("Size: M")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("M")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Size S, 4 Left" })).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByText("S")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getAllByText("4 Left", { includeHiddenElements: true })[0]).toHaveStyle({ color: "#707070" });
+  });
+
   test("a bad publish: an unknown placement is above, an emptied template the default, words for a padding the fixed height", async () => {
     await renderTile(<VariantSelector01 {...fixtures.badNewOptions} />);
     expect(screen.getByText("Size: M").parent).not.toHaveStyle({ flexDirection: "row" });

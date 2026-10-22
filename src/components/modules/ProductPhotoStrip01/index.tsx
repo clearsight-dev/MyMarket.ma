@@ -57,7 +57,7 @@ export interface ProductPhotoStrip01Props {
   showDots?: TBoolean;
   /** Card corner radius, 0–24. */
   cardRadius?: TNumber;
-  /** Behind each photo while it loads, and the plain cards. */
+  /** Behind each photo while it loads, and the plain cards. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** Padding and margin. Default: 16 above and at the sides. */
   spacing?: TSpacing;
@@ -70,8 +70,9 @@ export interface ProductPhotoStrip01Props {
   zoomThumbnailSize?: TNumber;
   /** How far a photo zooms in, 2–6×. */
   maxZoom?: TNumber;
-  /** Behind the full-screen photo gallery; black when unset. */
+  /** Behind the full-screen photo gallery. Default: black, #000000. */
   zoomBackgroundColor?: TColor;
+  /** The full-screen photo gallery's outline round the thumbnail on screen. Default: the theme's primary. */
   zoomActiveThumbnailColor?: TColor;
   /** For screen readers, the full-screen photo gallery's close button. */
   zoomCloseLabel?: TText;
@@ -278,7 +279,7 @@ export default function ProductPhotoStrip01({
     width,
     height: Math.round(width / (aspectOf(imageAspectRatio) ?? 3 / 4)),
     borderRadius: clamp(cardRadius, 0, 24, 12),
-    backgroundColor: getThemeValue(imageBackgroundColor ?? "colors.surface"),
+    backgroundColor: getThemeValue(imageBackgroundColor, "#F1F1F1"),
   };
   /** From one card's left edge to the next one's. */
   const cardStep = look.width + CARD_GAP;
@@ -402,7 +403,7 @@ export default function ProductPhotoStrip01({
             <View
               key={photo.id}
               testID="strip-dot"
-              style={[styles.dot, { backgroundColor: getThemeValue(index === markedPhoto ? "colors.text" : "colors.control") }]}
+              style={[styles.dot, { backgroundColor: index === markedPhoto ? getThemeValue("colors.onBackground") : "#D4D4D4" }]}
             />
           ))}
         </View>

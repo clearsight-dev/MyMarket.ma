@@ -144,6 +144,10 @@ export const fixtures = {
   // The PM's own wording around a photo's number, here in German.
   zoomOwnPhotoNumberLabel: { ...fivePhotos, zoomPhotoLabel: "Foto", zoomPhotoNumberLabel: "{photo} {number} von {count}" },
   zoomOwnColors: { ...fivePhotos, zoomBackgroundColor: "#1A1A1A", zoomActiveThumbnailColor: "#B5838D" },
+  // The PM's colours as the theme's: the gallery on the page's colour, the photos' ground in primary.
+  themeColours: { ...fivePhotos, imageBackgroundColor: "colors.primary", zoomBackgroundColor: "colors.background" },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank.
+  badColours: { ...fivePhotos, imageBackgroundColor: "#12", zoomBackgroundColor: "grey-ish", zoomActiveThumbnailColor: "  " },
   // What a bad publish could send: words for the numbers...
   zoomBadLiveLayerValues: {
     ...fivePhotos,
