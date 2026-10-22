@@ -153,19 +153,18 @@ describe("getThemeValue(value, fallback): the colour a tile draws", () => {
     expect(getThemeValue("grey-ish", "words")).toBeUndefined();
   });
 
-  // TEMPORARY, while the tiles move to the six colours (oldColourNames.ts, docs/six-colours-recipe.md):
-  // a tile not yet converted still draws as before. The batch that deletes oldColourNames.ts changes this
-  // test to its final rule: an old name is no colour, so `getThemeValue("colors.muted", "#123456")` is
-  // "#123456" and `getThemeValue("colors.text")` is undefined.
-  test("while the tiles move over, an old name draws the base's colour, and `text` the theme's onBackground", async () => {
+  // The old names were dropped on 2026-10-22 ("drop old names"); the last tile stopped naming them the
+  // same day, and with it went the stand-in that drew them while the tiles moved over (§7.3.1).
+  test("an old name is no colour: the tile's own default draws, and with none, nothing; `text` is no longer onBackground", async () => {
     published = { app: { theme: { colors: { onBackground: "#1C1714" } } } };
     await renderApp();
     await waitFor(() => expect(colors.onBackground).toBe("#1C1714"));
-    expect(getThemeValue("colors.muted", "#123456")).toBe("#707070");
-    expect(getThemeValue("colors.border")).toBe("#E2E2E2");
-    expect(getThemeValue("colors.scrim")).toBe("rgba(17,17,17,0.45)");
-    expect(getThemeValue("colors.text")).toBe("#1C1714");
-    // Nothing else of the object it is kept in counts as a name.
+    expect(getThemeValue("colors.muted", "#123456")).toBe("#123456");
+    expect(getThemeValue("colors.border", "#E2E2E2")).toBe("#E2E2E2");
+    expect(getThemeValue("colors.scrim")).toBeUndefined();
+    expect(getThemeValue("colors.text")).toBeUndefined();
+    expect(getThemeValue("colors.text", "colors.onBackground")).toBe("#1C1714");
+    // Nothing of the object the six are kept in counts as a name.
     expect(getThemeValue("colors.constructor", "#123456")).toBe("#123456");
     expect(getThemeValue("colors.toString", "#123456")).toBe("#123456");
   });

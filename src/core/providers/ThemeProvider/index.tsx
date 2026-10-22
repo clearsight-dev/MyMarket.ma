@@ -31,8 +31,7 @@ interface ThemeContextValue {
    * out (`"#E2E2E2"`, `"rgba(0,0,0,0.2)"`). Anything else (unset, blank, words, an old name like
    * `"colors.muted"`) draws `fallback`, the tile's own default given the same way; with no fallback,
    * nothing (undefined). Wrap every colour before it reaches a style: `getThemeValue(dividerColor,
-   * "#E2E2E2")` (docs/ARCHITECTURE.md §7.3.1). Until the last tile is converted, the old names still draw
-   * the base's colour (oldColourNames.ts).
+   * "#E2E2E2")` (docs/ARCHITECTURE.md §7.3.1).
    */
   getThemeValue: (value?: unknown, fallback?: string) => string;
   /** The token tree, colours collapsed to the active mode. */

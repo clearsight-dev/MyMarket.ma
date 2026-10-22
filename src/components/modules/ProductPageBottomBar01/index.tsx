@@ -172,33 +172,36 @@ export interface ProductPageBottomBar01Props {
 
   /**
    * The buttons' ring (outline), and View Cart's and More Details' unless they set their own. Default:
-   * "colors.primary". It colours nothing else: a fill and the words on it are fields of their own (§6.2
+   * the theme's primary. It colours nothing else: a fill and the words on it are fields of their own (§6.2
    * rule 17).
    */
   accentColor?: TColor;
   /**
-   * The buttons' fill. Default: "colors.primary", so Add to Cart is a filled button (ENG-690,
+   * The buttons' fill. Default: the theme's primary, so Add to Cart is a filled button (ENG-690,
    * 2026-10-19; until then the page's colour inside an accent ring). An outlined bar sets this to the
-   * page's colour ("colors.elevated") and `buttonTextColor` to the ring's.
+   * page's colour (white, #FFFFFF) and `buttonTextColor` to the ring's.
    */
   buttonColor?: TColor;
   /**
    * The words, icons and spinner on the buttons, and the stepper's number; the stepper's − and + while
-   * they're off, dimmed. Default: "colors.onPrimary", for the default fill.
+   * they're off, dimmed. Default: the theme's onPrimary, for the default fill.
    */
   buttonTextColor?: TColor;
+  /** The bar's fill. Default: the theme's background. */
   backgroundColor?: TColor;
+  /** The line along the bar's top, and the line under the price. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** "Your Selection: M" beside the price. Default: the theme's ink ("colors.text"). */
+  /** "Your Selection: M" beside the price. Default: the theme's onBackground. */
   selectionColor?: TColor;
-  /** The price before the sale, struck through beside the price. Default: "colors.muted". */
+  /** The price before the sale, struck through beside the price. Default: grey, #707070. */
   compareAtPriceColor?: TColor;
-  /** Sold out, one button: the title over the waitlist button. Default: "colors.text". */
+  /** Sold out, one button: the title over the waitlist button. Default: the theme's onBackground. */
   outOfStockTitleColor?: TColor;
-  /** Sold out, one button: the message under the title. Default: "colors.muted". */
+  /** Sold out, one button: the message under the title. Default: grey, #707070. */
   outOfStockMessageColor?: TColor;
-  /** The note above View Cart when the cart holds every unit. Default: "colors.muted". */
+  /** The note above View Cart when the cart holds every unit. Default: grey, #707070. */
   inCartNoteColor?: TColor;
   priceTypography?: TTypography;
   labelTypography?: TTypography;
@@ -230,46 +233,49 @@ export interface ProductPageBottomBar01Props {
    * buttons sat right on it.
    */
   spacing?: TSpacing;
-  /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. */
+  /** Two buttons: the disabled "Out of Stock" and "Fully Reserved" button. Default: soft grey, #F1F1F1. */
   disabledButtonColor?: TColor;
+  /** Its words. Default: grey, #707070. */
   disabledTextColor?: TColor;
   /**
    * One button, a combination the store doesn't sell ("Sold out"): its fill and ring. Default: the
-   * two-button bar's disabled grey ("colors.surface"), ringed in the control colour, never the bar's
+   * two-button bar's disabled grey (soft grey, #F1F1F1), ringed in grey (#D4D4D4), never the bar's
    * own fill, so it never looks like a button that works.
    */
   oneButtonDisabledColor?: TColor;
-  /** Its words and icon. Default: "colors.muted". */
+  /** Its words and icon. Default: grey, #707070. */
   oneButtonDisabledTextColor?: TColor;
   /** In an auction: the band behind the notice, under the safe area too. Default: the bar's `backgroundColor`. */
   noticeBackgroundColor?: TColor;
-  /** In an auction: the gavel and the title, or the message alone. Default: "colors.text". */
+  /** In an auction: the gavel and the title, or the message alone. Default: the theme's onBackground. */
   noticeTextColor?: TColor;
-  /** In an auction: the details under the title, and the ? that shows them. Default: "colors.muted". */
+  /** In an auction: the details under the title, and the ? that shows them. Default: grey, #707070. */
   noticeDetailsColor?: TColor;
+  /** The "Success!" sheet's fill. Default: white, #FFFFFF. */
   sheetBackgroundColor?: TColor;
-  /** The "Success!" sheet's heading, and the added line's title and price. Default: "colors.text". */
+  /** The "Success!" sheet's heading, and the added line's title and price. Default: the theme's onBackground. */
   sheetTextColor?: TColor;
+  /** The wash behind the "Success!" sheet. Default: black at 20%, rgba(0,0,0,0.2). */
   sheetBackdropColor?: TColor;
-  /** Proceed to Checkout's fill, and Continue Shopping's ring and words. Default: "colors.primary". */
+  /** Proceed to Checkout's fill, and Continue Shopping's ring and words. Default: the theme's primary. */
   sheetAccentColor?: TColor;
-  /** Proceed to Checkout's words and spinner, on the accent's fill. Default: "colors.onPrimary". */
+  /** Proceed to Checkout's words and spinner, on the accent's fill. Default: the theme's onPrimary. */
   sheetButtonTextColor?: TColor;
   sheetHeadingTypography?: TTypography;
   /** Sheet corner radius, 0–24. */
   sheetRadius?: TNumber;
   /** Sheet photo corner radius, 0–16. */
   thumbRadius?: TNumber;
-  /** Default: "colors.elevated", as the "Success!" sheet. */
+  /** The Notify Me sheet's fill. Default: white, #FFFFFF, as the "Success!" sheet. */
   waitlistSheetBackgroundColor?: TColor;
-  /** The Notify Me sheet's heading and message. Default: "colors.text". */
+  /** The Notify Me sheet's heading and message. Default: the theme's onBackground. */
   waitlistSheetTextColor?: TColor;
   /**
-   * The sign-in button's fill. Default: "colors.primary" (until 2026-10-19 the bar's `accentColor`, the
+   * The sign-in button's fill. Default: the theme's primary (until 2026-10-19 the bar's `accentColor`, the
    * buttons' ring: a fill never takes another role's field, §6.2 rule 17).
    */
   waitlistSheetButtonColor?: TColor;
-  /** The sign-in button's words. Default: "colors.onPrimary". */
+  /** The sign-in button's words. Default: the theme's onPrimary. */
   waitlistSheetButtonTextColor?: TColor;
 }
 
@@ -486,28 +492,25 @@ export default function ProductPageBottomBar01({
   const compareAtPriceText = moneyText(compareAtPrice);
   const colors = {
     // The buttons' ring.
-    primary: getThemeValue(accentColor ?? "colors.primary"),
+    primary: getThemeValue(accentColor, "colors.primary"),
     // Filled by default (ENG-690, 2026-10-19): the brand colour, and the words that read on it. Each its
     // own field, never the ring's (§6.2 rule 17); an outlined bar sets both.
-    buttonFill: getThemeValue(buttonColor ?? "colors.primary"),
-    buttonContent: getThemeValue(buttonTextColor ?? "colors.onPrimary"),
-    text: getThemeValue("colors.text"),
-    secondaryText: getThemeValue("colors.muted"),
-    outline: getThemeValue("colors.control"),
-    border: getThemeValue(borderColor ?? "colors.border"),
+    buttonFill: getThemeValue(buttonColor, "colors.primary"),
+    buttonContent: getThemeValue(buttonTextColor, "colors.onPrimary"),
+    border: getThemeValue(borderColor, "#E2E2E2"),
   };
-  // View Cart's own look; unset, it is the bar's other buttons'.
+  // View Cart's own look; unset (or no colour), it is the bar's other buttons'.
   const viewCart = {
-    fill: viewCartButtonColor ? getThemeValue(viewCartButtonColor) : colors.buttonFill,
-    border: viewCartBorderColor ? getThemeValue(viewCartBorderColor) : colors.primary,
-    content: viewCartTextColor ? getThemeValue(viewCartTextColor) : colors.buttonContent,
+    fill: getThemeValue(viewCartButtonColor, colors.buttonFill),
+    border: getThemeValue(viewCartBorderColor, colors.primary),
+    content: getThemeValue(viewCartTextColor, colors.buttonContent),
   };
-  // One button's "Sold out" look; unset, the two-button bar's disabled grey ringed in the control colour,
-  // with muted words: plainly off, whatever the bar's fill.
+  // One button's "Sold out" look; unset, the two-button bar's disabled grey ringed in grey, with grey
+  // words: plainly off, whatever the bar's fill. The PM's colour is its fill and its ring.
   const soldOutButton = {
-    fill: getThemeValue(oneButtonDisabledColor || "colors.surface"),
-    ring: oneButtonDisabledColor ? getThemeValue(oneButtonDisabledColor) : colors.outline,
-    content: oneButtonDisabledTextColor ? getThemeValue(oneButtonDisabledTextColor) : colors.secondaryText,
+    fill: getThemeValue(oneButtonDisabledColor, "#F1F1F1"),
+    ring: getThemeValue(oneButtonDisabledColor, "#D4D4D4"),
+    content: getThemeValue(oneButtonDisabledTextColor, "#707070"),
   };
   const radius = clamp(buttonRadius, 0, 26, 26);
   const iconSize = clamp(buttonIconSize, 14, 28, 20);
@@ -532,7 +535,7 @@ export default function ProductPageBottomBar01({
   // indicator) gives 46; 48 (Android's three buttons) gives 60.
   const container = {
     ...barSpacing,
-    backgroundColor: getThemeValue(backgroundColor ?? "colors.background"),
+    backgroundColor: getThemeValue(backgroundColor, "colors.background"),
     borderTopColor: colors.border,
     borderTopWidth: TOP_BORDER_WIDTHS[String(topBorderWidth)] ?? 1,
     paddingBottom:
@@ -557,17 +560,17 @@ export default function ProductPageBottomBar01({
     >
       <Text
         allowFontScaling={fontScaling}
-        style={[styles.selection, { color: selectionColor ? getThemeValue(selectionColor) : colors.text }, text("body", { size: 14 })]}
+        style={[styles.selection, { color: getThemeValue(selectionColor, "colors.onBackground") }, text("body", { size: 14 })]}
         numberOfLines={1}
       >
         {selectionLabel ? `${selectionPrefix} ${selectionLabel}` : ""}
       </Text>
       <View style={styles.priceGroup}>
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(priceColor ?? "colors.text") }, text("heading", { size: 21, weight: "700" }, priceTypography)]}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(priceColor, "colors.onBackground") }, text("heading", { size: 21, weight: "700" }, priceTypography)]}>
           {priceText}
         </Text>
         {!!compareAtPriceText && (
-          <Text allowFontScaling={fontScaling} style={[styles.strike, { color: getThemeValue(compareAtPriceColor ?? "colors.muted") }, text("body", { size: 14 })]}>{compareAtPriceText}</Text>
+          <Text allowFontScaling={fontScaling} style={[styles.strike, { color: getThemeValue(compareAtPriceColor, "#707070") }, text("body", { size: 14 })]}>{compareAtPriceText}</Text>
         )}
       </View>
     </View>
@@ -579,7 +582,7 @@ export default function ProductPageBottomBar01({
   // never in the two-button layout, which has two already. Only a PM's "on" shows it.
   const moreDetailsShown = showMoreDetails === true && layout !== "twoButtons" && typeof onMoreDetails === "function";
   const moreDetailsWords = typeof moreDetailsLabel === "string" && moreDetailsLabel.trim() ? moreDetailsLabel : DEFAULTS.moreDetailsLabel;
-  const moreDetailsContent = moreDetailsTextColor ? getThemeValue(moreDetailsTextColor) : colors.buttonContent;
+  const moreDetailsContent = getThemeValue(moreDetailsTextColor, colors.buttonContent);
   const moreDetailsButton = moreDetailsShown ? (
     <Pressable
       accessibilityRole="button"
@@ -590,8 +593,8 @@ export default function ProductPageBottomBar01({
         styles.half,
         {
           borderRadius: radius,
-          backgroundColor: moreDetailsButtonColor ? getThemeValue(moreDetailsButtonColor) : colors.buttonFill,
-          borderColor: moreDetailsBorderColor ? getThemeValue(moreDetailsBorderColor) : colors.primary,
+          backgroundColor: getThemeValue(moreDetailsButtonColor, colors.buttonFill),
+          borderColor: getThemeValue(moreDetailsBorderColor, colors.primary),
         },
         pressed && styles.pressed,
       ]}
@@ -678,10 +681,10 @@ export default function ProductPageBottomBar01({
               style={[
                 styles.cta,
                 styles.half,
-                { borderRadius: radius, backgroundColor: getThemeValue(disabledButtonColor ?? "colors.surface"), borderColor: colors.outline },
+                { borderRadius: radius, backgroundColor: getThemeValue(disabledButtonColor, "#F1F1F1"), borderColor: "#D4D4D4" },
               ]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(disabledTextColor ?? "colors.muted") }, label]} numberOfLines={1}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(disabledTextColor, "#707070") }, label]} numberOfLines={1}>
                 {disabledLabel}
               </Text>
             </View>
@@ -727,10 +730,10 @@ export default function ProductPageBottomBar01({
       </View>
     );
   } else if (mode === "blocked") {
-    // The notice's own band and words; unset, the bar's background and the text colour.
-    const noticeBand = { ...container, backgroundColor: noticeBackgroundColor ? getThemeValue(noticeBackgroundColor) : container.backgroundColor };
-    const noticeWords = noticeTextColor ? getThemeValue(noticeTextColor) : colors.text;
-    const noticeDetails = getThemeValue(noticeDetailsColor ?? "colors.muted");
+    // The notice's own band and words; unset (or no colour), the bar's background and the words' colour.
+    const noticeBand = { ...container, backgroundColor: getThemeValue(noticeBackgroundColor, container.backgroundColor) };
+    const noticeWords = getThemeValue(noticeTextColor, "colors.onBackground");
+    const noticeDetails = getThemeValue(noticeDetailsColor, "#707070");
     /**
      * One slim line (decided 2026-10-05, Head of Engineering: "This item is being auctioned bottom bar
      * is really big make it smaller and put more details hidden under a ? icon"): the gavel, the title,
@@ -798,10 +801,10 @@ export default function ProductPageBottomBar01({
           {/* Above the waitlist button, the copy carries the divider as its bottom border. */}
           {buttonAlone ? null : (
             <View style={[styles.oosCopy, styles.oosCopyDivided, { borderBottomColor: colors.border }]}>
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(outOfStockTitleColor ?? "colors.text") }, text("heading", { size: 17.5, weight: "700" })]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(outOfStockTitleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "700" })]}>
                 {outOfStockTitle}
               </Text>
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(outOfStockMessageColor ?? "colors.muted") }, text("body", { size: 14, lineHeight: 21 })]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(outOfStockMessageColor, "#707070") }, text("body", { size: 14, lineHeight: 21 })]}>
                 {outOfStockMessage}
               </Text>
             </View>
@@ -859,7 +862,7 @@ export default function ProductPageBottomBar01({
         {priceRow}
         <View style={buttonsUnderPrice}>
           {inCart && showInCartNote !== false ? (
-            <Text allowFontScaling={fontScaling} style={[styles.note, { color: getThemeValue(inCartNoteColor ?? "colors.muted") }, text("body", { size: 14 })]}>{note}</Text>
+            <Text allowFontScaling={fontScaling} style={[styles.note, { color: getThemeValue(inCartNoteColor, "#707070") }, text("body", { size: 14 })]}>{note}</Text>
           ) : null}
           {moreDetailsButton ? (
             <View style={styles.buttonRow}>
@@ -901,11 +904,11 @@ export default function ProductPageBottomBar01({
           checkoutLabel={checkoutLabel}
           continueLabel={continueLabel}
           closeLabel={closeLabel}
-          backgroundColor={sheetBackgroundColor}
-          textColor={sheetTextColor}
-          backdropColor={sheetBackdropColor}
-          accentColor={sheetAccentColor}
-          buttonTextColor={sheetButtonTextColor}
+          backgroundColor={getThemeValue(sheetBackgroundColor, "#FFFFFF")}
+          textColor={getThemeValue(sheetTextColor, "colors.onBackground")}
+          backdropColor={getThemeValue(sheetBackdropColor, "rgba(0,0,0,0.2)")}
+          accentColor={getThemeValue(sheetAccentColor, "colors.primary")}
+          buttonTextColor={getThemeValue(sheetButtonTextColor, "colors.onPrimary")}
           headingTypography={sheetHeadingTypography}
           radius={sheetRadius}
           thumbRadius={thumbRadius}
@@ -922,10 +925,10 @@ export default function ProductPageBottomBar01({
           message={waitlistSheetMessage}
           loginLabel={waitlistSheetLoginLabel || DEFAULTS.waitlistSheetLoginLabel}
           closeLabel={waitlistSheetCloseLabel || DEFAULTS.waitlistSheetCloseLabel}
-          backgroundColor={waitlistSheetBackgroundColor}
-          textColor={getThemeValue(waitlistSheetTextColor ?? "colors.text")}
-          buttonColor={getThemeValue(waitlistSheetButtonColor ?? "colors.primary")}
-          buttonTextColor={getThemeValue(waitlistSheetButtonTextColor ?? "colors.onPrimary")}
+          backgroundColor={getThemeValue(waitlistSheetBackgroundColor, "#FFFFFF")}
+          textColor={getThemeValue(waitlistSheetTextColor, "colors.onBackground")}
+          buttonColor={getThemeValue(waitlistSheetButtonColor, "colors.primary")}
+          buttonTextColor={getThemeValue(waitlistSheetButtonTextColor, "colors.onPrimary")}
         />
       ) : null}
     </>
@@ -947,13 +950,15 @@ interface SuccessSheetProps {
   checkoutLabel: string;
   continueLabel: string;
   closeLabel: string;
-  backgroundColor?: TColor;
+  /** The sheet's fill, resolved by the tile (as each colour here). */
+  backgroundColor: string;
   /** The heading, and the line's title and price. */
-  textColor?: TColor;
-  backdropColor?: TColor;
-  accentColor?: TColor;
+  textColor: string;
+  backdropColor: string;
+  /** Proceed to Checkout's fill, and Continue Shopping's ring and words. */
+  accentColor: string;
   /** Proceed to Checkout's words and spinner. */
-  buttonTextColor?: TColor;
+  buttonTextColor: string;
   headingTypography?: TTypography;
   radius?: TNumber;
   thumbRadius?: TNumber;
@@ -982,15 +987,15 @@ function SuccessSheet({
   radius: radiusField,
   thumbRadius,
 }: SuccessSheetProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
-  const sheet = getThemeValue(backgroundColor ?? "colors.elevated");
+  const { text, fontScaling } = useTheme();
+  const sheet = backgroundColor;
   const colors = {
-    primary: getThemeValue(accentColor ?? "colors.primary"),
-    text: getThemeValue(textColor ?? "colors.text"),
-    border: getThemeValue("colors.border"),
-    lightBackground: getThemeValue("colors.surface"),
+    primary: accentColor,
+    text: textColor,
+    border: "#E2E2E2",
+    lightBackground: "#F1F1F1",
   };
-  const onAccent = getThemeValue(buttonTextColor ?? "colors.onPrimary");
+  const onAccent = buttonTextColor;
   const radius = clamp(radiusField, 0, 24, 16);
   const thumb = { width: THUMB, height: THUMB, borderRadius: clamp(thumbRadius, 0, 16, 8), backgroundColor: colors.lightBackground };
   const action = text("body", { size: 14, weight: "600" });
@@ -1004,7 +1009,7 @@ function SuccessSheet({
       onClose={onClose}
       sheetColor={sheet}
       textColor={colors.text}
-      backdropColor={getThemeValue(backdropColor ?? "colors.backdrop")}
+      backdropColor={backdropColor}
       radius={radius}
       headingTypography={headingTypography}
     >
@@ -1064,7 +1069,8 @@ interface WaitlistSheetProps {
   message: string;
   loginLabel: string;
   closeLabel: string;
-  backgroundColor?: TColor;
+  /** The sheet's fill, resolved. */
+  backgroundColor: string;
   /** The heading and message, resolved. */
   textColor: string;
   /** The sign-in button's fill and words, resolved. */
@@ -1088,7 +1094,7 @@ function WaitlistSheet({
   buttonColor,
   buttonTextColor,
 }: WaitlistSheetProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
 
   return (
     <SheetFrame
@@ -1097,9 +1103,9 @@ function WaitlistSheet({
       closeLabel={closeLabel}
       bottomInset={bottomInset}
       onClose={onClose}
-      sheetColor={getThemeValue(backgroundColor ?? "colors.elevated")}
+      sheetColor={backgroundColor}
       textColor={textColor}
-      backdropColor={getThemeValue("colors.backdrop")}
+      backdropColor="rgba(0,0,0,0.2)"
       radius={16}
     >
       <Text allowFontScaling={fontScaling} style={[styles.waitlistMessage, { color: textColor }, text("body", { size: 14, lineHeight: 21 })]}>
@@ -1150,12 +1156,13 @@ function SheetFrame({
   headingTypography,
   children,
 }: SheetFrameProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
+  // The heading's line, and the close button's circle and icon: no field sets them.
   const colors = {
     text: textColor,
-    secondaryText: getThemeValue("colors.muted"),
-    border: getThemeValue("colors.border"),
-    lightBackground: getThemeValue("colors.surface"),
+    secondaryText: "#707070",
+    border: "#E2E2E2",
+    lightBackground: "#F1F1F1",
   };
 
   return (

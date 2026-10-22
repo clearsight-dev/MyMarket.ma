@@ -1,5 +1,6 @@
 import { describe, expect, jest, test } from "@jest/globals";
 import { fireEvent, screen, userEvent, within } from "@testing-library/react-native";
+import type { ComponentProps } from "react";
 import { StyleSheet } from "react-native";
 import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
 import { THEME } from "@/core/providers";
@@ -791,7 +792,7 @@ describe("ProductPageBottomBar01, the auction notice's layout and colours", () =
     expect(screen.getByTestId("icon:hammer-outline")).toHaveProp("color", colors.accent.light);
   });
 
-  test("by default: the bar's background and the text colour; a bad layout is the title with its ?", async () => {
+  test("by default: the bar's background and the theme's onBackground; a bad layout is the title with its ?", async () => {
     await renderTile(<ProductPageBottomBar01 {...fixtures.auction} />);
     expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: colors.background.light });
     expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: colors.onBackground.light });
@@ -936,5 +937,166 @@ describe("ProductPageBottomBar01, More Details beside the one button", () => {
       await renderTile(<ProductPageBottomBar01 {...props} onMoreDetails={jest.fn()} />);
       expect(screen.queryByRole("button", { name: "More Details" })).not.toBeOnTheScreen();
     }
+  });
+});
+
+describe("ProductPageBottomBar01's colours", () => {
+  /** The colour each part of the bar and its sheets is drawn in. */
+  interface Look {
+    bar: string;
+    topLine: string;
+    selection: string;
+    price: string;
+    oldPrice: string;
+    buttonFill: string;
+    buttonRing: string;
+    buttonWords: string;
+    soldOutFill: string;
+    soldOutRing: string;
+    soldOutWords: string;
+    disabledFill: string;
+    disabledWords: string;
+    inCartNote: string;
+    outOfStockTitle: string;
+    outOfStockMessage: string;
+    notice: string;
+    noticeDetails: string;
+    sheet: string;
+    sheetWords: string;
+    sheetBackdrop: string;
+    checkout: string;
+    checkoutWords: string;
+    waitlistSheet: string;
+    waitlistSheetWords: string;
+    signIn: string;
+    signInWords: string;
+  }
+
+  /** `colours` spread over each state's props, as a PM's published values are. */
+  async function expectEveryPart(colours: Partial<ComponentProps<typeof ProductPageBottomBar01>>, look: Look) {
+    // One button: the price's row and Add to Cart.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} {...colours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: look.bar, borderTopColor: look.topLine });
+    expect(screen.getByText("Your Selection: Ivory / L")).toHaveStyle({ color: look.selection });
+    expect(screen.getByText("$58.00")).toHaveStyle({ color: look.price });
+    expect(screen.getByText("$72.00")).toHaveStyle({ color: look.oldPrice });
+    expect(screen.getByRole("button", { name: "Add to Cart" })).toHaveStyle({ backgroundColor: look.buttonFill, borderColor: look.buttonRing });
+    expect(screen.getByText("Add to Cart")).toHaveStyle({ color: look.buttonWords });
+    // A combination the store doesn't sell.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.noSuchCombination} {...colours} />);
+    expect(screen.getByRole("button", { name: "Sold out" })).toHaveStyle({ backgroundColor: look.soldOutFill, borderColor: look.soldOutRing });
+    expect(screen.getByText("Sold out")).toHaveStyle({ color: look.soldOutWords });
+    // Two buttons, out of stock: the disabled button beside Notify Me, ringed in grey (no field).
+    await renderTile(<ProductPageBottomBar01 {...fixtures.twoButtonsOutOfStock} {...colours} />);
+    expect(screen.getByRole("button", { name: "Out of Stock" })).toHaveStyle({ backgroundColor: look.disabledFill, borderColor: "#D4D4D4" });
+    expect(screen.getByText("Out of Stock")).toHaveStyle({ color: look.disabledWords });
+    // Every unit in the cart: the note over View Cart, which looks like the bar's other buttons.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.lastOneInCart} {...colours} />);
+    expect(screen.getByText("You have the last one in your cart.")).toHaveStyle({ color: look.inCartNote });
+    expect(screen.getByRole("button", { name: "View Cart" })).toHaveStyle({ backgroundColor: look.buttonFill, borderColor: look.buttonRing });
+    expect(screen.getByText("View Cart")).toHaveStyle({ color: look.buttonWords });
+    // Sold out, one button: the title and the message over the waitlist button.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.outOfStock} {...colours} />);
+    expect(screen.getByText("Variant Out Of Stock")).toHaveStyle({ color: look.outOfStockTitle });
+    expect(screen.getByText(/waitlist it/)).toHaveStyle({ color: look.outOfStockMessage });
+    // In an auction: the notice, on the bar's own fill.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.auction} {...colours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: look.bar });
+    expect(screen.getByText("This item is being auctioned")).toHaveStyle({ color: look.notice });
+    expect(screen.getByTestId("icon:help-circle-outline")).toHaveProp("color", look.noticeDetails);
+    // The "Success!" sheet; its close button's circle and icon have no field (soft grey and grey).
+    await renderTile(<ProductPageBottomBar01 {...fixtures.successSheet} {...colours} />);
+    expect(sheetBackdrop("bar-sheet-backdrop")).toHaveStyle({ backgroundColor: look.sheetBackdrop });
+    const heading = screen.getByRole("header", { name: "Success!" });
+    expect(heading).toHaveStyle({ color: look.sheetWords });
+    expect(heading.parent?.parent).toHaveStyle({ backgroundColor: look.sheet });
+    expect(screen.getByRole("button", { name: "Close" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#707070");
+    expect(screen.getByRole("button", { name: "Proceed to Checkout" })).toHaveStyle({ backgroundColor: look.checkout });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: look.checkoutWords });
+    expect(screen.getByRole("button", { name: "Continue Shopping" })).toHaveStyle({ backgroundColor: look.sheet, borderColor: look.checkout });
+    // The Notify Me sheet, signed out: its words and the sign-in button; its wash has no field.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.waitlistSheetSignedOut} {...colours} />);
+    expect(sheetBackdrop("bar-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    const waitlistHeading = screen.getByRole("header", { name: "Sign in to get notified" });
+    expect(waitlistHeading).toHaveStyle({ color: look.waitlistSheetWords });
+    expect(waitlistHeading.parent?.parent).toHaveStyle({ backgroundColor: look.waitlistSheet });
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveStyle({ backgroundColor: look.signIn });
+    expect(screen.getByText("Sign in")).toHaveStyle({ color: look.signInWords });
+  }
+
+  /** The tile's own colours: one of the six where that is the role, else the base's colour written out. */
+  const tileOwn: Look = {
+    bar: colors.background.light,
+    topLine: "#E2E2E2",
+    selection: colors.onBackground.light,
+    price: colors.onBackground.light,
+    oldPrice: "#707070",
+    buttonFill: colors.primary.light,
+    buttonRing: colors.primary.light,
+    buttonWords: colors.onPrimary.light,
+    soldOutFill: "#F1F1F1",
+    soldOutRing: "#D4D4D4",
+    soldOutWords: "#707070",
+    disabledFill: "#F1F1F1",
+    disabledWords: "#707070",
+    inCartNote: "#707070",
+    outOfStockTitle: colors.onBackground.light,
+    outOfStockMessage: "#707070",
+    notice: colors.onBackground.light,
+    noticeDetails: "#707070",
+    sheet: "#FFFFFF",
+    sheetWords: colors.onBackground.light,
+    sheetBackdrop: "rgba(0,0,0,0.2)",
+    checkout: colors.primary.light,
+    checkoutWords: colors.onPrimary.light,
+    waitlistSheet: "#FFFFFF",
+    waitlistSheetWords: colors.onBackground.light,
+    signIn: colors.primary.light,
+    signInWords: colors.onPrimary.light,
+  };
+
+  test("by default every part is drawn in the tile's own colours", async () => {
+    await expectEveryPart({}, tileOwn);
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await expectEveryPart(fixtures.themeColours, {
+      bar: colors.primary.light,
+      topLine: colors.onPrimary.light,
+      selection: colors.onPrimary.light,
+      price: colors.onAccent.light,
+      oldPrice: colors.background.light,
+      buttonFill: colors.onPrimary.light,
+      buttonRing: colors.background.light,
+      buttonWords: colors.onBackground.light,
+      soldOutFill: colors.accent.light,
+      soldOutRing: colors.accent.light,
+      soldOutWords: colors.onAccent.light,
+      disabledFill: colors.primary.light,
+      disabledWords: colors.onPrimary.light,
+      inCartNote: colors.onPrimary.light,
+      outOfStockTitle: colors.onPrimary.light,
+      outOfStockMessage: colors.background.light,
+      notice: colors.onPrimary.light,
+      noticeDetails: colors.onAccent.light,
+      sheet: colors.primary.light,
+      sheetWords: colors.onPrimary.light,
+      sheetBackdrop: colors.onBackground.light,
+      checkout: colors.background.light,
+      checkoutWords: colors.onBackground.light,
+      waitlistSheet: colors.accent.light,
+      waitlistSheetWords: colors.onAccent.light,
+      signIn: colors.background.light,
+      signInWords: colors.onBackground.light,
+    });
+  });
+
+  test("a bad publish of a colour draws the tile's own: hexes cut short or of no colour, words, blanks, a number, a name cut short", async () => {
+    await expectEveryPart(fixtures.badColours, tileOwn);
+    // More Details, with its own colours bad, looks like the bar's button beside it.
+    await renderTile(<ProductPageBottomBar01 {...fixtures.buy} {...fixtures.badColours} showMoreDetails onMoreDetails={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "More Details" })).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.primary.light });
+    expect(screen.getByText("More Details")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

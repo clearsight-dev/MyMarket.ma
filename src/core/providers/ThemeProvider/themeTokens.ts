@@ -1,4 +1,3 @@
-import { OLD_COLOUR_NAMES } from "./oldColourNames";
 import { COLOUR_NAMES, type ColourName, type Dual, type Mode } from "./themeConstants";
 
 /** A partial token tree published through the Live Layer (brand theme). */
@@ -10,8 +9,6 @@ export interface ThemeOverrides {
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-
-const hasOwn = (target: object, key: string) => Object.prototype.hasOwnProperty.call(target, key);
 
 // Overrides are PM-edited JSON from a CDN.
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -60,9 +57,8 @@ function colourOf(colors: Record<ColourName, string>, value: unknown): string | 
   if (WRITTEN_COLOUR.test(trimmed)) return trimmed;
   if (!trimmed.startsWith("colors.")) return undefined;
   const name = trimmed.slice("colors.".length);
-  if (isColourName(name)) return colors[name];
-  // TEMPORARY, until the last tile is converted (oldColourNames.ts says how it goes).
-  return hasOwn(OLD_COLOUR_NAMES, name) ? colourOf(colors, OLD_COLOUR_NAMES[name]) : undefined;
+  // An old name ("colors.muted", dropped 2026-10-22) is no colour, as any other.
+  return isColourName(name) ? colors[name] : undefined;
 }
 
 /**

@@ -15,7 +15,7 @@ const chosen = { price: usd("58.00"), selectionLabel: "Ivory / L", signedIn: tru
  * An outlined bar, its colours set: the page's colour inside an accent ring, the words in the accent.
  * The tile's own buttons are filled (ENG-690, 2026-10-19), so an outlined bar names both.
  */
-const outlined = { buttonColor: "colors.elevated", buttonTextColor: "colors.primary" };
+const outlined = { buttonColor: "#FFFFFF", buttonTextColor: "colors.primary" };
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -189,11 +189,11 @@ export const fixtures = {
     mode: "blocked",
     blockedLayout: "message",
     backgroundColor: "#030303",
-    noticeBackgroundColor: "colors.surface",
+    noticeBackgroundColor: "#F1F1F1",
     noticeTextColor: "colors.accent",
   },
   auctionMessageEmptied: { ...chosen, mode: "blocked", blockedLayout: "message", auctionMessage: "" },
-  auctionOwnColors: { ...chosen, mode: "blocked", noticeBackgroundColor: "colors.surface", noticeTextColor: "colors.accent" },
+  auctionOwnColors: { ...chosen, mode: "blocked", noticeBackgroundColor: "#F1F1F1", noticeTextColor: "colors.accent" },
   // The screen has no bar to show (no size it can offer); a sheet already open stays.
   hidden: { ...chosen, mode: "buy", hidden: true },
   hiddenWithSheetOpen: { ...chosen, mode: "buy", hidden: true, sheetVisible: true, sheetTitle: "Linen Shirt Dress" },
@@ -221,7 +221,7 @@ export const fixtures = {
     waitlistSheetSignedOutMessage: "Sign in to hear when it's back.",
     waitlistSheetLoginLabel: "Log in",
     waitlistSheetCloseLabel: "Dismiss",
-    waitlistSheetBackgroundColor: "colors.surface",
+    waitlistSheetBackgroundColor: "#F1F1F1",
     waitlistSheetButtonColor: "colors.accent",
   },
   // A PM emptied the fields: each keeps its default.
@@ -268,4 +268,70 @@ export const fixtures = {
   moreDetailsAuction: { ...chosen, mode: "blocked", showMoreDetails: true },
   // What a bad publish could send to the switch: words, which aren't on.
   moreDetailsBadSwitch: { ...chosen, mode: "buy", showMoreDetails: "yes" as unknown as boolean },
+
+  // The PM's colours as the theme's six, each where it differs from the tile's own; spread over another state's props.
+  themeColours: {
+    accentColor: "colors.background",
+    buttonColor: "colors.onPrimary",
+    buttonTextColor: "colors.onBackground",
+    backgroundColor: "colors.primary",
+    borderColor: "colors.onPrimary",
+    selectionColor: "colors.onPrimary",
+    priceColor: "colors.onAccent",
+    compareAtPriceColor: "colors.background",
+    oneButtonDisabledColor: "colors.accent",
+    oneButtonDisabledTextColor: "colors.onAccent",
+    disabledButtonColor: "colors.primary",
+    disabledTextColor: "colors.onPrimary",
+    inCartNoteColor: "colors.onPrimary",
+    outOfStockTitleColor: "colors.onPrimary",
+    outOfStockMessageColor: "colors.background",
+    noticeTextColor: "colors.onPrimary",
+    noticeDetailsColor: "colors.onAccent",
+    sheetBackgroundColor: "colors.primary",
+    sheetTextColor: "colors.onPrimary",
+    sheetBackdropColor: "colors.onBackground",
+    sheetAccentColor: "colors.background",
+    sheetButtonTextColor: "colors.onBackground",
+    waitlistSheetBackgroundColor: "colors.accent",
+    waitlistSheetTextColor: "colors.onAccent",
+    waitlistSheetButtonColor: "colors.background",
+    waitlistSheetButtonTextColor: "colors.onBackground",
+  },
+  // What a bad publish could send to every colour: hexes cut short or of no colour, words, blanks, a number, a name cut short.
+  badColours: {
+    accentColor: "#12",
+    buttonColor: "grey-ish",
+    buttonTextColor: "  ",
+    backgroundColor: 7 as unknown as string,
+    borderColor: "colors.",
+    selectionColor: "#GGGGGG",
+    priceColor: "",
+    compareAtPriceColor: "#12",
+    oneButtonDisabledColor: "grey-ish",
+    oneButtonDisabledTextColor: "  ",
+    disabledButtonColor: 7 as unknown as string,
+    disabledTextColor: "colors.",
+    inCartNoteColor: "#GGGGGG",
+    outOfStockTitleColor: "",
+    outOfStockMessageColor: "#12",
+    viewCartButtonColor: "grey-ish",
+    viewCartTextColor: "  ",
+    viewCartBorderColor: 7 as unknown as string,
+    moreDetailsButtonColor: "colors.",
+    moreDetailsTextColor: "#GGGGGG",
+    moreDetailsBorderColor: "",
+    noticeBackgroundColor: "#12",
+    noticeTextColor: "grey-ish",
+    noticeDetailsColor: "  ",
+    sheetBackgroundColor: 7 as unknown as string,
+    sheetTextColor: "colors.",
+    sheetBackdropColor: "#GGGGGG",
+    sheetAccentColor: "",
+    sheetButtonTextColor: "#12",
+    waitlistSheetBackgroundColor: "grey-ish",
+    waitlistSheetTextColor: "  ",
+    waitlistSheetButtonColor: 7 as unknown as string,
+    waitlistSheetButtonTextColor: "colors.",
+  },
 } satisfies Record<string, ProductPageBottomBar01Props>;
