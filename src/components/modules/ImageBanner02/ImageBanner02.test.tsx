@@ -154,3 +154,23 @@ describe("ImageBanner02 on a bad publish", () => {
     expect(frame.marginTop).toBeUndefined();
   });
 });
+
+describe("ImageBanner02's colours", () => {
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<ImageBanner02 {...fixtures.themeColours} />);
+    expect(wordsCircle()).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("Pet Food")).toHaveStyle({ color: colors.onAccent.light });
+    expect(screen.getByText("upto 60% off")).toHaveStyle({ color: colors.onAccent.light });
+    expect(arrowButton()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByTestId("icon:arrow-forward")).toHaveProp("color", colors.onBackground.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<ImageBanner02 {...fixtures.badColours} />);
+    expect(wordsCircle()).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(screen.getByText("Pet Food")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("upto 60% off")).toHaveStyle({ color: colors.onBackground.light });
+    expect(arrowButton()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:arrow-forward")).toHaveProp("color", colors.onPrimary.light);
+  });
+});

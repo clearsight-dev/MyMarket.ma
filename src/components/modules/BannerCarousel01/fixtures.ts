@@ -124,7 +124,7 @@ export const fixtures = {
     wordsAlign: "left",
     dotsPosition: "over",
     dotsAlign: "right",
-    buttonColor: "colors.text",
+    buttonColor: "colors.onBackground",
   },
   // Arrows asked for with one slide: none.
   arrowsOneSlide: { slides: [SLIDES[0]], showArrows: true },
@@ -137,4 +137,20 @@ export const fixtures = {
     arrowColor: "",
   },
   clearedArrowWords: { slides: SLIDES, showArrows: true, arrowColor: "", previousLabel: "  ", nextLabel: "" },
+  // What a bad publish could send to every colour: a hex cut short or too long, words, a blank, a number,
+  // a name cut short. Words over the pictures, a button border and arrows, so each colour is drawn.
+  badColours: {
+    slides: SLIDES,
+    showArrows: true,
+    buttonBorderWidth: 1,
+    dotColor: "#12",
+    activeDotColor: "grey-ish",
+    arrowColor: "  ",
+    arrowBackgroundColor: "#1234567",
+    headingColor: 7 as unknown as string,
+    subheadingColor: "",
+    buttonColor: "colors.",
+    buttonTextColor: "white-ish",
+    buttonBorderColor: "#GGGGGG",
+  },
 } satisfies Record<string, BannerCarousel01Props>;

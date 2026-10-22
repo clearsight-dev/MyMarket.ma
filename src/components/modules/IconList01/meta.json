@@ -27,7 +27,7 @@
       "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/7d9d319e-5cb6-4b18-8731-53ce7836c050/original.jpg",
       "values": {
         "titleAlign": "left",
-        "iconColor": "colors.text",
+        "iconColor": "colors.onBackground",
         "columns": "3",
         "cardShape": "pill",
         "cardRadius": 12
@@ -203,7 +203,7 @@
           "prop": "cardColor",
           "label": "Card Color",
           "type": "color",
-          "help": "Empty: a soft brand colour for cards side by side, none in a list."
+          "help": "Empty: light grey for cards side by side, none in a list."
         },
         {
           "prop": "iconSize",

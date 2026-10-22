@@ -57,7 +57,7 @@ export const fixtures = {
     headingLines: "2",
     scrim: "full",
     scrimOpacity: 1,
-    buttonBorderColor: "colors.border",
+    buttonBorderColor: "#E2E2E2",
     buttonBorderWidth: 1,
   },
   // Beside the picture, on the right: words left-aligned, a full-width button that is the only link.
@@ -72,7 +72,7 @@ export const fixtures = {
     buttonWidth: "full",
     buttonColor: "colors.accent",
     buttonCornerRadius: 4,
-    backgroundColor: "colors.surface",
+    backgroundColor: "#F1F1F1",
   },
   // A thin strip across the screen (8:1, the old Thin Image Banner): its heading centred in the middle of
   // the picture, top to bottom, with no fade; the whole strip one link.
@@ -84,7 +84,7 @@ export const fixtures = {
     collectionHandle: "sale",
     wordsPosition: "middle",
     wordsAlign: "center",
-    headingColor: "colors.text",
+    headingColor: "colors.onBackground",
   },
   // In the middle the offset from an edge doesn't apply.
   middleWithOffset: { imageUrl, aspectRatio: 7, layout: "wordsOver", heading: "Text", wordsPosition: "middle", wordsOffset: 60 },
@@ -136,10 +136,10 @@ export const fixtures = {
     wordsAlign: "left",
     wordsSpacing: { paddingBottom: 8 },
   },
-  // A card round the picture alone, in the theme's border colour; the spacing's padding inside it.
+  // A card round the picture alone, in light grey; the spacing's padding inside it.
   cardAroundPicture: { imageUrl, cardBorderWidth: 2, spacing: { paddingTop: 8, paddingBottom: 8, marginLeft: 12 } },
   // A card round the picture with the words beside it.
-  cardAroundWordsBeside: { imageUrl, layout: "wordsBeside", heading: "ADD A CHARM", cardBorderWidth: 1, cardBorderColor: "colors.text" },
+  cardAroundWordsBeside: { imageUrl, layout: "wordsBeside", heading: "ADD A CHARM", cardBorderWidth: 1, cardBorderColor: "colors.onBackground" },
   // What a bad publish could send to the card: words for the width, too wide a border, a cleared colour.
   cardWidthInWords: { imageUrl, cardBorderWidth: "thick" as unknown as number, cardBorderColor: "#000000" },
   cardTooWide: { imageUrl, cardBorderWidth: 12, cardBorderColor: "" },
@@ -166,8 +166,8 @@ export const fixtures = {
     headingTypography: { fontSize: 18, fontWeight: "400", letterSpacing: 2 },
     subheadingTypography: { fontSize: 14 },
     buttonColor: "colors.background",
-    buttonTextColor: "colors.text",
-    buttonBorderColor: "colors.text",
+    buttonTextColor: "colors.onBackground",
+    buttonBorderColor: "colors.onBackground",
     buttonBorderWidth: 1,
     cardBorderWidth: 1,
     spacing: {
@@ -186,7 +186,7 @@ export const fixtures = {
     wordsAlign: "left",
     headingTypography: { fontSize: 16 },
     subheadingTypography: { fontSize: 14 },
-    wordsBackgroundColor: "colors.surface",
+    wordsBackgroundColor: "#F1F1F1",
     spacing: { marginRight: 16, marginLeft: 16 },
   },
   // The words in a card risen over the picture's foot, in from its sides, on a soft colour.
@@ -200,7 +200,7 @@ export const fixtures = {
     headingTypography: { fontSize: 18 },
     subheadingTypography: { fontSize: 14 },
     wordsOverlap: 44,
-    wordsBackgroundColor: "colors.brandSoft",
+    wordsBackgroundColor: "#E2E2E2",
     spacing: { marginRight: 16, marginLeft: 16 },
   },
   // A brand's feature: its logo on a tag in the photo's top-left corner, the words on a soft colour
@@ -216,8 +216,8 @@ export const fixtures = {
     collectionHandle: "genesis",
     buttonPosition: "beside",
     buttonColor: "colors.background",
-    buttonTextColor: "colors.text",
-    buttonBorderColor: "colors.border",
+    buttonTextColor: "colors.onBackground",
+    buttonBorderColor: "#E2E2E2",
     buttonBorderWidth: 1,
     buttonCornerRadius: 6,
     headingTypography: { fontSize: 16, fontWeight: "600", letterSpacing: 1 },
@@ -233,7 +233,7 @@ export const fixtures = {
     logoUrl: "https://cdn.example.com/brands/genesis-logo.png",
     logoPosition: "topRight",
     logoWidth: 60,
-    logoBackgroundColor: "colors.text",
+    logoBackgroundColor: "colors.onBackground",
   },
   // Words over the picture with the button beside them, at its foot.
   buttonBesideOver: {
@@ -270,4 +270,26 @@ export const fixtures = {
     logoBackgroundColor: "",
   },
   overlapTooFar: { imageUrl, layout: "wordsBelow", heading: "Workshop", wordsOverlap: 400 },
+  // What a bad publish could send to every colour: a hex cut short or too long, words, a blank, a number,
+  // a name cut short. A card, a button border and a logo, so each colour is drawn.
+  badColours: {
+    imageUrl,
+    layout: "wordsBelow",
+    heading: "Workshop",
+    subheading: "Hands-on, every Saturday",
+    buttonLabel: "Visit",
+    collectionHandle: "workshop",
+    logoUrl: "https://cdn.example.com/brands/genesis-logo.png",
+    cardBorderWidth: 1,
+    buttonBorderWidth: 1,
+    cardBorderColor: "#12",
+    headingColor: "grey-ish",
+    subheadingColor: "  ",
+    buttonColor: 7 as unknown as string,
+    buttonTextColor: "colors.",
+    buttonBorderColor: "#GGGGGG",
+    backgroundColor: "beige-ish",
+    wordsBackgroundColor: "#1234567",
+    logoBackgroundColor: "dark",
+  },
 } satisfies Record<string, ImageBanner01Props>;

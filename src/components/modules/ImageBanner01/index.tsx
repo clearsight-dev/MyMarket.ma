@@ -51,7 +51,7 @@ export interface ImageBanner01Props {
   spacing?: TSpacing;
   /** A border round the whole banner, making it a card: 0–4 (default 0, none). */
   cardBorderWidth?: TNumber;
-  /** The card's border. Default: "colors.border". */
+  /** The card's border. Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
 
   /**
@@ -96,16 +96,17 @@ export interface ImageBanner01Props {
   buttonGap?: TNumber;
   /** The heading's lines: "0" (default) for no limit, else 1–3. */
   headingLines?: TEnum<"0" | "1" | "2" | "3">;
-  /** Default: the colour on the brand over the picture, the text colour beside it. */
+  /** Default: the theme's onPrimary over the picture, its onBackground elsewhere. */
   headingColor?: TColor;
   headingTypography?: TTypography;
   /** Default: as the heading. */
   subheadingColor?: TColor;
   subheadingTypography?: TTypography;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
+  /** Default: none. */
   buttonBorderColor?: TColor;
   /** 0–2 (default 0, none). */
   buttonBorderWidth?: TNumber;
@@ -136,7 +137,7 @@ export interface ImageBanner01Props {
   logoPosition?: TEnum<"topLeft" | "topRight" | "bottomLeft" | "bottomRight">;
   /** How wide the logo draws, 40–200 (default 80). Its height follows from its shape. */
   logoWidth?: TNumber;
-  /** The tag behind the logo. Default: "colors.background". */
+  /** The tag behind the logo. Default: the theme's background. */
   logoBackgroundColor?: TColor;
 
   /** A tap, with the banner's collection: the screen opens it. Only when there is a collection. */
@@ -233,7 +234,7 @@ export default function ImageBanner01({
   cornerRadius,
   spacing,
   cardBorderWidth,
-  cardBorderColor = "colors.border",
+  cardBorderColor,
   layout = "picture",
   picturePosition = "left",
   heading,
@@ -250,8 +251,8 @@ export default function ImageBanner01({
   headingTypography,
   subheadingColor,
   subheadingTypography,
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  buttonColor,
+  buttonTextColor,
   buttonBorderColor,
   buttonBorderWidth,
   buttonCornerRadius,
@@ -309,9 +310,10 @@ export default function ImageBanner01({
   const buttonBeside = buttonPosition === "beside" && mode !== "wordsBeside" && !!buttonWords && !!(headingWords || lineWords);
   const centred = wordsAlign === "center" || (wordsAlign !== "left" && (over || above || below) && !buttonBeside);
   const lines = Math.round(numberInRange(headingLines, 0, 3, 0));
-  const inkDefault = over ? "colors.onPrimary" : "colors.text";
-  const headingInk = getThemeValue(typeof headingColor === "string" && headingColor.trim() ? headingColor : inkDefault);
-  const lineInk = getThemeValue(typeof subheadingColor === "string" && subheadingColor.trim() ? subheadingColor : (headingColor ?? inkDefault));
+  const headingInk = getThemeValue(headingColor, over ? "colors.onPrimary" : "colors.onBackground");
+  const lineInk = getThemeValue(subheadingColor, headingInk);
+  const ground = getThemeValue(backgroundColor);
+  const groundStyle = ground ? { backgroundColor: ground } : {};
   const borderWidth = numberInRange(buttonBorderWidth, 0, 2, 0);
   const full = buttonWidth === "full";
   const button = buttonWords ? (
@@ -319,10 +321,11 @@ export default function ImageBanner01({
       style={[
         styles.button,
         {
-          backgroundColor: getThemeValue(buttonColor),
+          backgroundColor: getThemeValue(buttonColor, "colors.primary"),
           borderRadius: numberInRange(buttonCornerRadius, 0, 24, 0),
           borderWidth,
-          borderColor: borderWidth && buttonBorderColor ? getThemeValue(buttonBorderColor) : "transparent",
+          // Without a colour of the PM's the border draws nothing.
+          borderColor: borderWidth ? getThemeValue(buttonBorderColor) || "transparent" : "transparent",
           alignSelf: buttonBeside ? "center" : full ? "stretch" : centred ? "center" : "flex-start",
           ...(buttonBeside ? { marginLeft: numberInRange(buttonGap, 0, 40, 10) } : { marginTop: numberInRange(buttonGap, 0, 40, 10) }),
         },
@@ -331,7 +334,7 @@ export default function ImageBanner01({
       <Text
         allowFontScaling={fontScaling}
         numberOfLines={1}
-        style={[styles.centred, { color: getThemeValue(buttonTextColor) }, text("body", { size: 14 }, buttonTypography)]}
+        style={[styles.centred, { color: getThemeValue(buttonTextColor, "colors.onPrimary") }, text("body", { size: 14 }, buttonTypography)]}
       >
         {buttonWords}
       </Text>
@@ -396,7 +399,7 @@ export default function ImageBanner01({
           logoAt === "topRight" && { top: 0, right: 0, borderTopRightRadius: radius },
           logoAt === "bottomLeft" && { bottom: 0, left: 0, borderBottomLeftRadius: radius },
           logoAt === "bottomRight" && { bottom: 0, right: 0, borderBottomRightRadius: radius },
-          { backgroundColor: getThemeValue(wordsOf(logoBackgroundColor) || "colors.background") },
+          { backgroundColor: getThemeValue(logoBackgroundColor, "colors.background") },
         ]}
       >
         <Image
@@ -430,10 +433,9 @@ export default function ImageBanner01({
   // The card round the whole banner sits on the view that carries the spacing: its padding is inside the
   // border, its margin outside. No border (the default) leaves the spacing as it was.
   const cardWidth = numberInRange(cardBorderWidth, 0, 4, 0);
-  const cardInk = typeof cardBorderColor === "string" && cardBorderColor.trim() ? cardBorderColor : "colors.border";
   const outer = {
     ...spacingStyle(spacing, SPACING),
-    ...(cardWidth > 0 ? { borderWidth: cardWidth, borderColor: getThemeValue(cardInk) } : {}),
+    ...(cardWidth > 0 ? { borderWidth: cardWidth, borderColor: getThemeValue(cardBorderColor, "#E2E2E2") } : {}),
   };
   const linked = (content: ReactNode, style: object, name: string) =>
     tap ? (
@@ -454,7 +456,7 @@ export default function ImageBanner01({
           outer,
           styles.beside,
           picturePosition === "right" && styles.besideReversed,
-          backgroundColor ? { backgroundColor: getThemeValue(backgroundColor) } : null,
+          groundStyle,
         ]}
       >
         <View style={styles.half} accessible accessibilityRole="image" accessibilityLabel={label}>
@@ -496,13 +498,12 @@ export default function ImageBanner01({
   if (above) {
     // The words, then the picture under them; the whole banner one link (a sale's card).
     const wordsBlock = spacingStyle(wordsSpacing, { paddingBottom: 16 });
-    const ground = backgroundColor ? { backgroundColor: getThemeValue(backgroundColor) } : {};
     return linked(
       <>
         {words ? <View style={[wordsBlock, { alignItems: centred ? "center" : "flex-start" }]}>{words}</View> : null}
         {withLogo(image)}
       </>,
-      { ...outer, ...ground },
+      { ...outer, ...groundStyle },
       label,
     );
   }
@@ -512,18 +513,18 @@ export default function ImageBanner01({
     // are a box joined to the picture's foot, rounded with it; risen over its foot, a card in from its sides.
     const overlap = numberInRange(wordsOverlap, 0, 160, 0);
     const card = overlap > 0;
-    const wordsInk = wordsOf(wordsBackgroundColor);
-    const onColour = card || !!wordsInk;
+    // A colour of the PM's puts the words on it; a card is on the page's colour without one.
+    const wordsFill = getThemeValue(wordsBackgroundColor);
+    const onColour = card || !!wordsFill;
     const joined = onColour && !card;
     const boxRoom: TSpacing = { paddingTop: 12, paddingRight: 16, paddingBottom: 12, paddingLeft: 16 };
     const wordsBlock = spacingStyle(wordsSpacing, card ? { ...boxRoom, marginRight: 16, marginLeft: 16 } : onColour ? boxRoom : { paddingTop: 16 });
-    const ground = backgroundColor ? { backgroundColor: getThemeValue(backgroundColor) } : {};
     const wordsUnder = words ? (
       <View
         style={[
           wordsBlock,
           { alignItems: centred ? "center" : "flex-start" },
-          onColour ? { backgroundColor: getThemeValue(wordsInk || "colors.background") } : null,
+          onColour ? { backgroundColor: wordsFill || getThemeValue("colors.background") } : null,
           card ? { marginTop: (wordsBlock.marginTop ?? 0) - overlap, borderRadius: radius } : null,
         ]}
       >
@@ -542,7 +543,7 @@ export default function ImageBanner01({
           {wordsUnder}
         </>
       );
-    return linked(content, { ...outer, ...ground }, label);
+    return linked(content, { ...outer, ...groundStyle }, label);
   }
 
   const offset = numberInRange(wordsOffset, 0, 300, 24);

@@ -84,16 +84,16 @@ export interface BannerCarousel01Props {
   dotsPosition?: TEnum<"below" | "over" | "overTop">;
   /** The dots `center` (default), at the `left`, or at the `right`. */
   dotsAlign?: TEnum<"left" | "center" | "right">;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   dotColor?: TColor;
-  /** The current slide's dot. Default: "colors.text" below the slides, "colors.onPrimary" over them. */
+  /** The current slide's dot. Default: the theme's onBackground below the slides, its onPrimary over them. */
   activeDotColor?: TColor;
   /**
    * A previous and a next arrow over the slides' sides, halfway down the pictures; past the last slide
    * comes the first again, as when it slides by itself. Default: off.
    */
   showArrows?: TBoolean;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   arrowColor?: TColor;
   /** A disc behind each arrow. Default: none. */
   arrowBackgroundColor?: TColor;
@@ -112,16 +112,17 @@ export interface BannerCarousel01Props {
   wordsSpacing?: TSpacing;
   /** The heading's lines: "0" (default) for no limit, else 1–3. */
   headingLines?: TEnum<"0" | "1" | "2" | "3">;
-  /** Default: the colour on the brand over the picture, the text colour below it. */
+  /** Default: the theme's onPrimary over the picture, its onBackground below it. */
   headingColor?: TColor;
   headingTypography?: TTypography;
   /** Default: as the heading. */
   subheadingColor?: TColor;
   subheadingTypography?: TTypography;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
+  /** Default: none. */
   buttonBorderColor?: TColor;
   /** 0–2 (default 0, none). */
   buttonBorderWidth?: TNumber;
@@ -248,7 +249,7 @@ export default function BannerCarousel01({
   showDots = true,
   dotsPosition = "below",
   dotsAlign = "center",
-  dotColor = "colors.border",
+  dotColor,
   activeDotColor,
   showArrows = false,
   arrowColor,
@@ -264,8 +265,8 @@ export default function BannerCarousel01({
   headingTypography,
   subheadingColor,
   subheadingTypography,
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  buttonColor,
+  buttonTextColor,
   buttonBorderColor,
   buttonBorderWidth,
   buttonCornerRadius,
@@ -319,16 +320,14 @@ export default function BannerCarousel01({
   const shape = numberInRange(aspectRatio, 0.25, 4, DEFAULTS.aspectRatio);
   const radius = numberInRange(cornerRadius, 0, 24, 0);
   const lines = Math.round(numberInRange(headingLines, 0, 3, 0));
-  const inkDefault = over ? "colors.onPrimary" : "colors.text";
-  const headingInk = getThemeValue(typeof headingColor === "string" && headingColor.trim() ? headingColor : inkDefault);
-  const lineInk = getThemeValue(typeof subheadingColor === "string" && subheadingColor.trim() ? subheadingColor : (headingColor ?? inkDefault));
+  const headingInk = getThemeValue(headingColor, over ? "colors.onPrimary" : "colors.onBackground");
+  const lineInk = getThemeValue(subheadingColor, headingInk);
   const borderWidth = numberInRange(buttonBorderWidth, 0, 2, 0);
   const fade = numberInRange(scrimOpacity, 0, 1, 0.5);
   const dotsAtTop = dotsPosition === "overTop";
   const dotsOver = dotsPosition === "over" || dotsAtTop;
-  const currentDot = getThemeValue(
-    typeof activeDotColor === "string" && activeDotColor.trim() ? activeDotColor : dotsOver ? "colors.onPrimary" : "colors.text",
-  );
+  const currentDot = getThemeValue(activeDotColor, dotsOver ? "colors.onPrimary" : "colors.onBackground");
+  const otherDot = getThemeValue(dotColor, "#E2E2E2");
   const label = wordsOf(accessibilityLabel) || DEFAULTS.accessibilityLabel;
   // A PM may remove slides while the carousel shows the last one.
   const dotOn = Math.min(currentSlide, shown.length - 1);
@@ -362,10 +361,11 @@ export default function BannerCarousel01({
         style={[
           styles.button,
           {
-            backgroundColor: getThemeValue(buttonColor),
+            backgroundColor: getThemeValue(buttonColor, "colors.primary"),
             borderRadius: numberInRange(buttonCornerRadius, 0, 24, 0),
             borderWidth,
-            borderColor: borderWidth && buttonBorderColor ? getThemeValue(buttonBorderColor) : "transparent",
+            // Without a colour of the PM's the border draws nothing.
+            borderColor: borderWidth ? getThemeValue(buttonBorderColor) || "transparent" : "transparent",
             alignSelf: centred ? "center" : "flex-start",
             marginTop: item.heading || item.subheading ? 10 : 0,
           },
@@ -374,7 +374,7 @@ export default function BannerCarousel01({
         <Text
           allowFontScaling={fontScaling}
           numberOfLines={1}
-          style={[styles.centred, { color: getThemeValue(buttonTextColor) }, text("body", { size: 14 }, buttonTypography)]}
+          style={[styles.centred, { color: getThemeValue(buttonTextColor, "colors.onPrimary") }, text("body", { size: 14 }, buttonTypography)]}
         >
           {item.buttonLabel}
         </Text>
@@ -468,7 +468,7 @@ export default function BannerCarousel01({
           <View
             key={slide.key}
             testID={index === dotOn ? "banner-carousel-current-dot" : "banner-carousel-dot"}
-            style={[styles.dot, { backgroundColor: index === dotOn ? currentDot : getThemeValue(dotColor) }]}
+            style={[styles.dot, { backgroundColor: index === dotOn ? currentDot : otherDot }]}
           />
         ))}
       </View>
@@ -476,8 +476,8 @@ export default function BannerCarousel01({
 
   // Halfway down the pictures (not the words under them), over the slides' sides.
   const arrowTop = Math.max(0, Math.round(slideWidth / shape / 2 - ARROW_SIZE / 2));
-  const arrowDisc = typeof arrowBackgroundColor === "string" && arrowBackgroundColor.trim() ? getThemeValue(arrowBackgroundColor) : null;
-  const arrowInk = getThemeValue(typeof arrowColor === "string" && arrowColor.trim() ? arrowColor : "colors.text");
+  const arrowDisc = getThemeValue(arrowBackgroundColor);
+  const arrowInk = getThemeValue(arrowColor, "colors.onBackground");
   const arrow = (side: "previous" | "next") => (
     <Pressable
       accessibilityRole="button"

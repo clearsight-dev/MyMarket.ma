@@ -115,12 +115,12 @@ function shade(): HostElement | undefined {
 const shadeColors = (strength: number) => [processColor("rgba(0,0,0,0)"), processColor(`rgba(0,0,0,${strength})`)];
 
 describe("ImageBanner01, words over the picture", () => {
-  test("a heading at the foot, 20 in, left, bold in the colour on the brand; the whole banner one link named by it", async () => {
+  test("a heading at the foot, 20 in, left, bold in the theme's onPrimary; the whole banner one link named by it", async () => {
     const onPress = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ImageBanner01 {...fixtures.wordsOver} onPress={onPress} />);
     const heading = screen.getByText("NEW ARRIVALS");
-    expect(heading).toHaveStyle({ color: "#FFFFFF", fontWeight: "700" });
+    expect(heading).toHaveStyle({ color: colors.onPrimary.light, fontWeight: "700" });
     expect(heading.parent).toHaveStyle({ position: "absolute", bottom: 20, paddingLeft: 20, paddingRight: 20, alignItems: "flex-start" });
     expect(picture()).toHaveStyle({ aspectRatio: 16 / 9 });
     await user.press(screen.getByRole("link", { name: "NEW ARRIVALS" }));
@@ -275,7 +275,7 @@ describe("ImageBanner01, a card border", () => {
     expect(StyleSheet.flatten(row.props.style).borderWidth).toBeUndefined();
   });
 
-  test("round the picture alone, in the theme's border colour, the spacing's padding inside it", async () => {
+  test("round the picture alone, in light grey, the spacing's padding inside it", async () => {
     await renderTile(<ImageBanner01 {...fixtures.cardAroundPicture} />);
     expect(screen.getByRole("image")).toHaveStyle({
       borderWidth: 2,
@@ -292,7 +292,7 @@ describe("ImageBanner01, a card border", () => {
     expect(row).toHaveStyle({ borderWidth: 1, borderColor: colors.onBackground.light, flexDirection: "row" });
   });
 
-  test("a bad publish: a width in words is no card, one too wide is held to 4, a cleared colour is the theme's", async () => {
+  test("a bad publish: a width in words is no card, one too wide is held to 4, a cleared colour is light grey", async () => {
     await renderTile(<ImageBanner01 {...fixtures.cardWidthInWords} />);
     expect(StyleSheet.flatten(screen.getByRole("image").props.style).borderWidth).toBeUndefined();
     await renderTile(<ImageBanner01 {...fixtures.cardTooWide} />);
@@ -522,5 +522,34 @@ describe("ImageBanner01, a logo tag", () => {
     const logo = images()[1];
     expect(logo).toHaveStyle({ width: 200 });
     expect(logo.parent).toHaveStyle({ top: 0, left: 0, backgroundColor: colors.background.light });
+  });
+});
+
+describe("ImageBanner01's colours, a bad publish", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("every colour draws the tile's own: a hex cut short or too long, words, a blank, a number, a name cut short", async () => {
+    measureLogosAsFourWide();
+    await renderTile(<ImageBanner01 {...fixtures.badColours} onPress={jest.fn()} />);
+    const banner = screen.getByRole("link", { name: "Workshop" });
+    // The card light grey; no ground of its own.
+    expect(banner).toHaveStyle({ borderWidth: 1, borderColor: "#E2E2E2" });
+    expect(StyleSheet.flatten(banner.props.style).backgroundColor).toBeUndefined();
+    // Plain words under the picture, on no colour.
+    expect(StyleSheet.flatten((banner.children[1] as HostElement).props.style).backgroundColor).toBeUndefined();
+    expect(screen.getByText("Workshop")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Hands-on, every Saturday")).toHaveStyle({ color: colors.onBackground.light });
+    // The button the theme's primary with onPrimary words, its border drawing nothing.
+    expect(screen.getByText("Visit").parent).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: "transparent" });
+    expect(screen.getByText("Visit")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(images()[1].parent).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+
+  test("over the picture, a bad heading colour is the theme's onPrimary, and the line follows it", async () => {
+    await renderTile(<ImageBanner01 {...fixtures.wordsOver} subheading="New in" headingColor="grey-ish" subheadingColor="" onPress={jest.fn()} />);
+    expect(screen.getByText("NEW ARRIVALS")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("New in")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });

@@ -65,4 +65,28 @@ export const fixtures = {
     collectionHandle: "pet-food",
     spacing: { marginTop: "lots", paddingLeft: -4, paddingBottom: "6" } as unknown as TSpacing,
   },
+  // The PM's colours as the theme's.
+  themeColours: {
+    imageUrl,
+    secondImageUrl,
+    heading: "Pet Food",
+    subheading: "upto 60% off",
+    wordsCircleColor: "colors.accent",
+    headingColor: "colors.onAccent",
+    subheadingColor: "colors.onAccent",
+    arrowCircleColor: "colors.background",
+    arrowColor: "colors.onBackground",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    imageUrl,
+    secondImageUrl,
+    heading: "Pet Food",
+    subheading: "upto 60% off",
+    wordsCircleColor: "#12",
+    headingColor: "grey-ish",
+    subheadingColor: "  ",
+    arrowCircleColor: 7 as unknown as string,
+    arrowColor: "colors.",
+  },
 } satisfies Record<string, ImageBanner02Props>;

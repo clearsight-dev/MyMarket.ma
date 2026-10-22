@@ -16,15 +16,36 @@ const REASONS: IconListItem[] = [
 
 /** Props for each state the tile can be in: what its tests render, and the Store's preview pictures. */
 export const fixtures = {
-  // Three numbered pills side by side under a centred heading, on the soft brand colour.
+  // Three numbered pills side by side under a centred heading, on light grey.
   promisePills: { title: "OUR PROMISE", items: PROMISES, titleTypography: { letterSpacing: 2 } },
   // Four rounded cards, two to a line, no numbers.
   roundedCards: { title: "Why Shop With Us", items: REASONS, layout: "roundedCards", columns: "2", cardShape: "rounded", cardRadius: 12 },
   // A point per line, the heading at the left, no cards (the old USP List).
-  list: { title: "Why You'll Love It", titleAlign: "left", items: REASONS, layout: "list", iconColor: "colors.text" },
+  list: { title: "Why You'll Love It", titleAlign: "left", items: REASONS, layout: "list", iconColor: "colors.onBackground" },
   // A point per line, each on a pill of its own.
-  listOnPills: { title: "Our Promise", items: PROMISES, layout: "list", cardColor: "colors.surface" },
+  listOnPills: { title: "Our Promise", items: PROMISES, layout: "list", cardColor: "#F1F1F1" },
   noHeading: { title: "OUR PROMISE", showTitle: false, items: PROMISES },
+  // The PM's colours: the six theme colours, and colours written out.
+  ownColours: {
+    title: "OUR PROMISE",
+    items: PROMISES,
+    cardColor: "colors.accent",
+    iconColor: "colors.onAccent",
+    numberColor: "#FFF8E1",
+    textColor: "colors.onAccent",
+    titleColor: "#6C5444",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "OUR PROMISE",
+    items: PROMISES,
+    cardColor: "#12",
+    iconColor: "grey-ish",
+    numberColor: "  ",
+    textColor: 7 as unknown as string,
+    titleColor: "colors.",
+  },
+  badListColour: { title: "Why You'll Love It", items: REASONS, layout: "list", cardColor: "grey-ish" },
   // A point whose icon is empty or one Ionicons doesn't have draws the default tick.
   defaultIcons: { items: [{ label: "Handmade" }, { label: "Small batches", icon: "hand-made" }] },
 

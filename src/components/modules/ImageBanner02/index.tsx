@@ -50,19 +50,19 @@ export interface ImageBanner02Props {
   showArrow?: TBoolean;
   /** An Ionicons name: the button's arrow. Default: "arrow-forward". */
   arrowIcon?: TText;
-  /** The circle behind the words (`circles`). Default: "colors.brandSoft". */
+  /** The circle behind the words (`circles`). Default: light grey, #E2E2E2. */
   wordsCircleColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   headingColor?: TColor;
   /** Over the default: heading, size 20, bold. */
   headingTypography?: TTypography;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   subheadingColor?: TColor;
   /** Over the default: body, size 15, light. */
   subheadingTypography?: TTypography;
-  /** The arrow button's circle. Default: "colors.primary". */
+  /** The arrow button's circle. Default: the theme's primary. */
   arrowCircleColor?: TColor;
-  /** The arrow on it. Default: "colors.onPrimary". */
+  /** The arrow on it. Default: the theme's onPrimary. */
   arrowColor?: TColor;
   /** Padding and margin of the banner. Default: 16 at the sides, 8 above and below. */
   spacing?: TSpacing;
@@ -132,9 +132,6 @@ function iconOrDefault(name: unknown, fallback: IconName): IconName {
   return typeof name === "string" && name.trim() in Ionicons.glyphMap ? (name.trim() as IconName) : fallback;
 }
 
-/** A colour the PM set, else the fallback (an emptied colour is the fallback). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-
 /**
  * Two round pictures and a few words, one link: as overlapping circles with the words in a circle of
  * colour and a round arrow button between the pictures (`circles`, the default), or side by side with
@@ -155,13 +152,13 @@ export default function ImageBanner02({
   layout = "circles",
   showArrow = true,
   arrowIcon = DEFAULTS.arrowIcon,
-  wordsCircleColor = "colors.brandSoft",
-  headingColor = "colors.text",
+  wordsCircleColor,
+  headingColor,
   headingTypography,
-  subheadingColor = "colors.text",
+  subheadingColor,
   subheadingTypography,
-  arrowCircleColor = "colors.primary",
-  arrowColor = "colors.onPrimary",
+  arrowCircleColor,
+  arrowColor,
   spacing,
   onPress,
   onPressUrl,
@@ -201,12 +198,12 @@ export default function ImageBanner02({
   // Only a PM's "off" takes the arrow away.
   const arrowShown = showArrow !== false;
   const colors = {
-    wordsCircle: getThemeValue(colorOr(wordsCircleColor, "colors.brandSoft")),
-    heading: getThemeValue(colorOr(headingColor, "colors.text")),
-    line: getThemeValue(colorOr(subheadingColor, "colors.text")),
-    arrowCircle: getThemeValue(colorOr(arrowCircleColor, "colors.primary")),
-    arrow: getThemeValue(colorOr(arrowColor, "colors.onPrimary")),
-    placeholder: getThemeValue("colors.surface"),
+    wordsCircle: getThemeValue(wordsCircleColor, "#E2E2E2"),
+    heading: getThemeValue(headingColor, "colors.onBackground"),
+    line: getThemeValue(subheadingColor, "colors.onBackground"),
+    arrowCircle: getThemeValue(arrowCircleColor, "colors.primary"),
+    arrow: getThemeValue(arrowColor, "colors.onPrimary"),
+    placeholder: "#F1F1F1",
   };
 
   const circle = (size: number): Shape => ({ width: size, height: size, borderRadius: size / 2, overflow: "hidden" });

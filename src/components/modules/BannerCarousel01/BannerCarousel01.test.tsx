@@ -102,13 +102,13 @@ describe("BannerCarousel01", () => {
     expect(screen.getByRole("image", { name: "Blackberry Cream Essence" })).toBeOnTheScreen();
   });
 
-  test("words under the picture sit below it in the text colour, not over it", async () => {
+  test("words under the picture sit below it in the theme's onBackground, not over it", async () => {
     await renderTile(<BannerCarousel01 {...fixtures.wordsBelow} />);
     expect(screen.getAllByText("View Now")).toHaveLength(4);
     expect(screen.getByText("Tea Tree Serum")).toHaveStyle({ color: colors.onBackground.light });
   });
 
-  test("dots over the pictures sit at their foot, the current one in the colour on the brand", async () => {
+  test("dots over the pictures sit at their foot, the current one in the theme's onPrimary", async () => {
     await renderTile(<BannerCarousel01 {...fixtures.dotsOver} />);
     expect(dots()).toHaveLength(4);
     expect(screen.getByTestId("banner-carousel-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.onPrimary.light });
@@ -234,7 +234,7 @@ describe("BannerCarousel01, arrows", () => {
 });
 
 describe("BannerCarousel01, dots over the top", () => {
-  test("over the pictures' top at the left, the current one in the colour on the brand; the words under the pictures", async () => {
+  test("over the pictures' top at the left, the current one in the theme's onPrimary; the words under the pictures", async () => {
     await renderTile(<BannerCarousel01 {...fixtures.dotsOverTop} />);
     expect(dots()).toHaveLength(3);
     expect(dotRow()).toHaveStyle({ position: "absolute", top: 10, left: 0, right: 0, justifyContent: "flex-start", paddingHorizontal: 12 });
@@ -271,5 +271,31 @@ describe("BannerCarousel01, two pictures side by side", () => {
     expect(pictures()[0]).toHaveStyle({ aspectRatio: 0.85 });
     expect(screen.getByText("Heels").parent).toHaveStyle({ paddingTop: 8 });
     expect(dots()).toHaveLength(0);
+  });
+});
+
+describe("BannerCarousel01's colours", () => {
+  const currentDot = () => screen.getByTestId("banner-carousel-current-dot", { includeHiddenElements: true });
+
+  test("by default: the words over the pictures in the theme's onPrimary, the button its primary, the other dots light grey", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.wordsOver} />);
+    expect(screen.getByText("NEW SEASON")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Fresh styles, just landed")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("SHOP NOW").parent).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: "transparent" });
+    expect(screen.getByText("SHOP NOW")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(currentDot()).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(dots()[1]).toHaveStyle({ backgroundColor: "#E2E2E2" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short or too long, words, a blank, a number", async () => {
+    await renderTile(<BannerCarousel01 {...fixtures.badColours} />);
+    expect(screen.getByText("NEW SEASON")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Fresh styles, just landed")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("SHOP NOW").parent).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: "transparent" });
+    expect(screen.getByText("SHOP NOW")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(currentDot()).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(dots()[1]).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.onBackground.light);
+    expect(StyleSheet.flatten(screen.getByRole("button", { name: "Next slide" }).props.style).backgroundColor).toBeUndefined();
   });
 });

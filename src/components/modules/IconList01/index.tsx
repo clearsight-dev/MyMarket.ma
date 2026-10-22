@@ -38,17 +38,17 @@ export interface IconList01Props {
   cardShape?: TEnum<"pill" | "rounded">;
   /** A rounded card's corner radius, 0–24 (default 12). */
   cardRadius?: TNumber;
-  /** Each card's fill. Default: "colors.brandSoft" in the row; none in the list. */
+  /** Each card's fill. Default: light grey, #E2E2E2, in the row; none in the list. */
   cardColor?: TColor;
   /** 16–48 (default 28). */
   iconSize?: TNumber;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   iconColor?: TColor;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   numberColor?: TColor;
-  /** The points' words. Default: "colors.text". */
+  /** The points' words. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Over the default: heading, size 18, semibold. */
   titleTypography?: TTypography;
@@ -153,10 +153,10 @@ export default function IconList01({
   cardRadius,
   cardColor,
   iconSize,
-  iconColor = "colors.primary",
-  numberColor = "colors.primary",
-  textColor = "colors.text",
-  titleColor = "colors.text",
+  iconColor,
+  numberColor,
+  textColor,
+  titleColor,
   titleTypography,
   labelTypography,
   numberTypography,
@@ -182,13 +182,16 @@ export default function IconList01({
   const width = rowWidth || screenWidth - Number(outer.paddingLeft ?? 0) - Number(outer.paddingRight ?? 0);
   // Rounded down, so a line of cards and its gaps never adds up to a hair more than the row.
   const cardWidth = Math.floor((width - between * (perLine - 1)) / perLine);
-  const fill = typeof cardColor === "string" && cardColor.trim() ? cardColor : list ? null : "colors.brandSoft";
   const card = {
-    backgroundColor: fill ? getThemeValue(fill) : undefined,
+    backgroundColor: getThemeValue(cardColor, list ? undefined : "#E2E2E2"),
     borderRadius: cardShape === "rounded" ? numberInRange(cardRadius, 0, 24, DEFAULTS.cardRadius) : PILL_RADIUS,
     ...spacingStyle(cardSpacing, list ? LIST_CARD_SPACING : ROW_CARD_SPACING),
   };
-  const colors = { icon: getThemeValue(iconColor), number: getThemeValue(numberColor), text: getThemeValue(textColor) };
+  const colors = {
+    icon: getThemeValue(iconColor, "colors.primary"),
+    number: getThemeValue(numberColor, "colors.primary"),
+    text: getThemeValue(textColor, "colors.onBackground"),
+  };
   const size = numberInRange(iconSize, 16, 48, DEFAULTS.iconSize);
 
   const numberOf = (point: DrawablePoint) =>
@@ -218,7 +221,7 @@ export default function IconList01({
           style={[
             styles.heading,
             titleAlign === "left" ? null : styles.centred,
-            { color: getThemeValue(titleColor) },
+            { color: getThemeValue(titleColor, "colors.onBackground") },
             text("heading", { size: 18, weight: "600" }, titleTypography),
           ]}
         >
