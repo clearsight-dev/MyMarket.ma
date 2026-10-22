@@ -390,7 +390,8 @@ An app's own values live in its published Live Layer, not its screens (docs/ARCH
 
 - **Every store or preview build's version and build number go into `app.json` and are committed before the build** (`version`, `ios.buildNumber`, `android.versionCode`). Don't set them for one build only with `--version-name` / `--version-code`: the next person reads `app.json` and picks a number that is already taken.
 - **Before choosing the next number, read `tile build list`** (each build's version), not only `app.json`. TestFlight refuses a build number it already has for that version.
-- Found 2026-10-13: 13.0.3 (205) went to TestFlight on 2026-10-11 with its numbers set for those builds only, `app.json` still said 13.0.2 (204), and 205 was nearly picked again. The next build is 13.0.4 (206).
+- Found 2026-10-13: 13.0.3 (205) went to TestFlight on 2026-10-11 with its numbers set for those builds only, `app.json` still said 13.0.2 (204), and 205 was nearly picked again. The next build is 13.0.4 (206). Since then: 13.0.4 (207) on 2026-10-21, 13.0.5 (208) on 2026-10-22.
+- **Run `tile build submit` from the app's own folder** (found 2026-10-22): it checks the store record of the bundle id in the `app.json` of the folder it runs in, not the build's, even with `--app`. Amore's 13.0.5 (208), submitted from another app's folder, was checked against that app's App Store record and refused before uploading anything; from amore-v2 it uploaded.
 
 ### A `node_modules` link must stay out of git (2026-10-19)
 
