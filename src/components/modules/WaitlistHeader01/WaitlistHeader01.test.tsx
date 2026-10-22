@@ -279,7 +279,7 @@ describe("WaitlistHeader01, the words on the sheet have fields of their own (§6
     expect(screen.getByLabelText("Minimum price")).toHaveStyle({ color: "#101010" });
   });
 
-  test("unset, they keep today's: ink, muted, and onPrimary on the accent", async () => {
+  test("unset, they keep today's: ink, grey, and onPrimary on the accent", async () => {
     const user = userEvent.setup();
     await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.fiveSizes} />, user);
     expect(screen.getByRole("header", { name: "Filter" })).toHaveStyle({ color: colors.onBackground.light });
@@ -287,6 +287,27 @@ describe("WaitlistHeader01, the words on the sheet have fields of their own (§6
     await open(user, "Status (2)");
     await user.press(screen.getByRole("checkbox", { name: "Ready for you (3)" }));
     expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+});
+
+describe("WaitlistHeader01, a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", () => {
+  test("the bar: the button soft grey with words in the theme's onBackground, the chips onBackground with background words, the count grey", async () => {
+    await renderTile(<WaitlistHeader01 {...fixtures.badColours} />);
+    expect(screen.getByRole("button", { name: "Filter, 1 applied" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("3 of 5")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Remove filter: Ready for you" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(screen.getByText("Ready for you")).toHaveStyle({ color: colors.background.light });
+  });
+
+  test("the sheet: white, its words onBackground, its counts grey, its ticks onBackground with onPrimary on them", async () => {
+    const user = userEvent.setup();
+    await renderWithSheetOpen(<WaitlistHeader01 {...fixtures.badColours} />, user, "Filter");
+    const title = screen.getByRole("header", { name: "Filter" });
+    expect(title).toHaveStyle({ color: colors.onBackground.light });
+    expect(title.parent?.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("(2)")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Apply Filters" })).toHaveStyle({ backgroundColor: colors.onBackground.light });
     expect(screen.getByText("Apply Filters")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });
