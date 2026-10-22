@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TBoolean, TColor, TNumber, TText } from "@tiledev/types";
+import type { TBoolean, TColor, TNumber, TSpacing, TText } from "@tiledev/types";
 import { Pressable, StyleSheet, Text, View, type AccessibilityState } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -7,7 +7,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 export interface PdpOverlayControls01Props {
   llPath?: string;
-  /** Distance from the top of the screen; the screen passes the safe-area inset. */
+  /** Where the photo starts, from the top of the screen; the screen passes the safe-area inset. */
   top?: number;
   isFavorite?: boolean;
   /** Cart line count; hidden at zero. */
@@ -39,14 +39,21 @@ export interface PdpOverlayControls01Props {
 
   /** Circle behind each glyph. Default: see-through dark, rgba(17,17,17,0.45). */
   scrimColor?: TColor;
-  /** The icons, and the cart's count. Default: the theme's onPrimary. */
+  /** The icons. Default: the theme's onPrimary. */
   iconColor?: TColor;
   /** The star once favourited. Default: the theme's primary. */
   favoriteColor?: TColor;
   /** The cart's count badge. Default: the theme's primary. */
   badgeColor?: TColor;
+  /** The count on the cart's badge (§6.2 rule 17: the words on the badge's fill). Default: the theme's onPrimary. */
+  badgeTextColor?: TColor;
   /** Button size, 32–56. */
   buttonSize?: TNumber;
+  /**
+   * Padding and margin round the row of buttons, below `top`. Default: 8 above (the buttons 8 below the
+   * photo's top) and 12 at the sides.
+   */
+  spacing?: TSpacing;
 }
 
 const DEFAULTS = {
@@ -61,6 +68,31 @@ const DEFAULTS = {
   addFavoriteLabel: "Add to favorites",
   removeFavoriteLabel: "Remove from favorites",
 };
+
+/**
+ * The buttons sit 8 below the photo's top (ENG-944, decided 2026-10-22, Head of Engineering: "8pt
+ * below"), 12 in from each side. Until then they sat on the photo's top edge.
+ */
+const SPACING: TSpacing = { paddingTop: 8, paddingRight: 12, paddingLeft: 12 };
+
+const SPACING_SIDES = [
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "marginTop", "marginRight", "marginBottom", "marginLeft",
+] as const;
+
+/**
+ * The PM's spacing over this tile's own, side by side. A side left empty keeps the default, and so
+ * does one that isn't a number of 0 or more: a bad value can spoil the layout but never the app.
+ */
+function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing): TSpacing {
+  const merged: TSpacing = { ...defaults };
+  for (const side of SPACING_SIDES) {
+    const sideValue: unknown = requestedSpacing?.[side];
+    const asNumber = typeof sideValue === "string" && sideValue.trim() !== "" ? Number(sideValue) : sideValue;
+    if (typeof asNumber === "number" && Number.isFinite(asNumber) && asNumber >= 0) merged[side] = asNumber;
+  }
+  return merged;
+}
 
 const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = Number(value);
@@ -77,6 +109,7 @@ function ScrimButton({
   scrim,
   badgeColor,
   badgeText,
+  badgeWords,
   size,
 }: {
   name: IconName;
@@ -88,6 +121,8 @@ function ScrimButton({
   scrim: string;
   badgeColor: string;
   badgeText: object;
+  /** The count's colour on the badge. */
+  badgeWords: string;
   size: number;
 }) {
   const { fontScaling } = useTheme();
@@ -103,7 +138,7 @@ function ScrimButton({
       <Ionicons name={name} size={size * 0.55} color={color} />
       {badge > 0 && (
         <View style={[styles.badge, { backgroundColor: badgeColor }]}>
-          <Text allowFontScaling={fontScaling} style={[badgeText, { color }]}>{badge > 99 ? "99+" : badge}</Text>
+          <Text allowFontScaling={fontScaling} style={[badgeText, { color: badgeWords }]}>{badge > 99 ? "99+" : badge}</Text>
         </View>
       )}
     </Pressable>
@@ -137,7 +172,9 @@ export default function PdpOverlayControls01({
   iconColor,
   favoriteColor,
   badgeColor,
+  badgeTextColor,
   buttonSize,
+  spacing,
 }: PdpOverlayControls01Props) {
   const { getThemeValue, text } = useTheme();
   const size = clamp(buttonSize, 32, 56, 40);
@@ -145,6 +182,7 @@ export default function PdpOverlayControls01({
     scrim: getThemeValue(scrimColor, "rgba(17,17,17,0.45)"),
     badgeColor: getThemeValue(badgeColor, "colors.primary"),
     badgeText: text("caption", { size: 10, weight: "700" }),
+    badgeWords: getThemeValue(badgeTextColor, "colors.onPrimary"),
     size,
   };
   const onScrim = getThemeValue(iconColor, "colors.onPrimary");
@@ -161,7 +199,7 @@ export default function PdpOverlayControls01({
     cartCount === 1 ? cartLabelOne : cartCount > 0 ? cartLabel.split("{count}").join(String(cartCount)) : emptyCartLabel;
 
   return (
-    <View pointerEvents="box-none" style={[styles.root, { top }]}>
+    <View pointerEvents="box-none" style={[styles.root, { top }, spacingStyle(spacing, SPACING)]}>
       <ScrimButton name={backIconName} label={backLabel} onPress={onBack} color={onScrim} {...shared} />
       <View style={styles.right}>
         {showFavorite && !!onToggleFavorite && (
@@ -192,8 +230,8 @@ export default function PdpOverlayControls01({
 const styles = StyleSheet.create({
   root: {
     position: "absolute",
-    left: 12,
-    right: 12,
+    left: 0,
+    right: 0,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

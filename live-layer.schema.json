@@ -13468,12 +13468,25 @@
         "advanced": false
       },
       {
+        "id": "product.tile5.badgeTextColor",
+        "label": "Cart Badge Text",
+        "type": "color",
+        "advanced": false
+      },
+      {
         "id": "product.tile5.buttonSize",
         "label": "Button Size",
         "type": "slider",
         "min": 32,
         "max": 56,
         "help": "32–56",
+        "advanced": true
+      },
+      {
+        "id": "product.tile5.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "help": "Round the row of buttons. Empty: 8 below the photo's top, 12 at the sides.",
         "advanced": true
       },
       {

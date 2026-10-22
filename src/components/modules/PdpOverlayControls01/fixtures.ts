@@ -1,4 +1,4 @@
-import type { TNumber, TText } from "@tiledev/types";
+import type { TNumber, TSpacing, TText } from "@tiledev/types";
 import type { PdpOverlayControls01Props } from "./index";
 
 /** Under an iPhone 15's status bar, as the product page places it. */
@@ -43,7 +43,33 @@ export const fixtures = {
   // ...and a button size past the slider's end.
   badButtonTooBig: { ...underStatusBar, cartCount: 2, buttonSize: 200 },
   // The PM's colours: the theme's six, and colours written out.
-  ownColours: { ...underStatusBar, isFavorite: true, cartCount: 2, scrimColor: "colors.background", iconColor: "colors.onBackground", favoriteColor: "#C2185B", badgeColor: "#6C5444" },
+  ownColours: {
+    ...underStatusBar,
+    isFavorite: true,
+    cartCount: 2,
+    scrimColor: "colors.background",
+    iconColor: "colors.onBackground",
+    favoriteColor: "#C2185B",
+    badgeColor: "#6C5444",
+    badgeTextColor: "colors.onAccent",
+  },
+  // The icons the PM's colour, the badge's count left to its own: the count keeps the colour that reads on the badge.
+  ownIconColour: { ...underStatusBar, cartCount: 2, iconColor: "colors.onBackground" },
   // What a bad publish could send to the colours: a hex cut short, words, a blank, a number.
-  badColours: { ...underStatusBar, isFavorite: true, cartCount: 2, scrimColor: "#12", iconColor: "grey-ish", favoriteColor: "  ", badgeColor: 7 as unknown as string },
+  badColours: {
+    ...underStatusBar,
+    isFavorite: true,
+    cartCount: 2,
+    scrimColor: "#12",
+    iconColor: "grey-ish",
+    favoriteColor: "  ",
+    badgeColor: 7 as unknown as string,
+    badgeTextColor: "colors.",
+  },
+  // The PM's spacing: the buttons 20 below the photo's top and 16 in from the sides.
+  ownSpacing: { ...underStatusBar, cartCount: 2, spacing: { paddingTop: 20, paddingRight: 16, paddingLeft: 16 } },
+  // Flush with the photo's top, as before 2026-10-22: 0 above, the sides left to the tile.
+  flushSpacing: { ...underStatusBar, cartCount: 2, spacing: { paddingTop: 0 } },
+  // What a bad publish could send to the spacing: words, a number below 0.
+  badSpacing: { ...underStatusBar, cartCount: 2, spacing: { paddingTop: "lots" as unknown as number, paddingLeft: -4 } as TSpacing },
 } satisfies Record<string, PdpOverlayControls01Props>;

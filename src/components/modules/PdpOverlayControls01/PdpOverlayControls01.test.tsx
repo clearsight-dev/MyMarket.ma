@@ -93,10 +93,22 @@ describe("PdpOverlayControls01", () => {
     expect(screen.getByRole("button", { name: "Cart, 140 items" })).toHaveTextContent("99+", { exact: true });
   });
 
-  test("sits as far from the top of the screen as the screen asks", async () => {
+  test("starts where the screen says the photo starts, the buttons 8 below it and 12 in from each side (ENG-944)", async () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.notFavorite} />);
     const [tileRoot] = drawnByTile();
-    expect(tileRoot).toHaveStyle({ position: "absolute", top: 47 });
+    expect(tileRoot).toHaveStyle({ position: "absolute", top: 47, left: 0, right: 0, paddingTop: 8, paddingLeft: 12, paddingRight: 12 });
+  });
+
+  test("the PM's spacing moves the buttons; 0 above sets them on the photo's top", async () => {
+    await renderTile(<PdpOverlayControls01 {...fixtures.ownSpacing} />);
+    expect(drawnByTile()[0]).toHaveStyle({ top: 47, paddingTop: 20, paddingLeft: 16, paddingRight: 16 });
+    await renderTile(<PdpOverlayControls01 {...fixtures.flushSpacing} />);
+    expect(drawnByTile()[0]).toHaveStyle({ top: 47, paddingTop: 0, paddingLeft: 12, paddingRight: 12 });
+  });
+
+  test("a bad publish of the spacing keeps the tile's own on the sides it got wrong", async () => {
+    await renderTile(<PdpOverlayControls01 {...fixtures.badSpacing} />);
+    expect(drawnByTile()[0]).toHaveStyle({ top: 47, paddingTop: 8, paddingLeft: 12, paddingRight: 12 });
   });
 
   test("the PM can hide the star and the cart; Go back stays", async () => {
@@ -152,6 +164,14 @@ describe("PdpOverlayControls01", () => {
     expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
     expect(screen.getByTestId("icon:star")).toHaveProp("color", "#C2185B");
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: "#6C5444" });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("the cart's count is the badge's words, a field of its own (§6.2 rule 17): the icons' colour doesn't reach it", async () => {
+    await renderTile(<PdpOverlayControls01 {...fixtures.ownIconColour} />);
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
   });
 
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
@@ -160,5 +180,6 @@ describe("PdpOverlayControls01", () => {
     expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onPrimary.light);
     expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
   });
 });
