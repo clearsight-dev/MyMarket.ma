@@ -5,7 +5,6 @@
     "internal"
   ],
   "dependencies": {
-    "@expo/vector-icons": "^15.0.3",
     "@react-navigation/native": "^7.4.1",
     "@shopify/flash-list": "2.0.2",
     "@tiledev/react-native-performant-image": "^0.1.0",
@@ -18,22 +17,30 @@
       "label": "Notifications",
       "basic": [
         {
-          "prop": "placeholderIcon",
-          "label": "Placeholder Icon",
-          "type": "icon"
+          "prop": "placeholderImage",
+          "label": "Placeholder Picture",
+          "type": "image",
+          "maxLength": 500,
+          "help": "In place of a missing image. Empty: the app's icon.",
+          "showWhen": {
+            "showImages": true,
+            "showImagePlaceholder": true
+          }
         }
       ],
       "settings": [
         {
           "prop": "showImages",
           "label": "Show Images",
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "showImagePlaceholder",
           "label": "Show Placeholder",
-          "help": "When a notification has no image.",
-          "type": "boolean"
+          "help": "A picture where a notification has no image.",
+          "type": "boolean",
+          "default": true
         },
         {
           "prop": "showSeparators",
@@ -95,11 +102,6 @@
           "max": 48,
           "help": "0–48",
           "advanced": true
-        },
-        {
-          "prop": "placeholderIconColor",
-          "label": "Placeholder Color",
-          "type": "color"
         },
         {
           "prop": "separatorColor",

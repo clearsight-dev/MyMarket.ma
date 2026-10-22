@@ -29524,9 +29524,15 @@
     ],
     "fields": [
       {
-        "id": "notificationHistory.tile3.placeholderIcon",
-        "label": "Placeholder Icon",
-        "type": "icon",
+        "id": "notificationHistory.tile3.placeholderImage",
+        "label": "Placeholder Picture",
+        "type": "image",
+        "maxLength": 500,
+        "help": "In place of a missing image. Empty: the app's icon.",
+        "showWhen": {
+          "notificationHistory.tile3.showImages": true,
+          "notificationHistory.tile3.showImagePlaceholder": true
+        },
         "advanced": false
       }
     ]
@@ -29544,13 +29550,15 @@
         "id": "notificationHistory.tile3.showImages",
         "label": "Show Images",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
         "id": "notificationHistory.tile3.showImagePlaceholder",
         "label": "Show Placeholder",
-        "help": "When a notification has no image.",
+        "help": "A picture where a notification has no image.",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -29626,12 +29634,6 @@
         "max": 48,
         "help": "0–48",
         "advanced": true
-      },
-      {
-        "id": "notificationHistory.tile3.placeholderIconColor",
-        "label": "Placeholder Color",
-        "type": "color",
-        "advanced": false
       },
       {
         "id": "notificationHistory.tile3.separatorColor",

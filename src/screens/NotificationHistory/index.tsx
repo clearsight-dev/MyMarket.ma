@@ -10,7 +10,7 @@ import {
   type NotificationList01Props,
   type SettingsHeader01Props,
 } from "@/components/modules";
-import { useLLGroup, useTheme } from "@/core/providers";
+import { APP_INFO, useLLGroup, useTheme } from "@/core/providers";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
@@ -28,7 +28,9 @@ const EMPTY: EmptyState01Props = {
  * cleared while the list is on screen; a failed first load is the list's Retry (production showed the
  * empty state, as if nothing had been sent); a failed refresh keeps the list. A push whose link leads
  * somewhere in the app opens it: the SDK reads the link (`pushLinkTarget`), and this screen's routes open it. Back returns to where the shopper was, or Home from a
- * link (production fell back to Account, though the screen opens from the store header).
+ * link (production fell back to Account, though the screen opens from the store header). A notification
+ * with no image shows the app's own icon in its place (`APP_INFO.icon`, ENG-949, 2026-10-22), unless the PM
+ * gives the list a picture of its own.
  */
 export default function NotificationHistory() {
   const { theme } = useTheme();
@@ -68,6 +70,7 @@ export default function NotificationHistory() {
         canOpen={(notification) => pushLinkTarget(notification.link) !== null}
         onOpen={(notification) => openLink(notification.link)}
         bottomInset={insets.bottom}
+        appIcon={APP_INFO.icon}
       />
     </View>
   );

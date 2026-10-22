@@ -1,10 +1,19 @@
-import { Ionicons } from "@expo/vector-icons";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { SentNotification } from "@tiledev/sdk-tile-notification";
-import type { TBoolean, TColor, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
+import type { TBoolean, TColor, TImage, TList, TNumber, TSpacing, TText, TTypography } from "@tiledev/types";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef } from "react";
-import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  type ImageSourcePropType,
+} from "react-native";
 import { useTheme } from "@/core/providers";
 
 export interface NotificationList01Props {
@@ -35,6 +44,12 @@ export interface NotificationList01Props {
   onOpen?: (notification: SentNotification) => void;
   /** The screen's bottom safe-area inset. The list leaves it, and 16 more, under the last row. */
   bottomInset?: number;
+  /**
+   * The app's own icon, which the screen passes from the app contract (`APP_INFO.icon`, app.json's
+   * `expo.icon`): the picture in a notification's place when it has none and the PM gave no
+   * `placeholderImage`.
+   */
+  appIcon?: ImageSourcePropType | null;
 
   errorLabel?: TText;
   retryLabel?: TText;
@@ -67,14 +82,15 @@ export interface NotificationList01Props {
    */
   groupByDay?: TBoolean;
   /**
-   * A notification without an image keeps the image's place: a box with an icon, so every title starts
-   * on the same line. Default: off, no box.
+   * A notification without an image shows a picture in the image's place, so every title starts on the
+   * same line: `placeholderImage`, else the app's own icon (`appIcon`). Default: on (2026-10-22, ENG-949).
    */
   showImagePlaceholder?: TBoolean;
-  /** The placeholder's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the default. */
-  placeholderIcon?: TText;
-  /** Default: grey, #707070. */
-  placeholderIconColor?: TColor;
+  /**
+   * The picture in place of a missing image: an https:// address, or a picture inside the app's code (a
+   * `data:image/…` address). Empty (the default), or any other address: the app's own icon.
+   */
+  placeholderImage?: TImage;
   /** The thin line between rows. */
   showSeparators?: TBoolean;
   /** Lines of a notification's text before it's cut short, 1–6. */
@@ -121,7 +137,6 @@ const DEFAULTS = {
   todayLabel: "Today",
   yesterdayLabel: "Yesterday",
   pastLabel: "Past",
-  placeholderIcon: "image-outline",
 };
 
 const MINUTE_MS = 60_000;
@@ -212,6 +227,13 @@ function listItems(rows: SentNotification[], groupByDay: boolean, now: Date): Li
   });
 }
 
+/** Only an https:// address or a picture in the code can be drawn; anything else is no picture. */
+function drawableAddress(image: unknown): string | null {
+  if (typeof image !== "string") return null;
+  const address = image.trim();
+  return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
+}
+
 /** Words the SDK sent, or nothing for a value that isn't words. */
 const wordsOrNothing = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -232,8 +254,8 @@ function drawableNotifications(notifications: TList<SentNotification> | null | u
 
 interface RowLook {
   showImages: boolean;
-  /** The box drawn in place of a missing image; null: none. */
-  placeholder: { icon: keyof typeof Ionicons.glyphMap; color: string } | null;
+  /** The picture drawn in place of a missing image; null: none. */
+  placeholder: ImageSourcePropType | null;
   bodyLines: number;
   imageSize: number;
   imageRadius: number;
@@ -283,14 +305,14 @@ const Row = memo(function Row({ item, time, opens, showSeparator, look, onPress 
           transition={0}
         />
       ) : look.showImages && look.placeholder ? (
-        <View
-          style={[
-            styles.placeholder,
-            { width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground },
-          ]}
-        >
-          <Ionicons name={look.placeholder.icon} size={Math.round(look.imageSize / 2)} color={look.placeholder.color} />
-        </View>
+        // The placeholder fills the image's box, with its corners, as an image does.
+        <Image
+          testID="notification-placeholder"
+          source={look.placeholder}
+          style={{ width: look.imageSize, height: look.imageSize, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground }}
+          resizeMode="cover"
+          transition={0}
+        />
       ) : null}
       <View style={styles.words}>
         {title ? (
@@ -344,6 +366,7 @@ export default function NotificationList01({
   canOpen,
   onOpen,
   bottomInset = 0,
+  appIcon,
   errorLabel,
   retryLabel,
   loadingLabel,
@@ -360,9 +383,8 @@ export default function NotificationList01({
   pastLabel,
   showImages = true,
   groupByDay = false,
-  showImagePlaceholder = false,
-  placeholderIcon = DEFAULTS.placeholderIcon,
-  placeholderIconColor,
+  showImagePlaceholder = true,
+  placeholderImage,
   showSeparators = true,
   bodyLines = 3,
   titleColor,
@@ -405,13 +427,12 @@ export default function NotificationList01({
   // What every row looks like, worked out once: rows draw again only when it changes.
   const look = useMemo<RowLook>(() => {
     const { paddingTop, paddingBottom, ...outerSpacing } = spacingStyle(spacing, SPACING);
-    const iconName = typeof placeholderIcon === "string" && placeholderIcon in Ionicons.glyphMap ? placeholderIcon : DEFAULTS.placeholderIcon;
+    // The PM's picture, else the app's icon. Only an explicit off hides it: it's on by default.
+    const pmPicture = drawableAddress(placeholderImage);
+    const placeholderPicture = pmPicture ? { uri: pmPicture } : appIcon ?? null;
     return {
       showImages,
-      placeholder:
-        showImagePlaceholder === true
-          ? { icon: iconName as keyof typeof Ionicons.glyphMap, color: getThemeValue(placeholderIconColor, "#707070") }
-          : null,
+      placeholder: showImagePlaceholder === false ? null : placeholderPicture,
       bodyLines: Math.round(clamp(bodyLines, 1, 6, 3)),
       imageSize: Math.round(clamp(imageSize, 40, 96, 56)),
       imageRadius: clamp(imageRadius, 0, 48, 8),
@@ -427,7 +448,7 @@ export default function NotificationList01({
         imageBackground: "#F1F1F1",
       },
     };
-  }, [showImages, showImagePlaceholder, placeholderIcon, placeholderIconColor, bodyLines, imageSize, imageRadius, spacing, titleTypography,
+  }, [showImages, showImagePlaceholder, placeholderImage, appIcon, bodyLines, imageSize, imageRadius, spacing, titleTypography,
     bodyTypography, getThemeValue, titleColor, bodyColor, timeColor, separatorColor]);
 
   // Rows get a tap callback with one identity for the list's life, reading the screen's latest one.
@@ -534,7 +555,6 @@ export default function NotificationList01({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 12 },
-  placeholder: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
   words: { flex: 1, gap: 2 },
   pressed: { opacity: 0.6 },
   centred: { flex: 1, alignItems: "center", justifyContent: "center" },

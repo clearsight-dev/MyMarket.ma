@@ -2,7 +2,7 @@ import { afterEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { AccessibilityInfo, StyleSheet, type RefreshControlProps } from "react-native";
-import { THEME } from "@/core/providers";
+import { APP_INFO, THEME } from "@/core/providers";
 import { drawnByTile, renderTile, spinners, type HostElement } from "@/test/renderTile";
 import { fixtures, notifications, sentOverDays } from "./fixtures";
 import NotificationList01 from "./index";
@@ -302,7 +302,6 @@ describe("NotificationList01", () => {
     expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.primary.light });
     expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: THEME.colors.accent.light });
     expect(screen.getByText("18 hours ago")).toHaveStyle({ color: THEME.colors.accent.light });
-    expect(screen.getByTestId("icon:image-outline")).toHaveProp("color", THEME.colors.accent.light);
     expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: THEME.colors.onBackground.light });
     expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.primary.light });
     expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.accent.light);
@@ -313,7 +312,6 @@ describe("NotificationList01", () => {
     expect(screen.getByText("Thursday Live Show")).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(screen.getByText("Live Show for Thursday at 6pm CT")).toHaveStyle({ color: "#707070" });
     expect(screen.getByText("18 hours ago")).toHaveStyle({ color: "#707070" });
-    expect(screen.getByTestId("icon:image-outline")).toHaveProp("color", "#707070");
     expect(insideSeparator(LIVE_SHOW)).toHaveStyle({ borderBottomColor: "#ECECEC" });
     expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.primary.light);
@@ -477,38 +475,49 @@ describe("NotificationList01, by day", () => {
   });
 });
 
-describe("NotificationList01, image placeholder", () => {
-  test("a notification without an image gets a box with an image icon, the image's size and corners", async () => {
-    await renderTile(<NotificationList01 {...fixtures.withPlaceholder} />);
-    // The box where the image would be: first in the row, before the words.
-    const box = insideSeparator(DISCOUNT_CODE).children[0] as HostElement;
-    expect(box).toHaveStyle({ width: 56, height: 56, borderRadius: 8, backgroundColor: "#F1F1F1" });
-    const icon = allOfType("View", box).find((element) => element.props.testID === "icon:image-outline");
-    expect(icon).toHaveProp("size", 28);
-    expect(icon).toHaveProp("color", "#707070");
-    // A notification with an image keeps it, with no icon.
-    expect(imageIn(LIVE_SHOW)).toBeDefined();
-    expect(screen.getAllByTestId("icon:image-outline")).toHaveLength(1);
+describe("NotificationList01, image placeholder (ENG-949)", () => {
+  const placeholders = () => screen.queryAllByTestId("notification-placeholder");
+
+  test("on by default: a notification without an image shows the app's icon, filling the image's box with its corners", async () => {
+    await renderTile(<NotificationList01 {...fixtures.withAppIcon} />);
+    // In the image's place: first in the row, before the words.
+    const picture = insideSeparator(DISCOUNT_CODE).children[0] as HostElement;
+    expect(picture).toHaveProp("testID", "notification-placeholder");
+    expect(picture).toHaveProp("source", APP_INFO.icon);
+    expect(picture).toHaveProp("resizeMode", "cover");
+    expect(picture).toHaveStyle({ width: 56, height: 56, borderRadius: 8, backgroundColor: "#F1F1F1" });
+    // A notification with an image keeps it.
+    expect(imageIn(LIVE_SHOW)).toHaveProp("source", { uri: "https://cdn.example.com/notifications/live-show.jpg" });
+    expect(placeholders()).toHaveLength(1);
   });
 
-  test("off by default: no box where there's no image", async () => {
-    await renderTile(<NotificationList01 {...fixtures.sent} />);
-    expect(screen.queryByTestId("icon:image-outline")).not.toBeOnTheScreen();
+  test("the PM's picture in place of the app's icon, at the image's size and corners", async () => {
+    await renderTile(<NotificationList01 {...fixtures.placeholderPicked} />);
+    const [picture] = placeholders();
+    expect(picture).toHaveProp("source", { uri: "https://cdn.example.com/notifications/store-mark.png" });
+    expect(picture).toHaveStyle({ width: 72, height: 72, borderRadius: 36 });
   });
 
-  test("the PM's icon and colour, at the image's size and corners", async () => {
-    await renderTile(<NotificationList01 {...fixtures.placeholderRestyled} />);
-    const icon = screen.getByTestId("icon:pricetag-outline");
-    expect(icon).toHaveProp("size", 36);
-    expect(icon).toHaveProp("color", "#A94D62");
-    expect(icon.parent).toHaveStyle({ width: 72, height: 72, borderRadius: 36 });
+  test("a picture that can't be drawn keeps the app's icon", async () => {
+    await renderTile(<NotificationList01 {...fixtures.placeholderNotHttps} />);
+    expect(placeholders()[0]).toHaveProp("source", APP_INFO.icon);
+    await renderTile(<NotificationList01 {...fixtures.placeholderNotWords} />);
+    expect(placeholders()[0]).toHaveProp("source", APP_INFO.icon);
   });
 
-  test("an icon Ionicons doesn't have draws the default; with images hidden there's no box either", async () => {
-    await renderTile(<NotificationList01 {...fixtures.placeholderUnknownIcon} />);
-    expect(screen.getByTestId("icon:image-outline")).toBeOnTheScreen();
+  test("turned off, or with images hidden, nothing takes the image's place; a bad publish of the switch keeps it on", async () => {
+    await renderTile(<NotificationList01 {...fixtures.placeholderOff} />);
+    expect(placeholders()).toHaveLength(0);
+    expect(imageIn(DISCOUNT_CODE)).toBeUndefined();
     await renderTile(<NotificationList01 {...fixtures.placeholderWithoutImages} />);
-    expect(screen.queryByTestId("icon:image-outline")).not.toBeOnTheScreen();
+    expect(placeholders()).toHaveLength(0);
     expect(allOfType("Image")).toHaveLength(0);
+    await renderTile(<NotificationList01 {...fixtures.placeholderNotABoolean} />);
+    expect(placeholders()).toHaveLength(1);
+  });
+
+  test("with no app icon from the screen and no picture of the PM's, nothing takes the image's place", async () => {
+    await renderTile(<NotificationList01 {...fixtures.sent} />);
+    expect(placeholders()).toHaveLength(0);
   });
 });
