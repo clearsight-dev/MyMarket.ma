@@ -18621,14 +18621,14 @@
             "label": "Centred",
             "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/aa0b53e6-f20b-43f8-ad94-dfae11cb6298/original.jpg",
             "values": {
-              "cardColor": "colors.surface",
+              "cardColor": "#F1F1F1",
               "cardRadius": 0,
               "showCardShadow": false,
               "titleTypography": {},
               "bannerAspectRatio": 1.8,
-              "avatarColor": "colors.text",
+              "avatarColor": "colors.onBackground",
               "avatarIconColor": "colors.background",
-              "avatarRingColor": "colors.border"
+              "avatarRingColor": "#E2E2E2"
             }
           },
           {
@@ -18644,9 +18644,9 @@
                 "letterSpacing": 1.5
               },
               "bannerAspectRatio": 1.8,
-              "avatarColor": "colors.text",
+              "avatarColor": "colors.onBackground",
               "avatarIconColor": "colors.background",
-              "avatarRingColor": "colors.border"
+              "avatarRingColor": "#E2E2E2"
             }
           },
           {
@@ -18654,14 +18654,14 @@
             "label": "Banner",
             "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/a1a9cdfa-e9ef-4508-8f87-d8601b6db494/original.jpg",
             "values": {
-              "cardColor": "colors.surface",
+              "cardColor": "#F1F1F1",
               "cardRadius": 0,
               "showCardShadow": false,
               "titleTypography": {},
               "bannerAspectRatio": 1.4,
               "avatarColor": "transparent",
-              "avatarIconColor": "colors.text",
-              "avatarRingColor": "colors.text"
+              "avatarIconColor": "colors.onBackground",
+              "avatarRingColor": "colors.onBackground"
             }
           }
         ],
