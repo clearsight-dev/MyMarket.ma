@@ -291,6 +291,13 @@ Every screen and tile, for you to review by hand. Changes you ask for after a re
   6. **The cart:** the cart button shrinks the show and opens the Cart under the bubble; a tap on the bubble closes the Cart and returns to the show. On an auction show it opens Items You Won.
   7. **One bubble at a time:** with the live bubble up, open a recording: the live bubble closes. Shrink the recording, then open the live show: the replay bubble closes.
   8. **Away and back:** put the app away with the bubble up, come back: the picture plays on. Note whether iOS opens its own picture-in-picture window (the SDK arms it whenever the bubble is up; system picture-in-picture is phase 6, now built: its own steps below).
+- [ ] **ENG-941: a replay goes into the phone's own picture-in-picture window when the app is put away** (built 2026-10-22, sdk-apptile-live-selling 0.15.2 and `ReplayPlayer01`; ARCHITECTURE "Replay today"). On a phone, iPhone and Android, by an update on build 207:
+  1. A replay playing full screen: swipe to the home screen. A window opens with the show, playing, with sound.
+  2. The same with the replay shrunk into the bubble first (the header's picture-in-picture button). A window opens (on Android this is the case the re-arming exists for).
+  3. Tap the window's expand button: back in the app, on the surface it came from, playing.
+  4. Close the window with its ✕: the sound stops. Come back to the app: the show plays on.
+  5. A replay paused before going away: no window, no sound.
+  6. Android: a sheet open over the replay (the shop sheet) while going away; note whether it rides into the window.
   9. **Swipe back** on the Live screen (not the arrow) while it plays: the show goes into the bubble, sound and all, as with the arrow; the swipe's own animation is normal. The same while waiting for the host. After the show has ended, the swipe closes it (no bubble). On Android, the back button the same; and from a link opened with the app closed (nothing behind Live), back goes to the Live tab with the show in the bubble rather than leaving the app. Replay is unchanged: its swipe still closes the recording.
   10. **The end:** end the show while watching: "The live show has ended" (LIVE, clock and viewers gone; back closes). End it while it's in the bubble: the bubble closes.
   11. **Links:** `amorefashion://live` from a cold start (the app swiped away) and while running: the Live tab, not Home (the launch link is now waited for, docs/00-platform-context.md). `amorefashion://live-selling/<the live id>`: the Live screen; `amorefashion://live-selling/nx83qkdz7p` (ended, with a recording): its Replay; `amorefashion://live-selling/0av873fcac` (scheduled): the Live tab.

@@ -41,6 +41,15 @@ export interface ReplayPlayer01Props {
   /** The video drew its first picture. */
   onVideoFirstFrame?: () => void;
   /**
+   * Put away, the phone takes the video into its own picture-in-picture window (ENG-941, 2026-10-22).
+   * The screen's hook arms it while this screen draws the video (sdk-apptile-live-selling 0.15.2).
+   */
+  startsPictureInPictureAutomatically?: boolean;
+  /** The phone's window opened on the video. */
+  onPictureInPictureStart?: () => void;
+  /** The phone's window closed. */
+  onPictureInPictureStop?: () => void;
+  /**
    * A tap on the video: what it does is the screen's (Replay's pauses or plays the show and shows the
    * playback controls). Paused, nothing is drawn over the picture: the controls' own Play is the one.
    */
@@ -130,6 +139,9 @@ export default function ReplayPlayer01({
   videoReady = false,
   buffering = false,
   onVideoFirstFrame,
+  startsPictureInPictureAutomatically = false,
+  onPictureInPictureStart,
+  onPictureInPictureStop,
   onTapVideo,
   onSwipeToNext,
   onSwipeToPrevious,
@@ -276,7 +288,12 @@ export default function ReplayPlayer01({
                 style={styles.video}
                 contentFit="cover"
                 nativeControls={false}
-                allowsPictureInPicture={false}
+                // The phone's own window when the app is put away (ENG-941): allowed, and asked for while
+                // the screen's hook arms it.
+                allowsPictureInPicture
+                startsPictureInPictureAutomatically={startsPictureInPictureAutomatically === true}
+                onPictureInPictureStart={onPictureInPictureStart}
+                onPictureInPictureStop={onPictureInPictureStop}
                 onFirstFrameRender={onVideoFirstFrame}
               />
             ) : null}

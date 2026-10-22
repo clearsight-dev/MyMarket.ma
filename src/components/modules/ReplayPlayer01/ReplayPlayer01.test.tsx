@@ -56,13 +56,34 @@ describe("ReplayPlayer01", () => {
     expect(screen.queryByTestId("video")).not.toBeOnTheScreen();
   });
 
+  test("put away, the phone's window takes the video while the screen arms it, and the screen hears it open and close (ENG-941)", async () => {
+    const onPictureInPictureStart = jest.fn();
+    const onPictureInPictureStop = jest.fn();
+    await renderTile(
+      <ReplayPlayer01
+        {...fixtures.playing}
+        startsPictureInPictureAutomatically
+        onPictureInPictureStart={onPictureInPictureStart}
+        onPictureInPictureStop={onPictureInPictureStop}
+      />,
+    );
+    const video = screen.getByTestId("video");
+    expect(video).toHaveProp("startsPictureInPictureAutomatically", true);
+    video.props.onPictureInPictureStart();
+    video.props.onPictureInPictureStop();
+    expect(onPictureInPictureStart).toHaveBeenCalledTimes(1);
+    expect(onPictureInPictureStop).toHaveBeenCalledTimes(1);
+  });
+
   test("plays the show on the screen's player, filling the screen with no native controls", async () => {
     await renderTile(<ReplayPlayer01 {...fixtures.playing} />);
     const video = screen.getByTestId("video");
     expect(video.props.player).toBe(fixtures.playing.player);
     expect(video).toHaveProp("contentFit", "cover");
     expect(video).toHaveProp("nativeControls", false);
-    expect(video).toHaveProp("allowsPictureInPicture", false);
+    // The phone's own window is allowed, and asked for only while the screen arms it (ENG-941).
+    expect(video).toHaveProp("allowsPictureInPicture", true);
+    expect(video).toHaveProp("startsPictureInPictureAutomatically", false);
     expect(spinners()).toHaveLength(0);
     // The app's own video area, by a test id that reads the same on iOS and Android, with the tap inside.
     const videoArea = screen.getByTestId("replay-video");
