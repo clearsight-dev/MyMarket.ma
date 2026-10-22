@@ -87,24 +87,28 @@ export interface StoreCreditLedger01Props {
   showMonthHeadings?: TBoolean;
   /** The line under each entry. */
   showDividers?: TBoolean;
+  /** Default: the theme's onBackground. */
   labelColor?: TColor;
   labelTypography?: TTypography;
-  /** The date and the order. */
+  /** The date and the order. Default: grey, #707070. */
   detailsColor?: TColor;
-  /** Money in. */
+  /** Money in. Default: the theme's primary. */
   creditColor?: TColor;
-  /** Money out. */
+  /** Money out. Default: the theme's onBackground. */
   debitColor?: TColor;
   amountTypography?: TTypography;
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
-  /** The circle behind each icon. */
+  /** The circle behind each icon. Default: soft grey, #F1F1F1. */
   iconBackgroundColor?: TColor;
+  /** Default: grey, #707070. */
   monthColor?: TColor;
   monthTypography?: TTypography;
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
-  /** The spinners, Retry and the empty state's button. */
+  /** The spinners, Retry and the empty state's button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  /** The Retry button's words, on its fill. Default: the theme's onPrimary. */
   retryTextColor?: TColor;
   /** Padding and margin of each line. Default: 14 above and below, 16 at the sides. */
   spacing?: TSpacing;
@@ -321,19 +325,19 @@ export default function StoreCreditLedger01({
   showIcons = true,
   showMonthHeadings = true,
   showDividers = true,
-  labelColor = "colors.text",
+  labelColor,
   labelTypography,
-  detailsColor = "colors.muted",
-  creditColor = "colors.primary",
-  debitColor = "colors.text",
+  detailsColor,
+  creditColor,
+  debitColor,
   amountTypography,
-  iconColor = "colors.text",
-  iconBackgroundColor = "colors.surface",
-  monthColor = "colors.muted",
+  iconColor,
+  iconBackgroundColor,
+  monthColor,
   monthTypography,
-  dividerColor = "colors.border",
-  accentColor = "colors.primary",
-  retryTextColor = "colors.onPrimary",
+  dividerColor,
+  accentColor,
+  retryTextColor,
   spacing,
 }: StoreCreditLedger01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -377,13 +381,13 @@ export default function StoreCreditLedger01({
       amountTypography,
       orderWords: textOr(orderLabel, DEFAULTS.orderLabel),
       colors: {
-        label: getThemeValue(labelColor),
-        details: getThemeValue(detailsColor),
-        credit: getThemeValue(creditColor),
-        debit: getThemeValue(debitColor),
-        icon: getThemeValue(iconColor),
-        iconBackground: getThemeValue(iconBackgroundColor),
-        divider: getThemeValue(dividerColor),
+        label: getThemeValue(labelColor, "colors.onBackground"),
+        details: getThemeValue(detailsColor, "#707070"),
+        credit: getThemeValue(creditColor, "colors.primary"),
+        debit: getThemeValue(debitColor, "colors.onBackground"),
+        icon: getThemeValue(iconColor, "colors.onBackground"),
+        iconBackground: getThemeValue(iconBackgroundColor, "#F1F1F1"),
+        divider: getThemeValue(dividerColor, "#E2E2E2"),
       },
     }),
     [spacing, showIcons, showDividers, labelTypography, amountTypography, orderLabel, getThemeValue, labelColor, detailsColor, creditColor, debitColor, iconColor, iconBackgroundColor, dividerColor],
@@ -405,7 +409,7 @@ export default function StoreCreditLedger01({
   }, [lines, headingsShown]);
 
   const monthStyle = useMemo(
-    () => [styles.month, { color: getThemeValue(monthColor) }, text("body", { size: 12, weight: "700" }, monthTypography)],
+    () => [styles.month, { color: getThemeValue(monthColor, "#707070") }, text("body", { size: 12, weight: "700" }, monthTypography)],
     [getThemeValue, monthColor, text, monthTypography],
   );
 
@@ -424,7 +428,7 @@ export default function StoreCreditLedger01({
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
 
-  const accent = getThemeValue(accentColor);
+  const accent = getThemeValue(accentColor, "colors.primary");
   if (loading && lines.length === 0) {
     return (
       <View style={styles.state}>
@@ -442,7 +446,7 @@ export default function StoreCreditLedger01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+          style={[styles.centreText, { color: "#707070" }, text("body", { size: 14 })]}
         >
           {errorWords}
         </Text>
@@ -452,7 +456,7 @@ export default function StoreCreditLedger01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{retryWords}</Text>
         </Pressable>
       </View>
     );
@@ -462,13 +466,13 @@ export default function StoreCreditLedger01({
     const actionWords = textOr(emptyActionLabel, DEFAULTS.emptyActionLabel);
     return (
       <View style={styles.state}>
-        <View style={[styles.emptyCircle, { backgroundColor: getThemeValue("colors.surface") }]}>
-          <Ionicons name="wallet-outline" size={26} color={getThemeValue("colors.muted")} />
+        <View style={[styles.emptyCircle, { backgroundColor: "#F1F1F1" }]}>
+          <Ionicons name="wallet-outline" size={26} color="#707070" />
         </View>
-        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.centreText, { color: getThemeValue("colors.text") }, text("body", { size: 16, weight: "600" })]}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.centreText, { color: getThemeValue("colors.onBackground") }, text("body", { size: 16, weight: "600" })]}>
           {textOr(emptyTitle, DEFAULTS.emptyTitle)}
         </Text>
-        <Text allowFontScaling={fontScaling} style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14, lineHeight: 20 })]}>
+        <Text allowFontScaling={fontScaling} style={[styles.centreText, { color: "#707070" }, text("body", { size: 14, lineHeight: 20 })]}>
           {textOr(emptyMessage, DEFAULTS.emptyMessage)}
         </Text>
         {onEmptyAction ? (

@@ -203,6 +203,40 @@ describe("SettingToggle01", () => {
         borderRadius: 8,
       });
       expect(opened.getByText(QUESTION).parent).toHaveStyle({ borderRadius: 16, backgroundColor: "#FFFFFF" });
+      expect(opened.getByRole("button", { name: "Cancel" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+      expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    });
+
+    test("the PM's colours can be the theme's: the six names", async () => {
+      await renderTile(<SettingToggle01 {...fixtures.themeColours} />);
+      const setting = screen.getByRole("switch", { name: "General" });
+      expect(setting.props.onTintColor).toBe(THEME.colors.accent.light);
+      expect(setting.props.tintColor).toBe(THEME.colors.onBackground.light);
+      expect(screen.getByText("General")).toHaveStyle({ color: THEME.colors.primary.light });
+      expect(screen.getByText(DESCRIPTION)).toHaveStyle({ color: THEME.colors.accent.light });
+      await flipSwitch(false);
+      const opened = within(dialog());
+      expect(opened.getByText(QUESTION)).toHaveStyle({ color: THEME.colors.primary.light });
+      expect(opened.getByText(QUESTION).parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+      expect(opened.getByRole("button", { name: "Disable General Notifications" })).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+      expect(opened.getByText("Disable General Notifications")).toHaveStyle({ color: THEME.colors.onAccent.light });
+      expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    });
+
+    test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+      await renderTile(<SettingToggle01 {...fixtures.badColours} />);
+      const setting = screen.getByRole("switch", { name: "General" });
+      expect(setting.props.onTintColor).toBe(THEME.colors.primary.light);
+      expect(setting.props.tintColor).toBe("#D4D4D4");
+      expect(screen.getByText("General")).toHaveStyle({ color: THEME.colors.onBackground.light });
+      expect(screen.getByText(DESCRIPTION)).toHaveStyle({ color: "#707070" });
+      await flipSwitch(false);
+      const opened = within(dialog());
+      expect(opened.getByText(QUESTION)).toHaveStyle({ color: THEME.colors.onBackground.light });
+      expect(opened.getByText(QUESTION).parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+      expect(opened.getByRole("button", { name: "Disable General Notifications" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+      expect(opened.getByText("Disable General Notifications")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+      expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
     });
 
     test("the question and Confirm's words and spinner take the PM's colours (§6.2 rule 17)", async () => {
@@ -217,7 +251,7 @@ describe("SettingToggle01", () => {
       expect(within(dialog()).getByRole("progressbar", { name: "Turning off" })).toHaveProp("color", "#202020");
     });
 
-    test("by default the question is ink, and Confirm's words and spinner those that read on its fill", async () => {
+    test("by default the question is in the theme's onBackground, and Confirm's words and spinner those that read on its fill", async () => {
       const { rerender } = await renderTile(<SettingToggle01 {...fixtures.notificationsOn} />);
       await flipSwitch(false);
       const opened = within(dialog());

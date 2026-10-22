@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TNumber, TTypography } from "@tiledev/types";
+import type { TNumber, TTypography } from "@tiledev/types";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -23,15 +23,17 @@ export interface ConfirmDialogProps {
   /** In the tinted circle above the title. */
   icon: IconName;
   showIcon: boolean;
-  /** Tints the circle and Confirm with the theme's destructive colour. */
+  /** Warning colours: the circle soft grey (#F1F1F1) beside a red Confirm; otherwise light grey (#E2E2E2). */
   destructive: boolean;
-  backgroundColor?: TColor;
-  titleColor?: TColor;
-  messageColor?: TColor;
-  backdropColor?: TColor;
-  accentColor?: TColor;
+  /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
+  backgroundColor: string;
+  titleColor: string;
+  messageColor: string;
+  backdropColor: string;
+  /** Confirm's fill and the icon. */
+  accentColor: string;
   /** Confirm's words and spinner. */
-  confirmTextColor?: TColor;
+  confirmTextColor: string;
   titleTypography?: TTypography;
   /** Panel corner radius, 0–24. */
   borderRadius?: TNumber;
@@ -71,14 +73,13 @@ export function ConfirmDialog({
   borderRadius,
   buttonRadius,
 }: ConfirmDialogProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
+  // No field sets these: Cancel's soft grey fill and grey words, and the circle's tint.
   const colors = {
-    primary: getThemeValue(accentColor ?? (destructive ? "colors.destructive" : "colors.primary")),
-    lightBackground: getThemeValue("colors.surface"),
-    secondaryText: getThemeValue("colors.muted"),
+    lightBackground: "#F1F1F1",
+    secondaryText: "#707070",
+    circle: destructive ? "#F1F1F1" : "#E2E2E2",
   };
-  const circle = getThemeValue(destructive ? "colors.surface" : "colors.brandSoft");
-  const onAccent = getThemeValue(confirmTextColor ?? "colors.onPrimary");
   const buttonCorner = clamp(buttonRadius, 0, 24, 8);
   const action = text("body", { size: 14, weight: "600" });
   const cancel = busy ? undefined : onCancel;
@@ -95,24 +96,24 @@ export function ConfirmDialog({
           importantForAccessibility="no"
           disabled={busy}
           onPress={cancel}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
         />
         <View
           accessibilityViewIsModal
-          style={[styles.panel, { backgroundColor: getThemeValue(backgroundColor ?? "colors.elevated"), borderRadius: clamp(borderRadius, 0, 24, 16) }]}
+          style={[styles.panel, { backgroundColor, borderRadius: clamp(borderRadius, 0, 24, 16) }]}
         >
           {showIcon ? (
-            <View style={[styles.circle, { backgroundColor: circle }]}>
-              <Ionicons name={icon} size={26} color={colors.primary} />
+            <View style={[styles.circle, { backgroundColor: colors.circle }]}>
+              <Ionicons name={icon} size={26} color={accentColor} />
             </View>
           ) : null}
           {title ? (
-            <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: getThemeValue(titleColor ?? "colors.text") }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)]}>
+            <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[{ color: titleColor }, text("subheading", { size: 17.5, weight: "700" }, titleTypography)]}>
               {title}
             </Text>
           ) : null}
           {message ? (
-            <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor ?? "colors.muted") }, text("body", { size: 14, lineHeight: 21 })]}>{message}</Text>
+            <Text allowFontScaling={fontScaling} style={[styles.message, { color: messageColor }, text("body", { size: 14, lineHeight: 21 })]}>{message}</Text>
           ) : null}
           <View style={styles.actions}>
             <Pressable
@@ -136,9 +137,9 @@ export function ConfirmDialog({
               accessibilityState={{ disabled: busy, busy }}
               disabled={busy}
               onPress={onConfirm}
-              style={({ pressed }) => [styles.action, { backgroundColor: colors.primary, borderRadius: buttonCorner }, pressed && styles.pressedStrong]}
+              style={({ pressed }) => [styles.action, { backgroundColor: accentColor, borderRadius: buttonCorner }, pressed && styles.pressedStrong]}
             >
-              {busy ? <ActivityIndicator color={onAccent} /> : <Text allowFontScaling={fontScaling} style={[{ color: onAccent }, action]}>{confirmLabel}</Text>}
+              {busy ? <ActivityIndicator color={confirmTextColor} /> : <Text allowFontScaling={fontScaling} style={[{ color: confirmTextColor }, action]}>{confirmLabel}</Text>}
             </Pressable>
           </View>
         </View>

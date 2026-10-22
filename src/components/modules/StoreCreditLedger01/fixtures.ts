@@ -141,6 +141,33 @@ export const fixtures = {
     monthTypography: { fontSize: 13 },
     spacing: { paddingTop: 10, paddingBottom: 10, paddingLeft: 24, paddingRight: 24 },
   },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    entries: fourLines,
+    labelColor: "colors.primary",
+    detailsColor: "colors.accent",
+    creditColor: "colors.accent",
+    debitColor: "colors.primary",
+    iconColor: "colors.onPrimary",
+    iconBackgroundColor: "colors.primary",
+    monthColor: "colors.accent",
+    dividerColor: "colors.onBackground",
+    accentColor: "colors.accent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    entries: fourLines,
+    labelColor: "#12",
+    detailsColor: "grey-ish",
+    creditColor: "  ",
+    debitColor: 7 as unknown as string,
+    iconColor: "colors.",
+    iconBackgroundColor: "#GGGGGG",
+    monthColor: "",
+    dividerColor: "line",
+    accentColor: "brand",
+    retryTextColor: "white-ish",
+  },
   // What a bad publish could send: words where numbers and switches belong, and words and negatives
   // in the spacing.
   badLiveLayerValues: {

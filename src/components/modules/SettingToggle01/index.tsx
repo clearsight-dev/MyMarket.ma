@@ -19,13 +19,15 @@ export interface SettingToggle01Props {
   /** For screen readers: the switch. `{label}` becomes the label. Emptied, it falls back to the default. */
   accessibilityLabel?: TText;
 
+  /** Default: the theme's onBackground. */
   labelColor?: TColor;
   labelTypography?: TTypography;
+  /** Default: grey, #707070. */
   descriptionColor?: TColor;
   descriptionTypography?: TTypography;
-  /** The switch's track when on. */
+  /** The switch's track when on. Default: the theme's primary. */
   switchOnColor?: TColor;
-  /** The switch's track when off. */
+  /** The switch's track when off. Default: grey, #D4D4D4. */
   switchOffColor?: TColor;
   /** Padding and margin. Default: 16 above and at the sides. */
   spacing?: TSpacing;
@@ -45,13 +47,15 @@ export interface SettingToggle01Props {
   cancelLabel?: TText;
   /** For screen readers: the spinner on Confirm. Emptied, it falls back to the default. */
   turningOffLabel?: TText;
+  /** The dialog's panel. Default: white, #FFFFFF. */
   confirmBackgroundColor?: TColor;
-  /** The dialog's question. Default: "colors.text". */
+  /** The dialog's question. Default: the theme's onBackground. */
   confirmMessageColor?: TColor;
+  /** The wash behind the dialog. Default: black at 20%, rgba(0,0,0,0.2). */
   confirmBackdropColor?: TColor;
   /** Confirm's fill. Default: the theme's primary. */
   confirmAccentColor?: TColor;
-  /** Confirm's words, and its spinner while turning off, on its fill. Default: "colors.onPrimary". */
+  /** Confirm's words, and its spinner while turning off, on its fill. Default: the theme's onPrimary. */
   confirmButtonTextColor?: TColor;
   confirmMessageTypography?: TTypography;
   /** The dialog's corner radius, 0–24. */
@@ -107,12 +111,12 @@ export default function SettingToggle01({
   disabled = false,
   onChange,
   accessibilityLabel,
-  labelColor = "colors.text",
+  labelColor,
   labelTypography,
-  descriptionColor = "colors.muted",
+  descriptionColor,
   descriptionTypography,
-  switchOnColor = "colors.primary",
-  switchOffColor = "colors.control",
+  switchOnColor,
+  switchOffColor,
   spacing,
   confirmTurnOff = false,
   turningOff = false,
@@ -151,7 +155,7 @@ export default function SettingToggle01({
   return (
     <View style={spacingStyle(spacing, SPACING)}>
       <View style={styles.row}>
-        <Text allowFontScaling={fontScaling} style={[styles.label, { color: getThemeValue(labelColor) }, text("body", { size: 17.5, weight: "600" }, labelTypography)]}>{label}</Text>
+        <Text allowFontScaling={fontScaling} style={[styles.label, { color: getThemeValue(labelColor, "colors.onBackground") }, text("body", { size: 17.5, weight: "600" }, labelTypography)]}>{label}</Text>
         <Switch
           value={isOn}
           disabled={disabled}
@@ -159,11 +163,11 @@ export default function SettingToggle01({
           accessibilityLabel={switchName}
           accessibilityHint={typeof description === "string" && description ? description : undefined}
           accessibilityState={{ checked: isOn, disabled }}
-          trackColor={{ true: getThemeValue(switchOnColor), false: getThemeValue(switchOffColor) }}
+          trackColor={{ true: getThemeValue(switchOnColor, "colors.primary"), false: getThemeValue(switchOffColor, "#D4D4D4") }}
         />
       </View>
       {description ? (
-        <Text allowFontScaling={fontScaling} style={[styles.description, { color: getThemeValue(descriptionColor) }, text("body", { size: 14, lineHeight: 26 }, descriptionTypography)]}>
+        <Text allowFontScaling={fontScaling} style={[styles.description, { color: getThemeValue(descriptionColor, "#707070") }, text("body", { size: 14, lineHeight: 26 }, descriptionTypography)]}>
           {description}
         </Text>
       ) : null}
@@ -177,11 +181,11 @@ export default function SettingToggle01({
           confirmLabel={textOr(confirmLabel, DEFAULTS.confirmLabel)}
           cancelLabel={textOr(cancelLabel, DEFAULTS.cancelLabel)}
           busyLabel={textOr(turningOffLabel, DEFAULTS.turningOffLabel)}
-          backgroundColor={confirmBackgroundColor}
-          messageColor={confirmMessageColor}
-          backdropColor={confirmBackdropColor}
-          accentColor={confirmAccentColor}
-          confirmTextColor={confirmButtonTextColor}
+          backgroundColor={getThemeValue(confirmBackgroundColor, "#FFFFFF")}
+          messageColor={getThemeValue(confirmMessageColor, "colors.onBackground")}
+          backdropColor={getThemeValue(confirmBackdropColor, "rgba(0,0,0,0.2)")}
+          accentColor={getThemeValue(confirmAccentColor, "colors.primary")}
+          confirmTextColor={getThemeValue(confirmButtonTextColor, "colors.onPrimary")}
           messageTypography={confirmMessageTypography}
           borderRadius={confirmRadius}
           buttonRadius={confirmButtonRadius}

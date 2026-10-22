@@ -1,4 +1,4 @@
-import type { TColor, TNumber, TTypography } from "@tiledev/types";
+import type { TNumber, TTypography } from "@tiledev/types";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/core/providers";
 
@@ -17,13 +17,14 @@ export interface ConfirmDialogProps {
   cancelLabel: string;
   /** For screen readers: the spinner on Confirm. */
   busyLabel: string;
-  backgroundColor?: TColor;
-  messageColor?: TColor;
-  backdropColor?: TColor;
+  /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
+  backgroundColor: string;
+  messageColor: string;
+  backdropColor: string;
   /** Confirm's fill. */
-  accentColor?: TColor;
+  accentColor: string;
   /** Confirm's words and spinner. */
-  confirmTextColor?: TColor;
+  confirmTextColor: string;
   messageTypography?: TTypography;
   /** Panel corner radius, 0–24. */
   borderRadius?: TNumber;
@@ -60,13 +61,9 @@ export function ConfirmDialog({
   borderRadius,
   buttonRadius,
 }: ConfirmDialogProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
-  const colors = {
-    accent: getThemeValue(accentColor ?? "colors.primary"),
-    onAccent: getThemeValue(confirmTextColor ?? "colors.onPrimary"),
-    cancelBackground: getThemeValue("colors.surface"),
-    cancelText: getThemeValue("colors.muted"),
-  };
+  const { text, fontScaling } = useTheme();
+  // Cancel's soft grey fill and grey words: no field sets them.
+  const cancelColors = { background: "#F1F1F1", text: "#707070" };
   const buttonCorner = clamp(buttonRadius, 0, 24, 8);
   const buttonText = text("body", { size: 14, weight: "600" });
   const cancel = busy ? undefined : onCancel;
@@ -83,14 +80,14 @@ export function ConfirmDialog({
           importantForAccessibility="no"
           disabled={busy}
           onPress={cancel}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
         />
         <View
           accessibilityViewIsModal
-          style={[styles.panel, { backgroundColor: getThemeValue(backgroundColor ?? "colors.elevated"), borderRadius: clamp(borderRadius, 0, 24, 16) }]}
+          style={[styles.panel, { backgroundColor, borderRadius: clamp(borderRadius, 0, 24, 16) }]}
         >
           {message ? (
-            <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor ?? "colors.text") }, text("body", { size: 15.75, lineHeight: 26 }, messageTypography)]}>
+            <Text allowFontScaling={fontScaling} style={[styles.message, { color: messageColor }, text("body", { size: 15.75, lineHeight: 26 }, messageTypography)]}>
               {message}
             </Text>
           ) : null}
@@ -101,12 +98,12 @@ export function ConfirmDialog({
               accessibilityState={{ disabled: busy, busy }}
               disabled={busy}
               onPress={onConfirm}
-              style={({ pressed }) => [styles.button, { backgroundColor: colors.accent, borderRadius: buttonCorner }, pressed && styles.pressedStrong]}
+              style={({ pressed }) => [styles.button, { backgroundColor: accentColor, borderRadius: buttonCorner }, pressed && styles.pressedStrong]}
             >
               {busy ? (
-                <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={busyLabel} color={colors.onAccent} />
+                <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={busyLabel} color={confirmTextColor} />
               ) : (
-                <Text allowFontScaling={fontScaling} style={[styles.center, { color: colors.onAccent }, buttonText]}>{confirmLabel}</Text>
+                <Text allowFontScaling={fontScaling} style={[styles.center, { color: confirmTextColor }, buttonText]}>{confirmLabel}</Text>
               )}
             </Pressable>
             <Pressable
@@ -117,12 +114,12 @@ export function ConfirmDialog({
               onPress={cancel}
               style={({ pressed }) => [
                 styles.button,
-                { backgroundColor: colors.cancelBackground, borderRadius: buttonCorner },
+                { backgroundColor: cancelColors.background, borderRadius: buttonCorner },
                 busy && styles.disabled,
                 pressed && styles.pressed,
               ]}
             >
-              <Text allowFontScaling={fontScaling} style={[styles.center, { color: colors.cancelText }, buttonText]}>{cancelLabel}</Text>
+              <Text allowFontScaling={fontScaling} style={[styles.center, { color: cancelColors.text }, buttonText]}>{cancelLabel}</Text>
             </Pressable>
           </View>
         </View>

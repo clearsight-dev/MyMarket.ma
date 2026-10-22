@@ -369,9 +369,44 @@ describe("PasswordSignIn01, the words on its fills have fields of their own (§6
     await expectWordsIn({ text: "#101010", hint: "#202020", error: "#303030", onButton: "#404040" }, fixtures.ownTextColors);
   });
 
-  test("by default they keep today's: ink, muted, the destructive red, and the words for the brand colour", async () => {
+  test("by default they keep today's: the theme's onBackground, grey, red, and the words for the brand colour", async () => {
     const { colors } = THEME;
     await expectWordsIn({ text: colors.onBackground.light, hint: "#707070", error: "#B3261E", onButton: colors.onPrimary.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const { colors } = THEME;
+    await expectWordsIn({ text: colors.onBackground.light, hint: "#707070", error: "#B3261E", onButton: colors.onPrimary.light }, fixtures.badColours);
+  });
+});
+
+describe("PasswordSignIn01's panel colours", () => {
+  const { colors } = THEME;
+
+  test("by default: the theme's background over a light wash, grey field outlines, the button the theme's primary, the close button soft grey", async () => {
+    await renderTile(<PasswordSignIn01 {...fixtures.signIn} />);
+    expect(panelTitled("Sign In")).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(sheetBackdrop("sign-in-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(screen.getByLabelText("Email")).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByRole("button", { name: "Sign In" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByRole("button", { name: "Close" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#707070");
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<PasswordSignIn01 {...fixtures.themeColours} />);
+    expect(panelTitled("Sign In")).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(sheetBackdrop("sign-in-backdrop")).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(screen.getByLabelText("Email")).toHaveStyle({ borderColor: colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "Sign In" })).toHaveStyle({ backgroundColor: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own", async () => {
+    await renderTile(<PasswordSignIn01 {...fixtures.badColours} />);
+    expect(panelTitled("Sign In")).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(sheetBackdrop("sign-in-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(screen.getByLabelText("Email")).toHaveStyle({ borderColor: "#D4D4D4" });
+    expect(screen.getByRole("button", { name: "Sign In" })).toHaveStyle({ backgroundColor: colors.primary.light });
   });
 });
 

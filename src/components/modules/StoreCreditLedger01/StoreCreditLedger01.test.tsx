@@ -212,9 +212,10 @@ describe("StoreCreditLedger01", () => {
     const onEmptyAction = jest.fn();
     const user = userEvent.setup();
     await renderTile(<StoreCreditLedger01 {...fixtures.empty} />);
-    expect(screen.getByRole("header", { name: "No activity yet" })).toHaveStyle({ fontSize: 16, fontWeight: "600" });
+    expect(screen.getByRole("header", { name: "No activity yet" })).toHaveStyle({ fontSize: 16, fontWeight: "600", color: THEME.colors.onBackground.light });
     expect(screen.getByText(/Credit you earn from orders and live shows/)).toHaveStyle({ color: "#707070" });
-    expect(screen.getByTestId("icon:wallet-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:wallet-outline")).toHaveProp("color", "#707070");
+    expect(screen.getByTestId("icon:wallet-outline").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
     expect(spinners()).toHaveLength(0);
 
@@ -292,6 +293,35 @@ describe("StoreCreditLedger01", () => {
     expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: "#555555", fontSize: 13 });
     expect(line(BONUS)).toHaveStyle({ borderBottomColor: "#666666", paddingTop: 10, paddingBottom: 10, paddingLeft: 24, paddingRight: 24 });
     expect(pullToRefresh()?.props.tintColor).toBe("#777777");
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<StoreCreditLedger01 {...fixtures.themeColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("Welcome bonus")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByText("Oct 5")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(screen.getByText("+$5.00")).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(screen.getByText("-$3.00")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByTestId("icon:gift-outline")).toHaveProp("color", THEME.colors.onPrimary.light);
+    expect(screen.getByTestId("icon:gift-outline").parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(line(BONUS)).toHaveStyle({ borderBottomColor: THEME.colors.onBackground.light });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.accent.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<StoreCreditLedger01 {...fixtures.badColours} onRefresh={() => undefined} />);
+    expect(screen.getByText("Welcome bonus")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Oct 5")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("+$5.00")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(screen.getByText("-$3.00")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByTestId("icon:gift-outline")).toHaveProp("color", THEME.colors.onBackground.light);
+    expect(screen.getByTestId("icon:gift-outline").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getAllByRole("header")[0]).toHaveStyle({ color: "#707070" });
+    expect(line(BONUS)).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(pullToRefresh()?.props.tintColor).toBe(THEME.colors.primary.light);
+    await renderTile(<StoreCreditLedger01 {...fixtures.error} accentColor="brand" retryTextColor="white-ish" />);
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
   test("a bad publish still draws every line, with its own words and spacing for what it got wrong", async () => {

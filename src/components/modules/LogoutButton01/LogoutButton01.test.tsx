@@ -191,12 +191,55 @@ describe("LogoutButton01", () => {
     expect(dialog.getByRole("button", { name: "Cancel" })).toHaveTextContent("Cancel");
   });
 
-  test("Confirm uses the theme's primary colour, and the destructive colour with Warning Colors", async () => {
+  test("Confirm and the icon use the theme's primary colour over a light grey circle, and red over a soft grey one with Warning Colors", async () => {
     const user = userEvent.setup();
     const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
     const dialog = await openConfirmation(user);
     expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(dialog.getByTestId("icon:log-out-outline")).toHaveProp("color", THEME.colors.primary.light);
+    expect(dialog.getByTestId("icon:log-out-outline").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
     await rerender(<LogoutButton01 {...fixtures.confirmationWarningColors} />);
+    expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: "#B3261E" });
+    expect(within(confirmation()).getByTestId("icon:log-out-outline")).toHaveProp("color", "#B3261E");
+    expect(within(confirmation()).getByTestId("icon:log-out-outline").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+  });
+
+  test("by default the button is dark grey, the confirmation white over a light wash, Cancel soft grey", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
+    expect(screen.getByText("Logout")).toHaveStyle({ color: "#585858" });
+    expect(screen.getByTestId("icon:log-out-outline")).toHaveProp("color", "#585858");
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" }).parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(dialog.getByRole("button", { name: "Cancel" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+  });
+
+  test("the PM's colours can be the theme's: the six names", async () => {
+    const user = userEvent.setup();
+    await renderTile(<LogoutButton01 {...fixtures.themeColours} />);
+    expect(screen.getByText("Logout")).toHaveStyle({ color: THEME.colors.primary.light });
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(dialog.getByRole("header", { name: "Confirm Logout" }).parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(dialog.getByText("Logout")).toHaveStyle({ color: THEME.colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const user = userEvent.setup();
+    const { rerender } = await renderTile(<LogoutButton01 {...fixtures.badColours} />);
+    expect(screen.getByText("Logout")).toHaveStyle({ color: "#585858" });
+    const dialog = await openConfirmation(user);
+    expect(dialog.getByRole("header", { name: "Confirm Logout" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(dialog.getByRole("header", { name: "Confirm Logout" }).parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(dialog.getByText(MESSAGE)).toHaveStyle({ color: "#707070" });
+    expect(sheetBackdrop("confirm-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+    expect(dialog.getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(dialog.getByText("Logout")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    await rerender(<LogoutButton01 {...fixtures.badColoursWarning} />);
     expect(within(confirmation()).getByRole("button", { name: "Logout" })).toHaveStyle({ backgroundColor: "#B3261E" });
   });
 
@@ -213,7 +256,7 @@ describe("LogoutButton01", () => {
     expect(spinners()[0]).toHaveProp("color", "#303030");
   });
 
-  test("by default the title is ink, the message muted, and Confirm's words and spinner those that read on its fill", async () => {
+  test("by default the title is in the theme's onBackground, the message grey, and Confirm's words and spinner those that read on its fill", async () => {
     const user = userEvent.setup();
     const { rerender } = await renderTile(<LogoutButton01 {...fixtures.signedIn} />);
     const dialog = await openConfirmation(user);
