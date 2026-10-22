@@ -372,7 +372,7 @@ export const fixtures = {
   },
   heartBesideButtonBesidePhoto: { products: quickAddCards, showFavorites: true, favoritePlacement: "besideButton", showQuickAdd: true, photoPlacement: "beside" },
   // With no Add to Cart at the card's foot (none, or a + on the photo): on the photo.
-  heartBesideNoButton: { products: quickAddCards, showFavorites: true, favoritePlacement: "besideButton" },
+  heartBesideNoButton: { products: quickAddCards, showFavorites: true, favoritePlacement: "besideButton", showQuickAdd: false },
   heartBesidePlusOnPhoto: { products: quickAddCards, showFavorites: true, favoritePlacement: "besideButton", showQuickAdd: true, quickAddButton: "plusOnPhoto" },
   // Star ratings: off by default.
   ratingsOff: { products: reviewed },

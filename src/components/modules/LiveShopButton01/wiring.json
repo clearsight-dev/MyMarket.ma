@@ -38,7 +38,7 @@
     "const shop = useLiveShop({ openLink: page.openLink });",
     "const auction = useLiveAuction({ openItemsYouWon: page.header.onCart });",
     "const app = useAppSettings();",
-    "const $group = useLLGroup<LiveShopButton01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    showQuickAdd: app.buttons.allowQuickAdd,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });"
+    "const $group = useLLGroup<LiveShopButton01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n    addFavoriteLabel: app.buttons.addToWishlistLabel,\n    removeFavoriteLabel: app.buttons.removeFromWishlistLabel,\n    favoriteSavedIcon: app.buttons.wishlistSavedIcon,\n    favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,\n    imageAspectRatio: app.productPhotos.aspectRatio,\n    imageFit: app.productPhotos.fit,\n  });"
   ],
   "node": "<LiveShopButton01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  {...shop.shopButton}\n  {...auction.shopButton}\n  bottomInset={insets.bottom}\n/>"
 }

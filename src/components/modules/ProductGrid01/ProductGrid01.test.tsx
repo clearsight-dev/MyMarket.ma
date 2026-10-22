@@ -65,13 +65,14 @@ describe("ProductGrid01", () => {
   });
 
   test("badges a product with a video, and one in an auction", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.cards} />);
+    // Add to Cart off: its bar says Being Auctioned too.
+    await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd={false} />);
     expect(screen.getAllByTestId("icon:play")).toHaveLength(1);
     expect(screen.getAllByText("Being Auctioned")).toHaveLength(1);
   });
 
   test("the PM can hide the star, the badges and the compare-at price", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.badgesHidden} />);
+    await renderTile(<ProductGrid01 {...fixtures.badgesHidden} showQuickAdd={false} />);
     expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
     expect(screen.queryByTestId("icon:play")).not.toBeOnTheScreen();
     expect(screen.queryByText("Being Auctioned")).not.toBeOnTheScreen();
@@ -156,8 +157,12 @@ describe("ProductGrid01", () => {
   });
 
   describe("Add to Cart button (Quick Add)", () => {
-    test("is off by default: the cards look as they always have", async () => {
+    test("is on by default, a bar across each card's photo; with the PM's Show Add to Cart off, the cards have none", async () => {
+      // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
       await renderTile(<ProductGrid01 {...fixtures.cards} />);
+      expect(screen.getAllByRole("button", { name: /^Add to Cart, / })).toHaveLength(3);
+      expect(screen.getByRole("button", { name: "Being Auctioned, Auction Bowl" })).toBeDisabled();
+      await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd={false} />);
       expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
       expect(screen.queryByText("Add to Cart")).not.toBeOnTheScreen();
       expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
@@ -568,7 +573,8 @@ describe("ProductGrid01, a listing card's look", () => {
   });
 
   test("a Sold Out badge on a product that can't be bought, and a saving badge on one on sale", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    // Add to Cart off in the badge tests: its bar says Sold out, Unavailable or Being Auctioned too.
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} showQuickAdd={false} />);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: colors.text.light });
     expect(soldOut.parent).toHaveStyle({ backgroundColor: colors.border.light, position: "absolute", left: 6, top: 6 });
@@ -580,14 +586,14 @@ describe("ProductGrid01, a listing card's look", () => {
   });
 
   test("the auction badge, when shown, is the only badge", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.flagBeatsBadges} />);
+    await renderTile(<ProductGrid01 {...fixtures.flagBeatsBadges} showQuickAdd={false} />);
     expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
   });
 
   test("no price on a product being auctioned, and its name says none", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
+    await renderTile(<ProductGrid01 {...fixtures.listingLook} showQuickAdd={false} />);
     expect(screen.getByRole("button", { name: "Auction Bowl" })).toBeOnTheScreen();
     expect(screen.getAllByText("$42.99")).toHaveLength(2);
     expect(screen.queryByText("Being Auctioned")).not.toBeOnTheScreen();
@@ -601,7 +607,7 @@ describe("ProductGrid01, a listing card's look", () => {
   });
 
   test("off by default: left-aligned, no line, no badges, the price shown, the star in the accent", async () => {
-    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0], fixtures.listingLook.products[2]]} />);
+    await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0], fixtures.listingLook.products[2]]} showQuickAdd={false} />);
     expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
     expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
@@ -620,7 +626,7 @@ describe("ProductGrid01, a listing card's look", () => {
   });
 
   test("a bad publish: an unknown alignment is left, a metafield key that isn't words is no line, cleared words fall back", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.badCardOptions} />);
+    await renderTile(<ProductGrid01 {...fixtures.badCardOptions} showQuickAdd={false} />);
     expect(screen.getByText("Gold Bangle")).not.toHaveStyle({ textAlign: "center" });
     expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
     // "yes" isn't on: no sold-out badge.
@@ -633,7 +639,8 @@ describe("ProductGrid01, a listing card's look", () => {
 
 describe("ProductGrid01, the stock badge", () => {
   test("Out of Stock on a product that can't be bought, Unavailable on one the screen marks, at the photo's top left in the badge's colours", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.stockBadges} />);
+    // Add to Cart off in the badge tests: its bar says Unavailable or Being Auctioned too.
+    await renderTile(<ProductGrid01 {...fixtures.stockBadges} showQuickAdd={false} />);
     const outOfStock = screen.getByText("Out of Stock");
     expect(outOfStock).toHaveStyle({ color: "#0A0A0A" });
     expect(outOfStock.parent).toHaveStyle({ backgroundColor: "#d9d9d9", position: "absolute", left: 6, top: 6 });
@@ -676,13 +683,13 @@ describe("ProductGrid01, the stock badge", () => {
   });
 
   test("the auction badge, when shown, beats the stock badge", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.flagBeatsStockBadge} />);
+    await renderTile(<ProductGrid01 {...fixtures.flagBeatsStockBadge} showQuickAdd={false} />);
     expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
     expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
   });
 
   test("the PM's words on both badges", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.stockBadgesRelabelled} />);
+    await renderTile(<ProductGrid01 {...fixtures.stockBadgesRelabelled} showQuickAdd={false} />);
     expect(screen.getByText("Gone for now")).toBeOnTheScreen();
     expect(screen.getByText("No longer sold")).toBeOnTheScreen();
   });
@@ -698,11 +705,11 @@ describe("ProductGrid01, the stock badge", () => {
   });
 
   test("a bad publish: \"yes\" isn't on, so the sold-out badge draws; cleared words fall back", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.badStockBadge} />);
+    await renderTile(<ProductGrid01 {...fixtures.badStockBadge} showQuickAdd={false} />);
     expect(screen.queryByText("Out of Stock")).not.toBeOnTheScreen();
     expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
     expect(screen.getByText("Sold out")).toBeOnTheScreen();
-    await renderTile(<ProductGrid01 {...fixtures.stockBadgeLabelsCleared} />);
+    await renderTile(<ProductGrid01 {...fixtures.stockBadgeLabelsCleared} showQuickAdd={false} />);
     expect(screen.getByText("Out of Stock")).toBeOnTheScreen();
     expect(screen.getByText("Unavailable")).toBeOnTheScreen();
   });

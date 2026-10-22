@@ -62,7 +62,6 @@ export default function Favorites() {
   const grid = useLLGroup<ProductGrid01Props>(["favorites", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
-    showQuickAdd: app.buttons.allowQuickAdd,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,

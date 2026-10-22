@@ -176,7 +176,6 @@ export default function VariantSelector() {
   const recommended = useLLGroup<ProductRecommendations01Props>(["variantSelector", "tile9"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
-    showQuickAdd: app.buttons.allowQuickAdd,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,

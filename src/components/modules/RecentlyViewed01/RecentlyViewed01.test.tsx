@@ -62,8 +62,11 @@ describe("RecentlyViewed01", () => {
     expect(onPressProduct).toHaveBeenCalledWith(products.slipDress);
   });
 
-  test("a sold-out product is a card like any other: no Add to Cart unless the PM turns it on", async () => {
+  test("a sold-out product is a card like any other: it opens, and only its Add to Cart is greyed out", async () => {
     await renderTile(<RecentlyViewed01 {...fixtures.default} />);
+    expect(screen.getByRole("button", { name: "Blue Poplin Shirt Dress, $100.00" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" })).toBeDisabled();
+    await renderTile(<RecentlyViewed01 {...fixtures.default} showQuickAdd={false} />);
     expect(screen.getByRole("button", { name: "Blue Poplin Shirt Dress, $100.00" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: /Add to Cart|Sold out/ })).not.toBeOnTheScreen();
   });
@@ -169,8 +172,12 @@ describe("RecentlyViewed01's number of products", () => {
 });
 
 describe("RecentlyViewed01's Add to Cart (Quick Add)", () => {
-  test("is off by default: no button, and the cards keep their own height", async () => {
+  test("is on by default, a + on each photo; with the PM's Show Add to Cart off, none, and the cards keep their own height", async () => {
+    // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
     await renderTile(<RecentlyViewed01 {...fixtures.default} />);
+    expect(screen.getByRole("button", { name: "Add to Cart, Satin Wrap Midi Dress" })).toBeEnabled();
+    expect(cardOf("Satin Wrap Midi Dress, $100.00")).not.toHaveStyle({ flexGrow: 1 });
+    await renderTile(<RecentlyViewed01 {...fixtures.default} showQuickAdd={false} />);
     expect(screen.queryByTestId("icon:add")).not.toBeOnTheScreen();
     expect(cardOf("Satin Wrap Midi Dress, $100.00")).not.toHaveStyle({ flexGrow: 1 });
   });

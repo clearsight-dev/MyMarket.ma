@@ -99,27 +99,27 @@ describe("where the toast sits", () => {
   test("on a phone with no safe area at its bottom, where it always sat: 96 up", async () => {
     fakeKeyboard();
     await render(<AppOnPhone bottomSafeArea={0} />);
-    await act(async () => showToast("Saved to your wishlist"));
-    expect(placeOf("Saved to your wishlist")).toBe(96);
+    await act(async () => showToast("Saved to your favorites"));
+    expect(placeOf("Saved to your favorites")).toBe(96);
   });
 
   test("on a Face ID iPhone, 64 above its safe area: 98 up", async () => {
     fakeKeyboard();
     await render(<AppOnPhone bottomSafeArea={34} />);
-    await act(async () => showToast("Saved to your wishlist"));
-    expect(placeOf("Saved to your wishlist")).toBe(98);
+    await act(async () => showToast("Saved to your favorites"));
+    expect(placeOf("Saved to your favorites")).toBe(98);
   });
 
   test("on Android, 96 under gesture navigation and 112 above three buttons, clear of the Live comment row", async () => {
     jest.replaceProperty(Platform, "OS", "android");
     fakeKeyboard();
     const gestures = await render(<AppOnPhone bottomSafeArea={24} />);
-    await act(async () => showToast("Saved to your wishlist"));
-    expect(placeOf("Saved to your wishlist")).toBe(96);
+    await act(async () => showToast("Saved to your favorites"));
+    expect(placeOf("Saved to your favorites")).toBe(96);
     await gestures.unmount();
     await render(<AppOnPhone bottomSafeArea={48} />);
-    await act(async () => showToast("Saved to your wishlist"));
-    expect(placeOf("Saved to your wishlist")).toBe(112);
+    await act(async () => showToast("Saved to your favorites"));
+    expect(placeOf("Saved to your favorites")).toBe(112);
   });
 
   test("with a keyboard up, 64 above it, and back down when it goes", async () => {
@@ -139,11 +139,11 @@ describe("where the toast sits", () => {
     jest.replaceProperty(Platform, "OS", "android");
     const keyboard = fakeKeyboard();
     await render(<AppOnPhone bottomSafeArea={48} />);
-    await act(async () => showToast("Saved to your wishlist"));
+    await act(async () => showToast("Saved to your favorites"));
     await keyboard.up(300);
-    expect(placeOf("Saved to your wishlist")).toBe(300 + 48 + 64);
+    expect(placeOf("Saved to your favorites")).toBe(300 + 48 + 64);
     await keyboard.down();
-    expect(placeOf("Saved to your wishlist")).toBe(112);
+    expect(placeOf("Saved to your favorites")).toBe(112);
   });
 
   test("a host that opens with a keyboard already up starts above it", async () => {
@@ -151,8 +151,8 @@ describe("where the toast sits", () => {
     jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
     jest.spyOn(Keyboard, "metrics").mockReturnValue({ height: 336, width: 390, screenX: 0, screenY: 508 });
     await render(<AppOnPhone bottomSafeArea={34} />);
-    await act(async () => showToast("Saved to your wishlist"));
-    expect(placeOf("Saved to your wishlist")).toBe(336 + 64);
+    await act(async () => showToast("Saved to your favorites"));
+    expect(placeOf("Saved to your favorites")).toBe(336 + 64);
   });
 
   test("each host stops listening to the keyboard when it closes", async () => {

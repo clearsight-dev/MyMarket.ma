@@ -58,7 +58,7 @@ describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
     await renderTile(<Favorites />);
     expect(mockFocusEffects).toContain(mockPage.viewed);
     expect(screen.getByText("1 saved")).toBeOnTheScreen();
-    await user.press(screen.getAllByRole("button", { name: /Flutter Sleeve Blouse/ })[0]);
+    await user.press(screen.getAllByRole("button", { name: /^Flutter Sleeve Blouse/ })[0]);
     expect(mockNav.navigate).toHaveBeenCalledWith("Product", { handle: "flutter-sleeve-blouse" });
   });
 

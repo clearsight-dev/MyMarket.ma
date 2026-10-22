@@ -40,7 +40,7 @@
   "classLevel": [
     "const nav = useNavigation<NavigationProp<ParamListBase>>();",
     "const app = useAppSettings();",
-    "const $group = useLLGroup<RecentlyViewed01Props>([\"$screen\", \"$tile\"], undefined, { addToCartLabel: app.buttons.addToCartLabel, cartIcon: app.buttons.cartIcon, showQuickAdd: app.buttons.allowQuickAdd, addFavoriteLabel: app.buttons.addToWishlistLabel, removeFavoriteLabel: app.buttons.removeFromWishlistLabel, favoriteSavedIcon: app.buttons.wishlistSavedIcon, favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon, imageAspectRatio: app.productPhotos.aspectRatio, imageFit: app.productPhotos.fit });",
+    "const $group = useLLGroup<RecentlyViewed01Props>([\"$screen\", \"$tile\"], undefined, { addToCartLabel: app.buttons.addToCartLabel, cartIcon: app.buttons.cartIcon, addFavoriteLabel: app.buttons.addToWishlistLabel, removeFavoriteLabel: app.buttons.removeFromWishlistLabel, favoriteSavedIcon: app.buttons.wishlistSavedIcon, favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon, imageAspectRatio: app.productPhotos.aspectRatio, imageFit: app.productPhotos.fit });",
     "const $recentlyViewed = useRecentlyViewed({\n    limit: Math.min(12, Math.max(2, Math.round(Number($group.productCount) || 8))),\n    imageTransform: CARD_IMAGE,\n  });",
     "const wishlist = useWishlist();",
     "const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate(\"VariantSelector\", { handle: product.handle }) });"

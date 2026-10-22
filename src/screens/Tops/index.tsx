@@ -20,7 +20,6 @@ export default function Tops() {
   const grid = useLLGroup<ProductGrid01Props>(["tops", "tile1"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
-    showQuickAdd: app.buttons.allowQuickAdd,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
     removeFavoriteLabel: app.buttons.removeFromWishlistLabel,
     favoriteSavedIcon: app.buttons.wishlistSavedIcon,

@@ -18,6 +18,9 @@ const photoOf = (cardName: string) => screen.getByRole("button", { name: cardNam
 /** The card's frame (its width, corners and border), around its link and its Add to Cart button. */
 const cardOf = (cardName: string) => screen.getByRole("button", { name: cardName }).parent;
 
+/** The product cards on screen: each card's link is named by its title and price, its Add to Cart by neither. */
+const productCards = () => screen.queryAllByRole("button", { name: /\$/ });
+
 describe("ProductRecommendations01", () => {
   test("shows You May Also Like as a heading, and a card per product named by its title and price", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
@@ -91,7 +94,7 @@ describe("ProductRecommendations01", () => {
     expect(screen.getByRole("header", { name: "Complete the Look" })).toBeOnTheScreen();
     await renderTile(<ProductRecommendations01 {...fixtures.headingHidden} />);
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(productCards()).toHaveLength(4);
   });
 
   test("renders nothing when the PM hides the section", async () => {
@@ -106,7 +109,7 @@ describe("ProductRecommendations01", () => {
 
   test("still draws every card, with its own settings, when a bad publish sends words and values off the list", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.badLiveLayerValues} />);
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(productCards()).toHaveLength(4);
     expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ width: cardWidthAt(0.42), borderRadius: 8 });
     expect(photoOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ aspectRatio: 1 });
     expect(screen.getByText("Sage Linen Wrap Top")).toHaveProp("numberOfLines", 2);
@@ -122,8 +125,11 @@ describe("ProductRecommendations01", () => {
   });
 
   describe("Add to Cart button (Quick Add)", () => {
-    test("is off by default: the cards look as they always have", async () => {
+    test("is on by default; with the PM's Show Add to Cart off, the cards look as they did before it", async () => {
+      // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
       await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
+      expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toBeEnabled();
+      await renderTile(<ProductRecommendations01 {...fixtures.recommendations} showQuickAdd={false} />);
       expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
       expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
       expect(cardOf("Sage Linen Wrap Top, $42.99")).not.toHaveStyle({ flexGrow: 1 });
@@ -351,13 +357,14 @@ describe("ProductRecommendations01's favourite icon", () => {
 
 describe("ProductRecommendations01's badges", () => {
   test("are off by default", async () => {
-    await renderTile(<ProductRecommendations01 products={[products.onSale, products.soldOut]} />);
+    // Add to Cart off in the badge tests: its button says Sold out too.
+    await renderTile(<ProductRecommendations01 products={[products.onSale, products.soldOut]} showQuickAdd={false} />);
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
   });
 
   test("Sold out on a product that can't be bought and the saving on one on sale, at the photo's top left", async () => {
-    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} />);
+    await renderTile(<ProductRecommendations01 {...fixtures.listingLook} showQuickAdd={false} />);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: colors.text.light });
     expect(soldOut.parent).toHaveStyle({ position: "absolute", top: 6, left: 6, backgroundColor: colors.border.light });
@@ -368,7 +375,7 @@ describe("ProductRecommendations01's badges", () => {
   });
 
   test("take the PM's words, colours and size", async () => {
-    await renderTile(<ProductRecommendations01 {...fixtures.ownBadges} />);
+    await renderTile(<ProductRecommendations01 {...fixtures.ownBadges} showQuickAdd={false} />);
     expect(screen.getByText("$13.01 off")).toHaveStyle({ color: "#F1F8E9", fontSize: 14 });
     expect(screen.getByText("$13.01 off").parent).toHaveStyle({ backgroundColor: "#2E7D32" });
     expect(screen.getByText("Sold out")).toHaveStyle({ color: "#FAFAFA", fontSize: 14 });
@@ -376,7 +383,7 @@ describe("ProductRecommendations01's badges", () => {
   });
 
   test("one at most: Sold out wins over the saving", async () => {
-    await renderTile(<ProductRecommendations01 {...fixtures.soldOutBeatsSaving} />);
+    await renderTile(<ProductRecommendations01 {...fixtures.soldOutBeatsSaving} showQuickAdd={false} />);
     expect(screen.getByText("Sold out")).toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
   });
@@ -441,16 +448,16 @@ describe("ProductRecommendations01's card options", () => {
 
   test("draws every card the screen sends (10 at most) by default, or the PM's number, held to 1–10", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} />);
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(productCards()).toHaveLength(4);
     await renderTile(<ProductRecommendations01 {...fixtures.fewerCards} />);
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(productCards()).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Pearl Drop Earrings, $42.99" })).not.toBeOnTheScreen();
     await renderTile(<ProductRecommendations01 {...fixtures.noCardsAsked} />);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(productCards()).toHaveLength(1);
     await renderTile(<ProductRecommendations01 products={Array.from({ length: 12 }, (_, index) => ({ ...products.wrapTop, id: `card-${index}` }))} />);
-    expect(screen.getAllByRole("button")).toHaveLength(10);
+    expect(productCards()).toHaveLength(10);
     await renderTile(<ProductRecommendations01 {...fixtures.badNewOptions} />);
-    expect(screen.getAllByRole("button", { name: /\$/ })).toHaveLength(3);
+    expect(productCards()).toHaveLength(3);
   });
 });
 
