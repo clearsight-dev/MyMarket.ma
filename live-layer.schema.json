@@ -37344,19 +37344,6 @@
         "label": "Loading Spinner",
         "type": "color",
         "advanced": false
-      },
-      {
-        "id": "replay.tile1.playBadgeColor",
-        "label": "Paused Mark",
-        "help": "The play mark while paused.",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "replay.tile1.playBadgeIconColor",
-        "label": "Mark Icon Color",
-        "type": "color",
-        "advanced": false
       }
     ]
   },

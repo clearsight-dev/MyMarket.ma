@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import type { TBoolean, TColor, TText } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { VideoView, type VideoPlayer } from "expo-video";
@@ -39,11 +38,12 @@ export interface ReplayPlayer01Props {
   videoReady?: boolean;
   /** The video is loading or waiting for data: a spinner over the picture. */
   buffering?: boolean;
-  /** The shopper paused the show: a play mark in the middle of the picture until it plays again, as the clips reel's. */
-  paused?: boolean;
   /** The video drew its first picture. */
   onVideoFirstFrame?: () => void;
-  /** A tap on the video: pause or play the show, as the clips reel does (the screen shows the playback controls with it). */
+  /**
+   * A tap on the video: what it does is the screen's (Replay's pauses or plays the show and shows the
+   * playback controls). Paused, nothing is drawn over the picture: the controls' own Play is the one.
+   */
   onTapVideo?: () => void;
   /** Dragged up far enough: the next recording. */
   onSwipeToNext?: () => void;
@@ -67,10 +67,6 @@ export interface ReplayPlayer01Props {
   backgroundColor?: TColor;
   /** Default: white, #FFFFFF. */
   spinnerColor?: TColor;
-  /** The circle of the play mark while the show is paused. Default: see-through dark, rgba(17,17,17,0.45). */
-  playBadgeColor?: TColor;
-  /** The play mark's triangle, on that circle. Default: white, #FFFFFF. */
-  playBadgeIconColor?: TColor;
 }
 
 const DEFAULTS = {
@@ -119,10 +115,10 @@ function useReduceMotion() {
  * poster follows from the screen's edge; letting go past a fifth of the screen (or flicking) slides it
  * in, else it springs back. One player for the whole feed: after a swipe the screen plays the new show
  * on the same player, and its poster stays over the picture until the video has its first frame, so
- * the shopper sees the poster they swiped to start playing. A tap pauses or plays the show, as the
- * clips reel's does (decided 2026-10-20, Head of Engineering), and while it is paused a play mark sits
- * in the middle of the picture, the reel's; the screen also shows the playback controls (another tile)
- * on each tap. With reduce motion on, a swipe lands without sliding. Screen readers get "next show" and
+ * the shopper sees the poster they swiped to start playing. A tap is the screen's (Replay's pauses or
+ * plays the show and shows the playback controls, another tile). Paused, nothing sits in the middle of
+ * the picture: the controls' Play is the only play button (ENG-953, decided 2026-10-22, Head of
+ * Engineering: "Bottom controls only"). With reduce motion on, a swipe lands without sliding. Screen readers get "next show" and
  * "previous show" actions in place of the swipe.
  */
 export default function ReplayPlayer01({
@@ -133,7 +129,6 @@ export default function ReplayPlayer01({
   player = null,
   videoReady = false,
   buffering = false,
-  paused = false,
   onVideoFirstFrame,
   onTapVideo,
   onSwipeToNext,
@@ -145,8 +140,6 @@ export default function ReplayPlayer01({
   loadingLabel = DEFAULTS.loadingLabel,
   backgroundColor,
   spinnerColor,
-  playBadgeColor,
-  playBadgeIconColor,
 }: ReplayPlayer01Props) {
   const { getThemeValue } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -303,18 +296,8 @@ export default function ReplayPlayer01({
                 accessibilityActions={actions}
                 onAccessibilityAction={onAccessibilityAction}
                 onPress={onTapVideo}
-                style={[StyleSheet.absoluteFill, styles.center]}
-              >
-                {/* Paused, the clips reel's play mark: a tap anywhere plays again. Not over the spinner. */}
-                {paused && !buffering ? (
-                  <View
-                    testID="replay-play-badge"
-                    style={[styles.playBadge, { backgroundColor: getThemeValue(playBadgeColor, "rgba(17,17,17,0.45)") }]}
-                  >
-                    <Ionicons name="play" size={36} color={getThemeValue(playBadgeIconColor, "#FFFFFF")} />
-                  </View>
-                ) : null}
-              </Pressable>
+                style={StyleSheet.absoluteFill}
+              />
             </View>
           </Animated.View>
         </>
@@ -343,6 +326,4 @@ function NeighbourPoster({
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   video: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
-  // The clips reel's play mark, the same size.
-  playBadge: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center" },
 });
