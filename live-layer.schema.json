@@ -1737,6 +1737,23 @@
         "advanced": false
       },
       {
+        "id": "home.tile1.replayPicture",
+        "label": "Replay Picture",
+        "help": "Show's Cover: the picture the host chose for each show, where it has one.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "recording",
+            "label": "From the Recording"
+          },
+          {
+            "value": "cover",
+            "label": "Show's Cover"
+          }
+        ],
+        "advanced": false
+      },
+      {
         "id": "home.tile1.maxReplays",
         "label": "Recorded Shows",
         "type": "slider",
@@ -36812,6 +36829,23 @@
           {
             "value": "date",
             "label": "Date & Time"
+          }
+        ],
+        "advanced": false
+      },
+      {
+        "id": "liveHub.tile5.replayPicture",
+        "label": "Replay Picture",
+        "help": "Show's Cover: the picture the host chose for each show, where it has one.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "recording",
+            "label": "From the Recording"
+          },
+          {
+            "value": "cover",
+            "label": "Show's Cover"
           }
         ],
         "advanced": false

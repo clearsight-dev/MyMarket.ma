@@ -75,6 +75,13 @@ export interface ReplayGrid01Props {
   showTime?: TBoolean;
   /** `relative` (the default): "5 minutes ago". `date`: "23 Sep 2026, 03:44 pm". */
   timeFormat?: TEnum<"relative" | "date">;
+  /**
+   * A card's picture: `recording` (the default), one from the recording (the SDK's `thumbnailUrl`, the
+   * encoder's frame grab); or `cover`, the cover the host chose for the show (`coverUrl`), the
+   * recording's picture when it has none. LiveSalesRail01's `replayPicture`, the same choice
+   * (2026-10-23, Head of Engineering: "Rail + Live tab grid").
+   */
+  replayPicture?: TEnum<"recording" | "cover">;
 
   /**
    * Padding and margin of the cards. Left and right are the grid's edges, top and bottom the space
@@ -213,6 +220,12 @@ function cellPadding(column: number, left: number, right: number, gapBetweenCard
 }
 
 /** What every card looks like, worked out once for the grid: cards draw again only when it changes. */
+/** A poster's address, or null for one that isn't words. */
+const posterOf = (url: unknown) => (typeof url === "string" && url ? url : null);
+/** A recorded show's picture, as `replayPicture` says: its cover, else the recording's. */
+const replayPoster = (replay: Replay, picture: unknown) =>
+  (picture === "cover" ? posterOf(replay.coverUrl) : null) ?? posterOf(replay.thumbnailUrl);
+
 interface CardLook {
   radius: number;
   titleTypography?: TTypography;
@@ -231,6 +244,8 @@ interface CardLook {
 
 interface CardProps {
   replay: Replay;
+  /** The card's picture (`replayPicture`'s), or null for the plain colour. */
+  poster: string | null;
   /** Already worded: "3 days ago" or the date, or empty. */
   time: string;
   /** Already shortened: "1.2k", or empty for no pill. */
@@ -241,7 +256,7 @@ interface CardProps {
 }
 
 /** A recording: its poster with a play button and its views, then its title and its time. */
-const Card = memo(function Card({ replay, time, views, accessibilityLabel, look, onPress }: CardProps) {
+const Card = memo(function Card({ replay, poster, time, views, accessibilityLabel, look, onPress }: CardProps) {
   const { text, fontScaling } = useTheme();
   return (
     <Pressable
@@ -251,9 +266,7 @@ const Card = memo(function Card({ replay, time, views, accessibilityLabel, look,
       style={({ pressed }) => pressed && styles.pressed}
     >
       <View style={[styles.poster, { borderRadius: look.radius, backgroundColor: look.colors.placeholder }]}>
-        {typeof replay.thumbnailUrl === "string" && replay.thumbnailUrl ? (
-          <Image source={{ uri: replay.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} />
-        ) : null}
+        {poster ? <Image source={{ uri: poster }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
         {/* Ink washed over the photo and ringed in the page colour, so it reads on light and dark frames. */}
         <View style={[styles.playDisc, { backgroundColor: look.colors.playFill, borderColor: look.colors.playRing }]}>
           <Ionicons name="play" size={26} color={look.colors.play} style={styles.playGlyph} />
@@ -321,6 +334,7 @@ export default function ReplayGrid01({
   showViews = true,
   showTime = true,
   timeFormat = "relative",
+  replayPicture = "recording",
   spacing,
   gap = 12,
   cardRadius = 10,
@@ -428,6 +442,7 @@ export default function ReplayGrid01({
         >
           <Card
             replay={item}
+            poster={replayPoster(item, replayPicture)}
             time={time}
             views={shownViews ? shortCount(viewCount, words) : ""}
             accessibilityLabel={accessibilityLabel}

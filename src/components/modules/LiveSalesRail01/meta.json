@@ -10,7 +10,7 @@
     "@react-navigation/native": "^7.4.1",
     "@shopify/flash-list": "2.0.2",
     "@tiledev/react-native-performant-image": "^0.1.0",
-    "@tiledev/sdk-apptile-live-selling": "^0.11.0",
+    "@tiledev/sdk-apptile-live-selling": "^0.12.0",
     "@tiledev/types": "^0.1.0",
     "expo-linear-gradient": "~15.0.8"
   },
@@ -151,6 +151,22 @@
             {
               "value": "below",
               "label": "Words Under"
+            }
+          ]
+        },
+        {
+          "prop": "replayPicture",
+          "label": "Replay Picture",
+          "help": "Show's Cover: the picture the host chose for each show, where it has one.",
+          "type": "radio",
+          "options": [
+            {
+              "value": "recording",
+              "label": "From the Recording"
+            },
+            {
+              "value": "cover",
+              "label": "Show's Cover"
             }
           ]
         },

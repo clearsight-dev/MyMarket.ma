@@ -161,6 +161,7 @@
     "LiveVideoTargetProps.style": "0.1.0",
     "ReactionStyle": "0.1.0",
     "Replay": "0.1.0",
+    "Replay.coverUrl": "0.12.0",
     "Replay.id": "0.1.0",
     "Replay.productIds": "0.1.0",
     "Replay.publishedAt": "0.1.0",

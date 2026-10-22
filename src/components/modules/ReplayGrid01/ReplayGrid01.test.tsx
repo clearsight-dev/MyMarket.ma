@@ -315,3 +315,19 @@ describe("ReplayGrid01, dates", () => {
     expect(setIntervalSpy.mock.calls.filter((call) => call[1] === MINUTE_MS)).toHaveLength(0);
   });
 });
+
+// 2026-10-23 (Head of Engineering: "Rail + Live tab grid"): LiveSalesRail01's Replay Picture, the same choice.
+describe("ReplayGrid01: Replay Picture", () => {
+  const covered = [
+    { ...replays.sweaters, coverUrl: "https://cdn.example.com/covers/sweaters.png" },
+    { ...replays.holiday, coverUrl: null },
+  ];
+  const pictures = () => allOfType("Image").map((image) => image.props.source?.uri);
+
+  test("by default the recording's picture; Show's Cover: each show's cover, the recording's where it has none", async () => {
+    await renderTile(<ReplayGrid01 replays={covered} />);
+    expect(pictures()).toEqual([replays.sweaters.thumbnailUrl, replays.holiday.thumbnailUrl]);
+    await renderTile(<ReplayGrid01 replays={covered} replayPicture="cover" />);
+    expect(pictures()).toEqual(["https://cdn.example.com/covers/sweaters.png", replays.holiday.thumbnailUrl]);
+  });
+});

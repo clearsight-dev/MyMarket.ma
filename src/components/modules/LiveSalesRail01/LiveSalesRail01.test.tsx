@@ -580,3 +580,40 @@ describe("LiveSalesRail01, spacing", () => {
     expect(second.parent).toHaveStyle({ paddingLeft: 4, paddingRight: 16, paddingBottom: 8 });
   });
 });
+
+// 2026-10-23 (Head of Engineering: "Rail + Live tab grid"): a recorded show's picture, from the recording
+// (the default) or the cover the host chose, as K-Marie's earlier app showed.
+describe("LiveSalesRail01: Replay Picture", () => {
+  const covered = [
+    { ...replays.sweaters, coverUrl: "https://cdn.example.com/covers/sweaters.png" },
+    { ...replays.holiday, coverUrl: null },
+    { ...replays.jewelry, coverUrl: "https://cdn.example.com/covers/jewelry.png" },
+  ];
+  /** The cards' pictures, in order. */
+  function pictures(): unknown[] {
+    const found: unknown[] = [];
+    const visit = (element: HostElement) => {
+      if (element.type === "Image") found.push(element.props.source?.uri);
+      for (const child of element.children) if (typeof child !== "string") visit(child);
+    };
+    for (const element of drawnByTile() as HostElement[]) visit(element);
+    return found;
+  }
+
+  test("by default, the recording's picture, the cover never", async () => {
+    await renderTile(<LiveSalesRail01 replays={covered} />);
+    expect(pictures()).toEqual([replays.sweaters.thumbnailUrl, replays.holiday.thumbnailUrl]);
+  });
+
+  test("Show's Cover: each show's cover, the recording's picture where it has none; Words Under too", async () => {
+    await renderTile(<LiveSalesRail01 replays={covered} replayPicture="cover" />);
+    expect(pictures()).toEqual(["https://cdn.example.com/covers/sweaters.png", replays.holiday.thumbnailUrl, "https://cdn.example.com/covers/jewelry.png"]);
+    await renderTile(<LiveSalesRail01 replays={covered} replayPicture="cover" cardStyle="below" />);
+    expect(pictures()).toEqual(["https://cdn.example.com/covers/sweaters.png", replays.holiday.thumbnailUrl, "https://cdn.example.com/covers/jewelry.png"]);
+  });
+
+  test("a bad publish keeps the recording's picture", async () => {
+    await renderTile(<LiveSalesRail01 replays={covered} replayPicture={"poster" as never} />);
+    expect(pictures()).toEqual([replays.sweaters.thumbnailUrl, replays.holiday.thumbnailUrl]);
+  });
+});

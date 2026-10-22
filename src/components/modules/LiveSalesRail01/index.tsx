@@ -32,6 +32,14 @@ export interface LiveSalesRail01Props {
    * photo and the title and time under it; only the live show keeps its badge, and no viewer count.
    */
   cardStyle?: TEnum<"overlay" | "below">;
+  /**
+   * A recorded show's picture: `recording` (the default), one from the recording (the SDK's
+   * `thumbnailUrl`, the encoder's frame grab); or `cover`, the cover the host chose for the show
+   * (`coverUrl`), the recording's picture when it has none. A frame grab can catch any moment, the back
+   * of a head or a gesture mid-sentence; a store whose covers suit a card shows those, as K-Marie's
+   * earlier app did (2026-10-23, Head of Engineering: "Rail + Live tab grid").
+   */
+  replayPicture?: TEnum<"recording" | "cover">;
   /** `relative` (the default): "5 minutes ago". `date`: "23 Sep 2026, 03:44 pm". */
   timeFormat?: TEnum<"relative" | "date">;
   /** The month words in a `date` time, January to December, separated by spaces. Fewer than 12: the default. */
@@ -263,6 +271,9 @@ const wordsOrNothing = (value: unknown) => (typeof value === "string" ? value : 
 
 /** A poster's address, or null for one that isn't words. */
 const posterOf = (url: unknown) => (typeof url === "string" && url ? url : null);
+/** A recorded show's picture, as `replayPicture` says: its cover, else the recording's. */
+const replayPoster = (replay: Replay, picture: unknown) =>
+  (picture === "cover" ? posterOf(replay.coverUrl) : null) ?? posterOf(replay.thumbnailUrl);
 
 /** Each recording that can be drawn: one that isn't a recording, or has no id to key its card, is skipped. */
 function drawableReplays(replays: TList<Replay> | null | undefined): Replay[] {
@@ -468,6 +479,7 @@ export default function LiveSalesRail01({
   showAction = false,
   layout = "horizontal",
   cardStyle = "overlay",
+  replayPicture = "recording",
   timeFormat = "relative",
   monthNames = DEFAULTS.monthNames,
   amLabel = DEFAULTS.amLabel,
@@ -648,7 +660,7 @@ export default function LiveSalesRail01({
             radius={radius}
             title={replayTitle}
             time={time}
-            thumbnailUrl={posterOf(replay.thumbnailUrl)}
+            thumbnailUrl={replayPoster(replay, replayPicture)}
             placeholder={placeholder}
             titleTypography={cardTitleTypography}
             {...belowCardLook}
@@ -665,7 +677,7 @@ export default function LiveSalesRail01({
           radius={radius}
           title={replayTitle}
           subtitle={time}
-          thumbnailUrl={posterOf(replay.thumbnailUrl)}
+          thumbnailUrl={replayPoster(replay, replayPicture)}
           count={views === null ? undefined : shortCount(views, countSuffixes)}
           pill={{
             label: words.replayLabel,
