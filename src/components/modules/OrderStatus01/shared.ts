@@ -1,4 +1,4 @@
-import type { TColor, TTypography } from "@tiledev/types";
+import type { TTypography } from "@tiledev/types";
 
 /** Production's words (its order page and its order service), and the words of what's new. */
 export const DEFAULTS = {
@@ -34,14 +34,15 @@ export interface ShopifyOrderPageProps {
   loadingLabel: string;
   errorText: string;
   retryLabel: string;
-  backgroundColor: TColor;
+  /** The colours to draw, worked out by the tile with its defaults (index.tsx): drawn as they are. */
+  backgroundColor: string;
   /** The heading. */
-  titleColor: TColor;
+  titleColor: string;
   /** The message when the page can't load. */
-  errorTextColor: TColor;
+  errorTextColor: string;
   /** The spinner and the Retry button. */
-  accentColor: TColor;
+  accentColor: string;
   /** Retry's words. */
-  retryTextColor: TColor;
+  retryTextColor: string;
   titleTypography?: TTypography;
 }

@@ -230,6 +230,42 @@ describe("OrderStatus01, the card", () => {
     expect(screen.getByTestId("icon:close-circle-outline")).toHaveProp("color", "#880000");
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    const { colors } = THEME;
+    await renderTile(<OrderStatus01 {...fixtures.themeColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Order #1043")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: colors.onAccent.light });
+    expect(screen.getByText("Fulfilled").parent).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText(FULFILLED_CAPTION)).toHaveStyle({ color: colors.onPrimary.light, borderTopColor: colors.onPrimary.light });
+    expect(screen.getByText("Placed Jul 23, 2026")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onAccent.light);
+    expect(screen.getByRole("button", { name: "View on Shopify" })).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("View on Shopify")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:open-outline")).toHaveProp("color", colors.accent.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    const { colors } = THEME;
+    await renderTile(<OrderStatus01 {...fixtures.badColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("Order #1043")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Fulfilled")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Fulfilled").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(screen.getByText(FULFILLED_CAPTION)).toHaveStyle({ color: colors.onBackground.light, borderTopColor: "#ECECEC" });
+    expect(screen.getByText("Placed Jul 23, 2026")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByTestId("icon:checkmark")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByRole("button", { name: "View on Shopify" })).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    expect(screen.getByText("View on Shopify")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:open-outline")).toHaveProp("color", colors.primary.light);
+    await renderTile(<OrderStatus01 {...fixtures.badColours} order={fixtures.pmCancelledLook.order} />);
+    expect(screen.getByTestId("icon:close-circle-outline")).toHaveProp("color", "#B3261E");
+    await renderTile(<OrderStatus01 {...fixtures.badColours} error />);
+    expect(screen.getByRole("alert", { name: "Couldn't load this order" })).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
   test("a bad publish still draws the card, with its own corners, words and spacing for what it got wrong", async () => {
     await renderTile(<OrderStatus01 {...fixtures.badLiveLayerValues} />);
     expect(card()).toHaveStyle({ borderRadius: 16, paddingTop: 16, paddingLeft: 16, marginBottom: 6 });
@@ -389,13 +425,45 @@ describe("OrderStatus01, View on Shopify", () => {
     expect(page.getByText("Retry")).toHaveStyle({ color: "#101010" });
   });
 
-  test("by default the page's heading is ink, its error muted, and Retry's words those that read on the brand colour", async () => {
+  test("by default the page's heading is in the theme's onBackground, its error grey, and Retry's words those that read on the brand colour", async () => {
     const user = userEvent.setup();
     await renderTile(<OrderStatus01 {...fixtures.fulfilled} />);
     const page = await openShopifyPage(user);
     expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: THEME.colors.onBackground.light });
     await act(async () => (webView().props.onError as (event: unknown) => void)({ nativeEvent: {} }));
     expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: "#707070" });
+    expect(page.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
+  test("by default the page is the theme's background, its header's line light grey, the close button soft grey", async () => {
+    const user = userEvent.setup();
+    await renderTile(<OrderStatus01 {...fixtures.fulfilled} />);
+    const page = await openShopifyPage(user);
+    const header = page.getByRole("header", { name: "Order Status" }).parent;
+    expect(header).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(header?.parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(page.getByRole("button", { name: "Close" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(page.getByTestId("icon:close")).toHaveProp("color", "#707070");
+  });
+
+  test("the page's colours can be the theme's, and a bad publish of one draws the tile's own", async () => {
+    const user = userEvent.setup();
+    await renderTile(<OrderStatus01 {...fixtures.themeColours} />);
+    let page = await openShopifyPage(user);
+    expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(page.getByRole("header", { name: "Order Status" }).parent?.parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    await act(async () => (webView().props.onError as (event: unknown) => void)({ nativeEvent: {} }));
+    expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: THEME.colors.accent.light });
+    expect(page.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(page.getByText("Retry")).toHaveStyle({ color: THEME.colors.onAccent.light });
+
+    await renderTile(<OrderStatus01 {...fixtures.badColours} />);
+    page = await openShopifyPage(user);
+    expect(page.getByRole("header", { name: "Order Status" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(page.getByRole("header", { name: "Order Status" }).parent?.parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    await act(async () => (webView().props.onError as (event: unknown) => void)({ nativeEvent: {} }));
+    expect(page.getByRole("alert", { name: PAGE_ERROR })).toHaveStyle({ color: "#707070" });
+    expect(page.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
     expect(page.getByText("Retry")).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 

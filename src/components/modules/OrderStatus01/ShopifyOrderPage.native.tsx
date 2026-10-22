@@ -31,7 +31,7 @@ export function ShopifyOrderPage({
   retryTextColor,
   titleTypography,
 }: ShopifyOrderPageProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
   const [failed, setFailed] = useState(false);
   // Each Retry draws a new web view, which loads the page from the start.
@@ -43,7 +43,6 @@ export function ShopifyOrderPage({
     if (failed && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(errorText);
   }, [failed, errorText]);
 
-  const accent = getThemeValue(accentColor);
   const retry = () => {
     setFailed(false);
     setAttempt((count) => count + 1);
@@ -53,14 +52,14 @@ export function ShopifyOrderPage({
     <Modal visible animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={onClose}>
       <View
         accessibilityViewIsModal
-        style={[styles.fill, { backgroundColor: getThemeValue(backgroundColor), paddingTop: insets.top, paddingBottom: insets.bottom }]}
+        style={[styles.fill, { backgroundColor, paddingTop: insets.top, paddingBottom: insets.bottom }]}
       >
-        <View style={[styles.header, { borderBottomColor: getThemeValue("colors.border") }]}>
+        <View style={[styles.header, { borderBottomColor: "#E2E2E2" }]}>
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
             numberOfLines={1}
-            style={[{ color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+            style={[{ color: titleColor }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
           >
             {title}
           </Text>
@@ -69,9 +68,9 @@ export function ShopifyOrderPage({
             accessibilityLabel={closeLabel}
             hitSlop={8}
             onPress={onClose}
-            style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
           >
-            <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+            <Ionicons name="close" size={18} color="#707070" />
           </Pressable>
         </View>
         {failed ? (
@@ -81,7 +80,7 @@ export function ShopifyOrderPage({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.centreText, { color: getThemeValue(errorTextColor) }, text("body", { size: 14 })]}
+              style={[styles.centreText, { color: errorTextColor }, text("body", { size: 14 })]}
             >
               {errorText}
             </Text>
@@ -89,9 +88,9 @@ export function ShopifyOrderPage({
               accessibilityRole="button"
               accessibilityLabel={retryLabel}
               onPress={retry}
-              style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.retry, { backgroundColor: accentColor }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: retryTextColor }, text("body", { size: 14, weight: "600" })]}>
                 {retryLabel}
               </Text>
             </Pressable>
@@ -111,7 +110,7 @@ export function ShopifyOrderPage({
                 accessibilityRole="progressbar"
                 accessibilityLabel={loadingLabel}
                 style={StyleSheet.absoluteFill}
-                color={accent}
+                color={accentColor}
               />
             )}
             onError={() => setFailed(true)}

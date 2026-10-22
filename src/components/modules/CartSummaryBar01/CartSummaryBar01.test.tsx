@@ -217,9 +217,10 @@ describe("CartSummaryBar01", () => {
     expect(opened.getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(opened.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
     expect(title.parent).toHaveStyle({ backgroundColor: "#FFFFFF", borderRadius: 16 });
+    expect(sheetBackdrop("expired-dialog-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
   });
 
-  test("the dialog's title, message and Got it's words take the PM's colours; unset, ink, muted and the words that read on the button's fill (§6.2 rule 17)", async () => {
+  test("the dialog's title, message and Got it's words take the PM's colours; unset, the theme's onBackground, grey and the words that read on the button's fill (§6.2 rule 17)", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.ownTextColors} />);
     expect(dialog().getByRole("header", { name: "Expired items in your cart" })).toHaveStyle({ color: "#101010" });
     expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#202020" });
@@ -323,6 +324,50 @@ describe("CartSummaryBar01", () => {
     expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: "#AAAAAA" });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.themeColours} />);
+    expect(bar()).toHaveStyle({ backgroundColor: colors.primary.light, borderTopColor: colors.accent.light });
+    expect(screen.getByText("Subtotal")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(shown("$52.20")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("−$5.80")).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByText("−$1.00")).toHaveStyle({ color: colors.onAccent.light });
+    expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", colors.onPrimary.light);
+    await fireEvent.press(info());
+    expect(screen.getByText(NOTE)).toHaveStyle({ color: colors.onAccent.light });
+    expect(screen.getByText(NOTE).parent).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(checkout()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("Checkout · $52.20")).toHaveStyle({ color: colors.onBackground.light });
+    const header = dialog().getByRole("header", { name: "Expired items in your cart" });
+    expect(header).toHaveStyle({ color: colors.primary.light });
+    expect(header.parent).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: colors.onBackground.light });
+    expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.badColours} />);
+    expect(bar()).toHaveStyle({ backgroundColor: colors.background.light, borderTopColor: "#E2E2E2" });
+    expect(payRowOf("Total, $52.20")).toHaveStyle({ borderTopColor: "#E2E2E2" });
+    expect(screen.getByText("Subtotal")).toHaveStyle({ color: "#707070" });
+    expect(shown("$52.20")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("−$5.80")).toHaveStyle({ color: "#111111" });
+    expect(screen.getByText("−$1.00")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:information-circle-outline")).toHaveProp("color", "#707070");
+    await fireEvent.press(info());
+    expect(screen.getByText(NOTE)).toHaveStyle({ color: colors.background.light });
+    expect(screen.getByText(NOTE).parent).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(checkout()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Checkout · $52.20")).toHaveStyle({ color: colors.onPrimary.light });
+    const header = dialog().getByRole("header", { name: "Expired items in your cart" });
+    expect(header).toHaveStyle({ color: colors.onBackground.light });
+    expect(header.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(dialog().getByText(EXPIRED_MESSAGE)).toHaveStyle({ color: "#707070" });
+    expect(dialog().getByTestId("icon:time-outline")).toHaveProp("color", colors.primary.light);
+    expect(dialog().getByRole("button", { name: "Got it" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(dialog().getByText("Got it")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
   test("a bad publish still draws the bar, with its own sizes and words for what it got wrong", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.badLiveLayerValues} />);
     expect(checkout()).toHaveStyle({ height: 60, borderRadius: 26 });
@@ -357,6 +402,18 @@ const sheet = () => {
 const detailsLink = (name = "View details") => screen.getByRole("button", { name });
 
 describe("CartSummaryBar01, the total with details", () => {
+  test("Bill Details is white over a light wash, its lines light grey; a bad publish of the link's colour draws the theme's primary", async () => {
+    const user = userEvent.setup();
+    await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetailsBadColour} />);
+    expect(screen.getByText("View details")).toHaveStyle({ color: colors.primary.light });
+    await user.press(detailsLink());
+    const opened = sheet();
+    const header = opened.getByRole("header", { name: "Bill Details" }).parent;
+    expect(header).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(header?.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(sheetBackdrop("bill-details-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
+  });
+
   test("the total over View details at the left; the amount to pay at the right, the subtotal struck under it", async () => {
     await renderTile(<CartSummaryBar01 {...fixtures.totalWithDetails} />);
     expect(screen.getByText("Total")).toHaveStyle({ fontSize: 14, fontWeight: "700", color: "#707070" });
@@ -476,6 +533,13 @@ describe("CartSummaryBar01, checkout held back", () => {
     expect(checkout()).toHaveStyle({ backgroundColor: "#E0E0E0" });
     expect(checkout()).not.toHaveStyle({ opacity: 0.6 });
     expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("a bad publish of the button's colours while it's off counts as unset: its own colours, dimmed; the words red", async () => {
+    await renderTile(<CartSummaryBar01 {...fixtures.blockedBadColours} />);
+    expect(checkout()).toHaveStyle({ opacity: 0.6, backgroundColor: colors.primary.light });
+    expect(screen.getByText("Checkout · $6.99")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("alert")).toHaveStyle({ color: "#B3261E" });
   });
 
   test("held back without words is just off; words while nothing is held back show nothing", async () => {

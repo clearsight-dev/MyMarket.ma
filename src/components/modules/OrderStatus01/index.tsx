@@ -60,38 +60,45 @@ export interface OrderStatus01Props {
   showIcon?: TBoolean;
   showDate?: TBoolean;
   showViewOnShopify?: TBoolean;
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
   /** The card's corner radius, 0–24. */
   cardRadius?: TNumber;
   /** Padding and margin of the card. Default: 16 inside, 16 at the sides and 12 under it. */
   spacing?: TSpacing;
+  /** Default: the theme's onBackground. */
   orderNameColor?: TColor;
   orderNameTypography?: TTypography;
-  /** The status's words, in the badge. */
+  /** The status's words, in the badge. Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** Behind the status's words. */
+  /** Behind the status's words. Default: light grey, #E2E2E2. */
   statusBadgeColor?: TColor;
-  /** The line between the heading and what the status means. */
+  /** The line between the heading and what the status means. Default: a lighter grey, #ECECEC. */
   dividerColor?: TColor;
+  /** Default: the theme's onBackground. */
   captionColor?: TColor;
+  /** Default: grey, #707070. */
   dateColor?: TColor;
-  /** The tick. */
+  /** The tick. Default: the theme's onBackground. */
   iconColor?: TColor;
-  /** The cross on a cancelled order. */
+  /** The cross on a cancelled order. Default: red, #B3261E. */
   cancelledIconColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   linkBackgroundColor?: TColor;
+  /** Default: the theme's onBackground. */
   linkTextColor?: TColor;
+  /** Default: the theme's primary. */
   linkIconColor?: TColor;
-  /** The spinners and the Retry buttons. */
+  /** The spinners and the Retry buttons. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The Retry buttons' words, on their fill: the card's and Shopify's page's. Default: "colors.onPrimary". */
+  /** The Retry buttons' words, on their fill: the card's and Shopify's page's. Default: the theme's onPrimary. */
   retryTextColor?: TColor;
-  /** The message when the order, or Shopify's page, can't load. Default: "colors.muted". */
+  /** The message when the order, or Shopify's page, can't load. Default: grey, #707070. */
   errorTextColor?: TColor;
-  /** Behind Shopify's page and its header. */
+  /** Behind Shopify's page and its header. Default: the theme's background. */
   pageBackgroundColor?: TColor;
-  /** The heading of Shopify's page. Default: "colors.text". */
+  /** The heading of Shopify's page. Default: the theme's onBackground. */
   pageTitleColor?: TColor;
   pageTitleTypography?: TTypography;
 }
@@ -174,27 +181,27 @@ export default function OrderStatus01({
   showIcon = true,
   showDate = true,
   showViewOnShopify = true,
-  cardColor = "colors.elevated",
+  cardColor,
   cardRadius,
   spacing,
-  orderNameColor = "colors.text",
+  orderNameColor,
   orderNameTypography,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  statusBadgeColor = "colors.brandSoft",
-  dividerColor = "colors.hairline",
-  captionColor = "colors.text",
-  dateColor = "colors.muted",
-  iconColor = "colors.text",
-  cancelledIconColor = "colors.destructive",
-  linkBackgroundColor = "colors.brandSoft",
-  linkTextColor = "colors.text",
-  linkIconColor = "colors.primary",
-  accentColor = "colors.primary",
-  retryTextColor = "colors.onPrimary",
-  errorTextColor = "colors.muted",
-  pageBackgroundColor = "colors.background",
-  pageTitleColor = "colors.text",
+  statusBadgeColor,
+  dividerColor,
+  captionColor,
+  dateColor,
+  iconColor,
+  cancelledIconColor,
+  linkBackgroundColor,
+  linkTextColor,
+  linkIconColor,
+  accentColor,
+  retryTextColor,
+  errorTextColor,
+  pageBackgroundColor,
+  pageTitleColor,
   pageTitleTypography,
 }: OrderStatus01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -225,9 +232,12 @@ export default function OrderStatus01({
 
   const card = [
     spacingStyle(spacing, SPACING),
-    { backgroundColor: getThemeValue(cardColor), borderRadius: clamp(cardRadius, 0, 24, 16) },
+    { backgroundColor: getThemeValue(cardColor, "#FFFFFF"), borderRadius: clamp(cardRadius, 0, 24, 16) },
   ];
-  const accent = getThemeValue(accentColor);
+  // Drawn on the card and on Shopify's page alike.
+  const accent = getThemeValue(accentColor, "colors.primary");
+  const retryText = getThemeValue(retryTextColor, "colors.onPrimary");
+  const errorTextInk = getThemeValue(errorTextColor, "#707070");
 
   if (loading) {
     return (
@@ -252,7 +262,7 @@ export default function OrderStatus01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.centreText, { color: getThemeValue(errorTextColor) }, text("body", { size: 14 })]}
+          style={[styles.centreText, { color: errorTextInk }, text("body", { size: 14 })]}
         >
           {errorWords}
         </Text>
@@ -262,7 +272,7 @@ export default function OrderStatus01({
           onPress={onRetry}
           style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressedButton]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: retryText }, text("body", { size: 14, weight: "600" })]}>
             {retryWords}
           </Text>
         </Pressable>
@@ -313,26 +323,26 @@ export default function OrderStatus01({
         {heading || placed ? (
           <View style={styles.words}>
             {heading ? (
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(orderNameColor) }, text("subheading", { size: 20, weight: "700" }, orderNameTypography)]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(orderNameColor, "colors.onBackground") }, text("subheading", { size: 20, weight: "700" }, orderNameTypography)]}>
                 {heading}
               </Text>
             ) : null}
             {placed ? (
-              <Text allowFontScaling={fontScaling} style={[styles.date, { color: getThemeValue(dateColor) }, text("body", { size: 13 })]}>
+              <Text allowFontScaling={fontScaling} style={[styles.date, { color: getThemeValue(dateColor, "#707070") }, text("body", { size: 13 })]}>
                 {placed}
               </Text>
             ) : null}
           </View>
         ) : null}
-        <View style={[styles.badge, { backgroundColor: getThemeValue(statusBadgeColor) }]}>
+        <View style={[styles.badge, { backgroundColor: getThemeValue(statusBadgeColor, "#E2E2E2") }]}>
           {showIcon !== false ? (
             <Ionicons
               name={cancelled ? "close-circle-outline" : "checkmark"}
               size={16}
-              color={getThemeValue(cancelled ? cancelledIconColor : iconColor)}
+              color={cancelled ? getThemeValue(cancelledIconColor, "#B3261E") : getThemeValue(iconColor, "colors.onBackground")}
             />
           ) : null}
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(titleColor) }, text("body", { size: 12.25, weight: "700" }, titleTypography)]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("body", { size: 12.25, weight: "700" }, titleTypography)]}>
             {title}
           </Text>
         </View>
@@ -340,7 +350,7 @@ export default function OrderStatus01({
       {caption ? (
         <Text
           allowFontScaling={fontScaling}
-          style={[styles.caption, { color: getThemeValue(captionColor), borderTopColor: getThemeValue(dividerColor) }, text("body", { size: 14, lineHeight: 20 })]}
+          style={[styles.caption, { color: getThemeValue(captionColor, "colors.onBackground"), borderTopColor: getThemeValue(dividerColor, "#ECECEC") }, text("body", { size: 14, lineHeight: 20 })]}
         >
           {caption}
         </Text>
@@ -351,12 +361,12 @@ export default function OrderStatus01({
           accessibilityRole="button"
           accessibilityLabel={textOr(viewOnShopifyLabel, DEFAULTS.viewOnShopifyLabel)}
           onPress={openPage}
-          style={({ pressed }) => [styles.link, { backgroundColor: getThemeValue(linkBackgroundColor) }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.link, { backgroundColor: getThemeValue(linkBackgroundColor, "#E2E2E2") }, pressed && styles.pressed]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(linkTextColor) }, text("body", { size: 14 })]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(linkTextColor, "colors.onBackground") }, text("body", { size: 14 })]}>
             {textOr(viewOnShopifyLabel, DEFAULTS.viewOnShopifyLabel)}
           </Text>
-          <Ionicons name="open-outline" size={18} color={getThemeValue(linkIconColor)} />
+          <Ionicons name="open-outline" size={18} color={getThemeValue(linkIconColor, "colors.primary")} />
         </Pressable>
       ) : null}
 
@@ -369,11 +379,11 @@ export default function OrderStatus01({
           loadingLabel={textOr(pageLoadingLabel, DEFAULTS.pageLoadingLabel)}
           errorText={textOr(pageErrorText, DEFAULTS.pageErrorText)}
           retryLabel={textOr(retryLabel, DEFAULTS.retryLabel)}
-          backgroundColor={pageBackgroundColor}
-          titleColor={pageTitleColor}
-          errorTextColor={errorTextColor}
-          accentColor={accentColor}
-          retryTextColor={retryTextColor}
+          backgroundColor={getThemeValue(pageBackgroundColor, "colors.background")}
+          titleColor={getThemeValue(pageTitleColor, "colors.onBackground")}
+          errorTextColor={errorTextInk}
+          accentColor={accent}
+          retryTextColor={retryText}
           titleTypography={pageTitleTypography}
         />
       ) : null}
