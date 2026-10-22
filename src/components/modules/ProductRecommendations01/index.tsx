@@ -46,7 +46,10 @@ export interface ProductRecommendations01Props {
   viewAllCornerRadius?: TNumber;
   viewAllTypography?: TTypography;
 
-  /** A favourite icon on each photo's top right, in a 34pt circle (as ProductGrid01's). Default: off. */
+  /**
+   * A favourite star on each photo's top right, as ProductGrid01's. Default: on (ENG-944, 2026-10-22: "You May Also
+   * Like tile doesn't have favourites icon"; every placement passes the favourites). A PM can turn it off.
+   */
   showFavorites?: TBoolean;
   /** An Ionicons name: the icon on a favourite. */
   favoriteSavedIcon?: TText;
@@ -461,7 +464,7 @@ export default function ProductRecommendations01({
   viewAllBorderWidth,
   viewAllCornerRadius,
   viewAllTypography,
-  showFavorites = false,
+  showFavorites = true,
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   addFavoriteLabel = DEFAULTS.addFavoriteLabel,

@@ -323,8 +323,11 @@ describe("ProductRecommendations01's View All", () => {
 });
 
 describe("ProductRecommendations01's favourite icon", () => {
-  test("is off by default", async () => {
+  test("is on by default (ENG-944: You May Also Like had none); the PM can turn it off", async () => {
     await renderTile(<ProductRecommendations01 {...fixtures.recommendations} favoriteIds={[products.onSale.id]} />);
+    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeSelected();
+    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
+    await renderTile(<ProductRecommendations01 {...fixtures.recommendations} showFavorites={false} favoriteIds={[products.onSale.id]} />);
     expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
     expect(screen.queryByTestId("icon:star")).not.toBeOnTheScreen();
   });

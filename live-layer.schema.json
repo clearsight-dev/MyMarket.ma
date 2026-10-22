@@ -13846,6 +13846,7 @@
         "id": "product.tile9.showFavorites",
         "label": "Show Favorite",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -18034,6 +18035,7 @@
         "id": "search.tile8.showFavorites",
         "label": "Show Favorite",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
@@ -50706,6 +50708,7 @@
         "id": "variantSelector.tile9.showFavorites",
         "label": "Show Favorite",
         "type": "boolean",
+        "default": true,
         "advanced": false
       },
       {
