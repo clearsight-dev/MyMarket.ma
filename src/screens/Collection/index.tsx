@@ -44,6 +44,7 @@ export default function Collection() {
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
+    photosPerCard: app.productPhotos.photosPerCard,
   });
   const heading = useLLGroup<CollectionHeader01Props>(["collection", "tile3"]);
   const products = useCollectionPage({

@@ -155,7 +155,8 @@ describe("useAppSettings", () => {
     await renderInLiveLayer(<ReadsSettings />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
     expect(Object.values(settings!.buttons).every((value) => value === undefined)).toBe(true);
-    expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined });
+    // Swipe Photos is off by default (ENG-958): one photo a card.
+    expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined, swipe: false, photosPerCard: 1 });
   });
 
   test("reads what the Settings panel published", async () => {
@@ -171,7 +172,7 @@ describe("useAppSettings", () => {
           wishlistNotSavedIcon: "heart-outline",
           allowQuickAdd: false,
         },
-        productPhotos: { aspectRatio: "2:3", fit: "contain" },
+        productPhotos: { aspectRatio: "2:3", fit: "contain", swipe: true },
       },
     };
     await renderInLiveLayer(<ReadsSettings />);
@@ -187,21 +188,30 @@ describe("useAppSettings", () => {
       // Switched off on purpose: false, not unset.
       allowQuickAdd: false,
     });
-    expect(settings!.productPhotos).toEqual({ aspectRatio: "2:3", fit: "contain" });
+    // Swipe Photos on: each card keeps its own count of photos.
+    expect(settings!.productPhotos).toEqual({ aspectRatio: "2:3", fit: "contain", swipe: true, photosPerCard: undefined });
+  });
+
+  test("Swipe Photos switched off on purpose: one photo a card, as with nothing published", async () => {
+    published = { app: { productPhotos: { swipe: false } } };
+    await renderInLiveLayer(<ReadsSettings />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
+    expect(settings!.productPhotos).toMatchObject({ swipe: false, photosPerCard: 1 });
   });
 
   test("ignores what a bad publish could send: empty words, unknown icons, a word for the switch, a shape that is no ratio", async () => {
     published = {
       app: {
         buttons: { addToCartLabel: "   ", cartIcon: "shopping-trolley", wishlistSavedIcon: "constructor", allowQuickAdd: "yes" },
-        productPhotos: { aspectRatio: "tall", fit: "stretch" },
+        productPhotos: { aspectRatio: "tall", fit: "stretch", swipe: "yes" },
       },
     };
     await renderInLiveLayer(<ReadsSettings />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(settings!.buttons).toMatchObject({ addToCartLabel: undefined, cartIcon: undefined, wishlistSavedIcon: undefined, allowQuickAdd: undefined });
-    expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined });
+    // Only a published true turns Swipe Photos on.
+    expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined, swipe: false, photosPerCard: 1 });
   });
 
   test("an app setting under a tile's own prop name fills what the screen's defaults leave unset, and loses to them", async () => {
@@ -215,6 +225,35 @@ describe("useAppSettings", () => {
     await renderInLiveLayer(<Header />);
     await waitFor(() => expect(header.cartIcon).toBe("bag-handle-outline"));
     expect(header.title).toBe("Shop");
+  });
+
+  describe("Swipe Photos feeds a grid's photos per card (ENG-958)", () => {
+    let grid: { photosPerCard?: number } = {};
+    function Grid() {
+      const app = useAppSettings();
+      grid = useLLGroup<{ photosPerCard?: number }>(["home", "tile2"], undefined, { photosPerCard: app.productPhotos.photosPerCard });
+      return null;
+    }
+
+    test("off, as with nothing published: one photo", async () => {
+      await renderInLiveLayer(<Grid />);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
+      expect(grid.photosPerCard).toBe(1);
+    });
+
+    test("on: the tile's own", async () => {
+      published = { app: { productPhotos: { swipe: true } } };
+      await renderInLiveLayer(<Grid />);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
+      await waitFor(() => expect(grid).not.toHaveProperty("photosPerCard", 1));
+      expect(grid.photosPerCard).toBeUndefined();
+    });
+
+    test("off, with the instance's own value published: the instance's wins", async () => {
+      published = { app: { productPhotos: { swipe: false } }, home: { tile2: { photosPerCard: 4 } } };
+      await renderInLiveLayer(<Grid />);
+      await waitFor(() => expect(grid.photosPerCard).toBe(4));
+    });
   });
 
   test("an inline settings object keeps the tile's props the same object between renders", async () => {

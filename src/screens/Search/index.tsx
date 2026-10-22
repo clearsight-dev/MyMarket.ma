@@ -62,6 +62,7 @@ export default function Search() {
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
+    photosPerCard: app.productPhotos.photosPerCard,
   });
   const results = useLLGroup<SearchResultsHeader01Props>(["search", "tile4"]);
   const noMatch = useLLGroup(["search", "tile5"], NO_MATCH);

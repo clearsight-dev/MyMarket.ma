@@ -88,7 +88,10 @@ export interface ProductGrid01Props {
   showCompareAtPrice?: TBoolean;
   /** Cards per row. A screen with the layout switch passes the shopper's choice. */
   columns?: TEnum<"1" | "2" | "3">;
-  /** Photos a card can be swiped through, 1–10 (1: no swiping). Default: 5. */
+  /**
+   * Photos a card can be swiped through, 1–10 (1: no swiping). Default: 5. The screens pass the app's Swipe
+   * Photos here (ENG-958, 2026-10-22): off, the default, gives 1; on leaves the tile's own.
+   */
   photosPerCard?: TNumber;
   /** A dot per photo on a card with more than one. */
   showPhotoDots?: TBoolean;

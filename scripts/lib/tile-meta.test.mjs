@@ -258,6 +258,9 @@ describe("Common Buttons", () => {
     assert.ok(propsByTile.get("UpcomingAuctionsRail01").has("favoriteNotSavedIcon"), "UpcomingAuctionsRail01's wiring takes the favourite stars");
     assert.ok(!propsByTile.get("RepeatOrders01").has("showQuickAdd"), "RepeatOrders01 takes the photos alone");
     assert.equal(propsByTile.get("CollectionsGrid01"), undefined, "CollectionsGrid01 takes none");
+    // Swipe Photos (ENG-958, 2026-10-22): the grid's photos per card, from every screen that places it and its wiring.
+    assert.deepEqual([...bundles.get("productPhotos.photosPerCard")], ["photosPerCard"], "Swipe Photos fills only the grid's photos per card");
+    assert.deepEqual([...propsByTile.get("ProductGrid01").get("photosPerCard")], ["productPhotos.photosPerCard"], "ProductGrid01 takes Swipe Photos");
   });
 });
 

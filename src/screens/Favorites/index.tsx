@@ -68,6 +68,7 @@ export default function Favorites() {
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
+    photosPerCard: app.productPhotos.photosPerCard,
   });
   const heading = useLLGroup(["favorites", "tile3"], HEADING);
   const empty = useLLGroup(["favorites", "tile4"], EMPTY);

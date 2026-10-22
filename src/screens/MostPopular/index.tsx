@@ -24,6 +24,7 @@ export default function MostPopular() {
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
+    photosPerCard: app.productPhotos.photosPerCard,
   });
   const header = useLLGroup<CollectionHeader01Props>(["mostPopular", "tile2"]);
   // sdk-shopify's collection page (0.15, "Way 1"): its products, paged, in the shopper's order and

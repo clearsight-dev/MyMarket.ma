@@ -322,6 +322,24 @@ describe("ProductGrid01", () => {
       for (const scroller of scrollers) expect(scroller.props.keyboardShouldPersistTaps).toBe("handled");
     });
 
+    // ENG-958 (2026-10-22, Head of Engineering): Swipe Photos, an app setting, off by default.
+    test("with the app's Swipe Photos off (the screens pass one photo a card): one photo, no swipe, no dots", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.swipePhotosOff} />);
+      await layOutPhotos();
+      expect(photosOf()).toHaveLength(2);
+      expect(screen.getByRole("imagebutton", { name: "Linen Dress" })).toBeOnTheScreen();
+      expect(screen.queryAllByTestId("card-photo-dot")).toHaveLength(0);
+      // The grid is the only scroller: no card's photos swipe.
+      expect(screen.container.queryAll((element) => element.type === "RCTScrollView")).toHaveLength(1);
+    });
+
+    test("with it on (the tile's own, 5 at most): Linen Dress's three photos swipe, a dot each", async () => {
+      await renderTile(<ProductGrid01 {...fixtures.swipePhotos} />);
+      await layOutPhotos();
+      expect(screen.getAllByTestId("card-photo-dot")).toHaveLength(3);
+      expect(screen.container.queryAll((element) => element.type === "RCTScrollView")).toHaveLength(2);
+    });
+
     test("the PM can keep a card to one photo", async () => {
       await renderTile(<ProductGrid01 {...fixtures.onePhotoEach} />);
       await layOutPhotos();

@@ -196,6 +196,8 @@ export const fixtures = {
   // The 2026-10-08 card: photos to swipe through, the colours, and Add to Cart as a bar on the photo.
   swipePhotos: { products: [products.threePhotos, products.santa] },
   onePhotoEach: { products: [products.threePhotos], photosPerCard: 1 },
+  // The app's Swipe Photos off, its default (ENG-958): the screens pass one photo a card, dots asked for or not.
+  swipePhotosOff: { products: [products.threePhotos, products.santa], photosPerCard: 1, showPhotoDots: true },
   oneColumn: { products: [products.threePhotos, products.sizedPhoto], columns: "1" },
   colors: { products: [products.fiveColors, products.twoColours, products.oneColor] },
   colorsHidden: { products: [products.fiveColors], showColors: false },

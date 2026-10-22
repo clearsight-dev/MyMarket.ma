@@ -109,7 +109,7 @@ export function CardPhotos({
       {showDots && photoUrls.length > 1 ? (
         <View pointerEvents="none" style={[styles.dots, { bottom: dotsBottom }]}>
           {photoUrls.map((url, index) => (
-            <View key={`${index}-${url}`} style={[styles.dot, { backgroundColor: index === shown ? dotColor : otherDotColor }]} />
+            <View key={`${index}-${url}`} testID="card-photo-dot" style={[styles.dot, { backgroundColor: index === shown ? dotColor : otherDotColor }]} />
           ))}
         </View>
       ) : null}

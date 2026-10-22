@@ -26,6 +26,7 @@ export default function Tops() {
     favoriteNotSavedIcon: app.buttons.wishlistNotSavedIcon,
     imageAspectRatio: app.productPhotos.aspectRatio,
     imageFit: app.productPhotos.fit,
+    photosPerCard: app.productPhotos.photosPerCard,
   });
   const header = useLLGroup<CollectionHeader01Props>(["tops", "tile2"]);
   const shelves = useLLGroup<CollectionsGrid01Props>(["tops", "tile3"]);

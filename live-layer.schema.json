@@ -233,6 +233,14 @@
         ],
         "help": "Every product card's photo, the shows' product cards included. Fill: fill the shape, cropping the edges. Leave empty for each card's own.",
         "advanced": false
+      },
+      {
+        "id": "app.productPhotos.swipe",
+        "label": "Swipe Photos",
+        "type": "boolean",
+        "default": false,
+        "help": "Product cards show more than one photo, swiped sideways.",
+        "advanced": false
       }
     ]
   },
@@ -2092,7 +2100,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -4090,7 +4098,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -5529,7 +5537,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -6968,7 +6976,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -8407,7 +8415,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -9846,7 +9854,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -15635,7 +15643,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -30221,7 +30229,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {
@@ -34194,7 +34202,7 @@
         "type": "slider",
         "min": 1,
         "max": 10,
-        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping.",
+        "help": "How many photos a shopper can swipe through. 1–10. 1: one photo, no swiping. Empty: the app's Swipe Photos (off: 1; on: 5).",
         "advanced": true
       },
       {

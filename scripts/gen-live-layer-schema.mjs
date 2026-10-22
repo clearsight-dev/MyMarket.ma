@@ -419,6 +419,16 @@ const APP_GROUPS = [
         ],
         help: "Every product card's photo, the shows' product cards included. Fill: fill the shape, cropping the edges. Leave empty for each card's own.",
       },
+      {
+        // ENG-958, decided 2026-10-22, Head of Engineering: "an app setting that enables/disables the carousel in
+        // product cards, OFF by default". useAppSettings() reads it as `productPhotos.swipe` and gives the cards
+        // that can swipe their photos (ProductGrid01) `photosPerCard: 1` while it is off.
+        id: "app.productPhotos.swipe",
+        label: "Swipe Photos",
+        type: "boolean",
+        default: false,
+        help: "Product cards show more than one photo, swiped sideways.",
+      },
     ],
   },
   // No "Theme Colours" group (`app.theme.colors`): decided 2026-10-22, Head of Engineering, "Don't expose in

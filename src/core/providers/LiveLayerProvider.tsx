@@ -389,9 +389,9 @@ function sameValues(a: object | undefined, b: object | undefined): boolean {
 
 /**
  * The Settings panel's app-wide values: `app.buttons` (Common Buttons, decided 2026-10-04) and
- * `app.productPhotos` (2026-10-08). Set once for the whole app and changed rarely. Each value is
- * checked here once by its kind, so a bad one reads as unset and the tile keeps its own: words that
- * aren't empty, an icon the app can draw, a photo shape or fit the cards offer, a switch.
+ * `app.productPhotos` (2026-10-08; Swipe Photos 2026-10-22). Set once for the whole app and changed
+ * rarely. Each value is checked here once by its kind, so a bad one reads as unset and the tile keeps its
+ * own: words that aren't empty, an icon the app can draw, a photo shape or fit the cards offer, a switch.
  *
  * A wiring passes what its tile takes, under the tile's own prop names, as `useLLGroup`'s
  * `appSettings`; a tile instance's own published value still wins:
@@ -417,6 +417,17 @@ export interface AppSettings {
     /** "W:H", from the dashboard's aspect-ratio control (1:2 to 3:1). */
     aspectRatio?: string;
     fit?: "cover" | "contain";
+    /**
+     * "Swipe Photos" (ENG-958, decided 2026-10-22, Head of Engineering: "an app setting that
+     * enables/disables the carousel in product cards, OFF by default"): product cards show more than one
+     * photo, swiped sideways. Only a published `true` turns it on.
+     */
+    swipe: boolean;
+    /**
+     * How many photos a card shows, for the cards that can swipe theirs (`ProductGrid01`): 1 while Swipe
+     * Photos is off (one photo, no swipe, no dots); unset while it is on, so each card keeps its own.
+     */
+    photosPerCard?: number;
   };
 }
 
@@ -438,6 +449,8 @@ export function useAppSettings(): AppSettings {
       productPhotos: {
         aspectRatio: photoShape(photos?.aspectRatio),
         fit: PHOTO_FITS.find((fit) => fit === photos?.fit),
+        swipe: photos?.swipe === true,
+        photosPerCard: photos?.swipe === true ? undefined : ONE_PHOTO,
       },
     }),
     [buttons, photos],
@@ -451,6 +464,8 @@ function photoShape(value: unknown): string | undefined {
   return width > 0 && height > 0 && width / height >= 0.5 && width / height <= 3 ? value : undefined;
 }
 const PHOTO_FITS = ["cover", "contain"] as const;
+/** A card's photos while Swipe Photos is off: the first alone. */
+const ONE_PHOTO = 1;
 
 /** Words the PM typed; empty or not text means "not set", so the tile keeps its own. */
 const words = (value: unknown) => (typeof value === "string" && value.trim() ? value : undefined);
