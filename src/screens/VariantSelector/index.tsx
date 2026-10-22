@@ -82,8 +82,9 @@ type VariantSelectorRoute = RouteProp<
  *
  * - **An add** opens the bottom bar's "Success!" sheet with the one-button bar; the two-button bar
  *   shows the add itself. **Closing "Success!"** closes the page too: the shopper is done here.
- *   Checkout does the same once it opens (sent to the cart instead, the page stays under it). **View
- *   Cart** and **joining the waitlist** close the page; View Cart then opens the cart.
+ *   **Proceed to Checkout**, once the cart is ready, closes it too: Checkout takes the page's place, over
+ *   the screen it was opened from (ENG-954); sent to the cart instead, the Cart opens over the page, which
+ *   stays under it. **View Cart** and **joining the waitlist** close the page; View Cart then opens the cart.
  * - A product that can't be read shows the load error, whose button closes the page.
  * - **The photo strip** waits for the full product (the preview has no gallery); a tap on a photo opens
  *   the full-screen gallery on it, inside the strip, so the page stays the route on top and a Live or
@@ -150,13 +151,16 @@ export default function VariantSelector() {
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
   // The recommendations' stars, as on the product page and Search's row (ENG-944).
   const wishlist = useWishlist();
-  // "Success!"'s Checkout: the sheet closes; once Checkout opens the shopper is done here (sent to the
-  // cart instead, the page stays under it).
+  // "Success!"'s Proceed to Checkout. Ready: "Success!" closes and Checkout takes the page's place, over the
+  // screen the page was opened from (a Replay, a live show), so back from Checkout returns there. In one
+  // step (ENG-954): opening Checkout and then closing the page closed Checkout, as the page's `goBack` takes
+  // whatever is on top, and the shopper saw nothing happen. Only while the page is still on top: closed
+  // while the cart was getting ready, nothing opens (a replace then would take the show's place). Sent to
+  // the cart instead: "Success!" closes and the Cart opens over the page, which stays under it.
   const checkout = useCheckout({
     onReady: () => {
-      nav.navigate("Checkout");
       setSuccessSheetVisible(false);
-      close();
+      if (nav.isFocused()) nav.dispatch(StackActions.replace("Checkout"));
     },
     onLapsedHold: () => {
       nav.navigate("Cart", { screen: "CartItems", params: { expired: true } });
