@@ -10,6 +10,8 @@
  * What is already published wins: the file only fills keys that aren't published yet, so a PM's edits are
  * never overwritten. A dry run by default; `--yes` publishes. Publishing is outward-facing (shoppers on
  * that environment see it within a poll), so it is asked for first: dev, checked in the preview, then prod.
+ * To change or remove a published value (a decided change, such as the six colours or ENG-940's looks), use
+ * scripts/live-layer-republish.mjs, which also fills as this does.
  *
  *   TILE_API_URL=https://demo.tile.dev TILE_USER_TOKEN=<your login token> \
  *     node scripts/live-layer-publish.mjs --env dev --file live-layer/store-content.json [--note "…"] [--yes]
@@ -18,6 +20,7 @@
  * credentials file. Prod also needs the `live_layer:publish:prod` scope.
  */
 import fs from "node:fs";
+import { fill, publishConfig, readPublished } from "./lib/republish.mjs";
 
 const argument = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 const env = argument("--env");
@@ -33,29 +36,7 @@ const app = JSON.parse(fs.readFileSync(new URL("../app.json", import.meta.url), 
 const { appId, liveLayerEndpoint } = app.extra.tile;
 const incoming = JSON.parse(fs.readFileSync(file, "utf8"));
 
-/** What is published now for the base layer, read from the CDN as the app reads it; {} when nothing is. */
-async function publishedNow() {
-  const manifest = await fetch(`${liveLayerEndpoint}/live-layer/${appId}/${env}/manifest.json?t=${Date.now()}`);
-  if (!manifest.ok) return { config: {}, version: undefined };
-  const layer = (await manifest.json()).layers?.[""];
-  if (!layer) return { config: {}, version: undefined };
-  const blob = await fetch(`${liveLayerEndpoint}/${layer.blobKey}`);
-  return { config: (await blob.json()).config ?? {}, version: layer.version };
-}
-
-const isObject = (value) => value != null && typeof value === "object" && !Array.isArray(value);
-
-/** `published` with `incoming`'s keys added where `published` has none; published values win. */
-function fill(published, incoming) {
-  const result = { ...published };
-  for (const [key, value] of Object.entries(incoming)) {
-    if (!(key in result) || result[key] == null) result[key] = value;
-    else if (isObject(result[key]) && isObject(value)) result[key] = fill(result[key], value);
-  }
-  return result;
-}
-
-const now = await publishedNow();
+const now = await readPublished({ endpoint: liveLayerEndpoint, appId, env });
 const config = fill(now.config, incoming);
 // What it adds, counted per tile instance and prop (screen → tile → prop), as a PM would.
 let values = 0;
@@ -85,14 +66,11 @@ if (!apiUrl || !token) {
   console.error("TILE_API_URL and TILE_USER_TOKEN are needed to publish (your own login token, passed in by you).");
   process.exit(1);
 }
-const response = await fetch(`${apiUrl}/api/apps/${encodeURIComponent(appId)}/live-layer/${env}/publish`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json", "x-user-token": token },
-  body: JSON.stringify({ config, category: "", ...(now.version != null ? { baseVersion: now.version } : {}), note }),
-});
-const answer = await response.text();
-if (!response.ok) {
-  console.error(`Publish refused: ${response.status} ${answer}`);
+let answer;
+try {
+  answer = await publishConfig({ apiUrl, token, appId, env, config, version: now.version, note });
+} catch (error) {
+  console.error(error.message);
   process.exit(1);
 }
 console.log(`Published: ${answer.slice(0, 300)}`);

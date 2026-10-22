@@ -23,7 +23,7 @@ export const COLOUR_NAMES = ["primary", "accent", "background", "onPrimary", "on
  * What each dropped name becomes: `text` its new name, every other the colour it had in the base (the
  * table in docs/six-colours-recipe.md). The tiles' defaults were written from it; a store's published
  * values are rewritten with it, the store's own theme's colour first where it published one
- * (`toSixColours`, scripts/live-layer-six-colours.mjs).
+ * (`toSixColours`, scripts/live-layer-republish.mjs).
  */
 export const OLD_COLOUR_NAMES = {
   text: "colors.onBackground",
@@ -118,7 +118,7 @@ const WRITTEN_COLOUR = /^(#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|rgb
 const isObject = (value) => value != null && typeof value === "object" && !Array.isArray(value);
 
 /**
- * A store's published Live Layer with the six colours (scripts/live-layer-six-colours.mjs): every value
+ * A store's published Live Layer with the six colours (scripts/live-layer-republish.mjs, its first step): every value
  * naming a dropped colour becomes the colour that name had in the store's own published theme
  * (`app.theme.colors`, where it is a colour written out), else the base's (`OLD_COLOUR_NAMES`); `text`
  * becomes `colors.onBackground`. The theme keeps only the six: a published `text` moves to `onBackground`
