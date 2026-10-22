@@ -92,6 +92,34 @@ export const fixtures = {
   // At most `articleCount` a blog.
   threeOfFourteen: { blogs: [{ ...blogs.journal, articles: fourteen }], articleCount: 3 },
   missingPhotoAndDate: { blogs: [blogs.missingPhotoAndDate] },
+  // The PM's colours: the six theme colours, and colours written out; with a border to colour.
+  ownColours: {
+    blogs: [blogs.journal],
+    showCardBorder: true,
+    viewAllBorderWidth: 1,
+    titleColor: "colors.primary",
+    viewAllColor: "colors.accent",
+    viewAllBorderColor: "#6C5444",
+    cardColor: "colors.background",
+    cardBorderColor: "rgba(0,0,0,0.3)",
+    imageBackgroundColor: "#FFF8E1",
+    dateColor: "colors.accent",
+    articleTitleColor: "#37474F",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    blogs: [blogs.journal],
+    showCardBorder: true,
+    viewAllBorderWidth: 1,
+    titleColor: "#12",
+    viewAllColor: "grey-ish",
+    viewAllBorderColor: "  ",
+    cardColor: 7 as unknown as string,
+    cardBorderColor: "colors.",
+    imageBackgroundColor: "#GGGGGG",
+    dateColor: "",
+    articleTitleColor: "ink",
+  },
   // A publish with words in number fields, unknown choices and emptied labels: the defaults draw.
   badLiveLayerValues: {
     blogs: [blogs.journal, blogs.lookbook],

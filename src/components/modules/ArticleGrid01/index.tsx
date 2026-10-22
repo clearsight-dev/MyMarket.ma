@@ -40,31 +40,31 @@ export interface ArticleGrid01Props {
   imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. Default: 12. */
   photoCornerRadius?: TNumber;
-  /** The ground behind a photo still loading, or an article without one. Default: "colors.surface". */
+  /** The ground behind a photo still loading, or an article without one. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** The card's corner radius, 0–24. Default: 0. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
-  /** Default: "colors.elevated". */
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
 
   /** The day the article was published, over its title ("June 14, 2026"). Default: on. */
   showDate?: TBoolean;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   dateColor?: TColor;
   dateTypography?: TTypography;
   /** Lines of the article's title, 1–3. Default: 2. */
   titleLines?: TEnum<"1" | "2" | "3">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   articleTitleColor?: TColor;
   articleTitleTypography?: TTypography;
   /** The article's first words under its title: the excerpt the merchant wrote, else its words. Default: on. */
   showExcerpt?: TBoolean;
   /** Lines of the first words, 1–3. Default: 2. */
   excerptLines?: TEnum<"1" | "2" | "3">;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   excerptColor?: TColor;
   excerptTypography?: TTypography;
   /** Where the date, title and first words sit across the card: `left` (the default) or `center`. */
@@ -163,12 +163,12 @@ export default function ArticleGrid01({
       textSpacing: spacingStyle(textSpacing, TEXT_SPACING),
       textGap: numberInRange(textGap, 0, 12, 6),
       colors: {
-        card: wordsOr(cardColor, "colors.elevated"),
-        border: wordsOr(cardBorderColor, "colors.border"),
-        photoGround: wordsOr(imageBackgroundColor, "colors.surface"),
-        date: wordsOr(dateColor, "colors.muted"),
-        title: wordsOr(articleTitleColor, "colors.text"),
-        firstWords: wordsOr(excerptColor, "colors.muted"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        photoGround: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        date: getThemeValue(dateColor, "#707070"),
+        title: getThemeValue(articleTitleColor, "colors.onBackground"),
+        firstWords: getThemeValue(excerptColor, "#707070"),
       },
       dateTypography,
       articleTitleTypography,
@@ -176,7 +176,7 @@ export default function ArticleGrid01({
     }),
     [imageAspectRatio, photoCornerRadius, cardRadius, showCardBorder, showDate, titleLines, showExcerpt, excerptLines, textAlign, textSpacing,
       textGap, cardColor, cardBorderColor, imageBackgroundColor, dateColor, articleTitleColor, excerptColor, dateTypography,
-      articleTitleTypography, excerptTypography],
+      articleTitleTypography, excerptTypography, getThemeValue],
   );
 
   const gridSpacing = spacingStyle(spacing, SPACING);

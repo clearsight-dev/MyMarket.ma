@@ -36,7 +36,7 @@ export function numberInRange(value: unknown, min: number, max: number, fallback
   return typeof asNumber === "number" && Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 }
 
-/** Words or a colour the PM set, or the default when emptied or not words: every button has a name. */
+/** Words the PM set, or the default when emptied or not words: every button has a name. */
 export function wordsOr(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value : fallback;
 }
@@ -71,7 +71,10 @@ function firstWordsOf(article: Article): string {
   return typeof words === "string" ? words.replace(/\s+/g, " ").trim() : "";
 }
 
-/** How every card draws: one object, so the cards are memoised on it. Colours are theme tokens or colours. */
+/**
+ * How every card draws: one object, so the cards are memoised on it. Its colours are worked out by the
+ * tile (`getThemeValue`, with the tile's defaults), so the card draws them as they are.
+ */
 export interface CardLook {
   /** The card's width (a row's card); unset, it fills its place. */
   width?: number;
@@ -107,13 +110,13 @@ interface ArticleCardProps {
 
 /** One article: its photo above the day, the title and its first words. The whole card is one tap. */
 export const ArticleCard = memo(function ArticleCard({ article, look, onPress }: ArticleCardProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const photoUrl = article.image?.url;
   const day = look.showDate ? publishedDay(article.publishedAt) : "";
   const firstWords = look.firstWordsLines > 0 ? firstWordsOf(article) : "";
   const photoLook = [
     styles.photo,
-    { aspectRatio: look.aspect, borderRadius: look.photoRadius, backgroundColor: getThemeValue(look.colors.photoGround) },
+    { aspectRatio: look.aspect, borderRadius: look.photoRadius, backgroundColor: look.colors.photoGround },
   ];
   return (
     <Pressable
@@ -126,8 +129,8 @@ export const ArticleCard = memo(function ArticleCard({ article, look, onPress }:
           width: look.width,
           borderRadius: look.radius,
           borderWidth: look.border ? 1 : 0,
-          borderColor: getThemeValue(look.colors.border),
-          backgroundColor: getThemeValue(look.colors.card),
+          borderColor: look.colors.border,
+          backgroundColor: look.colors.card,
         },
         pressed && styles.pressed,
       ]}
@@ -138,7 +141,7 @@ export const ArticleCard = memo(function ArticleCard({ article, look, onPress }:
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={1}
-            style={[look.centred && styles.centred, { color: getThemeValue(look.colors.date) }, text("body", { size: 13 }, look.dateTypography)]}
+            style={[look.centred && styles.centred, { color: look.colors.date }, text("body", { size: 13 }, look.dateTypography)]}
           >
             {day}
           </Text>
@@ -148,7 +151,7 @@ export const ArticleCard = memo(function ArticleCard({ article, look, onPress }:
           numberOfLines={look.titleLines}
           style={[
             look.centred && styles.centred,
-            { color: getThemeValue(look.colors.title) },
+            { color: look.colors.title },
             text("heading", { size: 16, weight: "500", lineHeight: 22 }, look.articleTitleTypography),
           ]}
         >
@@ -160,7 +163,7 @@ export const ArticleCard = memo(function ArticleCard({ article, look, onPress }:
             numberOfLines={look.firstWordsLines}
             style={[
               look.centred && styles.centred,
-              { color: getThemeValue(look.colors.firstWords) },
+              { color: look.colors.firstWords },
               text("body", { size: 14, lineHeight: 20 }, look.excerptTypography),
             ]}
           >

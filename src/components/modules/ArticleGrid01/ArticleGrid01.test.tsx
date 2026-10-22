@@ -154,3 +154,25 @@ describe("ArticleGrid01", () => {
     expect(scroller().props.contentContainerStyle).toMatchObject({ paddingBottom: 200 });
   });
 });
+
+describe("ArticleGrid01's colours", () => {
+  const excerpt = () => screen.getByText(articles.fallEdit.excerpt ?? "");
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<ArticleGrid01 {...fixtures.ownColours} />);
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ backgroundColor: colors.primary.light, borderWidth: 1, borderColor: colors.accent.light });
+    expect(photoOf(FALL_EDIT)).toHaveStyle({ backgroundColor: "#FFF8E1" });
+    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: "rgba(255,255,255,0.7)" });
+    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.onPrimary.light });
+    expect(excerpt()).toHaveStyle({ color: "#EEEEEE" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<ArticleGrid01 {...fixtures.badColours} />);
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E2E2" });
+    expect(photoOf(FALL_EDIT)).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.onBackground.light });
+    expect(excerpt()).toHaveStyle({ color: "#707070" });
+  });
+});

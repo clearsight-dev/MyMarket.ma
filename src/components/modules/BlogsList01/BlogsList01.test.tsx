@@ -48,14 +48,14 @@ describe("BlogsList01", () => {
     expect(blogNames()).toEqual(["Journal", "Lookbook", "Care Guides"]);
     expect(screen.getByRole("header", { name: "Journal" })).toHaveStyle({ fontSize: 17.5, fontWeight: "600", color: colors.onBackground.light });
     expect(articleCards()).toHaveLength(6);
-    // 0.7 of the screen, no border, square corners, on the page's colour, the gap after each but the last.
+    // 0.7 of the screen, no border, square corners, on white, the gap after each but the last.
     expect(cardOf(FALL_EDIT)).toHaveStyle({ width: cardWidthAt(0.7), borderWidth: 0, borderRadius: 0, backgroundColor: "#FFFFFF" });
     expect(cardOf(FALL_EDIT).parent).toHaveStyle({ paddingRight: 12 });
     expect(cardOf("Summer Notes, July 3, 2026").parent).not.toHaveStyle({ paddingRight: 12 });
     // A 4:5 photo, rounded 12, the article's own.
     expect(photoOf(FALL_EDIT)).toHaveStyle({ width: "100%", aspectRatio: 4 / 5, borderRadius: 12, backgroundColor: "#F1F1F1" });
     expect(photoOf(FALL_EDIT)).toHaveProp("source", { uri: articles.fallEdit.image?.url });
-    // The day, muted, over the title; no first words on a row's card.
+    // The day, grey, over the title; no first words on a row's card.
     expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: "#707070", fontSize: 13 });
     expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.onBackground.light, fontSize: 16 });
     expect(screen.getByText(articles.fallEdit.title)).toHaveProp("numberOfLines", 2);
@@ -156,5 +156,31 @@ describe("BlogsList01", () => {
     expect(screen.getByRole("button", { name: "See All: Journal" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Journal" }).parent?.parent).toHaveStyle({ paddingTop: 24 });
     expect(scroller().props.contentContainerStyle).toMatchObject({ paddingBottom: 200 });
+  });
+});
+
+describe("BlogsList01's colours", () => {
+  const seeAll = () => screen.getByRole("button", { name: "See All: Journal" });
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<BlogsList01 {...fixtures.ownColours} onPressBlog={jest.fn()} />);
+    expect(screen.getByRole("header", { name: "Journal" })).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("See All")).toHaveStyle({ color: colors.accent.light });
+    expect(seeAll()).toHaveStyle({ borderColor: "#6C5444" });
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ backgroundColor: colors.background.light, borderColor: "rgba(0,0,0,0.3)" });
+    expect(photoOf(FALL_EDIT)).toHaveStyle({ backgroundColor: "#FFF8E1" });
+    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: "#37474F" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<BlogsList01 {...fixtures.badColours} onPressBlog={jest.fn()} />);
+    expect(screen.getByRole("header", { name: "Journal" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("See All")).toHaveStyle({ color: colors.onBackground.light });
+    expect(seeAll()).toHaveStyle({ borderWidth: 1, borderColor: colors.onBackground.light });
+    expect(cardOf(FALL_EDIT)).toHaveStyle({ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E2E2" });
+    expect(photoOf(FALL_EDIT)).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("October 1, 2026")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText(articles.fallEdit.title)).toHaveStyle({ color: colors.onBackground.light });
   });
 });

@@ -37,7 +37,7 @@ export interface BlogsList01Props {
 
   /** Where each blog's name sits: `left` (the default) or `center`. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
 
@@ -47,9 +47,9 @@ export interface BlogsList01Props {
   viewAllLabel?: TText;
   /** For screen readers: See All. `{viewAllLabel}` becomes its words and `{title}` the blog's name. */
   viewAllAccessibilityLabel?: TText;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   viewAllColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   viewAllBorderColor?: TColor;
   /** See All's outline, 0–2. Default: 0 (none). */
   viewAllBorderWidth?: TNumber;
@@ -61,24 +61,24 @@ export interface BlogsList01Props {
   imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. Default: 12. */
   photoCornerRadius?: TNumber;
-  /** The ground behind a photo still loading, or an article without one. Default: "colors.surface". */
+  /** The ground behind a photo still loading, or an article without one. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** The card's corner radius, 0–24. Default: 0. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
-  /** Default: "colors.elevated". */
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
 
   /** The day the article was published, over its title ("June 14, 2026"). Default: on. */
   showDate?: TBoolean;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   dateColor?: TColor;
   dateTypography?: TTypography;
   /** Lines of the article's title, 1–3. Default: 2. */
   titleLines?: TEnum<"1" | "2" | "3">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   articleTitleColor?: TColor;
   articleTitleTypography?: TTypography;
   /** Where the date and title sit across the card: `left` (the default) or `center`. */
@@ -125,7 +125,7 @@ function blogsWithArticles(blogs: TList<BlogWithArticles> | null | undefined): B
   );
 }
 
-/** How each blog's heading draws: one object, so the blogs are memoised on it. */
+/** How each blog's heading draws: one object, so the blogs are memoised on it. Its colours are worked out: drawn as they are. */
 interface HeadingLook {
   centred: boolean;
   /** See All's words, or null for none. */
@@ -151,7 +151,7 @@ interface BlogRowProps {
 
 /** One blog: its name with See All at its right, then its newest articles in a sideways row. */
 const BlogRow = memo(function BlogRow({ blog, articleCount, rowSpacing, gapBetweenCards, heading, look, onPressArticle, onPressBlog }: BlogRowProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const articles = blog.articles.filter((article) => !!article?.id).slice(0, articleCount);
   const name = typeof blog.title === "string" ? blog.title.trim() : "";
   return (
@@ -161,7 +161,7 @@ const BlogRow = memo(function BlogRow({ blog, articleCount, rowSpacing, gapBetwe
           <Text
             allowFontScaling={fontScaling}
             accessibilityRole="header"
-            style={[styles.heading, heading.centred && styles.centred, { color: getThemeValue(heading.colors.title) }, text("heading", { size: 17.5, weight: "600" }, heading.titleTypography)]}
+            style={[styles.heading, heading.centred && styles.centred, { color: heading.colors.title }, text("heading", { size: 17.5, weight: "600" }, heading.titleTypography)]}
           >
             {name}
           </Text>
@@ -175,7 +175,7 @@ const BlogRow = memo(function BlogRow({ blog, articleCount, rowSpacing, gapBetwe
             style={({ pressed }) => [
               styles.viewAll,
               {
-                borderColor: getThemeValue(heading.colors.viewAllBorder),
+                borderColor: heading.colors.viewAllBorder,
                 borderWidth: heading.viewAllBorderWidth,
                 borderRadius: heading.viewAllCornerRadius,
               },
@@ -185,7 +185,7 @@ const BlogRow = memo(function BlogRow({ blog, articleCount, rowSpacing, gapBetwe
             <Text
               allowFontScaling={fontScaling}
               numberOfLines={1}
-              style={[{ color: getThemeValue(heading.colors.viewAll) }, text("body", { size: 14, weight: "500" }, heading.viewAllTypography)]}
+              style={[{ color: heading.colors.viewAll }, text("body", { size: 14, weight: "500" }, heading.viewAllTypography)]}
             >
               {heading.viewAll}
             </Text>
@@ -283,18 +283,19 @@ export default function BlogsList01({
       textSpacing: spacingStyle(textSpacing, TEXT_SPACING),
       textGap: numberInRange(textGap, 0, 12, 6),
       colors: {
-        card: wordsOr(cardColor, "colors.elevated"),
-        border: wordsOr(cardBorderColor, "colors.border"),
-        photoGround: wordsOr(imageBackgroundColor, "colors.surface"),
-        date: wordsOr(dateColor, "colors.muted"),
-        title: wordsOr(articleTitleColor, "colors.text"),
-        firstWords: "colors.muted",
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        photoGround: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+        date: getThemeValue(dateColor, "#707070"),
+        title: getThemeValue(articleTitleColor, "colors.onBackground"),
+        firstWords: "#707070",
       },
       dateTypography,
       articleTitleTypography,
     }),
     [screenWidth, cardWidthFraction, imageAspectRatio, photoCornerRadius, cardRadius, showCardBorder, showDate, titleLines, textAlign,
-      textSpacing, textGap, cardColor, cardBorderColor, imageBackgroundColor, dateColor, articleTitleColor, dateTypography, articleTitleTypography],
+      textSpacing, textGap, cardColor, cardBorderColor, imageBackgroundColor, dateColor, articleTitleColor, dateTypography, articleTitleTypography,
+      getThemeValue],
   );
 
   const heading = useMemo<HeadingLook>(() => {
@@ -308,15 +309,15 @@ export default function BlogsList01({
       viewAllBorderWidth: numberInRange(viewAllBorderWidth, 0, 2, 0),
       viewAllCornerRadius: numberInRange(viewAllCornerRadius, 0, 20, 0),
       colors: {
-        title: wordsOr(titleColor, "colors.text"),
-        viewAll: wordsOr(viewAllColor, "colors.text"),
-        viewAllBorder: wordsOr(viewAllBorderColor, "colors.text"),
+        title: getThemeValue(titleColor, "colors.onBackground"),
+        viewAll: getThemeValue(viewAllColor, "colors.onBackground"),
+        viewAllBorder: getThemeValue(viewAllBorderColor, "colors.onBackground"),
       },
       titleTypography,
       viewAllTypography,
     };
   }, [titleAlign, showViewAll, onPressBlog, viewAllLabel, viewAllAccessibilityLabel, viewAllBorderWidth, viewAllCornerRadius, titleColor,
-    viewAllColor, viewAllBorderColor, titleTypography, viewAllTypography]);
+    viewAllColor, viewAllBorderColor, titleTypography, viewAllTypography, getThemeValue]);
 
   // Rows get tap callbacks with one identity for the list's life, reading the screen's latest ones.
   const latest = useRef({ onPressArticle, onPressBlog });

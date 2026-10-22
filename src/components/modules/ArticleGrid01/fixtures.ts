@@ -69,6 +69,28 @@ export const fixtures = {
   // Nothing to list: an empty grid (the screen shows its own message).
   noArticles: { articles: [] },
   missingPhotoAndDate: { articles: [articles.noPhoto, articles.noDate] },
+  // The PM's colours: the six theme colours, and colours written out; with a border to colour.
+  ownColours: {
+    articles: newest,
+    showCardBorder: true,
+    cardColor: "colors.primary",
+    cardBorderColor: "colors.accent",
+    imageBackgroundColor: "#FFF8E1",
+    dateColor: "rgba(255,255,255,0.7)",
+    articleTitleColor: "colors.onPrimary",
+    excerptColor: "#EEEEEE",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    articles: newest,
+    showCardBorder: true,
+    cardColor: "#12",
+    cardBorderColor: "grey-ish",
+    imageBackgroundColor: "  ",
+    dateColor: 7 as unknown as string,
+    articleTitleColor: "colors.",
+    excerptColor: "#GGGGGG",
+  },
   // A publish with words in number fields, unknown choices and emptied labels: the defaults draw.
   badLiveLayerValues: {
     articles: newest,

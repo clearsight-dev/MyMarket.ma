@@ -55,7 +55,7 @@ describe("BlogSection01", () => {
     // A 4:5 photo, rounded 12, the article's own.
     expect(photoOf(NOURISHING)).toHaveStyle({ width: "100%", aspectRatio: 4 / 5, borderRadius: 12, backgroundColor: "#F1F1F1" });
     expect(photoOf(NOURISHING)).toHaveProp("source", { uri: articles.nourishing.image?.url });
-    // The day, muted, over the title, under the photo.
+    // The day, grey, over the title, under the photo.
     expect(screen.getByText("June 14, 2026")).toHaveStyle({ color: "#707070", fontSize: 13 });
     expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ color: colors.onBackground.light, fontSize: 16 });
     expect(screen.getByText(articles.nourishing.title)).toHaveProp("numberOfLines", 2);
@@ -107,7 +107,7 @@ describe("BlogSection01", () => {
     expect(cardOf(NOURISHING)).not.toHaveStyle({ width: cardWidthAt(0.7) });
     expect(cardOf(NOURISHING).parent).toHaveStyle({ gap: 24, paddingHorizontal: 16 });
     expect(photoOf(NOURISHING)).toHaveStyle({ width: "100%", aspectRatio: 4 / 3, borderRadius: 0 });
-    // The plate: in from the photo's sides and up from its foot, on the page's colour, the words centred.
+    // The plate: in from the photo's sides and up from its foot, on white, the words centred.
     const plate = wordsOf(articles.nourishing.title).parent as HostElement;
     expect(plate).toHaveStyle({ position: "absolute", left: 16, right: 16, bottom: 16, backgroundColor: "#FFFFFF" });
     expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ textAlign: "center" });
@@ -134,7 +134,7 @@ describe("BlogSection01", () => {
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();
     const slides = screen.getByTestId("blog-section-slides");
     expect(slides).toHaveProp("pagingEnabled", true);
-    // Over the photo, in the colour on the brand; the button the PM's colours.
+    // Over the photo, in the theme's onPrimary; the button the PM's colours.
     expect(screen.getByText(articles.glow.title)).toHaveStyle({ color: colors.onPrimary.light, textAlign: "center", textTransform: "uppercase" });
     expect(wordsOf(articles.glow.title).parent).toHaveStyle({ position: "absolute", bottom: 24 });
     expect(screen.getAllByText("Explore")[0]).toHaveStyle({ color: "#ffffff" });
@@ -254,5 +254,48 @@ describe("BlogSection01 with a bad publish", () => {
     expect(screen.getByRole("button", { name: "View All: From Our Blog" })).toBeOnTheScreen();
     expect(screen.getAllByText("Read More")).toHaveLength(4);
     expect(drawnByTile()[0]).toHaveStyle({ marginTop: 24 });
+  });
+});
+
+describe("BlogSection01's colours", () => {
+  const viewAll = () => screen.getByRole("button", { name: "View All: From Our Blog" });
+  const button = () => screen.getAllByText("Read More")[0];
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<BlogSection01 {...fixtures.ownColours} onPressViewAll={jest.fn()} />);
+    expect(screen.getByRole("header", { name: "From Our Blog" })).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Read what's happening")).toHaveStyle({ color: "#6C5444" });
+    expect(screen.getByText("View All")).toHaveStyle({ color: colors.accent.light });
+    expect(viewAll()).toHaveStyle({ borderWidth: 1, borderColor: "rgba(0,0,0,0.3)" });
+    expect(cardOf(NOURISHING)).toHaveStyle({ backgroundColor: colors.background.light, borderWidth: 1, borderColor: colors.accent.light });
+    expect(photoOf(NOURISHING)).toHaveStyle({ backgroundColor: "#FFF8E1" });
+    expect(screen.getByText("June 14, 2026")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ color: "#37474F" });
+    expect(button().parent).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(button()).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short or too long, words, a blank, a number", async () => {
+    await renderTile(<BlogSection01 {...fixtures.badColours} onPressViewAll={jest.fn()} />);
+    expect(screen.getByRole("header", { name: "From Our Blog" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Read what's happening")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("View All")).toHaveStyle({ color: colors.onBackground.light });
+    expect(viewAll()).toHaveStyle({ borderWidth: 1, borderColor: colors.onBackground.light });
+    expect(cardOf(NOURISHING)).toHaveStyle({ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E2E2" });
+    expect(photoOf(NOURISHING)).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("June 14, 2026")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText(articles.nourishing.title)).toHaveStyle({ color: colors.onBackground.light });
+    expect(button().parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(button()).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("a bad publish over a photo and on a plate: the theme's onPrimary over the photo, the dots' own, a white plate", async () => {
+    await renderTile(<BlogSection01 {...fixtures.badColoursOverPhoto} />);
+    expect(screen.getByText("May 2, 2026")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText(articles.glow.title)).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByTestId("blog-section-current-dot", { includeHiddenElements: true })).toHaveStyle({ backgroundColor: colors.onBackground.light });
+    expect(dots()[1]).toHaveStyle({ backgroundColor: "#E2E2E2" });
+    await renderTile(<BlogSection01 {...fixtures.badPlateColour} />);
+    expect(wordsOf(articles.nourishing.title).parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
   });
 });

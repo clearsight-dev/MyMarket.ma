@@ -52,7 +52,7 @@ export interface BlogSection01Props {
   besidePhotoWidth?: TNumber;
   /** With the photo above: the words on a plate over the photo's foot, not under it. Default: off. */
   wordsOverlapPhoto?: TBoolean;
-  /** The plate under the words over the photo's foot. Default: "colors.elevated". */
+  /** The plate under the words over the photo's foot. Default: white, #FFFFFF. */
   wordsBackgroundColor?: TColor;
 
   /** The heading. Emptied, the section has none. Default: "From Our Blog". */
@@ -60,12 +60,12 @@ export interface BlogSection01Props {
   showTitle?: TBoolean;
   /** Where the heading (and its line) sit: `left` (the default) or `center`. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** A line under the heading. Default: none. */
   subtitle?: TText;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   subtitleColor?: TColor;
   subtitleTypography?: TTypography;
 
@@ -75,9 +75,9 @@ export interface BlogSection01Props {
   viewAllLabel?: TText;
   /** For screen readers: View All. `{viewAllLabel}` becomes its words and `{title}` the heading. */
   viewAllAccessibilityLabel?: TText;
-  /** The colour of View All's words. Default: "colors.text". */
+  /** The colour of View All's words. Default: the theme's onBackground. */
   viewAllColor?: TColor;
-  /** The colour of View All's outline. Default: "colors.text". */
+  /** The colour of View All's outline. Default: the theme's onBackground. */
   viewAllBorderColor?: TColor;
   /** View All's outline, 0–2. Default: 0 (none). */
   viewAllBorderWidth?: TNumber;
@@ -98,24 +98,24 @@ export interface BlogSection01Props {
   imageAspectRatio?: TAspectRatio;
   /** The photo's corner radius, 0–24. Default: 12. */
   photoCornerRadius?: TNumber;
-  /** The ground behind a photo still loading, or an article without one. Default: "colors.surface". */
+  /** The ground behind a photo still loading, or an article without one. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
   /** The card's corner radius, 0–24 (row and list). Default: 0. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
-  /** Default: "colors.elevated". */
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   cardBorderColor?: TColor;
 
   /** The date the article was published, over its title ("June 14, 2023"). Default: on. */
   showDate?: TBoolean;
-  /** Default: "colors.muted" on a card, "colors.onPrimary" over a photo. */
+  /** Default: grey, #707070, on a card; the theme's onPrimary over a photo. */
   dateColor?: TColor;
   dateTypography?: TTypography;
   /** Lines of the article's title, 1–3. Default: 2. */
   titleLines?: TEnum<"1" | "2" | "3">;
-  /** Default: "colors.text" on a card, "colors.onPrimary" over a photo. */
+  /** Default: the theme's onBackground on a card, its onPrimary over a photo. */
   articleTitleColor?: TColor;
   articleTitleTypography?: TTypography;
   /** Where the date, title and button sit across the card: `left` (the default) or `center`. */
@@ -132,9 +132,9 @@ export interface BlogSection01Props {
   showButton?: TBoolean;
   /** The button's words. Default: "Read More". */
   buttonLabel?: TText;
-  /** The button's plate: "transparent" makes it a word link. Default: "colors.primary". */
+  /** The button's plate: "transparent" makes it a word link. Default: the theme's primary. */
   buttonColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /** 0–24. Default: 0 (square). */
   buttonCornerRadius?: TNumber;
@@ -144,9 +144,9 @@ export interface BlogSection01Props {
   scrimOpacity?: TNumber;
   /** The slideshow's dot per article, the current one marked. Default: on. */
   showDots?: TBoolean;
-  /** Default: "colors.border". */
+  /** Default: light grey, #E2E2E2. */
   dotColor?: TColor;
-  /** The current article's dot. Default: "colors.text". */
+  /** The current article's dot. Default: the theme's onBackground. */
   activeDotColor?: TColor;
 
   /** Words over the error line's Retry. Default: "Couldn't load articles". */
@@ -229,11 +229,6 @@ function wordsOr(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value : fallback;
 }
 
-/** A colour the PM set, or the default when emptied or not words. */
-function colorOr(value: unknown, fallback: string): string {
-  return typeof value === "string" && value.trim() ? value : fallback;
-}
-
 /** The day an article was published, "June 14, 2023", in the phone's time zone. */
 const LONG_DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -244,7 +239,10 @@ function publishedDay(time: unknown): string {
   return Number.isNaN(date.getTime()) ? "" : LONG_DATE.format(date);
 }
 
-/** How every card and slide draws its words and photo: one object, so the cards are memoised on it. */
+/**
+ * How every card and slide draws its words and photo: one object, so the cards are memoised on it. Its
+ * colours are worked out by the tile (`getThemeValue`, with the tile's defaults): drawn as they are.
+ */
 interface ArticleLook {
   aspect: number;
   photoRadius: number;
@@ -282,7 +280,7 @@ interface CardLook {
 
 /** The date, the title and the button, stacked. */
 function ArticleWords({ article, look }: { article: Article; look: ArticleLook }) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const day = look.showDate ? publishedDay(article.publishedAt) : "";
   return (
     <View style={[look.textSpacing, { gap: look.textGap }, look.centred && styles.wordsCentred]}>
@@ -290,7 +288,7 @@ function ArticleWords({ article, look }: { article: Article; look: ArticleLook }
         <Text
           allowFontScaling={fontScaling}
           numberOfLines={1}
-          style={[look.centred && styles.centred, { color: getThemeValue(look.colors.date) }, text("body", { size: 13 }, look.dateTypography)]}
+          style={[look.centred && styles.centred, { color: look.colors.date }, text("body", { size: 13 }, look.dateTypography)]}
         >
           {day}
         </Text>
@@ -298,17 +296,17 @@ function ArticleWords({ article, look }: { article: Article; look: ArticleLook }
       <Text
         allowFontScaling={fontScaling}
         numberOfLines={look.titleLines}
-        style={[look.centred && styles.centred, { color: getThemeValue(look.colors.title) }, text("heading", { size: 16, weight: "500", lineHeight: 22 }, look.articleTitleTypography)]}
+        style={[look.centred && styles.centred, { color: look.colors.title }, text("heading", { size: 16, weight: "500", lineHeight: 22 }, look.articleTitleTypography)]}
       >
         {article.title}
       </Text>
       {look.button ? (
         // Part of the card's link (never a button inside it), so it draws only.
-        <View style={[styles.button, look.centred && styles.buttonCentred, { backgroundColor: getThemeValue(look.colors.button), borderRadius: look.buttonRadius }]}>
+        <View style={[styles.button, look.centred && styles.buttonCentred, { backgroundColor: look.colors.button, borderRadius: look.buttonRadius }]}>
           <Text
             allowFontScaling={fontScaling}
             numberOfLines={1}
-            style={[{ color: getThemeValue(look.colors.buttonText) }, text("body", { size: 14, weight: "500" }, look.buttonTypography)]}
+            style={[{ color: look.colors.buttonText }, text("body", { size: 14, weight: "500" }, look.buttonTypography)]}
           >
             {look.button}
           </Text>
@@ -329,13 +327,12 @@ interface CardProps {
 }
 
 const Card = memo(function Card({ article, look, cardLook, onPress }: CardProps) {
-  const { getThemeValue } = useTheme();
   const photoUrl = article.image?.url;
   const beside = cardLook.photoBeside;
   const overlap = !beside && cardLook.wordsOverlapPhoto;
   const photoLook = [
     beside ? { width: cardLook.besidePhotoWidth } : styles.fullWidth,
-    { aspectRatio: look.aspect, borderRadius: look.photoRadius, backgroundColor: getThemeValue(look.photoGround) },
+    { aspectRatio: look.aspect, borderRadius: look.photoRadius, backgroundColor: look.photoGround },
     styles.clip,
   ];
   const photo = photoUrl ? (
@@ -354,8 +351,8 @@ const Card = memo(function Card({ article, look, cardLook, onPress }: CardProps)
           width: cardLook.width,
           borderRadius: cardLook.radius,
           borderWidth: cardLook.border ? 1 : 0,
-          borderColor: getThemeValue(cardLook.colors.border),
-          backgroundColor: getThemeValue(cardLook.colors.card),
+          borderColor: cardLook.colors.border,
+          backgroundColor: cardLook.colors.card,
         },
         beside && styles.photoBesideWords,
         pressed && styles.pressed,
@@ -364,7 +361,7 @@ const Card = memo(function Card({ article, look, cardLook, onPress }: CardProps)
       {photo}
       {overlap ? (
         // A plate over the photo's foot, in from its sides: the old Blog List's look.
-        <View style={[styles.plate, { backgroundColor: getThemeValue(cardLook.colors.plate) }]}>
+        <View style={[styles.plate, { backgroundColor: cardLook.colors.plate }]}>
           <ArticleWords article={article} look={look} />
         </View>
       ) : (
@@ -466,7 +463,7 @@ export default function BlogSection01({
     return {
       aspect: aspectOf(imageAspectRatio) ?? 4 / 5,
       photoRadius: numberInRange(photoCornerRadius, 0, 24, 12),
-      photoGround: colorOr(imageBackgroundColor, "colors.surface"),
+      photoGround: getThemeValue(imageBackgroundColor, "#F1F1F1"),
       // Only a PM's "off" hides the date.
       showDate: showDate !== false,
       titleLines: Math.round(numberInRange(titleLines, 1, 3, 2)),
@@ -478,10 +475,10 @@ export default function BlogSection01({
       button: showButton === true ? wordsOr(buttonLabel, DEFAULTS.buttonLabel) : null,
       buttonRadius: numberInRange(buttonCornerRadius, 0, 24, 0),
       colors: {
-        date: colorOr(dateColor, overPhoto ? "colors.onPrimary" : "colors.muted"),
-        title: colorOr(articleTitleColor, overPhoto ? "colors.onPrimary" : "colors.text"),
-        button: colorOr(buttonColor, "colors.primary"),
-        buttonText: colorOr(buttonTextColor, "colors.onPrimary"),
+        date: getThemeValue(dateColor, overPhoto ? "colors.onPrimary" : "#707070"),
+        title: getThemeValue(articleTitleColor, overPhoto ? "colors.onPrimary" : "colors.onBackground"),
+        button: getThemeValue(buttonColor, "colors.primary"),
+        buttonText: getThemeValue(buttonTextColor, "colors.onPrimary"),
       },
       dateTypography,
       articleTitleTypography,
@@ -509,6 +506,7 @@ export default function BlogSection01({
     dateTypography,
     articleTitleTypography,
     buttonTypography,
+    getThemeValue,
   ]);
   const cardLook = useMemo<CardLook>(
     () => ({
@@ -519,12 +517,13 @@ export default function BlogSection01({
       radius: numberInRange(cardRadius, 0, 24, 0),
       border: showCardBorder === true,
       colors: {
-        card: colorOr(cardColor, "colors.elevated"),
-        border: colorOr(cardBorderColor, "colors.border"),
-        plate: colorOr(wordsBackgroundColor, "colors.elevated"),
+        card: getThemeValue(cardColor, "#FFFFFF"),
+        border: getThemeValue(cardBorderColor, "#E2E2E2"),
+        plate: getThemeValue(wordsBackgroundColor, "#FFFFFF"),
       },
     }),
-    [inRow, screenWidth, cardWidthFraction, photoBeside, besidePhotoWidth, wordsOnPlate, cardRadius, showCardBorder, cardColor, cardBorderColor, wordsBackgroundColor],
+    [inRow, screenWidth, cardWidthFraction, photoBeside, besidePhotoWidth, wordsOnPlate, cardRadius, showCardBorder, cardColor, cardBorderColor, wordsBackgroundColor,
+      getThemeValue],
   );
   const shownArticles = useMemo(
     () => (Array.isArray(articles) ? articles : []).filter((article) => !!article?.id).slice(0, articleCountOf(articleCount)),
@@ -572,7 +571,7 @@ export default function BlogSection01({
         <Text
           allowFontScaling={fontScaling}
           accessibilityRole="header"
-          style={[headingCentred && styles.centred, { color: getThemeValue(colorOr(titleColor, "colors.text")) }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
+          style={[headingCentred && styles.centred, { color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "600" }, titleTypography)]}
         >
           {titleWords}
         </Text>
@@ -583,7 +582,7 @@ export default function BlogSection01({
           style={[
             styles.subtitle,
             headingCentred && styles.centred,
-            { color: getThemeValue(colorOr(subtitleColor, "colors.muted")) },
+            { color: getThemeValue(subtitleColor, "#707070") },
             text("body", { size: 14 }, subtitleTypography),
           ]}
         >
@@ -601,7 +600,7 @@ export default function BlogSection01({
       style={({ pressed }) => [
         styles.viewAll,
         {
-          borderColor: getThemeValue(colorOr(viewAllBorderColor, "colors.text")),
+          borderColor: getThemeValue(viewAllBorderColor, "colors.onBackground"),
           borderWidth: numberInRange(viewAllBorderWidth, 0, 2, 0),
           borderRadius: numberInRange(viewAllCornerRadius, 0, 20, 0),
         },
@@ -611,7 +610,7 @@ export default function BlogSection01({
       <Text
         allowFontScaling={fontScaling}
         numberOfLines={1}
-        style={[{ color: getThemeValue(colorOr(viewAllColor, "colors.text")) }, text("body", { size: 14, weight: "500" }, viewAllTypography)]}
+        style={[{ color: getThemeValue(viewAllColor, "colors.onBackground") }, text("body", { size: 14, weight: "500" }, viewAllTypography)]}
       >
         {viewAllWords}
       </Text>
@@ -645,7 +644,7 @@ export default function BlogSection01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[styles.centred, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+          style={[styles.centred, { color: "#707070" }, text("body", { size: 14 })]}
         >
           {errorWords}
         </Text>
@@ -666,6 +665,8 @@ export default function BlogSection01({
     // One article a page, the section's width (its room at the sides inside the page). At most 12: a
     // FlatList that pages (FlashList is for lists over 15).
     const dotOn = Math.min(currentSlide, shownArticles.length - 1);
+    const currentDot = getThemeValue(activeDotColor, "colors.onBackground");
+    const otherDot = getThemeValue(dotColor, "#E2E2E2");
     const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const landedOn = Math.round(event.nativeEvent.contentOffset.x / Math.max(pageWidth, 1));
       setCurrentSlide(Math.min(shownArticles.length - 1, Math.max(0, landedOn)));
@@ -686,7 +687,7 @@ export default function BlogSection01({
           getItemLayout={(_data, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
           renderItem={({ item }) => {
             const photoUrl = item.image?.url;
-            const photoLook = [styles.fullWidth, styles.clip, { aspectRatio: look.aspect, borderRadius: look.photoRadius, backgroundColor: getThemeValue(look.photoGround) }];
+            const photoLook = [styles.fullWidth, styles.clip, { aspectRatio: look.aspect, borderRadius: look.photoRadius, backgroundColor: look.photoGround }];
             return (
               <View style={[styles.slidePage, { width: pageWidth }]}>
                 <Pressable
@@ -720,7 +721,7 @@ export default function BlogSection01({
                 testID={index === dotOn ? "blog-section-current-dot" : "blog-section-dot"}
                 style={[
                   styles.dot,
-                  { backgroundColor: getThemeValue(index === dotOn ? colorOr(activeDotColor, "colors.text") : colorOr(dotColor, "colors.border")) },
+                  { backgroundColor: index === dotOn ? currentDot : otherDot },
                 ]}
               />
             ))}
