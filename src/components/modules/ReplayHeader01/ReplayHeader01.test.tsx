@@ -167,6 +167,15 @@ describe("ReplayHeader01", () => {
     expect(row()).toHaveStyle({ paddingTop: 8, paddingLeft: 12, marginBottom: 6 });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<ReplayHeader01 {...fixtures.badColours} />);
+    expect(closeButton()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:close")).toHaveProp("color", "#FFFFFF");
+    expect(screen.getByText("09/10 - Thursday, Live Show")).toHaveStyle({ color: "#FFFFFF" });
+    expect(badgeOf(cartButton("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("5")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("a button size out of range is held to the largest", async () => {
     await renderTile(<ReplayHeader01 {...fixtures.buttonTooBig} />);
     expect(closeButton()).toHaveStyle({ width: 48, height: 48 });

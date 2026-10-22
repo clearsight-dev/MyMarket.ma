@@ -26,4 +26,6 @@ export const fixtures = {
     soldWithLotLabel: 9 as unknown as string,
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank.
+  badColours: { chips: [withLot, withoutLot], chipColor: "#12", textColor: "white-ish", countColor: "  " },
 } satisfies Record<string, LiveSoldChips01Props>;

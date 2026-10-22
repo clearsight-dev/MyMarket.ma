@@ -53,13 +53,15 @@ export interface ReplayControls01Props {
   /** For screen readers: where the bar is. `{position}` and `{duration}` become times. */
   seekBarValueLabel?: TText;
 
-  /** The round buttons' fill. */
+  /** The round buttons' fill. Default: see-through dark, rgba(17,17,17,0.45). */
   buttonColor?: TColor;
+  /** Default: white, #FFFFFF. */
   iconColor?: TColor;
-  /** The bar's played part and its knob. */
+  /** The bar's played part and its knob. Default: white, #FFFFFF. */
   trackColor?: TColor;
-  /** The bar's part still to play. */
+  /** The bar's part still to play. Default: white at 30%, rgba(255,255,255,0.3). */
   trackBackgroundColor?: TColor;
+  /** Default: white, #FFFFFF. */
   timeColor?: TColor;
   timeTypography?: TTypography;
   /** Padding and margin. Default: 12 at the sides. */
@@ -101,9 +103,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   const asNumber = typeof value === "string" && value.trim() === "" ? Number.NaN : Number(value);
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /** "1:12:23" for an hour-long recording, "12:23" otherwise. */
 export function formatClock(ms: number): string {
@@ -169,11 +168,11 @@ export default function ReplayControls01({
   skipForwardLabel = DEFAULTS.skipForwardLabel,
   seekBarLabel = DEFAULTS.seekBarLabel,
   seekBarValueLabel = DEFAULTS.seekBarValueLabel,
-  buttonColor = "colors.scrim",
-  iconColor = "#FFFFFF",
-  trackColor = "#FFFFFF",
-  trackBackgroundColor = "rgba(255,255,255,0.3)",
-  timeColor = "#FFFFFF",
+  buttonColor,
+  iconColor,
+  trackColor,
+  trackBackgroundColor,
+  timeColor,
   timeTypography,
   spacing,
 }: ReplayControls01Props) {
@@ -235,11 +234,11 @@ export default function ReplayControls01({
   }, []);
 
   const colors = {
-    button: getThemeValue(colorOr(buttonColor, "colors.scrim")),
-    icon: getThemeValue(colorOr(iconColor, "#FFFFFF")),
-    track: getThemeValue(colorOr(trackColor, "#FFFFFF")),
-    trackBackground: getThemeValue(colorOr(trackBackgroundColor, "rgba(255,255,255,0.3)")),
-    time: getThemeValue(colorOr(timeColor, "#FFFFFF")),
+    button: getThemeValue(buttonColor, "rgba(17,17,17,0.45)"),
+    icon: getThemeValue(iconColor, "#FFFFFF"),
+    track: getThemeValue(trackColor, "#FFFFFF"),
+    trackBackground: getThemeValue(trackBackgroundColor, "rgba(255,255,255,0.3)"),
+    time: getThemeValue(timeColor, "#FFFFFF"),
   };
   const timeStyle = [styles.time, { color: colors.time }, text("caption", { size: 12, weight: "500" }, timeTypography)];
   const valueWords = (seekBarValueLabel || DEFAULTS.seekBarValueLabel)

@@ -129,24 +129,29 @@ export interface LiveProductCard01Props {
   /** On an auction show: who is winning, under the card. */
   showLeader?: TBoolean;
 
+  /** Default: the theme's onBackground. */
   cardColor?: TColor;
-  /** The title, the price and the auction line (all but its green amount). */
+  /** The title, the price and the auction line (all but its green amount). Default: the theme's background. */
   textColor?: TColor;
+  /** Default: the theme's primary. */
   buyStripColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buyLabelColor?: TColor;
+  /** Default: the theme's background. */
   lotColor?: TColor;
+  /** Default: the theme's onBackground. */
   lotTextColor?: TColor;
-  /** The favourite and share buttons' squares. */
+  /** The favourite and share buttons' squares. Default: the theme's background. */
   actionColor?: TColor;
-  /** The star (not saved) and the share icon. */
+  /** The star (not saved) and the share icon. Default: the theme's onBackground. */
   actionIconColor?: TColor;
-  /** The star on a favourite. */
+  /** The star on a favourite. Default: the theme's accent. */
   favoriteColor?: TColor;
-  /** The highest bid and the leader's name: the bidding green. */
+  /** The highest bid and the leader's name: the bidding green. Default: green, #00FF26. */
   bidColor?: TColor;
-  /** Who is winning: the chip under the card. */
+  /** Who is winning: the chip under the card. Default: the theme's onBackground. */
   leaderChipColor?: TColor;
-  /** Who is winning: the words after the name. */
+  /** Who is winning: the words after the name. Default: the theme's background. */
   leaderTextColor?: TColor;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -237,8 +242,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** An Ionicons name the app can draw (its own name, not one every object has, like "constructor"), else the default. */
 const iconOr = (value: unknown, fallback: IconName) =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, value) ? (value as IconName) : fallback;
@@ -322,18 +325,18 @@ export default function LiveProductCard01({
   showShare = true,
   showRoundState = true,
   showLeader = true,
-  cardColor = "colors.text",
-  textColor = "colors.background",
-  buyStripColor = "colors.primary",
-  buyLabelColor = "colors.onPrimary",
-  lotColor = "colors.background",
-  lotTextColor = "colors.text",
-  actionColor = "colors.background",
-  actionIconColor = "colors.text",
-  favoriteColor = "colors.accent",
-  bidColor = BID_GREEN,
-  leaderChipColor = "colors.text",
-  leaderTextColor = "colors.background",
+  cardColor,
+  textColor,
+  buyStripColor,
+  buyLabelColor,
+  lotColor,
+  lotTextColor,
+  actionColor,
+  actionIconColor,
+  favoriteColor,
+  bidColor,
+  leaderChipColor,
+  leaderTextColor,
   titleTypography,
   priceTypography,
   cardRadius,
@@ -341,10 +344,10 @@ export default function LiveProductCard01({
 }: LiveProductCard01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible || (!product && !betweenLots)) return null;
-  const ink = getThemeValue(colorOr(textColor, "colors.background"));
+  const ink = getThemeValue(textColor, "colors.background");
   const cardStyle = [
     styles.card,
-    { backgroundColor: getThemeValue(colorOr(cardColor, "colors.text")), borderRadius: clamp(cardRadius, 0, 24, 16) },
+    { backgroundColor: getThemeValue(cardColor, "colors.onBackground"), borderRadius: clamp(cardRadius, 0, 24, 16) },
     spacingStyle(spacing, SPACING),
   ];
 
@@ -367,14 +370,14 @@ export default function LiveProductCard01({
   const buyable = (isLink || canBuy !== false) && opens;
   // No auction line or state on a link: it isn't on the block.
   const round = isLink ? null : auctionRound;
-  const actionFill = getThemeValue(colorOr(actionColor, "colors.background"));
-  const actionInk = getThemeValue(colorOr(actionIconColor, "colors.text"));
-  const chipFill = getThemeValue(colorOr(lotColor, "colors.background"));
-  const chipInk = getThemeValue(colorOr(lotTextColor, "colors.text"));
+  const actionFill = getThemeValue(actionColor, "colors.background");
+  const actionInk = getThemeValue(actionIconColor, "colors.onBackground");
+  const chipFill = getThemeValue(lotColor, "colors.background");
+  const chipInk = getThemeValue(lotTextColor, "colors.onBackground");
   // Under the title: the price, or on an auction lot the auction line: where bidding
   // starts, and once someone has bid, the highest bid in the bidding green. A lot with neither shows
   // its price.
-  const bid = getThemeValue(colorOr(bidColor, BID_GREEN));
+  const bid = getThemeValue(bidColor, BID_GREEN);
   const highestBid = round?.highestBid ?? null;
   const [beforeBid, afterBid] = highestBid ? splitAround(wordsOr(highestBidLabel, DEFAULTS.highestBidLabel), "{price}") : ["", ""];
   const startingBidLine = product.startingBid && !isLink ? fill(wordsOr(startingBidLabel, DEFAULTS.startingBidLabel), { price: product.startingBid }) : null;
@@ -441,11 +444,11 @@ export default function LiveProductCard01({
           />
         ) : null}
         {buyable && showBuyLabel !== false ? (
-          <View style={[styles.buyBar, { backgroundColor: getThemeValue(colorOr(buyStripColor, "colors.primary")), shadowColor: getThemeValue("colors.text") }]}>
+          <View style={[styles.buyBar, { backgroundColor: getThemeValue(buyStripColor, "colors.primary"), shadowColor: getThemeValue("colors.onBackground") }]}>
             <Text
               allowFontScaling={fontScaling}
               numberOfLines={1}
-              style={[{ color: getThemeValue(colorOr(buyLabelColor, "colors.onPrimary")) }, text("body", { size: 11, weight: "600" }), styles.buyWord]}
+              style={[{ color: getThemeValue(buyLabelColor, "colors.onPrimary") }, text("body", { size: 11, weight: "600" }), styles.buyWord]}
             >
               {buyWord}
             </Text>
@@ -509,7 +512,7 @@ export default function LiveProductCard01({
           <Ionicons
             name={favorite ? iconOr(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon) : iconOr(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon)}
             size={16}
-            color={favorite ? getThemeValue(colorOr(favoriteColor, "colors.accent")) : actionInk}
+            color={favorite ? getThemeValue(favoriteColor, "colors.accent") : actionInk}
           />
         </View>
       )}
@@ -558,12 +561,12 @@ export default function LiveProductCard01({
       accessibilityLabel={`${leaderName} ${leaderWords}`}
       style={[styles.leaderRow, { marginLeft: sides.marginLeft, marginRight: sides.marginRight }]}
     >
-      <View style={[styles.leaderChip, { backgroundColor: getThemeValue(colorOr(leaderChipColor, "colors.text")) }]}>
+      <View style={[styles.leaderChip, { backgroundColor: getThemeValue(leaderChipColor, "colors.onBackground") }]}>
         <PictureFromCode source={{ uri: FLAME_PICTURE }} resizeMode="contain" style={styles.leaderFlame} />
         <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.leaderName, { color: bid }, text("body", { size: 14, weight: "700" })]}>
           {leaderName}
         </Text>
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(colorOr(leaderTextColor, "colors.background")) }, text("body", { size: 14, weight: "400" })]}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(leaderTextColor, "colors.background") }, text("body", { size: 14, weight: "400" })]}>
           {leaderWords}
         </Text>
       </View>

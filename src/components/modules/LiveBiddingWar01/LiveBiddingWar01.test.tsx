@@ -73,4 +73,10 @@ describe("LiveBiddingWar01", () => {
     expect(words("BIDDING WAR")).toHaveStyle({ color: "#F8DF7A" });
     expect(words("STARTS NOW!")).toHaveStyle({ color: THEME.colors.background.light });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words", async () => {
+    await renderTile(<LiveBiddingWar01 {...fixtures.badColours} />);
+    expect(words("BIDDING WAR")).toHaveStyle({ color: "#F8DF7A" });
+    expect(words("STARTS NOW!")).toHaveStyle({ color: THEME.colors.background.light });
+  });
 });

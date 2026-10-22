@@ -63,12 +63,13 @@ export interface ReplayPlayer01Props {
   /** For screen readers: the spinner. */
   loadingLabel?: TText;
 
-  /** Behind the video and around a poster. */
+  /** Behind the video and around a poster. Default: black, #000000. */
   backgroundColor?: TColor;
+  /** Default: white, #FFFFFF. */
   spinnerColor?: TColor;
-  /** The circle of the play mark while the show is paused. */
+  /** The circle of the play mark while the show is paused. Default: see-through dark, rgba(17,17,17,0.45). */
   playBadgeColor?: TColor;
-  /** The play mark's triangle, on that circle. */
+  /** The play mark's triangle, on that circle. Default: white, #FFFFFF. */
   playBadgeIconColor?: TColor;
 }
 
@@ -92,9 +93,6 @@ const SLIDE_MS = 220;
 const PUT_BACK_AFTER_MS = 600;
 /** Transforms on the native driver; react-native-web has none. */
 const NATIVE_DRIVER = Platform.OS !== "web";
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
 function useReduceMotion() {
@@ -145,10 +143,10 @@ export default function ReplayPlayer01({
   nextShowLabel = DEFAULTS.nextShowLabel,
   previousShowLabel = DEFAULTS.previousShowLabel,
   loadingLabel = DEFAULTS.loadingLabel,
-  backgroundColor = "#000000",
-  spinnerColor = "#FFFFFF",
-  playBadgeColor = "colors.scrim",
-  playBadgeIconColor = "#FFFFFF",
+  backgroundColor,
+  spinnerColor,
+  playBadgeColor,
+  playBadgeIconColor,
 }: ReplayPlayer01Props) {
   const { getThemeValue } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -249,13 +247,13 @@ export default function ReplayPlayer01({
   );
 
   if (!visible) return null;
-  const background = getThemeValue(colorOr(backgroundColor, "#000000"));
+  const background = getThemeValue(backgroundColor, "#000000");
   const spinner = (
     <ActivityIndicator
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={loadingLabel || DEFAULTS.loadingLabel}
-      color={getThemeValue(colorOr(spinnerColor, "#FFFFFF"))}
+      color={getThemeValue(spinnerColor, "#FFFFFF")}
       size="large"
     />
   );
@@ -311,9 +309,9 @@ export default function ReplayPlayer01({
                 {paused && !buffering ? (
                   <View
                     testID="replay-play-badge"
-                    style={[styles.playBadge, { backgroundColor: getThemeValue(colorOr(playBadgeColor, "colors.scrim")) }]}
+                    style={[styles.playBadge, { backgroundColor: getThemeValue(playBadgeColor, "rgba(17,17,17,0.45)") }]}
                   >
-                    <Ionicons name="play" size={36} color={getThemeValue(colorOr(playBadgeIconColor, "#FFFFFF"))} />
+                    <Ionicons name="play" size={36} color={getThemeValue(playBadgeIconColor, "#FFFFFF")} />
                   </View>
                 ) : null}
               </Pressable>

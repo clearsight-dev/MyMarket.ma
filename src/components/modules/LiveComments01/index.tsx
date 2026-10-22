@@ -57,20 +57,25 @@ export interface LiveComments01Props {
    */
   rightSide?: TEnum<"own" | "staff" | "none">;
 
+  /** Default: the theme's onBackground. */
   bubbleColor?: TColor;
-  /** The shopper's own lines. */
+  /** The shopper's own lines. Default: the theme's onBackground. */
   ownBubbleColor?: TColor;
-  /** The host's and moderators' lines. Empty: `bubbleColor`, as everyone's. */
+  /** The host's and moderators' lines. Default: `bubbleColor`'s, as everyone's. */
   staffBubbleColor?: TColor;
+  /** Default: the theme's background. */
   authorColor?: TColor;
+  /** Default: the theme's background. */
   textColor?: TColor;
-  /** The host's and moderators' names and the fill of their tag, when the tags are on. */
+  /** The host's and moderators' names and the fill of their tag, when the tags are on. Default: gold, #F5C451. */
   staffColor?: TColor;
-  /** The words on the host's and moderators' tag. Default: the theme's ink (`colors.text`), dark on the gold. */
+  /** The words on the host's and moderators' tag. Default: the theme's onBackground, dark on the gold. */
   staffTagTextColor?: TColor;
-  /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. */
+  /** An auction's bid amounts ("Bid $64.00") and winner lines in the chat: the bidding green. Default: green, #00FF26. */
   bidColor?: TColor;
+  /** Default: the theme's onBackground. */
   toggleColor?: TColor;
+  /** Default: the theme's background. */
   toggleTextColor?: TColor;
   authorTypography?: TTypography;
   textTypography?: TTypography;
@@ -144,9 +149,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
 function useReduceMotion() {
@@ -241,16 +243,16 @@ export default function LiveComments01({
   showBidAccents = true,
   maxHeightPercent,
   rightSide = "own",
-  bubbleColor = "colors.text",
-  ownBubbleColor = "colors.text",
+  bubbleColor,
+  ownBubbleColor,
   staffBubbleColor,
-  authorColor = "colors.background",
-  textColor = "colors.background",
-  staffColor = STAFF_GOLD,
-  staffTagTextColor = "colors.text",
-  bidColor = BID_GREEN,
-  toggleColor = "colors.text",
-  toggleTextColor = "colors.background",
+  authorColor,
+  textColor,
+  staffColor,
+  staffTagTextColor,
+  bidColor,
+  toggleColor,
+  toggleTextColor,
   authorTypography,
   textTypography,
   spacing,
@@ -281,15 +283,15 @@ export default function LiveComments01({
   // An unknown value (a bad publish) keeps the default: the shopper's own lines on the right.
   const rightSideBelongsTo = rightSide === "staff" || rightSide === "none" ? rightSide : "own";
   const look = {
-    bubble: getThemeValue(colorOr(bubbleColor, "colors.text")),
-    ownBubble: getThemeValue(colorOr(ownBubbleColor, "colors.text")),
+    bubble: getThemeValue(bubbleColor, "colors.onBackground"),
+    ownBubble: getThemeValue(ownBubbleColor, "colors.onBackground"),
     // Everyone's colour unless the PM gave the host and moderators their own.
-    staffBubble: getThemeValue(colorOr(staffBubbleColor, colorOr(bubbleColor, "colors.text"))),
-    author: getThemeValue(colorOr(authorColor, "colors.background")),
-    words: getThemeValue(colorOr(textColor, "colors.background")),
-    staff: getThemeValue(colorOr(staffColor, STAFF_GOLD)),
-    staffTagText: getThemeValue(colorOr(staffTagTextColor, "colors.text")),
-    bid: getThemeValue(colorOr(bidColor, BID_GREEN)),
+    staffBubble: getThemeValue(staffBubbleColor, getThemeValue(bubbleColor, "colors.onBackground")),
+    author: getThemeValue(authorColor, "colors.background"),
+    words: getThemeValue(textColor, "colors.background"),
+    staff: getThemeValue(staffColor, STAFF_GOLD),
+    staffTagText: getThemeValue(staffTagTextColor, "colors.onBackground"),
+    bid: getThemeValue(bidColor, BID_GREEN),
     // 14 on 19, the name bold.
     authorText: text("body", { size: 14, weight: "700", lineHeight: 19 }, authorTypography),
     wordsText: text("body", { size: 14, lineHeight: 19 }, textTypography),
@@ -402,7 +404,7 @@ export default function LiveComments01({
   // As tall as the lines (a guess until they are measured), up to the cap: the list needs a height to
   // know what to draw, and a pane of three lines mustn't take a quarter of the screen.
   const paneHeight = Math.min(maxHeight, contentHeight ?? lines.length * ROW_GUESS);
-  const toggleInk = getThemeValue(colorOr(toggleTextColor, "colors.background"));
+  const toggleInk = getThemeValue(toggleTextColor, "colors.background");
   const toggleWords = hidden ? textOr(showLabel, DEFAULTS.showLabel) : textOr(hideLabel, DEFAULTS.hideLabel);
 
   return (
@@ -435,7 +437,7 @@ export default function LiveComments01({
           accessibilityState={{ expanded: !hidden }}
           hitSlop={TOGGLE_REACH}
           onPress={onToggleHidden}
-          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(colorOr(toggleColor, "colors.text")) }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.toggle, { backgroundColor: getThemeValue(toggleColor, "colors.onBackground") }, pressed && styles.pressed]}
         >
           <Ionicons name={hidden ? "chevron-up" : "chevron-down"} size={15} color={toggleInk} />
           <Text allowFontScaling={fontScaling} style={[{ color: toggleInk }, text("body", { size: 13, weight: "600" })]}>

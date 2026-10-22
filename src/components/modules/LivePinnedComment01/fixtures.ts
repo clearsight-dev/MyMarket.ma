@@ -29,4 +29,6 @@ export const fixtures = {
     textColor: "",
     spacing: { marginLeft: "far", marginRight: -1 } as unknown as TSpacing,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank.
+  badColours: { pinnedComment: pin, backgroundColor: "#12", textColor: "cream-ish", iconColor: "  " },
 } satisfies Record<string, LivePinnedComment01Props>;

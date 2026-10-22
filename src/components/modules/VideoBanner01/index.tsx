@@ -62,9 +62,9 @@ export interface VideoBanner01Props {
    * phone asks for less motion. A tap plays it, a tap on the playing video pauses it. Default: off.
    */
   showPlayButton?: TBoolean;
-  /** The play button's disc. Default: "colors.scrim". */
+  /** The play button's disc. Default: see-through dark, rgba(17,17,17,0.45). */
   playButtonColor?: TColor;
-  /** The play button's triangle. Default: white. */
+  /** The play button's triangle. Default: white, #FFFFFF. */
   playIconColor?: TColor;
   /** For screen readers: the video while it waits for a tap. `{title}` becomes the video's name. */
   playAccessibilityLabel?: TText;
@@ -75,37 +75,37 @@ export interface VideoBanner01Props {
   title?: TText;
   /** `left` (default) or `center`. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
 
   /** Under the video. Empty: none. */
   caption?: TText;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   captionColor?: TColor;
   captionTypography?: TTypography;
   /** A line under the caption. Empty: none. */
   subheading?: TText;
-  /** Default: as the caption. */
+  /** Default: `captionColor`'s, as the caption. */
   subheadingColor?: TColor;
   subheadingTypography?: TTypography;
   /** The caption, its line and the button: `center`, or `left`. Default: centred, left in a caption box. */
   wordsAlign?: TEnum<"left" | "center">;
   /** The caption and its line in a box joined to the video's foot. Default: off. */
   captionBox?: TBoolean;
-  /** The caption box's colour. Default: "colors.surface". */
+  /** The caption box's colour. Default: soft grey, #F1F1F1. */
   captionBoxColor?: TColor;
   /** Between the heading, the video, the caption and the button, 0–32 (default 16). */
   captionGap?: TNumber;
 
   /** Under the caption. Shown only with a collection to open. Empty: no button. */
   buttonLabel?: TText;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
-  /** Default: "colors.onPrimary". */
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /**
-   * The button's 1-point outline. Default: "transparent", none (until 2026-10-19 `buttonColor`, the
+   * The button's 1-point outline. Default: none, transparent (until 2026-10-19 `buttonColor`, the
    * fill's field: a ring never takes a fill's, §6.2 rule 17).
    */
   buttonBorderColor?: TColor;
@@ -178,9 +178,6 @@ function drawableAddress(imageUrl: unknown): string | null {
   const address = wordsOf(imageUrl);
   return /^https:\/\//i.test(address) || /^data:image\//i.test(address) ? address : null;
 }
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /** A template with `{title}` filled in. */
 const withTitle = (template: string, title: string) => template.split("{title}").join(title);
@@ -338,9 +335,9 @@ export default function VideoBanner01({
   const controlsOn = controlsShown && (!waitsForTap || startedByShopper);
   const tapToPlay = waitsForTap && !onWeb && !controlsOn;
   const playButtonShown = showPlayButton === true && (onWeb || (waitsForTap && !startedByShopper));
-  const fill = getThemeValue(colorOr(buttonColor, "colors.primary"));
-  const captionInk = colorOr(captionColor, "colors.text");
-  const ground = wordsOf(backgroundColor) ? { backgroundColor: getThemeValue(wordsOf(backgroundColor)) } : null;
+  const fill = getThemeValue(buttonColor, "colors.primary");
+  const captionInk = getThemeValue(captionColor, "colors.onBackground");
+  const ground = { backgroundColor: getThemeValue(backgroundColor) };
 
   const posterImage = poster ? (
     <Image source={{ uri: poster }} resizeMode="cover" style={StyleSheet.absoluteFill} transition={0} />
@@ -349,7 +346,7 @@ export default function VideoBanner01({
     // The web's stand-in: the poster, or a placeholder that says a video goes here.
     posterImage ?? (
       <View style={[StyleSheet.absoluteFill, styles.placeholder]}>
-        <Ionicons name="videocam-outline" size={32} color={getThemeValue("colors.muted")} />
+        <Ionicons name="videocam-outline" size={32} color="#707070" />
       </View>
     )
   ) : (
@@ -370,8 +367,8 @@ export default function VideoBanner01({
   );
   const playButton = playButtonShown ? (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.centre]}>
-      <View style={[styles.playDisc, { backgroundColor: getThemeValue(colorOr(playButtonColor, "colors.scrim")) }]}>
-        <Ionicons name="play" size={26} color={getThemeValue(colorOr(playIconColor, "#FFFFFF"))} style={styles.playGlyph} />
+      <View style={[styles.playDisc, { backgroundColor: getThemeValue(playButtonColor, "rgba(17,17,17,0.45)") }]}>
+        <Ionicons name="play" size={26} color={getThemeValue(playIconColor, "#FFFFFF")} style={styles.playGlyph} />
       </View>
     </View>
   ) : null;
@@ -380,7 +377,7 @@ export default function VideoBanner01({
   const roundedFrame = radius > 0 && !sidePicture && !boxed ? { borderRadius: radius } : null;
   const frameStyle = [
     sidePicture ? styles.half : styles.frame,
-    { aspectRatio: shape, backgroundColor: getThemeValue("colors.surface") },
+    { aspectRatio: shape, backgroundColor: "#F1F1F1" },
     roundedFrame,
   ];
   const frame = tapToPlay ? (
@@ -427,7 +424,7 @@ export default function VideoBanner01({
       style={[
         styles.caption,
         !centred && styles.leftWords,
-        { color: getThemeValue(captionInk) },
+        { color: captionInk },
         text("subheading", { size: 18, lineHeight: 27 }, captionTypography),
       ]}
     >
@@ -440,7 +437,7 @@ export default function VideoBanner01({
       style={[
         styles.caption,
         !centred && styles.leftWords,
-        { color: getThemeValue(colorOr(subheadingColor, captionInk)), marginTop: captionWords ? 4 : 0 },
+        { color: getThemeValue(subheadingColor, captionInk), marginTop: captionWords ? 4 : 0 },
         text("body", { size: 15 }, subheadingTypography),
       ]}
     >
@@ -466,7 +463,7 @@ export default function VideoBanner01({
           style={[
             styles.title,
             titleAlign === "center" && styles.centredWords,
-            { color: getThemeValue(colorOr(titleColor, "colors.text")) },
+            { color: getThemeValue(titleColor, "colors.onBackground") },
             text("heading", { size: 20, weight: "600" }, titleTypography),
           ]}
         >
@@ -476,7 +473,7 @@ export default function VideoBanner01({
       {boxed ? (
         <View style={[styles.boxGroup, radius > 0 ? { borderRadius: radius } : null]}>
           {media}
-          <View style={[styles.captionBox, { backgroundColor: getThemeValue(colorOr(captionBoxColor, "colors.surface")) }]}>
+          <View style={[styles.captionBox, { backgroundColor: getThemeValue(captionBoxColor, "#F1F1F1") }]}>
             {captionText}
             {lineText}
           </View>
@@ -499,7 +496,7 @@ export default function VideoBanner01({
             {
               backgroundColor: fill,
               // None unless the PM outlines it: the fill shows under it, as it did when the border took the fill's colour.
-              borderColor: getThemeValue(colorOr(buttonBorderColor, "transparent")),
+              borderColor: getThemeValue(buttonBorderColor, "transparent"),
               borderRadius: numberInRange(buttonCornerRadius, 0, 24, 0),
             },
             pressed && styles.pressed,
@@ -510,7 +507,7 @@ export default function VideoBanner01({
             numberOfLines={1}
             style={[
               styles.buttonWords,
-              { color: getThemeValue(colorOr(buttonTextColor, "colors.onPrimary")) },
+              { color: getThemeValue(buttonTextColor, "colors.onPrimary") },
               text("body", { size: 16, weight: "700", lineHeight: 24 }, buttonTypography),
             ]}
           >

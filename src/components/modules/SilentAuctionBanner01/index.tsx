@@ -106,22 +106,22 @@ export interface SilentAuctionBanner01Props {
   liveTagIcon?: TText;
   /** The icon in the tag before the round starts. Default: `time-outline`. */
   upcomingTagIcon?: TText;
-  /** The tag while bidding is open. Default: the brand colour ("colors.primary"). */
+  /** The tag while bidding is open. Default: the theme's primary. */
   liveTagColor?: TColor;
-  /** The tag before the round starts. Default: the brand colour ("colors.primary"). */
+  /** The tag before the round starts. Default: the theme's primary. */
   upcomingTagColor?: TColor;
-  /** The tag's words and icon. Default: the page colour ("colors.background"). */
+  /** The tag's words and icon. Default: the theme's background. */
   tagTextColor?: TColor;
-  /** The title and summary on the picture. Default: the page colour ("colors.background"). */
+  /** The title and summary on the picture. Default: the theme's background. */
   posterTextColor?: TColor;
   titleTypography?: TTypography;
-  /** The pill. Default: the page colour ("colors.background"). */
+  /** The pill. Default: the theme's background. */
   buttonColor?: TColor;
-  /** Default: the brand colour ("colors.primary"). */
+  /** Default: the theme's primary. */
   buttonTextColor?: TColor;
-  /** The ring round each lot photo, and the "+N" circle. Default: the brand colour ("colors.primary"). */
+  /** The ring round each lot photo, and the "+N" circle. Default: the theme's primary. */
   lotPhotoRingColor?: TColor;
-  /** The "+N" on its circle (`lotPhotoRingColor`). Default: the page colour ("colors.background"). */
+  /** The "+N" on its circle (`lotPhotoRingColor`). Default: the theme's background. */
   moreLotsTextColor?: TColor;
   /** Card corner radius, 0–24 (default 12). */
   cardRadius?: TNumber;
@@ -301,15 +301,15 @@ export default function SilentAuctionBanner01({
   maxLotPhotos = 3,
   liveTagIcon,
   upcomingTagIcon,
-  liveTagColor = "colors.primary",
-  upcomingTagColor = "colors.primary",
-  tagTextColor = "colors.background",
-  posterTextColor = "colors.background",
+  liveTagColor,
+  upcomingTagColor,
+  tagTextColor,
+  posterTextColor,
   titleTypography,
-  buttonColor = "colors.background",
-  buttonTextColor = "colors.primary",
-  lotPhotoRingColor = "colors.primary",
-  moreLotsTextColor = "colors.background",
+  buttonColor,
+  buttonTextColor,
+  lotPhotoRingColor,
+  moreLotsTextColor,
   cardRadius = 12,
   cardAspectRatio = CARD_SHAPE,
   spacing,
@@ -354,7 +354,7 @@ export default function SilentAuctionBanner01({
 
   const tagWords = scheduled ? textOr(upcomingTagLabel, DEFAULTS.upcomingTagLabel) : textOr(liveTagLabel, DEFAULTS.liveTagLabel);
   const tagIcon = scheduled ? iconOr(upcomingTagIcon, DEFAULTS.upcomingTagIcon) : iconOr(liveTagIcon, DEFAULTS.liveTagIcon);
-  const tagInk = getThemeValue(tagTextColor);
+  const tagInk = getThemeValue(tagTextColor, "colors.background");
   // The pill says where a tap goes, so it shows only when there is somewhere to go.
   const buttonWords =
     showButton !== false && onPress ? (scheduled ? textOr(preShopLabel, DEFAULTS.preShopLabel) : textOr(bidNowLabel, DEFAULTS.bidNowLabel)) : "";
@@ -367,10 +367,10 @@ export default function SilentAuctionBanner01({
           .slice(0, Math.round(clamp(maxLotPhotos, 1, 5, 3)))
       : [];
   const otherLots = photographed.length > 0 ? lots.length - photographed.length : 0;
-  const ringColor = getThemeValue(lotPhotoRingColor);
+  const ringColor = getThemeValue(lotPhotoRingColor, "colors.primary");
   const photoGround = getThemeValue("colors.background");
 
-  const ink = getThemeValue(posterTextColor);
+  const ink = getThemeValue(posterTextColor, "colors.background");
   const cardName = [
     textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel).split("{title}").join(title),
     tagWords,
@@ -381,14 +381,14 @@ export default function SilentAuctionBanner01({
   const cardLook = {
     aspectRatio: clamp(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
     borderRadius: clamp(cardRadius, 0, 24, 12),
-    backgroundColor: getThemeValue("colors.surface"),
+    backgroundColor: "#F1F1F1",
   };
 
   const content = (
     <>
       {picture ? <Image source={{ uri: picture }} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
       <LinearGradient colors={SCRIM} locations={SCRIM_STOPS} style={StyleSheet.absoluteFill} />
-      <View style={[styles.tag, { backgroundColor: getThemeValue(scheduled ? upcomingTagColor : liveTagColor) }]}>
+      <View style={[styles.tag, { backgroundColor: scheduled ? getThemeValue(upcomingTagColor, "colors.primary") : getThemeValue(liveTagColor, "colors.primary") }]}>
         <Ionicons name={tagIcon} size={12} color={tagInk} />
         <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.tagWords, { color: tagInk }, text("subheading", { size: 11, lineHeight: 16.5 })]}>
           {tagWords}
@@ -413,11 +413,11 @@ export default function SilentAuctionBanner01({
           <View style={styles.buttonRow}>
             {/* Part of the card's button, so a tap on it opens the lots as the card does. */}
             {buttonWords ? (
-              <View style={[styles.button, { backgroundColor: getThemeValue(buttonColor) }]}>
+              <View style={[styles.button, { backgroundColor: getThemeValue(buttonColor, "colors.background") }]}>
                 <Text
                   allowFontScaling={fontScaling}
                   numberOfLines={1}
-                  style={[{ color: getThemeValue(buttonTextColor) }, text("heading", { size: 15, weight: "700", lineHeight: 22.5 })]}
+                  style={[{ color: getThemeValue(buttonTextColor, "colors.primary") }, text("heading", { size: 15, weight: "700", lineHeight: 22.5 })]}
                 >
                   {buttonWords}
                 </Text>
@@ -429,14 +429,14 @@ export default function SilentAuctionBanner01({
               <View style={styles.photos} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {[...photographed].reverse().map((lot, place) => (
                   <View key={`${lot.thumbnailUrl}-${place}`} style={[styles.photo, { backgroundColor: photoGround }, place > 0 && styles.overlapping]}>
-                    <View style={[styles.photoRing, { borderColor: ringColor, backgroundColor: getThemeValue("colors.surface") }]}>
+                    <View style={[styles.photoRing, { borderColor: ringColor, backgroundColor: "#F1F1F1" }]}>
                       <Image source={{ uri: lot.thumbnailUrl }} resizeMode="cover" style={StyleSheet.absoluteFill} />
                     </View>
                   </View>
                 ))}
                 {otherLots > 0 ? (
                   <View style={[styles.photo, styles.overlapping, styles.centred, { backgroundColor: ringColor }]}>
-                    <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(moreLotsTextColor) }, text("body", { size: 11, lineHeight: 16.5 })]}>
+                    <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(moreLotsTextColor, "colors.background") }, text("body", { size: 11, lineHeight: 16.5 })]}>
                       {`+${otherLots}`}
                     </Text>
                   </View>

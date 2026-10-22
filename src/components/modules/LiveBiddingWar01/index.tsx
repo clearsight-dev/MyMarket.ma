@@ -16,9 +16,9 @@ export interface LiveBiddingWar01Props {
   subtitle?: TText;
   /** For screen readers: what is said as the banner plays. `{title}` and `{subtitle}` become its words. */
   announcement?: TText;
-  /** "BIDDING WAR". */
+  /** "BIDDING WAR". Default: gold, #F8DF7A. */
   titleColor?: TColor;
-  /** "STARTS NOW!". */
+  /** "STARTS NOW!". Default: the theme's background. */
   subtitleColor?: TColor;
   /** A knock on the phone as the banner plays. */
   withHaptics?: TBoolean;
@@ -53,8 +53,6 @@ const STILL_MS = 2500;
 /** A lean, iOS only (a skew, not an italic face). */
 const LEAN = Platform.OS === "ios" ? [{ skewX: "-6deg" }] : [];
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
@@ -93,8 +91,8 @@ export default function LiveBiddingWar01({
   title,
   subtitle,
   announcement,
-  titleColor = TITLE_GOLD,
-  subtitleColor = "colors.background",
+  titleColor,
+  subtitleColor,
   withHaptics = true,
 }: LiveBiddingWar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -151,7 +149,7 @@ export default function LiveBiddingWar01({
   }, [active, reduceMotion, titleIn, gavelsIn, flaresIn]);
 
   if (!active) return null;
-  const shadow = withAlpha(getThemeValue("colors.text"), 0.75);
+  const shadow = withAlpha(getThemeValue("colors.onBackground"), 0.75);
   const flareStyle = { opacity: flaresIn, transform: [{ scale: flaresIn }] };
 
   return (
@@ -176,7 +174,7 @@ export default function LiveBiddingWar01({
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
-            style={[styles.title, { color: getThemeValue(colorOr(titleColor, TITLE_GOLD)), textShadowColor: shadow }, text("display", { size: 40, weight: "900" })]}
+            style={[styles.title, { color: getThemeValue(titleColor, TITLE_GOLD), textShadowColor: shadow }, text("display", { size: 40, weight: "900" })]}
           >
             {titleWords}
           </Text>
@@ -198,7 +196,7 @@ export default function LiveBiddingWar01({
             minimumFontScale={0.7}
             style={[
               styles.subtitle,
-              { color: getThemeValue(colorOr(subtitleColor, "colors.background")), textShadowColor: shadow, transform: LEAN },
+              { color: getThemeValue(subtitleColor, "colors.background"), textShadowColor: shadow, transform: LEAN },
               text("display", { size: 26, weight: "900" }),
             ]}
           >

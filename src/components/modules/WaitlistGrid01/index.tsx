@@ -121,23 +121,31 @@ export interface WaitlistGrid01Props {
   /** Card corner radius, 0–24. */
   cardRadius?: TNumber;
   showCardBorder?: TBoolean;
+  /** Default: the theme's background. */
   cardColor?: TColor;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The size and colour beside or under the price, and the date the size was added. Default: "colors.muted". */
+  /** The size and colour beside or under the price, and the date the size was added. Default: grey, #707070. */
   detailsColor?: TColor;
-  /** The pre-order and Add to Cart button. */
+  /** The pre-order and Add to Cart button. Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
-  /** The greyed button on a size the cart already holds. */
+  /** The greyed button on a size the cart already holds. Default: soft grey, #F1F1F1. */
   inCartButtonColor?: TColor;
+  /** Default: grey, #707070. */
   inCartButtonTextColor?: TColor;
-  /** The flag on a size you can buy now: Pre-order, Back in stock. */
+  /** The flag on a size you can buy now: Pre-order, Back in stock. Default: the theme's primary. */
   readyFlagColor?: TColor;
+  /** Default: the theme's onPrimary. */
   readyFlagTextColor?: TColor;
-  /** The flag on a size still waiting, or already in the cart. */
+  /** The flag on a size still waiting, or already in the cart. Default: the theme's background. */
   plainFlagColor?: TColor;
+  /** Default: grey, #707070. */
   plainFlagTextColor?: TColor;
+  /** Default: the theme's primary. */
   starColor?: TColor;
   /**
    * A colour inside the star's outline on a product that isn't a favourite yet, so the photo doesn't
@@ -149,6 +157,7 @@ export interface WaitlistGrid01Props {
   favoriteSavedIcon?: TText;
   /** The star on a product that isn't a favourite yet. An Ionicons name; a name Ionicons doesn't have draws the default. */
   favoriteNotSavedIcon?: TText;
+  /** Default: grey, #707070. */
   removeColor?: TColor;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -183,12 +192,15 @@ export interface WaitlistGrid01Props {
   checkoutLabel?: TText;
   continueLabel?: TText;
   closeLabel?: TText;
+  /** Default: white, #FFFFFF. */
   sheetBackgroundColor?: TColor;
-  /** The "Success!" sheet's heading, and the added line's title and price. Default: "colors.text". */
+  /** The "Success!" sheet's heading, and the added line's title and price. Default: the theme's onBackground. */
   sheetTextColor?: TColor;
+  /** Default: a light see-through dark, rgba(0,0,0,0.2). */
   sheetBackdropColor?: TColor;
+  /** Default: the theme's primary. */
   sheetAccentColor?: TColor;
-  /** Proceed to Checkout's words and spinner, on the accent's fill. Default: "colors.onPrimary". */
+  /** Proceed to Checkout's words and spinner, on the accent's fill. Default: the theme's onPrimary. */
   sheetButtonTextColor?: TColor;
   sheetHeadingTypography?: TTypography;
   /** Sheet corner radius, 0–24. */
@@ -626,23 +638,23 @@ export default function WaitlistGrid01({
   gap = 8,
   cardRadius = 0,
   showCardBorder = false,
-  cardColor = "colors.background",
-  titleColor = "colors.text",
-  priceColor = "colors.text",
-  detailsColor = "colors.muted",
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
-  inCartButtonColor = "colors.surface",
-  inCartButtonTextColor = "colors.muted",
-  readyFlagColor = "colors.primary",
-  readyFlagTextColor = "colors.onPrimary",
-  plainFlagColor = "colors.background",
-  plainFlagTextColor = "colors.muted",
-  starColor = "colors.primary",
+  cardColor,
+  titleColor,
+  priceColor,
+  detailsColor,
+  buttonColor,
+  buttonTextColor,
+  inCartButtonColor,
+  inCartButtonTextColor,
+  readyFlagColor,
+  readyFlagTextColor,
+  plainFlagColor,
+  plainFlagTextColor,
+  starColor,
   favoriteFillColor,
   favoriteSavedIcon = DEFAULTS.favoriteSavedIcon,
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
-  removeColor = "colors.muted",
+  removeColor,
   titleTypography,
   priceTypography,
   onPressItem,
@@ -673,29 +685,29 @@ export default function WaitlistGrid01({
   const { getThemeValue, text, fontScaling } = useTheme();
   const colors = useMemo<CardColors>(
     () => ({
-      card: getThemeValue(cardColor),
-      border: getThemeValue("colors.border"),
-      lightBackground: getThemeValue("colors.surface"),
-      title: getThemeValue(titleColor),
-      price: getThemeValue(priceColor),
-      details: getThemeValue(detailsColor),
-      button: getThemeValue(buttonColor),
-      buttonText: getThemeValue(buttonTextColor),
-      inCartButton: getThemeValue(inCartButtonColor),
-      inCartButtonText: getThemeValue(inCartButtonTextColor),
-      readyFlag: getThemeValue(readyFlagColor),
-      readyFlagText: getThemeValue(readyFlagTextColor),
-      plainFlag: getThemeValue(plainFlagColor),
-      plainFlagText: getThemeValue(plainFlagTextColor),
+      card: getThemeValue(cardColor, "colors.background"),
+      border: "#E2E2E2",
+      lightBackground: "#F1F1F1",
+      title: getThemeValue(titleColor, "colors.onBackground"),
+      price: getThemeValue(priceColor, "colors.onBackground"),
+      details: getThemeValue(detailsColor, "#707070"),
+      button: getThemeValue(buttonColor, "colors.primary"),
+      buttonText: getThemeValue(buttonTextColor, "colors.onPrimary"),
+      inCartButton: getThemeValue(inCartButtonColor, "#F1F1F1"),
+      inCartButtonText: getThemeValue(inCartButtonTextColor, "#707070"),
+      readyFlag: getThemeValue(readyFlagColor, "colors.primary"),
+      readyFlagText: getThemeValue(readyFlagTextColor, "colors.onPrimary"),
+      plainFlag: getThemeValue(plainFlagColor, "colors.background"),
+      plainFlagText: getThemeValue(plainFlagTextColor, "#707070"),
       // The product card's "Being auctioned" flag (ProductGrid01): the same look for the same news.
-      auctionFlag: getThemeValue("colors.warning"),
+      auctionFlag: "#111111",
       auctionFlagText: getThemeValue("colors.onPrimary"),
-      star: getThemeValue(starColor),
-      remove: getThemeValue(removeColor),
-      overlay: getThemeValue("colors.overlay"),
+      star: getThemeValue(starColor, "colors.primary"),
+      remove: getThemeValue(removeColor, "#707070"),
+      overlay: "#111111",
       textOnOverlay: getThemeValue("colors.onPrimary"),
       // Only a colour the PM set: anything else (empty, a bad publish that isn't words) is no fill.
-      favoriteFill: typeof favoriteFillColor === "string" && favoriteFillColor.trim() !== "" ? getThemeValue(favoriteFillColor) : "",
+      favoriteFill: getThemeValue(favoriteFillColor),
     }),
     [getThemeValue, cardColor, titleColor, priceColor, detailsColor, buttonColor, buttonTextColor, inCartButtonColor, inCartButtonTextColor,
       readyFlagColor, readyFlagTextColor, plainFlagColor, plainFlagTextColor, starColor, removeColor, favoriteFillColor],
@@ -811,7 +823,7 @@ export default function WaitlistGrid01({
     />
   ) : error ? (
     <View style={styles.state}>
-      <Text allowFontScaling={fontScaling} style={[styles.center, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>{errorLabel}</Text>
+      <Text allowFontScaling={fontScaling} style={[styles.center, { color: "#707070" }, text("body", { size: 14 })]}>{errorLabel}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={onRetry}
@@ -821,7 +833,7 @@ export default function WaitlistGrid01({
       </Pressable>
     </View>
   ) : noMatch ? (
-    <Text allowFontScaling={fontScaling} style={[styles.center, styles.state, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>
+    <Text allowFontScaling={fontScaling} style={[styles.center, styles.state, { color: "#707070" }, text("body", { size: 14 })]}>
       {typeof noMatchLabel === "string" && noMatchLabel.trim() !== "" ? noMatchLabel : DEFAULTS.noMatchLabel}
     </Text>
   ) : null;
@@ -849,11 +861,11 @@ export default function WaitlistGrid01({
       checkoutLabel={checkoutLabel}
       continueLabel={continueLabel}
       closeLabel={closeLabel}
-      backgroundColor={sheetBackgroundColor}
-      textColor={sheetTextColor}
-      backdropColor={sheetBackdropColor}
-      accentColor={sheetAccentColor}
-      buttonTextColor={sheetButtonTextColor}
+      backgroundColor={getThemeValue(sheetBackgroundColor, "#FFFFFF")}
+      textColor={getThemeValue(sheetTextColor, "colors.onBackground")}
+      backdropColor={getThemeValue(sheetBackdropColor, "rgba(0,0,0,0.2)")}
+      accentColor={getThemeValue(sheetAccentColor, "colors.primary")}
+      buttonTextColor={getThemeValue(sheetButtonTextColor, "colors.onPrimary")}
       headingTypography={sheetHeadingTypography}
       borderRadius={sheetRadius}
       thumbRadius={thumbRadius}

@@ -217,6 +217,27 @@ describe("LiveHeader01", () => {
     expect(header()).toHaveStyle({ paddingTop: 2, paddingLeft: 12, marginBottom: 6 });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    const ink = THEME.colors.onBackground.light;
+    const light = THEME.colors.background.light;
+    await renderTile(<LiveHeader01 {...fixtures.badColours} startedAt={startedAgo(TWELVE_MINUTES)} holdEndTimes={[Date.now() + 8 * 60_000]} />);
+    expect(button("Mute stream")).toHaveStyle({ backgroundColor: ink });
+    expect(screen.getByTestId("icon:arrow-back")).toHaveProp("color", light);
+    expect(screen.getByTestId("icon:volume-high")).toHaveProp("color", light);
+    expect(pillOf("LIVE")).toHaveStyle({ backgroundColor: ink });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: light });
+    expect(pillOf("00:12:23")).toHaveStyle({ backgroundColor: light });
+    expect(screen.getByText("00:12:23")).toHaveStyle({ color: ink });
+    expect(pillOf("48")).toHaveStyle({ backgroundColor: ink });
+    expect(screen.getByText("48")).toHaveStyle({ color: light });
+    expect(button("Cart, 5")).toHaveStyle({ backgroundColor: light });
+    expect(screen.getByTestId("icon:cart-outline")).toHaveProp("color", ink);
+    expect(badgeOf(button("Cart, 5"))).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("5")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByLabelText(/^Cart reservation ends in /)).toHaveStyle({ backgroundColor: ink });
+    expect(screen.getByText(/^\d+:\d\d$/)).toHaveStyle({ color: light });
+  });
+
   test("the clock is the header's own: it counts up from when the show started, a second at a time", async () => {
     await renderTile(<LiveHeader01 {...fixtures.playing} startedAt={startedAgo(TWELVE_MINUTES - 400)} />);
     expect(screen.getByText("00:12:22")).toBeOnTheScreen();

@@ -86,14 +86,16 @@ export interface ReplayGrid01Props {
   gap?: TNumber;
   /** Poster corner radius, 0–16. */
   cardRadius?: TNumber;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The time under the title. Default: "colors.muted". */
+  /** The time under the title. Default: grey, #707070. */
   timeColor?: TColor;
-  /** The views pill. Default: the theme's wash for controls over video ("colors.scrim"). */
+  /** The views pill. Default: see-through dark, rgba(17,17,17,0.45), as controls over video. */
   viewsPillColor?: TColor;
+  /** Default: white, #FFFFFF. */
   viewsTextColor?: TColor;
-  /** The spinners. */
+  /** The spinners. Default: the theme's primary. */
   accentColor?: TColor;
 }
 
@@ -322,12 +324,12 @@ export default function ReplayGrid01({
   spacing,
   gap = 12,
   cardRadius = 10,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  timeColor = "colors.muted",
-  viewsPillColor = "colors.scrim",
-  viewsTextColor = "#FFFFFF",
-  accentColor = "colors.primary",
+  timeColor,
+  viewsPillColor,
+  viewsTextColor,
+  accentColor,
 }: ReplayGrid01Props) {
   const { getThemeValue } = useTheme();
   const replays = useMemo(() => drawableReplays(givenReplays), [givenReplays]);
@@ -375,12 +377,12 @@ export default function ReplayGrid01({
       radius: clamp(cardRadius, 0, 16, 10),
       titleTypography,
       colors: {
-        placeholder: getThemeValue("colors.surface"),
-        title: getThemeValue(titleColor),
-        time: getThemeValue(timeColor),
-        pill: getThemeValue(viewsPillColor),
-        pillText: getThemeValue(viewsTextColor),
-        playFill: withAlpha(getThemeValue("colors.text"), 0.35),
+        placeholder: "#F1F1F1",
+        title: getThemeValue(titleColor, "colors.onBackground"),
+        time: getThemeValue(timeColor, "#707070"),
+        pill: getThemeValue(viewsPillColor, "rgba(17,17,17,0.45)"),
+        pillText: getThemeValue(viewsTextColor, "#FFFFFF"),
+        playFill: withAlpha(getThemeValue("colors.onBackground"), 0.35),
         playRing: withAlpha(page, 0.9),
         play: page,
       },
@@ -443,7 +445,7 @@ export default function ReplayGrid01({
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
 
-  const accent = getThemeValue(accentColor);
+  const accent = getThemeValue(accentColor, "colors.primary");
   return (
     <FlashList
       data={replays}

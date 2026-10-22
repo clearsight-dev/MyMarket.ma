@@ -159,6 +159,31 @@ describe("SilentAuctionBanner01, a round with bidding open", () => {
     expect(card()).toHaveStyle({ borderRadius: 4, aspectRatio: 1.2 });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<SilentAuctionBanner01 {...fixtures.themeColours} />);
+    expect(boxOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.onAccent.light });
+    expect(screen.getByText("Fall Jewel Auction")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(boxOf("Bid Now")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Bid Now")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(lotPhotos()[0].parent).toHaveStyle({ borderColor: THEME.colors.accent.light });
+    expect(screen.getByText("+5", { includeHiddenElements: true })).toHaveStyle({ color: THEME.colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<SilentAuctionBanner01 {...fixtures.badColours} />);
+    expect(boxOf("LIVE")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("LIVE")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByTestId("icon:radio-outline")).toHaveProp("color", THEME.colors.background.light);
+    expect(screen.getByText("Fall Jewel Auction")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(boxOf("Bid Now")).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("Bid Now")).toHaveStyle({ color: THEME.colors.primary.light });
+    expect(lotPhotos()[0].parent).toHaveStyle({ borderColor: THEME.colors.primary.light });
+    expect(screen.getByText("+5", { includeHiddenElements: true })).toHaveStyle({ color: THEME.colors.background.light });
+    await renderTile(<SilentAuctionBanner01 {...fixtures.badUpcomingColour} />);
+    expect(boxOf("UPCOMING")).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+  });
+
   test("the \"+N\" takes the PM's colour on its circle; by default the page colour (§6.2 rule 17)", async () => {
     await renderTile(<SilentAuctionBanner01 {...fixtures.activeWithPress} {...fixtures.ownTextColors} />);
     expect(screen.getByText("+5", { includeHiddenElements: true })).toHaveStyle({ color: "#101010" });

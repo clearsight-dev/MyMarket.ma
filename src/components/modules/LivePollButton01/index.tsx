@@ -47,20 +47,24 @@ export interface LivePollButton01Props {
   /** For screen readers: the sheet's close button. */
   closeLabel?: TText;
 
-  /** The chip's fill. */
+  /** The chip's fill. Default: the theme's onBackground. */
   chipColor?: TColor;
-  /** The chip's words and icon. */
+  /** The chip's words and icon. Default: the theme's background. */
   chipTextColor?: TColor;
+  /** Default: the theme's background. */
   sheetColor?: TColor;
-  /** The title, the question, the choices and the count. */
+  /** The title, the question, the choices and the count. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** Each choice's row. */
+  /** Each choice's row. Default: the theme's background. */
   optionColor?: TColor;
-  /** The other choices' result bars, once voted, drawn as given (transparency, if any, in the colour: #RRGGBBAA). */
+  /**
+   * The other choices' result bars, once voted, drawn as given (transparency, if any, in the colour:
+   * #RRGGBBAA). Default: light grey, #E8E6E6.
+   */
   barColor?: TColor;
-  /** The shopper's own choice's result bar, once voted, drawn as given. */
+  /** The shopper's own choice's result bar, once voted, drawn as given. Default: blue at 20%, #1060E033. */
   pickedBarColor?: TColor;
-  /** The shopper's own choice's words and percentage, once voted. */
+  /** The shopper's own choice's words and percentage, once voted. Default: blue, #1060E0. */
   pickedTextColor?: TColor;
   /** The sheet's tallest, as a share of the screen, 40–90 (%). Many choices scroll inside it. */
   sheetHeightPercent?: TNumber;
@@ -122,8 +126,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 };
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const fill = (template: string, words: Record<string, string>) =>
   Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
 /** A count the SDK gave, as a whole number of 0 or more. */
@@ -179,14 +181,14 @@ export default function LivePollButton01({
   voteForLabel = DEFAULTS.voteForLabel,
   resultLabel = DEFAULTS.resultLabel,
   closeLabel = DEFAULTS.closeLabel,
-  chipColor = "colors.text",
-  chipTextColor = "colors.background",
-  sheetColor = "colors.background",
-  textColor = "colors.text",
-  optionColor = "colors.background",
-  barColor = RESULT_COLORS.otherBar,
-  pickedBarColor = RESULT_COLORS.pickedBar,
-  pickedTextColor = RESULT_COLORS.pickedText,
+  chipColor,
+  chipTextColor,
+  sheetColor,
+  textColor,
+  optionColor,
+  barColor,
+  pickedBarColor,
+  pickedTextColor,
   sheetHeightPercent,
   spacing,
 }: LivePollButton01Props) {
@@ -199,11 +201,11 @@ export default function LivePollButton01({
   const chipWords = wordsOr(label, DEFAULTS.label);
   const votes = wholeCount(poll.totalVotes);
   const countWords = fill(votes === 1 ? wordsOr(oneVoteLabel, DEFAULTS.oneVoteLabel) : wordsOr(voteCountLabel, DEFAULTS.voteCountLabel), { count: String(votes) });
-  const onChip = getThemeValue(colorOr(chipTextColor, "colors.background"));
-  const ink = getThemeValue(colorOr(textColor, "colors.text"));
-  const bar = getThemeValue(colorOr(barColor, RESULT_COLORS.otherBar));
-  const pickedBar = getThemeValue(colorOr(pickedBarColor, RESULT_COLORS.pickedBar));
-  const pickedInk = getThemeValue(colorOr(pickedTextColor, RESULT_COLORS.pickedText));
+  const onChip = getThemeValue(chipTextColor, "colors.background");
+  const ink = getThemeValue(textColor, "colors.onBackground");
+  const bar = getThemeValue(barColor, RESULT_COLORS.otherBar);
+  const pickedBar = getThemeValue(pickedBarColor, RESULT_COLORS.pickedBar);
+  const pickedInk = getThemeValue(pickedTextColor, RESULT_COLORS.pickedText);
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
   const voted = poll.votedOptionId ?? null;
   const choices = Array.isArray(poll.choices) ? poll.choices : [];
@@ -216,7 +218,7 @@ export default function LivePollButton01({
         accessibilityLabel={fill(wordsOr(chipAccessibilityLabel, DEFAULTS.chipAccessibilityLabel), { label: chipWords, count: String(votes) })}
         hitSlop={6}
         onPress={onOpenSheet}
-        style={({ pressed }) => [styles.chip, { backgroundColor: getThemeValue(colorOr(chipColor, "colors.text")) }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.chip, { backgroundColor: getThemeValue(chipColor, "colors.onBackground") }, pressed && styles.pressed]}
       >
         <View style={styles.chipHead}>
           <Ionicons name="stats-chart" size={14} color={onChip} />
@@ -245,14 +247,14 @@ export default function LivePollButton01({
             accessible={false}
             importantForAccessibility="no"
             onPress={onCloseSheet}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
           />
           <View
             accessibilityViewIsModal
             style={[
               styles.sheet,
               {
-                backgroundColor: getThemeValue(colorOr(sheetColor, "colors.background")),
+                backgroundColor: getThemeValue(sheetColor, "colors.background"),
                 maxHeight: `${clamp(sheetHeightPercent, 40, 90, DEFAULTS.sheetHeightPercent)}%`,
                 paddingBottom: Math.max(insets.bottom, 16),
               },
@@ -267,13 +269,13 @@ export default function LivePollButton01({
                 accessibilityLabel={close}
                 hitSlop={CLOSE_REACH}
                 onPress={onCloseSheet}
-                style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
               >
-                <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+                <Ionicons name="close" size={18} color="#707070" />
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} bounces={false}>
-              <View style={[styles.logo, { borderColor: ink, backgroundColor: getThemeValue(colorOr(optionColor, "colors.background")) }]}>
+              <View style={[styles.logo, { borderColor: ink, backgroundColor: getThemeValue(optionColor, "colors.background") }]}>
                 {logoUrl ? (
                   <Image source={{ uri: logoUrl }} style={styles.logoImage} resizeMode="contain" transition={0} />
                 ) : (
@@ -301,7 +303,7 @@ export default function LivePollButton01({
                           : fill(wordsOr(voteForLabel, DEFAULTS.voteForLabel), { option: choice.text })
                       }
                       onPress={() => onVote?.(choice.optionId)}
-                      style={({ pressed }) => [styles.option, { backgroundColor: getThemeValue(colorOr(optionColor, "colors.background")) }, pressed && styles.pressed]}
+                      style={({ pressed }) => [styles.option, { backgroundColor: getThemeValue(optionColor, "colors.background") }, pressed && styles.pressed]}
                     >
                       {/* The share, as a bar behind the words: none before voting, so the row reads as a
                           plain choice until there is something to show. */}

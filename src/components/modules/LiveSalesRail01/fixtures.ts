@@ -235,6 +235,25 @@ export const fixtures = {
     subtitleColor: "#5D4037",
     actionColor: "#A94D62",
   },
+  // Every coloured part: the heading, its line and link, the Live badge and the Replay pills.
+  everyColour: { ...onAir, replays: someReplays, title: "Past Streams", subtitle: "Every show, saved.", showSubtitle: true, showAction: true },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    ...onAir,
+    replays: someReplays,
+    title: "Past Streams",
+    subtitle: "Every show, saved.",
+    showSubtitle: true,
+    showAction: true,
+    titleColor: "#12",
+    subtitleColor: "grey-ish",
+    actionColor: "",
+    liveColor: "  ",
+    liveTextColor: 7 as unknown as string,
+    replayPillColor: "colors.",
+    replayPillTextColor: "black-ish",
+  },
+  badTimeColour: { replays: someReplays, cardStyle: "below", timeColor: "#12" },
   // A subtitle and link with their switches off, and blank words with them on.
   subtitleAndActionOff: { replays: someReplays, subtitle: "Every show, saved." },
   subtitleAndActionBlank: { replays: someReplays, subtitle: "   ", showSubtitle: true, actionLabel: " ", showAction: true },

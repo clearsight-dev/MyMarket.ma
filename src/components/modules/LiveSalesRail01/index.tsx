@@ -115,21 +115,25 @@ export interface LiveSalesRail01Props {
    * before the first card and after the last, and scroll with the cards. Default: 16 at the left and right.
    */
   cardRowSpacing?: TSpacing;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   subtitleColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   actionColor?: TColor;
   cardTitleTypography?: TTypography;
-  /** The date or time under a card (`cardStyle` "below"). Default: "colors.muted". */
+  /** The date or time under a card (`cardStyle` "below"). Default: grey, #707070. */
   timeColor?: TColor;
   /** The play button on a card's photo (`cardStyle` "below"), 36–64. Default: 56. */
   playButtonSize?: TNumber;
+  /** The Live badge. Default: red, #f0323c. */
   liveColor?: TColor;
-  /** The Live badge's icon and words, on `liveColor`. Default: "#FFFFFF". */
+  /** The Live badge's icon and words, on `liveColor`. Default: white, #FFFFFF. */
   liveTextColor?: TColor;
+  /** The Replay pill. Default: white, #ffffff. */
   replayPillColor?: TColor;
+  /** Default: black, #000000. */
   replayPillTextColor?: TColor;
   onPressLive?: () => void;
   /** A recorded show's card: that recording, the SDK's `Replay` as it was given. */
@@ -390,7 +394,7 @@ function BelowCard({
   onPress,
 }: BelowCardProps) {
   const { getThemeValue, text, fontScaling } = useTheme();
-  const ink = getThemeValue("colors.text");
+  const ink = getThemeValue("colors.onBackground");
   const page = getThemeValue("colors.background");
   return (
     <Pressable
@@ -497,17 +501,17 @@ export default function LiveSalesRail01({
   gap = CARD_GAP,
   headingSpacing,
   cardRowSpacing,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  subtitleColor = "colors.muted",
-  actionColor = "colors.text",
+  subtitleColor,
+  actionColor,
   cardTitleTypography,
-  timeColor = "colors.muted",
+  timeColor,
   playButtonSize = 56,
-  liveColor = "#f0323c",
-  liveTextColor = "#FFFFFF",
-  replayPillColor = "#ffffff",
-  replayPillTextColor = "#000000",
+  liveColor,
+  liveTextColor,
+  replayPillColor,
+  replayPillTextColor,
   onPressLive,
   onPressReplay,
   onPressAction,
@@ -547,7 +551,7 @@ export default function LiveSalesRail01({
     ? Math.floor((screenWidth - GRID.edge * 2 - gapBetweenCards * (GRID.columns - 1)) / GRID.columns)
     : Math.round(screenWidth * clamp(cardWidthFraction, 0.3, 0.6, 0.42));
   const radius = clamp(cardRadius, 0, 16, 8);
-  const placeholder = getThemeValue("colors.surface");
+  const placeholder = "#F1F1F1";
   const nowMs = Date.now();
   // The live card plays the show only when the screen says so, and never on the web (no live video there).
   const liveShowPlays = videoActive === true && Platform.OS !== "web";
@@ -588,9 +592,9 @@ export default function LiveSalesRail01({
     ...(onAir ? [{ kind: "live" } as const] : []),
     ...visibleReplays.map((replay) => ({ kind: "replay", replay }) as const),
   ];
-  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor), ink: getThemeValue(liveTextColor) };
+  const livePill = { label: words.liveLabel, icon: "radio-outline" as const, fill: getThemeValue(liveColor, "#f0323c"), ink: getThemeValue(liveTextColor, "#FFFFFF") };
   // The words-under cards' time colour and play button.
-  const belowCardLook = { timeColor: getThemeValue(timeColor), playButtonSize: Math.round(clamp(playButtonSize, 36, 64, 56)) };
+  const belowCardLook = { timeColor: getThemeValue(timeColor, "#707070"), playButtonSize: Math.round(clamp(playButtonSize, 36, 64, 56)) };
 
   const renderCard = (item: RailItem): ReactNode => {
     if (item.kind === "live" && onAir) {
@@ -666,8 +670,8 @@ export default function LiveSalesRail01({
           pill={{
             label: words.replayLabel,
             icon: "play-outline",
-            fill: getThemeValue(replayPillColor),
-            ink: getThemeValue(replayPillTextColor),
+            fill: getThemeValue(replayPillColor, "#ffffff"),
+            ink: getThemeValue(replayPillTextColor, "#000000"),
           }}
           placeholder={placeholder}
           titleTypography={cardTitleTypography}
@@ -688,7 +692,7 @@ export default function LiveSalesRail01({
       accessibilityRole="header"
       style={[
         actionShown && styles.headingBesideAction,
-        { color: getThemeValue(titleColor) },
+        { color: getThemeValue(titleColor, "colors.onBackground") },
         text("heading", { size: 17.5, weight: "600" }, titleTypography),
       ]}
     >
@@ -711,7 +715,7 @@ export default function LiveSalesRail01({
             onPress={onPressAction}
             style={({ pressed }) => [styles.action, pressed && styles.pressed]}
           >
-            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(actionColor) }, text("body", { size: 16, weight: "600" })]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(actionColor, "colors.onBackground") }, text("body", { size: 16, weight: "600" })]}>
               {actionLabel}
             </Text>
           </Pressable>
@@ -731,7 +735,7 @@ export default function LiveSalesRail01({
               marginRight: headingBox.marginRight,
               paddingBottom: UNDER_SUBTITLE,
             },
-            { color: getThemeValue(subtitleColor) },
+            { color: getThemeValue(subtitleColor, "#707070") },
             text("body", { size: 13 }),
           ]}
         >

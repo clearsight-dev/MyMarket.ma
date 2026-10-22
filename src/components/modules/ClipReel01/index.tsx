@@ -81,14 +81,17 @@ export interface ClipReel01Props {
   showMute?: TBoolean;
   showShare?: TBoolean;
 
-  /** Behind the video. */
+  /** Behind the video. Default: black, #000000. */
   backgroundColor?: TColor;
-  /** The fill of the side buttons and the product bar. */
+  /** The fill of the side buttons and the product bar. Default: see-through dark, rgba(17,17,17,0.45). */
   controlColor?: TColor;
-  /** Icons and text on the video. */
+  /** Icons and text on the video. Default: white, #FFFFFF. */
   iconColor?: TColor;
+  /** Default: white at 30%, rgba(255,255,255,0.3). */
   productBarBorderColor?: TColor;
+  /** Default: the theme's primary. */
   buyButtonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buyLabelColor?: TColor;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -381,12 +384,12 @@ export default function ClipReel01({
   showProductBar = true,
   showMute = true,
   showShare = true,
-  backgroundColor = "#000000",
-  controlColor = "colors.scrim",
-  iconColor = "#FFFFFF",
-  productBarBorderColor = "rgba(255,255,255,0.3)",
-  buyButtonColor = "colors.primary",
-  buyLabelColor = "colors.onPrimary",
+  backgroundColor,
+  controlColor,
+  iconColor,
+  productBarBorderColor,
+  buyButtonColor,
+  buyLabelColor,
   titleTypography,
   priceTypography,
   productBarRadius = 8,
@@ -406,12 +409,12 @@ export default function ClipReel01({
 
   const colors = useMemo<PageColors>(
     () => ({
-      background: getThemeValue(backgroundColor),
-      control: getThemeValue(controlColor),
-      icon: getThemeValue(iconColor),
-      productBarBorder: getThemeValue(productBarBorderColor),
-      buyButton: getThemeValue(buyButtonColor),
-      buyLabel: getThemeValue(buyLabelColor),
+      background: getThemeValue(backgroundColor, "#000000"),
+      control: getThemeValue(controlColor, "rgba(17,17,17,0.45)"),
+      icon: getThemeValue(iconColor, "#FFFFFF"),
+      productBarBorder: getThemeValue(productBarBorderColor, "rgba(255,255,255,0.3)"),
+      buyButton: getThemeValue(buyButtonColor, "colors.primary"),
+      buyLabel: getThemeValue(buyLabelColor, "colors.onPrimary"),
     }),
     [getThemeValue, backgroundColor, controlColor, iconColor, productBarBorderColor, buyButtonColor, buyLabelColor],
   );
@@ -490,7 +493,7 @@ export default function ClipReel01({
             <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={loadingLabel} color={colors.buyButton} />
           ) : (
             <>
-              <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}>
+              <Text allowFontScaling={fontScaling} style={[styles.message, { color: "#707070" }, text("body", { size: 14 })]}>
                 {error ? errorLabel : emptyLabel}
               </Text>
               <Pressable

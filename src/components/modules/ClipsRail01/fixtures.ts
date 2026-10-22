@@ -139,6 +139,26 @@ export const fixtures = {
     buttonRadius: 12,
     productTitleLines: 1,
   },
+  // The PM's colours as the theme's.
+  themeColours: {
+    clips: rail,
+    titleColor: "colors.primary",
+    productCardColor: "colors.background",
+    productCardTextColor: "colors.onBackground",
+    productCardBorderColor: "colors.primary",
+    buttonColor: "colors.accent",
+    buttonTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    clips: rail,
+    titleColor: "#12",
+    productCardColor: "grey-ish",
+    productCardTextColor: "  ",
+    productCardBorderColor: "",
+    buttonColor: 7 as unknown as string,
+    buttonTextColor: "colors.",
+  },
 
   // The PM's spacing: the heading's, the row's (its ends scroll with the cards) and the gap between cards.
   spaced: {

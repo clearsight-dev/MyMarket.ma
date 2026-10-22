@@ -96,32 +96,35 @@ export interface LiveHeader01Props {
   /** An Ionicons name: the cart button's icon. None, or one Ionicons doesn't have: the cart. */
   cartIcon?: TText;
 
-  /** The round sound and picture-in-picture buttons' fill. */
+  /** The round sound and picture-in-picture buttons' fill. Default: the theme's onBackground. */
   buttonColor?: TColor;
-  /** The back arrow, its words and the icons on the round buttons. */
+  /** The back arrow, its words and the icons on the round buttons. Default: the theme's background. */
   iconColor?: TColor;
   backTextTypography?: TTypography;
-  /** The LIVE half of the pill. */
+  /** The LIVE half of the pill. Default: the theme's onBackground. */
   liveColor?: TColor;
-  /** The viewer count's pill. */
+  /** The viewer count's pill. Default: the theme's onBackground. */
   pillColor?: TColor;
-  /** The LIVE word, its dot and the viewer count. */
+  /** The LIVE word, its dot and the viewer count. Default: the theme's background. */
   pillTextColor?: TColor;
-  /** The clock's half of the pill. */
+  /** The clock's half of the pill. Default: the theme's background. */
   clockColor?: TColor;
+  /** Default: the theme's onBackground. */
   clockTextColor?: TColor;
   pillTypography?: TTypography;
   /** The pills' corners, 0–16. None: fully round. */
   pillRadius?: TNumber;
-  /** The cart button's circle. */
+  /** The cart button's circle. Default: the theme's background. */
   cartColor?: TColor;
+  /** Default: the theme's onBackground. */
   cartIconColor?: TColor;
-  /** The cart count's badge. */
+  /** The cart count's badge. Default: the theme's primary. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
-  /** The hold timer's pill. */
+  /** The hold timer's pill. Default: the theme's onBackground. */
   holdTimerColor?: TColor;
-  /** The hold timer's time left. */
+  /** The hold timer's time left. Default: the theme's background. */
   holdTimerTextColor?: TColor;
   holdTimerTypography?: TTypography;
   /** The sound and picture-in-picture buttons' size, 26–40. */
@@ -205,9 +208,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 /** An Ionicons name the app can draw, or null (an empty field, a typo, a bad publish). */
 const ionicon = (value: unknown): IconName | null =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, value) ? (value as IconName) : null;
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
@@ -387,22 +387,22 @@ export default function LiveHeader01({
   backIcon = DEFAULTS.backIcon,
   pipIcon,
   cartIcon = DEFAULTS.cartIcon,
-  buttonColor = "colors.text",
-  iconColor = "colors.background",
+  buttonColor,
+  iconColor,
   backTextTypography,
-  liveColor = "colors.text",
-  pillColor = "colors.text",
-  pillTextColor = "colors.background",
-  clockColor = "colors.background",
-  clockTextColor = "colors.text",
+  liveColor,
+  pillColor,
+  pillTextColor,
+  clockColor,
+  clockTextColor,
   pillTypography,
   pillRadius,
-  cartColor = "colors.background",
-  cartIconColor = "colors.text",
-  badgeColor = "colors.primary",
-  badgeTextColor = "colors.onPrimary",
-  holdTimerColor = "colors.text",
-  holdTimerTextColor = "colors.background",
+  cartColor,
+  cartIconColor,
+  badgeColor,
+  badgeTextColor,
+  holdTimerColor,
+  holdTimerTextColor,
   holdTimerTypography,
   buttonSize,
   cartSize,
@@ -412,12 +412,12 @@ export default function LiveHeader01({
   if (!visible) return null;
   const size = clamp(buttonSize, 26, 40, DEFAULTS.buttonSize);
   const cartDiameter = clamp(cartSize, 30, 48, DEFAULTS.cartSize);
-  const chip = { width: size, height: size, borderRadius: size / 2, backgroundColor: getThemeValue(colorOr(buttonColor, "colors.text")) };
-  const icon = getThemeValue(colorOr(iconColor, "colors.background"));
-  const pillInk = getThemeValue(colorOr(pillTextColor, "colors.background"));
-  const clockInk = getThemeValue(colorOr(clockTextColor, "colors.text"));
-  const liveFill = getThemeValue(colorOr(liveColor, "colors.text"));
-  const clockFill = getThemeValue(colorOr(clockColor, "colors.background"));
+  const chip = { width: size, height: size, borderRadius: size / 2, backgroundColor: getThemeValue(buttonColor, "colors.onBackground") };
+  const icon = getThemeValue(iconColor, "colors.background");
+  const pillInk = getThemeValue(pillTextColor, "colors.background");
+  const clockInk = getThemeValue(clockTextColor, "colors.onBackground");
+  const liveFill = getThemeValue(liveColor, "colors.onBackground");
+  const clockFill = getThemeValue(clockColor, "colors.background");
   const backIconName = ionicon(backIcon) ?? DEFAULTS.backIcon;
   const pipIconName = ionicon(pipIcon);
   const cartIconName = ionicon(cartIcon) ?? DEFAULTS.cartIcon;
@@ -497,7 +497,7 @@ export default function LiveHeader01({
               <View
                 accessible
                 accessibilityLabel={textOr(watchingLabel, DEFAULTS.watchingLabel).split("{count}").join(String(viewers))}
-                style={[styles.viewers, pillCorners, { backgroundColor: getThemeValue(colorOr(pillColor, "colors.text")) }]}
+                style={[styles.viewers, pillCorners, { backgroundColor: getThemeValue(pillColor, "colors.onBackground") }]}
               >
                 <Ionicons name="people" size={15} color={pillInk} />
                 <Text allowFontScaling={fontScaling} style={[{ color: pillInk }, text("body", { size: 13, weight: "500" }, pillTypography)]}>
@@ -545,16 +545,16 @@ export default function LiveHeader01({
             style={({ pressed }) => [
               styles.centred,
               styles.cart,
-              { width: cartDiameter, height: cartDiameter, borderRadius: cartDiameter / 2, backgroundColor: getThemeValue(colorOr(cartColor, "colors.background")) },
+              { width: cartDiameter, height: cartDiameter, borderRadius: cartDiameter / 2, backgroundColor: getThemeValue(cartColor, "colors.background") },
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name={cartIconName} size={Math.round((cartDiameter * 19) / 36)} color={getThemeValue(colorOr(cartIconColor, "colors.text"))} />
+            <Ionicons name={cartIconName} size={Math.round((cartDiameter * 19) / 36)} color={getThemeValue(cartIconColor, "colors.onBackground")} />
             {count > 0 ? (
-              <View style={[styles.badge, { backgroundColor: getThemeValue(colorOr(badgeColor, "colors.primary")) }]}>
+              <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor, "colors.primary") }]}>
                 <Text
                   allowFontScaling={fontScaling}
-                  style={[{ color: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")) }, text("body", { size: 10, weight: "700" })]}
+                  style={[{ color: getThemeValue(badgeTextColor, "colors.onPrimary") }, text("body", { size: 10, weight: "700" })]}
                 >
                   {count > 99 ? "99+" : String(count)}
                 </Text>
@@ -570,8 +570,8 @@ export default function LiveHeader01({
           showWithinMs={clamp(holdTimerMinutes, 1, 60, DEFAULTS.holdTimerMinutes) * 60_000}
           label={textOr(holdTimerLabel, DEFAULTS.holdTimerLabel)}
           fontScaling={fontScaling}
-          pillStyle={[styles.holdTimer, pillCorners, { minWidth: cartDiameter, backgroundColor: getThemeValue(colorOr(holdTimerColor, "colors.text")) }]}
-          textStyle={[styles.holdTimerTime, { color: getThemeValue(colorOr(holdTimerTextColor, "colors.background")) }, text("body", { size: 12, weight: "600" }, holdTimerTypography)]}
+          pillStyle={[styles.holdTimer, pillCorners, { minWidth: cartDiameter, backgroundColor: getThemeValue(holdTimerColor, "colors.onBackground") }]}
+          textStyle={[styles.holdTimerTime, { color: getThemeValue(holdTimerTextColor, "colors.background") }, text("body", { size: 12, weight: "600" }, holdTimerTypography)]}
         />
       ) : null}
     </View>

@@ -190,4 +190,18 @@ describe("LivePlayer01", () => {
     });
     expect(wash).toBeDefined();
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a name cut short", async () => {
+    await renderTile(<LivePlayer01 {...fixtures.badColours} />);
+    expect(drawnByTile()[0]).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByRole("header", { name: "The live show has ended" })).toHaveStyle({ color: THEME.colors.background.light });
+    expect(scrims()[0]).toHaveProp("colors", asSent([`${THEME.colors.onBackground.light}8c`, `${THEME.colors.onBackground.light}00`]));
+    const wash = allOfType("View").find((view) => {
+      const style = [view.props.style].flat(3) as { backgroundColor?: string }[];
+      return style.some((part) => part?.backgroundColor === "rgba(17,17,17,0.45)");
+    });
+    expect(wash).toBeDefined();
+    await renderTile(<LivePlayer01 {...fixtures.badWaitingPillColour} />);
+    expect(screen.getByText("Waiting for the host to present").parent).toHaveStyle({ backgroundColor: `${THEME.colors.onBackground.light}8c` });
+  });
 });

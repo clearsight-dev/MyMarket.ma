@@ -31,9 +31,11 @@ export interface LiveCartChips01Props {
   /** An Ionicons name: the icon at the start of each chip. */
   cartIcon?: TText;
 
+  /** Default: the theme's onBackground. */
   chipColor?: TColor;
+  /** Default: the theme's background. */
   textColor?: TColor;
-  /** The product's title, where the eye should land. */
+  /** The product's title, where the eye should land. Default: the theme's background. */
   titleColor?: TColor;
   textTypography?: TTypography;
   /** Padding and margin around the chips. Default: 12 at the sides. */
@@ -68,8 +70,6 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** An Ionicons name the app can draw (its own name, not one every object has, like "constructor"), else the default. */
 const iconOr = (value: unknown, fallback: IconName) =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, value) ? (value as IconName) : fallback;
@@ -94,17 +94,17 @@ export default function LiveCartChips01({
   namedAddedLabel = DEFAULTS.namedAddedLabel,
   addedLabel = DEFAULTS.addedLabel,
   cartIcon = DEFAULTS.cartIcon,
-  chipColor = "colors.text",
-  textColor = "colors.background",
-  titleColor = "colors.background",
+  chipColor,
+  textColor,
+  titleColor,
   textTypography,
   spacing,
 }: LiveCartChips01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible || chips.length === 0) return null;
-  const chipFill = getThemeValue(colorOr(chipColor, "colors.text"));
-  const ink = getThemeValue(colorOr(textColor, "colors.background"));
-  const titleInk = getThemeValue(colorOr(titleColor, "colors.background"));
+  const chipFill = getThemeValue(chipColor, "colors.onBackground");
+  const ink = getThemeValue(textColor, "colors.background");
+  const titleInk = getThemeValue(titleColor, "colors.background");
   // Who added it, held back so the product reads first.
   const whoInk = withAlpha(ink, 0.75);
   const icon = iconOr(cartIcon, DEFAULTS.cartIcon);

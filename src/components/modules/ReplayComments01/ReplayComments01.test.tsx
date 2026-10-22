@@ -172,4 +172,14 @@ describe("ReplayComments01, the host's comments set apart", () => {
     await renderTile(<ReplayComments01 {...fixtures.hostBadValues} />);
     expect(hostComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)", alignSelf: "flex-start" });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<ReplayComments01 {...fixtures.badColours} />);
+    expect(shopperComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(hostComment()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByText("sahil")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByText("Hello")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByRole("button", { name: "Hide Comments" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:chevron-down")).toHaveProp("color", "#FFFFFF");
+  });
 });

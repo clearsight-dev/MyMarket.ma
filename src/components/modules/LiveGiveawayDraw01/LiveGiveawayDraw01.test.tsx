@@ -223,6 +223,14 @@ describe("LiveGiveawayDraw01", () => {
     expect(firstName).toHaveStyle({ color: THEME.colors.onPrimary.light });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank", async () => {
+    await renderDraw(fixtures.badColours);
+    expect(screen.getByText("SELECTING WINNER")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(gradientColors()[1]).toBe(processColor(THEME.colors.primary.light));
+    const firstName = screen.getAllByText(/./).find((element) => element.props.numberOfLines === 1) as HostElement;
+    expect(firstName).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("taps: a tick as the names roll past, then a success as it lands on the shopper", async () => {
     const tick = jest.spyOn(liveHaptics, "tick").mockImplementation(() => undefined);
     const success = jest.spyOn(liveHaptics, "success").mockImplementation(() => undefined);

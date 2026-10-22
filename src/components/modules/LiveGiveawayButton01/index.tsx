@@ -130,22 +130,26 @@ export interface LiveGiveawayButton01Props {
   /** The prize's description, under it. */
   showDescription?: TBoolean;
 
-  /** The nudge's fill. */
+  /** The nudge's fill. Default: the theme's primary. */
   nudgeColor?: TColor;
-  /** The nudge's words and icon. */
+  /** The nudge's words and icon. Default: the theme's onPrimary. */
   nudgeTextColor?: TColor;
+  /** Default: the theme's background. */
   sheetColor?: TColor;
-  /** The sheet's words. */
+  /** The sheet's words. Default: the theme's onBackground. */
   textColor?: TColor;
-  /** The "Entering As:" field's placeholder. Default: "colors.muted". */
+  /** The "Entering As:" field's placeholder. Default: grey, #707070. */
   placeholderColor?: TColor;
-  /** The messages under the sheet: an entry that didn't go through, a name not saved, a name kept for the show's team. Default: "colors.destructive". */
+  /**
+   * The messages under the sheet: an entry that didn't go through, a name not saved, a name kept for the
+   * show's team. Default: red, #B3261E.
+   */
   errorColor?: TColor;
-  /** The gifts beside the title, the Enter button and the "entered" message. */
+  /** The gifts beside the title, the Enter button and the "entered" message. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The Enter button's word. */
+  /** The Enter button's word. Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
-  /** The panel behind the price and FREE. */
+  /** The panel behind the price and FREE. Default: soft grey, #F1F1F1. */
   priceRowColor?: TColor;
   /** Padding and margin around the nudge. Default: 10 above, flush with the screen's left edge. */
   spacing?: TSpacing;
@@ -210,8 +214,6 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
 
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const fill = (template: string, words: Record<string, string>) =>
   Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
 /** A count the SDK gave, as a whole number of 0 or more ("12" too). */
@@ -299,15 +301,15 @@ export default function LiveGiveawayButton01({
   closeLabel = DEFAULTS.closeLabel,
   enteringLabel = DEFAULTS.enteringLabel,
   showDescription = true,
-  nudgeColor = "colors.primary",
-  nudgeTextColor = "colors.onPrimary",
-  sheetColor = "colors.background",
-  textColor = "colors.text",
-  placeholderColor = "colors.muted",
-  errorColor = "colors.destructive",
-  accentColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
-  priceRowColor = "colors.surface",
+  nudgeColor,
+  nudgeTextColor,
+  sheetColor,
+  textColor,
+  placeholderColor,
+  errorColor,
+  accentColor,
+  buttonTextColor,
+  priceRowColor,
   spacing,
 }: LiveGiveawayButton01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -413,10 +415,12 @@ export default function LiveGiveawayButton01({
   const label = wordsOr(nudgeLabel, DEFAULTS.nudgeLabel);
   const entries = wordsOr(entriesLabel, DEFAULTS.entriesLabel);
   const count = wholeCount(entryCount);
-  const onNudge = getThemeValue(colorOr(nudgeTextColor, "colors.onPrimary"));
-  const ink = getThemeValue(colorOr(textColor, "colors.text"));
-  const accent = getThemeValue(colorOr(accentColor, "colors.primary"));
-  const onButton = getThemeValue(colorOr(buttonTextColor, "colors.onPrimary"));
+  const onNudge = getThemeValue(nudgeTextColor, "colors.onPrimary");
+  const ink = getThemeValue(textColor, "colors.onBackground");
+  const accent = getThemeValue(accentColor, "colors.primary");
+  const onButton = getThemeValue(buttonTextColor, "colors.onPrimary");
+  const placeholderInk = getThemeValue(placeholderColor, "#707070");
+  const errorInk = getThemeValue(errorColor, "#B3261E");
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
   const nameReady = (forAccount ? typedFirstName : typedName).trim().length > 0 && !nameNotAllowed;
   const canEnter = !waitingForName && (!askForName || signInToEnter || nameReady);
@@ -428,7 +432,7 @@ export default function LiveGiveawayButton01({
   };
   const description = typeof prize?.description === "string" ? prize.description.trim() : "";
   const nameLimit = Math.max(1, Math.round(Number(nameMaxLength) || NAME_MAX_LENGTH));
-  const nameFieldStyle = [styles.nameField, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })];
+  const nameFieldStyle = [styles.nameField, { borderColor: "#E2E2E2", color: ink }, text("body", { size: 16 })];
 
   return (
     <View style={[styles.root, spacingStyle(spacing, SPACING)]}>
@@ -437,7 +441,7 @@ export default function LiveGiveawayButton01({
           accessibilityRole="button"
           accessibilityLabel={fill(wordsOr(nudgeAccessibilityLabel, DEFAULTS.nudgeAccessibilityLabel), { label, count: String(count) })}
           onPress={onOpenSheet}
-          style={({ pressed }) => [styles.nudge, { backgroundColor: getThemeValue(colorOr(nudgeColor, "colors.primary")) }, pressed && styles.nudgePressed]}
+          style={({ pressed }) => [styles.nudge, { backgroundColor: getThemeValue(nudgeColor, "colors.primary") }, pressed && styles.nudgePressed]}
         >
           <Ionicons name="gift-outline" size={22} color={onNudge} />
           <View>
@@ -476,11 +480,11 @@ export default function LiveGiveawayButton01({
               accessible={false}
               importantForAccessibility="no"
               onPress={onCloseSheet}
-              style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+              style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
             />
             <View
               accessibilityViewIsModal
-              style={[styles.sheet, { backgroundColor: getThemeValue(colorOr(sheetColor, "colors.background")), paddingBottom: insets.bottom }]}
+              style={[styles.sheet, { backgroundColor: getThemeValue(sheetColor, "colors.background"), paddingBottom: insets.bottom }]}
             >
               <View style={styles.titleRow}>
                 <Ionicons name="gift" size={20} color={accent} />
@@ -494,9 +498,9 @@ export default function LiveGiveawayButton01({
                 accessibilityLabel={close}
                 hitSlop={CLOSE_REACH}
                 onPress={onCloseSheet}
-                style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
               >
-                <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+                <Ionicons name="close" size={18} color="#707070" />
               </Pressable>
               <Text allowFontScaling={fontScaling} style={[styles.subtitle, { color: ink }, text("body", { size: 13 })]}>
                 {wordsOr(subtitle, DEFAULTS.subtitle)}
@@ -507,7 +511,7 @@ export default function LiveGiveawayButton01({
               <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
                 {prize ? (
                   <View style={styles.prize}>
-                    <View style={[styles.photo, { backgroundColor: getThemeValue(colorOr(sheetColor, "colors.background")) }]}>
+                    <View style={[styles.photo, { backgroundColor: getThemeValue(sheetColor, "colors.background") }]}>
                       {prize.imageUrl ? <Image source={{ uri: prize.imageUrl }} style={styles.photoImage} resizeMode="cover" transition={0} /> : null}
                     </View>
                     <View style={styles.prizeWords}>
@@ -525,7 +529,7 @@ export default function LiveGiveawayButton01({
                         </View>
                       ) : null}
                       {/* The store's price struck through beside FREE: together they are the point. */}
-                      <View style={[styles.priceRow, { backgroundColor: getThemeValue(colorOr(priceRowColor, "colors.surface")) }]}>
+                      <View style={[styles.priceRow, { backgroundColor: getThemeValue(priceRowColor, "#F1F1F1") }]}>
                         <Text allowFontScaling={fontScaling} style={[{ color: ink }, text("body", { size: 12 })]}>
                           {wordsOr(priceLabel, DEFAULTS.priceLabel)}
                         </Text>
@@ -582,7 +586,7 @@ export default function LiveGiveawayButton01({
                             value={typedFirstName}
                             onChangeText={setTypedFirstName}
                             placeholder={wordsOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
-                            placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
+                            placeholderTextColor={placeholderInk}
                             accessibilityLabel={wordsOr(firstNamePlaceholder, DEFAULTS.firstNamePlaceholder)}
                             autoCapitalize="words"
                             autoCorrect={false}
@@ -602,7 +606,7 @@ export default function LiveGiveawayButton01({
                             value={typedLastName}
                             onChangeText={setTypedLastName}
                             placeholder={wordsOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
-                            placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
+                            placeholderTextColor={placeholderInk}
                             accessibilityLabel={wordsOr(lastNamePlaceholder, DEFAULTS.lastNamePlaceholder)}
                             autoCapitalize="words"
                             autoCorrect={false}
@@ -621,7 +625,7 @@ export default function LiveGiveawayButton01({
                           value={typedName}
                           onChangeText={setTypedName}
                           placeholder={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
-                          placeholderTextColor={getThemeValue(colorOr(placeholderColor, "colors.muted"))}
+                          placeholderTextColor={placeholderInk}
                           accessibilityLabel={wordsOr(namePlaceholder, DEFAULTS.namePlaceholder)}
                           autoCapitalize="words"
                           autoCorrect={false}
@@ -637,7 +641,7 @@ export default function LiveGiveawayButton01({
                           allowFontScaling={fontScaling}
                           accessibilityRole="alert"
                           accessibilityLiveRegion="polite"
-                          style={[{ color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
+                          style={[{ color: errorInk }, text("body", { size: 13 })]}
                         >
                           {notAllowedWords}
                         </Text>
@@ -649,7 +653,7 @@ export default function LiveGiveawayButton01({
                       allowFontScaling={fontScaling}
                       accessibilityRole="alert"
                       accessibilityLiveRegion="polite"
-                      style={[styles.failed, { color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
+                      style={[styles.failed, { color: errorInk }, text("body", { size: 13 })]}
                     >
                       {notSavedWords}
                     </Text>
@@ -659,7 +663,7 @@ export default function LiveGiveawayButton01({
                       allowFontScaling={fontScaling}
                       accessibilityRole="alert"
                       accessibilityLiveRegion="polite"
-                      style={[styles.failed, { color: getThemeValue(colorOr(errorColor, "colors.destructive")) }, text("body", { size: 13 })]}
+                      style={[styles.failed, { color: errorInk }, text("body", { size: 13 })]}
                     >
                       {failedWords}
                     </Text>

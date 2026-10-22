@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { describe, expect, jest, test } from "@jest/globals";
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { showToast, THEME } from "@/core/providers";
 import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, spinners, type HostElement } from "@/test/renderTile";
@@ -675,7 +675,7 @@ describe("WaitlistGrid01, photos to the image cache", () => {
 });
 
 describe("WaitlistGrid01, every fill's words have a field of their own (§6.2 rule 17)", () => {
-  test("the card's size and date in the PM's colour, compact and banded; unset, muted as before", async () => {
+  test("the card's size and date in the PM's colour, compact and banded; unset, grey as before", async () => {
     await renderTile(<WaitlistGrid01 {...fixtures.cardsWithDates} {...fixtures.ownTextColors} />);
     expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: "#101010" });
     expect(screen.getByText("Added on Sep 28, 2026")).toHaveStyle({ color: "#101010" });
@@ -708,5 +708,35 @@ describe("WaitlistGrid01, every fill's words have a field of their own (§6.2 ru
     expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: colors.onPrimary.light });
     await renderTile(<WaitlistGrid01 {...fixtures.successSheetCheckingOut} />);
     expect(spinners()[0]).toHaveProp("color", colors.onPrimary.light);
+  });
+});
+
+describe("WaitlistGrid01, a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", () => {
+  test("the cards: their fill, words, flags, buttons, star and bin", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.badColours} />);
+    expect(cardOf("Velvet Holiday Dress")).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("Velvet Holiday Dress")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("$68.00 · Burgundy / M")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText(" · Burgundy / M")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Pre-order").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Pre-order")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByText("Waiting for restock").parent).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByText("Waiting for restock")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByRole("button", { name: "Pre-order Now" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Pre-order Now")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(screen.getByRole("button", { name: "In your cart" })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(within(screen.getByRole("button", { name: "In your cart" })).getByText("In your cart")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
+    for (const bin of screen.getAllByTestId("icon:trash-outline")) expect(bin).toHaveProp("color", "#707070");
+  });
+
+  test("the Success! sheet: white, its words onBackground, Proceed to Checkout in the theme's primary with onPrimary words, the backdrop a light dark", async () => {
+    await renderTile(<WaitlistGrid01 {...fixtures.badSheetColours} />);
+    expect(screen.getByRole("header", { name: "Success!" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Linen Shirt Dress")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Proceed to Checkout" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Proceed to Checkout")).toHaveStyle({ color: colors.onPrimary.light });
+    expect(sheetBackdrop("success-sheet-backdrop")).toHaveStyle({ backgroundColor: "rgba(0,0,0,0.2)" });
   });
 });

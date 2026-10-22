@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor, TNumber, TTypography } from "@tiledev/types";
+import type { TNumber, TTypography } from "@tiledev/types";
 import { Image } from "@tiledev/react-native-performant-image";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { ToastHost, useTheme } from "@/core/providers";
@@ -22,13 +22,14 @@ export interface SuccessSheetProps {
   checkoutLabel: string;
   continueLabel: string;
   closeLabel: string;
-  backdropColor?: TColor;
-  backgroundColor?: TColor;
+  /** The colours, worked out by the tile (its fields with their defaults). */
+  backdropColor: string;
+  backgroundColor: string;
   /** The heading, and the line's title and price. */
-  textColor?: TColor;
-  accentColor?: TColor;
+  textColor: string;
+  accentColor: string;
   /** Proceed to Checkout's words and spinner. */
-  buttonTextColor?: TColor;
+  buttonTextColor: string;
   headingTypography?: TTypography;
   /** Sheet corner radius, 0–24. */
   borderRadius?: TNumber;
@@ -69,16 +70,16 @@ export function SuccessSheet({
   borderRadius,
   thumbRadius,
 }: SuccessSheetProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
-  const sheet = getThemeValue(backgroundColor ?? "colors.elevated");
+  const { text, fontScaling } = useTheme();
+  const sheet = backgroundColor;
   const colors = {
-    primary: getThemeValue(accentColor ?? "colors.primary"),
-    text: getThemeValue(textColor ?? "colors.text"),
-    secondaryText: getThemeValue("colors.muted"),
-    border: getThemeValue("colors.border"),
-    lightBackground: getThemeValue("colors.surface"),
+    primary: accentColor,
+    text: textColor,
+    secondaryText: "#707070",
+    border: "#E2E2E2",
+    lightBackground: "#F1F1F1",
   };
-  const onAccent = getThemeValue(buttonTextColor ?? "colors.onPrimary");
+  const onAccent = buttonTextColor;
   const radius = clamp(borderRadius, 0, 24, 16);
   const thumb = { width: THUMB, height: THUMB, borderRadius: clamp(thumbRadius, 0, 16, 8), backgroundColor: colors.lightBackground };
   const action = text("body", { size: 14, weight: "600" });
@@ -101,7 +102,7 @@ export function SuccessSheet({
           accessible={false}
           importantForAccessibility="no"
           onPress={onClose}
-          style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backdropColor ?? "colors.backdrop") }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: backdropColor }]}
         />
         <View
           accessibilityViewIsModal

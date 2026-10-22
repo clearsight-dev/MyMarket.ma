@@ -33,4 +33,6 @@ export const fixtures = {
     cartIcon: "not-an-icon",
     spacing: { paddingTop: "abc", paddingLeft: -4, marginBottom: "6" } as unknown as TSpacing,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank.
+  badColours: { chips: [named], chipColor: "#12", textColor: "white-ish", titleColor: "  " },
 } satisfies Record<string, LiveCartChips01Props>;

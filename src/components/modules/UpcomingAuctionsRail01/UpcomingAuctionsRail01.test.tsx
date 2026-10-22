@@ -197,6 +197,25 @@ describe("UpcomingAuctionsRail01", () => {
     expect(allOfType("RCTScrollView")[0].parent).toHaveStyle({ paddingBottom: 20 });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<UpcomingAuctionsRail01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("View All")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "View All: Upcoming Auctions" })).toHaveStyle({
+      borderColor: THEME.colors.onBackground.light,
+      backgroundColor: THEME.colors.background.light,
+    });
+    expect(cardBox("Gold Hoop Earrings, Starts in 01:02:03")).toHaveStyle({
+      backgroundColor: THEME.colors.background.light,
+      borderColor: THEME.colors.background.light,
+    });
+    expect(screen.getByText("Gold Hoop Earrings")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("01:02:03").parent).toHaveStyle({ backgroundColor: THEME.colors.accent.light });
+    expect(screen.getByText("01:02:03")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByRole("button", { name: "Add to favorites: Gold Hoop Earrings" })).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getAllByTestId("icon:star-outline")[0]).toHaveProp("color", THEME.colors.primary.light);
+  });
+
   test("the PM can hide the heading, the View All, the bell and the stars", async () => {
     await renderTile(<UpcomingAuctionsRail01 {...fixtures.extrasHidden} />);
     expect(screen.queryByRole("header")).not.toBeOnTheScreen();

@@ -115,27 +115,28 @@ export interface LiveBidBar01Props {
   /** The custom sheet's quick picks (the next bid plus 5, 20, 60 and 100). */
   showQuickBids?: TBoolean;
 
-  /** The amount, the slide and the lead: the bidding green. */
+  /** The amount, the slide and the lead: the bidding green. Default: green, #00FF26. */
   accentColor?: TColor;
-  /** The Custom button and the slide's track. */
+  /** The Custom button and the slide's track. Default: the theme's onBackground. */
   trackColor?: TColor;
   /**
-   * The 1pt border round the Custom button and the track. Default: "transparent", none (until
+   * The 1pt border round the Custom button and the track. Default: none, transparent (until
    * 2026-10-19 `trackColor`, the fill's field: a ring never takes a fill's, §6.2 rule 17).
    */
   outlineColor?: TColor;
-  /** The words on the track and the Custom button. */
+  /** The words on the track and the Custom button. Default: the theme's background. */
   trackTextColor?: TColor;
-  /** The words on the green slide. */
+  /** The words on the green slide. Default: the theme's onPrimary. */
   slideTextColor?: TColor;
-  /** The clock's chip. */
+  /** The clock's chip. Default: the theme's onBackground. */
   clockColor?: TColor;
-  /** The clock's chip in a bidding war. */
+  /** The clock's chip in a bidding war. Default: red, #FF5050. */
   biddingWarColor?: TColor;
-  /** The clock's digits, on both its chips. Default: "#FFFFFF". */
+  /** The clock's digits, on both its chips. Default: white, #FFFFFF. */
   clockTextColor?: TColor;
-  /** The sheets' buttons and the chosen quick pick. */
+  /** The sheets' buttons and the chosen quick pick. Default: the theme's primary. */
   sheetButtonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   sheetButtonTextColor?: TColor;
   /** Padding and margin. Default: 12 at the sides. */
   spacing?: TSpacing;
@@ -226,8 +227,6 @@ function spacingStyle(requestedSpacing: TSpacing | undefined, defaults: TSpacing
   return merged;
 }
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const fill = (template: string, words: Record<string, string>) =>
@@ -341,16 +340,16 @@ export default function LiveBidBar01({
   termsCloseLabel,
   showStartingBidFirst = true,
   showQuickBids = true,
-  accentColor = BID_GREEN,
-  trackColor = "colors.text",
-  outlineColor = "transparent",
-  trackTextColor = "colors.background",
-  slideTextColor = "colors.onPrimary",
-  clockColor = "colors.text",
-  biddingWarColor = WAR_RED,
-  clockTextColor = ON_VIDEO,
-  sheetButtonColor = "colors.primary",
-  sheetButtonTextColor = "colors.onPrimary",
+  accentColor,
+  trackColor,
+  outlineColor,
+  trackTextColor,
+  slideTextColor,
+  clockColor,
+  biddingWarColor,
+  clockTextColor,
+  sheetButtonColor,
+  sheetButtonTextColor,
   spacing,
 }: LiveBidBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -516,25 +515,25 @@ export default function LiveBidBar01({
       continueLabel, variantTitle, variantSubtitle, variantPromptLabel, confirmVariantLabel, unavailableLabel, closeLabel, termsCloseLabel],
   );
   const sheetLook: BidSheetLook = {
-    button: getThemeValue(colorOr(sheetButtonColor, "colors.primary")),
-    buttonText: getThemeValue(colorOr(sheetButtonTextColor, "colors.onPrimary")),
+    button: getThemeValue(sheetButtonColor, "colors.primary"),
+    buttonText: getThemeValue(sheetButtonTextColor, "colors.onPrimary"),
   };
 
   if (!visible) return null;
 
-  const accent = getThemeValue(colorOr(accentColor, BID_GREEN));
-  const trackFill = getThemeValue(colorOr(trackColor, "colors.text"));
-  const onTrack = getThemeValue(colorOr(trackTextColor, "colors.background"));
-  const onSlide = getThemeValue(colorOr(slideTextColor, "colors.onPrimary"));
-  const chipFill = extended ? getThemeValue(colorOr(biddingWarColor, WAR_RED)) : getThemeValue(colorOr(clockColor, "colors.text"));
-  const onChip = getThemeValue(colorOr(clockTextColor, ON_VIDEO));
+  const accent = getThemeValue(accentColor, BID_GREEN);
+  const trackFill = getThemeValue(trackColor, "colors.onBackground");
+  const onTrack = getThemeValue(trackTextColor, "colors.background");
+  const onSlide = getThemeValue(slideTextColor, "colors.onPrimary");
+  const chipFill = extended ? getThemeValue(biddingWarColor, WAR_RED) : getThemeValue(clockColor, "colors.onBackground");
+  const onChip = getThemeValue(clockTextColor, ON_VIDEO);
   const amountShown = highest > 0 ? money(highest) : showStartingBidFirst !== false && next > 0 ? money(next) : wordsOr(yetToBidLabel, DEFAULTS.yetToBidLabel);
   const nextShown = money(next);
   const clock = clockWords(msLeft);
   const added = Math.max(0, Math.round(numberOr(extendedSeconds, 30)));
   // The Custom button's and the track's fill and border: no border unless the PM outlines them (the fill
   // shows under it, as it did when the border took the fill's colour).
-  const half = { backgroundColor: trackFill, borderColor: getThemeValue(colorOr(outlineColor, "transparent")) };
+  const half = { backgroundColor: trackFill, borderColor: getThemeValue(outlineColor, "transparent") };
   const highestWords = wordsOr(highestBidLabel, DEFAULTS.highestBidLabel);
 
   return (

@@ -220,6 +220,28 @@ describe("ReplayControls01", () => {
     expect(root()).toHaveStyle({ paddingLeft: 24, paddingRight: 12, marginBottom: 6 });
   });
 
+  test("by default: white icons and times on see-through dark buttons, a white bar on white at 30%", async () => {
+    await renderTile(<ReplayControls01 {...fixtures.restyled} buttonColor={undefined} iconColor={undefined} trackColor={undefined} trackBackgroundColor={undefined} timeColor={undefined} />);
+    expect(screen.getByRole("button", { name: "Play" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+    expect(screen.getByText("3:00")).toHaveStyle({ color: "#FFFFFF" });
+    const [track, knob] = bar().children as HostElement[];
+    expect(track).toHaveStyle({ backgroundColor: "rgba(255,255,255,0.3)" });
+    expect(track.children[0] as HostElement).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(knob).toHaveStyle({ backgroundColor: "#FFFFFF" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<ReplayControls01 {...fixtures.badColours} />);
+    expect(screen.getByRole("button", { name: "Play" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+    expect(screen.getByText("3:00")).toHaveStyle({ color: "#FFFFFF" });
+    const [track, knob] = bar().children as HostElement[];
+    expect(track).toHaveStyle({ backgroundColor: "rgba(255,255,255,0.3)" });
+    expect(track.children[0] as HostElement).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(knob).toHaveStyle({ backgroundColor: "#FFFFFF" });
+  });
+
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderTile(<ReplayControls01 {...fixtures.badLiveLayerValues} />);
     expect(screen.getByRole("button", { name: "Back 10 seconds" })).toBeOnTheScreen();

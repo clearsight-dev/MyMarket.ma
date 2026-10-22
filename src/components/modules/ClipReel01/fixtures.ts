@@ -74,4 +74,24 @@ export const fixtures = {
     productBarRadius: "round" as unknown as number,
     buttonRadius: 99,
   },
+  // The PM's colours: the six theme colours and colours written out.
+  ownColours: {
+    clips: reel,
+    backgroundColor: "#1C1714",
+    controlColor: "colors.background",
+    iconColor: "colors.onBackground",
+    productBarBorderColor: "#FFFFFF",
+    buyButtonColor: "colors.accent",
+    buyLabelColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    clips: reel,
+    backgroundColor: "#12",
+    controlColor: "grey-ish",
+    iconColor: "",
+    productBarBorderColor: "  ",
+    buyButtonColor: 7 as unknown as string,
+    buyLabelColor: "colors.",
+  },
 } satisfies Record<string, ClipReel01Props>;

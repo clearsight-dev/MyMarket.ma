@@ -246,6 +246,21 @@ describe("LiveComments01", () => {
     expect(root()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<LiveComments01 {...fixtures.badColours} />);
+    expect(screen.getByLabelText("sahil: Hello")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByLabelText("You: Size M please")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByLabelText("Example Store, Host: Welcome in! New arrivals tonight")).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("sahil")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Hello")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Example Store")).toHaveStyle({ color: "#F5C451" });
+    expect(screen.getByText("Host")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: "Hide Comments" })).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("Hide Comments")).toHaveStyle({ color: THEME.colors.background.light });
+    await renderTile(<LiveComments01 {...fixtures.badBidColour} />);
+    expect(screen.getByText("$64.00")).toHaveStyle({ color: "#00FF26" });
+  });
+
   test("a height out of range is held to 40% of the screen", async () => {
     await renderTile(<LiveComments01 {...fixtures.tooTall} />);
     expect(pane()).toHaveStyle({ height: Math.round(844 * 0.4) });

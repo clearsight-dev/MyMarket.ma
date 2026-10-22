@@ -113,24 +113,24 @@ export interface LiveNowCard01Props {
   cardAspectRatio?: TNumber;
   /** The banner's poster height, 160–320 (default 240). */
   posterHeight?: TNumber;
-  /** The LIVE pill. Default: the theme's ink ("colors.text"). */
+  /** The LIVE pill. Default: the theme's onBackground. */
   liveColor?: TColor;
-  /** The other pills. Default: the theme's wash for controls over video ("colors.scrim"). */
+  /** The other pills. Default: see-through dark, rgba(17,17,17,0.45). */
   pillColor?: TColor;
-  /** The words and icons on the poster. */
+  /** The words and icons on the poster. Default: white, #FFFFFF. */
   posterTextColor?: TColor;
-  /** The banner's title, above the poster. Default: the theme's ink ("colors.text"). */
+  /** The banner's title, above the poster. Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** The pills' corners, 0–16 (the banner's tag too). None: fully round. */
   pillRadius?: TNumber;
-  /** The banner's watch pill. Default: the theme's wash for controls over video ("colors.scrim"). */
+  /** The banner's watch pill. Default: see-through dark, rgba(17,17,17,0.45). */
   watchPillColor?: TColor;
-  /** Default: the theme's page colour ("colors.background"). */
+  /** Default: the theme's background. */
   buttonColor?: TColor;
-  /** Default: the brand colour ("colors.primary"). */
+  /** Default: the theme's primary. */
   buttonTextColor?: TColor;
-  /** The ring round each product photo. Default: the brand colour ("colors.primary"). */
+  /** The ring round each product photo. Default: the theme's primary. */
   productPhotoRingColor?: TColor;
   /** Card corner radius, 0–24. */
   cardRadius?: TNumber;
@@ -329,16 +329,16 @@ export default function LiveNowCard01({
   maxProductPhotos = 3,
   cardAspectRatio = CARD_SHAPE,
   posterHeight = POSTER_HEIGHT,
-  liveColor = "colors.text",
-  pillColor = "colors.scrim",
-  posterTextColor = "#FFFFFF",
-  titleColor = "colors.text",
+  liveColor,
+  pillColor,
+  posterTextColor,
+  titleColor,
   titleTypography,
   pillRadius,
-  watchPillColor = "colors.scrim",
-  buttonColor = "colors.background",
-  buttonTextColor = "colors.primary",
-  productPhotoRingColor = "colors.primary",
+  watchPillColor,
+  buttonColor,
+  buttonTextColor,
+  productPhotoRingColor,
   cardRadius = 16,
   spacing,
 }: LiveNowCard01Props) {
@@ -359,7 +359,7 @@ export default function LiveNowCard01({
   // After every hook, so hiding never changes the hook order.
   if (hidden || !live || typeof live !== "object") return null;
 
-  const ink = getThemeValue(posterTextColor);
+  const ink = getThemeValue(posterTextColor, "#FFFFFF");
   const showTitle = textOr(live.title, textOr(titleFallback, DEFAULTS.titleFallback));
   // The title as drawn; a screen reader hears the show's own title in the card's name.
   const title = textOr(titleTemplate, DEFAULTS.titleTemplate).split("{title}").join(showTitle);
@@ -387,7 +387,7 @@ export default function LiveNowCard01({
   const isAuctionShow = live.isAuction === true;
   const auctionWords = showAuction !== false && isAuctionShow ? textOr(auctionLabel, DEFAULTS.auctionLabel) : "";
   const liveWords = (isAuctionShow && textOr(liveAuctionLabel, "")) || textOr(liveLabel, DEFAULTS.liveLabel);
-  const pillFill = getThemeValue(pillColor);
+  const pillFill = getThemeValue(pillColor, "rgba(17,17,17,0.45)");
   // Unset, empty or not a number: fully round, as the pills have always been.
   const pillCorners = pillRadius == null || String(pillRadius).trim() === "" ? ROUND : clamp(pillRadius, 0, 16, ROUND);
 
@@ -420,7 +420,7 @@ export default function LiveNowCard01({
           .slice(0, Math.round(clamp(maxProductPhotos, 1, 5, 3)))
       : [];
   const otherProducts = photographedProducts.length > 0 && productCount !== null ? productCount - photographedProducts.length : 0;
-  const ringColor = getThemeValue(productPhotoRingColor);
+  const ringColor = getThemeValue(productPhotoRingColor, "colors.primary");
   const hasMoreAtTheFoot = summary !== "" || buttonWords !== "" || photographedProducts.length > 0;
 
   const cardName = textOr(cardAccessibilityLabel, DEFAULTS.cardAccessibilityLabel).split("{title}").join(showTitle);
@@ -445,7 +445,7 @@ export default function LiveNowCard01({
     // One tag: the auction words on an auction show, LIVE on any other.
     const tagWords = isAuctionShow ? textOr(liveAuctionLabel, "") || textOr(auctionLabel, DEFAULTS.auctionLabel) : textOr(liveLabel, DEFAULTS.liveLabel);
     const watchWords = textOr(watchLabel, "");
-    const titleInk = getThemeValue(titleColor);
+    const titleInk = getThemeValue(titleColor, "colors.onBackground");
     // The card's name: the title, then what else the banner says, each once.
     const bannerName = [cardName, isAuctionShow ? tagWords : "", time, ...summaryParts]
       .filter((part, place, parts) => part && parts.indexOf(part) === place)
@@ -476,11 +476,11 @@ export default function LiveNowCard01({
           <View
             style={[
               styles.poster,
-              { height: clamp(posterHeight, 160, 320, POSTER_HEIGHT), borderRadius: cardCorners, backgroundColor: getThemeValue("colors.surface") },
+              { height: clamp(posterHeight, 160, 320, POSTER_HEIGHT), borderRadius: cardCorners, backgroundColor: "#F1F1F1" },
             ]}
           >
             {posterAndShow}
-            <View style={[styles.tag, { backgroundColor: getThemeValue(liveColor), borderRadius: pillCorners }]}>
+            <View style={[styles.tag, { backgroundColor: getThemeValue(liveColor, "colors.onBackground"), borderRadius: pillCorners }]}>
               <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: ink }, text("body", { size: 12, lineHeight: 18 })]}>
                 {tagWords}
               </Text>
@@ -488,7 +488,7 @@ export default function LiveNowCard01({
             {watchWords ? (
               // Part of the banner's button, so a tap on it opens the show as the banner does.
               <View pointerEvents="none" style={styles.middle}>
-                <View style={[styles.watchPill, { backgroundColor: getThemeValue(watchPillColor) }]}>
+                <View style={[styles.watchPill, { backgroundColor: getThemeValue(watchPillColor, "rgba(17,17,17,0.45)") }]}>
                   <Ionicons name={iconOr(watchIcon, DEFAULTS.watchIcon)} size={20} color={ink} />
                   <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: ink }, text("body", { size: 14, lineHeight: 21 })]}>
                     {watchWords}
@@ -526,7 +526,7 @@ export default function LiveNowCard01({
           {
             aspectRatio: clamp(cardAspectRatio, 0.6, 1.6, CARD_SHAPE),
             borderRadius: cardCorners,
-            backgroundColor: getThemeValue("colors.surface"),
+            backgroundColor: "#F1F1F1",
           },
           pressed && styles.pressed,
         ]}
@@ -540,7 +540,7 @@ export default function LiveNowCard01({
             <Pill
               icon={<Ionicons name="radio-outline" size={15} color={ink} />}
               label={liveWords}
-              fill={getThemeValue(liveColor)}
+              fill={getThemeValue(liveColor, "colors.onBackground")}
               ink={ink}
               corners={pillCorners}
             />
@@ -596,11 +596,11 @@ export default function LiveNowCard01({
               <View style={styles.foot}>
                 {/* Part of the card's button, so a tap on it opens the show as the card does. */}
                 {buttonWords ? (
-                  <View style={[styles.button, { backgroundColor: getThemeValue(buttonColor) }]}>
+                  <View style={[styles.button, { backgroundColor: getThemeValue(buttonColor, "colors.background") }]}>
                     <Text
                       allowFontScaling={fontScaling}
                       numberOfLines={1}
-                      style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}
+                      style={[{ color: getThemeValue(buttonTextColor, "colors.primary") }, text("body", { size: 14, weight: "600" })]}
                     >
                       {buttonWords}
                     </Text>
@@ -614,7 +614,7 @@ export default function LiveNowCard01({
                         key={`${product.storeProductId}-${place}`}
                         style={[
                           styles.photo,
-                          { borderColor: ringColor, backgroundColor: getThemeValue("colors.surface") },
+                          { borderColor: ringColor, backgroundColor: "#F1F1F1" },
                           place > 0 && styles.overlapping,
                         ]}
                       >

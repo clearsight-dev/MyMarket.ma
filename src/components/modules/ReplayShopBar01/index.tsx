@@ -91,17 +91,25 @@ export interface ReplayShopBar01Props {
   /** An Ionicons name: the bar's icon. */
   barIcon?: TText;
 
+  /** Default: see-through dark, rgba(17,17,17,0.45). */
   barColor?: TColor;
+  /** Default: white, #FFFFFF. */
   barTextColor?: TColor;
+  /** Default: white, #FFFFFF. */
   sheetColor?: TColor;
+  /** Default: the theme's onBackground. */
   sheetTitleColor?: TColor;
+  /** Default: the theme's primary. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
+  /** Default: the theme's onBackground. */
   productTitleColor?: TColor;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The stars and the Add to Cart button. */
+  /** The stars and the Add to Cart button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The disabled button's words and icon. Default: "colors.muted". */
+  /** The disabled button's words and icon. Default: grey, #707070. */
   soldOutButtonTextColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -158,8 +166,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const iconOr = (value: unknown, fallback: IconName) => (typeof value === "string" && value in Ionicons.glyphMap ? (value as IconName) : fallback);
 
 /** Whether the phone asks for less motion (iOS Reduce Motion, Android's Remove animations). */
@@ -382,16 +388,16 @@ export default function ReplayShopBar01({
   addingLabel = DEFAULTS.addingLabel,
   cartIcon = DEFAULTS.cartIcon,
   barIcon = DEFAULTS.barIcon,
-  barColor = "colors.scrim",
-  barTextColor = "#FFFFFF",
-  sheetColor = "colors.elevated",
-  sheetTitleColor = "colors.text",
-  badgeColor = "colors.primary",
-  badgeTextColor = "colors.onPrimary",
-  productTitleColor = "colors.text",
-  priceColor = "colors.text",
-  accentColor = "colors.primary",
-  soldOutButtonTextColor = "colors.muted",
+  barColor,
+  barTextColor,
+  sheetColor,
+  sheetTitleColor,
+  badgeColor,
+  badgeTextColor,
+  productTitleColor,
+  priceColor,
+  accentColor,
+  soldOutButtonTextColor,
   productTitleTypography,
   priceTypography,
   sheetHeightPercent,
@@ -462,14 +468,14 @@ export default function ReplayShopBar01({
   );
   const colors = useMemo<CardColors>(
     () => ({
-      surface: getThemeValue("colors.surface"),
-      title: getThemeValue(colorOr(productTitleColor, "colors.text")),
-      price: getThemeValue(colorOr(priceColor, "colors.text")),
-      accent: getThemeValue(colorOr(accentColor, "colors.primary")),
-      soldOutButtonText: getThemeValue(colorOr(soldOutButtonTextColor, "colors.muted")),
-      badge: getThemeValue(colorOr(badgeColor, "colors.primary")),
-      badgeText: getThemeValue(colorOr(badgeTextColor, "colors.onPrimary")),
-      border: getThemeValue("colors.border"),
+      surface: "#F1F1F1",
+      title: getThemeValue(productTitleColor, "colors.onBackground"),
+      price: getThemeValue(priceColor, "colors.onBackground"),
+      accent: getThemeValue(accentColor, "colors.primary"),
+      soldOutButtonText: getThemeValue(soldOutButtonTextColor, "#707070"),
+      badge: getThemeValue(badgeColor, "colors.primary"),
+      badgeText: getThemeValue(badgeTextColor, "colors.onPrimary"),
+      border: "#E2E2E2",
     }),
     [getThemeValue, productTitleColor, priceColor, accentColor, soldOutButtonTextColor, badgeColor, badgeTextColor],
   );
@@ -500,10 +506,10 @@ export default function ReplayShopBar01({
   );
 
   if (!visible || products.length === 0) return null;
-  const barInk = getThemeValue(colorOr(barTextColor, "#FFFFFF"));
+  const barInk = getThemeValue(barTextColor, "#FFFFFF");
   const barWords = barLabel || DEFAULTS.barLabel;
   const close = closeLabel || DEFAULTS.closeLabel;
-  const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
+  const titleInk = getThemeValue(sheetTitleColor, "colors.onBackground");
 
   return (
     <View style={[styles.barRow, spacingStyle(spacing, SPACING)]}>
@@ -511,7 +517,7 @@ export default function ReplayShopBar01({
         accessibilityRole="button"
         accessibilityLabel={barWords}
         onPress={() => setSheetOpen(true)}
-        style={({ pressed }) => [styles.bar, { backgroundColor: getThemeValue(colorOr(barColor, "colors.scrim")) }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.bar, { backgroundColor: getThemeValue(barColor, "rgba(17,17,17,0.45)") }, pressed && styles.pressed]}
       >
         <Ionicons name={iconOr(barIcon, DEFAULTS.barIcon)} size={18} color={barInk} />
         <Text allowFontScaling={fontScaling} style={[{ color: barInk }, text("body", { size: 14, weight: "600" })]}>
@@ -537,14 +543,14 @@ export default function ReplayShopBar01({
             accessible={false}
             importantForAccessibility="no"
             onPress={() => setSheetOpen(false)}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
           />
           <View
             accessibilityViewIsModal
             style={[
               styles.sheet,
               {
-                backgroundColor: getThemeValue(colorOr(sheetColor, "colors.elevated")),
+                backgroundColor: getThemeValue(sheetColor, "#FFFFFF"),
                 height: `${clamp(sheetHeightPercent, 40, 90, DEFAULTS.sheetHeightPercent)}%`,
                 paddingBottom: Math.max(0, Number(bottomInset) || 0),
               },

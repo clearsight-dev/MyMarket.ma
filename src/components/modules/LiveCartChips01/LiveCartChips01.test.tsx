@@ -73,4 +73,12 @@ describe("LiveCartChips01", () => {
     expect(screen.getByTestId("icon:cart")).toBeOnTheScreen();
     expect(stack()).toHaveStyle({ paddingLeft: 12, marginBottom: 6 });
   });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank", async () => {
+    await renderTile(<LiveCartChips01 {...fixtures.badColours} />);
+    expect(screen.getByText("Jane added").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("Jane added")).toHaveStyle({ color: `${THEME.colors.background.light}bf` });
+    expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByTestId("icon:cart")).toHaveProp("color", THEME.colors.background.light);
+  });
 });

@@ -138,21 +138,31 @@ export interface LiveShopButton01Props {
   /** An Ionicons name: the button's icon. */
   buttonIcon?: TText;
 
+  /** Default: the theme's background. */
   buttonColor?: TColor;
+  /** Default: the theme's onBackground. */
   buttonTextColor?: TColor;
+  /** Default: white, #FFFFFF. */
   sheetColor?: TColor;
+  /** Default: the theme's onBackground. */
   sheetTitleColor?: TColor;
-  /** The sheet's message while the host has added nothing (or no lots). Default: "colors.muted". */
+  /** The sheet's message while the host has added nothing (or no lots). Default: grey, #707070. */
   emptyMessageColor?: TColor;
+  /** Default: the theme's onBackground. */
   badgeColor?: TColor;
+  /** Default: the theme's background. */
   badgeTextColor?: TColor;
+  /** Default: the theme's onBackground. */
   lotColor?: TColor;
+  /** Default: the theme's background. */
   lotTextColor?: TColor;
+  /** Default: the theme's onBackground. */
   productTitleColor?: TColor;
+  /** Default: the theme's onBackground. */
   priceColor?: TColor;
-  /** The Add to Cart button. */
+  /** The Add to Cart button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The favourite stars. */
+  /** The favourite stars. Default: the theme's accent. */
   favoriteColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -237,8 +247,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** An Ionicons name the app can draw (its own name, not one every object has, like "constructor"), else the default. */
 const iconOr = (value: unknown, fallback: IconName) =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, value) ? (value as IconName) : fallback;
@@ -691,19 +699,19 @@ export default function LiveShopButton01({
   addingLabel = DEFAULTS.addingLabel,
   cartIcon = DEFAULTS.cartIcon,
   buttonIcon = DEFAULTS.buttonIcon,
-  buttonColor = "colors.background",
-  buttonTextColor = "colors.text",
-  sheetColor = "colors.elevated",
-  sheetTitleColor = "colors.text",
-  emptyMessageColor = "colors.muted",
-  badgeColor = "colors.text",
-  badgeTextColor = "colors.background",
-  lotColor = "colors.text",
-  lotTextColor = "colors.background",
-  productTitleColor = "colors.text",
-  priceColor = "colors.text",
-  accentColor = "colors.primary",
-  favoriteColor = "colors.accent",
+  buttonColor,
+  buttonTextColor,
+  sheetColor,
+  sheetTitleColor,
+  emptyMessageColor,
+  badgeColor,
+  badgeTextColor,
+  lotColor,
+  lotTextColor,
+  productTitleColor,
+  priceColor,
+  accentColor,
+  favoriteColor,
   productTitleTypography,
   priceTypography,
   sheetHeightPercent,
@@ -777,20 +785,20 @@ export default function LiveShopButton01({
   );
   const colors = useMemo<CardColors>(
     () => ({
-      card: getThemeValue("colors.elevated"),
+      card: "#FFFFFF",
       photo: getThemeValue("colors.background"),
-      title: getThemeValue(colorOr(productTitleColor, "colors.text")),
-      price: getThemeValue(colorOr(priceColor, "colors.text")),
-      accent: getThemeValue(colorOr(accentColor, "colors.primary")),
-      favorite: getThemeValue(colorOr(favoriteColor, "colors.accent")),
-      muted: getThemeValue("colors.muted"),
-      badge: getThemeValue(colorOr(badgeColor, "colors.text")),
-      badgeText: getThemeValue(colorOr(badgeTextColor, "colors.background")),
-      lot: getThemeValue(colorOr(lotColor, "colors.text")),
-      lotText: getThemeValue(colorOr(lotTextColor, "colors.background")),
-      border: getThemeValue("colors.border"),
+      title: getThemeValue(productTitleColor, "colors.onBackground"),
+      price: getThemeValue(priceColor, "colors.onBackground"),
+      accent: getThemeValue(accentColor, "colors.primary"),
+      favorite: getThemeValue(favoriteColor, "colors.accent"),
+      muted: "#707070",
+      badge: getThemeValue(badgeColor, "colors.onBackground"),
+      badgeText: getThemeValue(badgeTextColor, "colors.background"),
+      lot: getThemeValue(lotColor, "colors.onBackground"),
+      lotText: getThemeValue(lotTextColor, "colors.background"),
+      border: "#E2E2E2",
       // The featured card's heavier border, in the LIVE flag's colour.
-      badgedBorder: getThemeValue(colorOr(badgeColor, "colors.text")),
+      badgedBorder: getThemeValue(badgeColor, "colors.onBackground"),
     }),
     [getThemeValue, productTitleColor, priceColor, accentColor, favoriteColor, badgeColor, badgeTextColor, lotColor, lotTextColor],
   );
@@ -854,11 +862,11 @@ export default function LiveShopButton01({
   );
 
   if (!visible) return null;
-  const buttonInk = getThemeValue(colorOr(buttonTextColor, "colors.text"));
+  const buttonInk = getThemeValue(buttonTextColor, "colors.onBackground");
   const buttonWords = wordsOr(buttonLabel, DEFAULTS.buttonLabel);
   const close = wordsOr(closeLabel, DEFAULTS.closeLabel);
-  const titleInk = getThemeValue(colorOr(sheetTitleColor, "colors.text"));
-  const emptyInk = getThemeValue(colorOr(emptyMessageColor, "colors.muted"));
+  const titleInk = getThemeValue(sheetTitleColor, "colors.onBackground");
+  const emptyInk = getThemeValue(emptyMessageColor, "#707070");
   const buttonName = wordsOr(buttonAccessibilityLabel, DEFAULTS.buttonAccessibilityLabel);
   // Anything but "thumbnail" (a bad publish included) keeps the pill.
   const thumbnailItem =
@@ -894,7 +902,7 @@ export default function LiveShopButton01({
           accessibilityLabel={buttonName}
           hitSlop={6}
           onPress={() => setSheetOpen(true)}
-          style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(colorOr(buttonColor, "colors.background")) }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(buttonColor, "colors.background") }, pressed && styles.pressed]}
         >
           <Ionicons name={iconOr(buttonIcon, DEFAULTS.buttonIcon)} size={20} color={buttonInk} />
           <Text allowFontScaling={fontScaling} style={[{ color: buttonInk }, text("body", { size: 15, weight: "600" })]}>
@@ -921,14 +929,14 @@ export default function LiveShopButton01({
             accessible={false}
             importantForAccessibility="no"
             onPress={() => setSheetOpen(false)}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
           />
           <View
             accessibilityViewIsModal
             style={[
               styles.sheet,
               {
-                backgroundColor: getThemeValue(colorOr(sheetColor, "colors.elevated")),
+                backgroundColor: getThemeValue(sheetColor, "#FFFFFF"),
                 height: `${clamp(sheetHeightPercent, 40, 90, DEFAULTS.sheetHeightPercent)}%`,
                 paddingBottom: Math.max(0, Number(bottomInset) || 0),
               },

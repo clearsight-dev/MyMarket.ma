@@ -99,20 +99,22 @@ export interface LiveCommentBox01Props {
   /** The same, on an auction show. Off by default. */
   signInToCommentOnAuctions?: TBoolean;
 
-  /** The comment box's fill. */
+  /** The comment box's fill. Default: the theme's onBackground. */
   fieldColor?: TColor;
-  /** What is typed, the count and the Send icon. */
+  /** What is typed, the count and the Send icon. Default: the theme's background. */
   textColor?: TColor;
-  /** The placeholder. None: the text colour at 65%. */
+  /** The placeholder. Default: `textColor`'s at 65%. */
   placeholderColor?: TColor;
   textTypography?: TTypography;
-  /** The name sheet's background. */
+  /** The name sheet's background. Default: white, #FFFFFF. */
   sheetColor?: TColor;
-  /** The name sheet's title ("Commenting As:") and the typed name. Default: "colors.text". */
+  /** The name sheet's title ("Commenting As:") and the typed name. Default: the theme's onBackground. */
   sheetTextColor?: TColor;
-  /** The name field's placeholder. Default: "colors.muted". */
+  /** The name field's placeholder. Default: grey, #707070. */
   sheetPlaceholderColor?: TColor;
+  /** Default: the theme's primary. */
   saveButtonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   saveButtonTextColor?: TColor;
   /** Padding and margin. Default: none. */
   spacing?: TSpacing;
@@ -174,9 +176,6 @@ function accountNameOf(accountName: NameOnAccount | null | undefined): AccountNa
   const part = (words: unknown) => (typeof words === "string" ? words.trim() : "");
   return { firstName: part(accountName.firstName), lastName: part(accountName.lastName) };
 }
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
  * What is typed, trimmed and cut to the limit. The box's own limit stops
@@ -266,15 +265,15 @@ export default function LiveCommentBox01({
   signInToCommentLabel,
   signInToComment = false,
   signInToCommentOnAuctions = false,
-  fieldColor = "colors.text",
-  textColor = "colors.background",
+  fieldColor,
+  textColor,
   placeholderColor,
   textTypography,
-  sheetColor = "colors.elevated",
-  sheetTextColor = "colors.text",
-  sheetPlaceholderColor = "colors.muted",
-  saveButtonColor = "colors.primary",
-  saveButtonTextColor = "colors.onPrimary",
+  sheetColor,
+  sheetTextColor,
+  sheetPlaceholderColor,
+  saveButtonColor,
+  saveButtonTextColor,
   spacing,
 }: LiveCommentBox01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -314,8 +313,8 @@ export default function LiveCommentBox01({
   const comment = commentToSend(draft);
   const canSend = comment.length > 0 && !sending && !waitingForName && !savingName;
   const charactersLeft = MAX_COMMENT_LENGTH - draft.length;
-  const ink = getThemeValue(colorOr(textColor, "colors.background"));
-  const placeholderInk = typeof placeholderColor === "string" && placeholderColor.trim() ? getThemeValue(placeholderColor) : withAlpha(ink, 0.65);
+  const ink = getThemeValue(textColor, "colors.background");
+  const placeholderInk = getThemeValue(placeholderColor, withAlpha(ink, 0.65));
 
   const send = () => {
     if (!canSend) return;
@@ -352,7 +351,7 @@ export default function LiveCommentBox01({
 
   return (
     <View style={[styles.root, spacingStyle(spacing, {})]}>
-      <View style={[styles.field, { backgroundColor: getThemeValue(colorOr(fieldColor, "colors.text")) }]}>
+      <View style={[styles.field, { backgroundColor: getThemeValue(fieldColor, "colors.onBackground") }]}>
         {signInFirst ? (
           // The box as it looks empty, taking a tap to sign in rather than typing: nothing can be sent yet.
           <Pressable
@@ -429,11 +428,11 @@ export default function LiveCommentBox01({
         saveLabel={textOr(saveNameLabel, DEFAULTS.saveNameLabel)}
         closeLabel={textOr(closeLabel, DEFAULTS.closeLabel)}
         savingLabel={textOr(savingLabel, DEFAULTS.savingLabel)}
-        backgroundColor={colorOr(sheetColor, "colors.elevated")}
-        textColor={colorOr(sheetTextColor, "colors.text")}
-        placeholderColor={colorOr(sheetPlaceholderColor, "colors.muted")}
-        buttonColor={colorOr(saveButtonColor, "colors.primary")}
-        buttonTextColor={colorOr(saveButtonTextColor, "colors.onPrimary")}
+        backgroundColor={getThemeValue(sheetColor, "#FFFFFF")}
+        textColor={getThemeValue(sheetTextColor, "colors.onBackground")}
+        placeholderColor={getThemeValue(sheetPlaceholderColor, "#707070")}
+        buttonColor={getThemeValue(saveButtonColor, "colors.primary")}
+        buttonTextColor={getThemeValue(saveButtonTextColor, "colors.onPrimary")}
       />
     </View>
   );

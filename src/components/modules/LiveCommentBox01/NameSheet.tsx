@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { TColor } from "@tiledev/types";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -44,13 +43,14 @@ export interface NameSheetProps {
   saveLabel: string;
   closeLabel: string;
   savingLabel: string;
-  backgroundColor: TColor;
+  /** The colours, worked out by the tile (its fields with their defaults). */
+  backgroundColor: string;
   /** The title and the typed name. */
-  textColor: TColor;
+  textColor: string;
   /** The name field's placeholder. */
-  placeholderColor: TColor;
-  buttonColor: TColor;
-  buttonTextColor: TColor;
+  placeholderColor: string;
+  buttonColor: string;
+  buttonTextColor: string;
 }
 
 /**
@@ -98,7 +98,7 @@ export function NameSheet({
   buttonColor,
   buttonTextColor,
 }: NameSheetProps) {
-  const { getThemeValue, text, fontScaling } = useTheme();
+  const { text, fontScaling } = useTheme();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -144,9 +144,9 @@ export function NameSheet({
     setFailureShown(false);
   };
   const close = saving ? undefined : onClose;
-  const ink = getThemeValue(textColor);
-  const onButton = getThemeValue(buttonTextColor);
-  const fieldStyle = [styles.input, { borderColor: getThemeValue("colors.border"), color: ink }, text("body", { size: 16 })];
+  const ink = textColor;
+  const onButton = buttonTextColor;
+  const fieldStyle = [styles.input, { borderColor: "#E2E2E2", color: ink }, text("body", { size: 16 })];
 
   return (
     <Modal visible={visible} transparent animationType={reduceMotion ? "none" : "slide"} statusBarTranslucent onRequestClose={() => close?.()}>
@@ -163,9 +163,9 @@ export function NameSheet({
             importantForAccessibility="no"
             disabled={saving}
             onPress={close}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
           />
-          <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor: getThemeValue(backgroundColor), paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor, paddingBottom: Math.max(insets.bottom, 16) }]}>
             <View style={styles.header}>
               <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: ink }, text("heading", { size: 17.5, weight: "700" })]}>
                 {title}
@@ -177,9 +177,9 @@ export function NameSheet({
                 disabled={saving}
                 hitSlop={8}
                 onPress={close}
-                style={({ pressed }) => [styles.close, { backgroundColor: getThemeValue("colors.surface") }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.close, { backgroundColor: "#F1F1F1" }, pressed && styles.pressed]}
               >
-                <Ionicons name="close" size={18} color={getThemeValue("colors.muted")} />
+                <Ionicons name="close" size={18} color="#707070" />
               </Pressable>
             </View>
             {forAccount ? (
@@ -189,7 +189,7 @@ export function NameSheet({
                   value={firstName}
                   onChangeText={typed(setFirstName)}
                   placeholder={firstNamePlaceholder}
-                  placeholderTextColor={getThemeValue(placeholderColor)}
+                  placeholderTextColor={placeholderColor}
                   accessibilityLabel={firstNamePlaceholder}
                   autoCapitalize="words"
                   autoCorrect={false}
@@ -210,7 +210,7 @@ export function NameSheet({
                   value={lastName}
                   onChangeText={typed(setLastName)}
                   placeholder={lastNamePlaceholder}
-                  placeholderTextColor={getThemeValue(placeholderColor)}
+                  placeholderTextColor={placeholderColor}
                   accessibilityLabel={lastNamePlaceholder}
                   autoCapitalize="words"
                   autoCorrect={false}
@@ -229,7 +229,7 @@ export function NameSheet({
                 value={name}
                 onChangeText={typed(setName)}
                 placeholder={placeholder}
-                placeholderTextColor={getThemeValue(placeholderColor)}
+                placeholderTextColor={placeholderColor}
                 accessibilityLabel={placeholder}
                 autoCapitalize="words"
                 autoCorrect={false}
@@ -246,7 +246,7 @@ export function NameSheet({
                 allowFontScaling={fontScaling}
                 accessibilityRole="alert"
                 accessibilityLiveRegion="polite"
-                style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                style={[{ color: "#B3261E" }, text("body", { size: 13 })]}
               >
                 {notAllowedText}
               </Text>
@@ -255,7 +255,7 @@ export function NameSheet({
                 allowFontScaling={fontScaling}
                 accessibilityRole="alert"
                 accessibilityLiveRegion="polite"
-                style={[{ color: getThemeValue("colors.destructive") }, text("body", { size: 13 })]}
+                style={[{ color: "#B3261E" }, text("body", { size: 13 })]}
               >
                 {saveFailedText}
               </Text>
@@ -263,7 +263,7 @@ export function NameSheet({
             {/* While saving, the button gives way to its spinner: a spinner inside a button would be a
                 control inside a control, which a screen reader reads as one. */}
             {saving ? (
-              <View style={[styles.button, { backgroundColor: getThemeValue(buttonColor) }]}>
+              <View style={[styles.button, { backgroundColor: buttonColor }]}>
                 <ActivityIndicator accessible accessibilityRole="progressbar" accessibilityLabel={savingLabel} color={onButton} />
               </View>
             ) : (
@@ -273,7 +273,7 @@ export function NameSheet({
                 accessibilityState={{ disabled: !ready }}
                 disabled={!ready}
                 onPress={save}
-                style={({ pressed }) => [styles.button, { backgroundColor: getThemeValue(buttonColor), opacity: ready ? (pressed ? 0.85 : 1) : 0.4 }]}
+                style={({ pressed }) => [styles.button, { backgroundColor: buttonColor, opacity: ready ? (pressed ? 0.85 : 1) : 0.4 }]}
               >
                 <Text allowFontScaling={fontScaling} style={[{ color: onButton }, text("body", { size: 16, weight: "700" })]}>
                   {saveLabel}

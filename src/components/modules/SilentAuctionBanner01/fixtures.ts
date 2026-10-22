@@ -147,6 +147,31 @@ export const fixtures = {
   // The words on each fill in the PM's own colours (§6.2 rule 17), spread over another state's props.
   ownTextColors: { moreLotsTextColor: "#101010" },
   restyledUpcoming: { round: scheduledRound, upcomingTagColor: "#2A6F97", upcomingTagIcon: "calendar-outline" },
+  // The PM's colours as the theme's: an accent tag and ring, words in the page's ink.
+  themeColours: {
+    round: openRound,
+    onPress: () => undefined,
+    liveTagColor: "colors.accent",
+    tagTextColor: "colors.onAccent",
+    posterTextColor: "colors.onPrimary",
+    buttonColor: "colors.primary",
+    buttonTextColor: "colors.onPrimary",
+    lotPhotoRingColor: "colors.accent",
+    moreLotsTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    round: openRound,
+    onPress: () => undefined,
+    liveTagColor: "#12",
+    tagTextColor: "cream-ish",
+    posterTextColor: "",
+    buttonColor: "  ",
+    buttonTextColor: 7 as unknown as string,
+    lotPhotoRingColor: "colors.",
+    moreLotsTextColor: "white-ish",
+  },
+  badUpcomingColour: { round: scheduledRound, upcomingTagColor: "blue-ish" },
   twoPhotos: { round: openRound, maxLotPhotos: 2 },
   photosOutOfRange: { round: openRound, maxLotPhotos: 99 },
 

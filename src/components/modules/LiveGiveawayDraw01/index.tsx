@@ -44,11 +44,11 @@ export interface LiveGiveawayDraw01Props {
   /** Taps on the phone: a tick as each name rolls past, and a success for the shopper who won. */
   withHaptics?: TBoolean;
 
-  /** The card behind the names: its gradient is made from this colour. */
+  /** The card behind the names: its gradient is made from this colour. Default: the theme's primary. */
   cardColor?: TColor;
-  /** The names and the line under the winner, on the card. */
+  /** The names and the line under the winner, on the card. Default: the theme's onPrimary. */
   nameColor?: TColor;
-  /** The words over the card. */
+  /** The words over the card. Default: the theme's background. */
   headerColor?: TColor;
 }
 
@@ -100,8 +100,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
 };
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
  * A colour mixed toward white (a positive amount) or black (a negative one), for the card's gradient.
@@ -193,9 +191,9 @@ export default function LiveGiveawayDraw01({
   showConfetti = true,
   confettiCount = DEFAULTS.confettiCount,
   withHaptics = true,
-  cardColor = "colors.primary",
-  nameColor = "colors.onPrimary",
-  headerColor = "colors.background",
+  cardColor,
+  nameColor,
+  headerColor,
 }: LiveGiveawayDraw01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -350,10 +348,10 @@ export default function LiveGiveawayDraw01({
 
   if (!visible || !winner || finished || rows.length === 0) return null;
 
-  const base = getThemeValue(colorOr(cardColor, "colors.primary"));
-  const onCard = getThemeValue(colorOr(nameColor, "colors.onPrimary"));
-  const onWash = getThemeValue(colorOr(headerColor, "colors.background"));
-  const ink = getThemeValue("colors.text");
+  const base = getThemeValue(cardColor, "colors.primary");
+  const onCard = getThemeValue(nameColor, "colors.onPrimary");
+  const onWash = getThemeValue(headerColor, "colors.background");
+  const ink = getThemeValue("colors.onBackground");
   const gradient: [string, string, ...string[]] = [shade(base, 0.55), base, shade(base, -0.22), shade(base, -0.22), shade(base, 0.55)];
   const pieces = showConfetti === false || reduceMotion ? 0 : Math.round(clamp(confettiCount, 0, MOST_CONFETTI, DEFAULTS.confettiCount));
 

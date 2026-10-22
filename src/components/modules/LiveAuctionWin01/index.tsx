@@ -32,13 +32,13 @@ export interface LiveAuctionWin01Props {
   youLabel?: TText;
   /** For screen readers: what is said as it plays. `{name}`, `{wonLabel}` and `{amount}` become its words. */
   announcement?: TText;
-  /** The ring round the disc. */
+  /** The ring round the disc. Default: gold, #EBAE06. */
   ringColor?: TColor;
-  /** The disc. */
+  /** The disc. Default: the theme's background. */
   discColor?: TColor;
-  /** The initial on the disc. */
+  /** The initial on the disc. Default: the theme's onBackground. */
   initialColor?: TColor;
-  /** The name and the amount under the disc. */
+  /** The name and the amount under the disc. Default: the theme's background. */
   captionColor?: TColor;
   /** A success tap on the phone as it plays, for the shopper who won. */
   withHaptics?: TBoolean;
@@ -72,8 +72,6 @@ const EXIT_MS = 500;
 /** Reduce motion: the celebration simply shows for this long. */
 const STILL_MS = 4500;
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 /** Words from the Live Layer, or the default when they're empty or not words. */
 const wordsOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
@@ -127,10 +125,10 @@ export default function LiveAuctionWin01({
   wonLabel,
   youLabel,
   announcement,
-  ringColor = WIN_GOLD,
-  discColor = "colors.background",
-  initialColor = "colors.text",
-  captionColor = "colors.background",
+  ringColor,
+  discColor,
+  initialColor,
+  captionColor,
   withHaptics = true,
 }: LiveAuctionWin01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -214,9 +212,9 @@ export default function LiveAuctionWin01({
   }, [key, reduceMotion, spin, discSize, crownSize, crownDrop, starsSize, wordsSize, wordsRise]);
 
   if (!winner) return null;
-  const surface = getThemeValue(colorOr(discColor, "colors.background"));
-  const ink = getThemeValue(colorOr(initialColor, "colors.text"));
-  const caption = getThemeValue(colorOr(captionColor, "colors.background"));
+  const surface = getThemeValue(discColor, "colors.background");
+  const ink = getThemeValue(initialColor, "colors.onBackground");
+  const caption = getThemeValue(captionColor, "colors.background");
   // The winner's own initial, the shopper's too when it is them.
   const initial = (winner.name.trim() || name).charAt(0).toUpperCase();
   const starsWidth = width * STARS_WIDTH_SHARE;
@@ -228,7 +226,7 @@ export default function LiveAuctionWin01({
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[StyleSheet.absoluteFill, styles.layer, { backgroundColor: withAlpha(getThemeValue("colors.text"), SCRIM_ALPHA) }]}
+      style={[StyleSheet.absoluteFill, styles.layer, { backgroundColor: withAlpha(getThemeValue("colors.onBackground"), SCRIM_ALPHA) }]}
     >
       {confetti ? <Confetti /> : null}
       {/* Lifted off the centre: the bid bar and the comment box own the bottom of the screen. */}
@@ -244,7 +242,7 @@ export default function LiveAuctionWin01({
               colors={[surface, shade(surface, DISC_SHADE)]}
               start={{ x: 0.2, y: 0.2 }}
               end={{ x: 0.5, y: 0.5 }}
-              style={[styles.disc, { borderColor: getThemeValue(colorOr(ringColor, WIN_GOLD)) }]}
+              style={[styles.disc, { borderColor: getThemeValue(ringColor, WIN_GOLD) }]}
             >
               <Text allowFontScaling={fontScaling} style={[styles.initial, { color: ink }]}>
                 {initial}

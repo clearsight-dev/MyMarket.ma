@@ -188,6 +188,21 @@ export const fixtures = {
   // The overlay with the PM's title template and square pills.
   titledSquarePills: { live: auctionShow, viewerCount: 1240, titleTemplate: "Now Live: {title}", pillRadius: 4 },
 
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    live: auctionShowWithPhotos,
+    viewerCount: 1240,
+    showButton: true,
+    showProductPhotos: true,
+    liveColor: "#12",
+    pillColor: "dark-ish",
+    posterTextColor: "",
+    buttonColor: "  ",
+    buttonTextColor: 7 as unknown as string,
+    productPhotoRingColor: "colors.",
+  },
+  badBannerColours: { live: restockShow, viewerCount: 1240, layout: "banner", watchLabel: "Watch Now", titleColor: "#12", watchPillColor: "dark-ish", liveColor: "" },
+
   // The banner on an ordinary show: the title above the poster, one LIVE tag, a watch pill in the middle.
   banner: {
     live: restockShow,

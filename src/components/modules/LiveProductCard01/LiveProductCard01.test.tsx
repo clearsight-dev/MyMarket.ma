@@ -342,6 +342,23 @@ describe("LiveProductCard01", () => {
     expect(rightColumn().children[1]).toBe(chipsButton("104"));
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<LiveProductCard01 {...fixtures.badColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("Brushed Knit Cardigan")).toHaveStyle({ color: THEME.colors.background.light });
+    expect(screen.getByText("Buy").parent).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Buy")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(chipWords("104").parent).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(chipWords("104")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(squareOf(starButton("Remove from favorites"))).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByTestId("icon:star")).toHaveProp("color", THEME.colors.accent.light);
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.onBackground.light);
+    await renderTile(<LiveProductCard01 {...fixtures.badAuctionColours} />);
+    expect(screen.getByText("$45.00")).toHaveStyle({ color: "#00FF26" });
+    expect(screen.getByText("Jane").parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(screen.getByText("is winning!")).toHaveStyle({ color: THEME.colors.background.light });
+  });
+
   test("a corner radius out of range is held to the largest", async () => {
     await renderTile(<LiveProductCard01 {...fixtures.radiusOutOfRange} />);
     expect(card()).toHaveStyle({ borderRadius: 24 });

@@ -60,12 +60,15 @@ export interface ReplayNowCard01Props {
   showFavorite?: TBoolean;
   showShare?: TBoolean;
 
+  /** Default: see-through dark, rgba(17,17,17,0.45). */
   cardColor?: TColor;
-  /** The title, price and icons. */
+  /** The title, price and icons. Default: white, #FFFFFF. */
   textColor?: TColor;
+  /** Default: white at 90%, rgba(255,255,255,0.9). */
   buyStripColor?: TColor;
+  /** Default: the theme's onBackground. */
   buyLabelColor?: TColor;
-  /** The star on a favourite. */
+  /** The star on a favourite. Default: the theme's accent. */
   favoriteColor?: TColor;
   titleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -113,8 +116,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(asNumber) ? Math.min(max, Math.max(min, asNumber)) : fallback;
 };
 
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 const iconOr = (value: unknown, fallback: IconName) => (typeof value === "string" && value in Ionicons.glyphMap ? (value as IconName) : fallback);
 const fill = (template: string, words: Record<string, string>) =>
   Object.entries(words).reduce((filled, [key, value]) => filled.split(`{${key}}`).join(value), template);
@@ -147,11 +148,11 @@ export default function ReplayNowCard01({
   imageFit = "cover",
   showFavorite = true,
   showShare = true,
-  cardColor = "colors.scrim",
-  textColor = "#FFFFFF",
-  buyStripColor = "rgba(255,255,255,0.9)",
-  buyLabelColor = "colors.text",
-  favoriteColor = "colors.accent",
+  cardColor,
+  textColor,
+  buyStripColor,
+  buyLabelColor,
+  favoriteColor,
   titleTypography,
   priceTypography,
   cardRadius,
@@ -159,7 +160,7 @@ export default function ReplayNowCard01({
 }: ReplayNowCard01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   if (!visible || !product) return null;
-  const ink = getThemeValue(colorOr(textColor, "#FFFFFF"));
+  const ink = getThemeValue(textColor, "#FFFFFF");
   // A link the host added is opened, not bought: "Open" on its strip, and nothing to keep in favourites.
   const isLink = product.isLink === true;
   const opens = product.canOpen !== false;
@@ -178,7 +179,7 @@ export default function ReplayNowCard01({
     <View
       style={[
         styles.card,
-        { backgroundColor: getThemeValue(colorOr(cardColor, "colors.scrim")), borderRadius: clamp(cardRadius, 0, 24, 14) },
+        { backgroundColor: getThemeValue(cardColor, "rgba(17,17,17,0.45)"), borderRadius: clamp(cardRadius, 0, 24, 14) },
         spacingStyle(spacing, SPACING),
       ]}
     >
@@ -189,7 +190,7 @@ export default function ReplayNowCard01({
         onPress={onOpen}
         style={({ pressed }) => [styles.open, pressed && styles.pressed]}
       >
-        <View style={[styles.thumb, { backgroundColor: getThemeValue("colors.surface") }]}>
+        <View style={[styles.thumb, { backgroundColor: "#F1F1F1" }]}>
           {product.imageUrl ? (
             <Image
             source={{ uri: product.imageUrl }}
@@ -200,10 +201,10 @@ export default function ReplayNowCard01({
           />
           ) : null}
           {showBuyLabel !== false && opens ? (
-            <View style={[styles.buyStrip, { backgroundColor: getThemeValue(colorOr(buyStripColor, "rgba(255,255,255,0.9)")) }]}>
+            <View style={[styles.buyStrip, { backgroundColor: getThemeValue(buyStripColor, "rgba(255,255,255,0.9)") }]}>
               <Text
                 allowFontScaling={fontScaling}
-                style={[{ color: getThemeValue(colorOr(buyLabelColor, "colors.text")) }, text("body", { size: 10, weight: "700" })]}
+                style={[{ color: getThemeValue(buyLabelColor, "colors.onBackground") }, text("body", { size: 10, weight: "700" })]}
               >
                 {buyWord}
               </Text>
@@ -234,7 +235,7 @@ export default function ReplayNowCard01({
               <Ionicons
                 name={favorite ? iconOr(favoriteSavedIcon, DEFAULTS.favoriteSavedIcon) : iconOr(favoriteNotSavedIcon, DEFAULTS.favoriteNotSavedIcon)}
                 size={19}
-                color={favorite ? getThemeValue(colorOr(favoriteColor, "colors.accent")) : ink}
+                color={favorite ? getThemeValue(favoriteColor, "colors.accent") : ink}
               />
             </Pressable>
           ) : null}

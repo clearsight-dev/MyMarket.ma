@@ -161,8 +161,8 @@ export function FilterSheet({
   const colors = {
     ink: getThemeValue(accentColor),
     text: getThemeValue(textColor),
-    border: getThemeValue("colors.control"),
-    line: getThemeValue("colors.border"),
+    border: "#D4D4D4",
+    line: "#E2E2E2",
     secondaryText: getThemeValue(hintColor),
     onInk: getThemeValue(accentTextColor),
   };
@@ -309,7 +309,7 @@ export function FilterSheet({
             accessible={false}
             importantForAccessibility="no"
             onPress={onClose}
-            style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue("colors.backdrop") }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.2)" }]}
           />
           <View
             accessibilityViewIsModal

@@ -44,17 +44,17 @@ export interface LivePlayer01Props {
   /** For screen readers: the spinner while joining. */
   loadingLabel?: TText;
 
-  /** Behind the picture, where there is no poster. */
+  /** Behind the picture, where there is no poster. Default: the theme's onBackground. */
   backgroundColor?: TColor;
-  /** The wash over the poster under the words. */
+  /** The wash over the poster under the words. Default: see-through dark, rgba(17,17,17,0.45). */
   coverColor?: TColor;
-  /** The "waiting for the host" pill. None: the page's ink at 55%. */
+  /** The "waiting for the host" pill. Default: the theme's onBackground at 55%. */
   waitingPillColor?: TColor;
   /** Darken the top and bottom of the picture, so the light controls over it read on any frame. */
   showScrims?: TBoolean;
-  /** The scrims' colour at their darkest, fading to nothing. None: the page's ink at 55%. */
+  /** The scrims' colour at their darkest, fading to nothing. Default: the theme's onBackground at 55%. */
   scrimColor?: TColor;
-  /** The words and icons over the poster. */
+  /** The words and icons over the poster. Default: the theme's background. */
   textColor?: TColor;
   titleTypography?: TTypography;
   messageTypography?: TTypography;
@@ -76,9 +76,6 @@ const DEFAULTS = {
 
 /** The PM's words, or the default when they're empty or not words at all. */
 const textOr = (words: unknown, fallback: string) => (typeof words === "string" && words.trim() ? words : fallback);
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /**
  * A live show full screen: the room's picture, through the
@@ -116,12 +113,12 @@ export default function LivePlayer01({
   errorTitle,
   errorMessage,
   loadingLabel,
-  backgroundColor = "colors.text",
-  coverColor = "colors.scrim",
+  backgroundColor,
+  coverColor,
   waitingPillColor,
   showScrims = true,
   scrimColor,
-  textColor = "colors.background",
+  textColor,
   titleTypography,
   messageTypography,
 }: LivePlayer01Props) {
@@ -140,9 +137,9 @@ export default function LivePlayer01({
 
   if (!visible) return null;
 
-  const ink = getThemeValue(colorOr(textColor, "colors.background"));
-  const pageInk = getThemeValue("colors.text");
-  const scrimDark = typeof scrimColor === "string" && scrimColor.trim() ? getThemeValue(scrimColor) : withAlpha(pageInk, 0.55) ?? pageInk;
+  const ink = getThemeValue(textColor, "colors.background");
+  const pageInk = getThemeValue("colors.onBackground");
+  const scrimDark = getThemeValue(scrimColor, withAlpha(pageInk, 0.55) ?? pageInk);
   // Fades to the same colour with nothing of it left (a plain "transparent" fades through grey on iOS).
   // The dark end usually carries its own alpha ("#RRGGBBAA", which `withAlpha` leaves alone), so the
   // clear end is built from its "#RRGGBB".
@@ -179,7 +176,7 @@ export default function LivePlayer01({
       <View
         style={[
           styles.waitingPill,
-          { backgroundColor: typeof waitingPillColor === "string" && waitingPillColor.trim() ? getThemeValue(waitingPillColor) : withAlpha(pageInk, 0.55) },
+          { backgroundColor: getThemeValue(waitingPillColor, withAlpha(pageInk, 0.55)) },
         ]}
       >
         <Ionicons name="videocam-off-outline" size={14} color={ink} />
@@ -214,7 +211,7 @@ export default function LivePlayer01({
   }
 
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(colorOr(backgroundColor, "colors.text")) }]}>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(backgroundColor, "colors.onBackground") }]}>
       {/* Under the picture: the first frame paints over it, with nothing to time. */}
       {posterImage}
       {/* `autoPip`: the SDK arms the phone's own window while this player holds the picture. */}
@@ -225,7 +222,7 @@ export default function LivePlayer01({
         <View pointerEvents="none" style={styles.cover}>
           {posterImage}
           {/* The wash keeps the words readable on any poster, which still shows through it. */}
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(colorOr(coverColor, "colors.scrim")) }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: getThemeValue(coverColor, "rgba(17,17,17,0.45)") }]} />
           {cover}
         </View>
       ) : null}

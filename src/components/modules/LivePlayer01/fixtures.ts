@@ -48,7 +48,7 @@ export const fixtures = {
     status: "ended",
     posterUrl: POSTER,
     backgroundColor: "#101010",
-    coverColor: "colors.backdrop",
+    coverColor: "rgba(0,0,0,0.2)",
     textColor: "#FFF8E1",
     waitingPillColor: "colors.primary",
     scrimColor: "#00000099",
@@ -67,4 +67,7 @@ export const fixtures = {
     endedTitle: 42 as unknown as string,
     endedMessage: null as unknown as string,
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a name cut short.
+  badColours: { status: "ended", posterUrl: POSTER, backgroundColor: "#12", coverColor: "grey-ish", textColor: "  ", scrimColor: "colors." },
+  badWaitingPillColour: { status: "waitingForHost", posterUrl: POSTER, videoActive: true, waitingPillColor: "dark-ish" },
 } satisfies Record<string, LivePlayer01Props>;

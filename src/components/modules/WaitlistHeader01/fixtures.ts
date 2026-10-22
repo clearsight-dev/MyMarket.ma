@@ -71,4 +71,20 @@ export const fixtures = {
     filterSheetHintColor: "#202020",
     filterSheetAccentTextColor: "#303030",
   },
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    ...waitlist,
+    shownCount: 3,
+    selectedFilters: [inputs.ready],
+    toolbarButtonColor: "#12",
+    toolbarButtonTextColor: "grey-ish",
+    appliedFilterColor: "",
+    appliedFilterTextColor: "  ",
+    countColor: 7 as unknown as string,
+    filterSheetBackgroundColor: "colors.",
+    filterSheetTextColor: "#12",
+    filterSheetHintColor: "grey-ish",
+    filterSheetAccentColor: "",
+    filterSheetAccentTextColor: "  ",
+  },
 } satisfies Record<string, WaitlistHeader01Props>;

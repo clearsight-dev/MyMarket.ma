@@ -49,15 +49,15 @@ export interface WaitlistHeader01Props {
   priceChipBetweenLabel?: TText;
   priceChipFromLabel?: TText;
   priceChipUpToLabel?: TText;
-  /** The Filter button. Default: "colors.surface". */
+  /** The Filter button. Default: soft grey, #F1F1F1. */
   toolbarButtonColor?: TColor;
-  /** Its words and arrow. Default: "colors.text". */
+  /** Its words and arrow. Default: the theme's onBackground. */
   toolbarButtonTextColor?: TColor;
-  /** The chips. Default: "colors.text". */
+  /** The chips. Default: the theme's onBackground. */
   appliedFilterColor?: TColor;
-  /** The chips' words and ✕ box. Default: "colors.background". */
+  /** The chips' words and ✕ box. Default: the theme's background. */
   appliedFilterTextColor?: TColor;
-  /** The count. Default: "colors.muted". */
+  /** The count. Default: grey, #707070. */
   countColor?: TColor;
   /** Padding and margin. Default: 12 above and below, 16 at the sides. */
   spacing?: TSpacing;
@@ -84,14 +84,15 @@ export interface WaitlistHeader01Props {
   priceMaxLabel?: TText;
   priceMinAccessibilityLabel?: TText;
   priceMaxAccessibilityLabel?: TText;
+  /** Default: white, #FFFFFF. */
   filterSheetBackgroundColor?: TColor;
-  /** The sheet's words and icons: the title, ✕, filters, options, chevrons, tick boxes, price fields. Default: "colors.text". */
+  /** The sheet's words and icons: the title, ✕, filters, options, chevrons, tick boxes, price fields. Default: the theme's onBackground. */
   filterSheetTextColor?: TColor;
-  /** The sheet's counts, price labels and hints, and its note when there are no filters. Default: "colors.muted". */
+  /** The sheet's counts, price labels and hints, and its note when there are no filters. Default: grey, #707070. */
   filterSheetHintColor?: TColor;
-  /** The sheet's ticks and buttons. Default: "colors.text". */
+  /** The sheet's ticks and buttons. Default: the theme's onBackground. */
   filterSheetAccentColor?: TColor;
-  /** What is drawn on the accent's fill: Apply's words, a picked tick box's ✓. Default: "colors.onPrimary". */
+  /** What is drawn on the accent's fill: Apply's words, a picked tick box's ✓. Default: the theme's onPrimary. */
   filterSheetAccentTextColor?: TColor;
   filterSheetTitleTypography?: TTypography;
   /** The sheet's top corner radius, 0–24. */
@@ -178,11 +179,11 @@ export default function WaitlistHeader01({
   priceChipBetweenLabel = DEFAULTS.priceChipBetweenLabel,
   priceChipFromLabel = DEFAULTS.priceChipFromLabel,
   priceChipUpToLabel = DEFAULTS.priceChipUpToLabel,
-  toolbarButtonColor = "colors.surface",
-  toolbarButtonTextColor = "colors.text",
-  appliedFilterColor = "colors.text",
-  appliedFilterTextColor = "colors.background",
-  countColor = "colors.muted",
+  toolbarButtonColor,
+  toolbarButtonTextColor,
+  appliedFilterColor,
+  appliedFilterTextColor,
+  countColor,
   spacing,
   filterSheetTitle = DEFAULTS.filterSheetTitle,
   statusFilterLabel = DEFAULTS.statusFilterLabel,
@@ -200,11 +201,11 @@ export default function WaitlistHeader01({
   priceMaxLabel = DEFAULTS.priceMaxLabel,
   priceMinAccessibilityLabel = DEFAULTS.priceMinAccessibilityLabel,
   priceMaxAccessibilityLabel = DEFAULTS.priceMaxAccessibilityLabel,
-  filterSheetBackgroundColor = "colors.elevated",
-  filterSheetTextColor = "colors.text",
-  filterSheetHintColor = "colors.muted",
-  filterSheetAccentColor = "colors.text",
-  filterSheetAccentTextColor = "colors.onPrimary",
+  filterSheetBackgroundColor,
+  filterSheetTextColor,
+  filterSheetHintColor,
+  filterSheetAccentColor,
+  filterSheetAccentTextColor,
   filterSheetTitleTypography,
   filterSheetCornerRadius = 16,
 }: WaitlistHeader01Props) {
@@ -279,11 +280,11 @@ export default function WaitlistHeader01({
       showListFilters={showStatusFilter !== false}
       showPriceFilter={showPriceFilter !== false}
       showCounts={showFilterCounts !== false}
-      backgroundColor={filterSheetBackgroundColor}
-      textColor={filterSheetTextColor}
-      hintColor={filterSheetHintColor}
-      accentColor={filterSheetAccentColor}
-      accentTextColor={filterSheetAccentTextColor}
+      backgroundColor={getThemeValue(filterSheetBackgroundColor, "#FFFFFF")}
+      textColor={getThemeValue(filterSheetTextColor, "colors.onBackground")}
+      hintColor={getThemeValue(filterSheetHintColor, "#707070")}
+      accentColor={getThemeValue(filterSheetAccentColor, "colors.onBackground")}
+      accentTextColor={getThemeValue(filterSheetAccentTextColor, "colors.onPrimary")}
       titleTypography={filterSheetTitleTypography}
       cornerRadius={filterSheetCornerRadius}
       onApply={(selected) => {
@@ -329,16 +330,16 @@ export default function WaitlistHeader01({
           onRemoveFilter={onRemoveFilter}
           removeFilterLabel={removeFilterLabel || DEFAULTS.removeFilterLabel}
           backgroundColor={getThemeValue("colors.background")}
-          buttonColor={getThemeValue(toolbarButtonColor)}
-          buttonTextColor={getThemeValue(toolbarButtonTextColor)}
-          chipColor={getThemeValue(appliedFilterColor)}
-          chipTextColor={getThemeValue(appliedFilterTextColor)}
-          activeColor={getThemeValue("colors.text")}
-          inactiveColor={getThemeValue("colors.control")}
+          buttonColor={getThemeValue(toolbarButtonColor, "#F1F1F1")}
+          buttonTextColor={getThemeValue(toolbarButtonTextColor, "colors.onBackground")}
+          chipColor={getThemeValue(appliedFilterColor, "colors.onBackground")}
+          chipTextColor={getThemeValue(appliedFilterTextColor, "colors.background")}
+          activeColor={getThemeValue("colors.onBackground")}
+          inactiveColor="#D4D4D4"
           edgeLeft={(layout.paddingLeft ?? 0) + (layout.marginLeft ?? 0)}
           edgeRight={(layout.paddingRight ?? 0) + (layout.marginRight ?? 0)}
           note={countWords || undefined}
-          noteColor={getThemeValue(countColor)}
+          noteColor={getThemeValue(countColor, "#707070")}
         />
       </View>
       {filterSheet}

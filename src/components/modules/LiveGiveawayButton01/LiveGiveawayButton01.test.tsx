@@ -411,7 +411,7 @@ describe("LiveGiveawayButton01", () => {
     expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
   });
 
-  test("the name's placeholder and the entry-failed message take the PM's colours; by default muted and destructive (§6.2 rule 17)", async () => {
+  test("the name's placeholder and the entry-failed message take the PM's colours; by default grey and red (§6.2 rule 17)", async () => {
     await renderGiveaway({ ...fixtures.askForName, ...fixtures.ownTextColors });
     expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#101010");
     await renderGiveaway({ ...fixtures.failed, ...fixtures.ownTextColors });
@@ -419,6 +419,22 @@ describe("LiveGiveawayButton01", () => {
     await renderGiveaway(fixtures.askForName);
     expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#707070");
     await renderGiveaway(fixtures.failed);
+    expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: "#B3261E" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderGiveaway(fixtures.badColours);
+    expect(pill()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(within(pill()).getByText("GIVEAWAY")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(sheetPanel()).toHaveStyle({ backgroundColor: THEME.colors.background.light });
+    expect(screen.getByText("Navy / XL")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    for (const gift of screen.getAllByTestId("icon:gift")) expect(gift).toHaveProp("color", THEME.colors.primary.light);
+    expect(enterButton()).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(within(enterButton()).getByText("Enter Giveaway")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("FREE").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    await renderGiveaway({ ...fixtures.askForName, ...fixtures.badColours });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#707070");
+    await renderGiveaway({ ...fixtures.failed, ...fixtures.badColours });
     expect(screen.getByText("Couldn't enter the giveaway. Try again.")).toHaveStyle({ color: "#B3261E" });
   });
 
