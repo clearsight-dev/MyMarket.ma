@@ -350,7 +350,7 @@ describe("VideoBanner01, tap to play", () => {
         {...fixtures.tapToPlay}
         caption="Inside the workshop"
         playButtonColor="colors.background"
-        playIconColor="colors.text"
+        playIconColor="colors.onBackground"
         playAccessibilityLabel="Watch {title}"
       />,
     );
@@ -469,6 +469,20 @@ describe("VideoBanner01, a bad publish of the options", () => {
     // "yes" for the box is no box: the caption under the video, centred.
     expect(screen.getByText("MADE IN OUR WORKSHOP").parent).toBe(banner());
     expect(screen.getByText("MADE IN OUR WORKSHOP")).toHaveStyle({ textAlign: "center" });
+  });
+
+  test("a colour that is no colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<VideoBanner01 {...fixtures.badColours} onPress={() => undefined} />);
+    expect(StyleSheet.flatten(banner().props.style).backgroundColor).toBeUndefined();
+    expect(screen.getByRole("header", { name: "Dress To Impress" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Check out our collab with your favourite stars")).toHaveStyle({ color: colors.onBackground.light });
+    expect(playDisc()).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(screen.getByTestId("icon:play")).toHaveProp("color", "#FFFFFF");
+    expect(screen.getByRole("link", { name: "Have a look" })).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: "transparent" });
+    expect(screen.getByText("Have a look")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<VideoBanner01 {...fixtures.badCaptionBoxColours} />);
+    expect(screen.getByText("EXPERT TIPS & MUST-HAVES").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByText("Expert beauty tips, trends, and essentials to elevate your routine")).toHaveStyle({ color: colors.onBackground.light });
   });
 
   test("a picture that isn't https is the video alone; corners out of range are held to 24", async () => {

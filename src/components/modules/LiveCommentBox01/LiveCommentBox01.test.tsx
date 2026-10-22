@@ -420,6 +420,23 @@ describe("LiveCommentBox01", () => {
     expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#707070");
   });
 
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderBox(fixtures.badColours);
+    expect(field().parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });
+    expect(field()).toHaveStyle({ color: THEME.colors.background.light });
+    expect(field()).toHaveProp("placeholderTextColor", `${THEME.colors.background.light}a6`);
+    expect(screen.getByTestId("icon:send")).toHaveProp("color", THEME.colors.background.light);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    const title = screen.getByRole("header", { name: "Commenting As:" });
+    expect(title).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(title.parent?.parent).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByLabelText("Enter your name")).toHaveProp("placeholderTextColor", "#707070");
+    expect(screen.getByLabelText("Enter your name")).toHaveStyle({ borderColor: "#E2E2E2" });
+    expect(screen.getByRole("button", { name: "Save" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light });
+    expect(screen.getByText("Save")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+  });
+
   test("a bad publish still renders, with the defaults where the values were bad", async () => {
     await renderBox(fixtures.badLiveLayerValues);
     expect(field()).toHaveProp("placeholder", "Add a Comment ...");

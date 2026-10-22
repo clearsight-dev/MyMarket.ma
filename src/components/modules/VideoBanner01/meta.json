@@ -68,8 +68,8 @@
         "spacing": {},
         "captionBox": false,
         "buttonColor": "colors.background",
-        "buttonTextColor": "colors.text",
-        "buttonBorderColor": "colors.text",
+        "buttonTextColor": "colors.onBackground",
+        "buttonBorderColor": "colors.onBackground",
         "titleTypography": {
           "fontSize": 20,
           "letterSpacing": 1

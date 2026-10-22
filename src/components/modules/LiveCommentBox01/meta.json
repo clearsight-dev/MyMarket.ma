@@ -35,7 +35,7 @@
         {
           "prop": "placeholderColor",
           "label": "Placeholder Color",
-          "help": "Empty: the text color at 65%.",
+          "help": "Empty: the words' colour at 65%.",
           "type": "color"
         },
         {
