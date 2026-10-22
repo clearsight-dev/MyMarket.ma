@@ -35,9 +35,9 @@ jest.mock("@tiledev/react-native-performant-image", () => {
 const mockPublished: Record<string, object> = {
   "blog.tile1": {"showDivider": false},
   "blog.tile3": {"title": "", "message": "Loading the blog…"},
-  "blog.tile4": {"icon": "newspaper-outline", "title": "This blog isn't here", "message": "It may have moved, or been taken down.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
-  "blog.tile5": {"icon": "newspaper-outline", "title": "No posts yet", "message": "New stories will show up here.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
-  "blog.tile6": {"icon": "cloud-offline-outline", "title": "Couldn't load this blog", "message": "Check your connection and try again.", "actionLabel": "Retry", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+  "blog.tile4": {"icon": "newspaper-outline", "title": "This blog isn't here", "message": "It may have moved, or been taken down.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
+  "blog.tile5": {"icon": "newspaper-outline", "title": "No posts yet", "message": "New stories will show up here.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
+  "blog.tile6": {"icon": "cloud-offline-outline", "title": "Couldn't load this blog", "message": "Check your connection and try again.", "actionLabel": "Retry", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
 };
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),

@@ -33,8 +33,8 @@ jest.mock("@tiledev/react-native-performant-image", () => {
 const mockPublished: Record<string, object> = {
   "blogs.tile1": {"title": "Blogs", "showDivider": false},
   "blogs.tile3": {"title": "", "message": "Loading the blogs…"},
-  "blogs.tile4": {"icon": "newspaper-outline", "title": "No posts yet", "message": "New stories will show up here.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
-  "blogs.tile5": {"icon": "cloud-offline-outline", "title": "Couldn't load the blogs", "message": "Check your connection and try again.", "actionLabel": "Retry", "circleColor": "transparent", "iconColor": "colors.control", "iconSize": 48, "buttonRadius": 24},
+  "blogs.tile4": {"icon": "newspaper-outline", "title": "No posts yet", "message": "New stories will show up here.", "actionLabel": "Go Back", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
+  "blogs.tile5": {"icon": "cloud-offline-outline", "title": "Couldn't load the blogs", "message": "Check your connection and try again.", "actionLabel": "Retry", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
 };
 let mockListValues: Record<string, unknown> = {};
 jest.mock("@/core/providers", () => ({

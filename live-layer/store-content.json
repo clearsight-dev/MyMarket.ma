@@ -8,30 +8,10 @@
   "app": {
     "theme": {
       "colors": {
-        "secondary": "#A94D62",
         "background": "#FFFFFF",
-        "surface": "#F1F1F1",
-        "elevated": "#FFFFFF",
-        "border": "#E4E3E3",
-        "text": "#1C1714",
-        "muted": "#777472",
         "onPrimary": "#FFFFFF",
-        "success": "#1C1714",
-        "warning": "#1C1714",
-        "destructive": "#B3261E",
-        "info": "#6C5444",
-        "brandSoft": "#EDEAE9",
-        "icon": "#1C1714",
-        "control": "#D6D5D5",
-        "hairline": "#EDECEC",
-        "emptyIcon": "#1C1714",
-        "dotInactive": "#BBB9B8",
-        "logout": "#605D5A",
-        "scrim": "rgba(28,23,20,0.45)",
-        "backdrop": "rgba(0,0,0,0.2)",
-        "backdropStrong": "rgba(28,23,20,0.4)",
-        "overlay": "#1C1714",
-        "videoIcon": "#1C1714"
+        "onAccent": "#FFFFFF",
+        "onBackground": "#1C1714"
       }
     }
   },
@@ -67,36 +47,36 @@
       "title": "Account"
     },
     "tile8": {
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     },
     "tile9": {
       "title": "Settings"
     },
     "tile10": {
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     },
     "tile11": {
       "title": "Links"
     },
     "tile12": {
       "label": "App Policy",
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     },
     "tile13": {
       "label": "Contact Us",
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     },
     "tile14": {
       "label": "Shipping",
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     },
     "tile15": {
       "label": "Returns",
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     },
     "tile16": {
       "label": "WIN A CAR!",
-      "dividerColor": "colors.text"
+      "dividerColor": "colors.onBackground"
     }
   },
   "activewear": {
@@ -148,7 +128,7 @@
       "message": "It may have moved, or been taken down.",
       "actionLabel": "Go Back",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     },
@@ -158,7 +138,7 @@
       "message": "Check your connection and try again.",
       "actionLabel": "Retry",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     },
@@ -203,7 +183,7 @@
       "message": "It may have moved, or been taken down.",
       "actionLabel": "Go Back",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     },
@@ -213,7 +193,7 @@
       "message": "New stories will show up here.",
       "actionLabel": "Go Back",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     },
@@ -223,7 +203,7 @@
       "message": "Check your connection and try again.",
       "actionLabel": "Retry",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     }
@@ -243,7 +223,7 @@
       "message": "New stories will show up here.",
       "actionLabel": "Go Back",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     },
@@ -253,7 +233,7 @@
       "message": "Check your connection and try again.",
       "actionLabel": "Retry",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     }
@@ -340,7 +320,7 @@
       "message": "Sign in to see the items you've won.",
       "actionLabel": "Sign In",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     },
@@ -350,7 +330,7 @@
       "message": "There are currently no items you've won!",
       "actionLabel": "Continue Shopping",
       "circleColor": "transparent",
-      "iconColor": "colors.control",
+      "iconColor": "#D6D5D5",
       "iconSize": 48,
       "buttonRadius": 24
     }
@@ -453,10 +433,10 @@
   },
   "product": {
     "tile3": {
-      "accentColor": "colors.text"
+      "accentColor": "colors.onBackground"
     },
     "tile5": {
-      "scrimColor": "colors.text"
+      "scrimColor": "colors.onBackground"
     },
     "tile12": {
       "layout": "twoButtons",
@@ -753,7 +733,7 @@
       "chipHeight": 44,
       "selectedStyle": "outlined",
       "soldOutStyle": "crossedOut",
-      "accentColor": "colors.text"
+      "accentColor": "colors.onBackground"
     },
     "tile7": {
       "icon": "alert-circle-outline",
@@ -763,7 +743,7 @@
     },
     "tile4": {
       "showPriceDivider": false,
-      "buttonColor": "colors.text",
+      "buttonColor": "colors.onBackground",
       "buttonTextColor": "colors.background",
       "buttonRadius": 2,
       "labelTypography": {
