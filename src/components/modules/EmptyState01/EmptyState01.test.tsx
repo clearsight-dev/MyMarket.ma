@@ -144,6 +144,43 @@ describe("EmptyState01, a bad publish of the picture", () => {
   });
 });
 
+describe("EmptyState01's colours", () => {
+  const { colors } = THEME;
+  const button = () => screen.getByRole("button", { name: "Explore Products" });
+
+  test("by default: an ink icon in a soft grey circle, the title in the theme's onBackground, the message grey, the button the theme's primary", async () => {
+    await renderTile(<EmptyState01 {...fixtures.favoritesEmpty} />);
+    expect(circleAround("cube-outline")).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:cube-outline")).toHaveProp("color", "#111111");
+    expect(screen.getByText("There's nothing in your favorites.")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText(/^If there's a product you like/)).toHaveStyle({ color: "#707070" });
+    expect(button()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Explore Products")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
+  test("the PM's colours: the six theme colours, or colours written out", async () => {
+    await renderTile(<EmptyState01 {...fixtures.ownColours} />);
+    expect(circleAround("cube-outline")).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:cube-outline")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("Nothing here yet.")).toHaveStyle({ color: "#FFF8E1" });
+    expect(screen.getByText("Come back soon.")).toHaveStyle({ color: "rgba(255,255,255,0.7)" });
+    expect(button()).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(screen.getByText("Explore Products")).toHaveStyle({ color: colors.onAccent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<EmptyState01 {...fixtures.badColours} />);
+    expect(circleAround("cube-outline")).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getByTestId("icon:cube-outline")).toHaveProp("color", "#111111");
+    expect(screen.getByText("Nothing here yet.")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Come back soon.")).toHaveStyle({ color: "#707070" });
+    expect(button()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Explore Products")).toHaveStyle({ color: colors.onPrimary.light });
+    await renderTile(<EmptyState01 {...fixtures.badSpinnerColour} />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).toHaveProp("color", colors.primary.light);
+  });
+});
+
 describe("EmptyState01, a loading spinner (2026-10-19)", () => {
   const { colors } = THEME;
 

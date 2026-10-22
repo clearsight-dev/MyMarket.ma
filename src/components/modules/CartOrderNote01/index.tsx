@@ -43,22 +43,25 @@ export interface CartOrderNote01Props {
   maxLength?: TNumber;
   /** The character count under the field. */
   showCounter?: TBoolean;
+  /** The card's fill. Default: soft grey, #F1F1F1. */
   backgroundColor?: TColor;
+  /** The card's and the field's outline. Default: light grey, #E2E2E2. */
   borderColor?: TColor;
   /** The card's corner radius, 0–24. */
   borderRadius?: TNumber;
+  /** The title, its icon and the note typed. Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The note's preview, "Saved" and the count. */
+  /** The note's preview, "Saved" and the count. Default: grey, #707070. */
   detailsColor?: TColor;
   /**
-   * The empty field's placeholder. Default: "colors.muted", the details' grey (4.1:1 on the card's fill).
-   * "colors.control" was 1.3:1, too faint to read (ENG-952, 2026-10-22).
+   * The empty field's placeholder. Default: grey, #707070, the details' (4.1:1 on the card's fill). The
+   * control grey (#D4D4D4) was 1.3:1, too faint to read (ENG-952, 2026-10-22).
    */
   placeholderColor?: TColor;
-  /** Add, Edit, Done and the spinner. */
+  /** Add, Edit, Done and the spinner. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The message when the note couldn't be saved. */
+  /** The message when the note couldn't be saved. Default: red, #B3261E. */
   errorColor?: TColor;
   /** Padding and margin of the card. Default: 14 inside; 16 above and at the sides, 8 below. */
   spacing?: TSpacing;
@@ -138,15 +141,15 @@ export default function CartOrderNote01({
   icon,
   maxLength,
   showCounter = true,
-  backgroundColor = "colors.surface",
-  borderColor = "colors.border",
+  backgroundColor,
+  borderColor,
   borderRadius,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  detailsColor = "colors.muted",
-  placeholderColor = "colors.muted",
-  accentColor = "colors.primary",
-  errorColor = "colors.destructive",
+  detailsColor,
+  placeholderColor,
+  accentColor,
+  errorColor,
   spacing,
 }: CartOrderNote01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -224,10 +227,10 @@ export default function CartOrderNote01({
   };
 
   const colors = {
-    title: getThemeValue(titleColor),
-    details: getThemeValue(detailsColor),
-    accent: getThemeValue(accentColor),
-    border: getThemeValue(borderColor),
+    title: getThemeValue(titleColor, "colors.onBackground"),
+    details: getThemeValue(detailsColor, "#707070"),
+    accent: getThemeValue(accentColor, "colors.primary"),
+    border: getThemeValue(borderColor, "#E2E2E2"),
   };
   const longest = Math.round(clamp(maxLength, 50, LONGEST_NOTE, LONGEST_NOTE));
   const written = draft.trim();
@@ -242,7 +245,7 @@ export default function CartOrderNote01({
       style={[
         styles.card,
         spacingStyle(spacing, SPACING),
-        { backgroundColor: getThemeValue(backgroundColor), borderColor: colors.border, borderRadius: clamp(borderRadius, 0, 24, 12) },
+        { backgroundColor: getThemeValue(backgroundColor, "#F1F1F1"), borderColor: colors.border, borderRadius: clamp(borderRadius, 0, 24, 12) },
       ]}
     >
       <View style={styles.head}>
@@ -302,7 +305,7 @@ export default function CartOrderNote01({
             onBlur={() => void save()}
             accessibilityLabel={titleWords}
             placeholder={textOr(placeholder, DEFAULTS.placeholder)}
-            placeholderTextColor={getThemeValue(placeholderColor)}
+            placeholderTextColor={getThemeValue(placeholderColor, "#707070")}
             multiline
             maxLength={longest}
             autoFocus
@@ -332,7 +335,7 @@ export default function CartOrderNote01({
           allowFontScaling={fontScaling}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          style={[{ color: getThemeValue(errorColor) }, text("body", { size: 12.25 })]}
+          style={[{ color: getThemeValue(errorColor, "#B3261E") }, text("body", { size: 12.25 })]}
         >
           {errorWords}
         </Text>

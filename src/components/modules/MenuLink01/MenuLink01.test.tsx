@@ -54,12 +54,31 @@ describe("MenuLink01", () => {
     expect(screen.queryByTestId("icon:chevron-forward")).not.toBeOnTheScreen();
   });
 
-  test("by default the row is divided: a line under it only, no fill, square corners", async () => {
+  test("by default the row is divided: a light grey line under it only, no fill, square corners, words and icons in the theme's onBackground", async () => {
     await renderTile(<MenuLink01 {...fixtures.policyPage} />);
     const link = screen.getByRole("link", { name: "App Policy" });
     expect(link).toHaveStyle({ borderBottomWidth: 1, borderBottomColor: "#E2E2E2", borderRadius: 0 });
     expect(styleOf(link).borderWidth).toBeUndefined();
     expect(styleOf(link).backgroundColor).toBeUndefined();
+    expect(screen.getByText("App Policy")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:document-text-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByTestId("icon:chevron-forward")).toHaveProp("color", colors.onBackground.light);
+  });
+
+  test("the PM's colours: one of the six theme colours, or a colour written out", async () => {
+    await renderTile(<MenuLink01 {...fixtures.ownColours} />);
+    expect(screen.getByRole("link", { name: "App Policy" })).toHaveStyle({ borderBottomColor: "rgba(0,0,0,0.3)", backgroundColor: colors.background.light });
+    expect(screen.getByText("App Policy")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByTestId("icon:document-text-outline")).toHaveProp("color", "#6C5444");
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<MenuLink01 {...fixtures.badColours} />);
+    const link = screen.getByRole("link", { name: "App Policy" });
+    expect(link).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(styleOf(link).backgroundColor).toBeUndefined();
+    expect(screen.getByText("App Policy")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByTestId("icon:document-text-outline")).toHaveProp("color", colors.onBackground.light);
   });
 
   test("outlined: a 1pt border all round in the divider colour, the PM's fill and corners; the switch takes the border off", async () => {

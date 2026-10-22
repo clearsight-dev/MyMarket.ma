@@ -26,7 +26,9 @@ export interface EmptyState01Props {
   /** `bold`: 17.5 pt bold. `display`: 30 pt regular, the search page's large heading. */
   titleStyle?: TEnum<"bold" | "display">;
 
+  /** Default: soft grey, #F1F1F1. */
   circleColor?: TColor;
+  /** Default: ink, #111111. */
   iconColor?: TColor;
   /** Circle size, 80–200. */
   circleSize?: TNumber;
@@ -51,15 +53,19 @@ export interface EmptyState01Props {
    * `aboveIcon`: the spinner above them. Anything else: the default.
    */
   spinnerPlacement?: TEnum<"replacesIcon" | "aboveIcon">;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   spinnerColor?: TColor;
   /** The spinner's name for screen readers. Empty keeps the default, "Loading". */
   loadingLabel?: TText;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: grey, #707070. */
   messageColor?: TColor;
   messageTypography?: TTypography;
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /** Button corner radius, 0–24. */
   buttonRadius?: TNumber;
@@ -118,8 +124,8 @@ export default function EmptyState01({
   actionLabel,
   fill = true,
   titleStyle = "bold",
-  circleColor = "colors.surface",
-  iconColor = "colors.emptyIcon",
+  circleColor,
+  iconColor,
   circleSize,
   iconSize,
   image,
@@ -127,14 +133,14 @@ export default function EmptyState01({
   imageHeight,
   showSpinner = false,
   spinnerPlacement = "replacesIcon",
-  spinnerColor = "colors.primary",
+  spinnerColor,
   loadingLabel = DEFAULTS.loadingLabel,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  messageColor = "colors.muted",
+  messageColor,
   messageTypography,
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  buttonColor,
+  buttonTextColor,
   buttonRadius,
   spacing,
 }: EmptyState01Props) {
@@ -158,7 +164,7 @@ export default function EmptyState01({
       accessibilityRole="progressbar"
       accessibilityLabel={typeof loadingLabel === "string" && loadingLabel.trim() ? loadingLabel : DEFAULTS.loadingLabel}
       size="large"
-      color={getThemeValue(spinnerColor)}
+      color={getThemeValue(spinnerColor, "colors.primary")}
       style={spinnerAbove ? styles.spinnerAbove : null}
     />
   ) : null;
@@ -174,17 +180,17 @@ export default function EmptyState01({
           style={{ width: clamp(imageWidth, 40, 320, 100), height: clamp(imageHeight, 40, 400, 120) }}
         />
       ) : (
-        <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor) }]}>
-          <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor)} />
+        <View style={[styles.circle, { width: circle, height: circle, borderRadius: circle / 2, backgroundColor: getThemeValue(circleColor, "#F1F1F1") }]}>
+          <Ionicons name={iconName} size={clamp(iconSize, 24, 96, 58)} color={getThemeValue(iconColor, "#111111")} />
         </View>
       )}
       {title ? (
-        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: getThemeValue(titleColor) }, titleBase]}>
+        <Text allowFontScaling={fontScaling} accessibilityRole="header" style={[styles.title, { color: getThemeValue(titleColor, "colors.onBackground") }, titleBase]}>
           {title}
         </Text>
       ) : null}
       {message ? (
-        <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor) }, text("body", { size: 14, lineHeight: 22 }, messageTypography)]}>
+        <Text allowFontScaling={fontScaling} style={[styles.message, { color: getThemeValue(messageColor, "#707070") }, text("body", { size: 14, lineHeight: 22 }, messageTypography)]}>
           {message}
         </Text>
       ) : null}
@@ -195,11 +201,11 @@ export default function EmptyState01({
           onPress={onAction}
           style={({ pressed }) => [
             styles.button,
-            { backgroundColor: getThemeValue(buttonColor), borderRadius: clamp(buttonRadius, 0, 24, 8) },
+            { backgroundColor: getThemeValue(buttonColor, "colors.primary"), borderRadius: clamp(buttonRadius, 0, 24, 8) },
             pressed && styles.pressed,
           ]}
         >
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}>{actionLabel}</Text>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>

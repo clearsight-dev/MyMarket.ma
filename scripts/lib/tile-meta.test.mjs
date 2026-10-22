@@ -9,7 +9,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { readCommonButtons } from "./common-buttons.mjs";
-import { checkTileMeta, effectiveShowWhen, readTileMeta, tileNames } from "./tile-meta.mjs";
+import { checkTileMeta, codeDefaultsOf, effectiveShowWhen, readTileMeta, tileNames } from "./tile-meta.mjs";
 
 /** A tile's record with `change` applied to a copy: (meta, field(prop), section(key)) => void. */
 function problemsAfter(tile, change) {
@@ -35,6 +35,16 @@ function assertRefused(problems, pattern) {
 
 test("every tile's record passes", () => {
   for (const tile of tileNames()) assert.deepEqual(checkTileMeta(tile, readTileMeta(tile)), [], tile);
+});
+
+test("a colour's default is read where the tile draws it, getThemeValue(<prop>, <default>) (2026-10-22)", () => {
+  const defaults = codeDefaultsOf("MenuLink01");
+  assert.deepEqual(defaults.get("dividerColor"), { value: "#E2E2E2" });
+  assert.deepEqual(defaults.get("textColor"), { value: "colors.onBackground" });
+  // No second argument: no default (none drawn).
+  assert.equal(defaults.get("rowColor"), undefined);
+  // Its other defaults are still the ones in its props.
+  assert.deepEqual(defaults.get("rowStyle"), { value: "divided" });
 });
 
 describe("showWhen", () => {

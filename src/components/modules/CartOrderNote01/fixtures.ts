@@ -65,4 +65,17 @@ export const fixtures = {
   limitTooHigh: { note: null, maxLength: 5000 },
   // The field's placeholder in the PM's own colour (§6.2 rule 17).
   ownPlaceholderColor: { note: null, placeholderColor: "#777777" },
+  // The PM's colours as the theme's: the card in the page's colour, the button in accent.
+  themeColours: { note: SAVED_NOTE, backgroundColor: "colors.background", titleColor: "colors.primary", accentColor: "colors.accent" },
+  // What a bad publish could send to the colours: a hex of no colour, words, blanks, a number, a name cut short.
+  badColours: {
+    note: SAVED_NOTE,
+    backgroundColor: "#GGGGGG",
+    borderColor: "grey-ish",
+    titleColor: "",
+    detailsColor: "  ",
+    placeholderColor: "colors.",
+    accentColor: 3 as unknown as string,
+    errorColor: "red-ish",
+  },
 } satisfies Record<string, CartOrderNote01Props>;

@@ -19,8 +19,11 @@ export interface MenuLink01Props {
   /** `divided` (the default): a line under the row. `outlined`: a 1pt border on all four sides. Both in `dividerColor`. */
   rowStyle?: TEnum<"divided" | "outlined">;
 
+  /** Default: the theme's onBackground. */
   textColor?: TColor;
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
   /** The row's fill. Default: none. */
   rowColor?: TColor;
@@ -76,9 +79,9 @@ export default function MenuLink01({
   showChevron = true,
   showDivider = true,
   rowStyle = "divided",
-  textColor = "colors.text",
-  iconColor = "colors.text",
-  dividerColor = "colors.border",
+  textColor,
+  iconColor,
+  dividerColor,
   rowColor,
   rowCornerRadius,
   labelTypography,
@@ -89,11 +92,11 @@ export default function MenuLink01({
   const href = typeof url === "string" ? url.trim() : "";
   if (!label || !SAFE_URL.test(href)) return null;
   const colors = {
-    icon: getThemeValue(iconColor),
+    icon: getThemeValue(iconColor, "colors.onBackground"),
   };
   const iconName = (typeof icon === "string" && icon in Ionicons.glyphMap ? icon : DEFAULTS.icon) as IconName;
   const lineWidth = showDivider ? 1 : 0;
-  const lineColor = getThemeValue(dividerColor);
+  const lineColor = getThemeValue(dividerColor, "#E2E2E2");
 
   return (
     <Pressable
@@ -108,14 +111,14 @@ export default function MenuLink01({
           ...(rowStyle === "outlined"
             ? { borderWidth: lineWidth, borderColor: lineColor }
             : { borderBottomWidth: lineWidth, borderBottomColor: lineColor }),
-          backgroundColor: rowColor ? getThemeValue(rowColor) : undefined,
+          backgroundColor: getThemeValue(rowColor),
           borderRadius: clamp(rowCornerRadius, 0, 16, 0),
         },
         pressed && styles.pressed,
       ]}
     >
       {showIcon ? <Ionicons name={iconName} size={22} color={colors.icon} /> : null}
-      <Text allowFontScaling={fontScaling} style={[styles.label, { color: getThemeValue(textColor) }, text("body", { size: 14 }, labelTypography)]}>{label}</Text>
+      <Text allowFontScaling={fontScaling} style={[styles.label, { color: getThemeValue(textColor, "colors.onBackground") }, text("body", { size: 14 }, labelTypography)]}>{label}</Text>
       {showChevron ? <Ionicons name="chevron-forward" size={20} color={colors.icon} /> : null}
     </Pressable>
   );

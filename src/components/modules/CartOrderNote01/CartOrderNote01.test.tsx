@@ -349,6 +349,28 @@ describe("CartOrderNote01", () => {
     expect(field()).toHaveProp("placeholderTextColor", "#707070");
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<CartOrderNote01 {...fixtures.themeColours} />);
+    expect(card()).toHaveStyle({ backgroundColor: colors.background.light });
+    expect(screen.getByRole("header", { name: "Order Note" })).toHaveStyle({ color: colors.primary.light });
+    expect(button("Edit")).toHaveStyle({ borderColor: colors.accent.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex of no colour, words, blanks, a number", async () => {
+    const onSave = jest.fn<(note: string | null) => Promise<boolean>>().mockResolvedValue(false);
+    const user = userEvent.setup();
+    await renderTile(<CartOrderNote01 {...fixtures.badColours} onSave={onSave} />);
+    expect(card()).toHaveStyle({ backgroundColor: "#F1F1F1", borderColor: "#E2E2E2" });
+    expect(screen.getByRole("header", { name: "Order Note" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText(SAVED_NOTE)).toHaveStyle({ color: "#707070" });
+    expect(button("Edit")).toHaveStyle({ borderColor: colors.primary.light });
+    await user.press(button("Edit"));
+    expect(field()).toHaveProp("placeholderTextColor", "#707070");
+    await fireEvent.changeText(field(), "New");
+    await user.press(button("Done"));
+    expect(screen.getByRole("alert")).toHaveStyle({ color: "#B3261E" });
+  });
+
   test("a bad publish still draws the card: its own corners, icon, words and spacing for what it got wrong", async () => {
     await renderTile(<CartOrderNote01 {...fixtures.badLiveLayerValues} />);
     expect(card()).toHaveStyle({ borderRadius: 24, paddingTop: 14, marginLeft: 16, marginBottom: 6 });

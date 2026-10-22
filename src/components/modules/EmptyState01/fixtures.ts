@@ -58,7 +58,7 @@ export const fixtures = {
   spinnerAbovePicture: {
     showSpinner: true,
     spinnerPlacement: "aboveIcon",
-    spinnerColor: "colors.text",
+    spinnerColor: "colors.onBackground",
     image: picture,
     title: "Getting your cart ready",
     message: "This only takes a moment.",
@@ -70,6 +70,32 @@ export const fixtures = {
   // What a bad publish could send to the spinner: words for the switch, a place off the list, a blank label.
   badSpinnerSwitch: { showSpinner: "yes" as unknown as boolean, title: "Nothing here yet." },
   badSpinnerPlacement: { showSpinner: true, spinnerPlacement: "below" as "aboveIcon", loadingLabel: "   ", title: "Loading" },
+
+  // The PM's colours: the six theme colours and colours written out (a dark state, the brand's button).
+  ownColours: {
+    title: "Nothing here yet.",
+    message: "Come back soon.",
+    actionLabel: "Explore Products",
+    circleColor: "colors.primary",
+    iconColor: "colors.onPrimary",
+    titleColor: "#FFF8E1",
+    messageColor: "rgba(255,255,255,0.7)",
+    buttonColor: "colors.accent",
+    buttonTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    title: "Nothing here yet.",
+    message: "Come back soon.",
+    actionLabel: "Explore Products",
+    circleColor: "#12",
+    iconColor: "grey-ish",
+    titleColor: "",
+    messageColor: "   ",
+    buttonColor: 12 as unknown as string,
+    buttonTextColor: "colors.",
+  },
+  badSpinnerColour: { showSpinner: true, spinnerColor: "spinner-blue", title: "Loading" },
 
   // What a bad publish could send: words and out-of-range numbers in the numeric and list fields.
   badLiveLayerValues: {
