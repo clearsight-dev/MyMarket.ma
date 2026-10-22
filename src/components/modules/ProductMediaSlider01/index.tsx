@@ -142,7 +142,7 @@ export interface ProductMediaSlider01Props {
    * can play, and the words show only while that video does, so the page doesn't move as the shopper swipes.
    */
   videoCaptionPlacement?: TEnum<"overlay" | "below">;
-  /** The caption's colour. Default: white at 85% over the video; the muted text colour below it. */
+  /** The caption's colour. Default: white at 85%, rgba(255,255,255,0.85), over the video; grey, #707070, below it. */
   videoCaptionColor?: TColor;
   /** Padding and margin of the caption's line below the video. Default: 4 above, 8 below, 16 at the sides. */
   videoCaptionSpacing?: TSpacing;
@@ -171,9 +171,9 @@ export interface ProductMediaSlider01Props {
   showShareButton?: TBoolean;
   /** A favourite button at the photo's top right, under the share button when both show. Default: off. */
   showFavoriteButton?: TBoolean;
-  /** The circle behind the share and favourite icons. Default: white at 80%. */
+  /** The circle behind the share and favourite icons. Default: white at 80%, rgba(255,255,255,0.8). */
   actionButtonColor?: TColor;
-  /** The share and favourite icons. Default: "colors.text". */
+  /** The share and favourite icons. Default: the theme's onBackground. */
   actionIconColor?: TColor;
   /** The share and favourite buttons' size, 32–56. Default: 44. */
   actionButtonSize?: TNumber;
@@ -190,21 +190,30 @@ export interface ProductMediaSlider01Props {
    * Default: none, and the badge is a pill in `badgeColor`.
    */
   badgeImage?: TImage;
-  /** The pill behind the badge without a picture. Default: "colors.primary". */
+  /** The pill behind the badge without a picture. Default: the theme's primary. */
   badgeColor?: TColor;
-  /** The badge's icon and words. Default: "colors.onPrimary". */
+  /** The badge's icon and words. Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
   /** The badge's icon. An Ionicons name; a name Ionicons doesn't have draws the default. */
   badgeIcon?: TText;
 
+  /** Behind a photo while it loads, and the empty gallery. Default: soft grey, #F1F1F1. */
   imageBackgroundColor?: TColor;
+  /** The 2pt rule under the media. Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
+  /** Behind a video. Default: white, #FFFFFF. */
   videoBackgroundColor?: TColor;
+  /** The dot of the item on screen. Default: the theme's primary. */
   activeDotColor?: TColor;
+  /** The other dots. Default: mid grey, #B8B8B8. */
   inactiveDotColor?: TColor;
+  /** The slider's own buttons (zoom, a video's controls), the dots' pill and Play Videos' pill. Default: white, #FFFFFF. */
   controlBackgroundColor?: TColor;
+  /** The slider's own buttons' outline. Default: a lighter grey, #ECECEC. */
   controlBorderColor?: TColor;
+  /** The slider's own buttons' icons. Default: the theme's onBackground. */
   controlIconColor?: TColor;
+  /** Play Videos' words and icon. Default: the theme's primary. */
   accentColor?: TColor;
 
   zoomLabel?: TText;
@@ -231,8 +240,9 @@ export interface ProductMediaSlider01Props {
   zoomThumbnailSize?: TNumber;
   /** How far a photo zooms in, 2–6×. */
   maxZoom?: TNumber;
-  /** Behind the full-screen photo gallery; black when unset. */
+  /** Behind the full-screen photo gallery. Default: black, #000000. */
   zoomBackgroundColor?: TColor;
+  /** The full-screen photo gallery's outline round the thumbnail on screen. Default: the theme's primary. */
   zoomActiveThumbnailColor?: TColor;
   /** For screen readers, the full-screen photo gallery's close button. */
   zoomCloseLabel?: TText;
@@ -617,7 +627,7 @@ export default function ProductMediaSlider01({
 }: ProductMediaSlider01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // A border on the slider's own box, below the frame the slides fill (and the caption and room under it).
-  const divider = { borderBottomWidth: showDivider ? 2 : 0, borderBottomColor: getThemeValue(dividerColor ?? "colors.border") };
+  const divider = { borderBottomWidth: showDivider ? 2 : 0, borderBottomColor: getThemeValue(dividerColor, "#E2E2E2") };
   const root = [styles.root, spacingStyle(spacing, NO_SPACING), divider];
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width);
@@ -688,23 +698,23 @@ export default function ProductMediaSlider01({
   };
 
   const colors = {
-    lightBackground: getThemeValue(imageBackgroundColor ?? "colors.surface"),
-    videoBackground: getThemeValue(videoBackgroundColor ?? "colors.elevated"),
-    activeDot: getThemeValue(activeDotColor ?? "colors.primary"),
-    inactiveDot: getThemeValue(inactiveDotColor ?? "colors.dotInactive"),
+    lightBackground: getThemeValue(imageBackgroundColor, "#F1F1F1"),
+    videoBackground: getThemeValue(videoBackgroundColor, "#FFFFFF"),
+    activeDot: getThemeValue(activeDotColor, "colors.primary"),
+    inactiveDot: getThemeValue(inactiveDotColor, "#B8B8B8"),
     controlButton: {
-      background: getThemeValue(controlBackgroundColor ?? "colors.elevated"),
-      border: getThemeValue(controlBorderColor ?? "colors.hairline"),
-      icon: getThemeValue(controlIconColor ?? "colors.videoIcon"),
+      background: getThemeValue(controlBackgroundColor, "#FFFFFF"),
+      border: getThemeValue(controlBorderColor, "#ECECEC"),
+      icon: getThemeValue(controlIconColor, "colors.onBackground"),
     },
-    primary: getThemeValue(accentColor ?? "colors.primary"),
+    primary: getThemeValue(accentColor, "colors.primary"),
     actionButton: {
-      background: getThemeValue(actionButtonColor ?? ACTION_BUTTON_WASH),
+      background: getThemeValue(actionButtonColor, ACTION_BUTTON_WASH),
       border: "transparent",
-      icon: getThemeValue(actionIconColor ?? "colors.text"),
+      icon: getThemeValue(actionIconColor, "colors.onBackground"),
     },
-    badge: getThemeValue(badgeColor ?? "colors.primary"),
-    badgeText: getThemeValue(badgeTextColor ?? "colors.onPrimary"),
+    badge: getThemeValue(badgeColor, "colors.primary"),
+    badgeText: getThemeValue(badgeTextColor, "colors.onPrimary"),
   };
 
   // The share and favourite buttons, each only while the screen passes what it does ("yes" from a bad
@@ -789,7 +799,7 @@ export default function ProductMediaSlider01({
   // (before the players start too), so the page under it never moves.
   const captionBelow = videoCaptionPlacement === "below";
   const captionLineBelow = captionBelow && !!showVideoCaption && firstPlayableVideoIndex >= 0;
-  const captionColor = getThemeValue(videoCaptionColor ?? (captionBelow ? "colors.muted" : CAPTION_OVER_VIDEO));
+  const captionColor = getThemeValue(videoCaptionColor, captionBelow ? "#707070" : CAPTION_OVER_VIDEO);
   const captionText = text("body", { size: 15.75, weight: "600" });
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {

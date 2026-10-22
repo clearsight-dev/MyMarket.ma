@@ -156,9 +156,9 @@ function Viewer({
 
   const size = clamp(thumbnailSize, 40, 80, 56);
   const zoom = clamp(maxZoom, 2, 6, 4);
-  const background = backgroundColor ? getThemeValue(backgroundColor) : BACKDROP;
+  const background = getThemeValue(backgroundColor, BACKDROP);
   const colors = {
-    primary: getThemeValue(activeThumbnailColor ?? "colors.primary"),
+    primary: getThemeValue(activeThumbnailColor, "colors.primary"),
   };
   const many = photos.length > 1;
   const label = (photoIndex: number) => photoNumberText(photoNumberLabel, photoLabel, photoIndex + 1, photos.length);

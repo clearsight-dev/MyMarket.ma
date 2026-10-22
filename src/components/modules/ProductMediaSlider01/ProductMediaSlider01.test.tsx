@@ -590,6 +590,22 @@ describe("ProductMediaSlider01, the full-screen photo gallery", () => {
     expect(backdrop).toHaveStyle({ backgroundColor: "#000000" });
   });
 
+  test("the thumbnail on screen is outlined in the theme's primary by default", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductMediaSlider01 {...fixtures.fivePhotosOpeningOnBack} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Tap to zoom" }));
+    expect(thumbnail("Photo 2 of 5")).toHaveStyle({ borderColor: THEME.colors.primary.light });
+  });
+
+  test("a bad publish of its colours draws the gallery's own: the backdrop black, the thumbnail on screen in primary", async () => {
+    const user = userEvent.setup();
+    await renderTile(<ProductMediaSlider01 {...fixtures.badColours} {...fixtures.fivePhotosOpeningOnBack} />);
+    await user.press(screen.getByRole("imagebutton", { name: "Tap to zoom" }));
+    const [backdrop] = gallery()?.children ?? [];
+    expect(backdrop).toHaveStyle({ backgroundColor: "#000000" });
+    expect(thumbnail("Photo 2 of 5")).toHaveStyle({ borderColor: THEME.colors.primary.light });
+  });
+
   test("still opens and closes, with thumbnails at their own size, when a bad publish sends words for the numbers", async () => {
     const user = userEvent.setup();
     await renderTile(<ProductMediaSlider01 {...fixtures.zoomBadLiveLayerValues} />);
@@ -817,7 +833,7 @@ describe("ProductMediaSlider01, share and favourite buttons", () => {
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
   });
 
-  test("a 44 circle in white at 80%, the icons in the text colour; the star and its words follow the favourite", async () => {
+  test("a 44 circle in white at 80%, the icons in the theme's onBackground; the star and its words follow the favourite", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
     expect(share()).toHaveStyle({ width: 44, height: 44, backgroundColor: "rgba(255,255,255,0.8)" });
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.onBackground.light);
@@ -914,5 +930,71 @@ describe("ProductMediaSlider01, a bad publish to the new options", () => {
   test("a button size past the slider's end is held at 56", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.actionButtonTooBig} onToggleFavorite={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Add to favorites" })).toHaveStyle({ width: 56, height: 56 });
+  });
+});
+
+describe("ProductMediaSlider01's colours", () => {
+  const { colors } = THEME;
+  const zoomButton = () => screen.getByRole("button", { name: "Zoom photo" });
+  const share = () => screen.getByRole("button", { name: "Share" });
+  const badgeWords = () => screen.getByText("Early Access");
+
+  test("by default, on a photo: soft grey behind it, the rule light grey, white buttons outlined in a lighter grey with onBackground icons, the dots primary and mid grey, Play Videos primary", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.videoOpeningOnPhoto} showShareButton onShare={jest.fn()} />);
+    expect(tileRoot()).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(screen.getByLabelText("Linen Shirt Dress, front").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(zoomButton()).toHaveStyle({ backgroundColor: "#FFFFFF", borderColor: "#ECECEC" });
+    expect(screen.getByTestId("icon:expand-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByRole("button", { name: "Play Videos" })).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("Play Videos")).toHaveStyle({ color: colors.primary.light });
+    const [videoDot, photoDot] = dots();
+    expect(photoDot).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(videoDot).toHaveStyle({ backgroundColor: "#B8B8B8" });
+    expect(share()).toHaveStyle({ backgroundColor: "rgba(255,255,255,0.8)" });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", colors.onBackground.light);
+  });
+
+  test("by default, on a video: white behind it and its buttons, the caption white at 85% over it and grey below it", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.videoOpeningOnVideo} />);
+    expect(screen.getByTestId("product-video")).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByRole("button", { name: "Unmute" })).toHaveStyle({ backgroundColor: "#FFFFFF", borderColor: "#ECECEC" });
+    expect(screen.getByText("Featured live")).toHaveStyle({ color: "rgba(255,255,255,0.85)" });
+    await renderTile(<ProductMediaSlider01 {...fixtures.captionBelowOnVideo} />);
+    expect(screen.getByText("Featured live")).toHaveStyle({ color: "#707070" });
+  });
+
+  test("the PM's colours can be the theme's six", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.themeColours} onShare={jest.fn()} />);
+    expect(tileRoot()).toHaveStyle({ borderBottomColor: colors.primary.light });
+    expect(screen.getByLabelText("Linen Shirt Dress, front").parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(zoomButton()).toHaveStyle({ backgroundColor: colors.primary.light, borderColor: colors.accent.light });
+    expect(screen.getByTestId("icon:expand-outline")).toHaveProp("color", colors.onPrimary.light);
+    expect(screen.getByText("Play Videos")).toHaveStyle({ color: colors.onPrimary.light });
+    const [videoDot, photoDot] = dots();
+    expect(photoDot).toHaveStyle({ backgroundColor: colors.onPrimary.light });
+    expect(videoDot).toHaveStyle({ backgroundColor: colors.accent.light });
+    expect(share()).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", colors.onPrimary.light);
+    expect(badgeWords()).toHaveStyle({ color: colors.onBackground.light });
+    expect(badgeWords().parent).toHaveStyle({ backgroundColor: colors.background.light });
+  });
+
+  test("a bad publish of a colour draws the tile's own: hexes cut short or too long, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<ProductMediaSlider01 {...fixtures.badColours} onShare={jest.fn()} />);
+    expect(tileRoot()).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(screen.getByLabelText("Linen Shirt Dress, front").parent).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(zoomButton()).toHaveStyle({ backgroundColor: "#FFFFFF", borderColor: "#ECECEC" });
+    expect(screen.getByTestId("icon:expand-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(screen.getByText("Play Videos")).toHaveStyle({ color: colors.primary.light });
+    const [videoDot, photoDot] = dots();
+    expect(photoDot).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(videoDot).toHaveStyle({ backgroundColor: "#B8B8B8" });
+    expect(share()).toHaveStyle({ backgroundColor: "rgba(255,255,255,0.8)" });
+    expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", colors.onBackground.light);
+    expect(badgeWords()).toHaveStyle({ color: colors.onPrimary.light });
+    expect(badgeWords().parent).toHaveStyle({ backgroundColor: colors.primary.light });
+    await renderTile(<ProductMediaSlider01 {...fixtures.badColours} initialIndex={0} />);
+    expect(screen.getByTestId("product-video")).toHaveStyle({ backgroundColor: "#FFFFFF" });
+    expect(screen.getByText("Featured live")).toHaveStyle({ color: "rgba(255,255,255,0.85)" });
   });
 });

@@ -141,6 +141,9 @@ export const cardImageUrl = `${CDN}/linen-dress-front_660x.jpg`;
 /** The page opened on the back photo, the second of five: the full-screen gallery's states start here. */
 const fivePhotosOpeningOnBack = { ...withInsets(fivePhotos), initialIndex: 1 };
 
+/** Every part that takes a colour: a photo of a gallery with a video (Play Videos, zoom, the dots), the share button and the badge. */
+const colourParts = { media: videoAndPhotos, initialIndex: 1, ...insets, showShareButton: true, showBadge: true, badgeVisible: true, badgeLabel: "Early Access" };
+
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   photos: withInsets(photos),
@@ -274,7 +277,7 @@ export const fixtures = {
   portraitWhileLoading: { media: [], placeholderUrl: cardImageUrl, aspectRatio: "4:5", ...insets },
   portraitWithNothingYet: { media: [], aspectRatio: "3:4" },
   // Plain dots: no pill behind them, the ones not on screen in a see-through black.
-  plainDots: { ...withInsets(photos), dotsStyle: "plain", activeDotColor: "colors.text", inactiveDotColor: "#00000066" },
+  plainDots: { ...withInsets(photos), dotsStyle: "plain", activeDotColor: "colors.onBackground", inactiveDotColor: "#00000066" },
   // Share and favourite buttons on the photo; the screen passes what they do.
   shareAndFavorite: { ...withInsets(photos), showShareButton: true, showFavoriteButton: true },
   // ...in the PM's own look: a pale circle, accent hearts, a smaller button and their own words.
@@ -332,4 +335,41 @@ export const fixtures = {
     badgeIcon: "sparkle-badge",
   },
   actionButtonTooBig: { ...withInsets(photos), showFavoriteButton: true, actionButtonSize: 99 },
+
+  // The PM's colours as the theme's, on a photo of a gallery with a video, the share button and the badge on.
+  themeColours: {
+    ...colourParts,
+    dividerColor: "colors.primary",
+    imageBackgroundColor: "colors.primary",
+    activeDotColor: "colors.onPrimary",
+    inactiveDotColor: "colors.accent",
+    controlBackgroundColor: "colors.primary",
+    controlBorderColor: "colors.accent",
+    controlIconColor: "colors.onPrimary",
+    accentColor: "colors.onPrimary",
+    actionButtonColor: "colors.primary",
+    actionIconColor: "colors.onPrimary",
+    badgeColor: "colors.background",
+    badgeTextColor: "colors.onBackground",
+  },
+  // What a bad publish could send to the colours: hexes cut short or too long, words, blanks, a number, a name cut short.
+  badColours: {
+    ...colourParts,
+    videoCaptionColor: "#12",
+    dividerColor: "grey-ish",
+    imageBackgroundColor: "  ",
+    videoBackgroundColor: 7 as unknown as string,
+    activeDotColor: "colors.",
+    inactiveDotColor: "#GGGGGG",
+    controlBackgroundColor: "",
+    controlBorderColor: "red-ish",
+    controlIconColor: "#1234567",
+    accentColor: "bright",
+    actionButtonColor: "#12",
+    actionIconColor: "grey-ish",
+    badgeColor: "  ",
+    badgeTextColor: "colors.",
+    zoomBackgroundColor: "#GG0000",
+    zoomActiveThumbnailColor: "dark",
+  },
 } satisfies Record<string, ProductMediaSlider01Props>;
