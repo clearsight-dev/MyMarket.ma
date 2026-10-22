@@ -415,36 +415,17 @@ const APP_GROUPS = [
   },
   {
     // Read by src/core/providers/ThemeProvider/useBrandOverrides.ts: each a colour laid over the base's
-    // neutral THEME (monochrome ink), so a PM can set every slot (decided 2026-10-19, ENG-928). Primary and
-    // accent aren't here: they are the Theme panel's (`brand.colors`), which wins over this group.
+    // neutral THEME (monochrome ink). The theme has six colours (decided 2026-10-22, Head of Engineering,
+    // docs/ARCHITECTURE.md §7.3.1); primary and accent aren't here: they are the Theme panel's
+    // (`brand.colors`), which wins over this group. Any other colour is a hex in the tile's own field.
     category: "Theme",
     id: "app.theme.colors",
     label: "Theme Colours",
     fields: [
-      ["secondary", "Secondary", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
       ["background", "Page", "Behind every screen."],
-      ["surface", "Soft Panels", "Placeholders, soft panels and the circle behind an empty page's icon."],
-      ["elevated", "Cards and Sheets", "Cards, sheets and the header."],
-      ["border", "Lines and Outlines", "Rules between rows and the outlines of cards and buttons."],
-      ["text", "Text", "Words and the icons beside them."],
-      ["muted", "Secondary Text", "Smaller words under a title: dates, notes, counts."],
-      ["onPrimary", "Text on Primary", "Words and icons on a button or badge in the primary colour."],
-      ["success", "Success", "Savings and free gifts."],
-      ["warning", "Warning", "A product card's flag."],
-      ["destructive", "Error", "Failures, and removing something."],
-      ["info", "Info", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
-      ["brandSoft", "Soft Tint", "Tinted backgrounds: the cart's pre-order pill, an order's status badge, a confirmation's circle."],
-      ["icon", "Icons", "The header's, rows' and controls' icons."],
-      ["control", "Control Outlines", "Outlines of fields and switches, and a switch's track when off."],
-      ["hairline", "Light Lines", "A lighter rule than Lines and Outlines."],
-      ["emptyIcon", "Empty Page Icon", "The icon on a page with nothing to show."],
-      ["dotInactive", "Inactive Dots", "The dots under a photo slider, except the one shown."],
-      ["logout", "Log Out", "The Log Out row."],
-      ["scrim", "Shade Over Videos", "Behind the controls over a video."],
-      ["backdrop", "Sheet Shade", "Over the page while a sheet or menu is open."],
-      ["backdropStrong", "Heavier Shade", "A colour to pick in a tile's colour fields; no tile uses it on its own."],
-      ["overlay", "Video Badge", "The badge on a product card that has a video."],
-      ["videoIcon", "Photo Slider Icons", "The controls on the product page's photos."],
+      ["onBackground", "Text", "Words and icons on the page."],
+      ["onPrimary", "Text on Primary", "Words and icons on the Theme panel's Primary colour: a button, a badge."],
+      ["onAccent", "Text on Accent", "Words and icons on the Theme panel's Accent colour."],
     ].map(([slot, label, help]) => ({ id: `app.theme.colors.${slot}`, label, type: "color", help: `${help} Leave empty for the app's own.` })),
   },
   {

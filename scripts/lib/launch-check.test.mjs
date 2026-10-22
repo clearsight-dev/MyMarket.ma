@@ -9,7 +9,7 @@ import { describe, test } from "node:test";
 import { launchWarnings } from "./launch-check.mjs";
 
 const schema = [
-  { type: "app", id: "app.theme.colors", fields: [{ id: "app.theme.colors.surface", type: "color" }] },
+  { type: "app", id: "app.theme.colors", fields: [{ id: "app.theme.colors.background", type: "color" }] },
   { id: "home.tile2.products.basic", fields: [{ id: "home.tile2.collectionHandle", label: "Collection", type: "shopifyCollectionHandle" }, { id: "home.tile2.columns", type: "enum" }] },
   { id: "shop.tile38.cards.basic", fields: [{ id: "shop.tile38.items", label: "Collections", type: "shopifyCollectionList" }, { id: "shop.tile38.title", type: "text" }] },
   { id: "cartItems.tile1.words.basic", fields: [{ id: "cartItems.tile1.title", type: "text" }] },
