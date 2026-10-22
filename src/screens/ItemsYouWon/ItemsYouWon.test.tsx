@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import type { AuctionWinRow, ItemsYouWonPage, UseItemsYouWonPageOptions } from "@tiledev/sdk-apptile-live-selling";
 import type { Product } from "@tiledev/sdk-shopify";
+import { THEME } from "@/core/providers";
 import { renderTile } from "@/test/renderTile";
 import ItemsYouWon from "./index";
 
@@ -35,8 +36,8 @@ const mockShowToast = jest.fn();
 // What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
 // the words and choices these tests read come from here, as from a store's Live Layer.
 const mockPublished: Record<string, object> = {
-  "itemsYouWon.tile1": {"icon": "trophy-outline", "title": "", "message": "Sign in to see the items you've won.", "actionLabel": "Sign In", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
-  "itemsYouWon.tile2": {"icon": "trophy-outline", "title": "", "message": "There are currently no items you've won!", "actionLabel": "Continue Shopping", "circleColor": "transparent", "iconColor": "#D6D5D5", "iconSize": 48, "buttonRadius": 24},
+  "itemsYouWon.tile1": {"icon": "trophy-outline"},
+  "itemsYouWon.tile2": {"icon": "trophy-outline"},
 };
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
@@ -103,7 +104,37 @@ describe("Items You Won, on sdk-apptile-live-selling's useItemsYouWonPage", () =
     const user = userEvent.setup();
     mockPage = { ...mockPage, status: "signedOut", rows: [] };
     await renderTile(<ItemsYouWon />);
+    expect(screen.getByRole("header", { name: "Your wins" })).toBeOnTheScreen();
+    expect(screen.getByText("Sign in to see the items you've won.")).toBeOnTheScreen();
     await user.press(screen.getByRole("button", { name: "Sign In" }));
     expect(mockSignInStart).toHaveBeenCalledTimes(1);
+  });
+
+  test("nothing won: its own title, words and Start Shopping, which goes Home", async () => {
+    const user = userEvent.setup();
+    mockPage = { ...mockPage, status: "empty", rows: [] };
+    await renderTile(<ItemsYouWon />);
+    expect(screen.getByRole("header", { name: "No wins yet" })).toBeOnTheScreen();
+    expect(screen.getByText("Items you win in a live show or auction show up here.")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Start Shopping" }));
+    expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", { screen: "Home" });
+  });
+});
+
+describe("Items You Won's empty states look like the Cart's (ENG-955)", () => {
+  // The Cart's empty state is EmptyState01's own look, with nothing published over it but its words and
+  // icon: the icon in the grey circle, a bold title, grey words and a full-width button.
+  test.each<[string, "signedOut" | "empty", string, string]>([
+    ["signed out", "signedOut", "Your wins", "Sign In"],
+    ["nothing won", "empty", "No wins yet", "Start Shopping"],
+  ])("%s: the trophy in the grey circle, a bold title, words and a button", async (_state, status, title, button) => {
+    mockPage = { ...mockPage, status, rows: [] };
+    await renderTile(<ItemsYouWon />);
+    const trophy = screen.getByTestId("icon:trophy-outline");
+    expect(trophy).toHaveProp("size", 58);
+    expect(trophy).toHaveProp("color", THEME.colors.onBackground.light);
+    expect(trophy.parent).toHaveStyle({ width: 134, height: 134, borderRadius: 67, backgroundColor: "#F1F1F1" });
+    expect(screen.getByRole("header", { name: title })).toHaveStyle({ fontSize: 17.5, fontWeight: "700", color: THEME.colors.onBackground.light });
+    expect(screen.getByRole("button", { name: button })).toHaveStyle({ borderRadius: 8, backgroundColor: THEME.colors.primary.light });
   });
 });

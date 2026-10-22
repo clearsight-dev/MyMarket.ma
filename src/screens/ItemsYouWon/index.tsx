@@ -15,11 +15,17 @@ import {
 import { showToast, useAnalytics, useLLGroup, useTheme } from "@/core/providers";
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
-// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
-const SIGNED_OUT: EmptyState01Props = { message: "Sign in to see the items you've won.", actionLabel: "Sign In" };
+// them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own. Each state has a
+// title, words and a button, as the Cart's empty state (ENG-955, 2026-10-22).
+const SIGNED_OUT: EmptyState01Props = {
+  title: "Your wins",
+  message: "Sign in to see the items you've won.",
+  actionLabel: "Sign In",
+};
 const NOTHING_WON: EmptyState01Props = {
-  message: "There are currently no items you've won!",
-  actionLabel: "Continue Shopping",
+  title: "No wins yet",
+  message: "Items you win in a live show or auction show up here.",
+  actionLabel: "Start Shopping",
 };
 
 /**
@@ -28,7 +34,8 @@ const NOTHING_WON: EmptyState01Props = {
  *
  * sdk-apptile-live-selling's `useItemsYouWonPage` (0.11, "Way 1"; the wins from every show, production's
  * DEL-2569): signed out, the sign-in prompt (the winner's record is on the Customer Account API);
- * nothing won, the empty state; each visit and a pull read the wins again. Checkout builds a cart of its
+ * nothing won, the empty state, both in the Cart's empty-state look (`EmptyState01`'s own: the icon in
+ * its grey circle, a bold title, words and a button; ENG-955, decided 2026-10-22); each visit and a pull read the wins again. Checkout builds a cart of its
  * own for the wins (each at its bid, prizes free), reports `initiateCheckout` with production's
  * `source: "auctionWins"`, and opens the Checkout page on that cart's link.
  */
