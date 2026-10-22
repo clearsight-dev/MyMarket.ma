@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe("TextBlock01", () => {
-  test("a heading screen readers know as one, the line under it and the paragraph, left, in the text colour", async () => {
+  test("a heading screen readers know as one, the line under it and the paragraph, left, in the theme's onBackground", async () => {
     await renderTile(<TextBlock01 {...fixtures.words} />);
     const heading = screen.getByRole("header", { name: "Made with care" });
     expect(heading).toHaveStyle({ color: colors.onBackground.light, textAlign: "left", fontSize: 18, fontWeight: "700", lineHeight: 27 });

@@ -59,7 +59,7 @@ describe("CollectionHeader01, the bar over the grid", () => {
     expect(screen.getByRole("radio", { name: "Two per row" })).not.toBeSelected();
   });
 
-  test("the switch's chosen layout is drawn in its color, the others in the control color", async () => {
+  test("the switch's chosen layout is drawn in its color, the others grey", async () => {
     await renderTile(<CollectionHeader01 {...fixtures.switchColored} />);
     const squaresOf = (name: string) => screen.getByRole("radio", { name }).children[0] as HostElement;
     expect(squaresOf("One per row").children[0]).toHaveStyle({ backgroundColor: "#C2185B" });
