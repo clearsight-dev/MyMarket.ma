@@ -10,7 +10,7 @@ import {
 } from "@tiledev/sdk-shopify";
 import type { TColor, TNumber, TTypography } from "@tiledev/types";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/core/providers";
 import { PriceSlider } from "./PriceSlider";
@@ -297,9 +297,9 @@ export function FilterSheet({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      {/* Lifts the sheet above the keyboard on both platforms (the price fields; fixed 2026-10-08: the keyboard
-          covered them and Apply). It pads only by what the keyboard covers, as EditProfileSheet does. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+      {/* Lifts the sheet above the keyboard (the price fields; fixed 2026-10-08: the keyboard covered them
+          and Apply): `RoomForKeyboard`, below. */}
+      <RoomForKeyboard>
         <View style={styles.root}>
           {/* A tap on the dimmed backdrop closes the sheet. The sheet is a plain view drawn over it, not
               inside it, so a tap on the sheet doesn't, and a screen reader reaches each of its controls. It
@@ -457,8 +457,47 @@ export function FilterSheet({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </RoomForKeyboard>
     </Modal>
+  );
+}
+
+/**
+ * Room for the keyboard under a sheet in a Modal (ENG-942, decided 2026-10-22, Head of Engineering: "fix
+ * inside each tile"; the same lines are in every tile with such a sheet). iOS keeps React Native's
+ * KeyboardAvoidingView. On Android it left the sheet short of the screen's foot once the keyboard had
+ * closed, a see-through gap over the screen behind (React Native 0.81 reports the keyboard going with the
+ * visible area's height, not the screen's), so there the sheet is padded by what the keyboard covers,
+ * from React Native's keyboard events (a Modal is a window Reanimated's keyboard watcher doesn't see), and
+ * by nothing once it has closed. Android's height leaves out the navigation bar under the keyboard, so the
+ * bottom safe area is added back (docs/00-platform-context.md, "Three layout and keyboard traps").
+ */
+function RoomForKeyboard({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const [androidKeyboardHeight, setAndroidKeyboardHeight] = useState(() =>
+    Platform.OS === "android" && Keyboard.isVisible() ? (Keyboard.metrics()?.height ?? 0) : 0,
+  );
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const shown = Keyboard.addListener("keyboardDidShow", (event) => setAndroidKeyboardHeight(event.endCoordinates.height));
+    const gone = Keyboard.addListener("keyboardDidHide", () => setAndroidKeyboardHeight(0));
+    return () => {
+      shown.remove();
+      gone.remove();
+    };
+  }, []);
+  if (Platform.OS !== "android") {
+    return (
+      <KeyboardAvoidingView testID="keyboard-room" behavior="padding" style={styles.fill}>
+        {children}
+      </KeyboardAvoidingView>
+    );
+  }
+  const keyboardRoom = androidKeyboardHeight > 0 ? androidKeyboardHeight + insets.bottom : 0;
+  return (
+    <View testID="keyboard-room" style={[styles.fill, { paddingBottom: keyboardRoom }]}>
+      {children}
+    </View>
   );
 }
 

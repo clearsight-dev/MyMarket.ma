@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet, TextInput } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform, StyleSheet, TextInput } from "react-native";
 import { THEME } from "@/core/providers";
-import { drawnByTile, hiddenFromScreenReaders, insideAnotherControl, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
+import { drawnByTile, fakeKeyboard, hiddenFromScreenReaders, insideAnotherControl, keyboardRoomPadding, layOutKeyboardRoom, renderTile, sheetBackdrop, type HostElement } from "@/test/renderTile";
 import { fixtures } from "./fixtures";
 import LiveCommentBox01, { type LiveCommentBox01Props } from "./index";
 
@@ -444,5 +444,50 @@ describe("LiveCommentBox01", () => {
     expect(field()).toHaveStyle({ color: THEME.colors.background.light });
     // The broken spacing is dropped side by side: the box keeps no margin at all.
     expect(StyleSheet.flatten((drawnByTile()[0] as HostElement).props.style)).toEqual({ flexGrow: 1, flexShrink: 1 });
+  });
+});
+
+describe("LiveCommentBox01, its name sheet over the keyboard (ENG-942)", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("on Android, the sheet's bottom padding follows the keyboard and is back to 0 once it closes", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const keyboard = fakeKeyboard();
+    await renderBox(fixtures.needsAName);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await layOutKeyboardRoom();
+    expect(keyboardRoomPadding()).toBe(0);
+    await keyboard.up(300);
+    // React Native's height leaves out the navigation bar under the keyboard: the safe area's 34 goes back on.
+    expect(keyboardRoomPadding()).toBe(300 + 34);
+    // Android says it went with the visible area's height, which left KeyboardAvoidingView a gap: none now.
+    await keyboard.down();
+    expect(keyboardRoomPadding()).toBe(0);
+  });
+
+  test("on iOS, KeyboardAvoidingView lifts it by what the keyboard covers, as before", async () => {
+    const keyboard = fakeKeyboard();
+    await renderBox(fixtures.needsAName);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    await layOutKeyboardRoom();
+    await keyboard.up(336);
+    expect(keyboardRoomPadding()).toBe(336);
+    await keyboard.down();
+    expect(keyboardRoomPadding()).toBe(0);
+  });
+
+  test("on Android, a sheet that opens with the keyboard already up starts above it", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    fakeKeyboard();
+    jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
+    jest.spyOn(Keyboard, "metrics").mockReturnValue({ height: 300, width: 390, screenX: 0, screenY: 544 });
+    await renderBox(fixtures.needsAName);
+    await fireEvent.changeText(field(), "Hello");
+    await fireEvent(field(), "submitEditing");
+    expect(keyboardRoomPadding()).toBe(300 + 34);
   });
 });

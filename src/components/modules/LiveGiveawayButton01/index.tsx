@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "@tiledev/react-native-performant-image";
 import type { TBoolean, TColor, TSpacing, TText } from "@tiledev/types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Dimensions,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -469,8 +470,8 @@ export default function LiveGiveawayButton01({
         statusBarTranslucent
       >
         {/* A Modal is a window of its own, which the app's keyboard handling doesn't reach: this lifts the
-            sheet above the keyboard when "Entering As:" asks for a name. */}
-        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+            sheet above the keyboard when "Entering As:" asks for a name (`RoomForKeyboard`, below). */}
+        <RoomForKeyboard>
           <View style={styles.sheetRoot}>
             {/* The backdrop is beside the sheet, never around it, so each control stays reachable. A tap on
                 it closes the sheet, but it is no button to a screen reader: the sheet's ✕ is its one Close
@@ -692,10 +693,49 @@ export default function LiveGiveawayButton01({
               )}
             </View>
           </View>
-        </KeyboardAvoidingView>
+        </RoomForKeyboard>
         {/* The sheet's own toast surface: a Modal draws above the app's. */}
         <ToastHost />
       </Modal>
+    </View>
+  );
+}
+
+/**
+ * Room for the keyboard under a sheet in a Modal (ENG-942, decided 2026-10-22, Head of Engineering: "fix
+ * inside each tile"; the same lines are in every tile with such a sheet). iOS keeps React Native's
+ * KeyboardAvoidingView. On Android it left the sheet short of the screen's foot once the keyboard had
+ * closed, a see-through gap over the screen behind (React Native 0.81 reports the keyboard going with the
+ * visible area's height, not the screen's), so there the sheet is padded by what the keyboard covers,
+ * from React Native's keyboard events (a Modal is a window Reanimated's keyboard watcher doesn't see), and
+ * by nothing once it has closed. Android's height leaves out the navigation bar under the keyboard, so the
+ * bottom safe area is added back (docs/00-platform-context.md, "Three layout and keyboard traps").
+ */
+function RoomForKeyboard({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const [androidKeyboardHeight, setAndroidKeyboardHeight] = useState(() =>
+    Platform.OS === "android" && Keyboard.isVisible() ? (Keyboard.metrics()?.height ?? 0) : 0,
+  );
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const shown = Keyboard.addListener("keyboardDidShow", (event) => setAndroidKeyboardHeight(event.endCoordinates.height));
+    const gone = Keyboard.addListener("keyboardDidHide", () => setAndroidKeyboardHeight(0));
+    return () => {
+      shown.remove();
+      gone.remove();
+    };
+  }, []);
+  if (Platform.OS !== "android") {
+    return (
+      <KeyboardAvoidingView testID="keyboard-room" behavior="padding" style={styles.fill}>
+        {children}
+      </KeyboardAvoidingView>
+    );
+  }
+  const keyboardRoom = androidKeyboardHeight > 0 ? androidKeyboardHeight + insets.bottom : 0;
+  return (
+    <View testID="keyboard-room" style={[styles.fill, { paddingBottom: keyboardRoom }]}>
+      {children}
     </View>
   );
 }
