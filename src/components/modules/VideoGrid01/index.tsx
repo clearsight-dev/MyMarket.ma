@@ -29,7 +29,7 @@ export interface VideoGrid01Props {
   title?: TText;
   /** `left` (default) or `center`. */
   titleAlign?: TEnum<"left" | "center">;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
   /** Each card's width over its height, 0.4–2 (default 2/3, a portrait). Anything else: the default. */
@@ -40,7 +40,7 @@ export interface VideoGrid01Props {
   gap?: TNumber;
   /** The cards' corners, 0–24 (default 12). */
   cornerRadius?: TNumber;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   captionColor?: TColor;
   captionTypography?: TTypography;
   /** A caption's lines: "0" for no limit, else 1–3 (default 2). */
@@ -49,9 +49,9 @@ export interface VideoGrid01Props {
   muted?: TBoolean;
   /** Starts again at its end. Default: on; off, it goes back to its card at its end. */
   loop?: TBoolean;
-  /** The play button's disc. Default: "colors.scrim". */
+  /** The play button's disc. Default: see-through dark, rgba(17,17,17,0.45). */
   playButtonColor?: TColor;
-  /** The play button's triangle. Default: white. */
+  /** The play button's triangle. Default: white, #FFFFFF. */
   playIconColor?: TColor;
   /** The section's ground, behind its heading and cards. Default: none. */
   backgroundColor?: TColor;
@@ -111,9 +111,6 @@ function numberInRange(value: unknown, min: number, max: number, fallback: numbe
 
 /** Words the PM set, trimmed; anything else is none. */
 const wordsOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
-
-/** A colour from the Live Layer, or the default when it isn't one (a bad publish still draws). */
-const colorOr = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value : fallback);
 
 /** A template with `{name}` filled in. */
 const fillIn = (template: string, name: string, value: string | number) => template.split(`{${name}}`).join(String(value));
@@ -345,17 +342,17 @@ export default function VideoGrid01({
     lines: Math.round(numberInRange(captionLines, 0, 3, 2)),
     loops: loop !== false,
     silent: muted !== false,
-    placeholder: getThemeValue("colors.surface"),
-    playButtonColor: getThemeValue(colorOr(playButtonColor, "colors.scrim")),
-    playIconColor: getThemeValue(colorOr(playIconColor, "#FFFFFF")),
-    captionColor: getThemeValue(colorOr(captionColor, "colors.muted")),
+    placeholder: "#F1F1F1",
+    playButtonColor: getThemeValue(playButtonColor, "rgba(17,17,17,0.45)"),
+    playIconColor: getThemeValue(playIconColor, "#FFFFFF"),
+    captionColor: getThemeValue(captionColor, "#707070"),
     captionTypography,
     playLabel: wordsOf(playAccessibilityLabel) || DEFAULTS.playAccessibilityLabel,
     stopLabel: wordsOf(stopAccessibilityLabel) || DEFAULTS.stopAccessibilityLabel,
     untitledLabel: wordsOf(untitledVideoLabel) || DEFAULTS.untitledVideoLabel,
   };
   const titleWords = wordsOf(title);
-  const ground = wordsOf(backgroundColor) ? { backgroundColor: getThemeValue(wordsOf(backgroundColor)) } : null;
+  const ground = { backgroundColor: getThemeValue(backgroundColor) };
   const cardWidth = Math.round(screenWidth * numberInRange(cardWidthFraction, 0.3, 0.9, DEFAULTS.cardWidthFraction));
 
   const cards = inGrid ? (
@@ -404,7 +401,7 @@ export default function VideoGrid01({
           style={[
             styles.heading,
             titleAlign === "center" && styles.centred,
-            { color: getThemeValue(colorOr(titleColor, "colors.text")) },
+            { color: getThemeValue(titleColor, "colors.onBackground") },
             text("heading", { size: 20, weight: "500" }, titleTypography),
           ]}
         >

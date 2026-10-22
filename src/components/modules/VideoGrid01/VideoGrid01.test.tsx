@@ -228,6 +228,15 @@ describe("VideoGrid01, a bad publish", () => {
     expect(screen.getAllByRole("button")).toHaveLength(10);
   });
 
+  test("a colour that is no colour draws the tile's own: a hex cut short, words, a blank, a number, a name cut short", async () => {
+    await renderTile(<VideoGrid01 {...fixtures.badColours} />);
+    expect(screen.getByRole("header", { name: "Showcase" })).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("The leather edit, on set")).toHaveStyle({ color: "#707070" });
+    expect(playButtons()[0].parent).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
+    expect(playButtons()[0]).toHaveProp("color", "#FFFFFF");
+    expect(StyleSheet.flatten(section().props.style).backgroundColor).toBeUndefined();
+  });
+
   test("words and numbers out of range fall back or are held; an unknown layout is the row", async () => {
     const user = userEvent.setup();
     await renderTile(<VideoGrid01 {...fixtures.badLiveLayerValues} />);

@@ -101,29 +101,29 @@ export interface UpcomingAuctionsRail01Props {
    * card and after the last, and scroll with the cards. Default: 14 at the sides, 20 below.
    */
   cardRowSpacing?: TSpacing;
-  /** Default: the theme's ink ("colors.text"). */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The View All's words. Default: the theme's ink ("colors.text"). */
+  /** The View All's words. Default: the theme's onBackground. */
   viewAllColor?: TColor;
-  /** The View All's outline. Default: the theme's ink ("colors.text"). */
+  /** The View All's outline. Default: the theme's onBackground. */
   viewAllBorderColor?: TColor;
-  /** Default: the page colour ("colors.background"). */
+  /** Default: the theme's background. */
   viewAllBackgroundColor?: TColor;
-  /** Default: the page colour ("colors.background"). */
+  /** Default: the theme's background. */
   cardColor?: TColor;
-  /** Default: the page colour ("colors.background"), so none shows. */
+  /** Default: the theme's background, so none shows. */
   cardBorderColor?: TColor;
-  /** A card's title. Default: the theme's ink ("colors.text"). */
+  /** A card's title. Default: the theme's onBackground. */
   cardTitleColor?: TColor;
   cardTitleTypography?: TTypography;
-  /** The countdown's strip. Default: the accent colour ("colors.accent"). */
+  /** The countdown's strip. Default: the theme's accent. */
   timerStripColor?: TColor;
-  /** The strip's words and bell. Default: white. */
+  /** The strip's words and bell. Default: white, #FFFFFF. */
   timerTextColor?: TColor;
-  /** The star. Default: the brand colour ("colors.primary"). */
+  /** The star. Default: the theme's primary. */
   favoriteColor?: TColor;
-  /** The circle behind the star. Default: the page colour ("colors.background"). */
+  /** The circle behind the star. Default: the theme's background. */
   favoriteBackgroundColor?: TColor;
 }
 
@@ -383,19 +383,19 @@ export default function UpcomingAuctionsRail01({
   cardRadius = 0,
   headingSpacing,
   cardRowSpacing,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  viewAllColor = "colors.text",
-  viewAllBorderColor = "colors.text",
-  viewAllBackgroundColor = "colors.background",
-  cardColor = "colors.background",
-  cardBorderColor = "colors.background",
-  cardTitleColor = "colors.text",
+  viewAllColor,
+  viewAllBorderColor,
+  viewAllBackgroundColor,
+  cardColor,
+  cardBorderColor,
+  cardTitleColor,
   cardTitleTypography,
-  timerStripColor = "colors.accent",
-  timerTextColor = "#FFFFFF",
-  favoriteColor = "colors.primary",
-  favoriteBackgroundColor = "colors.background",
+  timerStripColor,
+  timerTextColor,
+  favoriteColor,
+  favoriteBackgroundColor,
 }: UpcomingAuctionsRail01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   // The start times already reported over: a round's lots open together, and the screen reads the lots
@@ -416,14 +416,14 @@ export default function UpcomingAuctionsRail01({
   const look: CardLook = {
     width: clamp(cardWidth, 160, 280, 220),
     radius: clamp(cardRadius, 0, 16, 0),
-    card: getThemeValue(cardColor),
-    border: getThemeValue(cardBorderColor),
-    placeholder: getThemeValue("colors.surface"),
-    cardTitle: getThemeValue(cardTitleColor),
-    strip: getThemeValue(timerStripColor),
-    stripInk: getThemeValue(timerTextColor),
-    favorite: getThemeValue(favoriteColor),
-    favoriteBackground: getThemeValue(favoriteBackgroundColor),
+    card: getThemeValue(cardColor, "colors.background"),
+    border: getThemeValue(cardBorderColor, "colors.background"),
+    placeholder: "#F1F1F1",
+    cardTitle: getThemeValue(cardTitleColor, "colors.onBackground"),
+    strip: getThemeValue(timerStripColor, "colors.accent"),
+    stripInk: getThemeValue(timerTextColor, "#FFFFFF"),
+    favorite: getThemeValue(favoriteColor, "colors.primary"),
+    favoriteBackground: getThemeValue(favoriteBackgroundColor, "colors.background"),
     cardTitleTypography,
     showBell: showBell !== false,
     bellIcon: iconOr(bellIcon, DEFAULTS.bellIcon),
@@ -459,7 +459,7 @@ export default function UpcomingAuctionsRail01({
             <Text
               allowFontScaling={fontScaling}
               accessibilityRole="header"
-              style={[styles.title, { color: getThemeValue(titleColor) }, text("heading", { size: 18, weight: "700", lineHeight: 27 }, titleTypography)]}
+              style={[styles.title, { color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 18, weight: "700", lineHeight: 27 }, titleTypography)]}
             >
               {headingWords}
             </Text>
@@ -476,11 +476,11 @@ export default function UpcomingAuctionsRail01({
               onPress={onPressViewAll}
               style={({ pressed }) => [
                 styles.viewAll,
-                { backgroundColor: getThemeValue(viewAllBackgroundColor), borderColor: getThemeValue(viewAllBorderColor) },
+                { backgroundColor: getThemeValue(viewAllBackgroundColor, "colors.background"), borderColor: getThemeValue(viewAllBorderColor, "colors.onBackground") },
                 pressed && styles.pressed,
               ]}
             >
-              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: getThemeValue(viewAllColor) }, text("subheading", { size: 14, lineHeight: 21 })]}>
+              <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: getThemeValue(viewAllColor, "colors.onBackground") }, text("subheading", { size: 14, lineHeight: 21 })]}>
                 {actionWords}
               </Text>
             </Pressable>

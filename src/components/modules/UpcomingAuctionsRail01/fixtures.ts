@@ -135,6 +135,24 @@ export const fixtures = {
     cardRowSpacing: { paddingLeft: 20, paddingBottom: 4 },
   },
 
+  // What a bad publish could send to the colours: a hex cut short, words, blanks, a number, a name cut short.
+  badColours: {
+    lots: upcomingLots,
+    onToggleFavorite: () => undefined,
+    onPressViewAll: () => undefined,
+    titleColor: "#12",
+    viewAllColor: "grey-ish",
+    viewAllBorderColor: "",
+    viewAllBackgroundColor: "  ",
+    cardColor: 7 as unknown as string,
+    cardBorderColor: "colors.",
+    cardTitleColor: "#12",
+    timerStripColor: "gold-ish",
+    timerTextColor: "",
+    favoriteColor: "  ",
+    favoriteBackgroundColor: "white-ish",
+  },
+
   // What a bad publish could send: words where numbers and switches go, out-of-range numbers, broken
   // spacing, icons Ionicons doesn't have.
   badLiveLayerValues: {

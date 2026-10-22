@@ -392,6 +392,33 @@ describe("LiveSalesRail01, every badge's words have a field of their own (§6.2 
   });
 });
 
+describe("LiveSalesRail01's colours", () => {
+  test("by default: the heading and link in the theme's onBackground, the line grey, a red Live badge, a white Replay pill with black words, soft grey under each photo", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.everyColour} onPressAction={() => {}} />);
+    expect(screen.getByRole("header", { name: "Past Streams" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Every show, saved.")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("See all")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Live").parent).toHaveStyle({ backgroundColor: "#f0323c" });
+    expect(screen.getByText("Live")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getAllByText("Replay")[0].parent).toHaveStyle({ backgroundColor: "#ffffff" });
+    expect(screen.getAllByText("Replay")[0]).toHaveStyle({ color: "#000000" });
+    expect(screen.getByRole("button", { name: SWEATERS_CARD })).toHaveStyle({ backgroundColor: "#F1F1F1" });
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
+    await renderTile(<LiveSalesRail01 {...fixtures.badColours} onPressAction={() => {}} />);
+    expect(screen.getByRole("header", { name: "Past Streams" })).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Every show, saved.")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("See all")).toHaveStyle({ color: THEME.colors.onBackground.light });
+    expect(screen.getByText("Live").parent).toHaveStyle({ backgroundColor: "#f0323c" });
+    expect(screen.getByText("Live")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getAllByText("Replay")[0].parent).toHaveStyle({ backgroundColor: "#ffffff" });
+    expect(screen.getAllByText("Replay")[0]).toHaveStyle({ color: "#000000" });
+    await renderTile(<LiveSalesRail01 {...fixtures.badTimeColour} />);
+    expect(screen.getByText("1 hour ago")).toHaveStyle({ color: "#707070" });
+  });
+});
+
 describe("LiveSalesRail01, the live show playing on its card", () => {
   /** The card a host element sits in: the nearest button above it. */
   const cardOf = (element: HostElement) => {

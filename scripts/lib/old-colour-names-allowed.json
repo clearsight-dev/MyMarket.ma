@@ -31,7 +31,6 @@
   "LiveNowCard01": 12,
   "LivePollButton01": 10,
   "LiveProductCard01": 10,
-  "LiveSalesRail01": 9,
   "LiveShopButton01": 22,
   "LogoutButton01": 12,
   "MenuAccordion01": 13,
@@ -70,10 +69,8 @@
   "StoreHeader01": 4,
   "SuggestionPills01": 21,
   "TextBlock01": 3,
-  "UpcomingAuctionsRail01": 9,
   "VariantSelector01": 4,
   "VideoBanner01": 21,
-  "VideoGrid01": 10,
   "WaitlistGrid01": 22,
   "WaitlistHeader01": 20,
   "WebPage01": 2

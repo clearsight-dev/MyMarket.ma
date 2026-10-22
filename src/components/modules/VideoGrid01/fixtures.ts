@@ -19,8 +19,8 @@ export const fixtures = {
     titleAlign: "center",
     titleColor: "colors.background",
     titleTypography: { fontSize: 22, fontWeight: "400" },
-    backgroundColor: "colors.text",
-    captionColor: "colors.muted",
+    backgroundColor: "colors.onBackground",
+    captionColor: "#707070",
     playing: true,
   },
   // Two a line under a heading at the left: four short films.
@@ -49,7 +49,7 @@ export const fixtures = {
     gap: 20,
     cornerRadius: 0,
     playButtonColor: "colors.background",
-    playIconColor: "colors.text",
+    playIconColor: "colors.onBackground",
     captionTypography: { fontSize: 16 },
     spacing: { marginTop: 24, paddingTop: 0 },
     playAccessibilityLabel: "Watch {title}",
@@ -72,6 +72,16 @@ export const fixtures = {
     playing: true,
   },
   tooManyVideos: { videos: Array.from({ length: 14 }, (_, n) => ({ videoUrl: video(`clip-${n + 1}`) })), playing: true },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    videos: VIDEOS,
+    title: "Showcase",
+    titleColor: "#12",
+    captionColor: "grey-ish",
+    playButtonColor: "  ",
+    playIconColor: 7 as unknown as string,
+    backgroundColor: "colors.",
+  },
   badLiveLayerValues: {
     videos: VIDEOS,
     layout: "carousel" as unknown as "row",
