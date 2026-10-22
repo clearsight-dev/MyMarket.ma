@@ -35986,7 +35986,7 @@
             "picture": "https://cdn-demo.tile.dev/assets/ed7b925eae1a0a72d76fb0ed/3cc9e130-f776-4901-bc46-f6d9d8dd85b1/original.jpg",
             "values": {
               "cardRadius": 16,
-              "watchPillColor": "colors.scrim"
+              "watchPillColor": "rgba(17,17,17,0.45)"
             }
           },
           {
@@ -44703,14 +44703,14 @@
       {
         "id": "live.tile1.waitingPillColor",
         "label": "Waiting Pill",
-        "help": "Empty: the page's ink at 55%.",
+        "help": "Empty: the words' colour at 55%.",
         "type": "color",
         "advanced": false
       },
       {
         "id": "live.tile1.scrimColor",
         "label": "Top & Bottom Shade",
-        "help": "Empty: the page's ink at 55%.",
+        "help": "Empty: the words' colour at 55%.",
         "type": "color",
         "advanced": false
       },
@@ -45443,7 +45443,7 @@
       {
         "id": "live.tile4.placeholderColor",
         "label": "Placeholder Color",
-        "help": "Empty: the text color at 65%.",
+        "help": "Empty: the words' colour at 65%.",
         "type": "color",
         "advanced": false
       },
@@ -45745,7 +45745,7 @@
       {
         "id": "live.tile5.trayColor",
         "label": "Tray Background",
-        "help": "Empty: the page's ink at 55%.",
+        "help": "Empty: the words' colour at 55%.",
         "type": "color",
         "advanced": false
       },
