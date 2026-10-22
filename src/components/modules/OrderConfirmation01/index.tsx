@@ -48,21 +48,29 @@ export interface OrderConfirmation01Props {
   icon?: TText;
   /** Icon size, 32–120. */
   iconSize?: TNumber;
+  /** Default: the theme's background. */
   backgroundColor?: TColor;
+  /** The circle round the icon. Default: light grey, #E2E2E2. */
   circleColor?: TColor;
+  /** Default: the theme's primary. */
   iconColor?: TColor;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: grey, #707070. */
   orderNumberColor?: TColor;
+  /** Default: grey, #707070. */
   messageColor?: TColor;
   messageTypography?: TTypography;
+  /** Default: the theme's primary. */
   buttonColor?: TColor;
+  /** Default: the theme's onPrimary. */
   buttonTextColor?: TColor;
   /** Button corner radius, 0–24 (default 8). */
   buttonRadius?: TNumber;
   /** `full` (the default): the column's width, up to 340. `80%`: four fifths of it, up to 340. */
   buttonWidth?: TEnum<"full" | "80%">;
-  /** The View Orders link. Default: "colors.text". */
+  /** The View Orders link. Default: the theme's onBackground. */
   viewOrdersColor?: TColor;
   /** Padding and margin, on top of the safe-area insets. Default: 24 at the sides. */
   spacing?: TSpacing;
@@ -179,19 +187,19 @@ export default function OrderConfirmation01({
   illustration,
   icon = DEFAULTS.icon,
   iconSize,
-  backgroundColor = "colors.background",
-  circleColor = "colors.brandSoft",
-  iconColor = "colors.primary",
-  titleColor = "colors.text",
+  backgroundColor,
+  circleColor,
+  iconColor,
+  titleColor,
   titleTypography,
-  orderNumberColor = "colors.muted",
-  messageColor = "colors.muted",
+  orderNumberColor,
+  messageColor,
   messageTypography,
-  buttonColor = "colors.primary",
-  buttonTextColor = "colors.onPrimary",
+  buttonColor,
+  buttonTextColor,
   buttonRadius,
   buttonWidth = "full",
-  viewOrdersColor = "colors.text",
+  viewOrdersColor,
   spacing,
 }: OrderConfirmation01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -213,29 +221,29 @@ export default function OrderConfirmation01({
   };
 
   return (
-    <View style={[styles.column, { backgroundColor: getThemeValue(backgroundColor) }, space, insets]}>
+    <View style={[styles.column, { backgroundColor: getThemeValue(backgroundColor, "colors.background") }, space, insets]}>
       {picture ? (
         <Image source={{ uri: picture }} resizeMode="contain" style={styles.illustration} />
       ) : (
-        <View style={[styles.circle, { backgroundColor: getThemeValue(circleColor) }]}>
-          <Ionicons name={iconName} size={clamp(iconSize, 32, 120, 82)} color={getThemeValue(iconColor)} />
+        <View style={[styles.circle, { backgroundColor: getThemeValue(circleColor, "#E2E2E2") }]}>
+          <Ionicons name={iconName} size={clamp(iconSize, 32, 120, 82)} color={getThemeValue(iconColor, "colors.primary")} />
         </View>
       )}
       <Text
         allowFontScaling={fontScaling}
         accessibilityRole="header"
-        style={[styles.title, { color: getThemeValue(titleColor) }, text("heading", { size: 17.5, weight: "700" }, titleTypography)]}
+        style={[styles.title, { color: getThemeValue(titleColor, "colors.onBackground") }, text("heading", { size: 17.5, weight: "700" }, titleTypography)]}
       >
         {textOr(title, DEFAULTS.title)}
       </Text>
       {number && showOrderNumber !== false ? (
-        <Text allowFontScaling={fontScaling} style={[styles.orderNumber, { color: getThemeValue(orderNumberColor) }, text("body", { size: 14, weight: "600" })]}>
+        <Text allowFontScaling={fontScaling} style={[styles.orderNumber, { color: getThemeValue(orderNumberColor, "#707070") }, text("body", { size: 14, weight: "600" })]}>
           {`${textOr(orderNumberPrefix, DEFAULTS.orderNumberPrefix)}${number}`}
         </Text>
       ) : null}
       <Text
         allowFontScaling={fontScaling}
-        style={[styles.message, { color: getThemeValue(messageColor) }, text("body", { size: 14, lineHeight: 22 }, messageTypography)]}
+        style={[styles.message, { color: getThemeValue(messageColor, "#707070") }, text("body", { size: 14, lineHeight: 22 }, messageTypography)]}
       >
         {message}
       </Text>
@@ -246,7 +254,7 @@ export default function OrderConfirmation01({
           onPress={onViewOrders}
           style={({ pressed }) => [styles.viewOrders, pressed && styles.pressed]}
         >
-          <Text allowFontScaling={fontScaling} style={[styles.underlined, { color: getThemeValue(viewOrdersColor) }, text("body", { size: 14 })]}>
+          <Text allowFontScaling={fontScaling} style={[styles.underlined, { color: getThemeValue(viewOrdersColor, "colors.onBackground") }, text("body", { size: 14 })]}>
             {viewOrdersWords}
           </Text>
         </Pressable>
@@ -258,7 +266,7 @@ export default function OrderConfirmation01({
         style={({ pressed }) => [
           styles.button,
           {
-            backgroundColor: getThemeValue(buttonColor),
+            backgroundColor: getThemeValue(buttonColor, "colors.primary"),
             borderRadius: clamp(buttonRadius, 0, 24, 8),
             // Anything but the other choice (a bad publish included) is the full width.
             width: buttonWidth === "80%" ? "80%" : "100%",
@@ -266,7 +274,7 @@ export default function OrderConfirmation01({
           pressed && styles.pressed,
         ]}
       >
-        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor) }, text("body", { size: 14, weight: "600" })]}>
+        <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(buttonTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
           {continueWords}
         </Text>
       </Pressable>

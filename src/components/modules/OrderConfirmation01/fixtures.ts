@@ -94,6 +94,21 @@ export const fixtures = {
     onViewOrders: () => undefined,
     viewOrdersLabel: "",
   },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...signedIn,
+    showViewOrders: true,
+    onViewOrders: () => undefined,
+    backgroundColor: "#12",
+    circleColor: "grey-ish",
+    iconColor: "  ",
+    titleColor: 7 as unknown as string,
+    orderNumberColor: "colors.",
+    messageColor: "#GGGGGG",
+    buttonColor: "",
+    buttonTextColor: "white-ish",
+    viewOrdersColor: "#1",
+  },
   iconTooBig: { ...signedIn, iconSize: 500 },
   iconTooSmall: { ...signedIn, iconSize: 2 },
 } satisfies Record<string, OrderConfirmation01Props>;

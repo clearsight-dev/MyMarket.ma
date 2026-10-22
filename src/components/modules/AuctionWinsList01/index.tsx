@@ -72,30 +72,36 @@ export interface AuctionWinsList01Props {
   showBanner?: TBoolean;
   /** The line under each row. */
   showDividers?: TBoolean;
+  /** Default: the theme's onBackground. */
   bannerTitleColor?: TColor;
   bannerTitleTypography?: TTypography;
+  /** Default: grey, #707070. */
   bannerSubtitleColor?: TColor;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
+  /** Default: grey, #707070. */
   variantColor?: TColor;
-  /** The bid, "Price:" and the free word. */
+  /** The bid, "Price:" and the free word. Default: the theme's onBackground. */
   priceColor?: TColor;
   priceTypography?: TTypography;
-  /** A giveaway prize's card: its fill and its border (the cart's prize card). */
+  /** A giveaway prize's card fill, as the cart's prize card. Default: a soft blush, #F7F3F1. */
   prizeCardColor?: TColor;
+  /** A giveaway prize's card border. Default: rose, #D9BBAF. */
   prizeCardBorderColor?: TColor;
-  /** A giveaway prize's gift. */
+  /** A giveaway prize's gift. Default: a soft rose, #E0BEB0. */
   prizeIconColor?: TColor;
-  /** A giveaway prize's struck-through usual price. */
+  /** A giveaway prize's struck-through usual price. Default: a warm grey, #B6B3B2. */
   prizeFullPriceColor?: TColor;
+  /** Default: light grey, #E2E2E2. */
   dividerColor?: TColor;
   /** The photo's width and height, 64–120. */
   imageSize?: TNumber;
   /** The photo's corner radius, 0–48. */
   imageRadius?: TNumber;
-  /** The loading and pull-to-refresh spinners, and the Retry button. */
+  /** The loading and pull-to-refresh spinners, and the Retry button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The Retry button's words, on its fill. Default: "colors.onPrimary". */
+  /** The Retry button's words, on its fill. Default: the theme's onPrimary. */
   retryTextColor?: TColor;
   /** Padding and margin of each row. Default: 16 inside, all round; the divider runs along the row's foot. */
   spacing?: TSpacing;
@@ -370,24 +376,23 @@ export default function AuctionWinsList01({
   loadingLabel,
   showBanner = true,
   showDividers = true,
-  bannerTitleColor = "colors.text",
+  bannerTitleColor,
   bannerTitleTypography,
-  bannerSubtitleColor = "colors.muted",
-  titleColor = "colors.text",
+  bannerSubtitleColor,
+  titleColor,
   titleTypography,
-  variantColor = "colors.muted",
-  priceColor = "colors.text",
+  variantColor,
+  priceColor,
   priceTypography,
-  // The cart's prize card (CartLineList01): the design the Head of Engineering sent, 2026-10-05.
-  prizeCardColor = "#F7F3F1",
-  prizeCardBorderColor = "#D9BBAF",
-  prizeIconColor = "#E0BEB0",
-  prizeFullPriceColor = "#B6B3B2",
-  dividerColor = "colors.border",
+  prizeCardColor,
+  prizeCardBorderColor,
+  prizeIconColor,
+  prizeFullPriceColor,
+  dividerColor,
   imageSize,
   imageRadius,
-  accentColor = "colors.primary",
-  retryTextColor = "colors.onPrimary",
+  accentColor,
+  retryTextColor,
   spacing,
 }: AuctionWinsList01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
@@ -411,15 +416,16 @@ export default function AuctionWinsList01({
       titleTypography,
       priceTypography,
       colors: {
-        title: getThemeValue(titleColor),
-        variant: getThemeValue(variantColor),
-        price: getThemeValue(priceColor),
-        prizeCard: getThemeValue(prizeCardColor),
-        prizeCardBorder: getThemeValue(prizeCardBorderColor),
-        prizeIcon: getThemeValue(prizeIconColor),
-        prizeFullPrice: getThemeValue(prizeFullPriceColor),
-        divider: getThemeValue(dividerColor),
-        imageBackground: getThemeValue("colors.surface"),
+        title: getThemeValue(titleColor, "colors.onBackground"),
+        variant: getThemeValue(variantColor, "#707070"),
+        price: getThemeValue(priceColor, "colors.onBackground"),
+        // The cart's prize card (CartLineList01): the design the Head of Engineering sent, 2026-10-05.
+        prizeCard: getThemeValue(prizeCardColor, "#F7F3F1"),
+        prizeCardBorder: getThemeValue(prizeCardBorderColor, "#D9BBAF"),
+        prizeIcon: getThemeValue(prizeIconColor, "#E0BEB0"),
+        prizeFullPrice: getThemeValue(prizeFullPriceColor, "#B6B3B2"),
+        divider: getThemeValue(dividerColor, "#E2E2E2"),
+        imageBackground: "#F1F1F1",
       },
     }),
     [imageSize, imageRadius, showDividers, spacing, titleTypography, priceTypography, getThemeValue, titleColor, variantColor, priceColor,
@@ -451,7 +457,7 @@ export default function AuctionWinsList01({
   // After every hook, so hiding never changes the hook order.
   if (hidden) return null;
 
-  const accent = getThemeValue(accentColor);
+  const accent = getThemeValue(accentColor, "colors.primary");
   if (loading && items.length === 0) {
     return (
       <View style={styles.centred}>
@@ -481,13 +487,13 @@ export default function AuctionWinsList01({
             <Text
               allowFontScaling={fontScaling}
               accessibilityRole="header"
-              style={[styles.centreText, { color: getThemeValue(bannerTitleColor) }, text("subheading", { size: 15.75, weight: "700" }, bannerTitleTypography)]}
+              style={[styles.centreText, { color: getThemeValue(bannerTitleColor, "colors.onBackground") }, text("subheading", { size: 15.75, weight: "700" }, bannerTitleTypography)]}
             >
               {words.bannerTitle}
             </Text>
             <Text
               allowFontScaling={fontScaling}
-              style={[styles.centreText, styles.subtitle, { color: getThemeValue(bannerSubtitleColor) }, text("body", { size: 14, weight: "500" })]}
+              style={[styles.centreText, styles.subtitle, { color: getThemeValue(bannerSubtitleColor, "#707070") }, text("body", { size: 14, weight: "500" })]}
             >
               {words.bannerSubtitle}
             </Text>
@@ -502,7 +508,7 @@ export default function AuctionWinsList01({
               allowFontScaling={fontScaling}
               accessibilityRole="alert"
               accessibilityLiveRegion="polite"
-              style={[styles.centreText, { color: getThemeValue("colors.muted") }, text("body", { size: 14 })]}
+              style={[styles.centreText, { color: "#707070" }, text("body", { size: 14 })]}
             >
               {errorWords}
             </Text>
@@ -512,7 +518,7 @@ export default function AuctionWinsList01({
               onPress={onRetry}
               style={({ pressed }) => [styles.retry, { backgroundColor: accent }, pressed && styles.pressed]}
             >
-              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor) }, text("body", { size: 14, weight: "600" })]}>
+              <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(retryTextColor, "colors.onPrimary") }, text("body", { size: 14, weight: "600" })]}>
                 {words.retryLabel}
               </Text>
             </Pressable>

@@ -260,6 +260,37 @@ describe("AuctionWinsList01", () => {
     expect(row(SANTA)).toHaveStyle({ borderBottomColor: "#999999" });
   });
 
+  test("the PM's colours can be the theme's: the six names", async () => {
+    await renderTile(<AuctionWinsList01 {...fixtures.themeColours} onRefresh={() => undefined} />);
+    expect(screen.getByRole("header")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Claim it before they're gone")).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByText("Vintage Santa Figurine")).toHaveStyle({ color: colors.primary.light });
+    expect(screen.getByText("Large")).toHaveStyle({ color: colors.accent.light });
+    expect(screen.getByText("Your Bid: $25.00")).toHaveStyle({ color: colors.accent.light });
+    expect(row(SANTA)).toHaveStyle({ borderBottomColor: colors.onBackground.light });
+    expect(row(EARRINGS)).toHaveStyle({ backgroundColor: colors.background.light, borderColor: colors.primary.light });
+    expect(within(row(EARRINGS)).getByTestId("icon:gift-outline")).toHaveProp("color", colors.accent.light);
+    expect(within(row(EARRINGS)).getByText("$32.99")).toHaveStyle({ color: colors.onBackground.light });
+    expect(pullToRefresh()?.props.tintColor).toBe(colors.accent.light);
+  });
+
+  test("a bad publish of a colour draws the tile's own: a hex cut short, words, a blank, a number", async () => {
+    await renderTile(<AuctionWinsList01 {...fixtures.badColours} onRefresh={() => undefined} />);
+    expect(screen.getByRole("header")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Claim it before they're gone")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Vintage Santa Figurine")).toHaveStyle({ color: colors.onBackground.light });
+    expect(screen.getByText("Large")).toHaveStyle({ color: "#707070" });
+    expect(screen.getByText("Your Bid: $25.00")).toHaveStyle({ color: colors.onBackground.light });
+    expect(row(SANTA)).toHaveStyle({ borderBottomColor: "#E2E2E2" });
+    expect(row(EARRINGS)).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF" });
+    expect(within(row(EARRINGS)).getByTestId("icon:gift-outline")).toHaveProp("color", "#E0BEB0");
+    expect(within(row(EARRINGS)).getByText("$32.99")).toHaveStyle({ color: "#B6B3B2" });
+    expect(pullToRefresh()?.props.tintColor).toBe(colors.primary.light);
+    await renderTile(<AuctionWinsList01 {...fixtures.error} accentColor="brand" retryTextColor="white-ish" />);
+    expect(screen.getByRole("button", { name: "Retry" })).toHaveStyle({ backgroundColor: colors.primary.light });
+    expect(screen.getByText("Retry")).toHaveStyle({ color: colors.onPrimary.light });
+  });
+
   test("a bad publish still draws every item, with its own sizes and spacing for what it got wrong", async () => {
     await renderTile(<AuctionWinsList01 {...fixtures.badLiveLayerValues} />);
     expect(photoOf(SANTA).parent).toHaveStyle({ width: 96, height: 96, borderRadius: 0 });

@@ -33,6 +33,25 @@ export const fixtures = {
     spacing: { marginTop: 0, marginLeft: 24 },
   },
 
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    ...pushOff,
+    backgroundColor: "colors.primary",
+    iconColor: "colors.onPrimary",
+    titleColor: "colors.onPrimary",
+    messageColor: "colors.onPrimary",
+    actionColor: "colors.accent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    ...pushOff,
+    backgroundColor: "#12",
+    iconColor: "grey-ish",
+    titleColor: "  ",
+    messageColor: 7 as unknown as string,
+    actionColor: "colors.",
+  },
+
   // What a bad publish could send.
   badLiveLayerValues: {
     ...pushOff,

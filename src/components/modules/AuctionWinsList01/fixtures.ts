@@ -162,6 +162,37 @@ export const fixtures = {
     spacing: { paddingTop: 8, paddingBottom: 8, marginLeft: 4 },
   },
   pmDividerColor: { rows: won, dividerColor: "#999999" },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    rows: won,
+    bannerTitleColor: "colors.primary",
+    bannerSubtitleColor: "colors.accent",
+    titleColor: "colors.primary",
+    variantColor: "colors.accent",
+    priceColor: "colors.accent",
+    prizeCardColor: "colors.background",
+    prizeCardBorderColor: "colors.primary",
+    prizeIconColor: "colors.accent",
+    prizeFullPriceColor: "colors.onBackground",
+    dividerColor: "colors.onBackground",
+    accentColor: "colors.accent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    rows: won,
+    bannerTitleColor: "#12",
+    bannerSubtitleColor: "grey-ish",
+    titleColor: "  ",
+    variantColor: 7 as unknown as string,
+    priceColor: "colors.",
+    prizeCardColor: "#GGGGGG",
+    prizeCardBorderColor: "",
+    prizeIconColor: "rose-ish",
+    prizeFullPriceColor: "#1",
+    dividerColor: "line",
+    accentColor: "brand",
+    retryTextColor: "white-ish",
+  },
   // What a bad publish could send: words and out-of-range numbers in the number fields, and words
   // and negatives in the spacing.
   badLiveLayerValues: {

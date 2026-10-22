@@ -16,19 +16,19 @@ export interface NoticeCard01Props {
   /** An arrow after the link's words. Default: on. */
   showActionArrow?: TBoolean;
 
-  /** The panel. Default: "colors.surface". */
+  /** The panel. Default: soft grey, #F1F1F1. */
   backgroundColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   iconColor?: TColor;
-  /** Default: "colors.text". */
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   /** Over the default: body, size 16, semibold. */
   titleTypography?: TTypography;
-  /** Default: "colors.muted". */
+  /** Default: grey, #707070. */
   messageColor?: TColor;
   /** Over the default: body, size 15. */
   messageTypography?: TTypography;
-  /** Default: "colors.primary". */
+  /** Default: the theme's primary. */
   actionColor?: TColor;
   /** Over the default: body, size 15, semibold. */
   actionTypography?: TTypography;
@@ -80,13 +80,13 @@ export default function NoticeCard01({
   message = DEFAULTS.message,
   actionLabel = DEFAULTS.actionLabel,
   showActionArrow = true,
-  backgroundColor = "colors.surface",
-  iconColor = "colors.text",
-  titleColor = "colors.text",
+  backgroundColor,
+  iconColor,
+  titleColor,
   titleTypography,
-  messageColor = "colors.muted",
+  messageColor,
   messageTypography,
-  actionColor = "colors.primary",
+  actionColor,
   actionTypography,
   cornerRadius,
   spacing,
@@ -104,21 +104,21 @@ export default function NoticeCard01({
     <View
       style={[
         styles.card,
-        { backgroundColor: getThemeValue(backgroundColor), borderRadius: clamp(cornerRadius, 0, 24, 12) },
+        { backgroundColor: getThemeValue(backgroundColor, "#F1F1F1"), borderRadius: clamp(cornerRadius, 0, 24, 12) },
         spacingStyle(spacing, SPACING),
       ]}
     >
-      <Ionicons name={iconName} size={22} color={getThemeValue(iconColor)} />
+      <Ionicons name={iconName} size={22} color={getThemeValue(iconColor, "colors.onBackground")} />
       <View style={styles.body}>
         {titleWords ? (
-          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(titleColor) }, text("body", { size: 16, weight: "600" }, titleTypography)]}>
+          <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(titleColor, "colors.onBackground") }, text("body", { size: 16, weight: "600" }, titleTypography)]}>
             {titleWords}
           </Text>
         ) : null}
         {messageWords ? (
           <Text
             allowFontScaling={fontScaling}
-            style={[{ color: getThemeValue(messageColor) }, text("body", { size: 15, lineHeight: 23 }, messageTypography)]}
+            style={[{ color: getThemeValue(messageColor, "#707070") }, text("body", { size: 15, lineHeight: 23 }, messageTypography)]}
           >
             {messageWords}
           </Text>
@@ -131,7 +131,7 @@ export default function NoticeCard01({
             onPress={onPressAction}
             style={({ pressed }) => [styles.action, pressed && styles.pressed]}
           >
-            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(actionColor) }, text("body", { size: 15, weight: "600" }, actionTypography)]}>
+            <Text allowFontScaling={fontScaling} style={[{ color: getThemeValue(actionColor, "colors.primary") }, text("body", { size: 15, weight: "600" }, actionTypography)]}>
               {showActionArrow ? `${actionWords} →` : actionWords}
             </Text>
           </Pressable>

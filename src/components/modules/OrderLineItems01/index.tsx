@@ -38,6 +38,7 @@ export interface OrderLineItems01Props {
 
   showVariant?: TBoolean;
   showUnitPrice?: TBoolean;
+  /** Default: white, #FFFFFF. */
   cardColor?: TColor;
   /** The card's corner radius, 0–24. */
   cardRadius?: TNumber;
@@ -48,17 +49,20 @@ export interface OrderLineItems01Props {
   roundedCorners?: TEnum<"all" | "top" | "bottom" | "none">;
   /** Padding and margin of the card. Default: 16 inside and at the sides, none under it (the totals follow). */
   spacing?: TSpacing;
+  /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The variant and the price of one. */
+  /** The variant and the price of one. Default: grey, #707070. */
   detailsColor?: TColor;
+  /** Default: the theme's onBackground. */
   totalColor?: TColor;
   /** The photo's width and height, 48–96. */
   imageSize?: TNumber;
   /** The photo's corner radius, 0–48. */
   imageRadius?: TNumber;
-  /** The quantity badge on the photo. */
+  /** The quantity badge on the photo. Default: the theme's onBackground. */
   badgeColor?: TColor;
+  /** Default: the theme's onPrimary. */
   badgeTextColor?: TColor;
 }
 
@@ -151,32 +155,32 @@ export default function OrderLineItems01({
   quantityLabel,
   showVariant = true,
   showUnitPrice = true,
-  cardColor = "colors.elevated",
+  cardColor,
   cardRadius,
   roundedCorners = "top",
   spacing,
-  titleColor = "colors.text",
+  titleColor,
   titleTypography,
-  detailsColor = "colors.muted",
-  totalColor = "colors.text",
+  detailsColor,
+  totalColor,
   imageSize,
   imageRadius,
-  badgeColor = "colors.text",
-  badgeTextColor = "colors.onPrimary",
+  badgeColor,
+  badgeTextColor,
 }: OrderLineItems01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const rows = Array.isArray(lines) ? lines.map(rowOf).filter((row): row is LineRow => row !== null) : [];
   if (hidden || rows.length === 0) return null;
 
-  const card = getThemeValue(cardColor);
+  const card = getThemeValue(cardColor, "#FFFFFF");
   const colors = {
-    title: getThemeValue(titleColor),
-    details: getThemeValue(detailsColor),
-    total: getThemeValue(totalColor),
-    photoBackground: getThemeValue("colors.surface"),
-    placeholder: getThemeValue("colors.dotInactive"),
-    badge: getThemeValue(badgeColor),
-    badgeText: getThemeValue(badgeTextColor),
+    title: getThemeValue(titleColor, "colors.onBackground"),
+    details: getThemeValue(detailsColor, "#707070"),
+    total: getThemeValue(totalColor, "colors.onBackground"),
+    photoBackground: "#F1F1F1",
+    placeholder: "#B8B8B8",
+    badge: getThemeValue(badgeColor, "colors.onBackground"),
+    badgeText: getThemeValue(badgeTextColor, "colors.onPrimary"),
   };
   const size = Math.round(clamp(imageSize, 48, 96, 64));
   const photoRadius = clamp(imageRadius, 0, 48, 12);

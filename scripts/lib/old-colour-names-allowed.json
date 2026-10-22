@@ -1,7 +1,6 @@
 {
   "AccountProfile01": 35,
   "ArticleGrid01": 12,
-  "AuctionWinsList01": 8,
   "BannerCarousel01": 8,
   "BlogSection01": 27,
   "BlogsList01": 17,
@@ -41,10 +40,7 @@
   "LogoutButton01": 12,
   "MenuAccordion01": 13,
   "MenuHeader01": 1,
-  "NoticeCard01": 8,
   "NotificationList01": 10,
-  "OrderConfirmation01": 6,
-  "OrderLineItems01": 7,
   "OrderList01": 14,
   "OrderStatus01": 18,
   "PasswordSignIn01": 10,

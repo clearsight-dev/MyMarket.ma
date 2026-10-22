@@ -80,6 +80,26 @@ export const fixtures = {
     badgeColor: "#444444",
     badgeTextColor: "#555555",
   },
+  // The PM's colours as the theme's: the six names.
+  themeColours: {
+    lines: threeLines,
+    cardColor: "colors.primary",
+    titleColor: "colors.onPrimary",
+    detailsColor: "colors.onPrimary",
+    totalColor: "colors.onPrimary",
+    badgeColor: "colors.accent",
+    badgeTextColor: "colors.onAccent",
+  },
+  // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
+  badColours: {
+    lines: threeLines,
+    cardColor: "#12",
+    titleColor: "grey-ish",
+    detailsColor: "  ",
+    totalColor: 7 as unknown as string,
+    badgeColor: "colors.",
+    badgeTextColor: "#GGGGGG",
+  },
   // What a bad publish could send: words and out-of-range numbers in the number fields, a corner
   // choice that doesn't exist, and words and negatives in the spacing.
   badLiveLayerValues: {
