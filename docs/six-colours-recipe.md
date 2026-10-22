@@ -1,5 +1,7 @@
 # Six colours: converting a tile
 
+**Done 2026-10-22:** every tile is converted (the four batches below), `src/core/providers/ThemeProvider/oldColourNames.ts` and `scripts/lib/old-colour-names-allowed.json` are gone, and an old name is no colour anywhere (ARCHITECTURE §7.3.1, §6.2 rule 19). This page stays as the record of how, and its table as what a store's published values are rewritten to (`scripts/live-layer-six-colours.mjs`).
+
 **Decided 2026-10-22, Head of Engineering:** "It should always have 6 colors: primary, accent, background and onPrimary, onAccent, onBackground. If a color is other than these 6, it ideally comes from the Live Layer directly as a hex rather than colors.muted or something." Old names: "drop old names". How it works is in [ARCHITECTURE.md §7.3.1](ARCHITECTURE.md#731-six-colours-decided-2026-10-22-head-of-engineering) and §6.2 rule 19. This page is the recipe a batch follows for each tile, so every tile comes out the same.
 
 Done already (branch `six-colours`): the theme, `getThemeValue(value, fallback)`, the Settings panel, the check, Amore's published values, the app's own screens and bars, every test's read of a dropped colour (`THEME.colors.muted.light` became `"#707070"`, `THEME.colors.text.light` became `THEME.colors.onBackground.light`), and three tiles as the pattern: `MenuLink01`, `EmptyState01`, `CartOrderNote01` (commit "MenuLink01, EmptyState01, CartOrderNote01: the six colours").
@@ -35,7 +37,7 @@ The tile's default is the colour the name had in the base (`THEME` before 2026-1
 
 `colors.primary`, `colors.accent`, `colors.background` and `colors.onPrimary` stay as they are. `colors.onAccent` is new: the words on an accent fill, where a tile has one (a fill in `colors.accent` whose words were `colors.onPrimary` may say `colors.onAccent` now; it is white in the base, as onPrimary).
 
-The same table is `OLD_COLOUR_NAMES` in scripts/lib/six-colours.mjs and, until the last batch, in src/core/providers/ThemeProvider/oldColourNames.ts; a test keeps the two the same.
+The same table is `OLD_COLOUR_NAMES` in scripts/lib/six-colours.mjs (the republish script rewrites a store's values with it); until the last batch it was also in src/core/providers/ThemeProvider/oldColourNames.ts, which a test kept the same.
 
 ## The recipe, for one tile
 
@@ -106,7 +108,7 @@ The batches touch different tiles, so they can run side by side; each edits `old
 
 ### The last batch
 
-Whichever batch empties `old-colour-names-allowed.json` also, in the same change (`check:tiles` fails until it does):
+Done with batch 1 (2026-10-22), the last to land, which also took out the check's code that only served the list. Whichever batch empties `old-colour-names-allowed.json` also, in the same change (`check:tiles` fails until it does):
 1. deletes `src/core/providers/ThemeProvider/oldColourNames.ts`, and in `themeTokens.ts` its import and the line in `colourOf` that reads it (from then an old name is no colour);
 2. deletes `scripts/lib/old-colour-names-allowed.json` (the check reads a missing list as empty);
 3. turns the temporary test in `ThemeProvider.test.tsx` ("while the tiles move over…") into its final rule: `getThemeValue("colors.muted", "#123456")` is `"#123456"`, `getThemeValue("colors.text")` is undefined;
@@ -137,4 +139,4 @@ Amore's greys are its warm ink (`#1C1714`) at the base's strengths, where the ba
 
 **Its published values that named a dropped colour** (in `live-layer/store-content.json`, rewritten 2026-10-22, not yet published): `colors.text` → `colors.onBackground` at `account.tile8/10/12/13/14/15/16.dividerColor`, `product.tile3.accentColor`, `product.tile5.scrimColor`, `variantSelector.tile2.accentColor`, `variantSelector.tile4.buttonColor`; `colors.control` → Amore's `#D6D5D5` at `article.tile6/7`, `blog.tile4/5/6`, `blogs.tile4/5`, `itemsYouWon.tile1/2` `.iconColor`. **Published but not in the file:** `home.tile5.borderColor` = `colors.text` (prod and dev).
 
-**Republishing** (not done here; asked for first, as every publish): `node scripts/live-layer-six-colours.mjs --env dev` (a dry run; `--from-snapshot` without the network), then `--yes`, checked in the preview, then prod; then `npm run live-layer:snapshot`. It rewrites what is published, as above, and keeps the theme to the six (its `text` moved to `onBackground`). `scripts/live-layer-publish.mjs` can't: it never overwrites a published value. Until then the bundled snapshot still says `colors.text`, which on this branch draws through `oldColourNames.ts`, and Amore's `onBackground` is the base's `#111111`, as its published theme has only `text`. `npm run live-layer:launch-check` lists every one left.
+**Republishing** (not done here; asked for first, as every publish): `node scripts/live-layer-six-colours.mjs --env dev` (a dry run; `--from-snapshot` without the network), then `--yes`, checked in the preview, then prod; then `npm run live-layer:snapshot`. It rewrites what is published, as above, and keeps the theme to the six (its `text` moved to `onBackground`). `scripts/live-layer-publish.mjs` can't: it never overwrites a published value. Until then the bundled snapshot still says `colors.text` and `colors.control`, which since the last batch draw each tile's own default (TASKS lists what that changes), and Amore's `onBackground` is the base's `#111111`, as its published theme has only `text`. `npm run live-layer:launch-check` lists every one left.
