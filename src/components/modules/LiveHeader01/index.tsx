@@ -170,6 +170,14 @@ const PIP_MARK = "picture-in-picture-alt" as const;
  */
 const LOOK = { seeThrough: "#00000073", onSeeThrough: "#FFFFFF", liveRed: "#F0323C" } as const;
 
+/**
+ * The LIVE word and the clock on one line, their text made smaller to fit when the row is short of room
+ * (ENG-969, 2026-10-23, Head of Engineering: "Never wrap, use text auto scaling here on Live and Time
+ * count"): the viewer count used to drop under the LIVE pill, which read as the header breaking. Down to
+ * 60% of its size, so it stays readable; the viewer count keeps its size.
+ */
+const FITS_ITS_ROOM = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } as const;
+
 /** The back arrow: the icon alone, no circle. */
 const BACK_SIZE = 26;
 /** A radius past any pill's height: fully round. */
@@ -242,7 +250,7 @@ function clockOf(elapsedMs: unknown): string {
 function ShowClock({ startedAt, label, fontScaling, style }: { startedAt: number | null; label: string; fontScaling: boolean; style: StyleProp<TextStyle> }) {
   const clock = clockOf(useShowClock(startedAt));
   return (
-    <Text allowFontScaling={fontScaling} accessibilityLabel={label.split("{time}").join(clock)} style={style}>
+    <Text allowFontScaling={fontScaling} {...FITS_ITS_ROOM} accessibilityLabel={label.split("{time}").join(clock)} style={style}>
       {clock}
     </Text>
   );
@@ -484,7 +492,7 @@ export default function LiveHeader01({
                 {liveBadge ? (
                   <View style={[styles.liveHalf, pillCorners, { backgroundColor: liveFill }]}>
                     {showLiveDot !== false ? <View style={[styles.dot, { backgroundColor: pillInk }]} /> : null}
-                    <Text allowFontScaling={fontScaling} numberOfLines={1} style={[styles.shrinks, { color: pillInk }, text("body", { size: 13, weight: "700" }, pillTypography)]}>
+                    <Text allowFontScaling={fontScaling} {...FITS_ITS_ROOM} style={[styles.shrinks, { color: pillInk }, text("body", { size: 13, weight: "700" }, pillTypography)]}>
                       {liveWords}
                     </Text>
                   </View>
@@ -592,10 +600,9 @@ const styles = StyleSheet.create({
   backWithWords: { width: "auto", flexDirection: "row", gap: 2 },
   centred: { alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.7 },
-  // The pills. The one part of the row that gives way: when the row is too narrow the viewer count
-  // moves under the LIVE pill, whole (a wrapping row breaks by each pill's own width before it shrinks
-  // anything).
-  status: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: GAP, rowGap: 4, flexShrink: 1 },
+  // The pills, on one line: the part of the row that gives way. When the row is too narrow the LIVE pill
+  // narrows and its words and clock get smaller (`FITS_ITS_ROOM`); the viewer count stays whole beside it.
+  status: { flexDirection: "row", alignItems: "center", columnGap: GAP, flexShrink: 1 },
   // At the row's right end, mirrored: LIVE outermost, the viewer count before it.
   statusOnTheRight: { marginLeft: "auto", flexDirection: "row-reverse" },
   // LIVE shortens only when the pill alone is wider than the room left for it.
@@ -604,9 +611,9 @@ const styles = StyleSheet.create({
   liveHalf: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 4, paddingLeft: 8, paddingRight: 12, flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   shrinks: { flexShrink: 1 },
-  // The clock never shrinks, and every digit is the same width where the font has them, so the pill
-  // doesn't twitch each second.
-  clock: { paddingHorizontal: 8, flexShrink: 0, fontVariant: ["tabular-nums"] },
+  // The clock gets smaller rather than wrap or cut (`FITS_ITS_ROOM`), and every digit is the same width
+  // where the font has them, so the pill doesn't twitch each second.
+  clock: { paddingHorizontal: 8, flexShrink: 1, fontVariant: ["tabular-nums"] },
   viewers: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 0 },
   // Pushed to the right edge by its own margin, so the row needs no filler before it.
   cart: { marginLeft: "auto" },

@@ -284,14 +284,22 @@ describe("LiveHeader01, one row with LIVE always whole", () => {
     expect(cart.props.accessibilityLabel).toBe("Cart, 1");
   });
 
-  test("nothing squeezes LIVE: the viewer count moves under it whole, and LIVE shortens only past the room left", async () => {
+  // ENG-969 (2026-10-23, Head of Engineering: "Never wrap, use text auto scaling here on Live and Time count"):
+  // the viewer count dropping under the LIVE pill read as the header breaking.
+  test("never wraps: the viewer count stays beside LIVE, whole; LIVE and the clock get smaller to fit, on one line", async () => {
     await renderTile(<LiveHeader01 {...fixtures.onTheIPhone} startedAt={startedAgo(THREE_HOURS)} />);
     const [, status] = pieces();
-    // The pills are the one part that gives way, by wrapping, never by cutting a number.
-    expect(status).toHaveStyle({ flexDirection: "row", flexWrap: "wrap", flexShrink: 1 });
+    expect(status).toHaveStyle({ flexDirection: "row", flexShrink: 1 });
+    expect(styleOf(status).flexWrap).toBeUndefined();
     expect(pillOf("03:21:28")).toHaveStyle({ maxWidth: "100%" });
-    expect(screen.getByText("03:21:28")).toHaveStyle({ flexShrink: 0 });
+    for (const words of ["03:21:28", "LIVE"]) {
+      expect(screen.getByText(words)).toHaveProp("numberOfLines", 1);
+      expect(screen.getByText(words)).toHaveProp("adjustsFontSizeToFit", true);
+      expect(screen.getByText(words)).toHaveProp("minimumFontScale", 0.6);
+    }
+    expect(screen.getByText("03:21:28")).toHaveStyle({ flexShrink: 1 });
     expect(pillOf("16")).toHaveStyle({ flexShrink: 0 });
+    expect(screen.getByText("16")).not.toHaveProp("adjustsFontSizeToFit", true);
     // Every button keeps its size.
     for (const control of screen.getAllByRole("button")) expect(styleOf(control).flexShrink ?? 0).toBe(0);
   });
