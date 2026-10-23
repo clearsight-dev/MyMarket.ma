@@ -109,8 +109,8 @@ describe("LiveShopButton01", () => {
     expect(star).toHaveStyle({ top: 0, right: 0, width: 36, height: 36 });
     const [fill, outline] = within(star).getAllByTestId("icon:star");
     expect(fill).toHaveProp("color", "#FFFFFF");
-    expect(outline).toHaveProp("color", THEME.colors.accent.light);
-    expect(within(screen.getAllByRole("button", { name: "Add to favorites" })[0]).getByTestId("icon:star-outline")).toHaveProp("color", THEME.colors.accent.light);
+    expect(outline).toHaveProp("color", THEME.colors.primary.light);
+    expect(within(screen.getAllByRole("button", { name: "Add to favorites" })[0]).getByTestId("icon:star-outline")).toHaveProp("color", THEME.colors.primary.light);
     // 44 to a finger, inside the card: it reaches only down and left.
     const reach = star.props.hitSlop as { top: number; right: number; bottom: number; left: number };
     expect(36 + reach.left + reach.right).toBeGreaterThanOrEqual(44);
@@ -348,7 +348,7 @@ describe("LiveShopButton01", () => {
       // A lot the host hasn't priced has no starting bid.
       expect(screen.getByLabelText("Silk Scarf, Upcoming")).toBeOnTheScreen();
       const row = screen.getByLabelText("Leather Tote, Starting Bid: $40.00, Bidding Live");
-      expect(row).toHaveStyle({ borderWidth: 1, borderRadius: 6, minHeight: 100, borderColor: THEME.colors.onBackground.light });
+      expect(row).toHaveStyle({ borderWidth: 1, borderRadius: 6, minHeight: 100, borderColor: "#E2E2E2" });
       expect(screen.getByText("Leather Tote")).toHaveStyle({ fontSize: 15, fontWeight: "600" });
       expect(screen.getByRole("header", { name: "All Products" })).toHaveStyle({ fontSize: 20, fontWeight: "700" });
     });
@@ -624,7 +624,7 @@ describe("LiveShopButton01, a bad publish of a colour draws the tile's own: a he
     expect(screen.getByText("Everyday Crew Tee")).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(screen.getByText("$24.00")).toHaveStyle({ color: THEME.colors.onBackground.light });
     expect(screen.getByRole("button", { name: "Add to Cart, Brushed Knit Cardigan" })).toHaveStyle({ borderColor: THEME.colors.primary.light });
-    expect(within(screen.getByRole("button", { name: "Remove from favorites" })).getAllByTestId("icon:star")[1]).toHaveProp("color", THEME.colors.accent.light);
+    expect(within(screen.getByRole("button", { name: "Remove from favorites" })).getAllByTestId("icon:star")[1]).toHaveProp("color", THEME.colors.primary.light);
     await renderTile(<LiveShopButton01 {...fixtures.badEmptyMessageColour} />);
     await openSheet();
     expect(screen.getByText("The host hasn't added any products yet.")).toHaveStyle({ color: "#707070" });

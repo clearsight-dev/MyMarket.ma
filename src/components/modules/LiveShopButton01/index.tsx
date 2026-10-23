@@ -170,7 +170,7 @@ export interface LiveShopButton01Props {
   priceColor?: TColor;
   /** The Add to Cart button. Default: the theme's primary. */
   accentColor?: TColor;
-  /** The favourite stars. Default: the theme's accent. */
+  /** The favourite stars. Default: the theme's primary, the brand's colour, as every product card's. */
   favoriteColor?: TColor;
   productTitleTypography?: TTypography;
   priceTypography?: TTypography;
@@ -568,7 +568,7 @@ const LotRow = memo(function LotRow({ lot, favorite, words, colors, onPick, onTo
         accessibilityRole="button"
         accessibilityLabel={[product.title, startingBid, state.label].filter(Boolean).join(", ")}
         onPress={() => onPick(product)}
-        style={({ pressed }) => [styles.lotRow, { borderColor: colors.title }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.lotRow, { borderColor: colors.border }, pressed && styles.pressed]}
       >
         <View style={[styles.lotPhoto, { backgroundColor: colors.photo }]}>
           {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
@@ -628,7 +628,7 @@ const LinkRow = memo(function LinkRow({ link, words, colors, onOpen }: LinkRowPr
         accessibilityLabel={[link.title, link.price || null].filter(Boolean).join(", ")}
         disabled={!canOpen}
         onPress={() => onOpen(link)}
-        style={({ pressed }) => [styles.lotRow, { borderColor: colors.title }, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.lotRow, { borderColor: colors.border }, pressed && styles.pressed]}
       >
         <View style={[styles.lotPhoto, { backgroundColor: colors.photo }]}>
           {link.imageUrl ? <Image source={{ uri: link.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" transition={0} /> : null}
@@ -818,7 +818,8 @@ export default function LiveShopButton01({
       title: getThemeValue(productTitleColor, "colors.onBackground"),
       price: getThemeValue(priceColor, "colors.onBackground"),
       accent: getThemeValue(accentColor, "colors.primary"),
-      favorite: getThemeValue(favoriteColor, "colors.accent"),
+      // The brand's colour, as every product card's star (ENG-974, 2026-10-23: it was the accent).
+      favorite: getThemeValue(favoriteColor, "colors.primary"),
       muted: "#707070",
       badge: getThemeValue(badgeColor, LIVE_LOOK.red),
       badgeText: getThemeValue(badgeTextColor, LIVE_LOOK.onRed),
@@ -1110,6 +1111,7 @@ const styles = StyleSheet.create({
   // 6 rounded, at least 100 tall, the photo 80 wide; the state 10 under the row, centred.
   lots: { paddingHorizontal: 16, paddingBottom: 16 },
   lotCell: { paddingBottom: 16 },
+  // Outlined faintly, as the product cards are (ENG-974, 2026-10-23: the ink's dark line was too heavy).
   lotRow: { flexDirection: "row", borderWidth: 1, borderRadius: 6, overflow: "hidden", minHeight: 100 },
   lotPhoto: { width: 80, height: 100 },
   lotWords: { flex: 1, padding: 10, paddingRight: 40 },

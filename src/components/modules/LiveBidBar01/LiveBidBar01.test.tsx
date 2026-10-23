@@ -21,7 +21,7 @@ describe("LiveBidBar01", () => {
     // 01m : 02s, or a second less on a slow machine: the bar keeps the real clock.
     expect(screen.getByText(/^00h : 01m : 0[12]s$/)).toHaveStyle({ color: "#FFFFFF", fontSize: 13, fontWeight: "600" });
     expect(screen.getByText(/^00h : 01m : 0[12]s$/).parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light, borderRadius: 4 });
-    expect(screen.getByText("Bid $20.00")).toHaveStyle({ color: THEME.colors.onPrimary.light, fontSize: 15, fontWeight: "600" });
+    expect(screen.getByText("Bid $20.00")).toHaveStyle({ color: "#111111", fontSize: 15, fontWeight: "600" });
     expect(slide("$20.00")).toHaveStyle({ backgroundColor: "#00FF26", width: "70%", borderRadius: 9999 });
     expect(custom("$20.00")).toHaveStyle({ height: 44, borderRadius: 9999, backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("Custom")).toHaveStyle({ color: THEME.colors.background.light, fontSize: 15, fontWeight: "600" });
@@ -228,6 +228,9 @@ describe("LiveBidBar01", () => {
     await renderTile(<LiveBidBar01 {...fixtures.variantToChoose} onChooseVariant={onChooseVariant} />);
     expect(screen.getByRole("header", { name: "Choose an option to bid on" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Size Small" })).toHaveProp("accessibilityState", { selected: true });
+    // The chosen size in the brand's colour, as the sheet's buttons (ENG-974, 2026-10-23: it was black).
+    expect(screen.getByRole("button", { name: "Size Small" })).toHaveStyle({ backgroundColor: THEME.colors.primary.light, borderColor: THEME.colors.primary.light });
+    expect(screen.getByText("Small")).toHaveStyle({ color: THEME.colors.onPrimary.light });
     await user.press(screen.getByRole("button", { name: "Size Large" }));
     expect(screen.getByText("That combination is unavailable")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Confirm and bid" })).toHaveProp("accessibilityState", { disabled: true });
@@ -351,7 +354,7 @@ describe("LiveBidBar01", () => {
     await renderTile(<LiveBidBar01 {...fixtures.badColours} />);
     expect(screen.getByText("$45.00")).toHaveStyle({ color: "#00FF26" });
     expect(slide()).toHaveStyle({ backgroundColor: "#00FF26" });
-    expect(screen.getByText("Bid $50.00")).toHaveStyle({ color: THEME.colors.onPrimary.light });
+    expect(screen.getByText("Bid $50.00")).toHaveStyle({ color: "#111111" });
     expect(custom()).toHaveStyle({ borderColor: "transparent", backgroundColor: THEME.colors.onBackground.light });
     expect(screen.getByText("Custom")).toHaveStyle({ color: THEME.colors.background.light });
     expect(screen.getByText(/^00h : 0[01]m : \d\ds$/).parent).toHaveStyle({ backgroundColor: THEME.colors.onBackground.light });

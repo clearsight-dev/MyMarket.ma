@@ -126,7 +126,7 @@ export interface LiveBidBar01Props {
   outlineColor?: TColor;
   /** The words on the track and the Custom button. Default: the theme's background. */
   trackTextColor?: TColor;
-  /** The words on the green slide. Default: the theme's onPrimary. */
+  /** The words on the green slide. Default: near-black, #111111, which reads on the bidding green. */
   slideTextColor?: TColor;
   /** The clock's chip. Default: the theme's onBackground. */
   clockColor?: TColor;
@@ -186,6 +186,11 @@ const DEFAULTS = {
 
 /** The bidding green (`AUCTION_GREEN`, #00FF26): the amount, the slide, the lead. */
 const BID_GREEN = "#00FF26";
+/**
+ * The words on the green slide ("You are in the lead"): near-black, as the green is a fixed colour, not the
+ * theme's (ENG-974, 2026-10-23: the theme's onPrimary, white for Amore, didn't read on it).
+ */
+const ON_BID_GREEN = "#111111";
 /** The clock's chip in a bidding war. */
 const WAR_RED = "#FF5050";
 /** Words over the video: white, and the label a little back. */
@@ -524,7 +529,7 @@ export default function LiveBidBar01({
   const accent = getThemeValue(accentColor, BID_GREEN);
   const trackFill = getThemeValue(trackColor, "colors.onBackground");
   const onTrack = getThemeValue(trackTextColor, "colors.background");
-  const onSlide = getThemeValue(slideTextColor, "colors.onPrimary");
+  const onSlide = getThemeValue(slideTextColor, ON_BID_GREEN);
   const chipFill = extended ? getThemeValue(biddingWarColor, WAR_RED) : getThemeValue(clockColor, "colors.onBackground");
   const onChip = getThemeValue(clockTextColor, ON_VIDEO);
   const amountShown = highest > 0 ? money(highest) : showStartingBidFirst !== false && next > 0 ? money(next) : wordsOr(yetToBidLabel, DEFAULTS.yetToBidLabel);

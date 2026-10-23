@@ -38,7 +38,7 @@ export interface BidSheetWords {
   termsCloseLabel: string;
 }
 
-/** The sheets' buttons and chosen quick pick. */
+/** The sheets' buttons, the chosen quick pick and the chosen size (the brand's colour). */
 export interface BidSheetLook {
   button: string;
   buttonText: string;
@@ -543,11 +543,13 @@ function VariantSheet({ reduceMotion, words, look, product, onChooseVariant, onC
                   onPress={() => selection.setOption(option.name, value.value)}
                   style={({ pressed }) => [
                     styles.value,
-                    { borderColor: value.selected ? ink : withAlpha(ink, 0.2), backgroundColor: value.selected ? ink : "transparent" },
+                    // The chosen size in the brand's colour, as the sheets' buttons and the chosen quick pick
+                    // (ENG-974, 2026-10-23: it was the ink, black, unlike the rest of the app).
+                    { borderColor: value.selected ? look.button : withAlpha(ink, 0.2), backgroundColor: value.selected ? look.button : "transparent" },
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text allowFontScaling={fontScaling} style={[{ color: value.selected ? sheetFill : ink }, text("body", { size: 12, weight: value.selected ? "600" : "400" })]}>
+                  <Text allowFontScaling={fontScaling} style={[{ color: value.selected ? look.buttonText : ink }, text("body", { size: 12, weight: value.selected ? "600" : "400" })]}>
                     {value.value}
                   </Text>
                 </Pressable>
