@@ -33,6 +33,8 @@ let mockRecommended: Product[] = [];
 const mockToggleFavorite = jest.fn();
 /** Published values per instance ("product.tile9"), over the screen's own and the app's. */
 let mockGroups: Record<string, object> = {};
+/** The product's share link, as `useProductPage` gives it: none unless a test sets it. */
+let mockShareUrl: string | null = null;
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
   useProductPage: (_handle: string, options: typeof mockOptions) => {
@@ -61,7 +63,7 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       description: { blocks: [] },
       recommendations: { products: mockRecommended, loading: false },
       favorite: { isFavorite: false, toggle: jest.fn() },
-      shareUrl: null,
+      shareUrl: mockShareUrl,
     };
   },
   useCart: () => ({ itemCount: 0 }),
@@ -94,6 +96,7 @@ beforeEach(() => {
   mockOptions = {};
   mockRecommended = [];
   mockGroups = {};
+  mockShareUrl = null;
   mockProduct = {
     id: "gid://shopify/Product/2",
     handle: "everyday-crew-tee",
@@ -181,5 +184,25 @@ describe("You May Also Like", () => {
     const stars = screen.getAllByRole("button", { name: "Add to favorites" });
     await user.press(stars[0]);
     expect(mockToggleFavorite).toHaveBeenCalledWith(other);
+  });
+});
+
+// ENG-983 (2026-10-23): on Android a quick double tap on Share opened the share sheet twice. The product
+// page shares through the live-selling SDK's `shareAddress`, as the live card and Replay do: once a tap.
+describe("sharing the product", () => {
+  test("a double tap on Share opens the share sheet once; a tap a second later opens it again", async () => {
+    const { Share } = jest.requireActual<typeof import("react-native")>("react-native");
+    const shareSheet = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    mockShareUrl = "https://skandi-apparel.myshopify.com/products/everyday-crew-tee";
+    const user = userEvent.setup();
+    await renderTile(<ProductScreen />);
+    const shareButton = screen.getByRole("button", { name: "Share" });
+    await user.press(shareButton);
+    await user.press(shareButton);
+    expect(shareSheet).toHaveBeenCalledTimes(1);
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 1050)));
+    await user.press(shareButton);
+    expect(shareSheet).toHaveBeenCalledTimes(2);
+    shareSheet.mockRestore();
   });
 });

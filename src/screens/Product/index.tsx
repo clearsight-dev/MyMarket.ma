@@ -1,5 +1,5 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
-import { useFeaturedClip } from "@tiledev/sdk-apptile-live-selling";
+import { shareAddress, useFeaturedClip } from "@tiledev/sdk-apptile-live-selling";
 import {
   CARD_IMAGE,
   cardImageUrl,
@@ -15,7 +15,7 @@ import {
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
-import { InteractionManager, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { InteractionManager, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PdpOverlayControls01,
@@ -187,15 +187,9 @@ export default function Product() {
     );
   }
 
-  async function share() {
-    if (!productPage.shareUrl) return;
-    try {
-      // The link is the payload: iOS takes it as `url`, Android as text.
-      await Share.share(Platform.OS === "ios" ? { url: productPage.shareUrl } : { message: productPage.shareUrl });
-    } catch {
-      // A dismissed share sheet rejects on some platforms.
-    }
-  }
+  // The live-selling SDK's share, as the live card's and Replay's: a double tap opens one share sheet
+  // (ENG-983, 2026-10-23: on Android it opened two).
+  const share = () => shareAddress(productPage.shareUrl);
 
   return (
     <View style={[styles.root, { backgroundColor: getThemeValue("colors.background") }]}>

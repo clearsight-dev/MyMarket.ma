@@ -34,6 +34,7 @@
  * - `liveSelling.streams.destinationFor`: a `jest.fn` that answers "the live player" with no record,
  *   so a Live screen stays; a test sets another answer with `mockResolvedValue`.
  * - `refreshStreamRecords`: does nothing.
+ * - `shareAddress`: the package's own (`dist/react/share`), so a double tap shares once in tests too.
  * - `useFeaturedClip`: the clip a test sets with `setTestFeaturedClip` (none by default), and
  *   `isCopyOfClip`, the package's own (`dist/clips`), for the product page's gallery (0.15.3).
  *
@@ -121,6 +122,11 @@ export const { toProductGid } = jest.requireActual<Pick<LiveSellingPackage, "toP
 );
 export const { isCopyOfClip } = jest.requireActual<Pick<LiveSellingPackage, "isCopyOfClip">>(
   "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/clips",
+);
+
+/** The package's own share (`dist/react/share`): the phone's share sheet, once per double tap (0.15.4). */
+export const { shareAddress, SHARE_AGAIN_AFTER_MS } = jest.requireActual<Pick<LiveSellingPackage, "shareAddress" | "SHARE_AGAIN_AFTER_MS">>(
+  "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/share",
 );
 
 /** The product's featured clip, as a test sets it: none until `setTestFeaturedClip`. */

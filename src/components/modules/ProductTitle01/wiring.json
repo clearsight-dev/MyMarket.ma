@@ -39,6 +39,12 @@
       ]
     },
     {
+      "from": "@tiledev/sdk-apptile-live-selling",
+      "names": [
+        "shareAddress"
+      ]
+    },
+    {
       "from": "@tiledev/sdk-shopify",
       "names": [
         "CARD_IMAGE",
@@ -59,9 +65,7 @@
     {
       "from": "react-native",
       "names": [
-        "InteractionManager",
-        "Platform",
-        "Share"
+        "InteractionManager"
       ]
     }
   ],
@@ -81,7 +85,7 @@
     "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed. The view also goes on this phone's\n    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.\n    onView: (product) => {\n      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));\n      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });\n    },\n    onAdded: () => {\n      // \"Success!\" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n    onSignInNeeded: () => void signIn.start(),\n    onJoinedWaitlist: (joined) => {\n      // What gets the shopper a push when it's back: the platform's automation selects on this event.\n      if (joined.added) {\n        const subscribed = waitlistSubscriptionEvent(joined);\n        analytics.track(subscribed.name, subscribed.properties);\n      }\n      nav.navigate(\"Tabs\", { screen: \"Waitlist\" });\n    },\n  });",
     "const { shown: displayedProduct, selection, status, purchase } = productPage;",
     "const $group = useLLGroup<ProductTitle01Props>([\"$screen\", \"$tile\"]);",
-    "async function share() {\n    if (!productPage.shareUrl) return;\n    try {\n      // The link is the payload: iOS takes it as `url`, Android as text.\n      await Share.share(Platform.OS === \"ios\" ? { url: productPage.shareUrl } : { message: productPage.shareUrl });\n    } catch {\n      // A dismissed share sheet rejects on some platforms.\n    }\n  }"
+    "const share = () => shareAddress(productPage.shareUrl);"
   ],
   "node": "<ProductTitle01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  title={displayedProduct?.title}\n  auctioned={status === \"blocked\"}\n  lowStock={selection.lowStock}\n  onShare={() => void share()}\n/>"
 }
