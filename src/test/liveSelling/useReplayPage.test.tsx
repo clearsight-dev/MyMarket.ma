@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Linking } from "react-native";
+import { BackHandler, Linking } from "react-native";
 import type { LiveSellingRoutes, LiveStream, Replay, ReplaySegment } from "@tiledev/sdk-apptile-live-selling";
 import type { Product } from "@tiledev/sdk-shopify";
 import { STORE_WEB_HOSTS } from "@/config";
@@ -18,10 +18,12 @@ import { LiveSellingProvider } from "../../../node_modules/@tiledev/sdk-apptile-
 import { useReplayPage } from "../../../node_modules/@tiledev/sdk-apptile-live-selling/dist/react/useReplayPage";
 
 // Jest lets a mock factory read only names that start with "mock".
-const mockNav = { navigate: jest.fn(), setParams: jest.fn(), canGoBack: jest.fn(() => true), goBack: jest.fn() };
+const mockNav = { navigate: jest.fn(), setParams: jest.fn(), setOptions: jest.fn(), canGoBack: jest.fn(() => true), goBack: jest.fn() };
 jest.mock("@react-navigation/native", () => ({
   ...jest.requireActual<Record<string, unknown>>("@react-navigation/native"),
   useNavigation: () => mockNav,
+  // On show the whole test: the effect runs once, as on a focused screen.
+  useFocusEffect: (effect: () => void | (() => void)) => jest.requireActual<typeof import("react")>("react").useEffect(effect, [effect]),
   useRoute: () => ({ key: "Replay-1", name: "Replay", params: { feedId: "feed-1" } }),
   useIsFocused: () => true,
   useNavigationState: (selector: (state: unknown) => unknown) => selector({ index: 0, routes: [{ key: "Replay-1", name: "Replay" }] }),
@@ -262,6 +264,53 @@ describe("Replay: a tap on the video", () => {
   test("is the controls' own Play and Pause: one behaviour for both", async () => {
     const { page, unmount } = await renderReplay();
     expect(page().player.onTapVideo).toBe(page().controls.onTogglePlay);
+    await unmount();
+  });
+});
+
+// Decided 2026-10-22 (Head of Engineering), every app (sdk-apptile-live-selling 0.16.0): back and ✕ go Home.
+describe("Replay: leaving", () => {
+  let pressHardwareBack: (() => boolean | null | undefined) | null = null;
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRecord = { products: [recordLot("2", "Everyday Crew Tee", null)] };
+    mockSegments = [];
+    mockNav.canGoBack.mockReturnValue(true);
+    jest.spyOn(BackHandler, "addEventListener").mockImplementation((_event, handler) => {
+      pressHardwareBack = handler;
+      return { remove: () => undefined };
+    });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    pressHardwareBack = null;
+  });
+
+  test("the iOS swipe back is turned off on this screen", async () => {
+    const { unmount } = await renderReplay();
+    expect(mockNav.setOptions).toHaveBeenCalledWith({ gestureEnabled: false });
+    await unmount();
+  });
+
+  test("✕ stops the show and goes Home, even with a screen behind", async () => {
+    const { page, unmount } = await renderReplay();
+    await act(async () => page().header.onClose());
+    expect(mockPlayer.stop).toHaveBeenCalled();
+    expect(routes.openHome).toHaveBeenCalledWith(mockNav);
+    expect(mockNav.goBack).not.toHaveBeenCalled();
+    await unmount();
+  });
+
+  test("Android's back does what ✕ does: stopped, Home", async () => {
+    const { unmount } = await renderReplay();
+    let handled: boolean | null | undefined;
+    await act(async () => {
+      handled = pressHardwareBack?.();
+    });
+    expect(handled).toBe(true);
+    expect(mockPlayer.stop).toHaveBeenCalled();
+    expect(routes.openHome).toHaveBeenCalledWith(mockNav);
+    expect(mockNav.goBack).not.toHaveBeenCalled();
     await unmount();
   });
 });

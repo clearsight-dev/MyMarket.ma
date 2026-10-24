@@ -69,6 +69,10 @@ export const fixtures = {
   bidOnItsWay: { highestBid: 45, nextBid: 50, busy: true, closesAt: inAMinute() },
   rulesToAccept: { highestBid: 45, nextBid: 50, step: "terms", shopName: "Example Store", closesAt: inAMinute() },
   unpaidWins: { highestBid: 45, nextBid: 50, step: "unpaidWins", closesAt: inAMinute() },
+  // The account check (sdk-apptile-live-selling 0.16.0).
+  blockedBidder: { highestBid: 45, nextBid: 50, step: "blocked", closesAt: inAMinute() },
+  checkingAccount: { highestBid: 45, nextBid: 50, step: "checkingAccount", closesAt: inAMinute() },
+  accountNotChecked: { highestBid: 45, nextBid: 50, step: "accountUnknown", closesAt: inAMinute() },
   variantToChoose: { highestBid: 45, nextBid: 50, step: "variant", lotProduct: lotWithSizes, closesAt: inAMinute() },
   refused: { highestBid: 60, nextBid: 65, refusal: { id: 1, reason: "outbid", amount: 65 }, closesAt: inAMinute() },
   // A bid that was sent and didn't go through (no one to take it, or the send failed).

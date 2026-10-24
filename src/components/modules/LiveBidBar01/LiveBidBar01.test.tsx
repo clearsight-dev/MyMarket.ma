@@ -222,6 +222,32 @@ describe("LiveBidBar01", () => {
     expect(onCloseStep).toHaveBeenCalledTimes(1);
   });
 
+  test("the account check: blocked, checking and couldn't check each say so in the unpaid-wins sheet's look, with Continue watching alone, which drops the bid", async () => {
+    const onSeeWins = jest.fn();
+    const onCloseStep = jest.fn();
+    const user = userEvent.setup();
+    const cases = [
+      [fixtures.blockedBidder, "Bidding is not available on this account due to a violation of the Auction Terms & Service Agreement.", "icon:ban-outline"],
+      [fixtures.checkingAccount, "Checking your account…", "icon:time-outline"],
+      [fixtures.accountNotChecked, "We couldn't check your account just now. Please try your bid again.", "icon:alert-circle-outline"],
+    ] as const;
+    for (const [fixture, words, icon] of cases) {
+      await renderTile(<LiveBidBar01 {...fixture} onSeeWins={onSeeWins} onCloseStep={onCloseStep} />);
+      expect(screen.getByText(words)).toBeOnTheScreen();
+      expect(screen.getByTestId(icon)).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: "Checkout now" })).not.toBeOnTheScreen();
+      const continueButtons = screen.getAllByRole("button", { name: "Continue watching" });
+      await user.press(continueButtons[continueButtons.length - 1]);
+    }
+    expect(onCloseStep).toHaveBeenCalledTimes(3);
+    expect(onSeeWins).not.toHaveBeenCalled();
+  });
+
+  test("the account check's words are the PM's when set", async () => {
+    await renderTile(<LiveBidBar01 {...fixtures.blockedBidder} blockedMessage="Bidding is paused on this account." />);
+    expect(screen.getByText("Bidding is paused on this account.")).toBeOnTheScreen();
+  });
+
   test("the variant to bid on: the lot's sizes, a sold-out one can't be confirmed, Confirm and bid names the size", async () => {
     const onChooseVariant = jest.fn();
     const user = userEvent.setup();

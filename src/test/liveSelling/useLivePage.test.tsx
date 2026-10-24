@@ -27,6 +27,7 @@ const mockNav = {
   goBack: jest.fn(),
   dispatch: jest.fn(),
   navigate: jest.fn(),
+  setOptions: jest.fn(),
   addListener: jest.fn((event: string, listener: RemoveListener) => {
     if (event === "beforeRemove") mockNav.beforeRemove = listener;
     return () => {
@@ -161,7 +162,13 @@ describe("leaving the Live screen", () => {
     pressHardwareBack = null;
   });
 
-  test("the iOS swipe back on a playing show shrinks it into the bubble, and the pin stays", async () => {
+  // Decided 2026-10-22 (Head of Engineering), every app (sdk-apptile-live-selling 0.16.0): back and ✕ go Home.
+  test("the iOS swipe back is turned off on this screen, so no back goes to the screen behind", async () => {
+    await renderLivePage("playing");
+    expect(mockNav.setOptions).toHaveBeenCalledWith({ gestureEnabled: false });
+  });
+
+  test("a back the navigator does itself (a POP) on a playing show still shrinks it into the bubble, and the pin stays", async () => {
     const { session, unmount } = await renderLivePage("playing");
     await removedBy("POP");
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
@@ -170,25 +177,29 @@ describe("leaving the Live screen", () => {
     expect(session.actions.releaseStream).not.toHaveBeenCalled();
   });
 
-  test("Android's back while waiting for the host shrinks it too", async () => {
+  test("Android's back while waiting for the host shrinks it and goes Home, even with a screen behind", async () => {
     const { session, unmount } = await renderLivePage("waitingForHost");
-    // With a screen behind, the navigator goes back (GO_BACK) and the screen is removed.
-    expect(pressHardwareBack?.()).toBe(false);
-    await removedBy("GO_BACK");
+    expect(pressHardwareBack?.()).toBe(true);
+    expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
+    expect(routes.openHome).toHaveBeenCalledWith(mockNav);
+    expect(mockNav.goBack).not.toHaveBeenCalled();
+    await removedBy("POP_TO");
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
     await unmount();
     expect(session.actions.releaseStream).not.toHaveBeenCalled();
   });
 
-  test("the header's arrow and picture-in-picture are back presses: they go back, and the show shrinks on the way", async () => {
+  test("the header's arrow and picture-in-picture go Home, the show shrinking first, once", async () => {
     const { session, header } = await renderLivePage("playing");
     expect(header().backShrinks).toBe(true);
     header().onBack();
     header().onPip();
-    expect(mockNav.goBack).toHaveBeenCalledTimes(2);
-    // Nothing closes the show before the screen goes: the shrink is the screen's removal, one path.
+    expect(routes.openHome).toHaveBeenCalledTimes(2);
+    expect(mockNav.goBack).not.toHaveBeenCalled();
+    expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
+    // Shrunk, not closed: the bubble carries it.
     expect(session.actions.exitPip).not.toHaveBeenCalledWith({ stopVideo: true });
-    await removedBy("GO_BACK");
+    await removedBy("POP_TO");
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
   });
 
@@ -198,12 +209,13 @@ describe("leaving the Live screen", () => {
     expect(header()).not.toHaveProperty("elapsedMs");
   });
 
-  test("Android's back with nothing behind does what the arrow does: back to the Live tab, the show in the bubble", async () => {
+  test("Android's back with nothing behind does what the arrow does: Home, the show in the bubble", async () => {
     const { session } = await renderLivePage("playing");
     mockNav.canGoBack.mockReturnValue(false);
     expect(pressHardwareBack?.()).toBe(true);
-    // The app's route back to the Live tab (App.tsx: `popTo` the Tabs' LiveTab), from this screen.
-    expect(routes.backToLiveTab).toHaveBeenCalledWith(mockNav);
+    // The app's route Home (App.tsx: `popTo` the Tabs' Home), from this screen.
+    expect(routes.openHome).toHaveBeenCalledWith(mockNav);
+    expect(routes.backToLiveTab).not.toHaveBeenCalled();
     await removedBy("POP_TO");
     expect(session.actions.enterPip).toHaveBeenCalledTimes(1);
   });
@@ -218,13 +230,14 @@ describe("leaving the Live screen", () => {
     expect(session.actions.releaseStream).toHaveBeenCalled();
   });
 
-  test("the arrow on a show that has ended closes it before going back", async () => {
+  test("the arrow on a show that has ended closes it before going Home", async () => {
     const { session, header } = await renderLivePage("ended");
     header().onBack();
     expect(session.actions.exitPip).toHaveBeenCalledWith({ stopVideo: true });
     expect(session.actions.releaseStream).toHaveBeenCalledTimes(1);
-    expect(mockNav.goBack).toHaveBeenCalledTimes(1);
-    await removedBy("GO_BACK");
+    expect(routes.openHome).toHaveBeenCalledTimes(1);
+    expect(mockNav.goBack).not.toHaveBeenCalled();
+    await removedBy("POP_TO");
     expect(session.actions.enterPip).not.toHaveBeenCalled();
   });
 

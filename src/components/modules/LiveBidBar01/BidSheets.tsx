@@ -29,6 +29,9 @@ export interface BidSheetWords {
   unpaidWinsMessage: string;
   checkoutLabel: string;
   continueLabel: string;
+  blockedMessage: string;
+  checkingAccountMessage: string;
+  accountUnknownMessage: string;
   variantTitle: string;
   variantSubtitle: string;
   variantPromptLabel: string;
@@ -108,6 +111,7 @@ export function BidSheets(props: BidSheetsProps) {
       <CustomBidSheet {...props} />
       <TermsSheet visible={step === "terms"} {...props} />
       <UnpaidWinsSheet visible={step === "unpaidWins"} {...props} />
+      <AccountCheckSheet {...props} />
       {step === "variant" && props.lotProduct ? (
         <VariantSheet {...props} product={props.lotProduct} />
       ) : (
@@ -478,6 +482,62 @@ function UnpaidWinsSheet({ visible, reduceMotion, words, look, onSeeWins, onClos
             {words.checkoutLabel}
           </Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={words.continueLabel}
+          onPress={onCloseStep}
+          style={({ pressed }) => [styles.unpaidAction, styles.outlined, { borderColor: look.button }, pressed && styles.pressed]}
+        >
+          <Text allowFontScaling={fontScaling} numberOfLines={1} style={[{ color: look.button }, text("body", { size: 16, weight: "600" })]}>
+            {words.continueLabel}
+          </Text>
+        </Pressable>
+      </View>
+    </SheetFrame>
+  );
+}
+
+/** The account check's three steps: their icon and words. */
+const ACCOUNT_CHECK = {
+  blocked: { icon: "ban-outline", words: "blockedMessage" },
+  checkingAccount: { icon: "time-outline", words: "checkingAccountMessage" },
+  accountUnknown: { icon: "alert-circle-outline", words: "accountUnknownMessage" },
+} as const;
+
+/**
+ * The account check (sdk-apptile-live-selling 0.16.0): the unpaid-wins sheet's look with its message and
+ * Continue watching alone, which drops the bid. While the account is read it waits on its own: the gate
+ * goes on to the bid, or to `blocked`, and this sheet follows.
+ */
+function AccountCheckSheet(props: BidSheetsProps) {
+  const { step, reduceMotion, words, look, onCloseStep } = props;
+  const { getThemeValue, text, fontScaling } = useTheme();
+  const insets = useSafeAreaInsets();
+  // Kept while the sheet closes, so its words don't change on the way out.
+  const [shown, setShown] = useState<keyof typeof ACCOUNT_CHECK>("blocked");
+  const current = step && step in ACCOUNT_CHECK ? (step as keyof typeof ACCOUNT_CHECK) : null;
+  useEffect(() => {
+    if (current) setShown(current);
+  }, [current]);
+  const which = ACCOUNT_CHECK[current ?? shown];
+  return (
+    <SheetFrame
+      visible={current !== null}
+      reduceMotion={reduceMotion}
+      onClose={onCloseStep}
+      panelStyle={[styles.centredSheet, { paddingBottom: insets.bottom + 16 }]}
+    >
+      <View style={[styles.well, { backgroundColor: withAlpha(look.button, 0.12) }]}>
+        <Ionicons name={which.icon} size={56} color={look.button} />
+      </View>
+      <Text
+        allowFontScaling={fontScaling}
+        accessibilityLiveRegion="polite"
+        style={[styles.unpaidMessage, { color: getThemeValue("colors.onBackground") }, text("body", { size: 16, lineHeight: 24 })]}
+      >
+        {words[which.words]}
+      </Text>
+      <View style={styles.unpaidActions}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={words.continueLabel}

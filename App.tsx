@@ -183,7 +183,9 @@ const LIVE_ROUTES: LiveSellingRoutes = {
   },
   replaceWithReplay: (feedId, nav) => nav.dispatch(StackActions.replace("Replay", { feedId })),
   backToLiveTab: (nav) => nav.dispatch(StackActions.popTo("Tabs", { screen: "LiveTab" })),
-  openHome: (nav) => nav.navigate("Tabs", { screen: "Home" }),
+  // Back to the tabs already there: a navigate would push a second Tabs over Live (every back from Live and
+  // Replay goes Home, sdk-apptile-live-selling 0.16.0).
+  openHome: (nav) => nav.dispatch(StackActions.popTo("Tabs", { screen: "Home" })),
   openCart: ({ itemsYouWon }, nav) => nav.navigate("Cart", itemsYouWon ? { screen: "ItemsYouWon" } : undefined),
   openVariantPage: (params, nav) => nav.navigate("VariantSelector", params),
   openSignIn: (method, nav) => nav.navigate("SignIn", { method }),

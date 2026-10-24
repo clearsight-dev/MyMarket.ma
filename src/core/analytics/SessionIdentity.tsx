@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { registerAppUser } from "@tiledev/sdk-analytics-apptile";
 import { useCustomer } from "@tiledev/sdk-shopify";
+import { onesignal } from "@tiledev/sdk-tile-notification";
 import { useEffect, useRef } from "react";
 import { ANALYTICS } from "@/config";
 import { setCartHoldCustomer } from "@/core/services/cartHold";
@@ -22,13 +23,24 @@ import { identifyUser, resetUser } from "@tiledev/sdk-app-monitoring";
  *   and like all of analytics, once the App Tracking Transparency question is answered (the analytics
  *   identity waits in its adapters: `sendAfterTrackingAnswer`).
  *
- * On sign-out the first two are cleared, and the install keeps reporting as itself. Renders nothing;
- * must sit inside `ShopifyProvider` and `AnalyticsProvider`.
+ * On sign-out the first two are cleared, and the install keeps reporting as itself. At launch, once the
+ * stored session is checked and nobody is signed in, OneSignal is told so (`noShopperSignedIn`,
+ * sdk-tile-notification 0.7.0): a login left from a session that ended while the app was closed is logged
+ * out, so this device gets nobody's pushes. Renders nothing; must sit inside `ShopifyProvider` and
+ * `AnalyticsProvider`.
  */
 export function SessionIdentity() {
-  const { customer, loggedIn } = useCustomer();
+  const { customer, loggedIn, restoring } = useCustomer();
   const analytics = useAnalytics();
   const wasSignedIn = useRef(false);
+  const checkedAtLaunch = useRef(false);
+
+  // Once a launch: the stored session checked, nobody signed in.
+  useEffect(() => {
+    if (restoring || checkedAtLaunch.current) return;
+    checkedAtLaunch.current = true;
+    if (!loggedIn) void onesignal.noShopperSignedIn().catch((error: unknown) => captureWarning(error, { at: "SessionIdentity.noShopperSignedIn" }));
+  }, [restoring, loggedIn]);
 
   useEffect(() => {
     // Cart Hold's ledger rows name the signed-in customer; anonymous otherwise.

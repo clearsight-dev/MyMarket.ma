@@ -29,6 +29,13 @@
           "label": "Picture Instead",
           "help": "A picture in place of the icon. Empty: the icon.",
           "type": "image"
+        },
+        {
+          "prop": "limitMessage",
+          "label": "Limit Message",
+          "help": "The toast when a viewer reacts past the limit (15 a visit, 6 more each featured product). Empty: \"Please wait before reacting again.\"",
+          "type": "text",
+          "maxLength": 80
         }
       ],
       "settings": [

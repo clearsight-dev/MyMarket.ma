@@ -46022,6 +46022,14 @@
         "help": "A picture in place of the icon. Empty: the icon.",
         "type": "image",
         "advanced": false
+      },
+      {
+        "id": "live.tile5.limitMessage",
+        "label": "Limit Message",
+        "help": "The toast when a viewer reacts past the limit (15 a visit, 6 more each featured product). Empty: \"Please wait before reacting again.\"",
+        "type": "text",
+        "maxLength": 80,
+        "advanced": false
       }
     ]
   },
@@ -48294,6 +48302,41 @@
         "label": "Continue Button",
         "type": "text",
         "maxLength": 24,
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
+    "id": "live.tile23.accountCheck.basic",
+    "label": "Account Check Sheet",
+    "screens": [
+      "Live"
+    ],
+    "fields": [
+      {
+        "id": "live.tile23.blockedMessage",
+        "label": "Blocked Message",
+        "help": "The store stopped this customer bidding (tagged BIDBLOCKED or APPBLOCKED).",
+        "type": "textarea",
+        "maxLength": 200,
+        "advanced": false
+      },
+      {
+        "id": "live.tile23.checkingAccountMessage",
+        "label": "Checking Message",
+        "help": "While the account is checked; the bid goes once it clears.",
+        "type": "text",
+        "maxLength": 60,
+        "advanced": false
+      },
+      {
+        "id": "live.tile23.accountUnknownMessage",
+        "label": "Check Failed Message",
+        "help": "The account couldn't be checked in time; the bid didn't go.",
+        "type": "textarea",
+        "maxLength": 200,
         "advanced": false
       }
     ]

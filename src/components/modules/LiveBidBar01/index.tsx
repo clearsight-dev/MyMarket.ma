@@ -8,8 +8,13 @@ import { useTheme } from "@/core/providers";
 import { BidSheets, type BidSheetLook, type BidSheetWords } from "./BidSheets";
 import { FLAME_PICTURE } from "./flame";
 
-/** What stands between the shopper and the bid they asked for, in the order the SDK asks (its bid gate). */
-export type LiveBidStep = "terms" | "unpaidWins" | "variant";
+/**
+ * What stands between the shopper and the bid they asked for, in the order the SDK asks (its bid gate).
+ * The account check (sdk-apptile-live-selling 0.16.0, every app): `blocked` (the store tagged the customer
+ * BIDBLOCKED or APPBLOCKED), `checkingAccount` (their tags are being read; the bid goes once they clear) and
+ * `accountUnknown` (not read in time; the bid was dropped). Drawn in the unpaid-wins sheet's look.
+ */
+export type LiveBidStep = "terms" | "unpaidWins" | "variant" | "blocked" | "checkingAccount" | "accountUnknown";
 
 /**
  * A bid that didn't go, and why: the room moved past it or it is over the host's ceiling (the screen
@@ -94,6 +99,12 @@ export interface LiveBidBar01Props {
   unpaidWinsMessage?: TText;
   checkoutLabel?: TText;
   continueLabel?: TText;
+  /** The account check's sheet: the store has stopped this customer bidding. */
+  blockedMessage?: TText;
+  /** The account check's sheet while it reads the customer's account; the bid goes once it clears. */
+  checkingAccountMessage?: TText;
+  /** The account check's sheet when the account couldn't be read in time: the bid didn't go. */
+  accountUnknownMessage?: TText;
   variantTitle?: TText;
   variantSubtitle?: TText;
   /** Over each option's choices until one is chosen. `{option}` becomes the option's name, in lower case. */
@@ -172,6 +183,10 @@ const DEFAULTS = {
   unpaidWinsMessage: "Oops! It looks like you've forgotten to check out items from the previous auction",
   checkoutLabel: "Checkout now",
   continueLabel: "Continue watching",
+  // Spark*l 33.2.0's words.
+  blockedMessage: "Bidding is not available on this account due to a violation of the Auction Terms & Service Agreement.",
+  checkingAccountMessage: "Checking your account…",
+  accountUnknownMessage: "We couldn't check your account just now. Please try your bid again.",
   variantTitle: "Choose an option to bid on",
   variantSubtitle: "Your bid commits you to this one, so pick before you bid.",
   variantPromptLabel: "Select a {option}",
@@ -333,6 +348,9 @@ export default function LiveBidBar01({
   unpaidWinsMessage,
   checkoutLabel,
   continueLabel,
+  blockedMessage,
+  checkingAccountMessage,
+  accountUnknownMessage,
   variantTitle,
   variantSubtitle,
   variantPromptLabel,
@@ -507,6 +525,9 @@ export default function LiveBidBar01({
       unpaidWinsMessage: wordsOr(unpaidWinsMessage, DEFAULTS.unpaidWinsMessage),
       checkoutLabel: wordsOr(checkoutLabel, DEFAULTS.checkoutLabel),
       continueLabel: wordsOr(continueLabel, DEFAULTS.continueLabel),
+      blockedMessage: wordsOr(blockedMessage, DEFAULTS.blockedMessage),
+      checkingAccountMessage: wordsOr(checkingAccountMessage, DEFAULTS.checkingAccountMessage),
+      accountUnknownMessage: wordsOr(accountUnknownMessage, DEFAULTS.accountUnknownMessage),
       variantTitle: wordsOr(variantTitle, DEFAULTS.variantTitle),
       variantSubtitle: wordsOr(variantSubtitle, DEFAULTS.variantSubtitle),
       variantPromptLabel: wordsOr(variantPromptLabel, DEFAULTS.variantPromptLabel),
@@ -517,7 +538,8 @@ export default function LiveBidBar01({
     }),
     [customBidTitle, skipLabel, amountPlaceholder, bidLabel, customBidLeadingLabel, overCapLabel, outbidLabel, veryHighChanceLabel, goodChanceLabel,
       mediumChanceLabel, tooLowLabel, highestBidLabel, yetToBidLabel, termsTitle, termsText, shopName, agreeLabel, unpaidWinsMessage, checkoutLabel,
-      continueLabel, variantTitle, variantSubtitle, variantPromptLabel, confirmVariantLabel, unavailableLabel, closeLabel, termsCloseLabel],
+      continueLabel, blockedMessage, checkingAccountMessage, accountUnknownMessage, variantTitle, variantSubtitle, variantPromptLabel,
+      confirmVariantLabel, unavailableLabel, closeLabel, termsCloseLabel],
   );
   const sheetLook: BidSheetLook = {
     button: getThemeValue(sheetButtonColor, "colors.primary"),
