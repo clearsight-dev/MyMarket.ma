@@ -250,6 +250,9 @@ export default function VariantSelector() {
           llPath="variantSelector.tile8"
           {...photoStrip}
           media={productPage.media.items}
+          // Each variant picked brings its photo to the strip's start, as the product page's gallery moves to it.
+          pickedIndex={selection.mediaIndex}
+          pickCount={selection.pickCount}
           // The full product, which brings the gallery, is still on its way.
           loading={!productPage.product && !productPage.notFound && !productPage.error}
           // The full-screen photo gallery's controls and thumbnail bar clear the status bar and home indicator.

@@ -23,6 +23,17 @@ export interface ProductPhotoStrip01Props {
    * full-screen photo gallery on it. No stills: the tile draws nothing.
    */
   media?: TList<ProductMedia>;
+  /**
+   * The photo of the variant the shopper just picked: its place in `media` (sdk-shopify's
+   * `selection.mediaIndex`); null when it has none. On each new `pickCount` the strip brings that photo's
+   * card to its start, animated, as the product page's gallery moves to it.
+   */
+  pickedIndex?: number | null;
+  /**
+   * How many times the shopper has picked a variant (sdk-shopify's `selection.pickCount`). Each new count
+   * moves the strip, the same variant again included; 0, the page's opening, moves nothing.
+   */
+  pickCount?: number;
   /** The photos are still on their way: plain cards hold their place, so the page doesn't jump. */
   loading?: boolean;
   /**
@@ -246,6 +257,8 @@ function StripCard({
  */
 export default function ProductPhotoStrip01({
   media,
+  pickedIndex,
+  pickCount = 0,
   loading = false,
   zoomEnabled = true,
   topInset,
@@ -295,6 +308,14 @@ export default function ProductPhotoStrip01({
     for (const photo of zoomPhotos) if (photo.thumbUrl) void Image.prefetch(photo.thumbUrl);
   }, [zoomEnabled, zoomPhotos]);
 
+  // A variant picked: its photo's card to the strip's start, as the product page's gallery moves to its
+  // photo (2026-10-27, Sahil: the variant page's photos stayed put). On the count, not the index, so the
+  // same variant picked again brings its photo back too. Set below, once the cards' size is known.
+  const showPickedPhoto = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    if (pickCount) showPickedPhoto.current();
+  }, [pickCount]);
+
   const showLoading = loading && photos.length === 0;
   if (photos.length === 0 && !showLoading) return null;
   const firstDot = dotWindowStart(photos.length, markedPhoto, dotsStart);
@@ -319,6 +340,16 @@ export default function ProductPhotoStrip01({
   const nameOf = (photo: StripPhoto, index: number) =>
     photo.alt?.trim() ||
     labelTemplate.split("{number}").join(String(index + 1)).split("{count}").join(String(photos.length));
+
+  // The strip shows stills only, so the picked photo is found by its id, not its place in `media`.
+  showPickedPhoto.current = () => {
+    const pickedId = pickedIndex == null ? undefined : media?.[pickedIndex]?.id;
+    const index = pickedId ? photos.findIndex((photo) => photo.id === pickedId) : -1;
+    if (index < 0) return;
+    // At the start, or as far as the strip scrolls for its last photos.
+    scrolledBy.current = Math.min(furthestScroll(), index * cardStep);
+    listRef.current?.scrollToOffset({ offset: scrolledBy.current, animated: true });
+  };
 
   /** Where card `index` is on screen now, in window coordinates; null before any card was measured. */
   const cardBoxAt = (index: number): Rect | null => {
