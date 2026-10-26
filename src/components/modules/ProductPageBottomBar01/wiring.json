@@ -33,8 +33,7 @@
       "from": "@tiledev/sdk-analytics-core",
       "names": [
         "DefaultEvents",
-        "productParams",
-        "waitlistSubscriptionEvent"
+        "productParams"
       ]
     },
     {
@@ -45,9 +44,7 @@
         "isAuctioned",
         "shopify",
         "useCheckout",
-        "useCustomer",
-        "useProductPage",
-        "useSignIn"
+        "useProductPage"
       ]
     },
     {
@@ -82,12 +79,10 @@
     "const [sheetVisible, setSheetVisible] = useState(false);",
     "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setPageFinishedOpening(true));\n    return () => task.cancel();\n  }, []);",
     "const app = useAppSettings();",
-    "const $group = useLLGroup<ProductPageBottomBar01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    waitlistLabel: app.buttons.addToWaitlistLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
-    "const customer = useCustomer();",
-    "const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate(\"SignIn\", { method }), alertOnFailure: true });",
-    "const $productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed. The view also goes on this phone's\n    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.\n    onView: (product) => {\n      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));\n      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });\n    },\n    onAdded: () => {\n      // \"Success!\" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.\n      if ($group.layout !== \"twoButtons\" && $group.successSheet !== false) setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n    onSignInNeeded: () => void signIn.start(),\n    onJoinedWaitlist: (joined) => {\n      // What gets the shopper a push when it's back: the platform's automation selects on this event.\n      if (joined.added) {\n        const subscribed = waitlistSubscriptionEvent(joined);\n        analytics.track(subscribed.name, subscribed.properties);\n      }\n      nav.navigate(\"Tabs\", { screen: \"Waitlist\" });\n    },\n  });",
+    "const $group = useLLGroup<ProductPageBottomBar01Props>([\"$screen\", \"$tile\"], undefined, {\n    addToCartLabel: app.buttons.addToCartLabel,\n    cartIcon: app.buttons.cartIcon,\n  });",
+    "const $productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    playVideo: playVideo === \"1\",\n    isBlocked: isAuctioned,\n    // Below the fold: parsed after the push animation.\n    parseDescription: pageFinishedOpening,\n    // Once per product, without a variant: the price the card showed. The view also goes on this phone's\n    // recently viewed list (sdk-shopify keeps it), which RecentlyViewed01 shows.\n    onView: (product) => {\n      analytics.track(DefaultEvents.PRODUCT_VIEW, productParams(product));\n      void shopify.recentlyViewed.record({ id: product.id, handle: product.handle });\n    },\n    onAdded: () => {\n      // \"Success!\" after an add, unless the two-button bar shows it itself or the PM turned the sheet off.\n      if ($group.layout !== \"twoButtons\" && $group.successSheet !== false) setSheetVisible(true);\n    },\n    // \"You May Also Like\": below the fold, read after the push animation, in the grids' card size.\n    recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },\n  });",
     "const { shown: $displayedProduct, selection: $selection, status: $status, purchase: $purchase } = $productPage;",
     "const checkout = useCheckout({\n    onReady: () => {\n      nav.navigate(\"Checkout\");\n      setSheetVisible(false);\n    },\n    onLapsedHold: () => {\n      nav.navigate(\"Cart\", { screen: \"CartItems\", params: { expired: true } });\n      setSheetVisible(false);\n    },\n  });"
   ],
-  "node": "<ProductPageBottomBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  mode={$purchase.mode}\n  inCartCount={$purchase.inCartCount}\n  updating={$purchase.updating}\n  price={$selection.price.price}\n  compareAtPrice={$selection.price.compareAtPrice}\n  selectionLabel={$selection.label}\n  pending={!$selection.known}\n  adding={$productPage.cart.adding}\n  soldOut={$selection.known && !$selection.variant}\n  signedIn={customer.loggedIn}\n  onAddToCart={$purchase.add}\n  onPreorder={$purchase.preorder}\n  onAddToWaitlist={$purchase.joinWaitlist}\n  onIncrease={$purchase.increase}\n  onDecrease={$purchase.removeOne}\n  bottomInset={insets.bottom}\n  onViewCart={() => nav.navigate(\"Cart\")}\n  sheetVisible={sheetVisible}\n  sheetTitle={$displayedProduct?.title}\n  sheetImageUrl={$selection.variant?.image?.url ?? $productPage.media.firstImageUrl}\n  checkingOut={checkout.preparing}\n  onCloseSheet={() => setSheetVisible(false)}\n  onCheckout={() => void checkout.start()}\n/>"
+  "node": "<ProductPageBottomBar01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  mode={$purchase.mode}\n  inCartCount={$purchase.inCartCount}\n  updating={$purchase.updating}\n  price={$selection.price.price}\n  compareAtPrice={$selection.price.compareAtPrice}\n  selectionLabel={$selection.label}\n  pending={!$selection.known}\n  adding={$productPage.cart.adding}\n  soldOut={$selection.known && !$selection.variant}\n  onAddToCart={$purchase.add}\n  onPreorder={$purchase.preorder}\n  onIncrease={$purchase.increase}\n  onDecrease={$purchase.removeOne}\n  bottomInset={insets.bottom}\n  onViewCart={() => nav.navigate(\"Cart\")}\n  sheetVisible={sheetVisible}\n  sheetTitle={$displayedProduct?.title}\n  sheetImageUrl={$selection.variant?.image?.url ?? $productPage.media.firstImageUrl}\n  checkingOut={checkout.preparing}\n  onCloseSheet={() => setSheetVisible(false)}\n  onCheckout={() => void checkout.start()}\n/>"
 }

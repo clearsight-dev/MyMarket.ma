@@ -1,6 +1,6 @@
 {
   "name": "ProductPageBottomBar01",
-  "description": "The product page's bottom bar: price and Add to Cart or Pre-order Now, the cart or quantity, the sold-out waitlist, and the \"Success!\" and Notify Me sheets.",
+  "description": "The product page's bottom bar: price and Add to Cart or Pre-order Now, the cart or quantity, Sold out for a size that can't be bought, and the \"Success!\" sheet.",
   "categories": [
     "PDP"
   ],
@@ -217,71 +217,6 @@
         }
       ]
     },
-    "outOfStock": {
-      "label": "Out of Stock",
-      "basic": [
-        {
-          "prop": "outOfStockTitle",
-          "label": "Title",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "outOfStockMessage",
-          "label": "Message",
-          "type": "text",
-          "maxLength": 120
-        },
-        {
-          "prop": "waitlistLabel",
-          "label": "Waitlist Button",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "loginToWaitlistLabel",
-          "label": "Signed-out Button",
-          "type": "text",
-          "maxLength": 30
-        }
-      ],
-      "settings": [
-        {
-          "prop": "outOfStockLayout",
-          "label": "Out of Stock Style",
-          "help": "Full: Title, message and button.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "noteAndButton",
-              "label": "Full"
-            },
-            {
-              "value": "button",
-              "label": "Button only"
-            }
-          ]
-        },
-        {
-          "prop": "showWaitlistIcon",
-          "label": "Show Heart",
-          "help": "On the waitlist button.",
-          "type": "boolean"
-        }
-      ],
-      "style": [
-        {
-          "prop": "outOfStockTitleColor",
-          "label": "Title Color",
-          "type": "color"
-        },
-        {
-          "prop": "outOfStockMessageColor",
-          "label": "Message Color",
-          "type": "color"
-        }
-      ]
-    },
     "inCart": {
       "label": "View Cart (once the cart holds the size)",
       "basic": [
@@ -374,93 +309,12 @@
         }
       ]
     },
-    "auction": {
-      "label": "In an Auction",
-      "basic": [
-        {
-          "prop": "auctionTitle",
-          "label": "Title",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "auctionMessage",
-          "label": "Details",
-          "help": "Under the ?, or alone.",
-          "type": "text",
-          "maxLength": 120
-        },
-        {
-          "prop": "auctionDetailsLabel",
-          "label": "? Button",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 60,
-          "advanced": true
-        }
-      ],
-      "settings": [
-        {
-          "prop": "blockedLayout",
-          "label": "Notice Style",
-          "help": "Title + ?: Title, with the details under a ?. Details Only: centred.",
-          "type": "radio",
-          "options": [
-            {
-              "value": "titleAndDetails",
-              "label": "Title + ?"
-            },
-            {
-              "value": "message",
-              "label": "Details Only"
-            }
-          ]
-        }
-      ],
-      "style": [
-        {
-          "prop": "noticeBackgroundColor",
-          "label": "Background",
-          "type": "color"
-        },
-        {
-          "prop": "noticeTextColor",
-          "label": "Text Color",
-          "type": "color"
-        },
-        {
-          "prop": "noticeDetailsColor",
-          "label": "Details Color",
-          "help": "And the ?",
-          "type": "color"
-        }
-      ]
-    },
     "twoButtons": {
       "label": "Two-Button Layout",
       "basic": [
         {
-          "prop": "notifyMeLabel",
-          "label": "Notify Me Button",
-          "help": "Out of stock, pre-order.",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "loginToNotifyLabel",
-          "label": "Signed-out Notify",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
           "prop": "outOfStockLabel",
           "label": "Out of Stock",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "fullyReservedLabel",
-          "label": "Fully Reserved",
           "type": "text",
           "maxLength": 30
         }
@@ -592,72 +446,6 @@
           "max": 16,
           "help": "0–16",
           "advanced": true
-        }
-      ]
-    },
-    "waitlistSheet": {
-      "label": "Notify Me Sheet (after the waitlist button)",
-      "basic": [
-        {
-          "prop": "waitlistSheetSignedOutTitle",
-          "label": "Signed-out Heading",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "waitlistSheetSignedOutMessage",
-          "label": "Signed-out Message",
-          "type": "text",
-          "maxLength": 120
-        },
-        {
-          "prop": "waitlistSheetSignedInTitle",
-          "label": "Signed-in Heading",
-          "type": "text",
-          "maxLength": 40
-        },
-        {
-          "prop": "waitlistSheetSignedInMessage",
-          "label": "Signed-in Message",
-          "type": "text",
-          "maxLength": 120
-        },
-        {
-          "prop": "waitlistSheetLoginLabel",
-          "label": "Sign In Button",
-          "help": "Signed out.",
-          "type": "text",
-          "maxLength": 30
-        },
-        {
-          "prop": "waitlistSheetCloseLabel",
-          "label": "Close Button",
-          "help": "Read aloud by screen readers.",
-          "type": "text",
-          "maxLength": 30,
-          "advanced": true
-        }
-      ],
-      "style": [
-        {
-          "prop": "waitlistSheetBackgroundColor",
-          "label": "Background",
-          "type": "color"
-        },
-        {
-          "prop": "waitlistSheetTextColor",
-          "label": "Text Color",
-          "type": "color"
-        },
-        {
-          "prop": "waitlistSheetButtonColor",
-          "label": "Sign In Button",
-          "type": "color"
-        },
-        {
-          "prop": "waitlistSheetButtonTextColor",
-          "label": "Sign In Text",
-          "type": "color"
         }
       ]
     }

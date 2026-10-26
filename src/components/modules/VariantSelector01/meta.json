@@ -30,7 +30,7 @@
           "maxLength": 40
         },
         {
-          "prop": "waitlistLabel",
+          "prop": "soldOutLabel",
           "label": "Sold-Out Note",
           "help": "Under a sold-out option.",
           "type": "text",
@@ -92,12 +92,12 @@
         {
           "prop": "soldOutStyle",
           "label": "Sold-Out Value",
-          "help": "Waitlist Word: The waitlist word under it.",
+          "help": "Sold-Out Word: the sold-out word under it.",
           "type": "radio",
           "options": [
             {
               "value": "note",
-              "label": "Waitlist Word"
+              "label": "Sold-Out Word"
             },
             {
               "value": "crossedOut",

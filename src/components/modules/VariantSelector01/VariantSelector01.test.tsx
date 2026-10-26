@@ -7,7 +7,7 @@ import { fixtures } from "./fixtures";
 import VariantSelector01 from "./index";
 
 /**
- * The note under a chip ("6 Left", "Waitlist") is drawn but hidden from screen readers, which hear it
+ * The note under a chip ("6 Left", "Sold Out") is drawn but hidden from screen readers, which hear it
  * as part of the chip: a query for the note itself includes what screen readers skip.
  */
 const includingHiddenFromScreenReaders = { includeHiddenElements: true };
@@ -36,7 +36,7 @@ describe("VariantSelector01", () => {
     expect(screen.getByText("6 Left", includingHiddenFromScreenReaders)).toBeOnTheScreen();
     // S, M and the sold-out L have a note under them; the untracked XL has none.
     expect(screen.getAllByText(/Left$/, includingHiddenFromScreenReaders)).toHaveLength(2);
-    expect(screen.getAllByText("Waitlist", includingHiddenFromScreenReaders)).toHaveLength(1);
+    expect(screen.getAllByText("Sold Out", includingHiddenFromScreenReaders)).toHaveLength(1);
   });
 
   test("a screen reader hears how many are left as part of the chip, and not again under it", async () => {
@@ -45,7 +45,7 @@ describe("VariantSelector01", () => {
     expect(screen.getByRole("button", { name: "Size M, 6 Left" })).toBeSelected();
     expect(screen.getByRole("button", { name: "Size XL" })).toBeOnTheScreen();
     expect(screen.queryByText(/Left$/)).not.toBeOnTheScreen();
-    expect(screen.queryByText("Waitlist")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Sold Out")).not.toBeOnTheScreen();
   });
 
   test("a tap on a chip chooses that value", async () => {
@@ -58,34 +58,34 @@ describe("VariantSelector01", () => {
     expect(onSelect).toHaveBeenLastCalledWith("Size", "XL");
   });
 
-  test("a sold-out value says Waitlist, under the chip and to a screen reader, and can still be chosen", async () => {
+  test("a sold-out value says Sold Out, under the chip and to a screen reader, and can still be chosen", async () => {
     const onSelect = jest.fn();
     const user = userEvent.setup();
     await renderTile(<VariantSelector01 {...fixtures.chosen} onSelect={onSelect} />);
-    expect(screen.getByRole("button", { name: "Color Wine, Waitlist" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toBeEnabled();
-    expect(screen.getAllByText("Waitlist", includingHiddenFromScreenReaders)).toHaveLength(2);
-    await user.press(screen.getByRole("button", { name: "Size L, Waitlist" }));
+    expect(screen.getByRole("button", { name: "Color Wine, Sold Out" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Size L, Sold Out" })).toBeEnabled();
+    expect(screen.getAllByText("Sold Out", includingHiddenFromScreenReaders)).toHaveLength(2);
+    await user.press(screen.getByRole("button", { name: "Size L, Sold Out" }));
     expect(onSelect).toHaveBeenCalledWith("Size", "L");
   });
 
-  test("a chosen sold-out value is selected and still says Waitlist", async () => {
+  test("a chosen sold-out value is selected and still says Sold Out", async () => {
     await renderTile(<VariantSelector01 {...fixtures.soldOutValueChosen} />);
     expect(screen.getByText("Size: L")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Size L, Sold Out" })).toBeSelected();
   });
 
   // The 2026-10-08 Add to Bag sheet's look (decided by the Head of Engineering, from a recording of another store's app).
-  test("can draw the chosen value outlined, and a sold-out one crossed out with no note, still choosable and still read as Waitlist", async () => {
+  test("can draw the chosen value outlined, and a sold-out one crossed out with no note, still choosable and still read as Sold Out", async () => {
     const onSelect = jest.fn();
     const user = userEvent.setup();
     await renderTile(<VariantSelector01 {...fixtures.boxes} onSelect={onSelect} />);
-    const chosen = screen.getByRole("button", { name: "Size L, Waitlist" });
+    const chosen = screen.getByRole("button", { name: "Size L, Sold Out" });
     expect(chosen).toBeSelected();
     expect(chosen).toHaveStyle({ borderWidth: 2, borderColor: "#1C1714", backgroundColor: "transparent", borderRadius: 0 });
     expect(screen.getByText("L")).toHaveStyle({ textDecorationLine: "line-through" });
     expect(screen.getByText("S")).not.toHaveStyle({ textDecorationLine: "line-through" });
-    expect(screen.queryByText("Waitlist", includingHiddenFromScreenReaders)).toBeNull();
+    expect(screen.queryByText("Sold Out", includingHiddenFromScreenReaders)).toBeNull();
     await user.press(chosen);
     expect(onSelect).toHaveBeenCalledWith("Size", "L");
   });
@@ -97,19 +97,19 @@ describe("VariantSelector01", () => {
     expect(screen.getByRole("button", { name: "Size M, 6 Left" })).not.toBeSelected();
   });
 
-  test("the PM can hide the stock counts, for a screen reader too; a sold-out chip still says Waitlist to it", async () => {
+  test("the PM can hide the stock counts, for a screen reader too; a sold-out chip still says Sold Out to it", async () => {
     await renderTile(<VariantSelector01 {...fixtures.countsHidden} />);
     expect(screen.queryByText(/Left$/, includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
-    expect(screen.queryByText("Waitlist", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
+    expect(screen.queryByText("Sold Out", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Size M" })).toBeSelected();
-    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size L, Sold Out" })).toBeOnTheScreen();
   });
 
   test("shows the PM's own wording for the prompt, the sold-out note and the count", async () => {
     await renderTile(<VariantSelector01 {...fixtures.ownWording} />);
     expect(screen.getByText("Pick your color")).toBeOnTheScreen();
-    expect(screen.getByText("Join waitlist", includingHiddenFromScreenReaders)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Color Wine, Join waitlist" })).toBeOnTheScreen();
+    expect(screen.getByText("All gone", includingHiddenFromScreenReaders)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Color Wine, All gone" })).toBeOnTheScreen();
     expect(screen.getByText("4 to go", includingHiddenFromScreenReaders)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Size S, 4 to go" })).toBeOnTheScreen();
   });
@@ -132,16 +132,16 @@ describe("VariantSelector01", () => {
 // ENG-607 (decided 2026-10-19, Head of Engineering): a sold-out size the bar offers Preauthorize Now for
 // says the pre-order word, is never crossed out, and a count shows only while units are left.
 describe("VariantSelector01, sizes that can be pre-ordered", () => {
-  test("a sold-out size that can be pre-ordered says Pre-order, under the chip and to a screen reader; one that can't still says Waitlist", async () => {
+  test("a sold-out size that can be pre-ordered says Pre-order, under the chip and to a screen reader; one that can't still says Sold Out", async () => {
     const onSelect = jest.fn();
     const user = userEvent.setup();
     await renderTile(<VariantSelector01 {...fixtures.preorder} onSelect={onSelect} />);
     expect(screen.getByRole("button", { name: "Size L, Pre-order" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Size XL, Pre-order" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Size XXL, Waitlist" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Size XXL, Sold Out" })).toBeEnabled();
     expect(screen.getAllByText("Pre-order", includingHiddenFromScreenReaders)).toHaveLength(2);
     // Under the sold-out Wine and XXL.
-    expect(screen.getAllByText("Waitlist", includingHiddenFromScreenReaders)).toHaveLength(2);
+    expect(screen.getAllByText("Sold Out", includingHiddenFromScreenReaders)).toHaveLength(2);
     await user.press(screen.getByRole("button", { name: "Size L, Pre-order" }));
     expect(onSelect).toHaveBeenCalledWith("Size", "L");
   });
@@ -162,8 +162,8 @@ describe("VariantSelector01, sizes that can be pre-ordered", () => {
     expect(screen.getAllByText("Pre-order", includingHiddenFromScreenReaders)).toHaveLength(2);
     // Only the size that can't be pre-ordered is crossed out, with no word under it.
     expect(screen.getByText("XXL")).toHaveStyle({ textDecorationLine: "line-through", opacity: 0.45 });
-    expect(screen.queryByText("Waitlist", includingHiddenFromScreenReaders)).toBeNull();
-    expect(screen.getByRole("button", { name: "Size XXL, Waitlist" })).toBeOnTheScreen();
+    expect(screen.queryByText("Sold Out", includingHiddenFromScreenReaders)).toBeNull();
+    expect(screen.getByRole("button", { name: "Size XXL, Sold Out" })).toBeOnTheScreen();
   });
 
   test("the PM's own pre-order word", async () => {
@@ -179,10 +179,10 @@ describe("VariantSelector01, sizes that can be pre-ordered", () => {
     expect(screen.getByRole("button", { name: "Size S" })).toBeOnTheScreen();
   });
 
-  test("from an SDK without `preorder`: sold-out sizes say Waitlist as before, and an oversold one shows no count", async () => {
+  test("from an SDK without `preorder`: sold-out sizes say Sold Out as before, and an oversold one shows no count", async () => {
     await renderTile(<VariantSelector01 {...fixtures.preorderFromOlderSdk} />);
-    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Size XXL, Waitlist" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size L, Sold Out" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Size XXL, Sold Out" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Size XL" })).toBeOnTheScreen();
     expect(screen.queryByText(/-10/, includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
     expect(screen.queryByText("Pre-order", includingHiddenFromScreenReaders)).not.toBeOnTheScreen();
@@ -238,7 +238,7 @@ describe("VariantSelector01, the new options one at a time", () => {
 
   test("an outlined chosen chip sized by its padding is no taller: its thicker outline comes off the padding", async () => {
     await renderTile(<VariantSelector01 {...fixtures.paddedOutlined} />);
-    expect(screen.getByRole("button", { name: "Size L, Waitlist" })).toHaveStyle({ borderWidth: 2, paddingVertical: 3 });
+    expect(screen.getByRole("button", { name: "Size L, Sold Out" })).toHaveStyle({ borderWidth: 2, paddingVertical: 3 });
     expect(screen.getByRole("button", { name: "Size S, 4 Left" })).toHaveStyle({ borderWidth: 1, paddingVertical: 4 });
   });
 

@@ -16,8 +16,8 @@ export interface VariantSelector01Props {
   hidden?: boolean;
 
   /** Shown under a sold-out value that can't be pre-ordered. */
-  waitlistLabel?: TText;
-  /** Shown under a sold-out value that can be pre-ordered (sdk-shopify's `preorder`), in place of the waitlist word. */
+  soldOutLabel?: TText;
+  /** Shown under a sold-out value that can be pre-ordered (sdk-shopify's `preorder`), in place of the sold-out word. */
   preorderLabel?: TText;
   /** After the remaining count, e.g. "20 Left". */
   leftSuffix?: TText;
@@ -28,10 +28,10 @@ export interface VariantSelector01Props {
    */
   selectedStyle?: TEnum<"filled" | "outlined">;
   /**
-   * How a sold-out value is drawn: `note`, the waitlist word under it (the default), or `crossedOut`,
+   * How a sold-out value is drawn: `note`, the sold-out word under it (the default), or `crossedOut`,
    * its value struck through and dimmed (the 2026-10-08 Add to Bag sheet's). Either way it stays
-   * selectable, for the waitlist, and a screen reader hears the waitlist word. A value that can be
-   * pre-ordered is never crossed out: it has the pre-order word under it.
+   * selectable, so the shopper sees that choice (its photo, the bar's Sold out), and a screen reader hears
+   * the sold-out word. A value that can be pre-ordered is never crossed out: it has the pre-order word under it.
    */
   soldOutStyle?: TEnum<"note" | "crossedOut">;
   /** "Select a size" before a choice; `{option}` is the option name, lower case. */
@@ -70,7 +70,7 @@ export interface VariantSelector01Props {
 }
 
 const DEFAULTS = {
-  waitlistLabel: "Waitlist",
+  soldOutLabel: "Sold Out",
   preorderLabel: "Pre-order",
   leftSuffix: "Left",
   promptTemplate: "Select a {option}",
@@ -81,7 +81,7 @@ const SPACING: TSpacing = { paddingTop: 16, paddingRight: 16, paddingLeft: 16 };
 
 /**
  * One value's state as sdk-shopify gives it. `preorder` came with sdk-shopify 0.19.0; from an older
- * SDK it is missing, and the value reads as before: Waitlist when sold out.
+ * SDK it is missing, and the value reads as before: Sold Out when sold out.
  */
 type OptionValue = OptionValueState & { preorder?: boolean };
 
@@ -118,16 +118,16 @@ function chipPadding(value: unknown): number | null {
 /**
  * One chip row per product option, drawn from sdk-shopify's option states: no stock or variant
  * logic here. Stock is per combination, so a Size's count follows the selected colour and vice
- * versa. Sold-out values stay selectable: the screen then offers the waitlist instead of Add to Cart,
- * or Preauthorize Now for a value that can be pre-ordered (ENG-607: it says the pre-order word, not
- * Waitlist, and is never crossed out). A count shows only while there are units left: an oversold
- * value (below 0) shows none.
+ * versa. Sold-out values stay selectable: the screen's bar then says Sold out, disabled, instead of Add
+ * to Cart, or offers Preauthorize Now for a value that can be pre-ordered (ENG-607: it says the pre-order
+ * word, not Sold Out, and is never crossed out). A count shows only while there are units left: an
+ * oversold value (below 0) shows none.
  */
 export default function VariantSelector01({
   groups = [],
   onSelect,
   hidden = false,
-  waitlistLabel = DEFAULTS.waitlistLabel,
+  soldOutLabel = DEFAULTS.soldOutLabel,
   preorderLabel = DEFAULTS.preorderLabel,
   leftSuffix = DEFAULTS.leftSuffix,
   showStockCounts = true,
@@ -198,15 +198,15 @@ export default function VariantSelector01({
             contentContainerStyle={styles.chips}
           >
             {group.values.map(({ value, selected, available, quantityAvailable, preorder }: OptionValue) => {
-              // Sold out, but sold on its pre-order plan: the bar offers Preauthorize Now for it, not the waitlist.
+              // Sold out, but sold on its pre-order plan: the bar offers Preauthorize Now for it, not Sold out.
               const canPreorder = preorder === true;
               const soldOut = !available && !canPreorder;
-              // Under the chip: the pre-order word, Waitlist when sold out, else how many are left (nothing
+              // Under the chip: the pre-order word, Sold Out when sold out, else how many are left (nothing
               // when the store doesn't track it or has none left: an oversold value is below 0).
               const stockNote = canPreorder
                 ? preorderLabel
                 : soldOut
-                  ? waitlistLabel
+                  ? soldOutLabel
                   : quantityAvailable != null && quantityAvailable > 0
                     ? `${quantityAvailable} ${leftSuffix}`
                     : "";
@@ -214,7 +214,7 @@ export default function VariantSelector01({
               const crossed = crossedOut && soldOut;
               const filled = selected && !outlined;
               const borderWidth = selected && outlined ? 2 : 1;
-              // A screen reader hears the note with the chip ("Size M, 6 Left"), and Waitlist or the pre-order word even with the counts hidden.
+              // A screen reader hears the note with the chip ("Size M, 6 Left"), and Sold Out or the pre-order word even with the counts hidden.
               const spokenNote = showStockCounts || soldOut || canPreorder ? stockNote : "";
               return (
                 <View key={value} style={styles.chipColumn}>

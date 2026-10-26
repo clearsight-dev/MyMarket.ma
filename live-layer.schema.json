@@ -13262,7 +13262,7 @@
         "advanced": false
       },
       {
-        "id": "product.tile3.waitlistLabel",
+        "id": "product.tile3.soldOutLabel",
         "label": "Sold-Out Note",
         "help": "Under a sold-out option.",
         "type": "text",
@@ -13339,12 +13339,12 @@
       {
         "id": "product.tile3.soldOutStyle",
         "label": "Sold-Out Value",
-        "help": "Waitlist Word: The waitlist word under it.",
+        "help": "Sold-Out Word: the sold-out word under it.",
         "type": "radio",
         "options": [
           {
             "value": "note",
-            "label": "Waitlist Word"
+            "label": "Sold-Out Word"
           },
           {
             "value": "crossedOut",
@@ -14654,103 +14654,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "product.tile12.outOfStock.basic",
-    "label": "Out of Stock",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.outOfStockTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.outOfStockMessage",
-        "label": "Message",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistLabel",
-        "label": "Waitlist Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.loginToWaitlistLabel",
-        "label": "Signed-out Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "product.tile12.outOfStock.settings",
-    "label": "Out of Stock",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.outOfStockLayout",
-        "label": "Out of Stock Style",
-        "help": "Full: Title, message and button.",
-        "type": "radio",
-        "options": [
-          {
-            "value": "noteAndButton",
-            "label": "Full"
-          },
-          {
-            "value": "button",
-            "label": "Button only"
-          }
-        ],
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.showWaitlistIcon",
-        "label": "Show Heart",
-        "help": "On the waitlist button.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "product.tile12.outOfStock.style",
-    "label": "Out of Stock",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.outOfStockTitleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.outOfStockMessageColor",
-        "label": "Message Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "product.tile12.inCart.basic",
     "label": "View Cart (once the cart holds the size)",
     "screens": [
@@ -14904,98 +14807,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "product.tile12.auction.basic",
-    "label": "In an Auction",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.auctionTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.auctionMessage",
-        "label": "Details",
-        "help": "Under the ?, or alone.",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.auctionDetailsLabel",
-        "label": "? Button",
-        "help": "Read aloud by screen readers.",
-        "type": "text",
-        "maxLength": 60,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "product.tile12.auction.settings",
-    "label": "In an Auction",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.blockedLayout",
-        "label": "Notice Style",
-        "help": "Title + ?: Title, with the details under a ?. Details Only: centred.",
-        "type": "radio",
-        "options": [
-          {
-            "value": "titleAndDetails",
-            "label": "Title + ?"
-          },
-          {
-            "value": "message",
-            "label": "Details Only"
-          }
-        ],
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "product.tile12.auction.style",
-    "label": "In an Auction",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.noticeBackgroundColor",
-        "label": "Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.noticeTextColor",
-        "label": "Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.noticeDetailsColor",
-        "label": "Details Color",
-        "help": "And the ?",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "product.tile12.twoButtons.basic",
     "label": "Two-Button Layout",
     "screens": [
@@ -15003,30 +14814,8 @@
     ],
     "fields": [
       {
-        "id": "product.tile12.notifyMeLabel",
-        "label": "Notify Me Button",
-        "help": "Out of stock, pre-order.",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.loginToNotifyLabel",
-        "label": "Signed-out Notify",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
         "id": "product.tile12.outOfStockLabel",
         "label": "Out of Stock",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.fullyReservedLabel",
-        "label": "Fully Reserved",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -15212,96 +15001,6 @@
         "max": 16,
         "help": "0–16",
         "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "product.tile12.waitlistSheet.basic",
-    "label": "Notify Me Sheet (after the waitlist button)",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.waitlistSheetSignedOutTitle",
-        "label": "Signed-out Heading",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetSignedOutMessage",
-        "label": "Signed-out Message",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetSignedInTitle",
-        "label": "Signed-in Heading",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetSignedInMessage",
-        "label": "Signed-in Message",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetLoginLabel",
-        "label": "Sign In Button",
-        "help": "Signed out.",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetCloseLabel",
-        "label": "Close Button",
-        "help": "Read aloud by screen readers.",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "product.tile12.waitlistSheet.style",
-    "label": "Notify Me Sheet (after the waitlist button)",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile12.waitlistSheetBackgroundColor",
-        "label": "Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetTextColor",
-        "label": "Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetButtonColor",
-        "label": "Sign In Button",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile12.waitlistSheetButtonTextColor",
-        "label": "Sign In Text",
-        "type": "color",
-        "advanced": false
       }
     ]
   },
@@ -48910,7 +48609,7 @@
         "advanced": false
       },
       {
-        "id": "variantSelector.tile2.waitlistLabel",
+        "id": "variantSelector.tile2.soldOutLabel",
         "label": "Sold-Out Note",
         "help": "Under a sold-out option.",
         "type": "text",
@@ -48987,12 +48686,12 @@
       {
         "id": "variantSelector.tile2.soldOutStyle",
         "label": "Sold-Out Value",
-        "help": "Waitlist Word: The waitlist word under it.",
+        "help": "Sold-Out Word: the sold-out word under it.",
         "type": "radio",
         "options": [
           {
             "value": "note",
-            "label": "Waitlist Word"
+            "label": "Sold-Out Word"
           },
           {
             "value": "crossedOut",
@@ -49519,103 +49218,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "variantSelector.tile4.outOfStock.basic",
-    "label": "Out of Stock",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.outOfStockTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.outOfStockMessage",
-        "label": "Message",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistLabel",
-        "label": "Waitlist Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.loginToWaitlistLabel",
-        "label": "Signed-out Button",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "variantSelector.tile4.outOfStock.settings",
-    "label": "Out of Stock",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.outOfStockLayout",
-        "label": "Out of Stock Style",
-        "help": "Full: Title, message and button.",
-        "type": "radio",
-        "options": [
-          {
-            "value": "noteAndButton",
-            "label": "Full"
-          },
-          {
-            "value": "button",
-            "label": "Button only"
-          }
-        ],
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.showWaitlistIcon",
-        "label": "Show Heart",
-        "help": "On the waitlist button.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "variantSelector.tile4.outOfStock.style",
-    "label": "Out of Stock",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.outOfStockTitleColor",
-        "label": "Title Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.outOfStockMessageColor",
-        "label": "Message Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "variantSelector.tile4.inCart.basic",
     "label": "View Cart (once the cart holds the size)",
     "screens": [
@@ -49769,98 +49371,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "variantSelector.tile4.auction.basic",
-    "label": "In an Auction",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.auctionTitle",
-        "label": "Title",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.auctionMessage",
-        "label": "Details",
-        "help": "Under the ?, or alone.",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.auctionDetailsLabel",
-        "label": "? Button",
-        "help": "Read aloud by screen readers.",
-        "type": "text",
-        "maxLength": 60,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "variantSelector.tile4.auction.settings",
-    "label": "In an Auction",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.blockedLayout",
-        "label": "Notice Style",
-        "help": "Title + ?: Title, with the details under a ?. Details Only: centred.",
-        "type": "radio",
-        "options": [
-          {
-            "value": "titleAndDetails",
-            "label": "Title + ?"
-          },
-          {
-            "value": "message",
-            "label": "Details Only"
-          }
-        ],
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "variantSelector.tile4.auction.style",
-    "label": "In an Auction",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.noticeBackgroundColor",
-        "label": "Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.noticeTextColor",
-        "label": "Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.noticeDetailsColor",
-        "label": "Details Color",
-        "help": "And the ?",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "variantSelector.tile4.twoButtons.basic",
     "label": "Two-Button Layout",
     "screens": [
@@ -49868,30 +49378,8 @@
     ],
     "fields": [
       {
-        "id": "variantSelector.tile4.notifyMeLabel",
-        "label": "Notify Me Button",
-        "help": "Out of stock, pre-order.",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.loginToNotifyLabel",
-        "label": "Signed-out Notify",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
         "id": "variantSelector.tile4.outOfStockLabel",
         "label": "Out of Stock",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.fullyReservedLabel",
-        "label": "Fully Reserved",
         "type": "text",
         "maxLength": 30,
         "advanced": false
@@ -50077,96 +49565,6 @@
         "max": 16,
         "help": "0–16",
         "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "variantSelector.tile4.waitlistSheet.basic",
-    "label": "Notify Me Sheet (after the waitlist button)",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.waitlistSheetSignedOutTitle",
-        "label": "Signed-out Heading",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetSignedOutMessage",
-        "label": "Signed-out Message",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetSignedInTitle",
-        "label": "Signed-in Heading",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetSignedInMessage",
-        "label": "Signed-in Message",
-        "type": "text",
-        "maxLength": 120,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetLoginLabel",
-        "label": "Sign In Button",
-        "help": "Signed out.",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetCloseLabel",
-        "label": "Close Button",
-        "help": "Read aloud by screen readers.",
-        "type": "text",
-        "maxLength": 30,
-        "advanced": true
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "variantSelector.tile4.waitlistSheet.style",
-    "label": "Notify Me Sheet (after the waitlist button)",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile4.waitlistSheetBackgroundColor",
-        "label": "Background",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetTextColor",
-        "label": "Text Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetButtonColor",
-        "label": "Sign In Button",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile4.waitlistSheetButtonTextColor",
-        "label": "Sign In Text",
-        "type": "color",
-        "advanced": false
       }
     ]
   },

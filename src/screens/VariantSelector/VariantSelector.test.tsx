@@ -59,8 +59,6 @@ jest.mock("@tiledev/sdk-shopify", () => ({
       favorite: { isFavorite: false, toggle: jest.fn() },
     };
   },
-  useCustomer: () => ({ loggedIn: false, customer: null }),
-  useSignIn: () => ({ start: jest.fn(), signingIn: false, failed: false }),
   useCheckout: () => ({ start: jest.fn(), follow: jest.fn(), preparing: false }),
   useQuickAdd: () => ({ add: jest.fn(), addingProductIds: [] }),
   useWishlist: () => ({ ids: [], toggle: jest.fn() }),
@@ -108,11 +106,12 @@ beforeEach(() => {
 });
 
 describe("the variant page in auction mode (a lot on an auction show, opened by the Live screen)", () => {
-  test("shows the product page's auction notice, the title's badge and the bar's, and offers no add", async () => {
+  test("shows the title's auction badge, and the bar's Sold out: no add", async () => {
     mockParams = { handle: "everyday-crew-tee", beingAuctioned: true };
     await renderTile(<VariantSelector />);
-    expect(screen.getAllByText("This item is being auctioned")).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: /Add to Cart|ADD TO CART|Preauthorize|Waitlist|Notify/i })).not.toBeOnTheScreen();
+    expect(screen.getAllByText("This item is being auctioned")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Sold out" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Add to Cart|ADD TO CART|Preauthorize/i })).not.toBeOnTheScreen();
   });
 
   test("under auction whatever the product's tags say; without it, the product page's tag rule as before", async () => {

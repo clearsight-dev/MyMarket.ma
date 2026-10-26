@@ -8,7 +8,7 @@ import {
   type ParamListBase,
   type RouteProp,
 } from "@react-navigation/native";
-import { waitlistSubscriptionEvent, type AddedFromShow } from "@tiledev/sdk-analytics-core";
+import type { AddedFromShow } from "@tiledev/sdk-analytics-core";
 import { reportShowAdd, useLiveSession, useLiveShow, type LiveRoomAnnouncement } from "@tiledev/sdk-apptile-live-selling";
 import {
   type AttributionSource,
@@ -18,10 +18,8 @@ import {
   PRODUCT_PAGE_IMAGE,
   sizedImageUrl,
   useCheckout,
-  useCustomer,
   useProductPage,
   useQuickAdd,
-  useSignIn,
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useCallback, useEffect, useState } from "react";
@@ -93,7 +91,8 @@ type VariantSelectorRoute = RouteProp<
  *   shows the add itself. **Closing "Success!"** closes the page too: the shopper is done here.
  *   **Proceed to Checkout**, once the cart is ready, closes it too: Checkout takes the page's place, over
  *   the screen it was opened from (ENG-954); sent to the cart instead, the Cart opens over the page, which
- *   stays under it. **View Cart** and **joining the waitlist** close the page; View Cart then opens the cart.
+ *   stays under it. **View Cart** closes the page, then opens the cart. A sold-out size can't be added: the
+ *   bar says Sold out (docs/D2C.md).
  * - **Over a live show** (the Live screen's credit, `addedFromShow` a live stream), Checkout and View Cart
  *   first shrink the show into the in-app bubble, as the Live header's cart does, so it plays on over them
  *   (decided 2026-10-22, Head of Engineering: "Shrink into the bubble"). Only a show on air shrinks; one
@@ -144,7 +143,6 @@ export default function VariantSelector() {
   // Read before the page: with two buttons the bar shows an add itself, so "Success!" doesn't open.
   const bottomBar = useLLGroup<ProductPageBottomBar01Props>(["variantSelector", "tile4"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
-    waitlistLabel: app.buttons.addToWaitlistLabel,
     cartIcon: app.buttons.cartIcon,
   });
   const [successSheetVisible, setSuccessSheetVisible] = useState(false);
@@ -155,9 +153,6 @@ export default function VariantSelector() {
     return () => task.cancel();
   }, []);
 
-  const customer = useCustomer();
-  // Signed out, Add to Waitlist signs in here; a sheet that can't reach the store says so.
-  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }), alertOnFailure: true });
   const productPage = useProductPage(handle, {
     imageTransform: PRODUCT_PAGE_IMAGE,
     // The product page's auction rule (the `SEARCH-BLOCKED` tag); a lot on an auction show is always under auction.
@@ -171,14 +166,6 @@ export default function VariantSelector() {
     onAdded: (_result, { product, variant }) => {
       if (product) reportShowAdd({ addedFromShow, announceToLiveRoom }, analytics.track, product, variant);
       if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);
-    },
-    onSignInNeeded: () => void signIn.start(),
-    onJoinedWaitlist: (joined) => {
-      if (joined.added) {
-        const subscribed = waitlistSubscriptionEvent(joined);
-        analytics.track(subscribed.name, subscribed.properties);
-      }
-      close();
     },
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
@@ -295,10 +282,8 @@ export default function VariantSelector() {
         pending={!selection.known}
         adding={productPage.cart.adding}
         soldOut={selection.known && !selection.variant}
-        signedIn={customer.loggedIn}
         onAddToCart={purchase.add}
         onPreorder={purchase.preorder}
-        onAddToWaitlist={purchase.joinWaitlist}
         onIncrease={purchase.increase}
         onDecrease={purchase.removeOne}
         onViewCart={() => {

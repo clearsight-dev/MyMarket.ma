@@ -45,12 +45,12 @@ function option(name: string, values: Record<string, ValueState>): OptionState {
 const color = option("Color", { Ivory: { selected: true, left: 6 }, Sage: { left: 3 }, Wine: { left: 0 } });
 const size = option("Size", { S: { left: 4 }, M: { selected: true, left: 6 }, L: { left: 0 }, XL: { left: null } });
 
-/** The same dress with the sold-out L chosen: the screen then offers the waitlist. */
+/** The same dress with the sold-out L chosen: the screen's bar then says Sold out. */
 const soldOutSize = option("Size", { S: { left: 4 }, M: { left: 6 }, L: { selected: true, left: 0 }, XL: { left: null } });
 
 /**
  * Sizes on the store's pre-order plan: L sold out (0 left) and XL oversold (10 more ordered than the
- * store had), both pre-ordered; XXL sold out with no plan, the waitlist.
+ * store had), both pre-ordered; XXL sold out with no plan.
  */
 const preorderSizes = option("Size", {
   S: { left: 4 },
@@ -82,18 +82,18 @@ export const fixtures = {
   ownWording: {
     groups: [option("Color", { Ivory: { left: 6 }, Wine: { left: 0 } }), option("Size", { S: { left: 4 } })],
     promptTemplate: "Pick your {option}",
-    waitlistLabel: "Join waitlist",
+    soldOutLabel: "All gone",
     leftSuffix: "to go",
   },
   // The 2026-10-08 Add to Bag sheet's look: square boxes, the chosen one outlined, sold-out ones crossed out.
   boxes: { groups: [color, soldOutSize], chipRadius: 0, selectedStyle: "outlined", soldOutStyle: "crossedOut", accentColor: "#1C1714" },
-  // Sold-out sizes that can be pre-ordered (one oversold) say the pre-order word; one that can't, Waitlist.
+  // Sold-out sizes that can be pre-ordered (one oversold) say the pre-order word; one that can't, Sold Out.
   preorder: { groups: [color, preorderSizes] },
   // The same on the Add to Bag sheet's look: only the size that can't be pre-ordered is crossed out.
   preorderBoxes: { groups: [preorderSizes], chipRadius: 0, selectedStyle: "outlined", soldOutStyle: "crossedOut", accentColor: "#1C1714" },
   // The PM's own pre-order word.
   preorderOwnWording: { groups: [preorderSizes], preorderLabel: "Pre-order now" },
-  // From an SDK without `preorder`: sold-out sizes say Waitlist as before, and the oversold one no count.
+  // From an SDK without `preorder`: sold-out sizes say Sold Out as before, and the oversold one no count.
   preorderFromOlderSdk: { groups: [preorderSizesFromOlderSdk] },
   // A product with one variant has no options to choose.
   noOptions: { groups: [] },

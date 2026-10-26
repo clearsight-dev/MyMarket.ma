@@ -8,10 +8,8 @@ import {
   shopify,
   useCart,
   useCheckout,
-  useCustomer,
   useProductPage,
   useQuickAdd,
-  useSignIn,
   useWishlist,
 } from "@tiledev/sdk-shopify";
 import { useEffect, useState } from "react";
@@ -33,7 +31,7 @@ import {
   type ProductTitle01Props,
   type VariantSelector01Props,
 } from "@/components/modules";
-import { DefaultEvents, productParams, waitlistSubscriptionEvent } from "@tiledev/sdk-analytics-core";
+import { DefaultEvents, productParams } from "@tiledev/sdk-analytics-core";
 import { useAnalytics, useAppSettings, useLLGroup, useTheme } from "@/core/providers";
 
 const COPY = {
@@ -49,14 +47,13 @@ type ProductRoute = RouteProp<{ Product: { handle?: string; playVideo?: "1" } },
  * selection and price, stock and the pre-write stock ceiling (its refusal toasts through the SDK's
  * alerts), the gallery's opening slide, the description, the share link, and buying (`purchase`, 0.15,
  * "Way 1": what the bottom bar offers, with Cart Hold's held-out sizes through the cart extensions, and
- * what its buttons do, the stepper and the waitlist included).
+ * what its buttons do, the stepper included). A sold-out size can't be added: the bar says Sold out
+ * (docs/D2C.md).
  *
  * This screen keeps what is the app's own: the Live Layer per tile, the auction rule, navigation, the share
- * sheet, analytics, recording the view for the recently viewed list, and the "Success!" sheet's visibility. Joining the waitlist sends the back-in-stock
- * signal the platform's push automation selects on, then opens the Waitlist tab; signed out, it signs in
- * first (the shopper then taps again). The video players, the description and the photo gallery start
- * after the push animation, not in the first frame; the bottom bar's "Success!" sheet mounts the first
- * time it opens.
+ * sheet, analytics, recording the view for the recently viewed list, and the "Success!" sheet's visibility.
+ * The video players, the description and the photo gallery start after the push animation, not in the
+ * first frame; the bottom bar's "Success!" sheet mounts the first time it opens.
  *
  * The gallery leads with the clip the merchant featured for the product in a live show
  * (sdk-apptile-live-selling's `useFeaturedClip`, ProductGalleryWithLiveClip01), playing only its cut;
@@ -89,13 +86,8 @@ export default function Product() {
   // their numbers aren't reused).
   const bottomBar = useLLGroup<Partial<ProductPageBottomBar01Props>>(["product", "tile12"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
-    waitlistLabel: app.buttons.addToWaitlistLabel,
     cartIcon: app.buttons.cartIcon,
   });
-
-  const customer = useCustomer();
-  // Signed out, Add to Waitlist signs in here, as production does; a sheet that can't reach the store says so.
-  const signIn = useSignIn({ onOpenSignInPage: (method) => nav.navigate("SignIn", { method }), alertOnFailure: true });
 
   const productPage = useProductPage(handle, {
     imageTransform: PRODUCT_PAGE_IMAGE,
@@ -115,15 +107,6 @@ export default function Product() {
     },
     // "You May Also Like": below the fold, read after the push animation, in the grids' card size.
     recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },
-    onSignInNeeded: () => void signIn.start(),
-    onJoinedWaitlist: (joined) => {
-      // What gets the shopper a push when it's back: the platform's automation selects on this event.
-      if (joined.added) {
-        const subscribed = waitlistSubscriptionEvent(joined);
-        analytics.track(subscribed.name, subscribed.properties);
-      }
-      nav.navigate("Tabs", { screen: "Waitlist" });
-    },
   });
   const { shown: displayedProduct, selection, status, purchase } = productPage;
   const featured = useFeaturedClip(displayedProduct?.id);
@@ -267,10 +250,8 @@ export default function Product() {
         pending={!selection.known}
         adding={productPage.cart.adding}
         soldOut={selection.known && !selection.variant}
-        signedIn={customer.loggedIn}
         onAddToCart={purchase.add}
         onPreorder={purchase.preorder}
-        onAddToWaitlist={purchase.joinWaitlist}
         onIncrease={purchase.increase}
         onDecrease={purchase.removeOne}
         bottomInset={insets.bottom}

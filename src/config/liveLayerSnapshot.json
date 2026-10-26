@@ -524,8 +524,6 @@
             "borderColor": "#E4E3E3",
             "compareAtPriceColor": "#777472",
             "disabledTextColor": "#777472",
-            "noticeDetailsColor": "#777472",
-            "outOfStockMessageColor": "#777472",
             "inCartNoteColor": "#777472",
             "oneButtonDisabledTextColor": "#777472"
           },
@@ -951,8 +949,6 @@
             "borderColor": "#E4E3E3",
             "compareAtPriceColor": "#777472",
             "disabledTextColor": "#777472",
-            "noticeDetailsColor": "#777472",
-            "outOfStockMessageColor": "#777472",
             "inCartNoteColor": "#777472",
             "oneButtonDisabledTextColor": "#777472"
           },
@@ -1761,8 +1757,6 @@
             "borderColor": "#E4E3E3",
             "compareAtPriceColor": "#777472",
             "disabledTextColor": "#777472",
-            "noticeDetailsColor": "#777472",
-            "outOfStockMessageColor": "#777472",
             "inCartNoteColor": "#777472",
             "oneButtonDisabledTextColor": "#777472"
           },
@@ -2188,8 +2182,6 @@
             "borderColor": "#E4E3E3",
             "compareAtPriceColor": "#777472",
             "disabledTextColor": "#777472",
-            "noticeDetailsColor": "#777472",
-            "outOfStockMessageColor": "#777472",
             "inCartNoteColor": "#777472",
             "oneButtonDisabledTextColor": "#777472"
           },
