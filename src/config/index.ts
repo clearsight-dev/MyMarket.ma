@@ -43,6 +43,15 @@ export const REF_NUMBER = extra.refNumber;
 export const TILE = extra.tile;
 
 /**
+ * The Live Layer category this app reads first (`extra.tile.liveLayerCategory`, 2026-10-26): empty, the
+ * base layer every app on the Tile app shares. A store's rebuilt app that shares its Tile app with the app
+ * it replaces sets its own, so its values are published where the old app never looks: the old app reads
+ * the base layer, this one `<category>`, then the base layer when nothing is published there. The Live Layer
+ * scripts publish to and read the same category.
+ */
+export const LIVE_LAYER_CATEGORY = (TILE as { liveLayerCategory?: string }).liveLayerCategory?.trim() ?? "";
+
+/**
  * The bundled copy of what this build's environment has published to its Live Layer, shown on a launch's
  * first render (`npm run live-layer:snapshot` before every build and update; docs/ARCHITECTURE.md §7.1).
  * Null when nothing is published.

@@ -20788,6 +20788,143 @@
   {
     "type": "tile",
     "category": "basic",
+    "id": "account.tile19.link.basic",
+    "label": "Link",
+    "screens": [
+      "Account"
+    ],
+    "fields": [
+      {
+        "id": "account.tile19.label",
+        "label": "Text",
+        "help": "Empty hides the link.",
+        "type": "text",
+        "maxLength": 40,
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.url",
+        "label": "Opens",
+        "type": "url",
+        "maxLength": 500,
+        "help": "An https:// page, a mailto: address or a tel: number. Anything else hides the link.",
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "settings",
+    "id": "account.tile19.link.settings",
+    "label": "Link",
+    "screens": [
+      "Account"
+    ],
+    "fields": [
+      {
+        "id": "account.tile19.showIcon",
+        "label": "Show Icon",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.showChevron",
+        "label": "Show Arrow",
+        "type": "boolean",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.showDivider",
+        "label": "Show Divider",
+        "type": "boolean",
+        "help": "Off: no line under the row, or round the row when outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.rowStyle",
+        "label": "Row Style",
+        "help": "Divided: a line under the row. Outlined: a border round the row.",
+        "type": "radio",
+        "options": [
+          {
+            "value": "divided",
+            "label": "Divided"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined"
+          }
+        ],
+        "advanced": false
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "style",
+    "id": "account.tile19.link.style",
+    "label": "Link",
+    "screens": [
+      "Account"
+    ],
+    "fields": [
+      {
+        "id": "account.tile19.icon",
+        "label": "Icon",
+        "type": "icon",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.textColor",
+        "label": "Text Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.labelTypography",
+        "label": "Row Font",
+        "type": "typography",
+        "advanced": true
+      },
+      {
+        "id": "account.tile19.iconColor",
+        "label": "Icon Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.dividerColor",
+        "label": "Divider Color",
+        "type": "color",
+        "help": "The outline's color too, when the row is outlined.",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.rowColor",
+        "label": "Row Color",
+        "type": "color",
+        "advanced": false
+      },
+      {
+        "id": "account.tile19.rowCornerRadius",
+        "label": "Row Corners",
+        "type": "slider",
+        "min": 0,
+        "max": 16,
+        "help": "0–16",
+        "advanced": true
+      },
+      {
+        "id": "account.tile19.spacing",
+        "label": "Spacing",
+        "type": "spacing",
+        "advanced": true
+      }
+    ]
+  },
+  {
+    "type": "tile",
+    "category": "basic",
     "id": "account.tile17.logout.basic",
     "label": "Logout",
     "screens": [

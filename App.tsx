@@ -25,6 +25,7 @@ import {
   APP_NAME,
   CART_SOURCE_NAME,
   ENV,
+  LIVE_LAYER_CATEGORY,
   LIVE_LAYER_SNAPSHOT,
   LIVE_SELLING,
   LOGROCKET,
@@ -136,7 +137,13 @@ function App() {
       <SafeAreaProvider>
         <ErrorBoundaryProvider>
           <LaunchPermissions />
-          <LiveLayerProvider endpoint={TILE.liveLayerEndpoint} appId={TILE.appId} env={ENV} snapshot={LIVE_LAYER_SNAPSHOT}>
+          <LiveLayerProvider
+            endpoint={TILE.liveLayerEndpoint}
+            appId={TILE.appId}
+            env={ENV}
+            snapshot={LIVE_LAYER_SNAPSHOT}
+            initialCats={LIVE_LAYER_CATEGORY ? [LIVE_LAYER_CATEGORY, "default"] : undefined}
+          >
             <ThemeProvider>
               <AnalyticsProvider>
                 <TileNotificationProvider>

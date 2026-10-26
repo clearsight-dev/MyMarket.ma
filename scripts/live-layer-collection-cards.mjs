@@ -3,7 +3,7 @@
  * One-time move of an app's published collection cards to the dashboard's collection list (2026-10-18):
  * `CollectionsGrid01`, `CollectionsCarousel01` and `SuggestionPills01` take `items` as a
  * `TShopifyCollectionList`, each item `{ type: "collection", id, handle, title, image }`, where they took
- * `{ title, collectionHandle, imageUrl }`. Every list of the old shape in the base layer (category "") is
+ * `{ title, collectionHandle, imageUrl }`. Every list of the old shape in the app's Live Layer (its category, else the base layer "") is
  * rewritten: the handle stays, the card's own words stay as `title`, its own photo as `image` (none: the
  * collection's own image), and the id is read from the store (Storefront API, the app's own token).
  *
@@ -31,11 +31,11 @@ const app = JSON.parse(fs.readFileSync(new URL("../app.json", import.meta.url), 
 const { appId, liveLayerEndpoint } = app.extra.tile;
 const shop = app.extra.shopify;
 
-/** What is published now for the base layer, read from the CDN as the app reads it. */
+/** What is published now for this app's category (extra.tile.liveLayerCategory, else the base layer), read as the app reads it. */
 async function publishedNow() {
   const manifest = await fetch(`${liveLayerEndpoint}/live-layer/${appId}/${env}/manifest.json?t=${Date.now()}`);
   if (!manifest.ok) return { config: {}, version: undefined };
-  const layer = (await manifest.json()).layers?.[""];
+  const layer = (await manifest.json()).layers?.[String(app.extra.tile.liveLayerCategory ?? "").trim()];
   if (!layer) return { config: {}, version: undefined };
   const blob = await fetch(`${liveLayerEndpoint}/${layer.blobKey}`);
   return { config: (await blob.json()).config ?? {}, version: layer.version };
@@ -116,7 +116,7 @@ const response = await fetch(`${apiUrl}/api/apps/${encodeURIComponent(appId)}/li
   headers: { "Content-Type": "application/json", "x-user-token": token },
   body: JSON.stringify({
     config,
-    category: "",
+    category: String(app.extra.tile.liveLayerCategory ?? "").trim(),
     ...(now.version != null ? { baseVersion: now.version } : {}),
     note: "Collection cards moved to the dashboard's collection list",
   }),

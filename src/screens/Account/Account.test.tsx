@@ -17,8 +17,10 @@ jest.mock("@react-navigation/native", () => ({
 let mockSignInOptions: { onOpenSignInPage?: (method: string) => void } = {};
 const mockLogout = jest.fn(async () => undefined);
 let mockLoggedIn = true;
+const mockOpenWebPage = jest.fn();
 jest.mock("@tiledev/sdk-shopify", () => ({
   ...jest.requireActual<Record<string, unknown>>("@tiledev/sdk-shopify"),
+  openWebPage: (...args: unknown[]) => mockOpenWebPage(...args),
   useCart: () => ({ itemCount: 0 }),
   useCustomer: () => ({
     loggedIn: mockLoggedIn,
@@ -75,6 +77,17 @@ describe("Account, on sdk-shopify", () => {
     await renderTile(<Account />);
     await user.press(screen.getByRole("button", { name: "Notification Center" }));
     expect(mockNav.navigate).toHaveBeenCalledWith("NotificationHistory");
+  });
+
+  // Apple's Guideline 5.1.1(v): an app with sign-in offers a way to delete the account (2026-10-26).
+  test("the delete-account row shows only when the store gives its deletion page, and opens it", async () => {
+    const user = userEvent.setup();
+    await renderTile(<Account />);
+    expect(screen.queryByRole("link", { name: "Delete my account" })).not.toBeOnTheScreen();
+    mockPublished = { "account.tile19": { url: "https://example.com/pages/delete-account" } };
+    await renderTile(<Account />);
+    await user.press(screen.getByRole("link", { name: "Delete my account" }));
+    expect(mockOpenWebPage).toHaveBeenCalledWith("https://example.com/pages/delete-account");
   });
 
   test("signing in on the app's own page goes to SignIn with the method", async () => {

@@ -41,6 +41,10 @@ const CONTACT_PAGE: MenuLink01Props = { url: APP_INFO.brand.contactUrl };
 const SHIPPING_POLICY_PAGE: MenuLink01Props = { url: APP_INFO.brand.shippingPolicyUrl };
 const REFUND_POLICY_PAGE: MenuLink01Props = { url: APP_INFO.brand.refundPolicyUrl };
 const REWARDS_PAGE: MenuLink01Props = { url: APP_INFO.brand.rewardsUrl };
+// The store's account-deletion request (a form or page): Apple requires an app where shoppers sign in to offer
+// a way to delete the account (Guideline 5.1.1(v)). Empty `extra.brand.deleteAccountUrl`: no row (MenuLink01
+// draws nothing without an address). As K-Marie's app offered it (2026-10-26).
+const DELETE_ACCOUNT_PAGE: MenuLink01Props = { url: APP_INFO.brand.deleteAccountUrl };
 
 // The store's own pages (policies, contact) in the in-app browser: the app owns the store's domain, so
 // the phone would hand them back to the app (src/core/services/storeLinks.ts). Other sites in the phone's browser.
@@ -56,6 +60,7 @@ const POLICY_LINK: MenuLink01Props = { label: "Privacy Policy" };
 const CONTACT_LINK: MenuLink01Props = { label: "Contact Us" };
 const SHIPPING_LINK: MenuLink01Props = { label: "Shipping" };
 const RETURNS_LINK: MenuLink01Props = { label: "Returns" };
+const DELETE_ACCOUNT_LINK: MenuLink01Props = { label: "Delete my account" };
 
 /**
  * Account: who is signed in (or Sign In), the account, settings and link rows, and Logout.
@@ -97,6 +102,7 @@ export default function Account() {
   const shippingLink = useLLGroup(["account", "tile14"], SHIPPING_LINK, SHIPPING_POLICY_PAGE);
   const returnsLink = useLLGroup(["account", "tile15"], RETURNS_LINK, REFUND_POLICY_PAGE);
   const rewardsLink = useLLGroup<MenuLink01Props>(["account", "tile16"], undefined, REWARDS_PAGE);
+  const deleteAccountLink = useLLGroup(["account", "tile19"], DELETE_ACCOUNT_LINK, DELETE_ACCOUNT_PAGE);
   const logoutButton = useLLGroup<LogoutButton01Props>(["account", "tile17"]);
   const version = useLLGroup<AppVersion01Props>(["account", "tile18"]);
 
@@ -154,6 +160,7 @@ export default function Account() {
         <MenuLink01 llPath="account.tile14" {...shippingLink} onPress={openLink} />
         <MenuLink01 llPath="account.tile15" {...returnsLink} onPress={openLink} />
         <MenuLink01 llPath="account.tile16" {...rewardsLink} onPress={openLink} />
+        <MenuLink01 llPath="account.tile19" {...deleteAccountLink} onPress={openLink} />
         {/* It asks before signing out: the confirmation is part of the tile (§6.2 rule 13). */}
         <LogoutButton01
           llPath="account.tile17"

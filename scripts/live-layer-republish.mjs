@@ -27,7 +27,7 @@
  */
 import fs from "node:fs";
 import { launchWarnings } from "./lib/launch-check.mjs";
-import { argumentsOf, countsOf, planLines, planMarkdown, publishConfig, readBundled, readPublished, republishPlan } from "./lib/republish.mjs";
+import { argumentsOf, countsOf, liveLayerCategoryOf, planLines, planMarkdown, publishConfig, readBundled, readPublished, republishPlan } from "./lib/republish.mjs";
 
 const options = argumentsOf(process.argv.slice(2));
 if (options.problem) {
@@ -38,15 +38,17 @@ const { env, publish } = options;
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const app = readJson(new URL("../app.json", import.meta.url)).expo;
 const { appId, liveLayerEndpoint } = app.extra.tile;
+// The app's own Live Layer category when it has one (extra.tile.liveLayerCategory), else the base layer.
+const category = liveLayerCategoryOf(app);
 const file = options.file ? readJson(options.file) : {};
 const changes = options.changes ? readJson(options.changes) : {};
 
 const now = options.fromSnapshot
-  ? readBundled(new URL("../src/config/liveLayerSnapshot.json", import.meta.url), env)
-  : await readPublished({ endpoint: liveLayerEndpoint, appId, env });
+  ? readBundled(new URL("../src/config/liveLayerSnapshot.json", import.meta.url), env, category)
+  : await readPublished({ endpoint: liveLayerEndpoint, appId, env, category });
 const { config, entries } = republishPlan(now.config, file, changes);
 const counts = countsOf(entries);
-const where = `${appId} ${env}${options.fromSnapshot ? " (the bundled copy)" : ""}`;
+const where = `${appId} ${env}${category ? ` category "${category}"` : ""}${options.fromSnapshot ? " (the bundled copy)" : ""}`;
 const published = now.version != null ? `version ${now.version} is published (${now.file})` : "nothing is published";
 
 if (options.markdown) {
@@ -79,7 +81,7 @@ if (!apiUrl || !token) {
 }
 const note = changes.about ? `Republish: ${String(changes.about).slice(0, 180)}` : "Republish: the six theme colours";
 try {
-  const answer = await publishConfig({ apiUrl, token, appId, env, config, version: now.version, note });
+  const answer = await publishConfig({ apiUrl, token, appId, env, config, version: now.version, note, category });
   console.log(`Published ${env}: ${answer.slice(0, 300)}`);
   console.log("Next: npm run live-layer:snapshot, and commit src/config/liveLayerSnapshot.json.");
 } catch (error) {

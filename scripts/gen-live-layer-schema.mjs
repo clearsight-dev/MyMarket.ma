@@ -118,6 +118,7 @@ const INSTANCES = [
   ["account.tile14", "MenuLink01", ["Account"]],
   ["account.tile15", "MenuLink01", ["Account"]],
   ["account.tile16", "MenuLink01", ["Account"]],
+  ["account.tile19", "MenuLink01", ["Account"]],
   ["account.tile17", "LogoutButton01", ["Account"]],
   ["account.tile18", "AppVersion01", ["Account"]],
   // Account's settings pages (2026-10-04).

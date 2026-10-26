@@ -261,12 +261,20 @@ export function argumentsOf(argv) {
   };
 }
 
-/** What is published now for the base layer (category ""), read from the CDN as the app reads it. */
-export async function readPublished({ endpoint, appId, env }) {
+/**
+ * The Live Layer category a store's app reads first and publishes to (`extra.tile.liveLayerCategory`,
+ * 2026-10-26): empty for the base layer every app on the Tile app shares.
+ */
+export function liveLayerCategoryOf(app) {
+  return String(app?.extra?.tile?.liveLayerCategory ?? "").trim();
+}
+
+/** What is published now for `category` (the base layer "" by default), read from the CDN as the app reads it. */
+export async function readPublished({ endpoint, appId, env, category = "" }) {
   const manifest = await fetch(`${endpoint}/live-layer/${appId}/${env}/manifest.json?t=${Date.now()}`);
   if (manifest.status === 403 || manifest.status === 404) return { config: {}, version: undefined };
   if (!manifest.ok) throw new Error(`${manifest.status} reading ${env}'s manifest`);
-  const layer = (await manifest.json()).layers?.[""];
+  const layer = (await manifest.json()).layers?.[category];
   if (!layer) return { config: {}, version: undefined };
   const blob = await fetch(`${endpoint}/${layer.blobKey}`);
   if (!blob.ok) throw new Error(`${blob.status} reading ${layer.blobKey}`);
@@ -274,22 +282,22 @@ export async function readPublished({ endpoint, appId, env }) {
 }
 
 /** The same, from the bundled copy (src/config/liveLayerSnapshot.json), for a dry run without the network. */
-export function readBundled(snapshotFile, env) {
+export function readBundled(snapshotFile, env, category = "") {
   const snapshot = JSON.parse(fs.readFileSync(snapshotFile, "utf8"))[env];
-  const layer = snapshot?.manifest?.layers?.[""];
+  const layer = snapshot?.manifest?.layers?.[category];
   return { config: layer ? snapshot.files?.[layer.blobKey] ?? {} : {}, version: layer?.version, file: layer?.blobKey };
 }
 
 /**
- * Publishes a whole config for the base layer through tile-backend (`POST /api/apps/:appId/live-layer/:env/publish`,
+ * Publishes a whole config for `category` (the base layer "" by default) through tile-backend (`POST /api/apps/:appId/live-layer/:env/publish`,
  * what the dashboard's Publish calls), against the version it was planned from (`baseVersion`), so a publish
  * made meanwhile is refused rather than overwritten. Returns the answer's text; throws when refused.
  */
-export async function publishConfig({ apiUrl, token, appId, env, config, version, note }) {
+export async function publishConfig({ apiUrl, token, appId, env, config, version, note, category = "" }) {
   const response = await fetch(`${apiUrl}/api/apps/${encodeURIComponent(appId)}/live-layer/${env}/publish`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-user-token": token },
-    body: JSON.stringify({ config, category: "", ...(version != null ? { baseVersion: version } : {}), note }),
+    body: JSON.stringify({ config, category, ...(version != null ? { baseVersion: version } : {}), note }),
   });
   const answer = await response.text();
   if (!response.ok) throw new Error(`publish refused: ${response.status} ${answer}`);
