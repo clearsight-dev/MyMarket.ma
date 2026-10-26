@@ -1926,56 +1926,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "home.tile2.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Home"
-    ],
-    "fields": [
-      {
-        "id": "home.tile2.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "home.tile2.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Home"
-    ],
-    "fields": [
-      {
-        "id": "home.tile2.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "home.tile2.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "home.tile2.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "home.tile2.error.basic",
     "label": "Error State",
     "screens": [
@@ -3953,56 +3903,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "mostPopular.tile1.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "MostPopular"
-    ],
-    "fields": [
-      {
-        "id": "mostPopular.tile1.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "mostPopular.tile1.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "MostPopular"
-    ],
-    "fields": [
-      {
-        "id": "mostPopular.tile1.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "mostPopular.tile1.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "mostPopular.tile1.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "mostPopular.tile1.error.basic",
     "label": "Error State",
     "screens": [
@@ -5414,56 +5314,6 @@
         "id": "sale.tile1.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "sale.tile1.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Sale"
-    ],
-    "fields": [
-      {
-        "id": "sale.tile1.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "sale.tile1.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Sale"
-    ],
-    "fields": [
-      {
-        "id": "sale.tile1.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "sale.tile1.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "sale.tile1.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
         "advanced": false
       }
     ]
@@ -6889,56 +6739,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "activewear.tile1.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Activewear"
-    ],
-    "fields": [
-      {
-        "id": "activewear.tile1.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "activewear.tile1.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Activewear"
-    ],
-    "fields": [
-      {
-        "id": "activewear.tile1.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "activewear.tile1.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "activewear.tile1.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "activewear.tile1.error.basic",
     "label": "Error State",
     "screens": [
@@ -8357,56 +8157,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "tops.tile1.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Tops"
-    ],
-    "fields": [
-      {
-        "id": "tops.tile1.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "tops.tile1.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Tops"
-    ],
-    "fields": [
-      {
-        "id": "tops.tile1.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "tops.tile1.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "tops.tile1.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "tops.tile1.error.basic",
     "label": "Error State",
     "screens": [
@@ -9818,56 +9568,6 @@
         "id": "shoesAndMore.tile1.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "shoesAndMore.tile1.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "ShoesAndMore"
-    ],
-    "fields": [
-      {
-        "id": "shoesAndMore.tile1.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "shoesAndMore.tile1.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "ShoesAndMore"
-    ],
-    "fields": [
-      {
-        "id": "shoesAndMore.tile1.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "shoesAndMore.tile1.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "shoesAndMore.tile1.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
         "advanced": false
       }
     ]
@@ -12405,64 +12105,6 @@
       {
         "id": "product.tile2.lowStockColor",
         "label": "Low Stock Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "product.tile2.auction.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile2.auctionLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "product.tile2.auction.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile2.showAuctionBadge",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "product.tile2.auction.style",
-    "label": "Auction Badge",
-    "screens": [
-      "Product"
-    ],
-    "fields": [
-      {
-        "id": "product.tile2.badgeColor",
-        "label": "Badge Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "product.tile2.badgeTextColor",
-        "label": "Badge Text Color",
         "type": "color",
         "advanced": false
       }
@@ -15358,56 +15000,6 @@
         "id": "search.tile3.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "search.tile3.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Search"
-    ],
-    "fields": [
-      {
-        "id": "search.tile3.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "search.tile3.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Search"
-    ],
-    "fields": [
-      {
-        "id": "search.tile3.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "search.tile3.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "search.tile3.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
         "advanced": false
       }
     ]
@@ -21455,21 +21047,6 @@
         "advanced": false
       },
       {
-        "id": "cartItems.tile2.freeLabel",
-        "label": "Giveaway Price",
-        "help": "Once free.",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile2.prizePriceLabel",
-        "label": "Before Prize Price",
-        "type": "text",
-        "maxLength": 20,
-        "advanced": false
-      },
-      {
         "id": "cartItems.tile2.soldOutLabel",
         "label": "Sold Out",
         "help": "A line that can't be bought.",
@@ -21790,30 +21367,6 @@
         "label": "Pill Color",
         "type": "color",
         "advanced": false
-      },
-      {
-        "id": "cartItems.tile2.prizeCardColor",
-        "label": "Prize Card Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile2.prizeCardBorderColor",
-        "label": "Prize Card Outline",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile2.prizeIconColor",
-        "label": "Prize Gift Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "cartItems.tile2.prizeFullPriceColor",
-        "label": "Prize Old Price",
-        "type": "color",
-        "advanced": false
       }
     ]
   },
@@ -21869,22 +21422,6 @@
       {
         "id": "cartItems.tile2.loadingLabel",
         "label": "Cart Loading",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "cartItems.tile2.prizeLabel",
-        "label": "Prize Word",
-        "help": "What a giveaway prize is called.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "cartItems.tile2.fullPriceLabel",
-        "label": "Prize Old Price",
-        "help": "{price} is the price.",
         "type": "text",
         "maxLength": 40,
         "advanced": true
@@ -28625,56 +28162,6 @@
   {
     "type": "tile",
     "category": "basic",
-    "id": "favorites.tile2.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Favorites"
-    ],
-    "fields": [
-      {
-        "id": "favorites.tile2.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "favorites.tile2.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Favorites"
-    ],
-    "fields": [
-      {
-        "id": "favorites.tile2.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "favorites.tile2.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "favorites.tile2.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
     "id": "favorites.tile2.error.basic",
     "label": "Error State",
     "screens": [
@@ -31042,56 +30529,6 @@
         "id": "collection.tile2.cartIcon",
         "label": "Cart Icon",
         "type": "icon",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "collection.tile2.flag.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "Collection"
-    ],
-    "fields": [
-      {
-        "id": "collection.tile2.flagLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 24,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "collection.tile2.flag.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "Collection"
-    ],
-    "fields": [
-      {
-        "id": "collection.tile2.showFlag",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      },
-      {
-        "id": "collection.tile2.flagTag",
-        "label": "Product Tag",
-        "help": "The tag that shows the badge.",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": true
-      },
-      {
-        "id": "collection.tile2.hidePriceWhenFlagged",
-        "label": "Hide Its Price",
-        "help": "On a product with the tag.",
-        "type": "boolean",
         "advanced": false
       }
     ]
@@ -37593,64 +37030,6 @@
       {
         "id": "variantSelector.tile1.lowStockColor",
         "label": "Low Stock Color",
-        "type": "color",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "basic",
-    "id": "variantSelector.tile1.auction.basic",
-    "label": "Auction Badge",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile1.auctionLabel",
-        "label": "Badge Text",
-        "type": "text",
-        "maxLength": 40,
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "settings",
-    "id": "variantSelector.tile1.auction.settings",
-    "label": "Auction Badge",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile1.showAuctionBadge",
-        "label": "Show Auction Badge",
-        "type": "boolean",
-        "advanced": false
-      }
-    ]
-  },
-  {
-    "type": "tile",
-    "category": "style",
-    "id": "variantSelector.tile1.auction.style",
-    "label": "Auction Badge",
-    "screens": [
-      "VariantSelector"
-    ],
-    "fields": [
-      {
-        "id": "variantSelector.tile1.badgeColor",
-        "label": "Badge Color",
-        "type": "color",
-        "advanced": false
-      },
-      {
-        "id": "variantSelector.tile1.badgeTextColor",
-        "label": "Badge Text Color",
         "type": "color",
         "advanced": false
       }

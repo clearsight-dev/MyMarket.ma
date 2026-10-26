@@ -31,7 +31,6 @@
       "names": [
         "CARD_IMAGE",
         "PRODUCT_PAGE_IMAGE",
-        "isAuctioned",
         "useProductPage"
       ]
     },
@@ -66,7 +65,7 @@
     "const [successSheetVisible, setSuccessSheetVisible] = useState(false);",
     "const [sheetOpened, setSheetOpened] = useState(false);",
     "useEffect(() => {\n    const task = InteractionManager.runAfterInteractions(() => setSheetOpened(true));\n    return () => task.cancel();\n  }, []);",
-    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    // The product page's auction rule (the `SEARCH-BLOCKED` tag).\n    isBlocked: isAuctioned,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
+    "const productPage = useProductPage(handle, {\n    imageTransform: PRODUCT_PAGE_IMAGE,\n    initialVariantId: variantId,\n    // Under the description (2026-10-08): the product page's \"You May Also Like\", in the grids' card size.\n    recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },\n    // The SDK's landed add only (a refusal is `onRefused`).\n    onAdded: () => {\n      if (bottomBar.layout !== \"twoButtons\" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);\n    },\n  });",
     "const $group = useLLGroup<ProductPhotoStrip01Props>([\"$screen\", \"$tile\"]);"
   ],
   "node": "<ProductPhotoStrip01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  media={productPage.media.items}\n  loading={!productPage.product && !productPage.notFound && !productPage.error}\n  topInset={insets.top}\n  bottomInset={insets.bottom}\n/>"

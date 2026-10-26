@@ -1,6 +1,6 @@
 {
   "name": "ProductTitle01",
-  "description": "The product's title row: an optional photo, the title and chosen variant, auction badge, favourite star, share button and low-stock note.",
+  "description": "The product's title row: an optional photo, the title and chosen variant, favourite star, share button and low-stock note.",
   "categories": [
     "PDP"
   ],
@@ -188,36 +188,6 @@
         {
           "prop": "lowStockColor",
           "label": "Low Stock Color",
-          "type": "color"
-        }
-      ]
-    },
-    "auction": {
-      "label": "Auction Badge",
-      "basic": [
-        {
-          "prop": "auctionLabel",
-          "label": "Badge Text",
-          "type": "text",
-          "maxLength": 40
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showAuctionBadge",
-          "label": "Show Auction Badge",
-          "type": "boolean"
-        }
-      ],
-      "style": [
-        {
-          "prop": "badgeColor",
-          "label": "Badge Color",
-          "type": "color"
-        },
-        {
-          "prop": "badgeTextColor",
-          "label": "Badge Text Color",
           "type": "color"
         }
       ]

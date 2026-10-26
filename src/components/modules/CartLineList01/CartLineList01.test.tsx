@@ -13,7 +13,6 @@ const { colors } = THEME;
 /** What a screen reader says for each line: the row read as one element. */
 const DRESS = "Blush Wrap Dress, Size S, $29.00, Quantity 2";
 const MUG = "Holiday Mug, Size 12 oz, $18.00, Quantity 1, Pre-order · $0.00 today, Pay $18.00 when it ships";
-const PRIZE = "Pearl Drop Earrings, Gold, Giveaway win, FREE, was $32.99, Quantity 1";
 const BOW_CLIPS = "Velvet Bow Clip, $12.00, Quantity 3";
 const CANDLE = "Fox Run Stick-Um Candle Adhesive, 0.5-Ounce, $6.99, Quantity 1";
 
@@ -87,7 +86,7 @@ describe("CartLineList01", () => {
 
   test("a screen reader reads each line as one element, skips the photo (the same link), and reaches each control beside it", async () => {
     await renderTile(<CartLineList01 {...fixtures.lines} />);
-    for (const name of [DRESS, MUG, PRIZE, BOW_CLIPS]) expect(link(name)).toBeOnTheScreen();
+    for (const name of [DRESS, MUG, BOW_CLIPS]) expect(link(name)).toBeOnTheScreen();
     expect(link(CANDLE)).toBeOnTheScreen();
     expect(isHiddenFromAccessibility(photoOf(DRESS))).toBe(true);
     for (const name of ["Decrease quantity of Blush Wrap Dress", "Increase quantity of Blush Wrap Dress", "Remove Blush Wrap Dress"]) {
@@ -102,9 +101,9 @@ describe("CartLineList01", () => {
     const user = userEvent.setup();
     await renderTile(<CartLineList01 {...fixtures.lines} onOpenProduct={onOpenProduct} />);
     await user.press(link(DRESS));
-    await fireEvent.press(photoOf(PRIZE));
+    await fireEvent.press(photoOf(CANDLE));
     expect(onOpenProduct).toHaveBeenNthCalledWith(1, "blush-wrap-dress");
-    expect(onOpenProduct).toHaveBeenNthCalledWith(2, "pearl-drop-earrings");
+    expect(onOpenProduct).toHaveBeenNthCalledWith(2, "product-line-2");
   });
 
   test("−, + and the bin each tell the screen which line", async () => {
@@ -241,39 +240,6 @@ describe("CartLineList01", () => {
     expect(screen.queryAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
   });
 
-  test("a giveaway prize is its own card: Price:, its struck full price, FREE; no −, + or bin", async () => {
-    const onOpenProduct = jest.fn();
-    const user = userEvent.setup();
-    await renderTile(<CartLineList01 {...fixtures.lines} onOpenProduct={onOpenProduct} />);
-    const card = link(PRIZE);
-    expect(card).toHaveTextContent("Pearl Drop EarringsGoldPrice:$32.99FREE");
-    expect(card).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF", borderWidth: 1, borderRadius: 8 });
-    expect(screen.getByText("Pearl Drop Earrings")).toHaveStyle({ fontWeight: "700" });
-    expect(screen.getByText("FREE")).toHaveStyle({ fontSize: 12.25, fontWeight: "700" });
-    expect(screen.getByText("$32.99")).toHaveStyle({ textDecorationLine: "line-through", color: "#B6B3B2" });
-    await user.press(card);
-    expect(onOpenProduct).toHaveBeenCalledWith("pearl-drop-earrings");
-    for (const control of ["Decrease quantity of", "Increase quantity of", "Remove"]) {
-      expect(screen.queryByRole("button", { name: `${control} Pearl Drop Earrings` })).not.toBeOnTheScreen();
-    }
-  });
-
-  test("a prize the store hasn't made free shows what it costs, never FREE; two won show how many", async () => {
-    const notFree = { ...everyLine[3], price: "$32.99", costsNothing: false, fullPrice: null, quantity: 2 };
-    await renderTile(<CartLineList01 lines={cartLines([notFree])} />);
-    expect(screen.getByText("Price:")).toBeOnTheScreen();
-    expect(screen.queryByText("FREE")).not.toBeOnTheScreen();
-    expect(screen.getByText("$32.99")).not.toHaveStyle({ textDecorationLine: "line-through" });
-    expect(screen.getByText("Quantity 2")).toBeOnTheScreen();
-    expect(link("Pearl Drop Earrings, Gold, Giveaway win, $32.99, Quantity 2")).toBeOnTheScreen();
-  });
-
-  test("a prize card takes its colours from the Live Layer", async () => {
-    await renderTile(<CartLineList01 {...fixtures.prizeRestyled} />);
-    expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F1F1F1", borderColor: colors.primary.light });
-    expect(screen.getByText("$32.99")).toHaveStyle({ color: "#707070" });
-  });
-
   test("draws the tiles in its children under the last line", async () => {
     await renderTile(
       <CartLineList01 {...fixtures.lines}>
@@ -335,9 +301,6 @@ describe("CartLineList01", () => {
     expect(screen.getByText("S size")).toBeOnTheScreen();
     expect(screen.getByText("Due today: $0.00")).toBeOnTheScreen();
     expect(screen.getByText("$18.00 when it lands")).toBeOnTheScreen();
-    expect(screen.getByText("On us")).toBeOnTheScreen();
-    expect(screen.getByText("Cost:")).toBeOnTheScreen();
-    expect(link("Pearl Drop Earrings, Gold, You won this, On us, $32.99 before, 1 in the bag")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "One more Blush Wrap Dress" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "One less Blush Wrap Dress" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Take out Blush Wrap Dress" })).toBeOnTheScreen();
@@ -351,10 +314,8 @@ describe("CartLineList01", () => {
 
   test("a PM who empties the words gets the defaults back: no blank price, and every control keeps its name", async () => {
     await renderTile(<CartLineList01 {...fixtures.wordsCleared} />);
-    for (const name of [DRESS, MUG, PRIZE, BOW_CLIPS]) expect(link(name)).toBeOnTheScreen();
+    for (const name of [DRESS, MUG, BOW_CLIPS]) expect(link(name)).toBeOnTheScreen();
     expect(link(CANDLE)).toBeOnTheScreen();
-    expect(screen.getByText("FREE")).toBeOnTheScreen();
-    expect(screen.getByText("Price:")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Decrease quantity of Blush Wrap Dress" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Remove Blush Wrap Dress" })).toBeOnTheScreen();
@@ -397,7 +358,7 @@ describe("CartLineList01", () => {
     expect(rowOf(DRESS)).toHaveStyle({ paddingTop: 16, paddingLeft: 16, marginBottom: 6 });
     expect(scroller().props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 0 }));
     expect(screen.getByRole("button", { name: "Remove Blush Wrap Dress" })).toBeOnTheScreen();
-    for (const name of [MUG, PRIZE, BOW_CLIPS]) expect(link(name)).toBeOnTheScreen();
+    for (const name of [MUG, BOW_CLIPS]) expect(link(name)).toBeOnTheScreen();
   });
 
   test("every Text follows the Accessibility screen's font-size switch: off by default, on when it's on", async () => {
@@ -478,9 +439,8 @@ describe("CartLineList01, cards and line options", () => {
     // The box's top above the first card, its bottom under the last, its sides beside each; 12 between.
     expect(rowOf(DRESS).parent).toHaveStyle({ paddingTop: 8, paddingRight: 8, paddingLeft: 8, paddingBottom: 0 });
     expect(rowOf(BOW_CLIPS).parent).toHaveStyle({ paddingTop: 12, paddingBottom: 8 });
-    // A prize keeps its own card, in a card's place.
-    expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF" });
-    expect(link(PRIZE).parent).toHaveStyle({ paddingTop: 12, paddingBottom: 0, paddingLeft: 8 });
+    // A card between them: 12 above it, its sides beside it, nothing under it.
+    expect(rowOf(MUG).parent).toHaveStyle({ paddingTop: 12, paddingBottom: 0, paddingLeft: 8 });
   });
 
   test("cards in the PM's colour, corners, padding and gap", async () => {
@@ -578,9 +538,6 @@ describe("CartLineList01, cards and line options", () => {
     expect(screen.getByText("$29.00")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByText("Pre-order · $0.00 today")).toHaveStyle({ color: colors.primary.light });
     expect(screen.getByText("Pre-order · $0.00 today").parent).toHaveStyle({ backgroundColor: "#E2E2E2" });
-    expect(link(PRIZE)).toHaveStyle({ backgroundColor: "#F7F3F1", borderColor: "#D9BBAF" });
-    expect(screen.getByText("$32.99")).toHaveStyle({ color: "#B6B3B2" });
-    expect(within(link(PRIZE)).getByTestId("icon:gift-outline")).toHaveProp("color", "#E0BEB0");
     expect(screen.getByRole("button", { name: "Increase quantity of Blush Wrap Dress" })).toHaveStyle({ borderColor: "#D4D4D4" });
     expect(screen.getByText("2")).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getAllByTestId("icon:trash-outline")[0]).toHaveProp("color", "#707070");

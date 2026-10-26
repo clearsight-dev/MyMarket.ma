@@ -5,8 +5,8 @@ import type { Product, ProductLike, ProductPageAdd } from "@tiledev/sdk-shopify"
 import { renderTile } from "@/test/renderTile";
 import VariantSelector from "./index";
 
-// The variant page on sdk-shopify's `useProductPage` (0.15, "Way 1"): what this screen wires itself (the
-// auction rule, its adds, "You May Also Like"), moved from `useVariantSelectorPage.test.tsx`. The bar's own
+// The variant page on sdk-shopify's `useProductPage` (0.15, "Way 1"): what this screen wires itself (its
+// adds, "You May Also Like"), moved from `useVariantSelectorPage.test.tsx`. The bar's own
 // rules are sdk-shopify's (`useProductPurchase`) and the photo strip's are its tile's.
 
 // Jest lets a mock factory read only names that start with "mock".
@@ -91,11 +91,12 @@ beforeEach(() => {
 });
 
 describe("the variant page's product rules", () => {
-  test("the product page's tag rule: a product tagged SEARCH-BLOCKED is blocked, any other can be added", async () => {
+  test("no auction rule: a product tagged SEARCH-BLOCKED can be added like any other (docs/D2C.md)", async () => {
+    mockProduct = product(["SEARCH-BLOCKED"]);
     await renderTile(<VariantSelector />);
-    expect(mockOptions.isBlocked?.(product())).toBe(false);
-    expect(mockOptions.isBlocked?.(product(["SEARCH-BLOCKED"]))).toBe(true);
-    expect(screen.getByRole("button", { name: /Add to Cart/i })).toBeOnTheScreen();
+    expect(mockOptions.isBlocked).toBeUndefined();
+    expect(screen.getByRole("button", { name: /Add to Cart/i })).toBeEnabled();
+    expect(screen.queryByText(/auction/i)).not.toBeOnTheScreen();
   });
 });
 

@@ -320,7 +320,7 @@ const Card = memo(function Card({ product, cardStyle, quickAdd, favoriteButton, 
   // Outlined: the card's colour inside an outline in the button's colour. Filled: a plate in the button's colour.
   const buttonLook = filled ? [styles.quickAddFilled, { backgroundColor: buttonColor }] : { backgroundColor: colors.card, borderColor: buttonColor };
   const centred = cardStyle.textAlign === "center";
-  // One badge at most: sold out, then the saving (ProductGrid01's order; this card has no auction badge).
+  // One badge at most: sold out, then the saving (ProductGrid01's order).
   const saving = cardStyle.showSaleBadge && canBuy ? savingOf(product) : null;
   const badge: { label: string; fill: string; ink: string } | null =
     cardStyle.showSoldOutBadge && !canBuy

@@ -2,7 +2,6 @@ import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamL
 import {
   CARD_IMAGE,
   cardImageUrl,
-  isAuctioned,
   PRODUCT_PAGE_IMAGE,
   shopify,
   useCart,
@@ -55,7 +54,7 @@ const SHARE_AGAIN_AFTER_MS = 1000;
  * "Way 1": what the bottom bar offers and what its buttons do, the stepper included). A sold-out size can't be added: the bar says Sold out
  * (docs/D2C.md).
  *
- * This screen keeps what is the app's own: the Live Layer per tile, the auction rule, navigation, the share
+ * This screen keeps what is the app's own: the Live Layer per tile, navigation, the share
  * sheet, analytics, recording the view for the recently viewed list, and the "Success!" sheet's visibility.
  * The video players, the description and the photo gallery start after the push animation, not in the
  * first frame; the bottom bar's "Success!" sheet mounts the first time it opens.
@@ -97,7 +96,6 @@ export default function Product() {
   const productPage = useProductPage(handle, {
     imageTransform: PRODUCT_PAGE_IMAGE,
     playVideo: playVideo === "1",
-    isBlocked: isAuctioned,
     // Below the fold: parsed after the push animation.
     parseDescription: pageFinishedOpening,
     // Once per product, without a variant: the price the card showed. The view also goes on this phone's
@@ -113,7 +111,7 @@ export default function Product() {
     // "You May Also Like": below the fold, read after the push animation, in the grids' card size.
     recommendations: { enabled: pageFinishedOpening, imageTransform: CARD_IMAGE },
   });
-  const { shown: displayedProduct, selection, status, purchase } = productPage;
+  const { shown: displayedProduct, selection, purchase } = productPage;
 
   const slider = useLLGroup<Partial<ProductMediaSlider01Props>>(["product", "tile1"]);
   const title = useLLGroup<Partial<ProductTitle01Props>>(["product", "tile2"]);
@@ -215,7 +213,6 @@ export default function Product() {
           llPath="product.tile2"
           {...title}
           title={displayedProduct?.title}
-          auctioned={status === "blocked"}
           lowStock={selection.lowStock}
           onShare={() => void share()}
         />

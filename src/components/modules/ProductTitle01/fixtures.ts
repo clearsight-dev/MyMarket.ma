@@ -6,19 +6,14 @@ const PHOTO = "https://cdn.shopify.com/s/files/1/dress-ivory_288x.jpg";
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
   plain: { title: "Ivory Lace Midi Dress" },
-  auctioned: { title: "Vintage Cameo Brooch", auctioned: true },
   lowStock: { title: "Sage Linen Wrap Top", lowStock: true },
-  auctionedAndLowStock: { title: "Vintage Cameo Brooch", auctioned: true, lowStock: true },
-  // The PM turned the auction badge off: none, even on a product being auctioned.
-  auctionBadgeHidden: { title: "Vintage Cameo Brooch", auctioned: true, showAuctionBadge: false },
+  broochLowStock: { title: "Vintage Cameo Brooch", lowStock: true },
   lowStockHidden: { title: "Sage Linen Wrap Top", lowStock: true, showLowStock: false },
   shareHidden: { title: "Ivory Lace Midi Dress", showShare: false },
-  // The PM's own wording for the badge, the low-stock line and the share button's screen-reader label.
+  // The PM's own wording for the low-stock line and the share button's screen-reader label.
   ownWording: {
     title: "Vintage Cameo Brooch",
-    auctioned: true,
     lowStock: true,
-    auctionLabel: "Live auction now",
     lowStockMessage: "Only 2 left!",
     shareLabel: "Share this brooch",
   },
@@ -77,18 +72,13 @@ export const fixtures = {
   badShareSizes: { title: "Ivory Lace Midi Dress", shareButtonSize: "big" as unknown as number, shareIconSize: "small" as unknown as number },
   shareSizesTooBig: { title: "Ivory Lace Midi Dress", shareButtonSize: 99, shareIconSize: 99 },
   shareSizesTooSmall: { title: "Ivory Lace Midi Dress", shareButtonSize: 4, shareIconSize: 4 },
-  // What a bad publish could send to the badge's switch: words, which keep the badge.
-  badAuctionBadgeSwitch: { title: "Vintage Cameo Brooch", auctioned: true, showAuctionBadge: "no" as unknown as boolean },
 
   // The PM's colours as the theme's six.
   themeColours: {
     title: "Vintage Cameo Brooch",
     imageUrl: PHOTO,
-    auctioned: true,
     lowStock: true,
     titleColor: "colors.primary",
-    badgeColor: "colors.background",
-    badgeTextColor: "colors.onBackground",
     lowStockColor: "colors.accent",
     shareIconColor: "colors.onPrimary",
     shareBorderColor: "colors.onAccent",
@@ -99,11 +89,8 @@ export const fixtures = {
   badColours: {
     title: "Vintage Cameo Brooch",
     imageUrl: PHOTO,
-    auctioned: true,
     lowStock: true,
     titleColor: "#12",
-    badgeColor: "grey-ish",
-    badgeTextColor: "  ",
     lowStockColor: 7 as unknown as string,
     shareIconColor: "colors.",
     shareBorderColor: "",

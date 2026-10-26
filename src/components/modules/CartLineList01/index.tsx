@@ -22,10 +22,7 @@ interface CartLineView {
   /** The size, e.g. "S". Left out when empty, or when it is Shopify's placeholder, "Default Title". */
   variantTitle?: string | null;
   imageUrl?: string | null;
-  /**
-   * One unit's price, already formatted: "$29.00". For a giveaway prize, what one unit costs now: the
-   * store reprices a prize, usually to nothing (`costsNothing`).
-   */
+  /** One unit's price, already formatted: "$29.00". */
   price: string;
   /** What the line's units cost together, already formatted ("$58.00"); null when the cart didn't say. */
   lineTotal?: string | null;
@@ -46,19 +43,6 @@ interface CartLineView {
    * it fills the note's `{amount}`. Left out when the cart didn't say: the note is then left out too.
    */
   preOrderDueLater?: string | null;
-  /**
-   * A prize won in a giveaway, drawn as its own card: the photo, the title, the size, "Price:" with its
-   * price, and a gift. No `−`, `+` or bin (won, not bought). Its quantity shows only when it is more
-   * than one.
-   */
-  giveaway?: boolean;
-  /** A prize the store has repriced to nothing: its price reads as the free word. */
-  costsNothing?: boolean;
-  /**
-   * A prize's price before the store repriced it, already formatted ("$9.00"), struck through beside its
-   * price. Left out when the two are the same.
-   */
-  fullPrice?: string | null;
   /** A change to this line is in flight: its controls are off, with a small spinner for the quantity. */
   busy?: boolean;
 }
@@ -69,8 +53,8 @@ export interface CartLineList01Props {
   hidden?: boolean;
   /**
    * The cart's lines, from sdk-shopify's `useCartPage().lines`, in the order to show them. The tile
-   * formats the money (`formatMoney`) and reads each line's facts: a giveaway prize (`prize`), a
-   * pre-order's amounts, a service line (no controls), `busy`, `canIncrease`.
+   * formats the money (`formatMoney`) and reads each line's facts: a pre-order's amounts, a service line
+   * (no controls), `busy`, `canIncrease`.
    */
   lines?: TList<CartPageLine>;
   /** The cart's first load: a spinner in the middle until there are lines. */
@@ -106,10 +90,6 @@ export interface CartLineList01Props {
   preOrderNote?: TText;
   /** The pill when the cart doesn't say the amounts (a cart read before the app asked for them). */
   preOrderLabelWithoutAmount?: TText;
-  /** A giveaway prize's price, once the store has made it free. */
-  freeLabel?: TText;
-  /** Before a giveaway prize's price. */
-  prizePriceLabel?: TText;
   /** For screen readers: `+`. `{title}` becomes the product. */
   increaseLabel?: TText;
   /** For screen readers: `−`. `{title}` becomes the product. */
@@ -122,14 +102,10 @@ export interface CartLineList01Props {
   updatingLabel?: TText;
   /** For screen readers: the spinner while the cart first loads. */
   loadingLabel?: TText;
-  /** For screen readers: what a giveaway prize is, read with its line. */
-  prizeLabel?: TText;
-  /** For screen readers: a prize's struck-through price. `{price}` becomes it. */
-  fullPriceLabel?: TText;
   /** Under the price of a line that can't be bought any more, when `showSoldOut` is on. */
   soldOutLabel?: TText;
 
-  /** The bin on each line (a giveaway never has one). */
+  /** The bin on each line. */
   showRemoveButton?: TBoolean;
   /** The line under each row. */
   showDividers?: TBoolean;
@@ -175,14 +151,6 @@ export interface CartLineList01Props {
   /** The pre-order pill's words and icon (default: the theme's primary), and its fill (default: light grey, #E2E2E2). */
   preOrderColor?: TColor;
   preOrderBackgroundColor?: TColor;
-  /** A giveaway prize's card fill. Default: a soft blush, #F7F3F1. */
-  prizeCardColor?: TColor;
-  /** A giveaway prize's card border. Default: rose, #D9BBAF. */
-  prizeCardBorderColor?: TColor;
-  /** A giveaway prize's gift. Default: a soft rose, #E0BEB0. */
-  prizeIconColor?: TColor;
-  /** A giveaway prize's struck-through full price. Default: a warm grey, #B6B3B2. */
-  prizeFullPriceColor?: TColor;
   /** The ring of `−` and `+`. Default: grey, #D4D4D4. */
   stepperBorderColor?: TColor;
   /** The `−` and `+` icons and the quantity. Default: the theme's onBackground. */
@@ -205,8 +173,7 @@ export interface CartLineList01Props {
 
 /**
  * Production's words (CartLineRow01), except the pre-order's pill and note (what checkout takes now
- * and what is charged when it ships) and the giveaway prize's card (both decided 2026-10-05, Head of
- * Engineering). The pill's words are neutral, any store's (2026-10-19, ENG-928): a store with its own
+ * and what is charged when it ships, decided 2026-10-05, Head of Engineering). The pill's words are neutral, any store's (2026-10-19, ENG-928): a store with its own
  * pre-order plan publishes its own (old Amore's "Pre-Authorized at {amount}").
  */
 const DEFAULTS = {
@@ -214,16 +181,12 @@ const DEFAULTS = {
   preOrderLabel: "Pre-order · {amount} today",
   preOrderNote: "Pay {amount} when it ships",
   preOrderLabelWithoutAmount: "Pre-order",
-  freeLabel: "FREE",
-  prizePriceLabel: "Price:",
   increaseLabel: "Increase quantity of {title}",
   decreaseLabel: "Decrease quantity of {title}",
   removeLabel: "Remove {title}",
   quantityLabel: "Quantity {count}",
   updatingLabel: "Updating {title}",
   loadingLabel: "Loading your cart",
-  prizeLabel: "Giveaway win",
-  fullPriceLabel: "was {price}",
   soldOutLabel: "Sold out",
 };
 
@@ -324,10 +287,10 @@ function sized(url: string, width: number) {
 
 /**
  * A line as its row draws it, from sdk-shopify's cart page: money formatted with the SDK's `formatMoney`,
- * a prize's free word and struck price, a pre-order's two amounts.
+ * a pre-order's two amounts.
  */
 function viewOf(cartLine: CartPageLine): CartLineView {
-  const { line, prize, preOrder } = cartLine;
+  const { line, preOrder } = cartLine;
   return {
     id: cartLine.id,
     handle: line.product?.handle ?? null,
@@ -342,9 +305,6 @@ function viewOf(cartLine: CartPageLine): CartLineView {
     preOrder: !!preOrder,
     preOrderDueNow: preOrder?.dueNow ? formatMoney(preOrder.dueNow) : null,
     preOrderDueLater: preOrder?.dueLater ? formatMoney(preOrder.dueLater) : null,
-    giveaway: !!prize,
-    costsNothing: !!prize?.costsNothing,
-    fullPrice: prize?.fullPrice ? formatMoney(prize.fullPrice) : null,
     busy: cartLine.busy === true,
     service: cartLine.isServiceLine === true,
   };
@@ -377,7 +337,7 @@ interface RowLook {
   titleTypography?: TTypography;
   priceTypography?: TTypography;
   colors: Record<
-    | "title" | "size" | "price" | "preOrder" | "preOrderBackground" | "prizeCard" | "prizeCardBorder" | "prizeIcon" | "prizeFullPrice"
+    | "title" | "size" | "price" | "preOrder" | "preOrderBackground"
     | "stepperBorder" | "stepperIcon" | "removeIcon" | "divider" | "imageBackground" | "spinner" | "card" | "soldOut",
     string
   >;
@@ -469,7 +429,7 @@ const sizeWords = (item: CartLineView, words: Words) =>
  * Production's cart row: the photo, then the title, the size, the price and the pre-order pill, then
  * `−` n `+` and the bin. The photo and the words both open the product; a screen
  * reader reads the words as one element (the photo is the same link, so it skips it), and reaches
- * each control on its own beside it, never inside it. A giveaway prize is a `PrizeRow` instead.
+ * each control on its own beside it, never inside it.
  */
 const Row = memo(function Row({
   item,
@@ -646,90 +606,6 @@ const Row = memo(function Row({
   );
 });
 
-interface PrizeRowProps {
-  item: CartLineView;
-  isFirst: boolean;
-  isLast: boolean;
-  look: RowLook;
-  words: Words;
-  onPress: (id: string) => void;
-}
-
-/**
- * A giveaway prize (decided 2026-10-05, Head of Engineering, from the design they sent): a card with a
- * soft fill and a rose border; the photo, the title in bold, the variant as it is (no "Size"), then "Price:" with the full price
- * struck through and "FREE" once the store has made it free (its real price if not); a gift on the right.
- * No controls: won, not bought. Its quantity shows only when more than one. The whole card
- * opens the product, one element for a screen reader, with nothing inside it to press. Items You Won
- * (AuctionWinsList01) draws its prizes the same ("giveaway design should be same for items you won and
- * normal cart", Head of Engineering, 2026-10-05).
- */
-const PrizeRow = memo(function PrizeRow({ item, isFirst, isLast, look, words, onPress }: PrizeRowProps) {
-  const { text, fontScaling } = useTheme();
-  // The variant as it is ("Pink / One Size"), as in the design and as Items You Won's prize card.
-  const size = item.variantTitle && item.variantTitle !== DEFAULT_VARIANT_TITLE ? item.variantTitle : "";
-  const price = item.costsNothing === true ? words.freeLabel : item.price;
-  const fullPrice = typeof item.fullPrice === "string" ? item.fullPrice : "";
-  const quantity = fill(words.quantityLabel, "count", String(item.quantity));
-  const spoken = [item.title, size, words.prizeLabel, price, fullPrice ? fill(words.fullPriceLabel, "price", fullPrice) : "", quantity]
-    .filter(Boolean)
-    .join(", ");
-  const photo = { width: look.imageSize, height: look.imageHeight, borderRadius: look.imageRadius, backgroundColor: look.colors.imageBackground };
-
-  return (
-    // Its own card in either style: as cards, it takes a card's place in the stack.
-    <View style={[styles.row, look.lineStyle === "cards" ? cardSlotStyle(look.rowSpacing, look.cardGap, isFirst, isLast) : look.rowSpacing]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={spoken}
-        onPress={() => onPress(item.id)}
-        style={({ pressed }) => [
-          styles.prizeCard,
-          { backgroundColor: look.colors.prizeCard, borderColor: look.colors.prizeCardBorder },
-          pressed && styles.pressed,
-        ]}
-      >
-        <View style={[styles.photo, photo]}>
-          {item.imageUrl ? (
-            <Image source={{ uri: sized(item.imageUrl, look.imageSize * 3) }} style={styles.fill} resizeMode={look.imageFit} transition={0} />
-          ) : null}
-        </View>
-        <View style={styles.prizeBody}>
-          <Text
-            allowFontScaling={fontScaling}
-            numberOfLines={2}
-            style={[{ color: look.colors.title }, text("body", { size: 12.25, weight: "700", lineHeight: 17.5 }, look.titleTypography)]}
-          >
-            {item.title}
-          </Text>
-          {size ? (
-            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>{size}</Text>
-          ) : null}
-          <View style={styles.prizePrice}>
-            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" })]}>
-              {words.prizePriceLabel}
-            </Text>
-            {fullPrice ? (
-              <Text allowFontScaling={fontScaling} style={[styles.struck, { color: look.colors.prizeFullPrice }, text("body", { size: 12.25 })]}>
-                {fullPrice}
-              </Text>
-            ) : null}
-            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.price }, text("body", { size: 12.25, weight: "700" }, look.priceTypography)]}>
-              {price}
-            </Text>
-          </View>
-          {item.quantity > 1 ? (
-            <Text allowFontScaling={fontScaling} style={[{ color: look.colors.size }, text("body", { size: 10.5 })]}>
-              {quantity}
-            </Text>
-          ) : null}
-        </View>
-        <Ionicons name="gift-outline" size={28} color={look.colors.prizeIcon} />
-      </Pressable>
-    </View>
-  );
-});
-
 /**
  * The cart's lines, as production's: each with its photo, title, size, price and pre-order pill, a
  * `−` n `+` stepper and a bin. It is a FlashList and the cart's scroller; tiles that scroll under the
@@ -752,16 +628,12 @@ export default function CartLineList01({
   preOrderLabel,
   preOrderNote,
   preOrderLabelWithoutAmount,
-  freeLabel,
-  prizePriceLabel,
   increaseLabel,
   decreaseLabel,
   removeLabel,
   quantityLabel,
   updatingLabel,
   loadingLabel,
-  prizeLabel,
-  fullPriceLabel,
   soldOutLabel,
   showRemoveButton = true,
   showDividers = true,
@@ -786,10 +658,6 @@ export default function CartLineList01({
   priceTypography,
   preOrderColor,
   preOrderBackgroundColor,
-  prizeCardColor,
-  prizeCardBorderColor,
-  prizeIconColor,
-  prizeFullPriceColor,
   stepperBorderColor,
   stepperIconColor,
   removeIconColor,
@@ -831,11 +699,6 @@ export default function CartLineList01({
         price: getThemeValue(priceColor, "colors.onBackground"),
         preOrder: getThemeValue(preOrderColor, "colors.primary"),
         preOrderBackground: getThemeValue(preOrderBackgroundColor, "#E2E2E2"),
-        // The design the Head of Engineering sent (2026-10-05): no theme colour is these.
-        prizeCard: getThemeValue(prizeCardColor, "#F7F3F1"),
-        prizeCardBorder: getThemeValue(prizeCardBorderColor, "#D9BBAF"),
-        prizeIcon: getThemeValue(prizeIconColor, "#E0BEB0"),
-        prizeFullPrice: getThemeValue(prizeFullPriceColor, "#B6B3B2"),
         stepperBorder: getThemeValue(stepperBorderColor, "#D4D4D4"),
         stepperIcon: getThemeValue(stepperIconColor, "colors.onBackground"),
         removeIcon: getThemeValue(removeIconColor, "#707070"),
@@ -847,7 +710,7 @@ export default function CartLineList01({
       },
     };
   }, [imageSize, imageRadius, showDividers, showRemoveButton, spacing, titleTypography, priceTypography, getThemeValue, titleColor, sizeColor,
-    priceColor, preOrderColor, preOrderBackgroundColor, prizeCardColor, prizeCardBorderColor, prizeIconColor, prizeFullPriceColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor,
+    priceColor, preOrderColor, preOrderBackgroundColor, stepperBorderColor, stepperIconColor, removeIconColor, dividerColor, accentColor,
     imageAspectRatio, imageFit, imageBackgroundColor, lineStyle, cardColor, cardRadius, cardSpacing, cardGap, sizePlacement, priceShows, stepperStyle,
     showSoldOut, soldOutColor]);
 
@@ -858,20 +721,16 @@ export default function CartLineList01({
       preOrderLabel: textOr(preOrderLabel, DEFAULTS.preOrderLabel),
       preOrderNote: textOr(preOrderNote, DEFAULTS.preOrderNote),
       preOrderLabelWithoutAmount: textOr(preOrderLabelWithoutAmount, DEFAULTS.preOrderLabelWithoutAmount),
-      freeLabel: textOr(freeLabel, DEFAULTS.freeLabel),
-      prizePriceLabel: textOr(prizePriceLabel, DEFAULTS.prizePriceLabel),
       increaseLabel: textOr(increaseLabel, DEFAULTS.increaseLabel),
       decreaseLabel: textOr(decreaseLabel, DEFAULTS.decreaseLabel),
       removeLabel: textOr(removeLabel, DEFAULTS.removeLabel),
       quantityLabel: textOr(quantityLabel, DEFAULTS.quantityLabel),
       updatingLabel: textOr(updatingLabel, DEFAULTS.updatingLabel),
       loadingLabel: textOr(loadingLabel, DEFAULTS.loadingLabel),
-      prizeLabel: textOr(prizeLabel, DEFAULTS.prizeLabel),
-      fullPriceLabel: textOr(fullPriceLabel, DEFAULTS.fullPriceLabel),
       soldOutLabel: textOr(soldOutLabel, DEFAULTS.soldOutLabel),
     }),
-    [sizeLabel, preOrderLabel, preOrderNote, preOrderLabelWithoutAmount, freeLabel, prizePriceLabel,
-      increaseLabel, decreaseLabel, removeLabel, quantityLabel, updatingLabel, loadingLabel, prizeLabel, fullPriceLabel, soldOutLabel],
+    [sizeLabel, preOrderLabel, preOrderNote, preOrderLabelWithoutAmount,
+      increaseLabel, decreaseLabel, removeLabel, quantityLabel, updatingLabel, loadingLabel, soldOutLabel],
   );
 
   // Rows get callbacks with one identity for the list's life, reading the screen's latest ones.
@@ -921,7 +780,6 @@ export default function CartLineList01({
   const renderItem: ListRenderItem<CartLineView> = ({ item, index }) => {
     const isFirst = index === 0;
     const isLast = index === items.length - 1;
-    if (item.giveaway === true) return <PrizeRow item={item} isFirst={isFirst} isLast={isLast} look={look} words={words} onPress={pressItem} />;
     return (
       <Row
         item={item}
@@ -981,10 +839,6 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
   },
   pillWords: { letterSpacing: 0.3 },
-  prizeCard: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 8, borderWidth: 1 },
-  prizeBody: { flex: 1, gap: 4 },
-  prizePrice: { marginTop: 6, flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 6 },
-  struck: { textDecorationLine: "line-through" },
   controls: { marginTop: 4, flexDirection: "row", alignItems: "center", gap: 12 },
   stepper: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 16, borderWidth: 1 },
   quantity: { minWidth: 20, alignItems: "center" },

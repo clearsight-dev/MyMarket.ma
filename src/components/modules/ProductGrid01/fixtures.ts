@@ -65,7 +65,9 @@ export const products = {
     compareAtPriceRange: { min: dollars("19.99"), max: dollars("19.99") },
   }),
   withVideo: product(3, "Tree Ornaments", { hasVideo: true }),
-  inAuction: product(4, "Auction Bowl", { tags: ["SEARCH-BLOCKED"] }),
+  // Carries the tag live auctions put on a product (`SEARCH-BLOCKED`): the D2C base has no auction rule, so it
+  // is an ordinary product (docs/D2C.md).
+  searchBlockedTag: product(4, "Stoneware Bowl", { tags: ["SEARCH-BLOCKED"] }),
   // Already sized by the SDK's imageTransform: drawn as it is.
   sizedPhoto: product(5, "Glass Pendant", {
     featuredImage: { url: "https://cdn.shopify.com/s/files/1/pendant_660x.jpg?v=2", altText: null, width: 660, height: 660 },
@@ -98,13 +100,13 @@ export const products = {
   }),
 };
 
-const cards = [products.santa, products.onSale, products.withVideo, products.inAuction];
-/** One that can be bought, one sold out, one in an auction, and one more that can be bought. */
-const quickAddCards = [products.santa, products.soldOut, products.inAuction, products.onSale];
+const cards = [products.santa, products.onSale, products.withVideo, products.searchBlockedTag];
+/** One that can be bought, one sold out, one carrying an auction's old tag (it can be bought), and one more that can be bought. */
+const quickAddCards = [products.santa, products.soldOut, products.searchBlockedTag, products.onSale];
 
-/** Every part of a card that takes a colour: a sale, a sold-out, a video, an auction, a line under the name, both badges. */
+/** Every part of a card that takes a colour: a sale, a sold-out, a video, a line under the name, both badges. */
 const everyColourPart = {
-  products: [products.santa, products.onSale, products.withVideo, products.inAuction, products.soldOut, products.withFit],
+  products: [products.santa, products.onSale, products.withVideo, products.searchBlockedTag, products.soldOut, products.withFit],
   subtitleMetafield: "custom.fit",
   showSoldOutBadge: true,
   showSaleBadge: true,
@@ -137,7 +139,7 @@ export const fixtures = {
   },
   loadingLabelsCleared: { loading: true, loadingLabel: "" },
   hidden: { hidden: true, products: cards },
-  badgesHidden: { products: cards, favoriteIds: [products.onSale.id], showFavorites: false, showVideoBadge: false, showFlag: false, showCompareAtPrice: false },
+  badgesHidden: { products: cards, favoriteIds: [products.onSale.id], showFavorites: false, showVideoBadge: false, showCompareAtPrice: false },
   quickAdd: { products: quickAddCards, showQuickAdd: true },
   // The screen is adding Vintage Santa.
   quickAddAdding: { products: quickAddCards, showQuickAdd: true, addingProductIds: [products.santa.id] },
@@ -147,7 +149,6 @@ export const fixtures = {
     addingProductIds: [products.onSale.id],
     addToCartLabel: "Grab It",
     soldOutLabel: "All Gone",
-    flagLabel: "Live Now",
     addToCartAccessibilityLabel: "{title}: {addToCartLabel}",
     addingLabel: "Putting it in your bag",
   },
@@ -158,7 +159,6 @@ export const fixtures = {
     addingProductIds: [products.onSale.id],
     addToCartLabel: "",
     soldOutLabel: "",
-    flagLabel: "",
     addToCartAccessibilityLabel: "",
     addingLabel: "",
   },
@@ -231,22 +231,18 @@ export const fixtures = {
     textGap: "big" as unknown as number,
     favoriteFillColor: 42 as unknown as string,
   },
-  // A listing card centred on a white backdrop, with a line under the name, badges, and no price on a lot.
+  // A listing card centred on a white backdrop, with a line under the name and badges.
   listingLook: {
-    products: [products.withFit, products.onSale, products.soldOut, products.inAuction],
+    products: [products.withFit, products.onSale, products.soldOut, products.searchBlockedTag],
     textAlign: "center",
     photoBackgroundColor: "#FFFFFF",
     subtitleMetafield: "custom.fit",
     subtitleColor: "colors.accent",
     showSoldOutBadge: true,
     showSaleBadge: true,
-    hidePriceWhenFlagged: true,
-    showFlag: false,
     favoriteColor: "colors.accent",
   },
   saleBadgeRelabelled: { products: [products.onSale], showSaleBadge: true, saleBadgeLabel: "{amount} off" },
-  // The auction badge, when shown, is the only badge: no sold-out or saving badge beside it.
-  flagBeatsBadges: { products: [products.inAuction], showSoldOutBadge: true, showSaleBadge: true },
   // What a bad publish could send to the new options.
   badCardOptions: {
     products: [products.withFit, products.onSale, products.soldOut],
@@ -255,13 +251,12 @@ export const fixtures = {
     showSoldOutBadge: "yes" as unknown as boolean,
     showSaleBadge: true,
     saleBadgeLabel: "",
-    hidePriceWhenFlagged: "yes" as unknown as boolean,
     favoriteColor: "  ",
   },
   // A stock badge: Out of Stock on a product that can't be bought, Unavailable on one the screen marks gone
   // (drawn from what the device kept), with the sold-out and saving badges on too, which it beats.
   stockBadges: {
-    products: [products.santa, products.soldOut, products.onSale, products.inAuction],
+    products: [products.santa, products.soldOut, products.onSale, products.searchBlockedTag],
     unavailableProductIds: [products.onSale.id],
     showStockBadge: true,
     showSoldOutBadge: true,
@@ -276,8 +271,6 @@ export const fixtures = {
     outOfStockBadgeLabel: "Gone for now",
     unavailableBadgeLabel: "No longer sold",
   },
-  // The auction badge, when shown, still beats the stock badge.
-  flagBeatsStockBadge: { products: [products.inAuction], unavailableProductIds: [products.inAuction.id], showStockBadge: true },
   // A product the screen marks unavailable, with the stock badge off (the default): no badge, and it still opens nothing.
   unavailableWithoutBadge: {
     products: [products.santa, products.onSale],
@@ -299,7 +292,7 @@ export const fixtures = {
     unavailableBadgeLabel: "",
   },
 
-  // Every part that takes a colour: a sale, a sold-out, a video, an auction and a line under the name; Add to Cart's bar.
+  // Every part that takes a colour: a sale, a sold-out, a video and a line under the name; Add to Cart's bar.
   everyColourPart: { ...everyColourPart },
   // The PM's colours as the theme's six, each where it differs from the tile's own.
   themeColours: {

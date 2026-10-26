@@ -15,25 +15,13 @@ describe("ProductTitle01", () => {
     expect(onShare).toHaveBeenCalledTimes(1);
   });
 
-  test("shows neither the auction badge nor the low-stock line on an ordinary product", async () => {
+  test("shows no low-stock line on an ordinary product", async () => {
     await renderTile(<ProductTitle01 {...fixtures.plain} />);
-    expect(screen.queryByText("This item is being auctioned")).not.toBeOnTheScreen();
     expect(screen.queryByText("Hurry! Only a few pieces left.")).not.toBeOnTheScreen();
-  });
-
-  test("badges a product that is being auctioned", async () => {
-    await renderTile(<ProductTitle01 {...fixtures.auctioned} />);
-    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
   });
 
   test("says hurry when only a few pieces are left", async () => {
     await renderTile(<ProductTitle01 {...fixtures.lowStock} />);
-    expect(screen.getByText("Hurry! Only a few pieces left.")).toBeOnTheScreen();
-  });
-
-  test("shows the auction badge and the low-stock line together", async () => {
-    await renderTile(<ProductTitle01 {...fixtures.auctionedAndLowStock} />);
-    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
     expect(screen.getByText("Hurry! Only a few pieces left.")).toBeOnTheScreen();
   });
 
@@ -53,9 +41,8 @@ describe("ProductTitle01", () => {
     expect(screen.queryByRole("button")).not.toBeOnTheScreen();
   });
 
-  test("shows the PM's own wording for the badge, the low-stock line and the share button", async () => {
+  test("shows the PM's own wording for the low-stock line and the share button", async () => {
     await renderTile(<ProductTitle01 {...fixtures.ownWording} onShare={jest.fn()} />);
-    expect(screen.getByText("Live auction now")).toBeOnTheScreen();
     expect(screen.getByText("Only 2 left!")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Share this brooch" })).toBeOnTheScreen();
   });
@@ -230,32 +217,13 @@ describe("ProductTitle01, the chosen variant and a smaller share button", () => 
   });
 });
 
-describe("ProductTitle01, turning the auction badge off", () => {
-  test("off: no badge on a product being auctioned, and the title as before", async () => {
-    await renderTile(<ProductTitle01 {...fixtures.auctionBadgeHidden} />);
-    expect(screen.getByRole("header", { name: "Vintage Cameo Brooch" })).toBeOnTheScreen();
-    expect(screen.queryByText("This item is being auctioned")).not.toBeOnTheScreen();
-  });
-
-  test("on by default: the badge on a product being auctioned", async () => {
-    await renderTile(<ProductTitle01 {...fixtures.auctioned} />);
-    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
-  });
-
-  test("a bad publish of words for the switch keeps the badge", async () => {
-    await renderTile(<ProductTitle01 {...fixtures.badAuctionBadgeSwitch} />);
-    expect(screen.getByText("This item is being auctioned")).toBeOnTheScreen();
-  });
-});
-
 describe("ProductTitle01's colours", () => {
   const { colors } = THEME;
-  /** Every part that takes a colour, the auction badge and the low-stock line on. */
+  /** Every part that takes a colour, the low-stock line on. */
   async function renderAll(props: (typeof fixtures)[keyof typeof fixtures]) {
     await renderTile(<ProductTitle01 {...props} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
     return {
       title: screen.getByRole("header", { name: "Vintage Cameo Brooch" }),
-      badge: screen.getByText("This item is being auctioned"),
       lowStock: screen.getByText("Hurry! Only a few pieces left."),
       share: screen.getByRole("button", { name: "Share" }),
       shareIcon: screen.getByTestId("icon:share-outline"),
@@ -264,11 +232,9 @@ describe("ProductTitle01's colours", () => {
     };
   }
 
-  test("by default: the name and share in the theme's onBackground, the badge in primary and onPrimary, the star primary, low stock red, the photo on soft grey", async () => {
-    const drawn = await renderAll({ ...fixtures.auctionedAndLowStock, imageUrl: "https://cdn.shopify.com/s/files/1/dress-ivory_288x.jpg" });
+  test("by default: the name and share in the theme's onBackground, the star primary, low stock red, the photo on soft grey", async () => {
+    const drawn = await renderAll({ ...fixtures.broochLowStock, imageUrl: "https://cdn.shopify.com/s/files/1/dress-ivory_288x.jpg" });
     expect(drawn.title).toHaveStyle({ color: colors.onBackground.light });
-    expect(drawn.badge).toHaveStyle({ color: colors.onPrimary.light });
-    expect(drawn.badge.parent).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(drawn.lowStock).toHaveStyle({ color: "#B3261E" });
     expect(drawn.share).toHaveStyle({ borderColor: colors.onBackground.light });
     expect(drawn.shareIcon).toHaveProp("color", colors.onBackground.light);
@@ -279,8 +245,6 @@ describe("ProductTitle01's colours", () => {
   test("the PM's colours can be the theme's six", async () => {
     const drawn = await renderAll(fixtures.themeColours);
     expect(drawn.title).toHaveStyle({ color: colors.primary.light });
-    expect(drawn.badge).toHaveStyle({ color: colors.onBackground.light });
-    expect(drawn.badge.parent).toHaveStyle({ backgroundColor: colors.background.light });
     expect(drawn.lowStock).toHaveStyle({ color: colors.accent.light });
     expect(drawn.share).toHaveStyle({ borderColor: colors.onAccent.light });
     expect(drawn.shareIcon).toHaveProp("color", colors.onPrimary.light);
@@ -291,8 +255,6 @@ describe("ProductTitle01's colours", () => {
   test("a bad publish of a colour draws the tile's own: a hex cut short, words, blanks, a number, a name cut short", async () => {
     const drawn = await renderAll(fixtures.badColours);
     expect(drawn.title).toHaveStyle({ color: colors.onBackground.light });
-    expect(drawn.badge).toHaveStyle({ color: colors.onPrimary.light });
-    expect(drawn.badge.parent).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(drawn.lowStock).toHaveStyle({ color: "#B3261E" });
     expect(drawn.share).toHaveStyle({ borderColor: colors.onBackground.light });
     expect(drawn.shareIcon).toHaveProp("color", colors.onBackground.light);

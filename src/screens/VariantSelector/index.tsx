@@ -1,7 +1,6 @@
 import { StackActions, useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from "@react-navigation/native";
 import {
   CARD_IMAGE,
-  isAuctioned,
   PRODUCT_PAGE_IMAGE,
   sizedImageUrl,
   useCheckout,
@@ -86,8 +85,6 @@ export default function VariantSelector() {
 
   const productPage = useProductPage(handle, {
     imageTransform: PRODUCT_PAGE_IMAGE,
-    // The product page's auction rule (the `SEARCH-BLOCKED` tag).
-    isBlocked: isAuctioned,
     initialVariantId: variantId,
     // Under the description (2026-10-08): the product page's "You May Also Like", in the grids' card size.
     recommendations: { enabled: sheetOpened, imageTransform: CARD_IMAGE },
@@ -96,7 +93,7 @@ export default function VariantSelector() {
       if (bottomBar.layout !== "twoButtons" && bottomBar.successSheet !== false) setSuccessSheetVisible(true);
     },
   });
-  const { shown: displayedProduct, selection, status, purchase } = productPage;
+  const { shown: displayedProduct, selection, purchase } = productPage;
   const photoUrl = selection.variant?.image?.url ?? productPage.media.firstImageUrl;
   // Add to Cart on "You May Also Like" (when Common Buttons turns it on): this sheet, for that product.
   const quickAdd = useQuickAdd({ onChooseVariant: (product) => nav.navigate("VariantSelector", { handle: product.handle }) });
@@ -153,7 +150,6 @@ export default function VariantSelector() {
           llPath="variantSelector.tile1"
           {...title}
           title={displayedProduct?.title}
-          auctioned={status === "blocked"}
           lowStock={selection.lowStock}
           imageUrl={sizedImageUrl(photoUrl, THUMB_PIXELS)}
           isFavorite={productPage.favorite.isFavorite}

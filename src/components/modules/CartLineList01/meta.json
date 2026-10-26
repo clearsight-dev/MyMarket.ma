@@ -25,19 +25,6 @@
           "maxLength": 30
         },
         {
-          "prop": "freeLabel",
-          "label": "Giveaway Price",
-          "help": "Once free.",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
-          "prop": "prizePriceLabel",
-          "label": "Before Prize Price",
-          "type": "text",
-          "maxLength": 20
-        },
-        {
           "prop": "soldOutLabel",
           "label": "Sold Out",
           "help": "A line that can't be bought.",
@@ -300,26 +287,6 @@
           "prop": "preOrderBackgroundColor",
           "label": "Pill Color",
           "type": "color"
-        },
-        {
-          "prop": "prizeCardColor",
-          "label": "Prize Card Color",
-          "type": "color"
-        },
-        {
-          "prop": "prizeCardBorderColor",
-          "label": "Prize Card Outline",
-          "type": "color"
-        },
-        {
-          "prop": "prizeIconColor",
-          "label": "Prize Gift Color",
-          "type": "color"
-        },
-        {
-          "prop": "prizeFullPriceColor",
-          "label": "Prize Old Price",
-          "type": "color"
         }
       ]
     },
@@ -369,22 +336,6 @@
         {
           "prop": "loadingLabel",
           "label": "Cart Loading",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        },
-        {
-          "prop": "prizeLabel",
-          "label": "Prize Word",
-          "help": "What a giveaway prize is called.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        },
-        {
-          "prop": "fullPriceLabel",
-          "label": "Prize Old Price",
-          "help": "{price} is the price.",
           "type": "text",
           "maxLength": 40,
           "advanced": true

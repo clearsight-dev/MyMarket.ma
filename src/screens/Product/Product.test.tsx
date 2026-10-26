@@ -123,6 +123,15 @@ describe("the product page's bottom bar, on sdk-shopify's purchase", () => {
   });
 });
 
+describe("no auction rule (docs/D2C.md)", () => {
+  test("the page asks the SDK to block nothing: a product tagged SEARCH-BLOCKED is bought like any other", async () => {
+    mockProduct = { ...mockProduct, tags: ["SEARCH-BLOCKED"] } as Product;
+    await renderTile(<ProductScreen />);
+    expect(mockOptions.isBlocked).toBeUndefined();
+    expect(screen.getByRole("button", { name: /Add to Cart/i })).toBeEnabled();
+  });
+});
+
 describe("viewing a product", () => {
   test("the view is tracked and goes on this phone's recently viewed list", async () => {
     await renderTile(<ProductScreen />);

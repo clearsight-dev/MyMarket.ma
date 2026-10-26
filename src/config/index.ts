@@ -55,7 +55,7 @@ export const SHOPIFY = extra.shopify;
 
 /**
  * What this app calls itself on a cart, as the `source_name` cart attribute: the store's app-only
- * discount function applies nothing to a cart without it, and the auction order webhook matches it.
+ * discount function applies nothing to a cart without it.
  * Production's exact value (its `CART_SOURCE_NAME`); it must never change.
  */
 export const CART_SOURCE_NAME = "apptile-mobile-app-builder";

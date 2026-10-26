@@ -484,38 +484,6 @@
         }
       ]
     },
-    "flag": {
-      "label": "Auction Badge",
-      "basic": [
-        {
-          "prop": "flagLabel",
-          "label": "Badge Text",
-          "type": "text",
-          "maxLength": 24
-        }
-      ],
-      "settings": [
-        {
-          "prop": "showFlag",
-          "label": "Show Auction Badge",
-          "type": "boolean"
-        },
-        {
-          "prop": "flagTag",
-          "label": "Product Tag",
-          "help": "The tag that shows the badge.",
-          "type": "text",
-          "maxLength": 40,
-          "advanced": true
-        },
-        {
-          "prop": "hidePriceWhenFlagged",
-          "label": "Hide Its Price",
-          "help": "On a product with the tag.",
-          "type": "boolean"
-        }
-      ]
-    },
     "error": {
       "label": "Error State",
       "basic": [

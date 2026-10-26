@@ -64,18 +64,17 @@ describe("ProductGrid01", () => {
     expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
   });
 
-  test("badges a product with a video, and one in an auction", async () => {
-    // Add to Cart off: its bar says Being Auctioned too.
+  test("badges a product with a video; one carrying an auction's old tag has no badge (no auction rule, docs/D2C.md)", async () => {
     await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd={false} />);
     expect(screen.getAllByTestId("icon:play")).toHaveLength(1);
-    expect(screen.getAllByText("Being Auctioned")).toHaveLength(1);
+    expect(screen.queryByText(/auction/i)).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Stoneware Bowl, $42.99" })).toBeOnTheScreen();
   });
 
   test("the PM can hide the star, the badges and the compare-at price", async () => {
     await renderTile(<ProductGrid01 {...fixtures.badgesHidden} showQuickAdd={false} />);
     expect(screen.queryByRole("button", { name: /favorites/ })).not.toBeOnTheScreen();
     expect(screen.queryByTestId("icon:play")).not.toBeOnTheScreen();
-    expect(screen.queryByText("Being Auctioned")).not.toBeOnTheScreen();
     expect(screen.queryByText("$19.99")).not.toBeOnTheScreen();
   });
 
@@ -160,8 +159,8 @@ describe("ProductGrid01", () => {
     test("is on by default, a bar across each card's photo; with the PM's Show Add to Cart off, the cards have none", async () => {
       // On every product card (§6.2 rule 15, 2026-10-22); what a tap does is the app's Quick Add setting.
       await renderTile(<ProductGrid01 {...fixtures.cards} />);
-      expect(screen.getAllByRole("button", { name: /^Add to Cart, / })).toHaveLength(3);
-      expect(screen.getByRole("button", { name: "Being Auctioned, Auction Bowl" })).toBeDisabled();
+      expect(screen.getAllByRole("button", { name: /^Add to Cart, / })).toHaveLength(4);
+      expect(screen.getByRole("button", { name: "Add to Cart, Stoneware Bowl" })).toBeEnabled();
       await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd={false} />);
       expect(screen.queryByRole("button", { name: /Add to Cart/ })).not.toBeOnTheScreen();
       expect(screen.queryByText("Add to Cart")).not.toBeOnTheScreen();
@@ -173,7 +172,7 @@ describe("ProductGrid01", () => {
       const onPressProduct = jest.fn();
       const user = userEvent.setup();
       await renderTile(<ProductGrid01 {...fixtures.quickAdd} onQuickAdd={onQuickAdd} onPressProduct={onPressProduct} />);
-      expect(screen.getAllByText("Add to Cart")).toHaveLength(2);
+      expect(screen.getAllByText("Add to Cart")).toHaveLength(3);
       const button = screen.getByRole("button", { name: "Add to Cart, Vintage Santa" });
       expect(button).toBeEnabled();
       await user.press(button);
@@ -186,26 +185,25 @@ describe("ProductGrid01", () => {
 
     test("isn't inside the card's links or any other control", async () => {
       await renderTile(<ProductGrid01 {...fixtures.quickAddAdding} />);
-      for (const button of screen.getAllByRole("button", { name: /^(Add to Cart|Sold out|Being Auctioned), / })) {
+      for (const button of screen.getAllByRole("button", { name: /^(Add to Cart|Sold out), / })) {
         expect(insideAnotherControl(button)).toBe(false);
       }
       expect(insideAnotherControl(screen.getByRole("progressbar", { name: "Adding to cart" }))).toBe(false);
     });
 
-    test("is disabled with Sold out on a product that can't be bought, and with the badge's word on one in an auction", async () => {
+    test("is disabled with Sold out on a product that can't be bought; one carrying an auction's old tag can be added", async () => {
       const onQuickAdd = jest.fn();
       const user = userEvent.setup();
       await renderTile(<ProductGrid01 {...fixtures.quickAdd} onQuickAdd={onQuickAdd} />);
       const soldOut = screen.getByRole("button", { name: "Sold out, Brass Candlestick" });
-      const inAuction = screen.getByRole("button", { name: "Being Auctioned, Auction Bowl" });
       expect(soldOut).toBeDisabled();
-      expect(inAuction).toBeDisabled();
       expect(screen.getByText("Sold out")).toBeOnTheScreen();
-      // The badge on the photo, and the button.
-      expect(screen.getAllByText("Being Auctioned")).toHaveLength(2);
       await user.press(soldOut);
-      await user.press(inAuction);
       expect(onQuickAdd).not.toHaveBeenCalled();
+      const tagged = screen.getByRole("button", { name: "Add to Cart, Stoneware Bowl" });
+      expect(tagged).toBeEnabled();
+      await user.press(tagged);
+      expect(onQuickAdd).toHaveBeenCalledWith(products.searchBlockedTag);
     });
 
     test("shows a spinner, announced to screen readers, while its product is being added, and takes no second tap", async () => {
@@ -237,9 +235,10 @@ describe("ProductGrid01", () => {
     test("the PM's words replace the button's, the spinner's and the screen-reader template's", async () => {
       await renderTile(<ProductGrid01 {...fixtures.quickAddRelabelled} />);
       expect(screen.getByRole("button", { name: "Vintage Santa: Grab It" })).toBeEnabled();
-      expect(screen.getByText("Grab It")).toBeOnTheScreen();
+      // Vintage Santa's and Stoneware Bowl's (Gilded Frame's is being added: its spinner).
+      expect(screen.getAllByText("Grab It")).toHaveLength(2);
       expect(screen.getByRole("button", { name: "Brass Candlestick: All Gone" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Auction Bowl: Live Now" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Stoneware Bowl: Grab It" })).toBeEnabled();
       expect(screen.getByRole("progressbar", { name: "Putting it in your bag" })).toBeOnTheScreen();
       expect(screen.queryByText("Add to Cart")).not.toBeOnTheScreen();
     });
@@ -248,7 +247,7 @@ describe("ProductGrid01", () => {
       await renderTile(<ProductGrid01 {...fixtures.quickAddLabelsCleared} />);
       expect(screen.getByRole("button", { name: "Add to Cart, Vintage Santa" })).toBeOnTheScreen();
       expect(screen.getByRole("button", { name: "Sold out, Brass Candlestick" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Being Auctioned, Auction Bowl" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Add to Cart, Stoneware Bowl" })).toBeEnabled();
       expect(screen.getByRole("progressbar", { name: "Adding to cart" })).toBeOnTheScreen();
     });
   });
@@ -602,7 +601,7 @@ describe("ProductGrid01, a listing card's look", () => {
   });
 
   test("a Sold Out badge on a product that can't be bought, and a saving badge on one on sale", async () => {
-    // Add to Cart off in the badge tests: its bar says Sold out, Unavailable or Being Auctioned too.
+    // Add to Cart off in the badge tests: its bar says Sold out or Unavailable too.
     await renderTile(<ProductGrid01 {...fixtures.listingLook} showQuickAdd={false} />);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: colors.onBackground.light });
@@ -614,18 +613,10 @@ describe("ProductGrid01, a listing card's look", () => {
     expect(screen.getByText("$7.00 off")).toBeOnTheScreen();
   });
 
-  test("the auction badge, when shown, is the only badge", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.flagBeatsBadges} showQuickAdd={false} />);
-    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
-    expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
-    expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
-  });
-
-  test("no price on a product being auctioned, and its name says none", async () => {
+  test("a product carrying an auction's old tag shows its price, as any other (no auction rule)", async () => {
     await renderTile(<ProductGrid01 {...fixtures.listingLook} showQuickAdd={false} />);
-    expect(screen.getByRole("button", { name: "Auction Bowl" })).toBeOnTheScreen();
-    expect(screen.getAllByText("$42.99")).toHaveLength(2);
-    expect(screen.queryByText("Being Auctioned")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Stoneware Bowl, $42.99" })).toBeOnTheScreen();
+    expect(screen.getAllByText("$42.99")).toHaveLength(3);
   });
 
   test("the colour behind the photo, and the favourite icon's own colour (the spinners keep the accent)", async () => {
@@ -668,7 +659,7 @@ describe("ProductGrid01, a listing card's look", () => {
 
 describe("ProductGrid01, the stock badge", () => {
   test("Out of Stock on a product that can't be bought, Unavailable on one the screen marks, at the photo's top left in the badge's colours", async () => {
-    // Add to Cart off in the badge tests: its bar says Unavailable or Being Auctioned too.
+    // Add to Cart off in the badge tests: its bar says Unavailable too.
     await renderTile(<ProductGrid01 {...fixtures.stockBadges} showQuickAdd={false} />);
     const outOfStock = screen.getByText("Out of Stock");
     expect(outOfStock).toHaveStyle({ color: "#0A0A0A" });
@@ -679,8 +670,6 @@ describe("ProductGrid01, the stock badge", () => {
     // It says what the sold-out badge says, so that one doesn't draw too; nor a saving on a product that's gone.
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(screen.queryByText(/^Save /)).not.toBeOnTheScreen();
-    // The auction badge still wins on its own product.
-    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
   });
 
   test("a product the screen marks unavailable opens nothing and can't be added, but its star still works", async () => {
@@ -709,12 +698,6 @@ describe("ProductGrid01, the stock badge", () => {
     // The other card opens as before.
     await user.press(screen.getByRole("button", { name: "Gilded Frame, $12.99" }));
     expect(onPressProduct).toHaveBeenCalledWith(products.onSale, { playVideo: false });
-  });
-
-  test("the auction badge, when shown, beats the stock badge", async () => {
-    await renderTile(<ProductGrid01 {...fixtures.flagBeatsStockBadge} showQuickAdd={false} />);
-    expect(screen.getByText("Being Auctioned")).toBeOnTheScreen();
-    expect(screen.queryByText("Unavailable")).not.toBeOnTheScreen();
   });
 
   test("the PM's words on both badges", async () => {
@@ -751,7 +734,7 @@ describe("ProductGrid01, every fill's words have a field of their own (§6.2 rul
     await renderTile(<ProductGrid01 {...fixtures.cards} {...fixtures.ownTextColors} />);
     expect(screen.getByText("$19.99")).toHaveStyle({ textDecorationLine: "line-through", color: "#202020" });
     await renderTile(<ProductGrid01 {...fixtures.quickAddAsButton} {...fixtures.ownTextColors} />);
-    for (const [name, words] of [["Sold out, Brass Candlestick", "Sold out"], ["Being Auctioned, Auction Bowl", "Being Auctioned"]]) {
+    for (const [name, words] of [["Sold out, Brass Candlestick", "Sold out"]]) {
       const button = screen.getByRole("button", { name });
       expect(within(button).getByText(words)).toHaveStyle({ color: "#303030" });
       expect(within(button).getByTestId("icon:cart-outline")).toHaveProp("color", "#303030");
@@ -802,7 +785,7 @@ describe("ProductGrid01's colours", () => {
   }
 
   async function expectEveryPart(props: (typeof fixtures)["everyColourPart"], look: Look) {
-    // The badges with Add to Cart off: its bar says Sold out and Being Auctioned too.
+    // The badges with Add to Cart off: its bar says Sold out too.
     await renderTile(<ProductGrid01 {...props} showQuickAdd={false} />);
     expect(screen.getByRole("imagebutton", { name: "Vintage Santa" }).parent?.parent).toHaveStyle({ backgroundColor: look.card });
     expect(screen.getByRole("imagebutton", { name: "Vintage Santa" }).children[0]).toHaveStyle({ backgroundColor: look.photo });
@@ -818,10 +801,7 @@ describe("ProductGrid01's colours", () => {
     const saving = screen.getByText("Save $7.00");
     expect(saving).toHaveStyle({ color: look.saleBadgeWords });
     expect(saving.parent).toHaveStyle({ backgroundColor: look.saleBadge });
-    // The auction's flag and the video's badge have no field: dark (#111111) with words and icon in the theme's onPrimary.
-    const flag = screen.getByText("Being Auctioned");
-    expect(flag).toHaveStyle({ color: colors.onPrimary.light });
-    expect(flag.parent).toHaveStyle({ backgroundColor: "#111111" });
+    // The video's badge has no field: dark (#111111) with its icon in the theme's onPrimary.
     expect(screen.getByTestId("icon:play")).toHaveProp("color", colors.onPrimary.light);
     expect(screen.getByTestId("icon:play").parent).toHaveStyle({ backgroundColor: "#111111" });
     // The stock badge, in the sold-out badge's place.

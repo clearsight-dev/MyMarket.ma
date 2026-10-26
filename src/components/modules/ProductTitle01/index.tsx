@@ -14,8 +14,6 @@ export interface ProductTitle01Props {
    * `showSelectedVariant` is on: "Lauren Dress Olive / Small".
    */
   selectedVariantLabel?: string;
-  /** The product is live in an auction: shows the badge. */
-  auctioned?: boolean;
   /** Few left: shows the low-stock line. */
   lowStock?: boolean;
   onShare?: () => void;
@@ -30,13 +28,10 @@ export interface ProductTitle01Props {
   /** The chosen variant after the title, when the screen gives one. Off by default. */
   showSelectedVariant?: TBoolean;
   showLowStock?: TBoolean;
-  /** The auction badge on a product being auctioned. Off: no badge, even when `auctioned`. Default: on. */
-  showAuctionBadge?: TBoolean;
   /** The photo beside the title, when the screen gives one. */
   showImage?: TBoolean;
   /** The favourite star, when the screen gives it something to do. */
   showFavorite?: TBoolean;
-  auctionLabel?: TText;
   lowStockMessage?: TText;
   shareLabel?: TText;
   /** For screen readers: the star on a product that isn't a favourite yet. */
@@ -51,10 +46,6 @@ export interface ProductTitle01Props {
   /** Default: the theme's onBackground. */
   titleColor?: TColor;
   titleTypography?: TTypography;
-  /** The auction badge. Default: the theme's primary. */
-  badgeColor?: TColor;
-  /** The auction badge's words. Default: the theme's onPrimary. */
-  badgeTextColor?: TColor;
   /** The low-stock line. Default: red, #B3261E. */
   lowStockColor?: TColor;
   /** The share icon. Default: the theme's onBackground. */
@@ -81,7 +72,6 @@ export interface ProductTitle01Props {
 }
 
 const DEFAULTS = {
-  auctionLabel: "This item is being auctioned",
   lowStockMessage: "Hurry! Only a few pieces left.",
   shareLabel: "Share",
   addFavoriteLabel: "Add to favorites",
@@ -134,8 +124,8 @@ const iconOr = (name: unknown, fallback: IconName) =>
   (typeof name === "string" && Object.prototype.hasOwnProperty.call(Ionicons.glyphMap, name) ? name : fallback) as IconName;
 
 /**
- * The PDP's title row: the title (and, when the PM turns it on, the chosen variant after it), the
- * auction badge, a share button, and the low-stock line under it.
+ * The PDP's title row: the title (and, when the PM turns it on, the chosen variant after it), a share
+ * button, and the low-stock line under it.
  * On the variant page it is the product sheet's header (2026-10-05): the chosen variant's
  * photo beside the title and the favourite star at the end of the row. Each shows only when the screen
  * gives it one (a photo, something for the star to do), so the product page's row is unchanged.
@@ -143,7 +133,6 @@ const iconOr = (name: unknown, fallback: IconName) =>
 export default function ProductTitle01({
   title,
   selectedVariantLabel,
-  auctioned = false,
   lowStock = false,
   onShare,
   imageUrl,
@@ -152,10 +141,8 @@ export default function ProductTitle01({
   showShare = true,
   showSelectedVariant = false,
   showLowStock = true,
-  showAuctionBadge = true,
   showImage = true,
   showFavorite = true,
-  auctionLabel = DEFAULTS.auctionLabel,
   lowStockMessage = DEFAULTS.lowStockMessage,
   shareLabel = DEFAULTS.shareLabel,
   addFavoriteLabel = DEFAULTS.addFavoriteLabel,
@@ -164,8 +151,6 @@ export default function ProductTitle01({
   favoriteNotSavedIcon = DEFAULTS.favoriteNotSavedIcon,
   titleColor,
   titleTypography,
-  badgeColor,
-  badgeTextColor,
   lowStockColor,
   shareIconColor,
   shareBorderColor,
@@ -187,8 +172,6 @@ export default function ProductTitle01({
   // The chosen variant follows the title as part of the heading, only once the title is there.
   const chosenVariant = showSelectedVariant === true && title && typeof selectedVariantLabel === "string" ? selectedVariantLabel.trim() : "";
   const photo = showImage && imageUrl ? imageUrl : null;
-  // Only a PM's "off" hides the badge; anything else (a bad publish included) keeps it, as before.
-  const auctionBadgeShown = auctioned && showAuctionBadge !== false;
   const photoStyle = {
     width: PHOTO_WIDTH,
     height: Math.round(PHOTO_WIDTH / (aspectOf(imageAspectRatio) ?? 3 / 4)),
@@ -210,19 +193,6 @@ export default function ProductTitle01({
           >
             {chosenVariant ? `${title} ${chosenVariant}` : title}
           </Text>
-          {auctionBadgeShown && (
-            <View style={[styles.badge, { backgroundColor: getThemeValue(badgeColor, "colors.primary") }]}>
-              <Text
-                allowFontScaling={fontScaling}
-                style={[
-                  { color: getThemeValue(badgeTextColor, "colors.onPrimary") },
-                  text("body", { size: 12.25, weight: "600" }),
-                ]}
-              >
-                {auctionLabel}
-              </Text>
-            </View>
-          )}
         </View>
         {showFavorite && !!onToggleFavorite && (
           <Pressable
@@ -267,7 +237,6 @@ const styles = StyleSheet.create({
   root: { gap: 16 },
   row: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   titleCol: { flex: 1, gap: 8 },
-  badge: { alignSelf: "flex-start", borderRadius: 6, paddingHorizontal: 12, paddingVertical: 8 },
   // 2pt down puts the star level with the title's capitals.
   favorite: { paddingTop: 2 },
   share: { alignItems: "center", justifyContent: "center", borderRadius: 9999, borderWidth: 1 },

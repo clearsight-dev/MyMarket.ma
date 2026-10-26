@@ -38,7 +38,7 @@ export interface ConfettiProps {
  * one animated value runs 0 → 1 → 2 and every piece reads its flight off it, so the field is one
  * animation on the native thread, not one per piece. Bursts as it mounts; the tile mounts it once, as
  * the page opens, and never with reduce motion on. Takes no touches and is hidden from screen readers.
- * A copy of LiveGiveawayDraw01's, as a tile never imports another.
+ * It was a copy of amore-v2's LiveGiveawayDraw01 confetti, as a tile never imports another.
  */
 export function Confetti({ count }: ConfettiProps) {
   const { width, height } = useWindowDimensions();

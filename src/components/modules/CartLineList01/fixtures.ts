@@ -15,9 +15,6 @@ export interface LineSpec {
   preOrder?: boolean;
   preOrderDueNow?: string | null;
   preOrderDueLater?: string | null;
-  giveaway?: boolean;
-  costsNothing?: boolean;
-  fullPrice?: string | null;
   busy?: boolean;
   service?: boolean;
   /** The size can't be bought any more. */
@@ -27,9 +24,9 @@ export interface LineSpec {
 const usd = (text: string): Money => ({ amount: text.replace(/[^0-9.]/g, ""), currencyCode: "USD" });
 
 /**
- * sdk-shopify's `CartPageLine` for a spec, as `useCartPage` hands it over: the money as `Money`, a
- * prize's price and a pre-order's amounts. The tile formats them back. No line has a hold: this app has
- * no cart extension that holds stock.
+ * sdk-shopify's `CartPageLine` for a spec, as `useCartPage` hands it over: the money as `Money` and a
+ * pre-order's amounts. The tile formats them back. No line has a hold or a prize: the D2C base passes
+ * sdk-shopify no cart extensions.
  */
 export function cartLine(spec: LineSpec): CartPageLine {
   const price = usd(spec.price);
@@ -63,7 +60,7 @@ export function cartLine(spec: LineSpec): CartPageLine {
       : null,
     busy: spec.busy === true,
     holdExpiresAt: null,
-    prize: spec.giveaway ? { nowPerUnit: price, costsNothing: spec.costsNothing === true, fullPrice: spec.fullPrice ? usd(spec.fullPrice) : null } : null,
+    prize: null,
     isServiceLine: spec.service === true,
   };
 }
@@ -105,20 +102,6 @@ export const lines = {
     preOrderDueNow: "$0.00",
     preOrderDueLater: "$18.00",
   },
-  // A giveaway prize the store has made free.
-  prizeEarrings: {
-    id: "line-4",
-    title: "Pearl Drop Earrings",
-    handle: "pearl-drop-earrings",
-    variantTitle: "Gold",
-    imageUrl: "https://cdn.shopify.com/s/files/1/0688/products/pearl-drop.jpg",
-    price: "$0.00",
-    quantity: 1,
-    canIncrease: true,
-    giveaway: true,
-    costsNothing: true,
-    fullPrice: "$32.99",
-  },
   // The cart holds every unit in stock: `+` is off.
   lastBowClips: {
     id: "line-5",
@@ -129,7 +112,7 @@ export const lines = {
   },
 } satisfies Record<string, LineSpec>;
 
-export const everyLine: LineSpec[] = [lines.dress, lines.candleAdhesive, lines.holidayMug, lines.prizeEarrings, lines.lastBowClips];
+export const everyLine: LineSpec[] = [lines.dress, lines.candleAdhesive, lines.holidayMug, lines.lastBowClips];
 
 /** Props for each state the tile can be in: what its tests render. */
 export const fixtures = {
@@ -167,10 +150,6 @@ export const fixtures = {
     sizeLabel: "{size} size",
     preOrderLabel: "Due today: {amount}",
     preOrderNote: "{amount} when it lands",
-    freeLabel: "On us",
-    prizePriceLabel: "Cost:",
-    prizeLabel: "You won this",
-    fullPriceLabel: "{price} before",
     increaseLabel: "One more {title}",
     decreaseLabel: "One less {title}",
     removeLabel: "Take out {title}",
@@ -178,14 +157,6 @@ export const fixtures = {
     updatingLabel: "Changing {title}",
   },
   relabelledUpdating: { lines: cartLines([{ ...lines.dress, busy: true }]), updatingLabel: "Changing {title}" },
-  // A prize card in other colours, from the Live Layer.
-  prizeRestyled: {
-    lines: cartLines([lines.prizeEarrings]),
-    prizeCardColor: "#F1F1F1",
-    prizeCardBorderColor: "colors.primary",
-    prizeIconColor: "colors.accent",
-    prizeFullPriceColor: "#707070",
-  },
   // A PM who empties every word: each falls back to its default.
   wordsCleared: {
     lines: cartLines(everyLine),
@@ -193,10 +164,6 @@ export const fixtures = {
     preOrderLabel: "",
     preOrderNote: "",
     preOrderLabelWithoutAmount: "",
-    freeLabel: "",
-    prizePriceLabel: "",
-    prizeLabel: "",
-    fullPriceLabel: "",
     increaseLabel: "",
     decreaseLabel: "",
     removeLabel: "",
@@ -229,7 +196,7 @@ export const fixtures = {
   pmSpinnerColor: { lines: cartLines([{ ...lines.dress, busy: true }]), accentColor: "#BBBBBB" },
   // Each line on a card: the stack 8 in from the edges, the cards in their own defaults.
   cards: {
-    lines: cartLines([lines.dress, lines.prizeEarrings, lines.lastBowClips]),
+    lines: cartLines([lines.dress, lines.holidayMug, lines.lastBowClips]),
     lineStyle: "cards",
     spacing: { paddingTop: 8, paddingRight: 8, paddingBottom: 8, paddingLeft: 8 },
   },
@@ -278,7 +245,7 @@ export const fixtures = {
   },
   // What a bad publish could send to the colours: a hex cut short, words, a blank, a number, a name cut short.
   badColours: {
-    lines: cartLines([lines.dress, lines.candleAdhesive, lines.holidayMug, lines.prizeEarrings, { ...lines.lastBowClips, soldOut: true }]),
+    lines: cartLines([lines.dress, lines.candleAdhesive, lines.holidayMug, { ...lines.lastBowClips, soldOut: true }]),
     showSoldOut: true,
     imageBackgroundColor: "#12",
     titleColor: "grey-ish",
@@ -286,10 +253,6 @@ export const fixtures = {
     priceColor: 7 as unknown as string,
     preOrderColor: "#GGGGGG",
     preOrderBackgroundColor: "",
-    prizeCardColor: "blush",
-    prizeCardBorderColor: "rose",
-    prizeIconColor: "#1",
-    prizeFullPriceColor: "warm grey",
     stepperBorderColor: "ring",
     stepperIconColor: "ink",
     removeIconColor: "bin",
