@@ -46,7 +46,8 @@ const TILE_SECTIONS = Object.fromEntries(tileNames().map((tile) => [tile, readTi
 /** Each tile's designs, its Layout's options (`layouts` in meta.json, rule 16): [{ id, label, picture, values }]. */
 const TILE_LAYOUTS = Object.fromEntries(tileNames().map((tile) => [tile, readTileMeta(tile).layouts ?? []]));
 
-const HOME_TABS = ["Home", "MostPopular", "Sale", "Activewear", "Tops", "ShoesAndMore"];
+/** Home is one page in the D2C base (2026-10-26): no collection tabs. */
+const HOME_TABS = ["Home"];
 
 /**
  * Every tile instance in the app: llPath → tile, the screens it shows on, and what this instance
@@ -55,31 +56,25 @@ const HOME_TABS = ["Home", "MostPopular", "Sale", "Activewear", "Tops", "ShoesAn
  * collection's own).
  */
 const INSTANCES = [
-  // HomeLayout wraps every Home tab.
+  // HomeLayout wraps Home: the header and the announcement pinned over the page, and the rewards bubble.
   ["homeLayout.tile1", "StoreHeader01", HOME_TABS],
   ["homeLayout.tile2", "AnnouncementBar01", HOME_TABS],
   // homeLayout.tile3 was the live banner (LiveBanner01), removed with live selling (2026-10-26, docs/D2C.md).
   ["homeLayout.tile4", "RewardsBubble01", HOME_TABS],
-  // home.tile1 was the live and recorded shows' rail (LiveSalesRail01), removed with live selling.
-  ["home.tile2", "ProductGrid01", ["Home"]],
-  // home.tile3 was the filter sheet; it's part of CollectionHeader01 since 2026-10-04.
-  ["home.tile4", "CollectionHeader01", ["Home"]],
-  // A grid of collections over the products, dropped in the dashboard (2026-10-21, Tile save mvhuf1sl).
+  // Home, "Classic D2C" (2026-10-26, docs/D2C.md), in its order on the page. Retired, never reused:
+  // home.tile1 (the live rail), home.tile2 (the collection's grid) and home.tile4 (its heading), from the
+  // tabbed Home; home.tile3 (the filter sheet, part of CollectionHeader01 since 2026-10-04).
+  ["home.tile6", "BannerCarousel01", ["Home"]],
+  ["home.tile7", "CollectionsCarousel01", ["Home"]],
+  ["home.tile8", "ProductCarousel01", ["Home"]],
+  ["home.tile9", "ImageBanner01", ["Home"]],
+  ["home.tile10", "ProductCarousel01", ["Home"]],
+  // A grid of collections (2026-10-21 on the tabbed Home, the same tile and role here).
   ["home.tile5", "CollectionsGrid01", ["Home"]],
-  // Amore's other Home tabs (2026-10-05): each a collection's grid holding its heading.
-  ...[
-    ["mostPopular", "MostPopular"],
-    ["sale", "Sale"],
-    ["activewear", "Activewear"],
-    ["tops", "Tops"],
-    ["shoesAndMore", "ShoesAndMore"],
-  ].flatMap(([screenId, route]) => [
-    [`${screenId}.tile1`, "ProductGrid01", [route]],
-    [`${screenId}.tile2`, "CollectionHeader01", [route]],
-  ]),
-  // Amore's shelves above Activewear's and Tops' products (2026-10-05).
-  ["activewear.tile3", "CollectionsGrid01", ["Activewear"]],
-  ["tops.tile3", "CollectionsGrid01", ["Tops"]],
+  ["home.tile11", "VideoBanner01", ["Home"]],
+  ["home.tile12", "ProductGridSection01", ["Home"]],
+  ["home.tile13", "RecentlyViewed01", ["Home"]],
+  ["home.tile14", "SocialLinks01", ["Home"]],
   // The product's own media (ProductMediaSlider01); amore-v2's gallery led with a live show's clip.
   ["product.tile1", "ProductMediaSlider01", ["Product"]],
   // The title's photo and favourite star are the variant page's: here the photos are the slider's and
@@ -163,11 +158,11 @@ const INSTANCES = [
   ["notificationHistory.tile1", "SettingsHeader01", ["NotificationHistory"]],
   ["notificationHistory.tile2", "EmptyState01", ["NotificationHistory"]],
   ["notificationHistory.tile3", "NotificationList01", ["NotificationHistory"]],
-  ["favorites.tile1", "StoreHeader01", ["Favorites"]],
+  ["wishlist.tile1", "StoreHeader01", ["Wishlist"]],
   // The products are the saved ones, not a collection's.
-  ["favorites.tile2", "ProductGrid01", ["Favorites"], { omitFields: ["collectionHandle"] }],
-  ["favorites.tile3", "ListHeader01", ["Favorites"]],
-  ["favorites.tile4", "EmptyState01", ["Favorites"]],
+  ["wishlist.tile2", "ProductGrid01", ["Wishlist"], { omitFields: ["collectionHandle"] }],
+  ["wishlist.tile3", "ListHeader01", ["Wishlist"]],
+  ["wishlist.tile4", "EmptyState01", ["Wishlist"]],
   // The Shop tab (2026-10-04): the store header, then one row per collection (§6.2 rule 12).
   ["shop.tile1", "StoreHeader01", ["Shop"]],
   // Amore's shop menu (2026-10-05): its tree laid flat, headings over rows. tile2–12 are retired.
@@ -303,11 +298,11 @@ const APP_GROUPS = [
     label: "Common Buttons",
     fields: [
       { id: "app.buttons.addToCartLabel", label: "Add to Cart Button", type: "text", maxLength: 30, help: "Every Add to Cart: the product page, the variant page, quick add." },
-      { id: "app.buttons.addToWishlistLabel", label: "Add Favorite", type: "text", maxLength: 40, help: "The star, read aloud by screen readers." },
-      { id: "app.buttons.removeFromWishlistLabel", label: "Remove Favorite", type: "text", maxLength: 40, help: "The star, read aloud by screen readers." },
+      { id: "app.buttons.addToWishlistLabel", label: "Add to Wishlist", type: "text", maxLength: 40, help: "The heart, read aloud by screen readers. Default: \"Add to wishlist\"." },
+      { id: "app.buttons.removeFromWishlistLabel", label: "Remove from Wishlist", type: "text", maxLength: 40, help: "The heart, read aloud by screen readers. Default: \"Remove from wishlist\"." },
       { id: "app.buttons.cartIcon", label: "Cart Icon", type: "icon", help: "Every cart button and Add to Cart." },
-      { id: "app.buttons.wishlistSavedIcon", label: "Saved Icon", type: "icon", help: "A favorite's icon: the star on cards and the product page, and the Favorites tab while it's open." },
-      { id: "app.buttons.wishlistNotSavedIcon", label: "Not Saved Icon", type: "icon", help: "The star on a product not saved yet, the Favorites tab while it's closed, and the headers' Favorites buttons." },
+      { id: "app.buttons.wishlistSavedIcon", label: "Saved Icon", type: "icon", help: "A saved product's icon: the heart on cards and the product page, and the Wishlist tab while it's open. Default: a heart." },
+      { id: "app.buttons.wishlistNotSavedIcon", label: "Not Saved Icon", type: "icon", help: "The heart on a product not saved yet, the Wishlist tab while it's closed, and the headers' Wishlist buttons. Default: a heart outline." },
       {
         id: "app.buttons.allowQuickAdd",
         label: "Quick Add",
@@ -382,11 +377,11 @@ const APP_GROUPS = [
   {
     category: "Alerts & Toasts",
     id: "settings.alerts.wishlist",
-    label: "Favorites Alerts",
+    label: "Wishlist Alerts",
     fields: [
       alert("wishlist", "added", "Added"),
       alert("wishlist", "removed", "Removed"),
-      alert("wishlist", "empty", "Favorites Empty"),
+      alert("wishlist", "empty", "Wishlist Empty"),
     ],
   },
   {

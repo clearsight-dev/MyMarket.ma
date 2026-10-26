@@ -74,10 +74,10 @@ export interface ProductTitle01Props {
 const DEFAULTS = {
   lowStockMessage: "Hurry! Only a few pieces left.",
   shareLabel: "Share",
-  addFavoriteLabel: "Add to favorites",
-  removeFavoriteLabel: "Remove from favorites",
-  favoriteSavedIcon: "star" as IconName,
-  favoriteNotSavedIcon: "star-outline" as IconName,
+  addFavoriteLabel: "Add to wishlist",
+  removeFavoriteLabel: "Remove from wishlist",
+  favoriteSavedIcon: "heart" as IconName,
+  favoriteNotSavedIcon: "heart-outline" as IconName,
 };
 
 /** The photo beside the title: a thumbnail's width. */

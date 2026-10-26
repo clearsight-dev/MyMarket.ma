@@ -149,10 +149,10 @@ const DEFAULTS = {
   soldOutLabel: "Sold out",
   addingLabel: "Adding to cart",
   cartIcon: "cart-outline",
-  addFavoriteLabel: "Add to favorites",
-  removeFavoriteLabel: "Remove from favorites",
-  favoriteSavedIcon: "star",
-  favoriteNotSavedIcon: "star-outline",
+  addFavoriteLabel: "Add to wishlist",
+  removeFavoriteLabel: "Remove from wishlist",
+  favoriteSavedIcon: "heart",
+  favoriteNotSavedIcon: "heart-outline",
 } as const;
 /** The fewest and the most products the section shows (and the screen reads). */
 const FEWEST_PRODUCTS = 2;

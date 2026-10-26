@@ -54,5 +54,5 @@
     "const app = useAppSettings();",
     "const $group = useLLGroup<StoreHeader01Props>([\"$screen\", \"$tile\"], undefined, {\n    ...STORE_NAME,\n    cartIcon: app.buttons.cartIcon,\n    wishlistIcon: app.buttons.wishlistNotSavedIcon,\n  });"
   ],
-  "node": "<StoreHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={brandLogo?.uri}\n  logoWidth={brandLogo?.size}\n  unreadCount={unreadCount}\n  cartCount={itemCount}\n  wishlistCount={wishlist.ids.length}\n  onPressAccount={() => nav.navigate(\"Account\")}\n  onPressNotifications={() => nav.navigate(\"NotificationHistory\")}\n  onPressSearch={() => nav.navigate(\"Search\")}\n  onPressCart={() => nav.navigate(\"Cart\")}\n  onPressWishlist={() => nav.navigate(\"Favorites\")}\n/>"
+  "node": "<StoreHeader01\n  llPath=\"$screen.$tile\"\n  {...$group}\n  logo={brandLogo?.uri}\n  logoWidth={brandLogo?.size}\n  unreadCount={unreadCount}\n  cartCount={itemCount}\n  wishlistCount={wishlist.ids.length}\n  onPressAccount={() => nav.navigate(\"Account\")}\n  onPressNotifications={() => nav.navigate(\"NotificationHistory\")}\n  onPressSearch={() => nav.navigate(\"Search\")}\n  onPressCart={() => nav.navigate(\"Cart\")}\n  onPressWishlist={() => nav.navigate(\"Wishlist\")}\n/>"
 }

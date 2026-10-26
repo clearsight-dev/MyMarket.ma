@@ -76,6 +76,17 @@ describe("SearchHeader01, the field", () => {
   });
 });
 
+// The Search tab (the D2C base, 2026-10-26): nowhere to go back to, so neither the arrow nor the Cancel word.
+describe("SearchHeader01 on a tab", () => {
+  test("without onBack there is no back arrow, and no Cancel word even when the PM chose it", async () => {
+    const { onBack: _goesBack, ...asATab } = fixtures.nothingTyped;
+    await renderTile(<SearchHeader01 {...asATab} />);
+    expect(screen.queryByRole("button", { name: "Go back" })).not.toBeOnTheScreen();
+    await renderTile(<SearchHeader01 {...asATab} closeButton="cancelWord" />);
+    expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeOnTheScreen();
+  });
+});
+
 describe("SearchHeader01, back and the cart", () => {
   test("Back goes back, and the cart opens the cart", async () => {
     const onBack = jest.fn();

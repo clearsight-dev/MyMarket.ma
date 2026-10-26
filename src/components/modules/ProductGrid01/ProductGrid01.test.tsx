@@ -49,9 +49,9 @@ describe("ProductGrid01", () => {
     const onToggleFavorite = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ProductGrid01 {...fixtures.cards} onToggleFavorite={onToggleFavorite} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeSelected();
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(3);
-    await user.press(screen.getByRole("button", { name: "Remove from favorites" }));
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeSelected();
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(3);
+    await user.press(screen.getByRole("button", { name: "Remove from wishlist" }));
     expect(onToggleFavorite).toHaveBeenCalledWith(products.onSale);
   });
 
@@ -408,24 +408,24 @@ describe("ProductGrid01", () => {
     test("the button starts with a cart, and the star is filled on a favourite", async () => {
       await renderTile(<ProductGrid01 {...fixtures.cards} showQuickAdd quickAddStyle="button" />);
       expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(4);
-      expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
-      expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);
+      expect(screen.getAllByTestId("icon:heart")).toHaveLength(1);
+      expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(3);
     });
 
     test("the PM can pick the cart icon and the favourite's two icons", async () => {
       await renderTile(<ProductGrid01 {...fixtures.ownIcons} />);
       expect(screen.getAllByTestId("icon:bag-outline")).toHaveLength(4);
-      expect(screen.getAllByTestId("icon:heart")).toHaveLength(1);
-      expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(3);
+      expect(screen.getAllByTestId("icon:bookmark")).toHaveLength(1);
+      expect(screen.getAllByTestId("icon:bookmark-outline")).toHaveLength(3);
       expect(screen.queryByTestId("icon:cart-outline")).not.toBeOnTheScreen();
-      expect(screen.queryByTestId("icon:star")).not.toBeOnTheScreen();
+      expect(screen.queryByTestId("icon:heart")).not.toBeOnTheScreen();
     });
 
     test("an icon name the set doesn't have falls back to the default", async () => {
       await renderTile(<ProductGrid01 {...fixtures.unknownIcons} />);
       expect(screen.getAllByTestId("icon:cart-outline")).toHaveLength(4);
-      expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
-      expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);
+      expect(screen.getAllByTestId("icon:heart")).toHaveLength(1);
+      expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(3);
     });
   });
 
@@ -434,15 +434,15 @@ describe("ProductGrid01", () => {
     const cardOf = (title: string) => screen.getByRole("imagebutton", { name: new RegExp(`^${title}`) }).parent?.parent;
     const wordsOf = (title: string) => screen.getByRole("button", { name: new RegExp(`^${title}, `) });
     /** The stars drawn in a colour: a fill is the favourite icon's shape in the fill colour. */
-    const starsIn = (color: string) => screen.queryAllByTestId("icon:star").filter((icon) => icon.props.color === color);
+    const starsIn = (color: string) => screen.queryAllByTestId("icon:heart").filter((icon) => icon.props.color === color);
 
     test("by default: no border or corners, the words 8 in at the sides and bottom and 10 on top, 6 apart, and no fill in the star", async () => {
       await renderTile(<ProductGrid01 {...fixtures.cards} />);
       expect(cardOf("Vintage Santa")).toHaveStyle({ borderWidth: 0, borderRadius: 0 });
       expect(wordsOf("Vintage Santa")).toHaveStyle({ paddingTop: 10, paddingRight: 8, paddingBottom: 8, paddingLeft: 8, gap: 6 });
       // One icon a star: the favourite's filled one, an outline on the rest.
-      expect(screen.getAllByTestId("icon:star")).toHaveLength(1);
-      expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(3);
+      expect(screen.getAllByTestId("icon:heart")).toHaveLength(1);
+      expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(3);
     });
 
     test("framed: a 1-point border in the theme's border colour with rounded corners round each card", async () => {
@@ -481,15 +481,15 @@ describe("ProductGrid01", () => {
     test("framed: the favourite icon's shape in the fill colour sits under the outline of each product not yet a favourite", async () => {
       await renderTile(<ProductGrid01 {...fixtures.framedCards} />);
       const fill = colors.background.light;
-      const notFavorites = screen.getAllByRole("button", { name: "Add to favorites" });
+      const notFavorites = screen.getAllByRole("button", { name: "Add to wishlist" });
       expect(notFavorites).toHaveLength(3);
       expect(starsIn(fill)).toHaveLength(3);
       notFavorites.forEach((star, index) => {
         expect(star).toContainElement(starsIn(fill)[index]);
-        expect(star).toContainElement(screen.getAllByTestId("icon:star-outline")[index]);
+        expect(star).toContainElement(screen.getAllByTestId("icon:heart-outline")[index]);
       });
       // The favourite's own icon is filled already: one star, in the accent colour.
-      const favorite = screen.getByRole("button", { name: "Remove from favorites" });
+      const favorite = screen.getByRole("button", { name: "Remove from wishlist" });
       expect(favorite).toBeSelected();
       expect(starsIn(colors.primary.light)).toHaveLength(1);
       expect(favorite).toContainElement(starsIn(colors.primary.light)[0]);
@@ -498,8 +498,8 @@ describe("ProductGrid01", () => {
     test("a bad publish in the spacing, the gap or the fill keeps the tile's own, and the colours keep their place", async () => {
       await renderTile(<ProductGrid01 {...fixtures.badTextValues} />);
       expect(wordsOf("Vintage Santa")).toHaveStyle({ paddingTop: 10, paddingRight: 8, paddingBottom: 8, paddingLeft: 8, gap: 6 });
-      expect(screen.queryAllByTestId("icon:star")).toHaveLength(0);
-      expect(screen.getAllByTestId("icon:star-outline")).toHaveLength(2);
+      expect(screen.queryAllByTestId("icon:heart")).toHaveLength(0);
+      expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(2);
       expect(screen.getByLabelText("5 colors: Navy, Sky Blue, Mustard, Black, Tangerine").parent).toHaveStyle({ right: 8, bottom: 9 });
     });
   });
@@ -507,8 +507,8 @@ describe("ProductGrid01", () => {
   test("screen-reader labels a PM cleared fall back to the defaults, so every control keeps a name", async () => {
     await renderTile(<ProductGrid01 {...fixtures.screenReaderLabelsCleared} />);
     expect(screen.getByRole("imagebutton", { name: "Tree Ornaments, play video" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeOnTheScreen();
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(3);
     await renderTile(<ProductGrid01 {...fixtures.loadingLabelsCleared} />);
     expect(screen.getByRole("progressbar", { name: "Loading products" })).toBeOnTheScreen();
   });
@@ -622,7 +622,7 @@ describe("ProductGrid01, a listing card's look", () => {
   test("the colour behind the photo, and the favourite icon's own colour (the spinners keep the accent)", async () => {
     await renderTile(<ProductGrid01 {...fixtures.listingLook} />);
     expect(filledWith("#FFFFFF").length).toBeGreaterThanOrEqual(4);
-    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    const star = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
     expect(drawsIn(star, colors.accent.light)).toBe(true);
   });
 
@@ -632,7 +632,7 @@ describe("ProductGrid01, a listing card's look", () => {
     expect(screen.queryByText("One Size")).not.toBeOnTheScreen();
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(filledWith("#F1F1F1").length).toBeGreaterThanOrEqual(2);
-    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    const star = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
     expect(drawsIn(star, colors.primary.light)).toBe(true);
   });
 
@@ -640,7 +640,7 @@ describe("ProductGrid01, a listing card's look", () => {
     // A colour of the test's own for the accent field: the base's theme draws its accent in its primary
     // (2026-10-19), so the theme's two can't tell the star's colour apart.
     await renderTile(<ProductGrid01 products={[fixtures.listingLook.products[0]]} accentColor="#A94D62" />);
-    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    const star = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
     expect(drawsIn(star, colors.primary.light)).toBe(true);
     expect(drawsIn(star, "#A94D62")).toBe(false);
   });
@@ -652,7 +652,7 @@ describe("ProductGrid01, a listing card's look", () => {
     // "yes" isn't on: no sold-out badge.
     expect(screen.queryByText("Sold out")).not.toBeOnTheScreen();
     expect(screen.getByText("Save $7.00")).toBeOnTheScreen();
-    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    const star = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
     expect(drawsIn(star, colors.primary.light)).toBe(true);
   });
 });
@@ -691,7 +691,7 @@ describe("ProductGrid01, the stock badge", () => {
     await user.press(addToCart);
     expect(onPressProduct).not.toHaveBeenCalled();
     expect(onQuickAdd).not.toHaveBeenCalled();
-    await user.press(screen.getAllByRole("button", { name: "Add to favorites" })[0]);
+    await user.press(screen.getAllByRole("button", { name: "Add to wishlist" })[0]);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.santa);
     // With the stock badge off, the words are the button's only: no badge.
     expect(screen.getAllByText("Unavailable")).toHaveLength(1);
@@ -793,8 +793,8 @@ describe("ProductGrid01's colours", () => {
     expect(screen.getAllByText("$42.99")[0]).toHaveStyle({ color: look.price });
     expect(screen.getByText("$19.99")).toHaveStyle({ color: look.oldPrice });
     expect(screen.getByText("One Size")).toHaveStyle({ color: look.line });
-    const star = screen.getAllByRole("button", { name: "Add to favorites" })[0];
-    expect(within(star).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
+    const star = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
+    expect(within(star).getByTestId("icon:heart-outline")).toHaveProp("color", look.favorite);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: look.soldOutBadgeWords });
     expect(soldOut.parent).toHaveStyle({ backgroundColor: look.soldOutBadge });
@@ -881,6 +881,6 @@ describe("ProductGrid01's colours", () => {
     await expectEveryPart(fixtures.badColours, tileOwn);
     // A fill for the star that is no colour draws none: only the favourite's outline.
     await renderTile(<ProductGrid01 {...fixtures.badColours} showQuickAdd={false} />);
-    expect(screen.queryAllByTestId("icon:star")).toHaveLength(0);
+    expect(screen.queryAllByTestId("icon:heart")).toHaveLength(0);
   });
 });

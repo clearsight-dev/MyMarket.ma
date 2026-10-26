@@ -51,9 +51,9 @@ export interface StoreHeader01Props {
   /** The unread dot's colour. Default: the theme's accent. */
   dotColor?: TColor;
   /**
-   * The Favorites button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the star.
-   * Default: "star-outline", as a star is Favorites (ENG-682, 2026-10-19; a heart until then). The
-   * screens pass Common Buttons' not-saved icon, which this field overrides.
+   * The Wishlist button's icon, an Ionicons name; one Ionicons doesn't have, or none, draws the heart.
+   * Default: "heart-outline", the D2C base's Wishlist (2026-10-26; amore-v2 draws a star for its
+   * Favorites, ENG-682). The screens pass Common Buttons' not-saved icon, which this field overrides.
    */
   wishlistIcon?: TText;
   wishlistCount?: TNumber;
@@ -83,7 +83,7 @@ export interface StoreHeader01Props {
   searchLabel?: TText;
   cartLabel?: TText;
   menuLabel?: TText;
-  /** For screen readers: the Favorites button. Empty: "Favorites" ("Wishlist" until 2026-10-19). */
+  /** For screen readers: the Wishlist button. Empty: "Wishlist" (the D2C base, 2026-10-26). */
   wishlistLabel?: TText;
   /** For screen readers, the logo when the store's name is empty. */
   logoLabel?: TText;
@@ -104,8 +104,8 @@ const DEFAULTS = {
   cartLabel: "Cart",
   logoLabel: "Store logo",
   menuLabel: "Menu",
-  wishlistLabel: "Favorites",
-  wishlistIcon: "star-outline",
+  wishlistLabel: "Wishlist",
+  wishlistIcon: "heart-outline",
 };
 
 type IconName = keyof typeof Ionicons.glyphMap;

@@ -244,7 +244,7 @@ describe("SettingsHeader01's colours", () => {
     expect(bar()).toHaveStyle({ backgroundColor: colors.background.light });
     expect(screen.getByRole("header", { name: "Tops" })).toHaveStyle({ color: colors.onBackground.light });
     expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
-    for (const icon of ["search-outline", "star-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onBackground.light);
+    for (const icon of ["search-outline", "heart-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onBackground.light);
     expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveStyle({ borderColor: "#D4D4D4" });
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("5")).toHaveStyle({ color: colors.onPrimary.light });
@@ -254,7 +254,7 @@ describe("SettingsHeader01's colours", () => {
     await renderTile(<SettingsHeader01 {...fixtures.themeColours} />);
     expect(bar()).toHaveStyle({ backgroundColor: colors.primary.light, borderBottomColor: colors.accent.light });
     expect(screen.getByRole("header", { name: "Tops" })).toHaveStyle({ color: colors.onPrimary.light });
-    for (const icon of ["search-outline", "star-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onPrimary.light);
+    for (const icon of ["search-outline", "heart-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onPrimary.light);
     expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveStyle({ borderColor: colors.onPrimary.light });
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.accent.light });
     expect(screen.getByText("5")).toHaveStyle({ color: colors.onAccent.light });
@@ -264,7 +264,7 @@ describe("SettingsHeader01's colours", () => {
     await renderTile(<SettingsHeader01 {...fixtures.badColours} />);
     expect(bar()).toHaveStyle({ backgroundColor: colors.background.light, borderBottomColor: "#E2E2E2" });
     expect(screen.getByRole("header", { name: "Tops" })).toHaveStyle({ color: colors.onBackground.light });
-    for (const icon of ["search-outline", "star-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onBackground.light);
+    for (const icon of ["search-outline", "heart-outline", "cart-outline"]) expect(screen.getByTestId(`icon:${icon}`)).toHaveProp("color", colors.onBackground.light);
     expect(screen.getByRole("button", { name: "Cart, 2" })).toHaveStyle({ borderColor: "#D4D4D4" });
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("5")).toHaveStyle({ color: colors.onPrimary.light });
@@ -273,18 +273,29 @@ describe("SettingsHeader01's colours", () => {
   });
 });
 
-describe("SettingsHeader01, the favourites button", () => {
+// A tab's header (the D2C base's Account tab, 2026-10-26): nowhere to go back to, so no back button.
+describe("SettingsHeader01 on a tab", () => {
+  test("without onBack there is no back button; the title stays centred and the cart on the right", async () => {
+    const { onBack: _goesBack, ...asATab } = fixtures.myAccount;
+    await renderTile(<SettingsHeader01 {...asATab} />);
+    expect(screen.queryByRole("button", { name: "Go back" })).not.toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "My Account" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Cart/ })).toBeOnTheScreen();
+  });
+});
+
+describe("SettingsHeader01, the wishlist button", () => {
   test("is off unless the PM turns it on", async () => {
     await renderTile(<SettingsHeader01 {...fixtures.myAccount} />);
-    expect(screen.queryByRole("button", { name: /^Favorites/ })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Wishlist/ })).not.toBeOnTheScreen();
   });
 
   test("sits before the cart with the saved count, and a tap calls the screen", async () => {
     const onPressFavorites = jest.fn();
     const user = userEvent.setup();
     await renderTile(<SettingsHeader01 {...fixtures.withFavorites} onPressFavorites={onPressFavorites} />);
-    const favorites = screen.getByRole("button", { name: "Favorites, 5" });
-    expect(screen.getByTestId("icon:star-outline")).toHaveProp("size", 24);
+    const favorites = screen.getByRole("button", { name: "Wishlist, 5" });
+    expect(screen.getByTestId("icon:heart-outline")).toHaveProp("size", 24);
     expect(screen.getByText("5")).toBeOnTheScreen();
     expect(favorites).toHaveStyle({ marginLeft: "auto", marginRight: 4 });
     expect(screen.getByRole("button", { name: "Cart, 2" })).toBeOnTheScreen();
@@ -292,29 +303,29 @@ describe("SettingsHeader01, the favourites button", () => {
     expect(onPressFavorites).toHaveBeenCalledTimes(1);
   });
 
-  test("with nothing saved it has no badge and says just Favorites", async () => {
+  test("with nothing saved it has no badge and says just Wishlist", async () => {
     await renderTile(<SettingsHeader01 {...fixtures.favoritesNothingSaved} />);
-    expect(screen.getByRole("button", { name: "Favorites" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Wishlist" })).toBeOnTheScreen();
     expect(screen.queryByText("0")).not.toBeOnTheScreen();
   });
 
   test("without the cart it keeps the right edge, and past 99 says 99+", async () => {
     await renderTile(<SettingsHeader01 {...fixtures.favoritesWithoutCart} />);
-    expect(screen.getByRole("button", { name: "Favorites, 120" })).toHaveStyle({ marginLeft: "auto" });
-    expect(screen.getByRole("button", { name: "Favorites, 120" })).not.toHaveStyle({ marginRight: 4 });
+    expect(screen.getByRole("button", { name: "Wishlist, 120" })).toHaveStyle({ marginLeft: "auto" });
+    expect(screen.getByRole("button", { name: "Wishlist, 120" })).not.toHaveStyle({ marginRight: 4 });
     expect(screen.getByText("99+")).toBeOnTheScreen();
   });
 
   test("the PM can pick its icon and its screen-reader label", async () => {
     await renderTile(<SettingsHeader01 {...fixtures.favoritesRestyled} />);
-    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:bookmark-outline")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Saved items, 1" })).toBeOnTheScreen();
   });
 
-  test("a bad publish keeps the star, the default label and no badge", async () => {
+  test("a bad publish keeps the heart, the default label and no badge", async () => {
     await renderTile(<SettingsHeader01 {...fixtures.favoritesBadValues} />);
-    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Favorites" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Wishlist" })).toBeOnTheScreen();
   });
 });
 
@@ -350,13 +361,13 @@ describe("SettingsHeader01, the search button", () => {
     expect(buttons?.map((child) => typeof child !== "string" && child.props.accessibilityLabel)).toEqual([
       "Go back",
       "Search",
-      "Favorites, 5",
+      "Wishlist, 5",
       "Cart, 2",
     ]);
     expect(screen.getByRole("button", { name: "Search" })).toHaveStyle({ marginLeft: "auto", marginRight: 4 });
     // Only the first button on the right is pushed there.
-    expect(screen.getByRole("button", { name: "Favorites, 5" })).not.toHaveStyle({ marginLeft: "auto" });
-    expect(screen.getByRole("button", { name: "Favorites, 5" })).toHaveStyle({ marginRight: 4 });
+    expect(screen.getByRole("button", { name: "Wishlist, 5" })).not.toHaveStyle({ marginLeft: "auto" });
+    expect(screen.getByRole("button", { name: "Wishlist, 5" })).toHaveStyle({ marginRight: 4 });
     // 12 at the edge, three buttons of 40 with 4 between them, and 8 to the title.
     expect(screen.getByRole("header", { name: "Tops" }).parent).toHaveStyle({ left: 148, right: 148 });
   });

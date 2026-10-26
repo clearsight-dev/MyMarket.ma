@@ -52,7 +52,7 @@ export default function OrderHistory() {
       <SettingsHeader01
         llPath="orderHistory.tile1"
         {...header}
-        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Account"))}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Account" }))}
       />
       <EmptyState01 llPath="orderHistory.tile2" {...signedOut} visible={orders.status === "signedOut"} onAction={() => void signIn.start()} />
       <EmptyState01

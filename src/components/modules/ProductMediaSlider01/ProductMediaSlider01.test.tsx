@@ -833,12 +833,12 @@ describe("ProductMediaSlider01, plain dots", () => {
 
 describe("ProductMediaSlider01, share and favourite buttons", () => {
   const share = () => screen.getByRole("button", { name: "Share" });
-  const addFavorite = () => screen.getByRole("button", { name: "Add to favorites" });
+  const addFavorite = () => screen.getByRole("button", { name: "Add to wishlist" });
 
   test("off by default, even with what they do passed", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.photos} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
     expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Add to wishlist" })).not.toBeOnTheScreen();
   });
 
   test("share over favourite at the top right, 20 in and 12 apart, each calling what it does", async () => {
@@ -858,35 +858,35 @@ describe("ProductMediaSlider01, share and favourite buttons", () => {
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
   });
 
-  test("a 44 circle in white at 80%, the icons in the theme's onBackground; the star and its words follow the favourite", async () => {
+  test("a 44 circle in white at 80%, the icons in the theme's onBackground; the heart and its words follow the wishlist", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
     expect(share()).toHaveStyle({ width: 44, height: 44, backgroundColor: "rgba(255,255,255,0.8)" });
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.onBackground.light);
     expect(addFavorite()).not.toBeSelected();
-    expect(addFavorite()).toContainElement(screen.getByTestId("icon:star-outline"));
+    expect(addFavorite()).toContainElement(screen.getByTestId("icon:heart-outline"));
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} isFavorite onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
-    const remove = screen.getByRole("button", { name: "Remove from favorites" });
+    const remove = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(remove).toBeSelected();
-    expect(remove).toContainElement(screen.getByTestId("icon:star"));
+    expect(remove).toContainElement(screen.getByTestId("icon:heart"));
   });
 
   test("each only while the screen passes what it does", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onShare={jest.fn()} />);
     expect(share()).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Add to wishlist" })).not.toBeOnTheScreen();
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavorite} onToggleFavorite={jest.fn()} />);
     expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
     expect(addFavorite().parent).toHaveStyle({ top: 20, right: 20 });
   });
 
-  test("the PM's own circle, icon colour, size, hearts and words", async () => {
+  test("the PM's own circle, icon colour, size, icons and words", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavoriteOwnLook} onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
     const ownShare = screen.getByRole("button", { name: "Share this product" });
     expect(ownShare).toHaveStyle({ width: 40, height: 40, backgroundColor: "#F9F9F9" });
     expect(screen.getByTestId("icon:share-outline")).toHaveProp("color", THEME.colors.accent.light);
-    expect(screen.getByRole("button", { name: "Add to wishlist" })).toContainElement(screen.getByTestId("icon:heart-outline"));
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toContainElement(screen.getByTestId("icon:bookmark-outline"));
     await renderTile(<ProductMediaSlider01 {...fixtures.shareAndFavoriteOwnLook} isFavorite onShare={jest.fn()} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toContainElement(screen.getByTestId("icon:heart"));
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toContainElement(screen.getByTestId("icon:bookmark"));
   });
 
   test("shown while the product's media loads too, so they don't jump in", async () => {
@@ -942,9 +942,9 @@ describe("ProductMediaSlider01, a bad publish to the new options", () => {
     // "yes" isn't on: no share button.
     expect(screen.queryByRole("button", { name: "Share" })).not.toBeOnTheScreen();
     // A word for the size is 44, an emptied label and an icon Ionicons doesn't have are the defaults.
-    const favorite = screen.getByRole("button", { name: "Add to favorites" });
+    const favorite = screen.getByRole("button", { name: "Add to wishlist" });
     expect(favorite).toHaveStyle({ width: 44 });
-    expect(within(favorite).getByTestId("icon:star-outline")).toBeOnTheScreen();
+    expect(within(favorite).getByTestId("icon:heart-outline")).toBeOnTheScreen();
     // The badge: not a picture it can draw, so the pill; its default star; words that aren't words, none.
     const badgeStar = screen.getAllByTestId("icon:star-outline").find((icon) => icon.parent !== favorite);
     expect(badgeStar?.parent).toHaveStyle({ top: 18, backgroundColor: THEME.colors.primary.light });
@@ -954,7 +954,7 @@ describe("ProductMediaSlider01, a bad publish to the new options", () => {
 
   test("a button size past the slider's end is held at 56", async () => {
     await renderTile(<ProductMediaSlider01 {...fixtures.actionButtonTooBig} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Add to favorites" })).toHaveStyle({ width: 56, height: 56 });
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toHaveStyle({ width: 56, height: 56 });
   });
 });
 

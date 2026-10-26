@@ -58,7 +58,8 @@ const SHIPPING_LINK: MenuLink01Props = { label: "Shipping" };
 const RETURNS_LINK: MenuLink01Props = { label: "Returns" };
 
 /**
- * Account: who is signed in (or Sign In), the account, settings and link rows, and Logout.
+ * Account, a bottom tab (the D2C base, 2026-10-26: no back, nowhere to go back to): who is signed in (or
+ * Sign In), the account, settings and link rows, and Logout.
  *
  * Signing in is sdk-shopify's (`useCustomer`, `useSignIn`). The app offers one sign-in at a time, chosen
  * in the Live Layer (`settings.auth.method`): Shopify's web sign-in for shoppers, as in production, in
@@ -119,7 +120,6 @@ export default function Account() {
         llPath="account.tile1"
         {...header}
         cartCount={itemCount}
-        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }))}
         onPressCart={() => nav.navigate("Cart")}
       />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>

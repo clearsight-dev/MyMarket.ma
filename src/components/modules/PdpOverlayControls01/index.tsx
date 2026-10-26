@@ -59,14 +59,14 @@ export interface PdpOverlayControls01Props {
 const DEFAULTS = {
   backIcon: "chevron-back",
   cartIcon: "cart-outline",
-  favoriteSavedIcon: "star",
-  favoriteNotSavedIcon: "star-outline",
+  favoriteSavedIcon: "heart",
+  favoriteNotSavedIcon: "heart-outline",
   backLabel: "Go back",
   cartLabel: "Cart, {count} items",
   cartLabelOne: "Cart, 1 item",
   emptyCartLabel: "Cart",
-  addFavoriteLabel: "Add to favorites",
-  removeFavoriteLabel: "Remove from favorites",
+  addFavoriteLabel: "Add to wishlist",
+  removeFavoriteLabel: "Remove from wishlist",
 };
 
 /**

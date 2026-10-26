@@ -1,7 +1,10 @@
 import type { SettingsHeader01Props } from "./index";
 
-/** Props for each state the tile can be in: what its tests render. */
-export const fixtures = {
+/** Somewhere to go back to, as every pushed page's screen gives (a tab gives none, and has no back). */
+const goesBack = () => undefined;
+
+/** Props for each state the tile can be in: what its tests render. Each goes back, as a pushed page does. */
+const states = {
   myAccount: { title: "My Account", cartCount: 2 },
   emptyCart: { title: "My Account", cartCount: 0 },
   fullCart: { title: "My Account", cartCount: 150 },
@@ -83,7 +86,7 @@ export const fixtures = {
   withFavorites: { title: "Tops", cartCount: 2, showFavorites: true, favoritesCount: 5 },
   favoritesNothingSaved: { title: "Tops", showFavorites: true, favoritesCount: 0 },
   favoritesWithoutCart: { title: "Tops", showCart: false, showFavorites: true, favoritesCount: 120 },
-  favoritesRestyled: { title: "Tops", showFavorites: true, favoritesCount: 1, favoritesIcon: "heart-outline", favoritesLabel: "Saved items" },
+  favoritesRestyled: { title: "Tops", showFavorites: true, favoritesCount: 1, favoritesIcon: "bookmark-outline", favoritesLabel: "Saved items" },
   favoritesBadValues: { title: "Tops", showFavorites: true, favoritesCount: "lots" as unknown as number, favoritesIcon: "not-an-icon", favoritesLabel: "" },
 
   // The PM's colours as the theme's: the six names, on every part.
@@ -130,3 +133,7 @@ export const fixtures = {
   searchSwitchAsWord: { title: "Tops", showSearch: "yes" as unknown as boolean },
   searchBadValues: { title: "Tops", showCart: false, showSearch: true, searchIcon: "magnifier", searchLabel: "" },
 } satisfies Record<string, SettingsHeader01Props>;
+
+export const fixtures = Object.fromEntries(Object.entries(states).map(([name, props]) => [name, { onBack: goesBack, ...props }])) as {
+  [Name in keyof typeof states]: (typeof states)[Name] & { onBack?: () => void };
+};

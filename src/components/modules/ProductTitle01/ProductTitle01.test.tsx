@@ -98,15 +98,15 @@ describe("ProductTitle01, as the variant page's header", () => {
     const onToggleFavorite = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ProductTitle01 {...fixtures.sheetHeader} onToggleFavorite={onToggleFavorite} />);
-    const star = screen.getByRole("button", { name: "Add to favorites" });
+    const star = screen.getByRole("button", { name: "Add to wishlist" });
     expect(star).not.toBeSelected();
-    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
     await user.press(star);
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
 
     await renderTile(<ProductTitle01 {...fixtures.sheetHeaderFavorite} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeSelected();
-    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeSelected();
+    expect(screen.getByTestId("icon:heart")).toBeOnTheScreen();
   });
 
   test("has no star with nothing for it to do (the product page), or when the PM hides it", async () => {
@@ -133,9 +133,9 @@ describe("ProductTitle01, as the variant page's header", () => {
 
   test("a cleared star label falls back to the tile's own", async () => {
     await renderTile(<ProductTitle01 {...fixtures.clearedLabels} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toBeOnTheScreen();
     await renderTile(<ProductTitle01 {...fixtures.clearedSavedLabel} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeOnTheScreen();
   });
 
   test("takes the PM's photo shape and corners", async () => {
@@ -146,9 +146,9 @@ describe("ProductTitle01, as the variant page's header", () => {
   test("a bad publish keeps the tile's own photo and star", async () => {
     await renderTile(<ProductTitle01 {...fixtures.badPhotoAndStar} onToggleFavorite={jest.fn()} />);
     expect(photos()[0]).toHaveStyle({ width: 96, height: 128, borderRadius: 12 });
-    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
     await renderTile(<ProductTitle01 {...fixtures.badPhotoAndStar} isFavorite onToggleFavorite={jest.fn()} />);
-    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart")).toBeOnTheScreen();
   });
 
   test("keeps the photo's corners inside their bounds", async () => {
@@ -227,7 +227,7 @@ describe("ProductTitle01's colours", () => {
       lowStock: screen.getByText("Hurry! Only a few pieces left."),
       share: screen.getByRole("button", { name: "Share" }),
       shareIcon: screen.getByTestId("icon:share-outline"),
-      star: screen.getByTestId("icon:star-outline"),
+      star: screen.getByTestId("icon:heart-outline"),
       photo: photos()[0],
     };
   }

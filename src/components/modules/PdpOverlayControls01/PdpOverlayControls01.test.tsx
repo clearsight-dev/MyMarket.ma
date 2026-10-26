@@ -21,9 +21,9 @@ describe("PdpOverlayControls01", () => {
     const onToggleFavorite = jest.fn();
     const user = userEvent.setup();
     await renderTile(<PdpOverlayControls01 {...fixtures.notFavorite} onToggleFavorite={onToggleFavorite} />);
-    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Add to favorites" })).not.toBeSelected();
-    await user.press(screen.getByRole("button", { name: "Add to favorites" }));
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).not.toBeSelected();
+    await user.press(screen.getByRole("button", { name: "Add to wishlist" }));
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
   });
 
@@ -31,34 +31,34 @@ describe("PdpOverlayControls01", () => {
     const onToggleFavorite = jest.fn();
     const user = userEvent.setup();
     await renderTile(<PdpOverlayControls01 {...fixtures.favorite} onToggleFavorite={onToggleFavorite} />);
-    expect(screen.getByTestId("icon:star")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeSelected();
-    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeOnTheScreen();
-    await user.press(screen.getByRole("button", { name: "Remove from favorites" }));
+    expect(screen.getByTestId("icon:heart")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeSelected();
+    expect(screen.queryByRole("button", { name: "Add to wishlist" })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Remove from wishlist" }));
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
   });
 
   test("the star draws the PM's own icons, saved and not saved", async () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.ownFavoriteIcons} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Add to favorites" })).toContainElement(screen.getByTestId("icon:heart-outline"));
-    expect(screen.queryByTestId("icon:star-outline")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toContainElement(screen.getByTestId("icon:bookmark-outline"));
+    expect(screen.queryByTestId("icon:heart-outline")).not.toBeOnTheScreen();
     await renderTile(<PdpOverlayControls01 {...fixtures.ownFavoriteIcons} isFavorite onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toContainElement(screen.getByTestId("icon:heart"));
-    expect(screen.queryByTestId("icon:star")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toContainElement(screen.getByTestId("icon:bookmark"));
+    expect(screen.queryByTestId("icon:heart")).not.toBeOnTheScreen();
   });
 
   test("a favourite icon Ionicons doesn't have, or one cleared, draws the star", async () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.badFavoriteIcons} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Add to favorites" })).toContainElement(screen.getByTestId("icon:star-outline"));
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toContainElement(screen.getByTestId("icon:heart-outline"));
     expect(screen.queryByTestId("icon:love-heart-outline")).not.toBeOnTheScreen();
     await renderTile(<PdpOverlayControls01 {...fixtures.badFavoriteIcons} isFavorite onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toContainElement(screen.getByTestId("icon:star"));
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toContainElement(screen.getByTestId("icon:heart"));
     expect(screen.queryByTestId("icon:love-heart")).not.toBeOnTheScreen();
 
     await renderTile(<PdpOverlayControls01 {...fixtures.favoriteIconsCleared} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Add to favorites" })).toContainElement(screen.getByTestId("icon:star-outline"));
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toContainElement(screen.getByTestId("icon:heart-outline"));
     await renderTile(<PdpOverlayControls01 {...fixtures.favoriteIconsCleared} isFavorite onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toContainElement(screen.getByTestId("icon:star"));
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toContainElement(screen.getByTestId("icon:heart"));
   });
 
   test("has no star while there is nothing to favourite", async () => {
@@ -117,7 +117,7 @@ describe("PdpOverlayControls01", () => {
     expect(screen.getByRole("button", { name: "Cart, 2 items" })).toBeOnTheScreen();
     await renderTile(<PdpOverlayControls01 {...fixtures.cartHidden} onToggleFavorite={jest.fn()} />);
     expect(screen.queryByRole("button", { name: /^Cart/ })).not.toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Add to wishlist" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Go back" })).toBeOnTheScreen();
   });
 
@@ -153,7 +153,7 @@ describe("PdpOverlayControls01", () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.favorite} onToggleFavorite={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onPrimary.light);
-    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", colors.primary.light);
     expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
   });
@@ -162,7 +162,7 @@ describe("PdpOverlayControls01", () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.ownColours} onToggleFavorite={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ backgroundColor: colors.background.light });
     expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onBackground.light);
-    expect(screen.getByTestId("icon:star")).toHaveProp("color", "#C2185B");
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", "#C2185B");
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: "#6C5444" });
     expect(screen.getByText("2")).toHaveStyle({ color: colors.onAccent.light });
   });
@@ -178,7 +178,7 @@ describe("PdpOverlayControls01", () => {
     await renderTile(<PdpOverlayControls01 {...fixtures.badColours} onToggleFavorite={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Go back" })).toHaveStyle({ backgroundColor: "rgba(17,17,17,0.45)" });
     expect(screen.getByTestId("icon:chevron-back")).toHaveProp("color", colors.onPrimary.light);
-    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", colors.primary.light);
     expect(screen.getByText("2").parent).toHaveStyle({ backgroundColor: colors.primary.light });
     expect(screen.getByText("2")).toHaveStyle({ color: colors.onPrimary.light });
   });

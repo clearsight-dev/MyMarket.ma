@@ -402,7 +402,7 @@ function sameValues(a: object | undefined, b: object | undefined): boolean {
 export interface AppSettings {
   buttons: {
     addToCartLabel?: string;
-    /** The favourite star's screen-reader labels. The SDK calls the list the wishlist; shoppers see Favorites. */
+    /** The wishlist heart's screen-reader labels. Shoppers see the Wishlist here (the D2C base, 2026-10-26). */
     addToWishlistLabel?: string;
     removeFromWishlistLabel?: string;
     cartIcon?: string;
@@ -436,11 +436,11 @@ export function useAppSettings(): AppSettings {
     () => ({
       buttons: {
         addToCartLabel: words(buttons?.addToCartLabel),
-        addToWishlistLabel: words(buttons?.addToWishlistLabel),
-        removeFromWishlistLabel: words(buttons?.removeFromWishlistLabel),
+        addToWishlistLabel: words(buttons?.addToWishlistLabel) ?? WISHLIST.addLabel,
+        removeFromWishlistLabel: words(buttons?.removeFromWishlistLabel) ?? WISHLIST.removeLabel,
         cartIcon: icon(buttons?.cartIcon),
-        wishlistSavedIcon: icon(buttons?.wishlistSavedIcon),
-        wishlistNotSavedIcon: icon(buttons?.wishlistNotSavedIcon),
+        wishlistSavedIcon: icon(buttons?.wishlistSavedIcon) ?? WISHLIST.savedIcon,
+        wishlistNotSavedIcon: icon(buttons?.wishlistNotSavedIcon) ?? WISHLIST.notSavedIcon,
         allowQuickAdd: typeof buttons?.allowQuickAdd === "boolean" ? buttons.allowQuickAdd : undefined,
       },
       productPhotos: {
@@ -453,6 +453,17 @@ export function useAppSettings(): AppSettings {
     [buttons, photos],
   );
 }
+
+/**
+ * The D2C base's wishlist (decided 2026-10-26, Head of Engineering: "heart icons for wishlist and call it
+ * wishlist only"): hearts and its words wherever nothing is published, so every tile's own star never shows.
+ */
+export const WISHLIST = {
+  savedIcon: "heart",
+  notSavedIcon: "heart-outline",
+  addLabel: "Add to wishlist",
+  removeLabel: "Remove from wishlist",
+} as const;
 
 /** A photo shape the aspect-ratio control makes ("W:H", 1:2 to 3:1, its custom ratios too); anything else isn't set. */
 function photoShape(value: unknown): string | undefined {

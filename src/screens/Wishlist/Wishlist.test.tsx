@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import type { FavoritesPage, Product } from "@tiledev/sdk-shopify";
 import { renderTile } from "@/test/renderTile";
-import Favorites from "./index";
+import Wishlist from "./index";
 
-// Favorites on sdk-shopify's `useFavoritesPage` (0.15, "Way 1"): the screen's wiring.
+// The Wishlist tab (the D2C base's Favorites, 2026-10-26) on sdk-shopify's `useFavoritesPage` (0.15, "Way 1"): the screen's wiring.
 
 // Jest lets a mock factory read only names that start with "mock".
 const mockNav = { navigate: jest.fn() };
@@ -31,8 +31,8 @@ jest.mock("@tiledev/sdk-tile-notification", () => ({
 // What the store published for this screen's tiles: a screen sets no values of its own (2026-10-19), so
 // the words and choices these tests read come from here, as from a store's Live Layer.
 const mockPublished: Record<string, object> = {
-  "favorites.tile4": {"title": "There's nothing in your favorites.", "message": "If there's a product you like, tap the star, and it will show up in the list here!", "actionLabel": "Explore Products"},
-  "favorites.tile3": {"title": "Favorites", "countLabel": "{count} saved"},
+  "wishlist.tile4": {"title": "Your wishlist is empty.", "message": "Tap the heart on a product you like, and it will show up in the list here!", "actionLabel": "Explore Products"},
+  "wishlist.tile3": {"title": "Wishlist", "countLabel": "{count} saved"},
 };
 jest.mock("@/core/providers", () => ({
   ...jest.requireActual<Record<string, unknown>>("@/core/providers"),
@@ -52,10 +52,10 @@ beforeEach(() => {
   mockPage = { status: "ready", products: [BLOUSE], retry: jest.fn(), viewed: jest.fn() };
 });
 
-describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
+describe("Wishlist, on sdk-shopify's useFavoritesPage", () => {
   test("fills in what's missing on each visit; a card opens its product; the heading counts them", async () => {
     const user = userEvent.setup();
-    await renderTile(<Favorites />);
+    await renderTile(<Wishlist />);
     expect(mockFocusEffects).toContain(mockPage.viewed);
     expect(screen.getByText("1 saved")).toBeOnTheScreen();
     await user.press(screen.getAllByRole("button", { name: /^Flutter Sleeve Blouse/ })[0]);
@@ -65,7 +65,7 @@ describe("Favorites, on sdk-shopify's useFavoritesPage", () => {
   test("nothing saved: the empty state, whose button goes Home", async () => {
     const user = userEvent.setup();
     mockPage = { ...mockPage, status: "empty", products: [] };
-    await renderTile(<Favorites />);
+    await renderTile(<Wishlist />);
     await user.press(screen.getByRole("button", { name: "Explore Products" }));
     expect(mockNav.navigate).toHaveBeenCalledWith("Tabs", { screen: "Home" });
   });

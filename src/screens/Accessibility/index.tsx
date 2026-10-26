@@ -36,7 +36,7 @@ export default function Accessibility() {
       <SettingsHeader01
         llPath="accessibility.tile1"
         {...header}
-        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Account"))}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Account" }))}
       />
       <MenuHeader01 llPath="accessibility.tile2" {...section} />
       <SettingToggle01 llPath="accessibility.tile3" {...dynamicFontSize} value={fontScaling} onChange={setFontScaling} />

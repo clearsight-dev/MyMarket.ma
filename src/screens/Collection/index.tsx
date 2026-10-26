@@ -70,7 +70,7 @@ export default function Collection() {
         onPressCart={() => nav.navigate("Cart")}
         // The bar's favourites star (when its tile shows it): the saved count, and the Favorites tab.
         favoritesCount={wishlist.ids.length}
-        onPressFavorites={() => nav.navigate("Tabs", { screen: "Favorites" })}
+        onPressFavorites={() => nav.navigate("Tabs", { screen: "Wishlist" })}
       />
       {/* The grid is the scroller (FlashList): it pages and refreshes itself. The sort and filter
           buttons scroll with it, as its child. */}

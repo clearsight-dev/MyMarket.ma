@@ -28,7 +28,7 @@ export const fixtures = {
     removeFavoriteLabel: "Remove from wishlist",
   },
   // The PM's own favourite icons (the app's Wishlist Icon settings, or this tile's own).
-  ownFavoriteIcons: { ...underStatusBar, cartCount: 2, favoriteSavedIcon: "heart", favoriteNotSavedIcon: "heart-outline" },
+  ownFavoriteIcons: { ...underStatusBar, cartCount: 2, favoriteSavedIcon: "bookmark", favoriteNotSavedIcon: "bookmark-outline" },
   // Favourite icons Ionicons doesn't have, and ones cleared: the stars stand in.
   badFavoriteIcons: { ...underStatusBar, cartCount: 2, favoriteSavedIcon: "love-heart", favoriteNotSavedIcon: "love-heart-outline" },
   favoriteIconsCleared: { ...underStatusBar, cartCount: 2, favoriteSavedIcon: "", favoriteNotSavedIcon: "" },

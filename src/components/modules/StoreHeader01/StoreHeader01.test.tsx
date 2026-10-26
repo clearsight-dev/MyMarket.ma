@@ -349,15 +349,15 @@ describe("StoreHeader01, a bad publish", () => {
 /** The buttons' names in the order they're drawn, left to right. */
 const buttonNames = () => screen.getAllByRole("button").map((button) => button.props.accessibilityLabel as string);
 
-describe("StoreHeader01, menu and Favorites", () => {
-  test("menu first: menu and search left; notifications, Favorites and account right; the cart left out", async () => {
+describe("StoreHeader01, menu and Wishlist", () => {
+  test("menu first: menu and search left; notifications, Wishlist and account right; the cart left out", async () => {
     const onPressMenu = jest.fn();
     const onPressWishlist = jest.fn();
     const user = userEvent.setup();
     await renderTile(<StoreHeader01 {...fixtures.menuFirst} onPressMenu={onPressMenu} onPressWishlist={onPressWishlist} />);
-    expect(buttonNames()).toEqual(["Menu", "Search", "Notifications, 4", "Favorites, 3", "Account"]);
+    expect(buttonNames()).toEqual(["Menu", "Search", "Notifications, 4", "Wishlist, 3", "Account"]);
     await user.press(screen.getByRole("button", { name: "Menu" }));
-    await user.press(screen.getByRole("button", { name: "Favorites, 3" }));
+    await user.press(screen.getByRole("button", { name: "Wishlist, 3" }));
     expect(onPressMenu).toHaveBeenCalledTimes(1);
     expect(onPressWishlist).toHaveBeenCalledTimes(1);
   });
@@ -370,31 +370,31 @@ describe("StoreHeader01, menu and Favorites", () => {
     expect(StyleSheet.flatten(dot.props.style)).toMatchObject({ backgroundColor: THEME.colors.accent.light, borderRadius: 4 });
   });
 
-  test("by default the Favorites button is the star, named Favorites: a star is Favorites (ENG-682)", async () => {
+  test("by default the Wishlist button is the heart, named Wishlist (the D2C base, 2026-10-26)", async () => {
     await renderTile(<StoreHeader01 {...fixtures.menuFirst} />);
-    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
-    expect(screen.queryByTestId("icon:heart-outline")).not.toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Favorites, 3" })).toBeOnTheScreen();
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:star-outline")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Wishlist, 3" })).toBeOnTheScreen();
   });
 
-  test("the base layout gains a menu first and Favorites before the cart, with the PM's icon and words", async () => {
+  test("the base layout gains a menu first and Wishlist before the cart, with the PM's icon and words", async () => {
     await renderTile(<StoreHeader01 {...fixtures.wishlistAndMenu} />);
-    expect(buttonNames()).toEqual(["Open menu", "Account", "Notifications", "Search", "Favorites, 2", "Cart"]);
+    expect(buttonNames()).toEqual(["Open menu", "Account", "Notifications", "Search", "Wishlist, 2", "Cart"]);
     expect(screen.getByTestId("icon:bookmark-outline")).toBeOnTheScreen();
-    expect(screen.queryByTestId("icon:star-outline")).not.toBeOnTheScreen();
+    expect(screen.queryByTestId("icon:heart-outline")).not.toBeOnTheScreen();
     expect(screen.getByText("2")).toBeOnTheScreen();
   });
 
-  test("off by default: no menu, no Favorites, the cart shown", async () => {
+  test("off by default: no menu, no Wishlist, the cart shown", async () => {
     await renderTile(<StoreHeader01 {...fixtures.storeName} />);
     expect(buttonNames()).toEqual(["Account", "Notifications", "Search", "Cart"]);
   });
 
-  test("a bad publish: an unknown layout is the base's, words aren't on, an unknown icon is the star, a cleared label its default", async () => {
+  test("a bad publish: an unknown layout is the base's, words aren't on, an unknown icon is the heart, a cleared label its default", async () => {
     await renderTile(<StoreHeader01 {...fixtures.badButtons} />);
     // "yes" isn't on and "no" isn't off: no menu, the cart kept; an unknown mark is the count.
-    expect(buttonNames()).toEqual(["Account", "Notifications, 2", "Search", "Favorites", "Cart"]);
-    expect(screen.getByTestId("icon:star-outline")).toBeOnTheScreen();
+    expect(buttonNames()).toEqual(["Account", "Notifications, 2", "Search", "Wishlist", "Cart"]);
+    expect(screen.getByTestId("icon:heart-outline")).toBeOnTheScreen();
     expect(screen.getByText("2")).toBeOnTheScreen();
   });
 });
@@ -404,7 +404,7 @@ describe("StoreHeader01, the badge limit", () => {
     await renderTile(<StoreHeader01 {...fixtures.badgeLimit999} />);
     expect(screen.getByRole("button", { name: "Notifications, 100" })).toHaveTextContent("100");
     expect(screen.getByRole("button", { name: "Cart, 999" })).toHaveTextContent("999");
-    expect(screen.getByRole("button", { name: "Favorites, 1000" })).toHaveTextContent("999+");
+    expect(screen.getByRole("button", { name: "Wishlist, 1000" })).toHaveTextContent("999+");
   });
 
   test("a limit sent as a number works; one the tile doesn't know is 99", async () => {

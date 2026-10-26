@@ -59,7 +59,7 @@ export default function Shop() {
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
-        onPressWishlist={() => nav.navigate("Favorites")}
+        onPressWishlist={() => nav.navigate("Wishlist")}
       />
       <ScrollView showsVerticalScrollIndicator={false}>
         <CollectionsGrid01 llPath="shop.tile38" {...shopAll} onPress={openCollection} />

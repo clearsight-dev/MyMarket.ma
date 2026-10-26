@@ -77,7 +77,7 @@ describe("ProductTabs01", () => {
     await renderTile(<ProductTabs01 {...fixtures.squareTabs} />);
     expect(screen.getByRole("tab", { name: "Skin Care" })).toHaveStyle({ borderRadius: 4, backgroundColor: "#B87459" });
     expect(screen.getByText("Save 27%").parent).toHaveStyle({ right: 6, bottom: 6 });
-    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    const saved = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(saved).toHaveStyle({ width: 40, height: 40 });
     expect(saved.parent).toContainElement(screen.getByRole("button", { name: "Add to Cart, Gilded Oval Mirror" }));
   });
@@ -85,13 +85,13 @@ describe("ProductTabs01", () => {
   // "Plain star" (decided 2026-10-22, Head of Engineering): no circle behind a card's star until a PM gives it a colour.
   test("a plain star on the photo by default; the PM's fill gives it its circle; beside Add to Cart it keeps its soft grey square", async () => {
     await renderTile(<ProductTabs01 {...fixtures.row} onToggleFavorite={jest.fn()} />);
-    const onPhoto = screen.getByRole("button", { name: "Remove from favorites" });
+    const onPhoto = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(onPhoto).toHaveStyle({ position: "absolute", width: 34, height: 34 });
     expect(StyleSheet.flatten(onPhoto.props.style).backgroundColor).toBeUndefined();
     await renderTile(<ProductTabs01 {...fixtures.row} favoriteBackgroundColor="#FFFFFF" onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveStyle({ borderRadius: 17, backgroundColor: "#FFFFFF" });
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toHaveStyle({ borderRadius: 17, backgroundColor: "#FFFFFF" });
     await renderTile(<ProductTabs01 {...fixtures.squareTabs} onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveStyle({ width: 40, height: 40, backgroundColor: "#F1F1F1" });
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toHaveStyle({ width: 40, height: 40, backgroundColor: "#F1F1F1" });
   });
 
   test("the first tab is chosen until the screen says another, and when it names one not in the list; the theme's colours by default", async () => {

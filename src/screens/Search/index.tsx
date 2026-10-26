@@ -31,7 +31,7 @@ const NO_MATCH: EmptyState01Props = {
 const RECOMMENDED: ProductRecommendations01Props = { title: "Recommended for you" };
 
 /**
- * Search: the field, then one of four states. Before anything is typed, the store's start page: category
+ * Search, a bottom tab (the D2C base, 2026-10-26: no back, nowhere to go back to): the field, then one of four states. Before anything is typed, the store's start page: category
  * pills (each opens its collection) and a row of one collection's products, each the store's own (its Live
  * Layer); the prompt only when a PM hides both. With matches, "Showing Results for …", the count and a filter, over the results. With
  * none, "We couldn't find any results" over a row of the store's products. The grid is the page's
@@ -98,7 +98,6 @@ export default function Search() {
         value={search.term}
         onChangeText={search.setTerm}
         cartCount={itemCount}
-        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Home" }))}
         onPressCart={() => nav.navigate("Cart")}
       />
       {/* Before anything is typed: the category pills and the row, or the prompt when a PM hides both. */}

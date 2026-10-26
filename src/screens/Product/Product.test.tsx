@@ -151,7 +151,7 @@ describe("You May Also Like", () => {
     mockGroups = { "product.tile9": { showFavorites: true } };
     await renderTile(<ProductScreen />);
     // The card's star comes before the page's own (the top buttons, drawn over the scroller).
-    const stars = screen.getAllByRole("button", { name: "Add to favorites" });
+    const stars = screen.getAllByRole("button", { name: "Add to wishlist" });
     await user.press(stars[0]);
     expect(mockToggleFavorite).toHaveBeenCalledWith(other);
   });

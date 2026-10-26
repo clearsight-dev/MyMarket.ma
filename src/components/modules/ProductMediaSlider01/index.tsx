@@ -276,10 +276,10 @@ const DEFAULTS = {
   pauseLabel: "Pause",
   fullscreenLabel: "Fullscreen",
   shareLabel: "Share",
-  addFavoriteLabel: "Add to favorites",
-  removeFavoriteLabel: "Remove from favorites",
-  favoriteSavedIcon: "star",
-  favoriteNotSavedIcon: "star-outline",
+  addFavoriteLabel: "Add to wishlist",
+  removeFavoriteLabel: "Remove from wishlist",
+  favoriteSavedIcon: "heart",
+  favoriteNotSavedIcon: "heart-outline",
   badgeIcon: "star-outline",
 } as const;
 

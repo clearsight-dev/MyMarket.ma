@@ -1,5 +1,4 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
 import {
   createStaticNavigation,
   getStateFromPath,
@@ -15,52 +14,28 @@ import Account from "@/screens/Account";
 import CartItems from "@/screens/CartItems";
 import Checkout from "@/screens/Checkout";
 import Accessibility from "@/screens/Accessibility";
-import Activewear from "@/screens/Activewear";
 import Article from "@/screens/Article";
 import Blog from "@/screens/Blog";
 import Blogs from "@/screens/Blogs";
 import Collection from "@/screens/Collection";
-import Favorites from "@/screens/Favorites";
 import Home from "@/screens/Home";
 import HomeLayout from "@/screens/HomeLayout";
-import MostPopular from "@/screens/MostPopular";
 import NotificationHistory from "@/screens/NotificationHistory";
 import Order from "@/screens/Order";
 import OrderConfirmed from "@/screens/OrderConfirmed";
 import OrderHistory from "@/screens/OrderHistory";
 import Notifications from "@/screens/Notifications";
 import Product from "@/screens/Product";
-import Sale from "@/screens/Sale";
 import Search from "@/screens/Search";
-import ShoesAndMore from "@/screens/ShoesAndMore";
 import Shop from "@/screens/Shop";
 import SignIn from "@/screens/SignIn";
 import StoreCredit from "@/screens/StoreCredit";
-import Tops from "@/screens/Tops";
 import VariantSelector from "@/screens/VariantSelector";
 import WebPage from "@/screens/WebPage";
+import Wishlist from "@/screens/Wishlist";
 import { navigationRef } from "./navigationRef";
 import { CartHeader } from "./CartHeader";
 import { TabBar } from "./TabBar";
-import { TopTabBar } from "./TopTabBar";
-
-/**
- * Home's collection strip, one screen per collection. A top-tab navigator is how the dashboard
- * models top tabs, so each tab is editable there. No swipe, as in production.
- */
-const HomeTopTabs = createMaterialTopTabNavigator({
-  // Ink for the active tab, as Amore's strip (the Cart's keeps the brand colour).
-  tabBar: (props) => <TopTabBar {...props} activeColor="colors.onBackground" />,
-  screenOptions: { swipeEnabled: false, lazy: true },
-  screens: {
-    Home: { screen: Home, options: { title: "Featured" } },
-    MostPopular: { screen: MostPopular, options: { title: "Most Popular" } },
-    Sale: { screen: Sale, options: { title: "Sale" } },
-    Activewear: { screen: Activewear, options: { title: "Activewear" } },
-    Tops: { screen: Tops, options: { title: "Tops" } },
-    ShoesAndMore: { screen: ShoesAndMore, options: { title: "Shoes & More" } },
-  },
-});
 
 /**
  * Route names and params match the production app, so deep links, push payloads and
@@ -69,12 +44,18 @@ const HomeTopTabs = createMaterialTopTabNavigator({
 const Tabs = createBottomTabNavigator({
   screenOptions: { headerShown: false },
   tabBar: (props) => <TabBar {...props} />,
+  // The D2C base's five tabs (decided 2026-10-26, Head of Engineering): Home · Shop · Search · Wishlist ·
+  // Account, the cart in the headers (docs/D2C.md).
   screens: {
-    // `layout` pins the header and announcement above the collection strip.
+    // One scrolling page, "Classic D2C". `layout` pins the header and announcement above it.
     // `home`, and the store's home page (`https://<store>/`).
-    Home: { screen: HomeTopTabs, layout: HomeLayout, linking: { path: "home", alias: [""] } },
+    Home: { screen: Home, layout: HomeLayout, linking: { path: "home", alias: [""] } },
     Shop,
-    Favorites,
+    // Shopify's `/search?q=` arrives as `query` (`shopifyPathForApp`).
+    Search: { screen: Search, linking: { path: "search" } },
+    // The Favorites list, named Wishlist with hearts (decided 2026-10-26).
+    Wishlist: { screen: Wishlist, linking: { path: "wishlist", alias: ["favorites"] } },
+    Account: { screen: Account, linking: { path: "account" } },
   },
 });
 
@@ -124,9 +105,6 @@ export const RootStack = createNativeStackNavigator({
     Checkout,
     // Nothing behind it but a spent checkout, so no swipe back; Android's back goes Home (the screen's own).
     OrderConfirmed: { screen: OrderConfirmed, options: { gestureEnabled: false } },
-    // Shopify's `/search?q=` arrives as `query` (`shopifyPathForApp`).
-    Search: { screen: Search, linking: { path: "search" } },
-    Account: { screen: Account, linking: { path: "account" } },
     // Account's rows. Editing the profile is a sheet in Account's AccountProfile01 (§6.2 rule 13,
     // decided 2026-10-04), so there is no EditProfile route.
     OrderHistory,

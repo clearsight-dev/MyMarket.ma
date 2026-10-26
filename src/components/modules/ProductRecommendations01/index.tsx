@@ -172,10 +172,10 @@ const DEFAULTS = {
   cartIcon: "cart-outline",
   viewAllLabel: "View All",
   viewAllAccessibilityLabel: "{viewAllLabel}: {title}",
-  addFavoriteLabel: "Add to favorites",
-  removeFavoriteLabel: "Remove from favorites",
-  favoriteSavedIcon: "star",
-  favoriteNotSavedIcon: "star-outline",
+  addFavoriteLabel: "Add to wishlist",
+  removeFavoriteLabel: "Remove from wishlist",
+  favoriteSavedIcon: "heart",
+  favoriteNotSavedIcon: "heart-outline",
   saleBadgeLabel: "Save {amount}",
 } as const;
 const SPACING: TSpacing = { marginTop: 24 };

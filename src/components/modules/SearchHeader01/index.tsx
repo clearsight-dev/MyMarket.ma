@@ -11,6 +11,7 @@ export interface SearchHeader01Props {
   onChangeText?: (next: string) => void;
   /** The keyboard's search key: the field is live, so this only closes the keyboard. */
   onSubmit?: () => void;
+  /** Leaving: the back arrow or the Cancel word. None (the Search tab, with nowhere to go back to): neither shows. */
   onBack?: () => void;
   onPressCart?: () => void;
   cartCount?: TNumber;
@@ -142,14 +143,17 @@ export default function SearchHeader01({
   const count = Math.max(0, Math.floor(Number(cartCount) || 0));
   const cartIconName = (typeof cartIcon === "string" && cartIcon in Ionicons.glyphMap ? cartIcon : DEFAULTS.cartIcon) as IconName;
   // Anything but "cancelWord" (a bad publish included) is the arrow.
-  const cancelWordShown = closeButton === "cancelWord";
+  // Somewhere to go back to: the Search tab has none, and shows neither the arrow nor the word.
+  const backShown = typeof onBack === "function";
+  const cancelWordShown = backShown && closeButton === "cancelWord";
+  const backArrowShown = backShown && !cancelWordShown;
   const cancelWords = typeof cancelLabel === "string" && cancelLabel.trim() ? cancelLabel.trim() : DEFAULTS.cancelLabel;
   const textStyle = [{ color: getThemeValue(textColor, "colors.onBackground") }, text("body", { size: 15 }, inputTypography)];
 
   return (
     <SafeAreaView edges={["top"]} style={{ backgroundColor: getThemeValue(backgroundColor, "colors.background") }}>
       <View style={[styles.row, spacingStyle(spacing, SPACING)]}>
-        {cancelWordShown ? null : (
+        {!backArrowShown ? null : (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={backLabel}

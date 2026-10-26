@@ -195,11 +195,11 @@ describe("ProductGridSection01's layouts and the old catalog's grids", () => {
   // "Plain star" (decided 2026-10-22, Head of Engineering): no circle behind a card's star until a PM gives it a colour.
   test("a plain star on each photo by default; the PM's fill gives it its circle", async () => {
     await renderTile(<ProductGridSection01 {...fixtures.viewAllUnderCards} onToggleFavorite={jest.fn()} />);
-    const stars = screen.getAllByRole("button", { name: "Add to favorites" });
+    const stars = screen.getAllByRole("button", { name: "Add to wishlist" });
     expect(stars).toHaveLength(4);
     for (const star of stars) expect(StyleSheet.flatten(star.props.style).backgroundColor).toBeUndefined();
     await renderTile(<ProductGridSection01 {...fixtures.lowStockGrid} onToggleFavorite={jest.fn()} />);
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
   });
 
   test("Product Grid 01- CS: LOW STOCK at the photo's foot on the two with few left, a favourite on each photo", async () => {
@@ -208,7 +208,7 @@ describe("ProductGridSection01's layouts and the old catalog's grids", () => {
     expect(lowStock).toHaveLength(2);
     expect(lowStock[0]).toHaveStyle({ color: "#F7B6C2" });
     expect(lowStock[0].parent).toHaveStyle({ position: "absolute", right: 6, bottom: 6, backgroundColor: "#FFFFFF" });
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(4);
     expect(screen.getByText("$52.99")).toHaveStyle({ textDecorationLine: "line-through" });
   });
 

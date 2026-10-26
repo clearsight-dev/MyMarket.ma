@@ -332,7 +332,7 @@ describe("ProductCarousel01's cards", () => {
     await renderTile(<ProductCarousel01 {...fixtures.ownCardLook} />);
     expect(cardOf("Sage Linen Wrap Top, $42.99")).toHaveStyle({ borderColor: "#D7CCC8" });
     expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).toHaveStyle({ paddingTop: 6, paddingRight: 4, paddingLeft: 4 });
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ top: 12, right: 10 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ top: 12, right: 10 });
     expect(screen.getByText("Save $13.01").parent).toHaveStyle({ top: 12, left: 10 });
   });
 
@@ -356,7 +356,7 @@ describe("ProductCarousel01's cards", () => {
     expect(button).toHaveStyle({ position: "absolute", left: 88, right: 8, bottom: 8, borderWidth: 1, borderRadius: 20 });
     expect(insideAnotherControl(button)).toBe(false);
     expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingBottom: 56 });
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 6, left: 40 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ position: "absolute", top: 6, left: 40 });
     await renderTile(<ProductCarousel01 {...fixtures.photoBesideWithAddToCart} />);
     expect(screen.getByRole("button", { name: "Add to cart, Sage Linen Wrap Top" })).toHaveStyle({
       position: "absolute",
@@ -398,7 +398,7 @@ describe("ProductCarousel01's cards", () => {
     expect(screen.getByRole("button", { name: "Sage Linen Wrap Top, $42.99" })).not.toHaveStyle({ flexDirection: "row" });
     expect(screen.getByText("$34.99")).toBeOnTheScreen();
     expect(screen.queryByTestId("icon:arrow-forward")).not.toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6 });
     expect(screen.getByRole("header", { name: "Featured Products" }).parent).toContainElement(screen.getByRole("button", { name: "View All: Featured Products" }));
   });
 });
@@ -461,15 +461,15 @@ describe("ProductCarousel01's favourite icon", () => {
     const onPressProduct = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ProductCarousel01 {...fixtures.listingLook} onToggleFavorite={onToggleFavorite} onPressProduct={onPressProduct} />);
-    const favorite = screen.getByRole("button", { name: "Remove from favorites" });
+    const favorite = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(favorite).toBeSelected();
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(2);
     expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34 });
-    // "Plain star" (decided 2026-10-22, Head of Engineering): nothing behind it until a PM gives it a colour.
+    // "Plain star" (decided 2026-10-22, Head of Engineering; a heart in the D2C base): nothing behind it until a PM gives it a colour.
     expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBeUndefined();
-    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
-    // On a light photo the star that isn't saved is its outline, in the brand colour: it still reads.
-    for (const outline of screen.getAllByTestId("icon:star-outline")) expect(outline).toHaveProp("color", colors.primary.light);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", colors.primary.light);
+    // On a light photo the heart that isn't saved is its outline, in the brand colour: it still reads.
+    for (const outline of screen.getAllByTestId("icon:heart-outline")) expect(outline).toHaveProp("color", colors.primary.light);
     expect(insideAnotherControl(favorite)).toBe(false);
     await user.press(favorite);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.onSale);
@@ -478,7 +478,7 @@ describe("ProductCarousel01's favourite icon", () => {
 
   test("the PM's fill gives the star its 34pt circle again", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.listingLook} favoriteBackgroundColor="#FFFFFF" onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
   });
 
   test("takes the PM's icons, screen-reader words and colours", async () => {
@@ -492,7 +492,7 @@ describe("ProductCarousel01's favourite icon", () => {
     const onToggleFavorite = jest.fn();
     const user = userEvent.setup();
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideName} onToggleFavorite={onToggleFavorite} />);
-    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    const saved = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(saved).toHaveStyle({ alignSelf: "flex-end", width: 34, height: 34, marginRight: 8, backgroundColor: "#F1F1F1" });
     expect(saved.parent).toHaveStyle({ paddingTop: "125%" });
     expect(textOf("Sage Linen Wrap Top")).toHaveStyle({ paddingRight: 48 });
@@ -500,7 +500,7 @@ describe("ProductCarousel01's favourite icon", () => {
     await user.press(saved);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.wrapTop);
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideNameBesidePhoto} />);
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 0, right: 8 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ position: "absolute", top: 0, right: 8 });
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideNameWithArrow} />);
     expect(textOf("Sage Linen Wrap Top")).not.toHaveStyle({ paddingRight: 48 });
   });
@@ -511,7 +511,7 @@ describe("ProductCarousel01's favourite icon", () => {
     const user = userEvent.setup();
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideButton} onToggleFavorite={onToggleFavorite} onQuickAdd={onQuickAdd} />);
     const button = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
-    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    const saved = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(button).toHaveStyle({ flex: 1, marginTop: 0, marginHorizontal: 0, marginBottom: 0, borderWidth: 1, borderRadius: 20 });
     expect(saved).toHaveStyle({ width: 40, height: 40, borderRadius: 20, backgroundColor: "#F1F1F1" });
     expect(saved).not.toHaveStyle({ position: "absolute" });
@@ -519,7 +519,7 @@ describe("ProductCarousel01's favourite icon", () => {
     expect(button.parent).toContainElement(saved);
     expect(screen.getByTestId("icon:heart")).toBeOnTheScreen();
     // The sold-out card keeps its square beside the disabled button.
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(2);
     expect(insideAnotherControl(saved)).toBe(false);
     await user.press(saved);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.wrapTop);
@@ -531,19 +531,19 @@ describe("ProductCarousel01's favourite icon", () => {
   test("beside the filled button: a square plate, the row inside the card's spacing; beside the photo, at the foot's right", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideFilledButton} />);
     const button = screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" });
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ borderRadius: 0, width: 40 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ borderRadius: 0, width: 40 });
     expect(button).toHaveStyle({ borderRadius: 0, backgroundColor: colors.primary.light });
     expect(button.parent).toHaveStyle({ marginLeft: 10, marginRight: 10, marginBottom: 10 });
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideButtonBesidePhoto} />);
     expect(screen.getByRole("button", { name: "Add to Cart, Sage Linen Wrap Top" })).toHaveStyle({ position: "absolute", left: 88, right: 56, bottom: 8 });
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", right: 8, bottom: 8, width: 40 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ position: "absolute", right: 8, bottom: 8, width: 40 });
   });
 
   test("beside Add to Cart with no button at the foot (none, or a + on the photo): on the photo", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.heartBesideNoButton} />);
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34 });
     await renderTile(<ProductCarousel01 {...fixtures.heartBesidePlusOnPhoto} />);
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34 });
   });
 });
 
@@ -832,7 +832,7 @@ describe("ProductCarousel01's looks, from values only", () => {
   test("Product Carousel With Discount: Save 27% at the photo's foot, the heart in a square beside a filled Add to Cart", async () => {
     await renderTile(<ProductCarousel01 {...fixtures.discountCarousel} />);
     expect(screen.getByText("Save 27%").parent).toHaveStyle({ right: 6, bottom: 6, backgroundColor: colors.background.light });
-    const saved = screen.getByRole("button", { name: "Remove from favorites" });
+    const saved = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(saved).toHaveStyle({ width: 40, borderRadius: 0, backgroundColor: "#F1F1F1" });
     expect(saved.parent).toContainElement(screen.getByRole("button", { name: "Add to Cart, Gilded Oval Mirror" }));
   });
@@ -922,9 +922,9 @@ describe("ProductCarousel01's colours", () => {
     const rating = screen.getByTestId("product-rating");
     expect(within(rating).getAllByTestId("icon:star")[0]).toHaveProp("color", look.stars);
     expect(within(rating).getByText("(12)")).toHaveStyle({ color: look.ratingWords });
-    const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    const favorite = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
     expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBe(look.favoriteCircle);
-    expect(within(favorite).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
+    expect(within(favorite).getByTestId("icon:heart-outline")).toHaveProp("color", look.favorite);
     const soldOut = screen.getByText("Sold out");
     expect(soldOut).toHaveStyle({ color: look.soldOutBadgeWords });
     expect(soldOut.parent).toHaveStyle({ backgroundColor: look.soldOutBadge });
@@ -981,6 +981,6 @@ describe("ProductCarousel01's colours", () => {
     const heading = screen.getByRole("header", { name: "New In" });
     expect(heading).toHaveStyle({ color: colors.onPrimary.light });
     expect(heading.parent).toHaveStyle({ backgroundColor: colors.primary.light });
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ backgroundColor: "#F1F1F1" });
   });
 });

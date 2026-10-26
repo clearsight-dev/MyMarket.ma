@@ -168,8 +168,8 @@ export const fixtures = {
     showQuickAdd: true,
     quickAddStyle: "button",
     cartIcon: "bag-outline",
-    favoriteSavedIcon: "heart",
-    favoriteNotSavedIcon: "heart-outline",
+    favoriteSavedIcon: "bookmark",
+    favoriteNotSavedIcon: "bookmark-outline",
   },
   // Names the icon set doesn't have.
   unknownIcons: {

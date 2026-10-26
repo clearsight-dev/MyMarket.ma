@@ -50,6 +50,13 @@ describe("a store link opens its screen", () => {
     expect(screenFor("cart")?.name).toBe("Cart");
   });
 
+  test("the D2C base's tabs (2026-10-26): search and account, and the Wishlist, under its old name too", () => {
+    expect(screenFor("search")?.name).toBe("Search");
+    expect(screenFor("account")?.name).toBe("Account");
+    expect(screenFor("wishlist")?.name).toBe("Wishlist");
+    expect(screenFor("favorites")?.name).toBe("Wishlist");
+  });
+
   test("live selling's links open no screen: the D2C base has none (docs/D2C.md)", () => {
     for (const path of ["live", "live-selling/abc", "replays/feed-1", "clips/clip-1", "clips"]) expect(screenFor(path)).toBeNull();
   });

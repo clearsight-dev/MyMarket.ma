@@ -20,24 +20,25 @@ const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
 
 // Neutral words, any store's, where the tile's own don't fit this place: what the store publishes goes over
 // them (2026-10-19, docs/ARCHITECTURE.md §7.4). A screen sets no other values of its own.
-const HEADING: ListHeader01Props = { title: "Favorites", countLabel: "{count} saved" };
+const HEADING: ListHeader01Props = { title: "Wishlist", countLabel: "{count} saved" };
 const EMPTY: EmptyState01Props = {
-  title: "There's nothing in your favorites.",
-  message: "If there's a product you like, tap the star, and it will show up in the list here!",
+  title: "Your wishlist is empty.",
+  message: "Tap the heart on a product you like, and it will show up in the list here!",
   actionLabel: "Explore Products",
 };
 
 /**
- * The Favorites tab: every product the shopper starred, anywhere in the app, newest first, as the
- * product grid with its heading and count; the empty state when there are none.
+ * The Wishlist tab (the D2C base's name for Favorites, with hearts; 2026-10-26): every product the
+ * shopper saved, anywhere in the app, newest first, as the product grid with its heading and count; the
+ * empty state when there are none. Its device storage is the Favorites list's, unchanged.
  *
  * sdk-shopify's `useFavoritesPage` (0.15, "Way 1"): the wishlist, kept on the device with each saved
  * product, so the tab draws offline (and each card's photo goes to the image cache as soon as the list
- * has it: the grid's `prefetchPhotos`); every star in the app writes to it. A spinner while saved
+ * has it: the grid's `prefetchPhotos`); every heart in the app writes to it. A spinner while saved
  * products are filled in (again on each visit with any missing), and Retry if that fails; production
  * spun forever in both cases.
  */
-export default function Favorites() {
+export default function Wishlist() {
   const { theme } = useTheme();
   const nav = useNavigation<NavigationProp<ParamListBase>>();
   // The store header's counts, logo and routes, the same on every screen that shows it.
@@ -54,12 +55,12 @@ export default function Favorites() {
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
 
-  const header = useLLGroup<StoreHeader01Props>(["favorites", "tile1"], undefined, {
+  const header = useLLGroup<StoreHeader01Props>(["wishlist", "tile1"], undefined, {
     ...STORE_NAME,
     cartIcon: app.buttons.cartIcon,
     wishlistIcon: app.buttons.wishlistNotSavedIcon,
   });
-  const grid = useLLGroup<ProductGrid01Props>(["favorites", "tile2"], undefined, {
+  const grid = useLLGroup<ProductGrid01Props>(["wishlist", "tile2"], undefined, {
     addToCartLabel: app.buttons.addToCartLabel,
     cartIcon: app.buttons.cartIcon,
     addFavoriteLabel: app.buttons.addToWishlistLabel,
@@ -70,13 +71,13 @@ export default function Favorites() {
     imageFit: app.productPhotos.fit,
     photosPerCard: app.productPhotos.photosPerCard,
   });
-  const heading = useLLGroup(["favorites", "tile3"], HEADING);
-  const empty = useLLGroup(["favorites", "tile4"], EMPTY);
+  const heading = useLLGroup(["wishlist", "tile3"], HEADING);
+  const empty = useLLGroup(["wishlist", "tile4"], EMPTY);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <StoreHeader01
-        llPath="favorites.tile1"
+        llPath="wishlist.tile1"
         {...header}
         logo={brandLogo?.uri}
         logoWidth={brandLogo?.size}
@@ -87,17 +88,17 @@ export default function Favorites() {
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
-        onPressWishlist={() => nav.navigate("Favorites")}
+        onPressWishlist={() => nav.navigate("Wishlist")}
       />
       <EmptyState01
-        llPath="favorites.tile4"
+        llPath="wishlist.tile4"
         {...empty}
         visible={favorites.status === "empty"}
         onAction={() => nav.navigate("Tabs", { screen: "Home" })}
       />
       {/* The grid is the scroller (FlashList); the heading scrolls above it as its child. */}
       <ProductGrid01
-        llPath="favorites.tile2"
+        llPath="wishlist.tile2"
         {...grid}
         hidden={favorites.status === "empty"}
         products={favorites.products}
@@ -111,7 +112,7 @@ export default function Favorites() {
         onQuickAdd={quickAdd.add}
         addingProductIds={quickAdd.addingProductIds}
       >
-        <ListHeader01 llPath="favorites.tile3" {...heading} count={favorites.products.length} />
+        <ListHeader01 llPath="wishlist.tile3" {...heading} count={favorites.products.length} />
       </ProductGrid01>
     </View>
   );

@@ -303,15 +303,15 @@ describe("RecentlyViewed01's favourite icon", () => {
     const onPressProduct = jest.fn();
     const user = userEvent.setup();
     await renderTile(<RecentlyViewed01 {...fixtures.favorites} onToggleFavorite={onToggleFavorite} onPressProduct={onPressProduct} />);
-    const favorite = screen.getByRole("button", { name: "Remove from favorites" });
+    const favorite = screen.getByRole("button", { name: "Remove from wishlist" });
     expect(favorite).toBeSelected();
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })).toHaveLength(2);
     expect(favorite).toHaveStyle({ position: "absolute", top: 6, right: 6, width: 34, height: 34 });
     // "Plain star" (decided 2026-10-22, Head of Engineering): nothing behind it until a PM gives it a colour.
     expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBeUndefined();
-    expect(screen.getByTestId("icon:star")).toHaveProp("color", colors.primary.light);
+    expect(screen.getByTestId("icon:heart")).toHaveProp("color", colors.primary.light);
     // On a light photo the star that isn't saved is its outline, in the brand colour: it still reads.
-    for (const outline of screen.getAllByTestId("icon:star-outline")) expect(outline).toHaveProp("color", colors.primary.light);
+    for (const outline of screen.getAllByTestId("icon:heart-outline")) expect(outline).toHaveProp("color", colors.primary.light);
     expect(insideAnotherControl(favorite)).toBe(false);
     await user.press(favorite);
     expect(onToggleFavorite).toHaveBeenCalledWith(products.slipDress);
@@ -320,7 +320,7 @@ describe("RecentlyViewed01's favourite icon", () => {
 
   test("the PM's fill gives the star its 34pt circle again", async () => {
     await renderTile(<RecentlyViewed01 {...fixtures.favorites} favoriteBackgroundColor="#FFFFFF" onToggleFavorite={jest.fn()} />);
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toHaveStyle({ width: 34, height: 34, borderRadius: 17, backgroundColor: "#FFFFFF" });
   });
 
   test("takes the PM's icons, screen-reader words and colours", async () => {
@@ -348,7 +348,7 @@ describe("RecentlyViewed01's cards", () => {
     expect(screen.getByText("$80.00").parent).toHaveStyle({ justifyContent: "center" });
     expect(screen.getByText("$80.00")).toHaveStyle({ color: "#6D4C41", fontSize: 13 });
     // The favourite icon moves with the photo.
-    expect(screen.getAllByRole("button", { name: "Add to favorites" })[0]).toHaveStyle({ top: 12, right: 10 });
+    expect(screen.getAllByRole("button", { name: "Add to wishlist" })[0]).toHaveStyle({ top: 12, right: 10 });
   });
 
   test("round photos: a circle is a square photo, fully round, whatever the Image Shape; an oval keeps the shape", async () => {
@@ -367,7 +367,7 @@ describe("RecentlyViewed01's looks, from values only", () => {
     expect(screen.getByRole("header", { name: "You Recently Viewed" })).toBeOnTheScreen();
     expect(cardOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ width: cardWidthAt(0.4), borderWidth: 1, borderRadius: 8 });
     expect(photoOf("Satin Wrap Midi Dress, $100.00")).toHaveStyle({ aspectRatio: 3 / 4 });
-    expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remove from wishlist" })).toBeOnTheScreen();
     expect(screen.getAllByTestId("icon:heart-outline")).toHaveLength(4);
     expect(screen.getAllByText("Add to Cart")).toHaveLength(4);
     expect(screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" })).toBeDisabled();
@@ -453,9 +453,9 @@ describe("RecentlyViewed01's colours", () => {
     // The slip dress's $100.00 struck through beside its $80.00.
     expect(screen.getByText("$80.00").parent).toContainElement(screen.getAllByText("$100.00")[1]);
     expect(screen.getAllByText("$100.00")[1]).toHaveStyle({ color: look.oldPrice });
-    const favorite = screen.getAllByRole("button", { name: "Add to favorites" })[0];
+    const favorite = screen.getAllByRole("button", { name: "Add to wishlist" })[0];
     expect(StyleSheet.flatten(favorite.props.style).backgroundColor).toBe(look.favoriteCircle);
-    expect(within(favorite).getByTestId("icon:star-outline")).toHaveProp("color", look.favorite);
+    expect(within(favorite).getByTestId("icon:heart-outline")).toHaveProp("color", look.favorite);
     expect(screen.getByRole("button", { name: "Add to Cart, Satin Wrap Midi Dress" })).toHaveStyle({ borderColor: look.addToCart });
     expect(screen.getAllByText("Add to Cart")[0]).toHaveStyle({ color: look.addToCartWords });
     expect(screen.getByRole("button", { name: "Sold out, Blue Poplin Shirt Dress" })).toHaveStyle({ borderColor: look.soldOutButton });

@@ -19,8 +19,9 @@ const STORE_NAME: StoreHeader01Props = { title: APP_INFO.name };
 const REWARDS_PAGE: RewardsBubble01Props = { url: APP_INFO.brand.rewardsUrl };
 
 /**
- * Wraps the Home top tabs (the bottom tab's `layout`): the header and announcement stay pinned
- * above the collection strip, and the rewards bubble floats over every tab.
+ * Wraps Home (the bottom tab's `layout`): the header and announcement stay pinned above the scrolling
+ * page, and the rewards bubble floats over it. The D2C base's Home is one page, no collection strip
+ * (2026-10-26, docs/D2C.md).
  */
 export default function HomeLayout({ children }: { children: ReactNode }) {
   const nav = useNavigation<NavigationProp<ParamListBase>>();
@@ -57,10 +58,10 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
         onPressNotifications={() => nav.navigate("NotificationHistory")}
         onPressSearch={() => nav.navigate("Search")}
         onPressCart={() => nav.navigate("Cart")}
-        onPressWishlist={() => nav.navigate("Favorites")}
+        onPressWishlist={() => nav.navigate("Wishlist")}
       />
       <AnnouncementBar01 llPath="homeLayout.tile2" {...announcement} />
-      <View style={styles.tabs}>{children}</View>
+      <View style={styles.page}>{children}</View>
 
       <View pointerEvents="box-none" style={styles.rewards}>
         <RewardsBubble01 llPath="homeLayout.tile4" {...rewards} />
@@ -71,6 +72,6 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  tabs: { flex: 1 },
+  page: { flex: 1 },
   rewards: { position: "absolute", right: 14, bottom: 21 },
 });

@@ -280,7 +280,7 @@ export const fixtures = {
   plainDots: { ...withInsets(photos), dotsStyle: "plain", activeDotColor: "colors.onBackground", inactiveDotColor: "#00000066" },
   // Share and favourite buttons on the photo; the screen passes what they do.
   shareAndFavorite: { ...withInsets(photos), showShareButton: true, showFavoriteButton: true },
-  // ...in the PM's own look: a pale circle, accent hearts, a smaller button and their own words.
+  // ...in the PM's own look: a pale circle, accent bookmarks, a smaller button and their own words.
   shareAndFavoriteOwnLook: {
     ...withInsets(photos),
     showShareButton: true,
@@ -288,8 +288,8 @@ export const fixtures = {
     actionButtonColor: "#F9F9F9",
     actionIconColor: "colors.accent",
     actionButtonSize: 40,
-    favoriteSavedIcon: "heart",
-    favoriteNotSavedIcon: "heart-outline",
+    favoriteSavedIcon: "bookmark",
+    favoriteNotSavedIcon: "bookmark-outline",
     shareLabel: "Share this product",
     addFavoriteLabel: "Add to wishlist",
     removeFavoriteLabel: "Remove from wishlist",

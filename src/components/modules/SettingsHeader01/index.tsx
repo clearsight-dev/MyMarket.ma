@@ -61,10 +61,11 @@ export interface SettingsHeader01Props {
   /** For screen readers. Empty: "Go back", or "Close" with the cross. */
   backLabel?: TText;
   cartLabel?: TText;
-  /** For screen readers: the favourites button. Empty: "Favorites". */
+  /** For screen readers: the wishlist button. Empty: "Wishlist" (the D2C base, 2026-10-26). */
   favoritesLabel?: TText;
   /** For screen readers: the search button. Empty: "Search". */
   searchLabel?: TText;
+  /** Back. None (a tab, with nowhere to go back to): no back button (the D2C base's Account tab, 2026-10-26). */
   onBack?: () => void;
   onPressCart?: () => void;
   onPressFavorites?: () => void;
@@ -78,8 +79,8 @@ const DEFAULTS = {
   backLabel: "Go back",
   closeLabel: "Close",
   cartLabel: "Cart",
-  favoritesIcon: "star-outline",
-  favoritesLabel: "Favorites",
+  favoritesIcon: "heart-outline",
+  favoritesLabel: "Wishlist",
   searchIcon: "search-outline",
   searchLabel: "Search",
   secureBadgeLabel: "Secure",
@@ -173,6 +174,8 @@ export default function SettingsHeader01({
   ) as IconName;
   // Anything but "left" (a bad publish included) centres the title.
   const titleOnLeft = titleAlign === "left";
+  // Somewhere to go back to: a tab's header has none, and shows no back button.
+  const backShown = typeof onBack === "function";
   // How much of the bar's right side the buttons or the badge take; 0 when none shows.
   const rightTaken =
     (searchShown ? BUTTON + (showFavorites || showCart ? BUTTON_GAP : 0) : 0) +
@@ -197,7 +200,7 @@ export default function SettingsHeader01({
             style={[
               styles.titleWrap,
               titleOnLeft
-                ? { left: EDGE + BUTTON, right: rightTaken > 0 ? EDGE + rightTaken + TITLE_GAP : EDGE }
+                ? { left: EDGE + (backShown ? BUTTON : 0), right: rightTaken > 0 ? EDGE + rightTaken + TITLE_GAP : EDGE }
                 : { left: centredSide, right: centredSide },
             ]}
           >
@@ -215,15 +218,17 @@ export default function SettingsHeader01({
             </Text>
           </View>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={backButtonLabel}
-          hitSlop={8}
-          onPress={onBack}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Ionicons name={backIconName} size={24} color={colors.text} />
-        </Pressable>
+        {backShown ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={backButtonLabel}
+            hitSlop={8}
+            onPress={onBack}
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          >
+            <Ionicons name={backIconName} size={24} color={colors.text} />
+          </Pressable>
+        ) : null}
         {searchShown ? (
           <Pressable
             accessibilityRole="button"

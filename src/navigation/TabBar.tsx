@@ -13,22 +13,25 @@ interface TabIcons {
   active: Icon;
 }
 
+/** The D2C base's five tabs (decided 2026-10-26): Home · Shop · Search · Wishlist · Account. */
 const TABS: Record<string, TabIcons> = {
   Home: { label: "Home", idle: "home-outline", active: "home" },
   Shop: { label: "Shop", idle: "bag-handle-outline", active: "bag-handle" },
-  Favorites: { label: "Favorites", idle: "star-outline", active: "star" },
+  Search: { label: "Search", idle: "search-outline", active: "search" },
+  Wishlist: { label: "Wishlist", idle: "heart-outline", active: "heart" },
+  Account: { label: "Account", idle: "person-outline", active: "person" },
 };
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { theme, font, fontScaling } = useTheme();
-  // The Favorites tab draws the app's wishlist icons (Common Buttons), as every star does.
+  // The Wishlist tab draws the app's wishlist icons (Common Buttons, hearts by default), as every heart does.
   const { buttons } = useAppSettings();
   const tabs: typeof TABS = {
     ...TABS,
-    Favorites: {
-      label: TABS.Favorites.label,
-      idle: (buttons.wishlistNotSavedIcon as Icon | undefined) ?? "star-outline",
-      active: (buttons.wishlistSavedIcon as Icon | undefined) ?? "star",
+    Wishlist: {
+      label: TABS.Wishlist.label,
+      idle: (buttons.wishlistNotSavedIcon as Icon | undefined) ?? TABS.Wishlist.idle,
+      active: (buttons.wishlistSavedIcon as Icon | undefined) ?? TABS.Wishlist.active,
     },
   };
   return (

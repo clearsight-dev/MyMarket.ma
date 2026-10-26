@@ -1,8 +1,11 @@
 import type { TSpacing } from "@tiledev/types";
 import type { SearchHeader01Props } from "./index";
 
-/** Props for each state the tile can be in: what its tests render. */
-export const fixtures = {
+/** Somewhere to go back to, as a pushed search page gives (the Search tab gives none, and has no back). */
+const goesBack = () => undefined;
+
+/** Props for each state the tile can be in: what its tests render. Each goes back, as a pushed page does. */
+const states = {
   nothingTyped: {},
   typed: { value: "linen dress" },
   withCart: { value: "linen dress", cartCount: 2 },
@@ -71,3 +74,7 @@ export const fixtures = {
     badgeTextColor: "white-ish",
   },
 } satisfies Record<string, SearchHeader01Props>;
+
+export const fixtures = Object.fromEntries(Object.entries(states).map(([name, props]) => [name, { onBack: goesBack, ...props }])) as {
+  [Name in keyof typeof states]: (typeof states)[Name] & { onBack?: () => void };
+};

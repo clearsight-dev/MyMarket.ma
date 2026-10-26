@@ -151,10 +151,19 @@ describe("useAppSettings", () => {
     return null;
   }
 
-  test("with nothing published, every value is unset, so each tile keeps its own", async () => {
+  test("with nothing published, every value is unset, so each tile keeps its own; the wishlist's are the base's hearts and words", async () => {
     await renderInLiveLayer(<ReadsSettings />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
-    expect(Object.values(settings!.buttons).every((value) => value === undefined)).toBe(true);
+    // The D2C base's Wishlist (2026-10-26): hearts and its words, so no tile's own star or "favorites" shows.
+    expect(settings!.buttons).toEqual({
+      addToCartLabel: undefined,
+      addToWishlistLabel: "Add to wishlist",
+      removeFromWishlistLabel: "Remove from wishlist",
+      cartIcon: undefined,
+      wishlistSavedIcon: "heart",
+      wishlistNotSavedIcon: "heart-outline",
+      allowQuickAdd: undefined,
+    });
     // Swipe Photos is off by default (ENG-958): one photo a card.
     expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined, swipe: false, photosPerCard: 1 });
   });
@@ -207,7 +216,7 @@ describe("useAppSettings", () => {
     await renderInLiveLayer(<ReadsSettings />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(`${ENDPOINT}/files/2026-10-16T00:00:00Z.json`, expect.anything()));
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(settings!.buttons).toMatchObject({ addToCartLabel: undefined, cartIcon: undefined, wishlistSavedIcon: undefined, allowQuickAdd: undefined });
+    expect(settings!.buttons).toMatchObject({ addToCartLabel: undefined, cartIcon: undefined, wishlistSavedIcon: "heart", allowQuickAdd: undefined });
     // Only a published true turns Swipe Photos on.
     expect(settings!.productPhotos).toEqual({ aspectRatio: undefined, fit: undefined, swipe: false, photosPerCard: 1 });
   });

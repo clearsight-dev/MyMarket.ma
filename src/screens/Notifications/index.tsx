@@ -69,7 +69,7 @@ export default function Notifications() {
       <SettingsHeader01
         llPath="notifications.tile1"
         {...header}
-        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Account"))}
+        onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate("Tabs", { screen: "Account" }))}
       />
       <MenuHeader01 llPath="notifications.tile2" {...section} />
       <SettingToggle01
