@@ -195,7 +195,7 @@ export interface RouteParams {
   /** `openAllProducts`: back from a product with the variant page's ←, All Products opens (ENG-971). */
   Live: { streamId: string; openAllProducts?: boolean };
   /** `feedId`: the recording's id (`Replay.id`); `streamId`: its show's streaming id, from a push. One of them. */
-  Replay: { feedId?: string; streamId?: string };
+  Replay: { feedId?: string; streamId?: string; openAllProducts?: boolean };
   /** `clipId`: the clip tapped in a rail of clips (`ClipItem.id`); the reel opens on it. */
   Clips: { clipId?: string } | undefined;
   /** Every blog (sdk-shopify's `useBlogs`). */

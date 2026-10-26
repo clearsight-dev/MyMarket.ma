@@ -108,10 +108,11 @@ type VariantSelectorRoute = RouteProp<
  *   from the Live screen, tells the show's room (`announceToLiveRoom`); without them it adds as always.
  * - **A lot on an auction show** (`beingAuctioned`, set only by the Live screen: "Size sheet over
  *   show"): the product page's auction notice and no Add to Cart, whatever the product's tags say.
- * - **Over a live show** (the screen under the page is Live): a ← beside the ✕, and Android's back, close
- *   the page and open the show's All Products, as the old app's product sheet did (ENG-971, decided
- *   2026-10-22, Head of Engineering: "Back arrow → All Products"); the ✕ and a tap outside only close it.
- *   Live opens it on its `openAllProducts` param.
+ * - **Over a show** (the screen under the page is Live or Replay): a ← beside the ✕, and Android's back,
+ *   close the page and open the show's products, as the old app's product sheet did: Live's All Products
+ *   (ENG-971, decided 2026-10-22, Head of Engineering: "Back arrow → All Products"), and a recording's
+ *   "Shop this show" (ENG-1000, 2026-10-26: ENG-971 was built for live shows only). The ✕ and a tap
+ *   outside only close it. Each screen opens its sheet on its `openAllProducts` param.
  */
 export default function VariantSelector() {
   const insets = useSafeAreaInsets();
@@ -120,24 +121,26 @@ export default function VariantSelector() {
   const { handle, variantId, lineAttributes, addedFromShow, attributionSource, announceToLiveRoom, beingAuctioned } =
     useRoute<VariantSelectorRoute>().params;
   const close = () => nav.goBack();
-  // The screen under this page, if any: over a live show, ← goes back to its All Products.
+  // The screen under this page, if any: over a show, ← goes back to its products.
   const pageKey = useRoute().key;
   const screenUnder = useNavigationState((state) => {
     const at = state.routes.findIndex((route) => route.key === pageKey);
     return at > 0 ? state.routes[at - 1].name : null;
   });
-  const overLiveShow = screenUnder === "Live";
-  const backToAllProducts = useCallback(() => nav.dispatch(StackActions.popTo("Live", { openAllProducts: true }, { merge: true })), [nav]);
+  const showUnder = screenUnder === "Live" || screenUnder === "Replay" ? screenUnder : null;
+  const backToShowProducts = useCallback(() => {
+    if (showUnder) nav.dispatch(StackActions.popTo(showUnder, { openAllProducts: true }, { merge: true }));
+  }, [nav, showUnder]);
   // Android's back does what the ← does, only while this page is on top (not under the Cart it can open).
   useFocusEffect(
     useCallback(() => {
-      if (!overLiveShow || Platform.OS !== "android") return;
+      if (!showUnder || Platform.OS !== "android") return;
       const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        backToAllProducts();
+        backToShowProducts();
         return true;
       });
       return () => subscription.remove();
-    }, [overLiveShow, backToAllProducts]),
+    }, [showUnder, backToShowProducts]),
   );
   // The Settings panel's Common Buttons: each tile's default for these words and icons.
   const app = useAppSettings();
@@ -241,7 +244,7 @@ export default function VariantSelector() {
   const loadError = useLLGroup(["variantSelector", "tile7"], LOAD_ERROR);
 
   return (
-    <SheetPage onClose={close} closeLabel={COPY.closeLabel} onBack={overLiveShow ? backToAllProducts : undefined} backLabel={COPY.backLabel}>
+    <SheetPage onClose={close} closeLabel={COPY.closeLabel} onBack={showUnder ? backToShowProducts : undefined} backLabel={COPY.backLabel}>
       <ScrollView style={styles.scroller} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <ProductPhotoStrip01
           llPath="variantSelector.tile8"

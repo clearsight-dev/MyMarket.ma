@@ -70,8 +70,10 @@ function mockShowProduct(nav: { navigate: (name: string, params?: object) => voi
 }
 
 jest.mock("@/screens/Replay", () =>
-  mockScreen(({ nav }) => [
+  mockScreen(({ nav, params }) => [
     mockWords("The recorded show"),
+    // Back from the variant page's ← (ENG-1000): the Replay screen opens "Shop this show" on this param.
+    params.openAllProducts ? mockWords("Shop this show asked for") : null,
     mockShowProduct(nav, {
       lineAttributes: [{ key: "_replay_id", value: "replay-1" }],
       addedFromShow: { streamType: "replay", streamId: "replay-1" },
@@ -571,8 +573,8 @@ describe("Proceed to Checkout on the product page", () => {
 
 // ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): a product opened over a live
 // show has a ← beside the ✕, which closes the page and asks the Live screen for its All Products, as the old
-// app's product sheet did. The ✕ only closes it. Over any other screen there is no ←.
-describe("The variant page's ← over a live show", () => {
+// app's product sheet did. The ✕ only closes it. Over a Replay too since ENG-1000; over any other screen there is no ←.
+describe("The variant page's ← over a show", () => {
   test("over the live show: a ← closes the page and the Live screen is asked for All Products", async () => {
     const user = userEvent.setup();
     await openApp(LIVE);
@@ -598,10 +600,21 @@ describe("The variant page's ← over a live show", () => {
     expect(screen.queryByText("All Products asked for")).not.toBeOnTheScreen();
   });
 
-  test.each([
-    ["a Replay", REPLAY],
-    ["a collection's grid", COLLECTION],
-  ])("over %s: no ←, only the ✕", async (_where, route) => {
+  // ENG-1000 (2026-10-26): ENG-971 was built for live shows only; a recording's products come back the same way.
+  test("over a Replay: a ← closes the page and the Replay screen is asked for \"Shop this show\"", async () => {
+    const user = userEvent.setup();
+    await openApp(REPLAY);
+    await user.press(screen.getByRole("button", { name: "Light Rose Sparklet" }));
+    await waitForFrame();
+    expect(routeNames()).toEqual(["Replay", "VariantSelector"]);
+    await user.press(screen.getByRole("button", { name: "Back to all products" }));
+    await waitForFrame();
+    expect(routeNames()).toEqual(["Replay"]);
+    expect(rootRoutes()[0].params).toEqual({ feedId: "replay-1", openAllProducts: true });
+    expect(screen.getByText("Shop this show asked for")).toBeOnTheScreen();
+  });
+
+  test.each([["a collection's grid", COLLECTION]])("over %s: no ←, only the ✕", async (_where, route) => {
     const user = userEvent.setup();
     await openApp(route);
     await user.press(screen.getByRole("button", { name: "Light Rose Sparklet" }));

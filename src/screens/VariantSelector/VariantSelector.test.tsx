@@ -192,7 +192,7 @@ describe("the variant page's \"You May Also Like\"", () => {
 
 // ENG-971 (decided 2026-10-22, Head of Engineering: "Back arrow → All Products"): over a live show, a ← beside
 // the ✕, and Android's back, close the page and ask the Live screen for All Products; elsewhere neither.
-describe("the variant page's ← over a live show", () => {
+describe("the variant page's ← over a show", () => {
   const backToAllProducts = StackActions.popTo("Live", { openAllProducts: true }, { merge: true });
 
   /** Android's back handlers the page added, newest first, as React Native calls them. */
@@ -221,6 +221,23 @@ describe("the variant page's ← over a live show", () => {
     await renderTile(<VariantSelector />);
     expect(back.press()).toBe(true);
     expect(mockNav.dispatch).toHaveBeenCalledWith(backToAllProducts);
+  });
+
+  // ENG-1000 (2026-10-26): ENG-971 was built for live shows only; a recording's products come back the same way.
+  test("over Replay: the ← closes the page and asks Replay for its \"Shop this show\"; Android's back too", async () => {
+    mockScreenUnder = "Replay";
+    const backToShopThisShow = StackActions.popTo("Replay", { openAllProducts: true }, { merge: true });
+    const user = userEvent.setup();
+    await renderTile(<VariantSelector />);
+    await user.press(screen.getByRole("button", { name: "Back to all products" }));
+    expect(mockNav.dispatch).toHaveBeenCalledWith(backToShopThisShow);
+
+    mockNav.dispatch.mockClear();
+    jest.replaceProperty(Platform, "OS", "android");
+    const back = androidBack();
+    await renderTile(<VariantSelector />);
+    expect(back.press()).toBe(true);
+    expect(mockNav.dispatch).toHaveBeenCalledWith(backToShopThisShow);
   });
 
   test("over any other screen: no ←, and Android's back is the navigator's", async () => {

@@ -44,6 +44,14 @@ export interface ReplayShopBar01Props {
   /** Room under the sheet for the phone's home indicator. */
   bottomInset?: number;
   /**
+   * Whether the sheet is open, when the screen decides it: the Replay screen opens it again when the
+   * shopper comes back from a product with the variant page's ← (ENG-1000, as Live's ENG-971). Not
+   * given: the tile keeps its own, opened by its bar.
+   */
+  sheetOpen?: boolean;
+  /** The sheet opened or closed from inside the tile: its bar, a pick, its ✕, the backdrop, Android's back. */
+  onSheetOpenChange?: (open: boolean) => void;
+  /**
    * A product picked in the sheet: the screen goes to where the host showed it and opens the variant
    * page. Called once the sheet has closed, so the page opens over the show, not under the sheet.
    */
@@ -403,10 +411,20 @@ export default function ReplayShopBar01({
   priceTypography,
   sheetHeightPercent,
   spacing,
+  sheetOpen: sheetOpenByScreen,
+  onSheetOpenChange,
 }: ReplayShopBar01Props) {
   const { getThemeValue, text, fontScaling } = useTheme();
   const reduceMotion = useReduceMotion();
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // The screen's word on whether the sheet is open when it gives one, else the tile's own.
+  const [ownSheetOpen, setOwnSheetOpen] = useState(false);
+  const sheetOpen = typeof sheetOpenByScreen === "boolean" ? sheetOpenByScreen : ownSheetOpen;
+  const latestOnSheetOpenChange = useRef(onSheetOpenChange);
+  latestOnSheetOpenChange.current = onSheetOpenChange;
+  const setSheetOpen = useCallback((open: boolean) => {
+    setOwnSheetOpen(open);
+    latestOnSheetOpenChange.current?.(open);
+  }, []);
 
   // What to do once the sheet has gone: a page can't open over the show while the sheet still covers it.
   const afterClose = useRef<(() => void) | null>(null);

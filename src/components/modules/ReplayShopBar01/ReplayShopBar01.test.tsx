@@ -355,3 +355,22 @@ describe("ReplayShopBar01, a bad publish of a colour draws the tile's own: a hex
     expect(within(screen.getByRole("button", { name: "Remove from favorites" })).getByTestId("icon:star")).toHaveProp("color", THEME.colors.primary.light);
   });
 });
+
+// The Replay screen holds whether the sheet is open (ENG-1000, as Live's ENG-971), so it can open it again
+// when the shopper comes back from a product with the variant page's ←.
+describe("ReplayShopBar01: open as the screen says", () => {
+  test("the screen's sheetOpen opens and closes it; the tile's bar and ✕ ask the screen", async () => {
+    const onSheetOpenChange = jest.fn();
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} sheetOpen={false} onSheetOpenChange={onSheetOpenChange} />);
+    expect(sheetModal()).toBeUndefined();
+    await openSheet();
+    expect(onSheetOpenChange).toHaveBeenLastCalledWith(true);
+    // Still closed: the screen hasn't said so.
+    expect(sheetModal()?.props.visible ?? false).toBe(false);
+    await renderTile(<ReplayShopBar01 {...fixtures.tagged} sheetOpen onSheetOpenChange={onSheetOpenChange} />);
+    expect(sheetModal()).toHaveProp("visible", true);
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Close" }));
+    expect(onSheetOpenChange).toHaveBeenLastCalledWith(false);
+  });
+});
